@@ -1,0 +1,48 @@
+# The statistics site.
+#
+# Caddy on this host terminates TLS and proxies to stats:8000 over the shared
+# `web_network`, the same way every other service here is reached. This bundle
+# must never publish 80 or 443 itself.
+#
+#   docker compose up -d --build
+#
+# The site holds no state: every chapter is baked into the image and every
+# reader's place in the book lives in their own browser. A deploy is a pull and
+# a rebuild, and there is no volume to preserve.
+
+services:
+  stats:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # scripts/deploy.sh sets this to the commit being deployed.
+        GIT_SHA: ${GIT_SHA:-unknown}
+    image: stats
+    container_name: stats
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      GIT_SHA: ${GIT_SHA:-unknown}
+    networks:
+      - web_network
+    # Nothing here runs a reader's code, so the limits only stop a runaway
+    # process from taking the host down with it.
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 256
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  web_network:
+    external: true

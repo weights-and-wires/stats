@@ -1,0 +1,17 @@
+# Append this block to ~/docs/deployments/caddy/Caddyfile on the VM, then
+# reload Caddy from stdin. The Caddyfile is bind-mounted as a single file, so
+# rewriting it in place orphans the mount and a reload against the container's
+# own path reads the stale inode:
+#
+#   cd ~/docs/deployments/caddy
+#   docker exec -i caddy caddy validate --config - --adapter caddyfile < Caddyfile
+#   docker exec -i caddy caddy reload   --config - --adapter caddyfile < Caddyfile
+#
+# Point an A record for stats.dotslasha.me at this machine first, or the ACME
+# HTTP-01 challenge cannot complete.
+
+stats.dotslasha.me {
+	encode zstd gzip
+	reverse_proxy stats:8000
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+}

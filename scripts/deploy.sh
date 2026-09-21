@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Deploys the current branch to the VM.
+#
+#   ./scripts/deploy.sh
+#
+# The VM holds its own clone at ~/docs/deployments/stats and authenticates to
+# GitHub with its own key, so a deploy is a push here, a fast-forward pull
+# there, and a rebuild. Nothing is copied over the SSH connection.
+#
+# The site is stateless, so a deploy has nothing to preserve: every chapter is
+# baked into the image and every reader's place in the book lives in their own
+# browser.
+
+set -euo pipefail
+
+HOST="${STATS_HOST:-anany@vm.dotslasha.me}"
+KEY="${STATS_SSH_KEY:-$HOME/.ssh/id_ed25519_kh}"
+REMOTE_DIR="${STATS_REMOTE_DIR:-docs/deployments/stats}"
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+SHA="$(git rev-parse HEAD)"
+
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "Warning: the working directory has changes that will not be deployed." >&2
+fi
+
+echo "Pushing ${SHA:0:12} on $BRANCH"
+git push origin "$BRANCH"
+
+echo "Pulling and rebuilding on $HOST"
+ssh -i "$KEY" "$HOST" "
+  set -e
+  cd ~/$REMOTE_DIR
+  git fetch --prune origin
+  git checkout $BRANCH
+  git reset --hard $SHA
+  GIT_SHA=$SHA docker compose up -d --build
+" 2>&1 | tail -20
+
+# The VM's disk runs close to full, and each rebuild leaves a couple of
+# gigabytes of build cache behind. Keep the recent layers and drop the rest.
+ssh -i "$KEY" "$HOST" "docker builder prune -f --filter until=72h >/dev/null 2>&1 || true"
+
+echo "Waiting for the health check to report $SHA"
+for _ in $(seq 1 60); do
+  reported="$(ssh -i "$KEY" "$HOST" \
+    "docker exec stats python -c \"import urllib.request,json;print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health'))['commit'])\" 2>/dev/null" \
+    || true)"
+  if [ "$reported" = "$SHA" ]; then
+    echo "Live at ${SHA:0:12} on https://stats.dotslasha.me"
+    exit 0
+  fi
+  sleep 5
+done
+
+echo "The site did not report $SHA within five minutes. Check the container logs:" >&2
+echo "  ssh -i $KEY $HOST 'cd ~/$REMOTE_DIR && docker compose logs --tail 60'" >&2
+exit 1

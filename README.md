@@ -1,0 +1,194 @@
+# Statistics
+
+Statistics from a table of numbers to the research frontier, in twenty-eight
+chapters. Each chapter is written four times: once for a class 12 student, once
+for an undergraduate, once for a postgraduate, and once for someone choosing a
+research problem.
+
+Read one level straight through and you have read a whole book at that level.
+Stay on one chapter and climb, and you meet the same idea four times, each time
+with the scaffolding the level below had to leave out. Nothing on the way up
+tells you the level below was wrong: a lower tier omits conditions, it never
+states a different result.
+
+## The four tiers
+
+| Tier | Reader | Follows | What it gives |
+|---|---|---|---|
+| School | Class 12, Indian schooling | A class 12 statistics syllabus | The idea in plain words, the formulas, one worked example with numbers |
+| Undergraduate | First proper course | Wackerly, Weiss | The derivation, the assumptions, and what breaks when they fail |
+| Postgraduate | Mathematical statistics sequence | Casella and Berger, Marden | The theorem, the proof idea, and the framework it sits in |
+| Research | PhD and beyond | The literature, with links | What is open, how to think about it, and where it turns up in machine learning |
+
+The research tier serves two readers at once. One wants to do theoretical
+statistics, so every chapter says what a good question in the area looks like
+and what technique the proofs use. One wants to do machine learning research,
+so every chapter names the classical object and the object it became, with
+papers.
+
+## What is in here
+
+| Path | Contents |
+|---|---|
+| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files. |
+| `backend/` | FastAPI: the contents, one chapter, and search. No database, no session. |
+| `frontend/` | React and Vite: the reader, the tier switch, and thirteen interactive demos. |
+| `frontend/src/demos/` | The demos, the shared plotting kit, and the numerics behind them. |
+| `docs/` | The content contract, the curriculum, the narrative thread, the chapter briefs, and the research notes. |
+| `scripts/` | Content validation, link checking, and the deploy script. |
+
+## The curriculum
+
+**Part 1 — Reading data.** What statistics answers, summarising one variable,
+correlation, fitting a line.
+
+**Part 2 — The language of uncertainty.** Probability as a measure,
+conditioning and Bayes, random variables, expectation and moments.
+
+**Part 3 — Distributions and limits.** The standard families, several
+variables at once, sampling distributions, large samples.
+
+**Part 4 — Estimation.** What makes an estimator good, likelihood, sufficiency
+and data reduction, confidence intervals, the Bayesian account.
+
+**Part 5 — Testing.** Hypothesis tests, optimal tests, counts and categories,
+many tests at once.
+
+**Part 6 — Models.** The linear model, generalised linear models, resampling
+and rank methods.
+
+**Part 7 — Statistics at scale.** Model selection and regularisation, causal
+questions, data in time, statistics inside language models.
+
+[The full list, with the question each chapter answers](docs/CURRICULUM.md).
+
+## The thread
+
+Twenty-eight chapters only read as one book if each one inherits the question
+the chapter before it left open. Every chapter carries a `builds_on` line and a
+`leads_to` line, which render above and below the body on every tier, and the
+two sides of each handover are written together in
+[docs/THREAD.md](docs/THREAD.md). `scripts/check_content.py` refuses a chapter
+that breaks the thread.
+
+## Run it locally
+
+You need Python 3.12 or later and Node 20 or later.
+
+1. Install and start the backend:
+
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install -r backend/requirements.txt
+   .venv/bin/uvicorn backend.app.main:app --reload --port 8000
+   ```
+
+2. In another terminal, start the frontend:
+
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+
+Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
+backend. There is no sign-in: the site is public, the server holds no
+per-reader state, and your tier and your place in the book live in your own
+browser's local storage.
+
+The backend caches the chapters after the first read, so restart it when you
+add one.
+
+## Write a chapter
+
+[docs/CONTENT_CONTRACT.md](docs/CONTENT_CONTRACT.md) is the binding
+specification: the directory layout, the front matter, the required sections
+per tier, the notation every chapter shares, the prose style, and the demo ids.
+[docs/BRIEFS.md](docs/BRIEFS.md) says what each chapter's four tiers owe the
+reader, so twenty-eight authors do not overlap or leave a hole between two
+chapters.
+
+Validate what you write:
+
+```bash
+python3 scripts/check_content.py 11-sampling-distributions
+```
+
+That checks the front matter, the required sections and their order, the word
+counts, the demo ids against the registry the app actually loads, the banned
+words, the mathematics for commands KaTeX cannot render, and the thread. Omit
+the slug to validate everything. The same script runs in CI on every push.
+
+Check the citations separately, because it goes out to the network:
+
+```bash
+python3 scripts/check_links.py
+```
+
+Publishers rate-limit and several refuse a request without a browser's headers,
+so a 403 from a journal is usually the publisher rather than a dead link. Read
+the report and check what it names.
+
+## The demos
+
+A chapter places an interactive figure with a fenced block:
+
+````markdown
+```demo
+{ "id": "clt-sampler", "caption": "Draw samples and watch the mean settle into a normal shape." }
+```
+````
+
+`frontend/src/demos/index.ts` maps an id to a lazily loaded component, so a
+chapter pays nothing for the demos it does not use. Every demo draws from a
+seeded generator rather than `Math.random`, so a reader who reloads sees the
+same picture, and every demo takes the colour of the tier the reader is on.
+
+The text around a demo has to stand on its own. A reader whose browser blocks
+scripts loses a figure, not an explanation.
+
+## Accuracy
+
+Every result, formula, condition, and rate on this site has to be correct, at
+every tier. A chapter that states a result without deriving it carries the same
+burden as one that derives it.
+
+The research tier names papers, and every paper it names carries a link that
+was checked against the publisher or arXiv before it went in.
+[docs/research/](docs/research/) holds the four surveyed literature notes the
+research tiers draw on, which is where to look first before adding a citation.
+
+## Deploy
+
+The site runs at [stats.dotslasha.me](https://stats.dotslasha.me). The VM holds
+its own clone at `~/docs/deployments/stats` and reaches the shared Caddy over
+the external `web_network`, the same way every other service on that host is
+reached. This bundle never publishes 80 or 443 itself.
+
+```bash
+./scripts/deploy.sh
+```
+
+The VM authenticates to GitHub with its own key, so a deploy is a push here, a
+fast-forward pull there, and a rebuild. The script waits until `/api/health`
+reports the commit it pushed. The site is stateless, so a deploy has nothing to
+preserve.
+
+The vhost block lives in [Caddyfile.snippet](Caddyfile.snippet). Caddy's
+configuration is bind-mounted as a single file, so editing it in place orphans
+the mount, and a reload against the container's own path reads the stale inode.
+Reload from stdin instead:
+
+```bash
+cd ~/docs/deployments/caddy
+docker exec -i caddy caddy reload --config - --adapter caddyfile < Caddyfile
+```
+
+## The source texts
+
+The five PDFs the chapters were written from sit at the repository root and are
+excluded by `.gitignore`. They are the material, not the product, and they are
+not ours to redistribute. Each tier's front matter names the sections it
+follows, so a reader can go to the book.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

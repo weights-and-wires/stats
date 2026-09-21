@@ -1,0 +1,303 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+@import "highlight.js/styles/github-dark.min.css";
+
+@theme {
+  --color-ink-950: #08090b;
+  --color-ink-900: #0d0f12;
+  --color-ink-850: #13161b;
+  --color-ink-800: #1b1f26;
+  --color-ink-700: #262c35;
+  --color-ink-600: #3a424e;
+  --color-ink-500: #5c6673;
+  --color-ink-400: #7d8794;
+  --color-ink-300: #a5aeb9;
+  --color-ink-200: #cfd5dc;
+  --color-ink-100: #eaedf1;
+
+  /* One colour per tier. The whole interface takes the colour of the tier the
+     reader is on, so the altitude is never in doubt. */
+  --color-school-500: #45c49a;
+  --color-undergrad-500: #5b9dff;
+  --color-postgrad-500: #a98bfa;
+  --color-research-500: #f2a83c;
+
+  /* The live tier colour. `[data-tier]` below rebinds these, and every
+     utility built on them retints with no component knowing about it. */
+  --color-tier-500: var(--color-school-500);
+  --color-tier-400: color-mix(in oklab, var(--color-tier-500) 72%, white);
+  --color-tier-600: color-mix(in oklab, var(--color-tier-500) 78%, black);
+
+  --color-good-500: #45c49a;
+  --color-bad-500: #f2555a;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-serif: "Iowan Old Style", "Charter", "Georgia", ui-serif, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+[data-tier="school"] {
+  --color-tier-500: var(--color-school-500);
+}
+[data-tier="undergrad"] {
+  --color-tier-500: var(--color-undergrad-500);
+}
+[data-tier="postgrad"] {
+  --color-tier-500: var(--color-postgrad-500);
+}
+[data-tier="research"] {
+  --color-tier-500: var(--color-research-500);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  /* A mobile browser's toolbars shrink the visible area, and 100% resolves
+     against the larger initial containing block. Browsers without dvh ignore
+     this line and keep the percentage above. */
+  height: 100dvh;
+}
+
+body {
+  margin: 0;
+  /* The app scrolls inside its panes. Letting a pane's overscroll chain up to
+     the document is what triggers pull-to-refresh mid-chapter. */
+  overscroll-behavior: none;
+  /* A flat near-black reads as a void on a large screen. One low-opacity wash
+     in the live tier colour gives the page a light source and moves when the
+     reader changes altitude. */
+  background:
+    radial-gradient(
+      1100px 620px at 12% -10%,
+      color-mix(in oklab, var(--color-tier-500) 10%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(900px 520px at 95% 2%, rgb(255 255 255 / 3%), transparent 58%),
+    var(--color-ink-950);
+  background-attachment: fixed;
+  color: var(--color-ink-200);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 300ms ease;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-tier-500) 32%, transparent);
+  color: var(--color-ink-100);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-tier-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-700) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-ink-700);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-600);
+  background-clip: content-box;
+}
+
+/* The chapter body. Tailwind's typography plugin is not installed, so the
+   element rules a Markdown document needs live here. */
+.prose-chapter {
+  color: var(--color-ink-200);
+  font-size: 1.0625rem;
+  line-height: 1.78;
+}
+.prose-chapter > * + * {
+  margin-top: 1.1em;
+}
+.prose-chapter h2 {
+  font-size: 1.32rem;
+  font-weight: 620;
+  color: var(--color-ink-100);
+  margin-top: 2.4em;
+  padding-top: 1em;
+  border-top: 1px solid var(--color-ink-800);
+  letter-spacing: -0.012em;
+}
+.prose-chapter h3 {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--color-ink-100);
+  margin-top: 1.9em;
+}
+.prose-chapter p {
+  margin-block: 0;
+}
+.prose-chapter strong {
+  color: var(--color-ink-100);
+  font-weight: 600;
+}
+.prose-chapter em {
+  color: var(--color-ink-100);
+}
+.prose-chapter a {
+  color: var(--color-tier-400);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--color-tier-500) 45%, transparent);
+}
+.prose-chapter a:hover {
+  text-decoration-color: currentColor;
+}
+.prose-chapter ul,
+.prose-chapter ol {
+  padding-left: 1.4em;
+}
+.prose-chapter ul {
+  list-style: disc;
+}
+.prose-chapter ol {
+  list-style: decimal;
+}
+.prose-chapter li + li {
+  margin-top: 0.45em;
+}
+.prose-chapter li::marker {
+  color: color-mix(in oklab, var(--color-tier-500) 70%, var(--color-ink-500));
+}
+.prose-chapter code {
+  font-family: var(--font-mono);
+  font-size: 0.855em;
+  background: var(--color-ink-850);
+  border: 1px solid var(--color-ink-800);
+  border-radius: 5px;
+  padding: 0.1em 0.34em;
+  color: var(--color-ink-100);
+}
+.prose-chapter pre {
+  background: var(--color-ink-900);
+  border: 1px solid var(--color-ink-800);
+  border-radius: 10px;
+  padding: 0.95rem 1.1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.prose-chapter pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+.prose-chapter blockquote {
+  border-left: 3px solid color-mix(in oklab, var(--color-tier-500) 50%, transparent);
+  padding-left: 1rem;
+  color: var(--color-ink-300);
+}
+.prose-chapter table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.prose-chapter th,
+.prose-chapter td {
+  border: 1px solid var(--color-ink-800);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-chapter th {
+  background: var(--color-ink-900);
+  color: var(--color-ink-100);
+  font-weight: 600;
+}
+.prose-chapter hr {
+  border: none;
+  border-top: 1px solid var(--color-ink-800);
+}
+
+/* KaTeX takes the browser's text colour and a size that is too large beside
+   the body text. */
+.prose-chapter .katex {
+  font-size: 1.03em;
+}
+.prose-chapter .katex-display {
+  margin: 1.5em 0;
+  /* A wide equation scrolls inside its own box rather than widening the page,
+     which is how a phone reads the longer derivations. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding: 0.35em 0;
+}
+.prose-chapter .katex-display > .katex {
+  color: var(--color-ink-100);
+}
+
+/* The shared opening reads as the chapter's epigraph, so it is set apart from
+   the tier body it introduces. */
+.prose-opening {
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  line-height: 1.7;
+  color: var(--color-ink-300);
+}
+.prose-opening > * + * {
+  margin-top: 0.9em;
+}
+.prose-opening p {
+  margin-block: 0;
+}
+.prose-opening strong {
+  color: var(--color-ink-100);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.appear {
+  animation: rise 180ms ease-out;
+}
+
+/* Inline Markdown, for a question that sits inside a button and still carries
+   mathematics. It inherits its size and colour from whatever encloses it. */
+.prose-inline .katex {
+  font-size: 1em;
+}
+.prose-inline code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--color-ink-850);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
