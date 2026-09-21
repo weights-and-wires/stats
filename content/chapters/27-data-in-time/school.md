@@ -8,7 +8,7 @@ questions:
     a: "This is the seasonal component: a fluctuation that repeats over a fixed period, here twelve months, and can be predicted once you know the calendar. A three-year rise tied to an economic boom is the cyclical component instead: it moves the series up or down for an extended, unpredictable length of time with no fixed period, driven by conditions in the wider economy rather than the calendar."
   - q: "Between 2020 and 2024 the price of a basket of goods rose, and the quantities people bought also changed, with buyers choosing less of the goods that got expensive. Would a Laspeyres index or a Paasche index tend to show the bigger price rise, and why?"
     a: "The Laspeyres index tends to show the bigger rise. It weights every year's prices by the base year's quantities, so it keeps applying the old, larger quantities of the goods that got expensive, and never lets a shift away from those goods pull the index down. The Paasche index weights by each year's own quantities, so it automatically gives less weight to the goods people bought less of, which is exactly the shift that softens the measured price rise."
-  - q: "A bottling line's X-bar chart has nineteen points sitting comfortably inside the control limits and a twentieth point that lands just outside the upper control limit. Should you shut down the line?"
+  - q: "A bottling line's X-bar chart has nineteen points sitting comfortably inside the control limits and a twentieth point that lands slightly beyond the upper control limit. Should you shut down the line?"
     a: "Investigate before shutting anything down. One point outside a three-sigma control limit is a signal that an assignable cause may have entered the process, such as a stuck valve or a new batch of raw material, and it is worth checking. The chart does not say what happened, only that something worth investigating probably did. If you find and fix an identifiable cause, the process returns to being governed only by chance variation; if you find nothing, treat the single point cautiously rather than reacting to ordinary chance variation as though it were a crisis."
   - q: "Why can a manufacturing process be in control by the definition a control chart uses, and still be making a product with the wrong average size?"
     a: "A control chart only tells you whether the variation you are seeing is the ordinary chance variation the process always has, or whether an assignable cause has changed something. A process that is stable and predictable, hence in control, can still be centred on the wrong target if it was set up incorrectly from the start; being in control describes consistency, not correctness. Fixing that requires resetting the process to the right target, a different question from whether the process is behaving consistently."
@@ -176,16 +176,16 @@ $$LCL = 501.9 - 2.19 = 499.71 \text{ ml}$$
 $$UCL_R = 2.282 \times 3.0 = 6.85 \text{ ml}, \qquad LCL_R = 0 \times 3.0 = 0$$
 
 **Step 6.** Plot and read. Hours 1 to 4 have means between 499.5 and 500.5,
-comfortably inside the X-bar chart's limits of 499.71 to 504.09, and their
-ranges of 2, 4, 3, and 3 all sit inside the R chart's limits of 0 to 6.85.
-Hour 5's mean, 509.5 ml, sits far above the upper control limit of 504.09 ml,
-while its range, 3 ml, is unremarkable.
+comfortably inside the X-bar chart's limits of 499.71 to 504.09, with ranges
+of 2, 4, 3, and 3, all inside the R chart's limits of 0 to 6.85. Hour 5's
+mean, 509.5 ml, sits far above the upper control limit, while its range, 3
+ml, is unremarkable.
 
 The signal is in the X-bar chart, not the R chart: the process shifted to a
-new, higher average fill without becoming any less consistent, which points
-towards something like a valve stuck partly open rather than a new source of
-random variation. Bright Springs should stop the line and inspect the filling
-valve used in hour 5, not the whole machine.
+higher average fill without becoming less consistent, pointing towards
+something like a valve stuck partly open rather than a new source of random
+variation. Bright Springs should stop the line and inspect the filling valve
+used in hour 5, not the whole machine.
 
 ## Common mistakes
 

@@ -57,11 +57,11 @@ for a unique, non-decreasing, bounded function $F$ on $[-\pi, \pi]$, the
 **spectral distribution function**. When $F$ has a density $f$, the
 **spectral density** decomposes the process's variance across frequencies:
 $\gamma_0 = \operatorname{Var}(X_t) = \int_{-\pi}^{\pi} f(\lambda)\, d\lambda$,
-and a peak in $f$ near a frequency $\lambda_0$ says the series has a strong
-periodic component near that frequency. The AR(1) process has spectral
-density $f(\lambda) = \sigma_\varepsilon^2 / (2\pi |1 - \phi e^{i\lambda}|^2)$,
-concentrated near $\lambda = 0$ when $\phi$ is close to 1, the
-frequency-domain statement of "a persistent AR(1) looks like a slow trend."
+and a peak near a frequency $\lambda_0$ says the series has a strong periodic
+component there. The AR(1) process has spectral density $f(\lambda) =
+\sigma_\varepsilon^2 / (2\pi |1 - \phi e^{i\lambda}|^2)$, concentrated near
+$\lambda = 0$ when $\phi$ is close to 1: the frequency-domain statement of "a
+persistent AR(1) looks like a slow trend."
 
 **Wold's decomposition theorem** states that every purely non-deterministic
 weakly stationary process can be written as
@@ -72,11 +72,11 @@ where $\{\varepsilon_t\}$ is white noise, specifically the one-step-ahead
 prediction errors from the best linear predictor of $X_t$ given its own past,
 and $V_t$ is a deterministic component perfectly predictable, in the $L^2$
 sense, from the process's own past. The proof projects $X_t$ onto the closed
-linear span of $\{X_s : s < t\}$, defines $\varepsilon_t$ as the residual of
-that projection, and iterates; Brockwell and Davis give the full argument.
-The consequence for this chapter is structural: an AR(1) or an MA(1) is not
-an arbitrary modelling choice, it is a truncation of the one representation
-every purely non-deterministic stationary process admits.
+linear span of $\{X_s : s < t\}$, defines $\varepsilon_t$ as the residual,
+and iterates; Brockwell and Davis give the full argument. The consequence
+for this chapter is structural: an AR(1) or an MA(1) is a truncation of the
+one representation every purely non-deterministic stationary process admits,
+not an arbitrary modelling choice.
 
 ## Ergodic theorems replacing the law of large numbers
 
