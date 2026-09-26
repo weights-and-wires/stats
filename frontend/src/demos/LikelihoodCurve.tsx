@@ -119,9 +119,9 @@ export default function LikelihoodCurve({ caption }: DemoProps) {
       <Plot xDomain={domain} yDomain={[-10, 0.6]} xLabel="θ" yLabel="log-likelihood − max">
         {() => (
           <>
-            <Curve points={curve} stroke="var(--color-tier-500)" />
-            <Rule x={mle} label="θ̂" colour="var(--color-tier-500)" dashed={false} />
-            <Rule x={TRUE_THETA[family]} label="true θ" colour="var(--color-ink-300)" />
+            <Curve points={curve} stroke="var(--tier)" />
+            <Rule x={mle} label="θ̂" colour="var(--tier)" dashed={false} />
+            <Rule x={TRUE_THETA[family]} label="true θ" colour="var(--ink-3)" />
           </>
         )}
       </Plot>

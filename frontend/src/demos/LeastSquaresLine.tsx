@@ -142,7 +142,7 @@ export default function LeastSquaresLine({ caption }: DemoProps) {
                     x2={scales.sx(x)}
                     y1={scales.sy(y)}
                     y2={scales.sy(fitted)}
-                    stroke="var(--color-bad-500)"
+                    stroke="var(--bad)"
                     strokeWidth={1.3}
                     strokeDasharray="3 2"
                   />
@@ -153,7 +153,7 @@ export default function LeastSquaresLine({ caption }: DemoProps) {
                 [X_DOMAIN[0], fit.intercept + fit.slope * X_DOMAIN[0]],
                 [X_DOMAIN[1], fit.intercept + fit.slope * X_DOMAIN[1]],
               ]}
-              stroke="var(--color-tier-500)"
+              stroke="var(--tier)"
               width={2.2}
             />
             {ladFit && (
@@ -162,7 +162,7 @@ export default function LeastSquaresLine({ caption }: DemoProps) {
                   [X_DOMAIN[0], ladFit.intercept + ladFit.slope * X_DOMAIN[0]],
                   [X_DOMAIN[1], ladFit.intercept + ladFit.slope * X_DOMAIN[1]],
                 ]}
-                stroke="var(--color-ink-300)"
+                stroke="var(--ink-3)"
                 dashed
                 width={1.6}
               />
@@ -174,8 +174,8 @@ export default function LeastSquaresLine({ caption }: DemoProps) {
       {showLad && (
         <Legend
           items={[
-            { label: "Least squares", colour: "var(--color-tier-500)" },
-            { label: "Least absolute deviations", colour: "var(--color-ink-300)", dashed: true },
+            { label: "Least squares", colour: "var(--tier)" },
+            { label: "Least absolute deviations", colour: "var(--ink-3)", dashed: true },
           ]}
         />
       )}

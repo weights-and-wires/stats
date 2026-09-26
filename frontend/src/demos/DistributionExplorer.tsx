@@ -164,7 +164,7 @@ export default function DistributionExplorer({ caption }: DemoProps) {
         </>
       }
     >
-      <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-500">
+      <p className="text-[12px] font-medium text-ink-3">
         {discrete ? "Probability mass" : "Probability density"}
       </p>
       <Plot xDomain={domain} yDomain={[0, yMax]} xLabel="x" yLabel={discrete ? "P(X = x)" : "f(x)"}>
@@ -173,16 +173,16 @@ export default function DistributionExplorer({ caption }: DemoProps) {
             {discrete ? (
               <Bars bins={bins} />
             ) : (
-              <Curve points={curve} fill="color-mix(in oklab, var(--color-tier-500) 18%, transparent)" />
+              <Curve points={curve} fill="color-mix(in oklab, var(--tier) 18%, transparent)" />
             )}
-            <Rule x={mean} label={`μ=${fmt(mean)}`} colour="var(--color-ink-300)" />
+            <Rule x={mean} label={`μ=${fmt(mean)}`} colour="var(--ink-3)" />
           </>
         )}
       </Plot>
       <Legend
         items={[
-          { label: discrete ? "mass function (bars)" : "density (curve)", colour: "var(--color-tier-500)" },
-          { label: "mean", colour: "var(--color-ink-300)", dashed: true },
+          { label: discrete ? "mass function (bars)" : "density (curve)", colour: "var(--tier)" },
+          { label: "mean", colour: "var(--ink-3)", dashed: true },
         ]}
       />
       <Readouts>
@@ -191,7 +191,7 @@ export default function DistributionExplorer({ caption }: DemoProps) {
         <Readout label="SD" value={fmt(Math.sqrt(variance))} />
         <Readout label="Support" value={support} />
       </Readouts>
-      <p className="mt-3 text-[12px] leading-snug text-ink-400">
+      <p className="mt-3 text-[13px] leading-snug text-ink-3">
         {discrete
           ? "A discrete family only ever lands on whole values, so its bars sit at isolated points with gaps between them."
           : "A continuous family can land anywhere in its support, so it draws as an unbroken curve rather than separate bars."}

@@ -1,15 +1,37 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)" />
     <title>Statistics — chance and evidence</title>
     <meta
       name="description"
       content="Statistics from class 12 to the research frontier. Twenty-eight chapters, each written four times: for a school student, an undergraduate, a postgraduate, and a researcher."
     />
+    <script>
+      // Apply the stored theme and reading level before the first paint.
+      // src/lib/theme.ts and src/lib/progress.ts own the same keys and keep
+      // them in step afterwards.
+      (function () {
+        var mode = null;
+        var tier = null;
+        try {
+          mode = localStorage.getItem("stats.theme");
+          tier = localStorage.getItem("stats.tier");
+        } catch (e) {}
+        var dark =
+          mode === "dark" ||
+          (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = dark ? "dark" : "light";
+        if (tier) root.dataset.tier = tier;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

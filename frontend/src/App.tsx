@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import Mark from "./components/Mark";
@@ -9,6 +9,7 @@ import ChapterPage from "./pages/ChapterPage";
 import Contents from "./pages/Contents";
 import { api, type Part, type Tier, type TierInfo } from "./lib/api";
 import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/progress";
+import { useTheme, type ThemeMode } from "./lib/theme";
 
 const COLLAPSED_KEY = "stats.sidebar.collapsed";
 
@@ -45,9 +46,8 @@ export default function App() {
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
-  // The tier is the one piece of reader state worth keeping, and it is also
-  // what paints the interface, so it goes on the document element where the
-  // CSS variables can see it.
+  // The tier is the one piece of reader state worth keeping. It goes on the
+  // document element so the demos and the level markers can draw in it.
   useEffect(() => {
     document.documentElement.setAttribute("data-tier", tier);
     saveTier(tier);
@@ -105,15 +105,17 @@ export default function App() {
 
   const isRead = useCallback((slug: string) => read[slug], [read]);
 
+  const onChapter = location.pathname.startsWith("/chapters/");
+
   return (
-    <div className="flex h-full flex-col">
-      <header className="z-40 flex shrink-0 items-center gap-2 border-b border-ink-800 bg-ink-900/85 px-3 py-2 backdrop-blur-md">
+    <div className="flex h-full flex-col bg-canvas">
+      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Hide the contents" : "Show the contents"}
           aria-expanded={menuOpen}
-          className="flex size-10 items-center justify-center rounded-md text-ink-400 transition hover:bg-ink-850 hover:text-ink-200 lg:hidden"
+          className="icon-btn lg:hidden"
         >
           <MenuIcon />
         </button>
@@ -124,44 +126,55 @@ export default function App() {
           aria-label={collapsed ? "Show the contents" : "Hide the contents"}
           aria-expanded={!collapsed}
           title={`${collapsed ? "Show" : "Hide"} the contents (Cmd or Ctrl with B)`}
-          className="hidden rounded-md p-1.5 text-ink-400 transition hover:bg-ink-850 hover:text-ink-200 lg:block"
+          className="icon-btn hidden lg:inline-flex"
         >
           <PanelIcon open={!collapsed} />
         </button>
 
         <Link
           to="/"
-          className="flex min-h-10 items-center gap-2 rounded-md py-0.5 pr-1.5 transition hover:opacity-85 lg:min-h-0"
+          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 lg:min-h-8"
+          aria-label="Statistics, book contents"
         >
-          <span className="flex size-6 items-center justify-center rounded-md bg-ink-850 ring-1 ring-ink-800">
-            <Mark size={14} />
-          </span>
-          <span className="text-[13px] font-medium tracking-tight text-ink-100">
+          <Mark size={20} />
+          <span className="font-serif text-[15.5px] font-semibold tracking-tight text-ink">
             Statistics
           </span>
         </Link>
 
+        {onChapter && (
+          <Link
+            to="/"
+            className="ml-1 hidden rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:text-ink sm:block"
+          >
+            Contents
+          </Link>
+        )}
+
         <div className="flex-1" />
+
+        {!onChapter && (
+          <div className="mr-1.5 hidden md:block">
+            <TierSwitch tier={tier} onChange={setTier} info={tierInfo} />
+          </div>
+        )}
 
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
           aria-label="Search the book"
-          className="flex items-center gap-2 rounded-md border border-ink-800 bg-ink-850 px-2.5 py-1.5 text-ink-500 transition hover:border-ink-700 hover:text-ink-300"
+          title="Search the book (Cmd or Ctrl with K)"
+          className="flex min-h-10 items-center gap-2 rounded-md px-2 text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink sm:min-w-44 sm:bg-raise sm:shadow-[inset_0_0_0_1px_var(--rule-strong)] sm:hover:bg-raise sm:hover:shadow-[inset_0_0_0_1px_var(--ink-4)] lg:min-h-8"
         >
-          <svg width="13" height="13" viewBox="0 0 12 12" aria-hidden>
-            <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden>
+            <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.2" fill="none" />
+            <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
-          <span className="hidden text-[12px] sm:block">Search</span>
-          <kbd className="hidden rounded border border-ink-700 px-1 font-mono text-[9.5px] md:block">
-            ⌘K
-          </kbd>
+          <span className="hidden flex-1 text-left text-[13px] text-ink-4 sm:block">Search</span>
+          <span className="kbd hidden md:inline-flex">⌘K</span>
         </button>
 
-        <div className="hidden sm:block">
-          <TierSwitch tier={tier} onChange={setTier} info={tierInfo} />
-        </div>
+        <AppearanceMenu />
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -217,15 +230,79 @@ export default function App() {
   );
 }
 
+const THEMES: { mode: ThemeMode; label: string }[] = [
+  { mode: "system", label: "Match the system" },
+  { mode: "light", label: "Light" },
+  { mode: "dark", label: "Dark" },
+];
+
+/** Light, dark, or the system's choice, behind one small button. */
+function AppearanceMenu() {
+  const [open, setOpen] = useState(false);
+  const { mode, resolved, setMode } = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Appearance"
+        title="Appearance"
+        className="icon-btn"
+      >
+        {resolved === "dark" ? <MoonIcon /> : <SunIcon />}
+      </button>
+
+      {open && (
+        <div role="menu" className="menu fade-in absolute right-0 top-[calc(100%+6px)] z-50 w-52">
+          <p className="px-2.5 pb-1 pt-1.5 text-[11.5px] font-medium text-ink-3">Appearance</p>
+          {THEMES.map((theme) => (
+            <button
+              key={theme.mode}
+              type="button"
+              role="menuitemradio"
+              aria-checked={mode === theme.mode}
+              onClick={() => {
+                setMode(theme.mode);
+                setOpen(false);
+              }}
+              className="menu-item"
+            >
+              <span className="w-3 text-accent" aria-hidden>
+                {mode === theme.mode ? "✓" : ""}
+              </span>
+              {theme.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MenuIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
-      <path
-        d="M2 4h12M2 8h12M2 12h12"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -234,17 +311,36 @@ function MenuIcon() {
 function PanelIcon({ open }: { open: boolean }) {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <rect
-        x="1.75"
-        y="2.75"
-        width="12.5"
-        height="10.5"
-        rx="2"
+      <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M6.25 3v10" stroke="currentColor" strokeWidth="1.3" />
+      {open && <rect x="2.5" y="3.5" width="3.1" height="9" rx="0.8" fill="currentColor" opacity="0.35" />}
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <circle cx="8" cy="8" r="2.9" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.3"
+        strokeLinecap="round"
       />
-      <path d="M6.25 3v10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      {open && <rect x="2.5" y="3.5" width="3" height="9" rx="1" fill="currentColor" />}
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path
+        d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

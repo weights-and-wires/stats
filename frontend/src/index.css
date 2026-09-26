@@ -1,303 +1,845 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
-@import "highlight.js/styles/github-dark.min.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
 
-@theme {
-  --color-ink-950: #08090b;
-  --color-ink-900: #0d0f12;
-  --color-ink-850: #13161b;
-  --color-ink-800: #1b1f26;
-  --color-ink-700: #262c35;
-  --color-ink-600: #3a424e;
-  --color-ink-500: #5c6673;
-  --color-ink-400: #7d8794;
-  --color-ink-300: #a5aeb9;
-  --color-ink-200: #cfd5dc;
-  --color-ink-100: #eaedf1;
+/* ------------------------------------------------------------------------
+   Tokens. Components name a role (canvas, rule, ink-3) and never a raw
+   colour, so the light and dark themes differ only in the two blocks below.
+   The palette is the one the machine learning course uses, so the two sites
+   read as one shelf.
+   ------------------------------------------------------------------------ */
 
-  /* One colour per tier. The whole interface takes the colour of the tier the
-     reader is on, so the altitude is never in doubt. */
-  --color-school-500: #45c49a;
-  --color-undergrad-500: #5b9dff;
-  --color-postgrad-500: #a98bfa;
-  --color-research-500: #f2a83c;
+:root,
+[data-theme="light"] {
+  --canvas: #fcfbf8;
+  --chrome: #f5f3ee;
+  --sunk: #f0eee7;
+  --raise: #ffffff;
+  --rule: #e6e3da;
+  --rule-strong: #d4d0c4;
 
-  /* The live tier colour. `[data-tier]` below rebinds these, and every
-     utility built on them retints with no component knowing about it. */
-  --color-tier-500: var(--color-school-500);
-  --color-tier-400: color-mix(in oklab, var(--color-tier-500) 72%, white);
-  --color-tier-600: color-mix(in oklab, var(--color-tier-500) 78%, black);
+  --ink: #1c1b18;
+  --ink-2: #37352f;
+  --ink-3: #6b675d;
+  --ink-4: #9a9589;
 
-  --color-good-500: #45c49a;
-  --color-bad-500: #f2555a;
+  --accent: #2b59c3;
+  --good: #1b7a4a;
+  --bad: #b3261e;
+  --warn: #975a00;
+  --mark: #fae7a0;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    sans-serif;
-  --font-serif: "Iowan Old Style", "Charter", "Georgia", ui-serif, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* One colour per reading level, taken from the same palette as the
+     semantic colours so no tier shouts louder than the text. */
+  --school: #1b7a4a;
+  --undergrad: #2b59c3;
+  --postgrad: #7b3fa0;
+  --research: #975a00;
+
+  --primary: #1c1b18;
+  --on-primary: #fcfbf8;
+  --shadow: 0 1px 2px rgb(28 27 24 / 0.05), 0 8px 24px -8px rgb(28 27 24 / 0.14);
+
+  --hl-keyword: #7b3fa0;
+  --hl-string: #2d7a36;
+  --hl-number: #a85300;
+  --hl-comment: #8c887d;
+  --hl-title: #2b59c3;
+  --hl-builtin: #0d6b78;
+  --hl-meta: #6b675d;
 }
 
+[data-theme="dark"] {
+  --canvas: #1a1a18;
+  --chrome: #151513;
+  --sunk: #22221f;
+  --raise: #242421;
+  --rule: #2e2d29;
+  --rule-strong: #3d3c37;
+
+  --ink: #eeece6;
+  --ink-2: #d3d0c7;
+  --ink-3: #a19d92;
+  --ink-4: #75726a;
+
+  --accent: #8cadff;
+  --good: #5fc48f;
+  --bad: #f08074;
+  --warn: #e3a94f;
+  --mark: rgb(227 169 79 / 0.3);
+
+  --school: #5fc48f;
+  --undergrad: #8cadff;
+  --postgrad: #c9a3ee;
+  --research: #e3a94f;
+
+  --primary: #eeece6;
+  --on-primary: #1a1a18;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -10px rgb(0 0 0 / 0.6);
+
+  --hl-keyword: #c9a3ee;
+  --hl-string: #a3d69c;
+  --hl-number: #efb46c;
+  --hl-comment: #7f7c72;
+  --hl-title: #8cadff;
+  --hl-builtin: #7fd0d8;
+  --hl-meta: #a19d92;
+}
+
+/* The live tier. App.tsx sets `data-tier` on <html>; everything drawn in
+   `tier` (the demos, the level marker, the reading bar) follows it. */
+:root {
+  --tier: var(--undergrad);
+}
 [data-tier="school"] {
-  --color-tier-500: var(--color-school-500);
+  --tier: var(--school);
 }
 [data-tier="undergrad"] {
-  --color-tier-500: var(--color-undergrad-500);
+  --tier: var(--undergrad);
 }
 [data-tier="postgrad"] {
-  --color-tier-500: var(--color-postgrad-500);
+  --tier: var(--postgrad);
 }
 [data-tier="research"] {
-  --color-tier-500: var(--color-research-500);
+  --tier: var(--research);
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  /* A mobile browser's toolbars shrink the visible area, and 100% resolves
-     against the larger initial containing block. Browsers without dvh ignore
-     this line and keep the percentage above. */
-  height: 100dvh;
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-chrome: var(--chrome);
+  --color-sunk: var(--sunk);
+  --color-raise: var(--raise);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-tier: var(--tier);
+  --color-school: var(--school);
+  --color-undergrad: var(--undergrad);
+  --color-postgrad: var(--postgrad);
+  --color-research: var(--research);
 }
 
-body {
-  margin: 0;
-  /* The app scrolls inside its panes. Letting a pane's overscroll chain up to
-     the document is what triggers pull-to-refresh mid-chapter. */
-  overscroll-behavior: none;
-  /* A flat near-black reads as a void on a large screen. One low-opacity wash
-     in the live tier colour gives the page a light source and moves when the
-     reader changes altitude. */
-  background:
-    radial-gradient(
-      1100px 620px at 12% -10%,
-      color-mix(in oklab, var(--color-tier-500) 10%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(900px 520px at 95% 2%, rgb(255 255 255 / 3%), transparent 58%),
-    var(--color-ink-950);
-  background-attachment: fixed;
-  color: var(--color-ink-200);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  transition: background-color 300ms ease;
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-::selection {
-  background: color-mix(in oklab, var(--color-tier-500) 32%, transparent);
-  color: var(--color-ink-100);
+/* ------------------------------------------------------------------------
+   Base.
+   ------------------------------------------------------------------------ */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    /* A mobile browser's toolbars shrink the visible area; 100% resolves
+       against the larger initial containing block and pushes the layout
+       off-screen. Browsers without dvh keep the percentage above. */
+    height: 100dvh;
+  }
+
+  body {
+    margin: 0;
+    /* The app scrolls inside its panes. Letting a pane's overscroll chain up
+       to the document is what triggers pull-to-refresh mid-chapter. */
+    overscroll-behavior: none;
+    background: var(--canvas);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--rule-strong);
+    border-radius: 6px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
 }
 
-*:focus-visible {
-  outline: 2px solid var(--color-tier-500);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
+/* Honour a reader who has asked the system for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-ink-700) transparent;
-}
-*::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-*::-webkit-scrollbar-thumb {
-  background: var(--color-ink-700);
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--color-ink-600);
-  background-clip: content-box;
+@layer components {
+  /* ----------------------------------------------------------------------
+     Controls shared across the app.
+     ---------------------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    border-radius: 6px;
+    padding: 0 0.75rem;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 120ms,
+      border-color 120ms,
+      color 120ms;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in oklab, var(--primary) 86%, var(--canvas));
+  }
+  .btn-secondary {
+    border: 1px solid var(--rule-strong);
+    background: var(--raise);
+    color: var(--ink);
+  }
+  .btn-secondary:not(:disabled):hover {
+    border-color: var(--ink-4);
+  }
+  .btn-ghost {
+    color: var(--ink-3);
+  }
+  .btn-ghost:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+  .btn-ghost[aria-pressed="true"],
+  .btn-ghost[aria-expanded="true"] {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+  /* A phone needs a finger-sized target; a desktop wants the dense toolbar. */
+  @media (max-width: 1023px) {
+    .btn {
+      min-height: 2.5rem;
+      padding: 0 0.9rem;
+    }
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--ink-3);
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+  .icon-btn:hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    color: var(--ink);
+  }
+  @media (max-width: 1023px) {
+    .icon-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    border-radius: 4px;
+    padding: 0.1rem 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ink-4);
+    box-shadow: inset 0 0 0 1px var(--rule-strong);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--rule-strong);
+    background: var(--raise);
+    padding: 0.55rem 0.7rem;
+    /* 16px on a phone: iOS Safari zooms in on a smaller field and never
+       zooms back out. */
+    font-size: 16px;
+    color: var(--ink);
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  @media (min-width: 640px) {
+    .field {
+      font-size: 14px;
+    }
+  }
+  .field::placeholder {
+    color: var(--ink-4);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+  }
+
+  .menu {
+    border: 1px solid var(--rule);
+    background: var(--raise);
+    border-radius: 8px;
+    padding: 0.3rem;
+    box-shadow: var(--shadow);
+  }
+  .menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 5px;
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .menu-item:hover {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+    color: var(--ink);
+  }
+  .menu-item[aria-current="true"],
+  .menu-item[aria-checked="true"] {
+    color: var(--ink);
+    font-weight: 550;
+  }
+
+  .fade-in {
+    animation: fade-in 140ms ease-out;
+  }
+
+  /* ----------------------------------------------------------------------
+     The chapter body. Tailwind's typography plugin is not installed, so the
+     element rules a Markdown document needs live here.
+     ---------------------------------------------------------------------- */
+
+  .lesson {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.075rem;
+    line-height: 1.68;
+    color: var(--ink-2);
+  }
+  .lesson > * + *,
+  .lesson .lesson-intro > * + *,
+  .lesson .lesson-section > * + *,
+  .lesson .worked > * + *,
+  .lesson .callout-body > * + * {
+    margin-top: 1em;
+  }
+  /* Zero specificity for the element, so the sibling spacing above still
+     reaches a paragraph that sits directly in the body. */
+  :where(.lesson) p {
+    margin-block: 0;
+  }
+  .lesson h2,
+  .lesson h3,
+  .lesson h4 {
+    font-family: var(--font-serif);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .lesson h2 {
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+  .lesson h3 {
+    font-size: 1.18rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-top: 1.9em;
+  }
+  .lesson h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: 1.6em;
+  }
+  .lesson strong {
+    color: var(--ink);
+    font-weight: 620;
+  }
+  .lesson em {
+    font-style: italic;
+  }
+  .lesson a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .lesson ul,
+  .lesson ol {
+    padding-left: 1.35em;
+  }
+  .lesson ul {
+    list-style: disc;
+  }
+  .lesson ol {
+    list-style: decimal;
+  }
+  .lesson li + li {
+    margin-top: 0.4em;
+  }
+  .lesson li::marker {
+    color: var(--ink-4);
+  }
+  /* A ligature turns `->` into one arrow glyph, which a reader copying the
+     code by eye would type wrong. */
+  .lesson code,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+  .lesson code {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    background: var(--sunk);
+    border-radius: 4px;
+    padding: 0.12em 0.34em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .lesson pre {
+    background: var(--sunk);
+    border-radius: 8px;
+    padding: 0.9rem 1.05rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+  .lesson pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+  .lesson blockquote {
+    border-left: 2px solid var(--rule-strong);
+    padding-left: 1rem;
+    color: var(--ink-3);
+  }
+  .lesson table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .lesson th,
+  .lesson td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.5rem 0.9rem 0.5rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .lesson th {
+    border-bottom-color: var(--rule-strong);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .lesson hr {
+    border: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .lesson .katex {
+    font-size: 1.06em;
+  }
+  .lesson .katex-display {
+    margin: 1.2em 0;
+    /* A wide equation scrolls inside its own box rather than widening the
+       page, which is how a phone reads the longer derivations. */
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    padding: 0.3em 0;
+    color: var(--ink);
+  }
+
+  /* The shared opening reads as the chapter's epigraph, a size up from the
+     tier body it introduces. */
+  .lesson-opening {
+    font-size: 1.16rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .lesson-opening > * + * {
+    margin-top: 0.9em;
+  }
+
+  /* Sections. Each `##` arrives wrapped in a <section> by rehypeChapter. */
+  .lesson-section {
+    margin-top: 3.25rem;
+    scroll-margin-top: 64px;
+    transition: opacity 240ms ease;
+  }
+  .h2-kicker {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ink-4);
+  }
+  .h2-num::before {
+    content: "§";
+    margin-right: 0.15em;
+  }
+  .h2-num {
+    font-variant-numeric: tabular-nums;
+    transition: color 200ms;
+  }
+  .h2-kind::before {
+    content: "·";
+    margin-right: 0.6rem;
+  }
+  .lesson-section[data-kind="concept"] .h2-kind {
+    display: none;
+  }
+  .h2-text {
+    display: block;
+  }
+  .lesson-section.is-read .h2-num {
+    color: var(--good);
+  }
+  .lesson-section[data-kind="pitfalls"] .h2-kind {
+    color: var(--bad);
+  }
+  .lesson-section[data-kind="example"] .h2-kind {
+    color: var(--warn);
+  }
+  .lesson-section[data-kind="stepup"] .h2-kind,
+  .lesson-section[data-kind="open"] .h2-kind {
+    color: var(--tier);
+  }
+
+  /* Focus mode dims every section but the one being read. */
+  .reader[data-focus] .lesson-intro:not(.is-current),
+  .reader[data-focus] .lesson-section:not(.is-current) {
+    opacity: 0.3;
+  }
+  .reader[data-focus] .lesson-section:not(.is-current):hover {
+    opacity: 0.65;
+  }
+
+  /* "What you already know" reads as a ticked checklist. */
+  .lesson-section[data-kind="recap"] > ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .lesson-section[data-kind="recap"] > ul > li {
+    position: relative;
+    padding-left: 1.6em;
+  }
+  .lesson-section[data-kind="recap"] > ul > li::before {
+    content: "✓";
+    position: absolute;
+    left: 0.1em;
+    color: var(--good);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  /* "Stepping up" points at the next level, so it sits in that level's
+     colour, quietly. */
+  .lesson-section[data-kind="stepup"] {
+    border-left: 2px solid color-mix(in oklab, var(--tier) 55%, transparent);
+    padding-left: 1.1rem;
+  }
+
+  /* Common mistakes and failing assumptions: one entry per failure mode. */
+  .lesson .pitfall {
+    border-left: 2px solid color-mix(in oklab, var(--bad) 55%, transparent);
+    padding-left: 1rem;
+  }
+  .lesson .pitfall .runin {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .lesson ul.pitfall-list,
+  .lesson ol.pitfall-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .lesson .pitfall-list > li + li {
+    margin-top: 1rem;
+  }
+
+  /* Worked examples, and whole sections that work one by hand. */
+  .lesson .worked,
+  .lesson-section[data-kind="example"] {
+    border-radius: 10px;
+    background: var(--chrome);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    padding: 1.15rem 1.3rem 1.3rem;
+  }
+  .lesson .worked {
+    margin-top: 2em !important;
+  }
+  .lesson .worked > h3 {
+    margin-top: 0.15rem;
+  }
+  .worked-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--warn);
+  }
+  .lesson .worked .formula,
+  .lesson-section[data-kind="example"] .formula,
+  .lesson .worked pre,
+  .lesson-section[data-kind="example"] pre,
+  .lesson .worked .codeblock,
+  .lesson-section[data-kind="example"] .codeblock {
+    background: var(--canvas);
+  }
+  .lesson .worked code,
+  .lesson-section[data-kind="example"] code {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+  }
+  .lesson .worked pre code,
+  .lesson-section[data-kind="example"] pre code {
+    background: none;
+  }
+
+  .lesson strong.runin {
+    color: var(--ink);
+  }
+
+  /* Terms the chapter defines: a highlighter stroke you can find again. */
+  .lesson strong.term {
+    background: linear-gradient(180deg, transparent 62%, var(--mark) 62%);
+    padding: 0 0.08em;
+    scroll-margin-top: 90px;
+  }
+
+  /* Display maths sits in a frame. */
+  .lesson .formula {
+    border-radius: 10px;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    padding: 0.1rem 1.2rem;
+    margin-block: 1.4em;
+  }
+  .lesson .formula > .katex-display {
+    margin: 0.85em 0;
+  }
+
+  /* Callouts from `> [!KEY]` and friends. */
+  .callout {
+    --c: var(--accent);
+    border-left: 3px solid var(--c);
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in oklab, var(--c) 6%, var(--canvas));
+    padding: 0.8rem 1.1rem 0.9rem 1rem;
+  }
+  .callout-key {
+    --c: var(--accent);
+  }
+  .callout-tip {
+    --c: var(--good);
+  }
+  .callout-warning {
+    --c: var(--warn);
+  }
+  .callout-label {
+    margin-bottom: 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c);
+  }
+  .callout-key .callout-body {
+    color: var(--ink);
+  }
+  .callout code {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+  }
+
+  /* Code blocks carry their language and a copy button. */
+  .codeblock {
+    border-radius: 8px;
+    background: var(--sunk);
+    overflow: hidden;
+  }
+  .codeblock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.45rem 0 1.05rem;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--ink-4);
+  }
+  .codeblock-bar button {
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    color: var(--ink-3);
+  }
+  .codeblock-bar button:hover {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    color: var(--ink);
+  }
+  .lesson .codeblock pre {
+    border-radius: 0;
+    margin: 0;
+    padding-top: 0.45rem;
+    background: transparent;
+  }
+
+  /* One sentence rendered on its own, such as a self-check question. It
+     inherits its size and colour from whatever encloses it. */
+  .lesson-inline {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+  .lesson-inline .katex {
+    font-size: 1em;
+  }
+
+  /* Self-check questions. */
+  .card {
+    border-radius: 8px;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    transition: box-shadow 150ms, background-color 150ms;
+  }
+  .card:hover {
+    box-shadow: inset 0 0 0 1px var(--rule-strong);
+  }
+  .card.is-open {
+    background: var(--chrome);
+  }
+
+  /* A demo keeps its own sans type inside the serif body. */
+  .lesson figure.demo {
+    font-family: var(--font-sans);
+  }
+
+  /* ----------------------------------------------------------------------
+     Syntax colours for chapter code, from the theme tokens above.
+     ---------------------------------------------------------------------- */
+
+  .hljs {
+    color: var(--ink);
+    background: transparent;
+  }
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-operator.hljs-keyword {
+    color: var(--hl-keyword);
+  }
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition {
+    color: var(--hl-string);
+  }
+  .hljs-number,
+  .hljs-literal,
+  .hljs-symbol {
+    color: var(--hl-number);
+  }
+  .hljs-comment,
+  .hljs-quote {
+    color: var(--hl-comment);
+    font-style: italic;
+  }
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-section {
+    color: var(--hl-title);
+  }
+  .hljs-built_in,
+  .hljs-type,
+  .hljs-title.class_ {
+    color: var(--hl-builtin);
+  }
+  .hljs-meta,
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-params,
+  .hljs-variable {
+    color: var(--hl-meta);
+  }
+  .hljs-deletion {
+    color: var(--bad);
+  }
 }
 
-/* The chapter body. Tailwind's typography plugin is not installed, so the
-   element rules a Markdown document needs live here. */
-.prose-chapter {
-  color: var(--color-ink-200);
-  font-size: 1.0625rem;
-  line-height: 1.78;
-}
-.prose-chapter > * + * {
-  margin-top: 1.1em;
-}
-.prose-chapter h2 {
-  font-size: 1.32rem;
-  font-weight: 620;
-  color: var(--color-ink-100);
-  margin-top: 2.4em;
-  padding-top: 1em;
-  border-top: 1px solid var(--color-ink-800);
-  letter-spacing: -0.012em;
-}
-.prose-chapter h3 {
-  font-size: 1.08rem;
-  font-weight: 600;
-  color: var(--color-ink-100);
-  margin-top: 1.9em;
-}
-.prose-chapter p {
-  margin-block: 0;
-}
-.prose-chapter strong {
-  color: var(--color-ink-100);
-  font-weight: 600;
-}
-.prose-chapter em {
-  color: var(--color-ink-100);
-}
-.prose-chapter a {
-  color: var(--color-tier-400);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in oklab, var(--color-tier-500) 45%, transparent);
-}
-.prose-chapter a:hover {
-  text-decoration-color: currentColor;
-}
-.prose-chapter ul,
-.prose-chapter ol {
-  padding-left: 1.4em;
-}
-.prose-chapter ul {
-  list-style: disc;
-}
-.prose-chapter ol {
-  list-style: decimal;
-}
-.prose-chapter li + li {
-  margin-top: 0.45em;
-}
-.prose-chapter li::marker {
-  color: color-mix(in oklab, var(--color-tier-500) 70%, var(--color-ink-500));
-}
-.prose-chapter code {
-  font-family: var(--font-mono);
-  font-size: 0.855em;
-  background: var(--color-ink-850);
-  border: 1px solid var(--color-ink-800);
-  border-radius: 5px;
-  padding: 0.1em 0.34em;
-  color: var(--color-ink-100);
-}
-.prose-chapter pre {
-  background: var(--color-ink-900);
-  border: 1px solid var(--color-ink-800);
-  border-radius: 10px;
-  padding: 0.95rem 1.1rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  font-size: 0.85rem;
-  line-height: 1.6;
-}
-.prose-chapter pre code {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: inherit;
-}
-.prose-chapter blockquote {
-  border-left: 3px solid color-mix(in oklab, var(--color-tier-500) 50%, transparent);
-  padding-left: 1rem;
-  color: var(--color-ink-300);
-}
-.prose-chapter table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  display: block;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-.prose-chapter th,
-.prose-chapter td {
-  border: 1px solid var(--color-ink-800);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-.prose-chapter th {
-  background: var(--color-ink-900);
-  color: var(--color-ink-100);
-  font-weight: 600;
-}
-.prose-chapter hr {
-  border: none;
-  border-top: 1px solid var(--color-ink-800);
-}
-
-/* KaTeX takes the browser's text colour and a size that is too large beside
-   the body text. */
-.prose-chapter .katex {
-  font-size: 1.03em;
-}
-.prose-chapter .katex-display {
-  margin: 1.5em 0;
-  /* A wide equation scrolls inside its own box rather than widening the page,
-     which is how a phone reads the longer derivations. */
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  padding: 0.35em 0;
-}
-.prose-chapter .katex-display > .katex {
-  color: var(--color-ink-100);
-}
-
-/* The shared opening reads as the chapter's epigraph, so it is set apart from
-   the tier body it introduces. */
-.prose-opening {
-  font-family: var(--font-serif);
-  font-size: 1.14rem;
-  line-height: 1.7;
-  color: var(--color-ink-300);
-}
-.prose-opening > * + * {
-  margin-top: 0.9em;
-}
-.prose-opening p {
-  margin-block: 0;
-}
-.prose-opening strong {
-  color: var(--color-ink-100);
-}
-
-@keyframes rise {
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(2px);
   }
   to {
     opacity: 1;
     transform: none;
   }
-}
-.appear {
-  animation: rise 180ms ease-out;
-}
-
-/* Inline Markdown, for a question that sits inside a button and still carries
-   mathematics. It inherits its size and colour from whatever encloses it. */
-.prose-inline .katex {
-  font-size: 1em;
-}
-.prose-inline code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: var(--color-ink-850);
-  border-radius: 4px;
-  padding: 0.05em 0.3em;
 }

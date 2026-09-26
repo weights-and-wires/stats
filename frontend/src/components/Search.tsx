@@ -2,20 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { api, type SearchHit, type Tier } from "../lib/api";
-
-const LABEL: Record<Tier, string> = {
-  school: "School",
-  undergrad: "Undergrad",
-  postgrad: "Postgrad",
-  research: "Research",
-};
-
-const SWATCH: Record<Tier, string> = {
-  school: "var(--color-school-500)",
-  undergrad: "var(--color-undergrad-500)",
-  postgrad: "var(--color-postgrad-500)",
-  research: "var(--color-research-500)",
-};
+import { TIER_LABEL, TierDot } from "./TierSwitch";
 
 /**
  * Search across every chapter, at every tier.
@@ -102,7 +89,7 @@ export default function Search({
         type="button"
         aria-label="Close search"
         onClick={onClose}
-        className="fixed inset-0 bg-ink-950/80 backdrop-blur-[3px]"
+        className="fixed inset-0 bg-black/30"
       />
 
       <div
@@ -110,12 +97,12 @@ export default function Search({
         aria-modal
         aria-label="Search the book"
         onKeyDown={onKeyDown}
-        className="appear relative w-full max-w-2xl overflow-hidden rounded-xl border border-ink-700 bg-ink-900 shadow-2xl shadow-ink-950/70"
+        className="menu fade-in relative w-full max-w-2xl overflow-hidden p-0!"
       >
-        <div className="flex items-center gap-3 border-b border-ink-800 px-4">
-          <svg width="15" height="15" viewBox="0 0 12 12" aria-hidden className="text-ink-500">
-            <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.3" fill="none" />
-            <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        <div className="flex items-center gap-3 border-b border-rule px-4">
+          <svg width="15" height="15" viewBox="0 0 12 12" aria-hidden className="text-ink-4">
+            <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.2" fill="none" />
+            <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
           <input
             ref={input}
@@ -124,61 +111,44 @@ export default function Search({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search every chapter, at every level"
             aria-label="Search every chapter"
-            className="flex-1 bg-transparent py-3.5 text-[15px] text-ink-100 placeholder:text-ink-600 focus:outline-none"
+            className="flex-1 bg-transparent py-3.5 text-[16px] text-ink placeholder:text-ink-4 focus:outline-none sm:text-[15px]"
           />
-          <kbd className="hidden rounded border border-ink-700 px-1.5 py-0.5 font-mono text-[10px] text-ink-500 sm:block">
-            esc
-          </kbd>
+          <span className="kbd hidden sm:inline-flex">esc</span>
         </div>
 
-        <div className="max-h-[52vh] overflow-y-auto overscroll-contain p-2">
+        <div className="max-h-[52vh] overflow-y-auto overscroll-contain p-1.5">
           {query.trim().length < 2 && (
-            <p className="px-3 py-8 text-center text-[13px] text-ink-600">
-              Type at least two characters.
-            </p>
+            <p className="px-3 py-8 text-center text-[13px] text-ink-4">Type at least two characters.</p>
           )}
           {query.trim().length >= 2 && hits.length === 0 && (
-            <p className="px-3 py-8 text-center text-[13px] text-ink-600">
-              Nothing in the book matches that.
-            </p>
+            <p className="px-3 py-8 text-center text-[13px] text-ink-4">Nothing in the book matches that.</p>
           )}
           {hits.map((hit, index) => (
             <div
               key={hit.slug}
-              className={`rounded-lg px-3 py-2.5 transition ${
-                index === cursor ? "bg-ink-850" : ""
+              className={`rounded-md px-3 py-2.5 transition-colors ${
+                index === cursor ? "bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]" : ""
               }`}
               onMouseEnter={() => setCursor(index)}
             >
-              <button
-                type="button"
-                onClick={() => go(hit)}
-                className="block w-full text-left"
-              >
-                <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-500">
-                  {hit.part}
-                </span>
-                <span className="mt-0.5 block text-[14.5px] font-medium text-ink-100">
-                  {hit.title}
-                </span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-400">
+              <button type="button" onClick={() => go(hit)} className="block w-full text-left">
+                <span className="text-[12px] text-ink-4">{hit.part}</span>
+                <span className="mt-0.5 block text-[14.5px] font-medium text-ink">{hit.title}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-3">
                   {hit.question || hit.summary}
                 </span>
               </button>
-              <div className="mt-1.5 flex flex-wrap gap-1">
+              <div className="mt-2 flex flex-wrap gap-1">
                 {hit.tiers.map((tier) => (
                   <button
                     key={tier}
                     type="button"
                     onClick={() => go(hit, tier)}
-                    title={`Open this chapter at the ${LABEL[tier].toLowerCase()} level`}
-                    className="flex items-center gap-1 rounded border border-ink-800 px-1.5 py-0.5 text-[10.5px] text-ink-400 transition hover:border-ink-600 hover:text-ink-200"
+                    title={`Open this chapter at the ${TIER_LABEL[tier].toLowerCase()} level`}
+                    className="flex min-h-6 items-center gap-1.5 rounded-md px-2 text-[12px] text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise hover:text-ink"
                   >
-                    <span
-                      className="size-1 rounded-full"
-                      style={{ background: SWATCH[tier] }}
-                    />
-                    {LABEL[tier]}
+                    <TierDot tier={tier} />
+                    {TIER_LABEL[tier]}
                   </button>
                 ))}
               </div>

@@ -114,17 +114,17 @@ export default function BayesUpdater({ caption }: DemoProps) {
       <Plot xDomain={[0, 1]} yDomain={[0, yMax]} xLabel="bias, p" yLabel="density">
         {() => (
           <>
-            <Curve points={priorCurve} stroke="var(--color-ink-400)" dashed width={1.6} />
-            <Curve points={postCurve} stroke="var(--color-tier-500)" width={2.2} />
-            <Rule x={trueP} label={`true p = ${fmt(trueP, 2)}`} colour="var(--color-bad-500)" />
+            <Curve points={priorCurve} stroke="var(--ink-3)" dashed width={1.6} />
+            <Curve points={postCurve} stroke="var(--tier)" width={2.2} />
+            <Rule x={trueP} label={`true p = ${fmt(trueP, 2)}`} colour="var(--bad)" />
           </>
         )}
       </Plot>
       <Legend
         items={[
-          { label: "Prior", colour: "var(--color-ink-400)", dashed: true },
-          { label: "Posterior", colour: "var(--color-tier-500)" },
-          { label: "True bias", colour: "var(--color-bad-500)", dashed: true },
+          { label: "Prior", colour: "var(--ink-3)", dashed: true },
+          { label: "Posterior", colour: "var(--tier)" },
+          { label: "True bias", colour: "var(--bad)", dashed: true },
         ]}
       />
       <Readouts>

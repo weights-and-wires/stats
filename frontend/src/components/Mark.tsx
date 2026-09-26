@@ -1,24 +1,24 @@
 /**
- * The site mark: a sample, and the curve it is a sample from.
- *
- * The bars are the data you have and the curve is the thing you are reasoning
- * about, which is the whole subject in one picture. The curve takes the live
- * tier colour, so the mark changes altitude with the reader.
+ * The site mark: a sample, and the curve it is a sample from, on the same
+ * rounded tile the machine learning course uses. The bars are the data you
+ * have and the curve is the thing you are reasoning about. The favicon in
+ * public/favicon.svg draws the same shape.
  */
-export default function Mark({ size = 16 }: { size?: number }) {
+export default function Mark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="2.5" y="15" width="3" height="6" rx="0.8" fill="var(--color-ink-600)" />
-      <rect x="6.75" y="11" width="3" height="10" rx="0.8" fill="var(--color-ink-500)" />
-      <rect x="11" y="7.5" width="3" height="13.5" rx="0.8" fill="var(--color-ink-400)" />
-      <rect x="15.25" y="12.5" width="3" height="8.5" rx="0.8" fill="var(--color-ink-500)" />
-      <rect x="19.5" y="17" width="2.5" height="4" rx="0.8" fill="var(--color-ink-600)" />
+      <rect width="24" height="24" rx="6" fill="var(--primary)" />
+      <g fill="var(--on-primary)" opacity="0.45">
+        <rect x="5" y="14" width="2.4" height="5.5" rx="0.6" />
+        <rect x="8.6" y="11" width="2.4" height="8.5" rx="0.6" />
+        <rect x="12.2" y="8.5" width="2.4" height="11" rx="0.6" />
+        <rect x="15.8" y="12" width="2.4" height="7.5" rx="0.6" />
+      </g>
       <path
-        d="M1.5 18.5C5 18.5 5.5 4.5 12 4.5s7 14 10.5 14"
-        stroke="var(--color-tier-500)"
+        d="M3.5 17.5C6.5 17.5 7.5 6 12.6 6s6 11.5 8.4 11.5"
+        stroke="var(--on-primary)"
         strokeWidth="1.6"
         strokeLinecap="round"
-        fill="none"
       />
     </svg>
   );

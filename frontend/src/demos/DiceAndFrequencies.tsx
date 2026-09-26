@@ -108,7 +108,7 @@ export default function DiceAndFrequencies({ caption }: DemoProps) {
             />
             <Curve
               points={faceList.map((f): [number, number] => [f, trueProbability(f, mode)])}
-              stroke="var(--color-ink-300)"
+              stroke="var(--ink-3)"
               dashed
             />
           </>
@@ -116,8 +116,8 @@ export default function DiceAndFrequencies({ caption }: DemoProps) {
       </Plot>
       <Legend
         items={[
-          { label: "relative frequency", colour: "var(--color-tier-500)" },
-          { label: "true probability", colour: "var(--color-ink-300)", dashed: true },
+          { label: "relative frequency", colour: "var(--tier)" },
+          { label: "true probability", colour: "var(--ink-3)", dashed: true },
         ]}
       />
       <Readouts>
@@ -129,7 +129,7 @@ export default function DiceAndFrequencies({ caption }: DemoProps) {
           tone={totalRolls > 0 && maxGap < 0.02 ? "good" : "plain"}
         />
       </Readouts>
-      <p className="mt-3 text-[12px] leading-snug text-ink-400">
+      <p className="mt-3 text-[13px] leading-snug text-ink-3">
         Roll more, and the bars creep toward the dashed line, but they never land on it. The gap
         shrinks on average, not on every roll, and it never quite reaches zero.
       </p>

@@ -94,12 +94,12 @@ export default function LlnRunningMean({ caption }: DemoProps) {
   const padY = (hi - lo) * 0.15;
 
   const legendItems: { label: string; colour: string; dashed?: boolean }[] = [
-    { label: "running mean", colour: "var(--color-tier-500)" },
+    { label: "running mean", colour: "var(--tier)" },
   ];
   if (stats) {
     legendItems.push(
-      { label: "true mean", colour: "var(--color-ink-300)", dashed: true },
-      { label: "±2σ/√n", colour: "var(--color-ink-500)", dashed: true },
+      { label: "true mean", colour: "var(--ink-3)", dashed: true },
+      { label: "±2σ/√n", colour: "var(--ink-3)", dashed: true },
     );
   }
 
@@ -137,21 +137,21 @@ export default function LlnRunningMean({ caption }: DemoProps) {
                         p.n,
                         stats.mean + (sign * 2 * stats.sigma) / Math.sqrt(p.n),
                       ])}
-                      stroke="var(--color-ink-500)"
+                      stroke="var(--ink-3)"
                       dashed
                       width={1}
                     />
                   ))}
                   <Curve
                     points={[[1, stats.mean], [xMax, stats.mean]]}
-                    stroke="var(--color-ink-300)"
+                    stroke="var(--ink-3)"
                     dashed
                   />
                 </>
               )}
               <Curve
                 points={path.map((p): [number, number] => [p.n, p.mean])}
-                stroke="var(--color-tier-500)"
+                stroke="var(--tier)"
                 width={1.6}
               />
             </>
@@ -166,7 +166,7 @@ export default function LlnRunningMean({ caption }: DemoProps) {
         <Readout label="Distance" value={stats && last ? fmt(Math.abs(last.mean - stats.mean)) : "—"} />
       </Readouts>
       {population === "cauchy" && (
-        <p className="mt-3 text-[12px] leading-snug text-ink-400">
+        <p className="mt-3 text-[13px] leading-snug text-ink-3">
           The Cauchy distribution has no mean: its tails are so heavy that the defining sum never
           converges. Add more samples and the line keeps lurching, because there is no true mean
           for it to settle towards.

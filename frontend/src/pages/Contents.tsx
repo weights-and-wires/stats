@@ -1,16 +1,10 @@
 import { Link } from "react-router-dom";
 
-import Mark from "../components/Mark";
-import TierSwitch from "../components/TierSwitch";
+import ReadMark from "../components/ReadMark";
+import { TierDot } from "../components/TierSwitch";
 import { TIERS, type Part, type Tier, type TierInfo } from "../lib/api";
+import { splitPart } from "../lib/parts";
 import type { ReadMap } from "../lib/progress";
-
-const SWATCH: Record<Tier, string> = {
-  school: "var(--color-school-500)",
-  undergrad: "var(--color-undergrad-500)",
-  postgrad: "var(--color-postgrad-500)",
-  research: "var(--color-research-500)",
-};
 
 export default function Contents({
   parts,
@@ -28,40 +22,51 @@ export default function Contents({
   const chapters = parts.flatMap((part) => part.chapters);
   const next = chapters.find((chapter) => !read[chapter.slug]) ?? chapters[0];
   const done = chapters.filter((chapter) => read[chapter.slug]).length;
+  const nextNumber = next ? chapters.indexOf(next) + 1 : 0;
+  const tierLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? tier;
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 lg:py-16">
-        <header className="max-w-3xl">
-          <div className="flex items-center gap-2">
-            <Mark size={18} />
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-ink-400">
-              Chance and evidence
-            </p>
-          </div>
-          <h1 className="mt-3 text-[2.6rem] font-semibold leading-[1.08] tracking-tight text-ink-100 sm:text-[3.2rem]">
-            Statistics, four times over.
+      <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
+        <header>
+          <h1 className="font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink sm:text-[2.5rem]">
+            Statistics, four times over
           </h1>
-          <p className="mt-4 text-[1.05rem] leading-relaxed text-ink-300">
+          <p className="mt-3 max-w-[38rem] font-serif text-[1.08rem] leading-relaxed text-ink-3">
             Twenty-eight chapters that run from a table of numbers to the
-            research frontier. Every chapter is written four times: once for a
-            school student, once for an undergraduate, once for a postgraduate,
-            and once for someone choosing a research problem.
+            research frontier. Every chapter is written four times: for a
+            school student, an undergraduate, a postgraduate, and someone
+            choosing a research problem.
           </p>
-          <p className="mt-3 text-[1.05rem] leading-relaxed text-ink-400">
+          <p className="mt-3 max-w-[38rem] font-serif text-[1.08rem] leading-relaxed text-ink-3">
             Read one level straight through and you have read a whole book at
             that level. Stay on one chapter and climb, and you meet the same
-            idea four times, each time with the scaffolding the level below had
-            to leave out. Nothing on the way up says the level below was wrong.
+            idea again with the scaffolding the level below had to leave out.
           </p>
+
+          {chapters.length > 0 && (
+            <div className="mt-7 max-w-md">
+              <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="text-ink-2">
+                  <span className="font-semibold tabular-nums text-ink">{done}</span> of{" "}
+                  {chapters.length} chapters read
+                </span>
+              </div>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule">
+                <div
+                  className="h-full rounded-full bg-good transition-[width] duration-500"
+                  style={{ width: `${(done / chapters.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
         </header>
 
-        <section className="mt-9">
-          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">
-            Pick your altitude
-          </p>
-          <TierSwitch tier={tier} onChange={onTier} info={tierInfo} size="large" />
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-10" aria-labelledby="levels">
+          <h2 id="levels" className="border-b border-rule-strong pb-2 font-serif text-[1.2rem] font-semibold text-ink">
+            Pick your level
+          </h2>
+          <div role="radiogroup" aria-labelledby="levels" className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {TIERS.map((value) => {
               const info = tierInfo.find((entry) => entry.tier === value);
               const active = value === tier;
@@ -69,23 +74,23 @@ export default function Contents({
                 <button
                   key={value}
                   type="button"
+                  role="radio"
+                  aria-checked={active}
                   onClick={() => onTier(value)}
-                  className={`rounded-lg border p-3.5 text-left transition ${
+                  className={`rounded-lg px-4 py-3.5 text-left transition-[box-shadow,background-color] ${
                     active
-                      ? "border-tier-500/40 bg-tier-500/8"
-                      : "border-ink-800 bg-ink-900/50 hover:border-ink-700"
+                      ? "bg-raise shadow-[inset_0_0_0_1px_var(--ink-4)]"
+                      : "shadow-[inset_0_0_0_1px_var(--rule)] hover:bg-raise hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ background: SWATCH[value], opacity: active ? 1 : 0.5 }}
-                    />
-                    <span className="text-[13px] font-medium text-ink-100">
+                    <TierDot tier={value} dim={!active} />
+                    <span className="flex-1 text-[14px] font-semibold text-ink">
                       {info?.label ?? value}
                     </span>
+                    {active && <span className="text-[12px] text-ink-3">Reading</span>}
                   </span>
-                  <span className="mt-1.5 block text-[12px] leading-snug text-ink-400">
+                  <span className="mt-1 block text-[13px] leading-snug text-ink-3">
                     {info?.blurb}
                   </span>
                 </button>
@@ -97,84 +102,83 @@ export default function Contents({
         {next && (
           <Link
             to={`/chapters/${next.slug}`}
-            className="group mt-9 flex items-center gap-4 rounded-xl border border-tier-500/30 bg-gradient-to-br from-tier-500/12 to-tier-500/4 p-5 transition hover:border-tier-500/55 hover:from-tier-500/18"
+            className="group mt-9 flex flex-col gap-4 rounded-xl border border-rule bg-raise p-5 transition-colors hover:border-rule-strong sm:flex-row sm:items-center sm:gap-6"
           >
             <span className="min-w-0 flex-1">
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-tier-400">
-                {done > 0 ? `Carry on — ${done} of ${chapters.length} read` : "Start at the beginning"}
+              <span className="block text-[12.5px] font-medium text-ink-3">
+                {done > 0 ? "Carry on" : "Start here"} · Chapter {nextNumber} · {tierLabel}
               </span>
-              <span className="mt-1.5 block text-lg font-medium text-ink-100">
+              <span className="mt-1 block font-serif text-[1.35rem] font-semibold leading-snug text-ink">
                 {next.title}
               </span>
-              <span className="mt-1 block text-[13.5px] leading-snug text-ink-300">
-                {next.question}
-              </span>
+              <span className="mt-1 block text-[14px] leading-snug text-ink-3">{next.question}</span>
             </span>
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-tier-500/30 text-tier-400 transition group-hover:translate-x-0.5 group-hover:border-tier-500/60 group-hover:bg-tier-500/15">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-                <path
-                  d="M2 7h9m-3.5-4 4 4-4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            <span className="btn btn-primary self-start sm:self-center">
+              {done > 0 ? "Continue" : "Start reading"}
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
             </span>
           </Link>
         )}
 
-        <div className="mt-12 space-y-10">
-          {parts.map((part) => (
-            <section key={part.part}>
-              <h2 className="mb-4 flex items-baseline gap-3 text-[12px] font-medium uppercase tracking-[0.14em] text-ink-400">
-                <span>{part.part}</span>
-                <span className="h-px flex-1 bg-ink-800" />
-              </h2>
-              <ul className="grid gap-2.5 sm:grid-cols-2">
-                {part.chapters.map((chapter) => {
-                  const readAt = read[chapter.slug];
-                  return (
-                    <li key={chapter.slug}>
-                      <Link
-                        to={`/chapters/${chapter.slug}`}
-                        className="flex h-full flex-col rounded-lg border border-ink-800 bg-ink-900/60 p-4 transition duration-150 hover:-translate-y-px hover:border-tier-500/35 hover:bg-ink-850"
-                      >
-                        <span className="mb-1.5 flex items-center gap-2">
-                          <span
-                            className="size-1.5 shrink-0 rounded-full"
-                            style={{
-                              background: readAt
-                                ? SWATCH[readAt]
-                                : "var(--color-ink-700)",
-                            }}
-                          />
-                          <span className="font-mono text-[10.5px] tabular-nums text-ink-600">
-                            {chapter.slug.slice(0, 2)}
+        <div className="mt-12 space-y-11">
+          {parts.map((part) => {
+            const { number, name } = splitPart(part.part);
+            const partDone = part.chapters.filter((c) => read[c.slug]).length;
+            return (
+              <section key={part.part} aria-labelledby={`part-${number || name}`}>
+                <div className="flex items-baseline gap-3 border-b border-rule-strong pb-2">
+                  <h2
+                    id={`part-${number || name}`}
+                    className="min-w-0 flex-1 font-serif text-[1.2rem] font-semibold text-ink"
+                  >
+                    {number && <span className="mr-2 text-ink-4">Part {number}</span>}
+                    {name}
+                  </h2>
+                  <span className="text-[12.5px] tabular-nums text-ink-4">
+                    {partDone} of {part.chapters.length}
+                  </span>
+                </div>
+                <ol>
+                  {part.chapters.map((chapter) => {
+                    const minutes = chapter.minutes[tier];
+                    return (
+                      <li key={chapter.slug} className="border-b border-rule">
+                        <Link
+                          to={`/chapters/${chapter.slug}`}
+                          className="group -mx-3 flex items-start gap-3 rounded-md px-3 py-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
+                        >
+                          <span className="w-6 shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-4">
+                            {chapters.indexOf(chapter) + 1}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink-100">
-                            {chapter.title}
-                          </span>
-                          {chapter.minutes[tier] && (
-                            <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-ink-600">
-                              {chapter.minutes[tier]}m
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] font-medium leading-snug text-ink group-hover:text-accent">
+                              {chapter.title}
                             </span>
-                          )}
-                        </span>
-                        <span className="text-[12.5px] leading-snug text-ink-400">
-                          {chapter.question}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+                            <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-3">
+                              {chapter.question}
+                            </span>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-3 pt-0.5">
+                            {minutes ? (
+                              <span className="hidden text-[12.5px] tabular-nums text-ink-4 sm:inline">
+                                {minutes} min
+                              </span>
+                            ) : null}
+                            <ReadMark readAt={read[chapter.slug]} />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            );
+          })}
         </div>
 
-        <footer className="mt-14 border-t border-ink-800 pt-6 text-[12.5px] leading-relaxed text-ink-500">
+        <footer className="mt-14 border-t border-rule pt-6 text-[13px] leading-relaxed text-ink-3">
           <p>
             The school tier follows a class 12 statistics syllabus. The
             undergraduate tier follows Wackerly, Mendenhall, and Scheaffer, and

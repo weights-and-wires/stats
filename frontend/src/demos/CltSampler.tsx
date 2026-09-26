@@ -126,7 +126,7 @@ export default function CltSampler({ caption }: DemoProps) {
         </>
       }
     >
-      <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-ink-500">Population</p>
+      <p className="text-[12px] font-medium text-ink-3">Population</p>
       <Plot xDomain={[popLo, popHi]} yDomain={[0, popMax]} xLabel="x" yLabel="density">
         {() =>
           population === "bernoulli" ? (
@@ -134,19 +134,19 @@ export default function CltSampler({ caption }: DemoProps) {
           ) : (
             <Curve
               points={linspace(popLo, popHi, 200).map((x): [number, number] => [x, popDensity(x, population)])}
-              fill="color-mix(in oklab, var(--color-tier-500) 18%, transparent)"
+              fill="color-mix(in oklab, var(--tier) 18%, transparent)"
             />
           )
         }
       </Plot>
-      <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.1em] text-ink-500">
+      <p className="mt-4 text-[12px] font-medium text-ink-3">
         Sample means, n = {n}
       </p>
       <Plot xDomain={[lo, hi]} yDomain={[0, curveMax]} xLabel="sample mean" yLabel="density">
         {() => (
           <>
             <Bars bins={bins} />
-            <Curve points={curve} stroke="var(--color-good-500)" width={2} />
+            <Curve points={curve} stroke="var(--good)" width={2} />
           </>
         )}
       </Plot>
@@ -157,7 +157,7 @@ export default function CltSampler({ caption }: DemoProps) {
         <Readout label="SD of means" value={sampleMeans.length > 1 ? fmt(observedSd) : "—"} />
         <Readout label="Predicted σ/√n" value={fmt(sigmaMean)} tone="tier" />
       </Readouts>
-      <p className="mt-3 text-[12px] leading-snug text-ink-400">
+      <p className="mt-3 text-[13px] leading-snug text-ink-3">
         The population above looks nothing like a bell curve, but as n grows, the histogram of
         sample means below pulls itself into one: the normal curve the central limit theorem
         predicts, centred at {fmt(mu)} with a spread of σ/√n.

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import CheckYourself from "../components/CheckYourself";
-import Markdown, { outline } from "../components/Markdown";
-import TierSwitch from "../components/TierSwitch";
-import { api, type Chapter, type Tier, type TierInfo } from "../lib/api";
+import Markdown from "../components/Markdown";
+import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
+import { api, TIERS, type Chapter, type Tier, type TierInfo } from "../lib/api";
+import { KIND_LABEL, sections as readSections } from "../lib/outline";
+import { splitPart } from "../lib/parts";
 
 type Props = {
   tier: Tier;
@@ -14,194 +16,375 @@ type Props = {
   onRead: (slug: string, tier: Tier | null) => void;
 };
 
-export default function ChapterPage({
-  tier,
-  onTier,
-  tierInfo,
-  isRead,
-  onRead,
-}: Props) {
+const FOCUS_KEY = "stats.reader.focus";
+
+/**
+ * A section is the one being read once its top passes this line: a third of
+ * the way down the pane, where the eye rests, and never above the sticky bar.
+ */
+function readLine(pane: HTMLElement): number {
+  return Math.max(120, pane.clientHeight * 0.3);
+}
+
+function rememberedFocus(): boolean {
+  try {
+    return window.localStorage.getItem(FOCUS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** True when a key press belongs to a field rather than to the page. */
+function typing(target: EventTarget | null): boolean {
+  const node = target as HTMLElement | null;
+  return !!node && (node.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(node.tagName));
+}
+
+export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: Props) {
   const { slug = "" } = useParams();
+  const navigate = useNavigate();
+  const scroller = useRef<HTMLElement>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [current, setCurrent] = useState(-1);
+  const [read, setRead] = useState<Set<number>>(new Set());
+  const [focus, setFocus] = useState(rememberedFocus);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    let live = true;
     setChapter(null);
     setError(null);
     api
       .chapter(slug)
-      .then(setChapter)
-      .catch(() => setError("That chapter is not in the book."));
+      .then((body) => live && setChapter(body))
+      .catch(() => live && setError("That chapter is not in the book."));
+    return () => {
+      live = false;
+    };
   }, [slug]);
 
-  // A new chapter starts at the top, and so does a change of altitude: the
+  const body = chapter?.tiers[tier];
+  const outline = useMemo(() => (body ? readSections(body.body) : []), [body]);
+
+  // Work out which section is on screen, how far through the chapter the
+  // reader is, and which sections they have scrolled past. The section classes
+  // are set on the DOM directly, so the long Markdown body never rerenders.
+  const measure = useCallback(() => {
+    const pane = scroller.current;
+    if (!pane) return;
+    const max = pane.scrollHeight - pane.clientHeight;
+    setProgress(max > 0 ? Math.min(1, pane.scrollTop / max) : 1);
+
+    const top = pane.getBoundingClientRect().top + readLine(pane);
+    const nodes = Array.from(pane.querySelectorAll<HTMLElement>("section[data-section]"));
+    let now = -1;
+    const passed = new Set<number>();
+    nodes.forEach((node, index) => {
+      const box = node.getBoundingClientRect();
+      if (box.top <= top) now = index;
+      if (box.bottom <= top || (max > 0 && pane.scrollTop >= max - 4)) passed.add(index);
+    });
+    nodes.forEach((node, index) => {
+      node.classList.toggle("is-current", index === now);
+      node.classList.toggle("is-read", passed.has(index));
+    });
+    // Above the first section, the introduction is what is being read.
+    pane.querySelectorAll(".lesson-intro").forEach((node) => node.classList.toggle("is-current", now === -1));
+    setCurrent(now);
+    setRead((previous) =>
+      previous.size === passed.size && [...passed].every((i) => previous.has(i)) ? previous : passed,
+    );
+  }, []);
+
+  // A new chapter starts at the top, and so does a change of level: the
   // reader is starting the same argument again from a different height.
   useEffect(() => {
-    document.getElementById("chapter-scroll")?.scrollTo({ top: 0 });
-  }, [slug, tier]);
+    const pane = scroller.current;
+    if (!pane) return;
+    pane.scrollTop = 0;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    pane.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    // KaTeX, fonts, and the lazy demos settle the layout after the first paint.
+    const settle = window.setTimeout(measure, 300);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      pane.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [chapter, tier, measure]);
 
-  const body = chapter?.tiers[tier];
-  const sections = useMemo(() => (body ? outline(body.body) : []), [body]);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FOCUS_KEY, focus ? "1" : "0");
+    } catch {
+      // Without storage the reader picks focus mode again next time.
+    }
+  }, [focus]);
+
+  // F toggles focus mode, and [ and ] move between chapters, whenever the
+  // keyboard is not busy in a field.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      if (event.key === "f" || event.key === "F") setFocus((v) => !v);
+      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "[" && chapter?.prev) navigate(`/chapters/${chapter.prev.slug}`);
+      if (event.key === "]" && chapter?.next) navigate(`/chapters/${chapter.next.slug}`);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [chapter, navigate]);
+
+  function jump(id: string) {
+    setMenuOpen(false);
+    scroller.current
+      ?.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   if (error) {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <p className="text-sm text-ink-400">{error}</p>
+      <div className="flex flex-1 items-center justify-center p-8 text-center">
+        <div>
+          <p className="font-serif text-lg text-ink">{error}</p>
+          <Link to="/" className="btn btn-secondary mt-4">
+            Back to the contents
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (!chapter) {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <span className="text-xs text-ink-600">…</span>
+      <div className="flex flex-1 items-center justify-center text-[13px] text-ink-4" aria-busy="true">
+        Loading the chapter…
       </div>
     );
   }
 
   const readAt = isRead(chapter.slug);
+  const part = splitPart(chapter.part);
+  const here = current >= 0 ? outline[current] : null;
+  const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
 
   return (
-    <div id="chapter-scroll" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto flex max-w-6xl gap-10 px-5 py-8 sm:px-8 lg:py-12">
-        <article className="min-w-0 max-w-[46rem] flex-1">
-          <header>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
-              <span>{chapter.part}</span>
-              <span className="text-ink-700">/</span>
-              <span className="font-mono tabular-nums">
-                {chapter.index} of {chapter.count}
+    <article
+      ref={scroller}
+      className="reader min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas"
+      data-focus={focus ? "" : undefined}
+    >
+      <div className="sticky top-0 z-20 border-b border-rule bg-[color-mix(in_oklab,var(--canvas)_88%,transparent)] backdrop-blur-md">
+        <div className="mx-auto flex h-11 max-w-[44rem] items-center gap-1.5 px-3 sm:px-5">
+          <div className="relative min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              disabled={outline.length === 0}
+              className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]"
+            >
+              <span className="shrink-0 text-[12.5px] tabular-nums text-ink-4">
+                {here ? `§${current + 1}` : "Intro"}
               </span>
-            </div>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink-2">
+                {here ? here.title : chapter.title}
+              </span>
+              <Chevron open={menuOpen} />
+            </button>
 
-            <h1 className="mt-2 text-[2rem] font-semibold leading-[1.15] tracking-tight text-ink-100 sm:text-[2.4rem]">
-              {chapter.title}
-            </h1>
-
-            {chapter.question && (
-              <p className="mt-3 border-l-2 border-tier-500 pl-3.5 text-[1.05rem] leading-relaxed text-tier-400">
-                {chapter.question}
-              </p>
+            {menuOpen && (
+              <div
+                className="menu fade-in absolute inset-x-0 top-[calc(100%+6px)] max-h-[min(65vh,440px)] overflow-y-auto"
+                role="menu"
+              >
+                <p className="px-2.5 pb-1.5 pt-1.5 text-[12px] text-ink-4">
+                  On this page · {read.size} of {outline.length} read
+                </p>
+                <ul>
+                  {outline.map((section, index) => (
+                    <li key={section.id}>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => jump(section.id)}
+                        aria-current={index === current ? "true" : undefined}
+                        className="menu-item"
+                      >
+                        <span
+                          className={`w-6 shrink-0 text-[12px] tabular-nums ${read.has(index) ? "text-good" : "text-ink-4"}`}
+                        >
+                          {read.has(index) ? <Tick /> : `§${index + 1}`}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{section.title}</span>
+                        {section.kind !== "concept" && (
+                          <span className="shrink-0 text-[11.5px] text-ink-4">{KIND_LABEL[section.kind]}</span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 hidden border-t border-rule px-2.5 pb-1 pt-2 text-[11.5px] leading-relaxed text-ink-4 lg:block">
+                  <span className="kbd">[</span> and <span className="kbd">]</span> move between chapters.{" "}
+                  <span className="kbd">F</span> toggles focus.
+                </p>
+              </div>
             )}
-          </header>
-
-          {chapter.builds_on && (
-            <Thread direction="back" text={chapter.builds_on} to={chapter.prev} />
-          )}
-
-          {chapter.opening && (
-            <div className="mt-7">
-              <Markdown variant="opening">{chapter.opening}</Markdown>
-            </div>
-          )}
-
-          <div className="sticky top-0 z-30 -mx-5 mt-8 border-y border-ink-800 bg-ink-950/85 px-5 py-2.5 backdrop-blur-md sm:-mx-8 sm:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <TierSwitch
-                tier={tier}
-                onChange={onTier}
-                info={tierInfo}
-                available={chapter.available}
-              />
-              {body && (
-                <span className="flex items-center gap-3 text-[11.5px] text-ink-500">
-                  {body.minutes ? <span>{body.minutes} min</span> : null}
-                  <button
-                    type="button"
-                    onClick={() => onRead(chapter.slug, readAt ? null : tier)}
-                    className={`rounded-md border px-2.5 py-1 transition ${
-                      readAt
-                        ? "border-tier-500/40 bg-tier-500/12 text-ink-200"
-                        : "border-ink-800 text-ink-400 hover:border-ink-700 hover:text-ink-200"
-                    }`}
-                  >
-                    {readAt ? "Read" : "Mark read"}
-                  </button>
-                </span>
-              )}
-            </div>
           </div>
 
-          {!body && (
-            <p className="mt-10 rounded-lg border border-ink-800 bg-ink-900/60 px-4 py-6 text-center text-[13.5px] text-ink-400">
-              This chapter has no text at that level yet. Pick another level above.
-            </p>
-          )}
+          <div className="hidden md:block">
+            <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} />
+          </div>
+          <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
 
-          {body && (
-            <>
-              {body.sources.length > 0 && (
-                <p className="mt-6 text-[12px] leading-relaxed text-ink-500">
-                  <span className="font-medium uppercase tracking-[0.12em]">Follows</span>{" "}
-                  {body.sources.join(" · ")}
-                </p>
-              )}
-
-              <div className="mt-6">
-                <Markdown>{body.body}</Markdown>
-              </div>
-
-              <CheckYourself questions={body.questions} />
-            </>
-          )}
-
-          {chapter.leads_to && (
-            <Thread direction="forward" text={chapter.leads_to} to={chapter.next} />
-          )}
-
-          <nav className="mt-8 grid gap-3 border-t border-ink-800 pt-6 sm:grid-cols-2">
-            {chapter.prev ? (
-              <Link
-                to={`/chapters/${chapter.prev.slug}`}
-                className="rounded-lg border border-ink-800 bg-ink-900/60 px-4 py-3 transition hover:border-ink-700 hover:bg-ink-850"
-              >
-                <span className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-500">
-                  Previous
-                </span>
-                <span className="mt-0.5 block text-[14px] text-ink-200">
-                  {chapter.prev.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {chapter.next && (
-              <Link
-                to={`/chapters/${chapter.next.slug}`}
-                className="rounded-lg border border-ink-800 bg-ink-900/60 px-4 py-3 text-right transition hover:border-tier-500/40 hover:bg-ink-850 sm:col-start-2"
-              >
-                <span className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-500">
-                  Next
-                </span>
-                <span className="mt-0.5 block text-[14px] text-ink-200">
-                  {chapter.next.title}
-                </span>
-              </Link>
-            )}
-          </nav>
-        </article>
-
-        {sections.length > 2 && (
-          <aside className="sticky top-8 hidden h-fit w-52 shrink-0 xl:block">
-            <p className="mb-2 text-[10.5px] font-medium uppercase tracking-[0.14em] text-ink-500">
-              On this page
-            </p>
-            <ul className="space-y-1 border-l border-ink-800">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="-ml-px block border-l border-transparent py-0.5 pl-3 text-[12.5px] leading-snug text-ink-500 transition hover:border-tier-500 hover:text-ink-200"
-                  >
-                    {section.text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
+          <button
+            type="button"
+            onClick={() => setFocus((v) => !v)}
+            aria-pressed={focus}
+            aria-label="Focus"
+            title="Dim everything but the section you are reading (F)"
+            className="btn btn-ghost h-8 min-h-0! px-2!"
+          >
+            <FocusIcon />
+          </button>
+        </div>
+        <div className="h-0.5" aria-hidden>
+          <div
+            className="h-full origin-left bg-tier transition-transform duration-100 ease-linear"
+            style={{ transform: `scaleX(${progress})` }}
+          />
+        </div>
       </div>
-    </div>
+
+      <div className="mx-auto max-w-[44rem] px-5 pb-16 pt-9 sm:px-8 lg:pt-12">
+        <p className="text-[13px] text-ink-3">
+          Chapter {chapter.index} of {chapter.count}
+          <span className="mx-1.5 text-ink-4">·</span>
+          {part.number ? `Part ${part.number}, ${part.name}` : part.name}
+          {body?.minutes ? (
+            <>
+              <span className="mx-1.5 text-ink-4">·</span>
+              {body.minutes} min
+            </>
+          ) : null}
+        </p>
+
+        <h1 className="mt-2 font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink text-balance sm:text-[2.45rem]">
+          {chapter.title}
+        </h1>
+
+        {chapter.question && (
+          <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
+        )}
+
+        {chapter.builds_on && (
+          <Thread direction="back" text={chapter.builds_on} to={chapter.prev} />
+        )}
+
+        {chapter.opening && (
+          <div className="mt-8">
+            <Markdown variant="opening">{chapter.opening}</Markdown>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule-strong pt-3">
+          <span className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <TierDot tier={tier} />
+            {levelLabel}
+          </span>
+          {body && body.sources.length > 0 && (
+            <span className="text-[13px] text-ink-3">Follows {body.sources.join(" · ")}</span>
+          )}
+        </div>
+
+        {!body && (
+          <div className="mt-8 rounded-lg bg-chrome px-5 py-6 text-center shadow-[inset_0_0_0_1px_var(--rule)]">
+            <p className="text-[14px] text-ink-2">This chapter has no text at the {levelLabel.toLowerCase()} level yet.</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {chapter.available.map((value) => (
+                <button key={value} type="button" onClick={() => onTier(value)} className="btn btn-secondary">
+                  <TierDot tier={value} />
+                  Read at {TIER_LABEL[value].toLowerCase()} level
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {body && (
+          <>
+            <div className="mt-8">
+              <Markdown>{body.body}</Markdown>
+            </div>
+
+            <CheckYourself questions={body.questions} />
+
+            <section className="mt-12 flex flex-col gap-4 rounded-xl border border-rule-strong bg-raise p-5 sm:flex-row sm:items-center sm:gap-6">
+              <div className="min-w-0 flex-1">
+                <p className={`text-[12.5px] font-semibold ${readAt ? "text-good" : "text-ink-3"}`}>
+                  {readAt ? `Read at the ${TIER_LABEL[readAt].toLowerCase()} level` : "Finished this level?"}
+                </p>
+                <p className="mt-1 text-[14px] leading-snug text-ink-3">
+                  {readAt
+                    ? "The contents show it ticked. Climb a level to meet the same idea with less left out."
+                    : "Mark it read, and the contents tick it in this level's colour."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRead(chapter.slug, readAt ? null : tier)}
+                className={`btn self-start sm:self-center ${readAt ? "btn-secondary" : "btn-primary"}`}
+              >
+                {readAt ? "Mark as unread" : "Mark as read"}
+              </button>
+            </section>
+          </>
+        )}
+
+        {chapter.leads_to && (
+          <Thread direction="forward" text={chapter.leads_to} to={chapter.next} />
+        )}
+
+        <nav aria-label="Other chapters" className="mt-12 grid grid-cols-2 gap-3 border-t border-rule pt-6">
+          {chapter.prev ? (
+            <Link
+              to={`/chapters/${chapter.prev.slug}`}
+              className="group rounded-lg px-3 py-2.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
+            >
+              <span className="block text-[12px] text-ink-4">← Previous</span>
+              <span className="mt-0.5 block text-[14px] font-medium leading-snug text-ink-2 group-hover:text-accent">
+                {chapter.prev.title}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {chapter.next ? (
+            <Link
+              to={`/chapters/${chapter.next.slug}`}
+              className="group rounded-lg px-3 py-2.5 text-right transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
+            >
+              <span className="block text-[12px] text-ink-4">Next →</span>
+              <span className="mt-0.5 block text-[14px] font-medium leading-snug text-ink-2 group-hover:text-accent">
+                {chapter.next.title}
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </div>
+    </article>
   );
 }
 
@@ -222,40 +405,120 @@ function Thread({
   to: { slug: string; title: string } | null;
 }) {
   const back = direction === "back";
-  const label = back ? "Where you have come from" : "Where this goes next";
   return (
     <aside
-      className={`flex gap-3 rounded-lg border border-ink-800 bg-ink-900/40 px-4 py-3 ${
-        back ? "mt-6" : "mt-12"
-      }`}
+      className={`rounded-lg bg-chrome px-5 py-4 shadow-[inset_0_0_0_1px_var(--rule)] ${back ? "mt-7" : "mt-12"}`}
     >
-      <span className="mt-0.5 shrink-0 text-ink-600" aria-hidden>
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path
-            d={back ? "M9 2.5 4.5 7 9 11.5" : "M5 2.5 9.5 7 5 11.5"}
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[10.5px] font-medium uppercase tracking-[0.12em] text-ink-500">
-          {label}
-        </span>
-        <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-300">
-          {text}
-        </span>
-        {to && (
-          <Link
-            to={`/chapters/${to.slug}`}
-            className="mt-1 inline-block text-[12.5px] text-tier-400 underline underline-offset-2"
-          >
+      <p className="text-[13px] font-semibold text-ink">
+        {back ? "Where you have come from" : "Where this goes next"}
+      </p>
+      <p className="mt-1.5 text-[14.5px] leading-snug text-ink-2">{text}</p>
+      {to && (
+        <p className="mt-3 border-t border-rule pt-3 text-[13px] text-ink-3">
+          {back ? "Picks up from " : "Continues in "}
+          <Link to={`/chapters/${to.slug}`} className="text-accent underline decoration-1 underline-offset-[3px]">
             {to.title}
           </Link>
-        )}
-      </span>
+          .
+        </p>
+      )}
     </aside>
+  );
+}
+
+/** The level control on a narrow screen, where four buttons do not fit. */
+function TierMenu({
+  tier,
+  onChange,
+  available,
+}: {
+  tier: Tier;
+  onChange: (tier: Tier) => void;
+  available: Tier[];
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    window.addEventListener("pointerdown", onPointer);
+    return () => window.removeEventListener("pointerdown", onPointer);
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Reading level: ${TIER_LABEL[tier]}`}
+        className="flex min-h-9 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+      >
+        <TierDot tier={tier} />
+        {TIER_LABEL[tier]}
+        <Chevron open={open} />
+      </button>
+      {open && (
+        <div role="menu" className="menu fade-in absolute right-0 top-[calc(100%+6px)] z-30 w-48">
+          <p className="px-2.5 pb-1 pt-1.5 text-[11.5px] font-medium text-ink-3">Reading level</p>
+          {TIERS.map((value) => {
+            const missing = !available.includes(value);
+            return (
+              <button
+                key={value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={value === tier}
+                disabled={missing}
+                onClick={() => {
+                  onChange(value);
+                  setOpen(false);
+                }}
+                className={`menu-item ${missing ? "opacity-40" : ""}`}
+              >
+                <TierDot tier={value} dim={value !== tier} />
+                <span className="flex-1">{TIER_LABEL[value]}</span>
+                {value === tier && <span className="text-accent" aria-hidden>✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      aria-hidden
+      className={`shrink-0 text-ink-4 transition-transform ${open ? "rotate-180" : ""}`}
+    >
+      <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Tick() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 10 10" aria-label="Read">
+      <path d="M2 5.2 4.1 7.3 8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function FocusIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+      <path d="M1.5 4.5v-3h3M9.5 1.5h3v3M12.5 9.5v3h-3M4.5 12.5h-3v-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="7" cy="7" r="1.8" fill="currentColor" />
+    </svg>
   );
 }

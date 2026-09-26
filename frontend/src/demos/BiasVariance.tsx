@@ -165,16 +165,16 @@ export default function BiasVariance({ caption }: DemoProps) {
         {() => (
           <>
             <Points points={trainingPoints} r={2.6} />
-            <Curve points={trueCurve} stroke="var(--color-ink-300)" dashed />
-            <Curve points={fittedCurve} stroke="var(--color-tier-500)" width={2} />
+            <Curve points={trueCurve} stroke="var(--ink-3)" dashed />
+            <Curve points={fittedCurve} stroke="var(--tier)" width={2} />
           </>
         )}
       </Plot>
       <Legend
         items={[
-          { label: "Training data", colour: "var(--color-tier-400)" },
-          { label: "True function", colour: "var(--color-ink-300)", dashed: true },
-          { label: `Fitted degree ${degree}`, colour: "var(--color-tier-500)" },
+          { label: "Training data", colour: "var(--tier)" },
+          { label: "True function", colour: "var(--ink-3)", dashed: true },
+          { label: `Fitted degree ${degree}`, colour: "var(--tier)" },
         ]}
       />
       <Plot
@@ -185,16 +185,16 @@ export default function BiasVariance({ caption }: DemoProps) {
       >
         {() => (
           <>
-            <Curve points={trainErrorCurve} stroke="var(--color-good-500)" />
-            <Curve points={testErrorCurve} stroke="var(--color-bad-500)" />
-            <Rule x={degree} colour="var(--color-tier-500)" />
+            <Curve points={trainErrorCurve} stroke="var(--good)" />
+            <Curve points={testErrorCurve} stroke="var(--bad)" />
+            <Rule x={degree} colour="var(--tier)" />
           </>
         )}
       </Plot>
       <Legend
         items={[
-          { label: "Training error", colour: "var(--color-good-500)" },
-          { label: "Test error", colour: "var(--color-bad-500)" },
+          { label: "Training error", colour: "var(--good)" },
+          { label: "Test error", colour: "var(--bad)" },
         ]}
       />
       <Readouts>

@@ -28,65 +28,46 @@ export default function CheckYourself({ questions }: { questions: Question[] }) 
   const allOpen = open.size === questions.length;
 
   return (
-    <section className="mt-12 border-t border-ink-800 pt-8">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-400">
+    <section className="mt-14 border-t border-rule pt-8" aria-labelledby="check-yourself">
+      <div className="mb-4 flex items-baseline gap-3">
+        <h2 id="check-yourself" className="min-w-0 flex-1 font-serif text-[1.4rem] font-semibold text-ink">
           Check yourself
         </h2>
+        <span className="text-[12.5px] tabular-nums text-ink-4">
+          {open.size} of {questions.length} checked
+        </span>
+      </div>
+      <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[14px] text-ink-3">Answer each one in your head before you open it.</p>
         <button
           type="button"
-          onClick={() =>
-            setOpen(allOpen ? new Set() : new Set(questions.map((_, i) => i)))
-          }
-          className="rounded-md border border-ink-800 px-2.5 py-1 text-[11.5px] text-ink-400 transition hover:border-ink-700 hover:text-ink-200"
+          onClick={() => setOpen(allOpen ? new Set() : new Set(questions.map((_, i) => i)))}
+          className="btn btn-ghost min-h-8! px-2!"
         >
           {allOpen ? "Hide all answers" : "Show all answers"}
         </button>
       </div>
 
-      <ol className="space-y-2">
+      <ol className="space-y-2.5">
         {questions.map((question, index) => {
           const shown = open.has(index);
           return (
-            <li
-              key={index}
-              className="overflow-hidden rounded-lg border border-ink-800 bg-ink-900/60"
-            >
+            <li key={index} className={`card ${shown ? "is-open" : ""}`}>
               <button
                 type="button"
                 onClick={() => toggle(index)}
                 aria-expanded={shown}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-ink-850"
+                className="flex w-full items-start gap-3 rounded-lg px-4 py-3.5 text-left"
               >
-                <span className="mt-0.5 font-mono text-[11px] tabular-nums text-tier-400">
-                  {index + 1}
-                </span>
-                <span className="min-w-0 flex-1 text-[14.5px] leading-snug text-ink-100">
+                <span className="w-5 shrink-0 pt-0.5 text-[12.5px] tabular-nums text-ink-4">{index + 1}</span>
+                <span className="min-w-0 flex-1 font-serif text-[1.02rem] leading-snug text-ink">
                   <Markdown variant="inline">{question.q}</Markdown>
                 </span>
-                <span
-                  className={`mt-1 shrink-0 text-ink-500 transition-transform duration-200 ${
-                    shown ? "rotate-90" : ""
-                  }`}
-                  aria-hidden
-                >
-                  <svg width="10" height="10" viewBox="0 0 10 10">
-                    <path
-                      d="M3 1.5 7 5 3 8.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
+                <span className="shrink-0 pt-0.5 text-[12px] text-ink-4">{shown ? "Hide" : "Answer"}</span>
               </button>
               {shown && (
-                <div className="appear border-t border-ink-800 bg-ink-950/40 px-4 py-3 pl-[3.1rem]">
-                  <div className="text-[14px] leading-relaxed text-ink-300">
-                    <Markdown>{question.a}</Markdown>
-                  </div>
+                <div className="fade-in border-t border-rule px-4 pb-4 pt-3 pl-12 text-[0.97rem] leading-relaxed text-ink-2">
+                  <Markdown variant="plain">{question.a}</Markdown>
                 </div>
               )}
             </li>

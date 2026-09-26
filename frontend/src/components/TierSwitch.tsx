@@ -1,27 +1,38 @@
 import { TIERS, type Tier, type TierInfo } from "../lib/api";
 
-/** The colour each tier paints the interface, for the swatch on the control. */
-const SWATCH: Record<Tier, string> = {
-  school: "var(--color-school-500)",
-  undergrad: "var(--color-undergrad-500)",
-  postgrad: "var(--color-postgrad-500)",
-  research: "var(--color-research-500)",
-};
-
-const SHORT: Record<Tier, string> = {
+export const TIER_LABEL: Record<Tier, string> = {
   school: "School",
   undergrad: "Undergrad",
   postgrad: "Postgrad",
   research: "Research",
 };
 
+/** Each tier's own colour, whatever tier the page is on. */
+export const TIER_COLOUR: Record<Tier, string> = {
+  school: "var(--school)",
+  undergrad: "var(--undergrad)",
+  postgrad: "var(--postgrad)",
+  research: "var(--research)",
+};
+
+/** A small dot in a tier's colour, the one mark every level carries. */
+export function TierDot({ tier, dim = false }: { tier: Tier; dim?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="size-1.5 shrink-0 rounded-full transition-opacity"
+      style={{ background: TIER_COLOUR[tier], opacity: dim ? 0.4 : 1 }}
+    />
+  );
+}
+
 /**
  * The altitude control.
  *
  * This is the one piece of interface the site exists for, so it stays in the
- * same place on every page and never collapses into a menu. Each tier carries
- * its own colour, and picking one retints the whole page, which is what tells
- * a reader where they are without reading a label.
+ * same place on every page and never collapses into a menu. Each level keeps
+ * a small dot in its own colour, which is how a reader tells the levels apart
+ * at a glance without the page itself changing colour.
  */
 export default function TierSwitch({
   tier,
@@ -45,9 +56,7 @@ export default function TierSwitch({
     <div
       role="radiogroup"
       aria-label="Reading level"
-      className={`inline-flex rounded-xl border border-ink-800 bg-ink-900/80 p-1 ${
-        large ? "flex-wrap gap-1" : "gap-0.5"
-      }`}
+      className="inline-flex max-w-full gap-0.5 rounded-lg bg-chrome p-[3px] shadow-[inset_0_0_0_1px_var(--rule)]"
     >
       {TIERS.map((value) => {
         const active = value === tier;
@@ -61,24 +70,18 @@ export default function TierSwitch({
             disabled={missing}
             title={missing ? "This chapter has no text at that level yet." : blurb(value)}
             onClick={() => onChange(value)}
-            className={`flex items-center gap-1.5 rounded-lg transition ${
-              large ? "px-3.5 py-2.5 text-[13.5px]" : "px-2.5 py-1.5 text-[12.5px]"
+            className={`flex items-center gap-1.5 rounded-md font-medium transition-colors ${
+              large ? "min-h-9 px-3.5 text-[13.5px]" : "min-h-8 px-2.5 text-[12.5px] lg:min-h-7"
             } ${
               missing
-                ? "cursor-not-allowed text-ink-600"
+                ? "text-ink-4 opacity-50"
                 : active
-                  ? "bg-ink-800 font-medium text-ink-100"
-                  : "text-ink-400 hover:bg-ink-850 hover:text-ink-200"
+                  ? "bg-raise text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+                  : "text-ink-3 hover:text-ink"
             }`}
           >
-            <span
-              className="size-1.5 shrink-0 rounded-full transition"
-              style={{
-                background: SWATCH[value],
-                opacity: missing ? 0.25 : active ? 1 : 0.45,
-              }}
-            />
-            {large ? SHORT[value] : SHORT[value]}
+            <TierDot tier={value} dim={!active} />
+            {TIER_LABEL[value]}
           </button>
         );
       })}

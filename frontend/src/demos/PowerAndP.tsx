@@ -92,22 +92,22 @@ export default function PowerAndP({ caption }: DemoProps) {
             <Curve
               points={typeIRight}
               stroke="none"
-              fill="color-mix(in oklab, var(--color-bad-500) 45%, transparent)"
+              fill="color-mix(in oklab, var(--bad) 45%, transparent)"
             />
             {typeILeft && (
               <Curve
                 points={typeILeft}
                 stroke="none"
-                fill="color-mix(in oklab, var(--color-bad-500) 45%, transparent)"
+                fill="color-mix(in oklab, var(--bad) 45%, transparent)"
               />
             )}
             <Curve
               points={typeII}
               stroke="none"
-              fill="color-mix(in oklab, var(--color-tier-500) 40%, transparent)"
+              fill="color-mix(in oklab, var(--tier) 40%, transparent)"
             />
-            <Curve points={nullCurve} stroke="var(--color-ink-300)" />
-            <Curve points={altCurve} stroke="var(--color-tier-500)" />
+            <Curve points={nullCurve} stroke="var(--ink-3)" />
+            <Curve points={altCurve} stroke="var(--tier)" />
             <Rule x={crit} label="crit" />
             {twoSided && <Rule x={-crit} label="crit" />}
           </>
@@ -115,10 +115,10 @@ export default function PowerAndP({ caption }: DemoProps) {
       </Plot>
       <Legend
         items={[
-          { label: "Null (μ = 0)", colour: "var(--color-ink-300)" },
-          { label: "Alternative (μ = δ)", colour: "var(--color-tier-500)" },
-          { label: "Type I error (α)", colour: "var(--color-bad-500)" },
-          { label: "Type II error (β)", colour: "var(--color-tier-500)" },
+          { label: "Null (μ = 0)", colour: "var(--ink-3)" },
+          { label: "Alternative (μ = δ)", colour: "var(--tier)" },
+          { label: "Type I error (α)", colour: "var(--bad)" },
+          { label: "Type II error (β)", colour: "var(--tier)" },
         ]}
       />
       <Readouts>

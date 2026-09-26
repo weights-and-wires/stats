@@ -105,7 +105,7 @@ approximation is workable once $np$ and $n(1-p)$ are both at least about 5.
 
 An online retailer's profit per order is strongly right-skewed: most orders
 bring a small profit, and a few bring a large one. The population mean is
-$\mu = \$42$ and the population standard deviation is $\sigma = \$30$. A
+$\mu =$ \$42 and the population standard deviation is $\sigma =$ \$30. A
 manager samples $n = 100$ orders at random.
 
 **Step 1.** Find the standard error of the sample mean.
@@ -116,14 +116,14 @@ $$\operatorname{SE}(\bar X) = \frac{\sigma}{\sqrt{n}} = \frac{30}{\sqrt{100}} = 
 limit theorem. This is reasonable here because $n = 100$ is comfortably
 large.
 
-**Step 3.** Find the probability the sample mean exceeds $\$48$.
+**Step 3.** Find the probability the sample mean exceeds \$48.
 
 $$Z = \frac{48 - 42}{3} = 2, \qquad P(\bar X > 48) \approx P(Z > 2) \approx 0.0228$$
 
 **Step 4.** Read what that means. Even though a single order's profit looks
 nothing like a bell curve, there is only about a 2.3% chance that the average
-of 100 orders tops $\$48$. The manager can treat "the average profit is close
-to $\$42$, and a sample average above $\$48$ would be a genuine surprise" as a
+of 100 orders tops \$48. The manager can treat "the average profit is close
+to \$42, and a sample average above \$48 would be a genuine surprise" as a
 defensible statement, built entirely on averaging, not on the shape of any
 individual order.
 

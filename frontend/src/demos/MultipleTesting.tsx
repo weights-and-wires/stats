@@ -162,26 +162,26 @@ export default function MultipleTesting({ caption }: DemoProps) {
       <Plot xDomain={[0, m]} yDomain={[0, 1]} xLabel="rank" yLabel="p-value">
         {() => (
           <>
-            <Curve points={seg(0, alpha, m, alpha)} stroke="var(--color-ink-400)" dashed />
+            <Curve points={seg(0, alpha, m, alpha)} stroke="var(--ink-3)" dashed />
             <Curve
               points={seg(0, bonferroniThreshold, m, bonferroniThreshold)}
-              stroke="var(--color-bad-500)"
+              stroke="var(--bad)"
               dashed
             />
-            <Curve points={seg(0, 0, m, alpha)} stroke="var(--color-tier-500)" width={1.6} />
-            <Points points={missed} r={2} fill="var(--color-ink-600)" />
-            <Points points={falseHits} r={2.8} fill="var(--color-bad-500)" />
-            <Points points={trueHits} r={2.8} fill="var(--color-good-500)" />
+            <Curve points={seg(0, 0, m, alpha)} stroke="var(--tier)" width={1.6} />
+            <Points points={missed} r={2} fill="var(--ink-4)" />
+            <Points points={falseHits} r={2.8} fill="var(--bad)" />
+            <Points points={trueHits} r={2.8} fill="var(--good)" />
           </>
         )}
       </Plot>
       <Legend
         items={[
-          { label: "No correction (α)", colour: "var(--color-ink-400)", dashed: true },
-          { label: "Bonferroni (α/m)", colour: "var(--color-bad-500)", dashed: true },
-          { label: "Benjamini-Hochberg", colour: "var(--color-tier-500)" },
-          { label: "True discovery", colour: "var(--color-good-500)" },
-          { label: "False discovery", colour: "var(--color-bad-500)" },
+          { label: "No correction (α)", colour: "var(--ink-3)", dashed: true },
+          { label: "Bonferroni (α/m)", colour: "var(--bad)", dashed: true },
+          { label: "Benjamini-Hochberg", colour: "var(--tier)" },
+          { label: "True discovery", colour: "var(--good)" },
+          { label: "False discovery", colour: "var(--bad)" },
         ]}
       />
       <Readouts>

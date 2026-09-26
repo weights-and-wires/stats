@@ -87,8 +87,8 @@ function buildClusters(r: number): ScatterData {
   // of the grouping, not of anything happening within a group.
   const distance = 0.8 + 1.6 * Math.abs(r);
   const direction = r >= 0 ? 1 : -1;
-  const a = { xs: [] as number[], ys: [] as number[], colour: "var(--color-tier-500)" };
-  const b = { xs: [] as number[], ys: [] as number[], colour: "var(--color-ink-300)" };
+  const a = { xs: [] as number[], ys: [] as number[], colour: "var(--tier)" };
+  const b = { xs: [] as number[], ys: [] as number[], colour: "var(--ink-3)" };
   for (let i = 0; i < perCluster; i += 1) {
     a.xs.push(-distance + randomNormal(rng, 0, 0.35));
     a.ys.push(-direction * distance + randomNormal(rng, 0, 0.35));
@@ -161,7 +161,7 @@ export default function CorrelationScatter({ caption }: DemoProps) {
               <Points
                 points={[[data.highlight.x, data.highlight.y]]}
                 r={5.5}
-                fill="var(--color-bad-500)"
+                fill="var(--bad)"
               />
             )}
           </>
@@ -170,16 +170,16 @@ export default function CorrelationScatter({ caption }: DemoProps) {
       {shape === "clusters" && (
         <Legend
           items={[
-            { label: "Cluster A", colour: "var(--color-tier-500)" },
-            { label: "Cluster B", colour: "var(--color-ink-300)" },
+            { label: "Cluster A", colour: "var(--tier)" },
+            { label: "Cluster B", colour: "var(--ink-3)" },
           ]}
         />
       )}
       {shape === "outlier" && (
         <Legend
           items={[
-            { label: "The rest of the sample", colour: "var(--color-tier-400)" },
-            { label: "The one far point", colour: "var(--color-bad-500)" },
+            { label: "The rest of the sample", colour: "var(--tier)" },
+            { label: "The one far point", colour: "var(--bad)" },
           ]}
         />
       )}

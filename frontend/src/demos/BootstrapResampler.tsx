@@ -116,19 +116,19 @@ export default function BootstrapResampler({ caption }: DemoProps) {
         </>
       }
     >
-      <p className="mb-1 text-[11px] uppercase tracking-wide text-ink-500">Your sample (n = 15)</p>
+      <p className="mb-1 text-[12px] font-medium text-ink-3">Your sample (n = 15)</p>
       <Plot width={560} height={90} xDomain={sampleDomain} yDomain={[-1, 1]} xLabel="value" yTicks={0}>
         {() => <Points points={stripPoints} />}
       </Plot>
 
-      <p className="mb-1 mt-4 text-[11px] uppercase tracking-wide text-ink-500">
+      <p className="mb-1 mt-4 text-[12px] font-medium text-ink-3">
         Bootstrap distribution of the {STAT_LABELS[stat]}
       </p>
       <Plot xDomain={sampleDomain} yDomain={[0, densityMax]} xLabel={STAT_LABELS[stat]} yLabel="density">
         {() => (
           <>
             <Bars bins={bins} />
-            <Rule x={observed} label="observed" colour="var(--color-ink-300)" />
+            <Rule x={observed} label="observed" colour="var(--ink-3)" />
           </>
         )}
       </Plot>

@@ -3,7 +3,7 @@
  *
  * A demo on this site is a figure a reader can push on, not an app. It gets a
  * frame, a plot, and a handful of controls, and it takes the colour of the tier
- * the reader is on through `--color-tier-500`. Keeping all of that here is what
+ * the reader is on through `--tier`. Keeping all of that here is what
  * makes thirteen demos look like one set.
  */
 
@@ -36,24 +36,24 @@ export function DemoFrame({
   children: ReactNode;
 }) {
   return (
-    <figure className="my-7 overflow-hidden rounded-xl border border-ink-800 bg-ink-900/70">
-      <figcaption className="border-b border-ink-800 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-tier-500" />
-          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-400">
-            Try it
-          </span>
-        </div>
-        <h4 className="mt-1.5 text-[15px] font-medium text-ink-100">{title}</h4>
+    <figure className="demo my-8 overflow-hidden rounded-[10px] bg-raise shadow-[inset_0_0_0_1px_var(--rule)]">
+      <figcaption className="border-b border-rule px-5 pb-3.5 pt-4">
+        <span className="flex items-center gap-2 text-[12px] font-semibold text-tier">
+          <span className="size-1.5 rounded-full bg-tier" aria-hidden />
+          Try it
+        </span>
+        <span className="mt-1 block font-serif text-[1.12rem] font-semibold leading-snug text-ink">
+          {title}
+        </span>
         {caption && (
-          <p className="mt-1 text-[13px] leading-snug text-ink-400">{caption}</p>
+          <span className="mt-1 block text-[13.5px] leading-snug text-ink-3">{caption}</span>
         )}
       </figcaption>
 
-      <div className="px-4 py-4">{children}</div>
+      <div className="px-5 py-4">{children}</div>
 
       {controls && (
-        <div className="grid gap-x-6 gap-y-3.5 border-t border-ink-800 bg-ink-950/40 px-4 py-4 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-4 border-t border-rule bg-chrome px-5 py-4 sm:grid-cols-2">
           {controls}
         </div>
       )}
@@ -86,10 +86,10 @@ export function Slider({
     <div>
       <label
         htmlFor={id}
-        className="flex items-baseline justify-between gap-2 text-[12px] text-ink-300"
+        className="flex items-baseline justify-between gap-2 text-[12.5px] text-ink-2"
       >
         <span>{label}</span>
-        <span className="font-mono text-[12px] tabular-nums text-tier-400">
+        <span className="font-mono text-[12px] tabular-nums text-ink">
           {format ? format(value) : value}
         </span>
       </label>
@@ -101,7 +101,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-1.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-ink-800 accent-[var(--color-tier-500)]"
+        className="mt-2 w-full cursor-pointer accent-[var(--tier)]"
       />
     </div>
   );
@@ -120,7 +120,7 @@ export function Choice<T extends string>({
 }) {
   return (
     <div>
-      <span className="text-[12px] text-ink-300">{label}</span>
+      <span className="text-[12.5px] text-ink-2">{label}</span>
       <div
         role="radiogroup"
         aria-label={typeof label === "string" ? label : undefined}
@@ -135,10 +135,10 @@ export function Choice<T extends string>({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(option.value)}
-              className={`rounded-md border px-2.5 py-1 text-[12px] transition ${
+              className={`min-h-8 rounded-md px-2.5 text-[12.5px] transition-colors ${
                 active
-                  ? "border-tier-500/50 bg-tier-500/15 text-ink-100"
-                  : "border-ink-800 bg-ink-850 text-ink-400 hover:border-ink-700 hover:text-ink-200"
+                  ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--ink-4)]"
+                  : "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)] hover:text-ink hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
               }`}
             >
               {option.label}
@@ -163,14 +163,14 @@ export function Toggle({
   return (
     <label
       htmlFor={id}
-      className="flex cursor-pointer select-none items-center gap-2 text-[12px] text-ink-300"
+      className="flex cursor-pointer select-none items-center gap-2 text-[12.5px] text-ink-2"
     >
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-3.5 cursor-pointer appearance-none rounded border border-ink-700 bg-ink-850 transition checked:border-tier-500 checked:bg-tier-500"
+        className="size-3.5 cursor-pointer accent-[var(--tier)]"
       />
       {label}
     </label>
@@ -190,11 +190,7 @@ export function Action({
     <button
       type="button"
       onClick={onClick}
-      className={
-        tone === "primary"
-          ? "rounded-md border border-tier-500/40 bg-tier-500/15 px-3 py-1.5 text-[12px] font-medium text-ink-100 transition hover:border-tier-500/70 hover:bg-tier-500/25"
-          : "rounded-md border border-ink-800 bg-ink-850 px-3 py-1.5 text-[12px] text-ink-300 transition hover:border-ink-700 hover:text-ink-100"
-      }
+      className={`btn ${tone === "primary" ? "btn-primary" : "btn-secondary"} min-h-8! text-[12.5px]`}
     >
       {children}
     </button>
@@ -220,12 +216,12 @@ export function Readout({
 }) {
   const colour =
     tone === "tier"
-      ? "text-tier-400"
+      ? "text-tier"
       : tone === "good"
-        ? "text-good-500"
+        ? "text-good"
         : tone === "bad"
-          ? "text-bad-500"
-          : "text-ink-100";
+          ? "text-bad"
+          : "text-ink";
   // A readout is built for a number, and a demo occasionally puts a short
   // sentence in one. Setting a sentence in 17px tabular mono makes it a wall,
   // so anything past a few characters drops to body type and wraps.
@@ -234,12 +230,12 @@ export function Readout({
     ? `mt-0.5 text-[12.5px] leading-snug ${colour}`
     : `mt-0.5 font-mono text-[17px] tabular-nums ${colour}`;
   return (
-    <div className="rounded-lg border border-ink-800 bg-ink-950/50 px-3 py-2">
-      <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-500">
+    <div className="rounded-lg bg-chrome px-3 py-2 shadow-[inset_0_0_0_1px_var(--rule)]">
+      <div className="text-[11.5px] font-medium text-ink-3">
         {label}
       </div>
       <div className={valueClass}>{value}</div>
-      {hint && <div className="mt-0.5 text-[11px] leading-snug text-ink-500">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[11px] leading-snug text-ink-3">{hint}</div>}
     </div>
   );
 }
@@ -382,7 +378,7 @@ export function Plot({
               x2={scales.area.right}
               y1={scales.sy(value)}
               y2={scales.sy(value)}
-              stroke="var(--color-ink-800)"
+              stroke="var(--rule)"
               strokeWidth={1}
             />
             <text
@@ -392,7 +388,7 @@ export function Plot({
               dominantBaseline="middle"
               fontSize={10}
               fontFamily="var(--font-mono)"
-              fill="var(--color-ink-500)"
+              fill="var(--ink-3)"
             >
               {format(value, "y")}
             </text>
@@ -406,7 +402,7 @@ export function Plot({
             textAnchor="middle"
             fontSize={10}
             fontFamily="var(--font-mono)"
-            fill="var(--color-ink-500)"
+            fill="var(--ink-3)"
           >
             {format(value, "x")}
           </text>
@@ -416,7 +412,7 @@ export function Plot({
           x2={scales.area.right}
           y1={scales.area.bottom}
           y2={scales.area.bottom}
-          stroke="var(--color-ink-700)"
+          stroke="var(--rule-strong)"
           strokeWidth={1}
         />
         {xLabel && (
@@ -425,7 +421,7 @@ export function Plot({
             y={height - 2}
             textAnchor="middle"
             fontSize={10}
-            fill="var(--color-ink-500)"
+            fill="var(--ink-3)"
           >
             {xLabel}
           </text>
@@ -436,7 +432,7 @@ export function Plot({
             y={(scales.area.top + scales.area.bottom) / 2}
             textAnchor="middle"
             fontSize={10}
-            fill="var(--color-ink-500)"
+            fill="var(--ink-3)"
             transform={`rotate(-90 10 ${(scales.area.top + scales.area.bottom) / 2})`}
           >
             {yLabel}
@@ -452,7 +448,7 @@ export function Plot({
 /** A polyline through `points`, in data coordinates. */
 export function Curve({
   points,
-  stroke = "var(--color-tier-500)",
+  stroke = "var(--tier)",
   width = 1.8,
   dashed = false,
   fill,
@@ -498,8 +494,8 @@ export function Curve({
 /** Bars from a histogram or a probability mass function, in data coordinates. */
 export function Bars({
   bins,
-  fill = "color-mix(in oklab, var(--color-tier-500) 55%, transparent)",
-  stroke = "var(--color-tier-500)",
+  fill = "color-mix(in oklab, var(--tier) 55%, transparent)",
+  stroke = "var(--tier)",
   gap = 1,
 }: {
   bins: readonly { x0: number; x1: number; y: number }[];
@@ -539,7 +535,7 @@ export function Bars({
 export function Rule({
   x,
   label,
-  colour = "var(--color-ink-400)",
+  colour = "var(--ink-3)",
   dashed = true,
 }: {
   x: number;
@@ -580,8 +576,8 @@ export function Rule({
 export function Points({
   points,
   r = 3.2,
-  fill = "var(--color-tier-400)",
-  stroke = "var(--color-ink-950)",
+  fill = "var(--tier)",
+  stroke = "var(--canvas)",
   opacity = 1,
 }: {
   points: readonly (readonly [number, number])[];
@@ -618,7 +614,7 @@ export function Legend({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
       {items.map((item) => (
-        <span key={item.label} className="flex items-center gap-1.5 text-[11px] text-ink-400">
+        <span key={item.label} className="flex items-center gap-1.5 text-[12px] text-ink-3">
           <span
             className="inline-block h-0 w-4 border-t-2"
             style={{
@@ -636,6 +632,8 @@ export function Legend({
 // Helpers ----------------------------------------------------------------
 
 function gridValues([lo, hi]: [number, number], count: number): number[] {
+  // No ticks asked for means no grid, rather than one line at 0/0.
+  if (count <= 0) return [];
   const out: number[] = [];
   for (let i = 0; i <= count; i += 1) out.push(lo + ((hi - lo) * i) / count);
   return out;

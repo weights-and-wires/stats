@@ -1,42 +1,18 @@
-import { Suspense, memo, type ReactNode } from "react";
+import { Suspense, memo, useState, type ComponentProps, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
 import { getDemo } from "../demos";
+import { fenceDisplayMath } from "../lib/displayMath";
 import { rehypeHighlightCode } from "../lib/highlight";
+import rehypeChapter from "../lib/rehypeChapter";
 
 const REMARK = [remarkGfm, remarkMath];
-const REHYPE = [
-  [rehypeKatex, { throwOnError: false, strict: false }],
-  rehypeHighlightCode,
-] as never;
-
-/** The id a heading gets, so the contents rail can link to it. */
-export function headingId(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
-
-/** Every `##` heading in a Markdown body, in order, for the contents rail. */
-export function outline(markdown: string): { id: string; text: string }[] {
-  const out: { id: string; text: string }[] = [];
-  let fenced = false;
-  for (const line of markdown.split("\n")) {
-    if (line.startsWith("```")) {
-      fenced = !fenced;
-      continue;
-    }
-    if (fenced) continue;
-    const match = /^##\s+(.+?)\s*$/.exec(line);
-    if (match) out.push({ id: headingId(match[1]), text: match[1] });
-  }
-  return out;
-}
+const KATEX = [rehypeKatex, { throwOnError: false, strict: false }];
+const REHYPE_CHAPTER = [KATEX, rehypeHighlightCode, rehypeChapter] as never;
+const REHYPE_PLAIN = [KATEX, rehypeHighlightCode] as never;
 
 /** The text inside a hast node, however deeply the highlighter nested it. */
 function nodeText(node: unknown): string {
@@ -72,7 +48,7 @@ function DemoBlock({ source }: { source: string }) {
   return (
     <Suspense
       fallback={
-        <div className="my-7 h-64 animate-pulse rounded-xl border border-ink-800 bg-ink-900/70" />
+        <div className="my-8 h-64 rounded-[10px] bg-chrome shadow-[inset_0_0_0_1px_var(--rule)]" aria-busy="true" />
       }
     >
       <Component caption={parsed.caption} />
@@ -82,11 +58,81 @@ function DemoBlock({ source }: { source: string }) {
 
 function MissingDemo({ reason }: { reason: string }) {
   return (
-    <div className="my-7 rounded-xl border border-bad-500/30 bg-bad-500/5 px-4 py-3 text-[13px] text-ink-400">
+    <div className="callout callout-warning font-sans text-[13.5px]" role="note">
       {reason}
     </div>
   );
 }
+
+/** A code block with its language named and a copy button, or a demo. */
+function Pre({ node, children, ...props }: ComponentProps<"pre"> & { node?: unknown }) {
+  const first = (node as { children?: unknown[] } | undefined)?.children?.[0] as
+    | { type?: string; tagName?: string; properties?: Record<string, unknown> }
+    | undefined;
+  if (first?.type === "element" && first.tagName === "code") {
+    const names = first.properties?.className;
+    const list = Array.isArray(names) ? names.map(String) : [String(names ?? "")];
+    if (list.includes("language-demo")) return <DemoBlock source={nodeText(first)} />;
+  }
+  return <CodeBlock {...props}>{children}</CodeBlock>;
+}
+
+function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
+  const [copied, setCopied] = useState(false);
+  const code = findCode(children);
+  const language = /language-(\w+)/.exec(code?.className ?? "")?.[1];
+
+  function copy() {
+    navigator.clipboard
+      ?.writeText(code?.text ?? "")
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1400);
+      })
+      .catch(() => undefined);
+  }
+
+  return (
+    <div className="codeblock">
+      <div className="codeblock-bar">
+        <span>{language ?? "code"}</span>
+        <button type="button" onClick={copy} aria-label="Copy the code">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <pre {...props}>{children}</pre>
+    </div>
+  );
+}
+
+function findCode(children: ReactNode): { className?: string; text: string } | null {
+  const child = Array.isArray(children) ? children[0] : children;
+  if (!child || typeof child !== "object" || !("props" in child)) return null;
+  const props = child.props as { className?: string; children?: ReactNode };
+  return { className: props.className, text: flatten(props.children) };
+}
+
+function flatten(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(flatten).join("");
+  if (typeof node === "object" && "props" in node) {
+    return flatten((node.props as { children?: ReactNode }).children);
+  }
+  return "";
+}
+
+function A({ node, children, href, ...props }: ComponentProps<"a"> & { node?: unknown }) {
+  void node;
+  const external = typeof href === "string" && /^https?:/.test(href);
+  return (
+    <a href={href} {...props} {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}>
+      {children}
+    </a>
+  );
+}
+
+const components: Components = { pre: Pre, a: A };
 
 /**
  * The inline variant renders a paragraph as a span.
@@ -102,82 +148,48 @@ const inlineComponents: Components = {
   },
 };
 
-const components: Components = {
-  pre({ node, children, ...props }) {
-    const first = node?.children?.[0] as
-      | { type?: string; tagName?: string; properties?: Record<string, unknown> }
-      | undefined;
-    if (first?.type === "element" && first.tagName === "code") {
-      const names = first.properties?.className;
-      const list = Array.isArray(names) ? names.map(String) : [String(names ?? "")];
-      if (list.includes("language-demo")) {
-        return <DemoBlock source={nodeText(first)} />;
-      }
-    }
-    return <pre {...props}>{children}</pre>;
-  },
-  h2({ children, ...props }) {
-    return (
-      <h2 id={headingId(flatten(children))} {...props}>
-        {children}
-      </h2>
-    );
-  },
-  a({ children, href, ...props }) {
-    const external = typeof href === "string" && /^https?:/.test(href);
-    return (
-      <a
-        href={href}
-        {...props}
-        {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
-      >
-        {children}
-      </a>
-    );
-  },
-};
-
-function flatten(children: ReactNode): string {
-  if (typeof children === "string") return children;
-  if (typeof children === "number") return String(children);
-  if (Array.isArray(children)) return children.map(flatten).join("");
-  if (children && typeof children === "object" && "props" in children) {
-    const withProps = children as { props?: { children?: ReactNode } };
-    return flatten(withProps.props?.children);
-  }
-  return "";
-}
-
 /**
- * A chapter body: GitHub-flavoured Markdown, KaTeX for the mathematics,
- * highlight.js for the code, and the demo registry for the fenced demo blocks.
+ * Chapter Markdown: GitHub-flavoured Markdown, KaTeX for the mathematics
+ * (with its display blocks fenced first, see lib/displayMath),
+ * lowlight for the code, the demo registry for fenced demo blocks, and
+ * rehypeChapter for the sections, callouts, and terms.
  *
  * Memoised because a body runs to a few thousand words and the chrome around
  * it rerenders whenever the reader moves a slider inside a demo.
+ *
+ * - `chapter` is a tier body, with its sections numbered and labelled.
+ * - `opening` is the shared opening, set a size up and left unstructured.
+ * - `plain` is a short block, such as a self-check answer.
+ * - `inline` is one sentence inside a button.
  */
 function Markdown({
   children,
   variant = "chapter",
 }: {
   children: string;
-  variant?: "chapter" | "opening" | "inline";
+  variant?: "chapter" | "opening" | "plain" | "inline";
 }) {
-  const inline = variant === "inline";
-  const Wrapper = inline ? "span" : "div";
+  if (variant === "inline") {
+    return (
+      <span className="lesson lesson-inline">
+        <ReactMarkdown remarkPlugins={REMARK} rehypePlugins={REHYPE_PLAIN} components={inlineComponents}>
+          {children}
+        </ReactMarkdown>
+      </span>
+    );
+  }
+  const className =
+    variant === "opening" ? "lesson lesson-opening" : variant === "plain" ? "lesson lesson-inline" : "lesson";
   return (
-    <Wrapper
-      className={
-        inline ? "prose-inline" : variant === "opening" ? "prose-opening" : "prose-chapter"
-      }
-    >
+    <div className={className}>
       <ReactMarkdown
         remarkPlugins={REMARK}
-        rehypePlugins={REHYPE}
-        components={inline ? inlineComponents : components}
+        rehypePlugins={variant === "chapter" ? REHYPE_CHAPTER : REHYPE_PLAIN}
+        components={components}
       >
-        {children}
+        {fenceDisplayMath(children)}
       </ReactMarkdown>
-    </Wrapper>
+    </div>
   );
 }
 

@@ -39,7 +39,7 @@ const LEVELS = [
 
 function IntervalRow({ interval, y }: { interval: Interval; y: number }) {
   const { sx, sy } = useScales();
-  const colour = interval.covers ? "var(--color-good-500)" : "var(--color-bad-500)";
+  const colour = interval.covers ? "var(--good)" : "var(--bad)";
   return (
     <g>
       <line
@@ -146,7 +146,7 @@ export default function ConfidenceCoverage({ caption }: DemoProps) {
             {intervals.map((interval, i) => (
               <IntervalRow key={i} interval={interval} y={i + 0.5} />
             ))}
-            <Rule x={TRUE_MU} label="true μ" colour="var(--color-tier-500)" dashed={false} />
+            <Rule x={TRUE_MU} label="true μ" colour="var(--tier)" dashed={false} />
           </>
         )}
       </Plot>
