@@ -82,8 +82,8 @@ serve as the general definition.
 
 **Affine images stay normal.** If $\mathbf{X} \sim N(\mu, \Sigma)$ and $B$ is a
 matrix with $c$ a vector, then $B\mathbf{X} + c \sim N(B\mu + c, B\Sigma B^\top)$.
-The proof is one line from the affine definition: $B\mathbf{X} + c = (B\mu + c)
-+ (BA)\mathbf{Z}$ is itself an affine image of $\mathbf{Z}$. Marginals of a
+The proof is one line from the affine definition:
+$B\mathbf{X} + c = (B\mu + c) + (BA)\mathbf{Z}$ is itself an affine image of $\mathbf{Z}$. Marginals of a
 normal vector are normal because selecting a subset of coordinates is an
 affine map given by a selection matrix.
 

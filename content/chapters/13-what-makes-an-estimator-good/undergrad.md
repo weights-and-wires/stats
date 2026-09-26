@@ -41,8 +41,8 @@ the method of moments to models with more than one parameter.
 ## Bias, variance, and mean squared error
 
 Two numbers describe how an estimator $\hat\theta$ of a parameter $\theta$
-misses. The **bias** is $\operatorname{Bias}(\hat\theta) = \mathbb{E}[\hat\theta]
-- \theta$, the gap between where the estimator points on average and the
+misses. The **bias** is
+$\operatorname{Bias}(\hat\theta) = \mathbb{E}[\hat\theta] - \theta$, the gap between where the estimator points on average and the
 truth. The **variance** $\operatorname{Var}(\hat\theta)$ is how much it moves
 from sample to sample. An estimator is unbiased exactly when
 $\operatorname{Bias}(\hat\theta) = 0$.

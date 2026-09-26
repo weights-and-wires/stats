@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DemoFrame, Choice, Action, Actions, Readout, Readouts, Plot, Points, Bars, Rule } from "./kit";
+import { DemoFrame, Choice, Action, Actions, Readout, Readouts, Plot, Points, Bars, Rule, useWhenPrinted } from "./kit";
 import { mulberry32, choice, mean, median, quantile, sd, histogram, fmt } from "./stats";
 import type { Rng } from "./stats";
 import type { DemoProps } from "./index";
@@ -48,6 +48,7 @@ export default function BootstrapResampler({ caption }: DemoProps) {
     }
     setBootStats((prev) => [...prev, ...draws]);
   }
+  useWhenPrinted(() => resample(1000));
 
   function clear() {
     setBootStats([]);

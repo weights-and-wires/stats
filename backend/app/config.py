@@ -20,6 +20,9 @@ class Settings(BaseSettings):
 
     content_dir: Path = REPO_ROOT / "content"
     frontend_dist: Path = REPO_ROOT / "frontend" / "dist"
+    # The PDF editions and their manifest, written by
+    # frontend/scripts/build-book.mjs and mounted into the container.
+    book_dir: Path = REPO_ROOT / "book"
 
     # Reported by /api/health, so a deploy can wait for the commit it shipped.
     git_sha: str = "unknown"

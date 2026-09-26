@@ -35,7 +35,8 @@ papers.
 | `frontend/` | React and Vite: the reader, the tier switch, and thirteen interactive demos. |
 | `frontend/src/demos/` | The demos, the shared plotting kit, and the numerics behind them. |
 | `docs/` | The content contract, the curriculum, the narrative thread, the chapter briefs, and the research notes. |
-| `scripts/` | Content validation, link checking, and the deploy script. |
+| `frontend/src/book/` | The print layout for the PDF editions of the book. |
+| `scripts/` | Content validation, link checking, the book's data dump, and the deploy script. |
 
 ## The curriculum
 
@@ -145,6 +146,48 @@ same picture, and every demo takes the colour of the tier the reader is on.
 The text around a demo has to stand on its own. A reader whose browser blocks
 scripts loses a figure, not an explanation.
 
+## The PDF book
+
+The **PDF** button in the header downloads the book in one of five editions:
+the complete edition, which gives every chapter at all four levels, or one
+level read straight through. Each edition has a cover, a contents page with
+page numbers, a bookmark outline, and running heads. Each level ends with its
+self-check questions and their answers, and each demo prints as a numbered
+still figure that names the page where you can use it.
+
+To build every edition into `book/`, run the following command:
+
+```bash
+node frontend/scripts/build-book.mjs
+```
+
+The script dumps the chapters with the backend's own loader
+(`scripts/dump_book.py`), builds the print layout in `frontend/src/book/`
+with Vite, and prints it with headless Chrome. It prints each edition twice.
+The first pass records the page that each link target lands on. The script
+then fills those numbers into the contents, prints again, and adds the
+bookmark outline with pdf-lib.
+
+The script needs Chrome or Chromium. It looks in the usual places on macOS and
+Linux, and `CHROME_PATH` overrides that search. For Python, it uses `PYTHON`,
+then the repository's `.venv`, then `python3`. It skips the build when no
+chapter or layout file has changed since the last one; to rebuild anyway, pass
+`--force`. To build some of the editions, pass `--only school,complete`.
+
+The build fails in two cases:
+
+- KaTeX can't render a formula.
+- Something is wider than the text block. Chrome shrinks the whole book to fit
+  its widest line, so one long formula would set every page in smaller type.
+
+CI builds every edition on each push and keeps the PDFs as a workflow artifact
+for seven days.
+
+A demo that starts empty, such as the dice or the sampling distribution, runs
+its simulation once when it prints, through `useWhenPrinted` in
+`frontend/src/demos/kit.tsx`. A new demo that waits for a button needs the same
+hook, or it prints as an empty plot.
+
 ## Accuracy
 
 Every result, formula, condition, and rate on this site has to be correct, at
@@ -171,6 +214,13 @@ The VM authenticates to GitHub with its own key, so a deploy is a push here, a
 fast-forward pull there, and a rebuild. The script waits until `/api/health`
 reports the commit it pushed. The site is stateless, so a deploy has nothing to
 preserve.
+
+The PDF editions are built on the deploying machine, because printing them
+needs Chrome and the VM doesn't have the disk or memory to spare. The deploy
+script builds them first, copies `book/` to the VM with rsync, and the
+container mounts that directory read-only. A server without the PDFs runs as
+before and shows no download button. To deploy without rebuilding or copying
+the PDFs, set `STATS_SKIP_BOOK=1`.
 
 The vhost block lives in [Caddyfile.snippet](Caddyfile.snippet). Caddy's
 configuration is bind-mounted as a single file, so editing it in place orphans

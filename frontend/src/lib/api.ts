@@ -49,6 +49,16 @@ export type SearchHit = {
   tiers: Tier[];
 };
 
+/** One PDF edition of the book: the complete one, or one tier's. */
+export type BookEdition = {
+  edition: "complete" | Tier;
+  title: string;
+  pages: number;
+  bytes: number;
+  url: string;
+  built: string;
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -80,8 +90,9 @@ export const api = {
     request<{ query: string; hits: SearchHit[] }>(
       `/api/search?q=${encodeURIComponent(q)}`,
     ),
+  book: () => request<{ editions: BookEdition[] }>("/api/book"),
   health: () =>
-    request<{ ok: boolean; commit: string; chapters: number; tiers: Tier[] }>(
+    request<{ ok: boolean; commit: string; chapters: number; tiers: Tier[]; book: number }>(
       "/api/health",
     ),
 };

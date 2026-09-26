@@ -20,6 +20,7 @@ import {
   Plot,
   Rule,
   useScales,
+  useWhenPrinted,
 } from "./kit";
 import { mulberry32, randomNormal, mean, normalQuantile, fmt, type Rng } from "./stats";
 import type { DemoProps } from "./index";
@@ -85,6 +86,7 @@ export default function ConfidenceCoverage({ caption }: DemoProps) {
     setTotalDrawn((prev) => prev + count);
     setTotalCovering((prev) => prev + fresh.filter((iv) => iv.covers).length);
   }
+  useWhenPrinted(() => drawMore(100));
 
   const lo = intervals.length
     ? Math.min(...intervals.map((iv) => iv.lo), TRUE_MU)

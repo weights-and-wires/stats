@@ -10,6 +10,7 @@ import {
   Plot,
   Readout,
   Readouts,
+  useWhenPrinted,
 } from "./kit";
 import { fmt, mulberry32, type Rng } from "./stats";
 import type { DemoProps } from "./index";
@@ -55,6 +56,7 @@ export default function DiceAndFrequencies({ caption }: DemoProps) {
     }
     setCounts(next);
   }
+  useWhenPrinted(() => roll(600));
 
   function reset(nextMode: DiceMode = mode) {
     setMode(nextMode);

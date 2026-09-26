@@ -1,0 +1,747 @@
+/* ------------------------------------------------------------------------
+   The print layout for the PDF editions. It sits on top of index.css, so
+   the chapter bodies keep the site's typography, and changes only what a
+   printed page needs: a page box, running heads, no scrolling, and breaks.
+   ------------------------------------------------------------------------ */
+
+/* ISO B5, the usual textbook trim, with the wider margin on the spine side. */
+@page {
+  size: 176mm 250mm;
+  margin: 19mm 17mm 20mm 21mm;
+
+  @top-left {
+    font-family: "Inter Variable", sans-serif;
+    font-size: 7.5pt;
+    color: #6b675d;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @top-right {
+    font-family: "Inter Variable", sans-serif;
+    font-size: 7.5pt;
+    color: #6b675d;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @bottom-left {
+    font-family: "Inter Variable", sans-serif;
+    font-size: 8pt;
+    color: #37352f;
+    vertical-align: top;
+    padding-top: 5mm;
+  }
+  @bottom-right {
+    font-family: "Inter Variable", sans-serif;
+    font-size: 8pt;
+    color: #37352f;
+    vertical-align: top;
+    padding-top: 5mm;
+  }
+}
+@page :left {
+  margin-left: 17mm;
+  margin-right: 21mm;
+  @bottom-left {
+    content: counter(page);
+  }
+}
+@page :right {
+  margin-left: 21mm;
+  margin-right: 17mm;
+  @bottom-right {
+    content: counter(page);
+  }
+}
+
+/* The cover bleeds and carries nothing in its margins. */
+@page cover {
+  margin: 0;
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+  @bottom-left {
+    content: none;
+  }
+  @bottom-right {
+    content: none;
+  }
+}
+
+/* Front matter, part pages, and chapter openers keep their folio but carry no
+   running head, the way a printed book does. */
+@page front {
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+}
+@page part {
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+  @bottom-left {
+    content: none;
+  }
+  @bottom-right {
+    content: none;
+  }
+}
+@page opener {
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+}
+
+html,
+body {
+  height: auto !important;
+  background: #fff;
+  /* 12.4px puts the body text, at 1.075rem, on 10pt. */
+  font-size: 12.4px;
+  overscroll-behavior: auto;
+}
+body {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.book {
+  --canvas: #fff;
+  counter-reset: chapter;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--tier);
+}
+
+/* ------------------------------------------------------------------------
+   The cover.
+   ------------------------------------------------------------------------ */
+
+.cover {
+  page: cover;
+  display: flex;
+  flex-direction: column;
+  height: 250mm;
+  box-sizing: border-box;
+  padding: 22mm 20mm 18mm 24mm;
+  background: var(--chrome);
+  break-after: page;
+  font-family: var(--font-sans);
+}
+.cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cover-site {
+  font-size: 9pt;
+  color: var(--ink-3);
+}
+.cover-main {
+  margin-top: 46mm;
+}
+.cover-kicker {
+  font-size: 9.5pt;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.cover-title {
+  margin-top: 4mm;
+  font-family: var(--font-serif);
+  font-size: 52pt;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cover-subtitle {
+  margin-top: 5mm;
+  max-width: 110mm;
+  font-family: var(--font-serif);
+  font-size: 17pt;
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.cover-edition {
+  margin-top: 18mm;
+  max-width: 105mm;
+  border-top: 1.5px solid var(--ink);
+  padding-top: 4mm;
+}
+.cover-edition-name {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cover-edition-name .dot {
+  width: 3mm;
+  height: 3mm;
+}
+.cover-edition-blurb {
+  margin-top: 2mm;
+  font-family: var(--font-serif);
+  font-size: 11pt;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.cover-foot {
+  margin-top: auto;
+}
+.cover-levels {
+  display: flex;
+  gap: 6mm;
+  font-size: 8.5pt;
+  color: var(--ink-2);
+}
+.cover-levels > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8mm;
+}
+.cover-levels .is-dim,
+.about-levels .is-dim {
+  opacity: 0.4;
+}
+.cover-built {
+  margin-top: 4mm;
+  font-size: 7.5pt;
+  color: var(--ink-4);
+}
+
+/* ------------------------------------------------------------------------
+   Front matter: the contents and the note on how the book works.
+   ------------------------------------------------------------------------ */
+
+.front {
+  page: front;
+  break-before: page;
+}
+.front-title {
+  margin-bottom: 8mm;
+  font-family: var(--font-serif);
+  font-size: 22pt;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.toc {
+  font-family: var(--font-sans);
+  font-size: 9.5pt;
+  color: var(--ink-2);
+}
+.toc a {
+  color: inherit;
+  text-decoration: none;
+}
+.toc-row,
+.toc-part-title,
+.mini-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+}
+.toc-title {
+  min-width: 0;
+}
+/* The dot leader between a title and its page number. */
+.toc-leader {
+  flex: 1;
+  min-width: 6mm;
+  align-self: baseline;
+  border-bottom: 1px dotted var(--rule-strong);
+  transform: translateY(-0.25em);
+}
+.pg {
+  min-width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.toc-front {
+  margin-bottom: 5mm;
+}
+.toc-part {
+  margin-top: 5mm;
+  break-inside: avoid;
+}
+.toc-part-title {
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 1.2mm;
+  margin-bottom: 1.5mm;
+  font-weight: 600;
+  color: var(--ink);
+}
+.toc-part-n {
+  min-width: 13mm;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.toc-chapter {
+  padding-block: 0.9mm;
+}
+.toc-n {
+  min-width: 13mm;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.toc-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 4.5mm;
+  margin: 0.4mm 0 0.6mm 15mm;
+  font-size: 8pt;
+  color: var(--ink-3);
+}
+.toc-levels a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.3mm;
+}
+.toc-levels .pg {
+  min-width: 0;
+  color: var(--ink-2);
+}
+.book-complete .toc {
+  font-size: 9pt;
+}
+.book-complete .toc-part {
+  margin-top: 4mm;
+}
+.book-complete .toc-chapter {
+  padding-block: 0.4mm;
+}
+
+.about .lesson {
+  font-size: 1.075rem;
+}
+.about-levels {
+  margin-block: 7mm;
+  display: grid;
+  gap: 3mm;
+  font-family: var(--font-sans);
+}
+.about-levels > div {
+  display: grid;
+  grid-template-columns: 34mm 1fr;
+  gap: 4mm;
+  border-top: 1px solid var(--rule);
+  padding-top: 3mm;
+}
+.about-levels dt {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.about-levels dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 10pt;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------------
+   Part pages.
+   ------------------------------------------------------------------------ */
+
+.part-page {
+  page: part;
+  break-before: page;
+  padding-top: 52mm;
+}
+.part-kicker {
+  font-family: var(--font-sans);
+  font-size: 10pt;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.part-title {
+  margin-top: 3mm;
+  font-family: var(--font-serif);
+  font-size: 30pt;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.part-chapters {
+  margin-top: 14mm;
+  border-top: 1.5px solid var(--ink);
+}
+.part-chapters li {
+  display: flex;
+  gap: 5mm;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 3mm;
+}
+.part-chapter-n {
+  min-width: 7mm;
+  font-family: var(--font-sans);
+  font-size: 10pt;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.part-chapter-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 12.5pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.part-chapter-q {
+  display: block;
+  margin-top: 0.8mm;
+  font-family: var(--font-serif);
+  font-size: 10pt;
+  font-style: italic;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------------
+   A chapter: the opener, then a level (or four), then the thread onward.
+   ------------------------------------------------------------------------ */
+
+.chapter {
+  counter-increment: chapter;
+  counter-reset: figure;
+}
+
+.opener {
+  page: opener;
+  break-before: page;
+  padding-top: 8mm;
+}
+.opener-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  font-family: var(--font-sans);
+  font-size: 9pt;
+  color: var(--ink-3);
+}
+.opener-n {
+  font-weight: 600;
+  color: var(--ink);
+}
+.opener-title {
+  margin-top: 3mm;
+  font-family: var(--font-serif);
+  font-size: 27pt;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.opener-question {
+  margin-top: 3mm;
+  font-family: var(--font-serif);
+  font-size: 13pt;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.opener-body {
+  margin-top: 7mm;
+}
+.opener-body .lesson-opening {
+  font-size: 1.08rem;
+}
+.opener-levels {
+  margin-top: 6mm;
+  break-inside: avoid;
+}
+
+.thread {
+  margin-top: 6mm;
+  border-left: 2px solid var(--rule-strong);
+  padding: 0.5mm 0 0.5mm 4mm;
+  font-family: var(--font-serif);
+  font-size: 10pt;
+  line-height: 1.45;
+  color: var(--ink-2);
+  break-inside: avoid;
+}
+.thread-label {
+  margin-bottom: 1mm;
+  font-family: var(--font-sans);
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.thread-end {
+  margin-top: 10mm;
+}
+.thread-next {
+  margin-top: 1.5mm;
+  font-family: var(--font-sans);
+  font-size: 8.5pt;
+  color: var(--ink-3);
+}
+.thread a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* A level starts on a page of its own, which is also what lets its running
+   head name it. Book.tsx gives each level its named page. */
+.level {
+  break-before: page;
+}
+.level-head {
+  margin-bottom: 8mm;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 4mm;
+  font-family: var(--font-sans);
+}
+.level-kicker {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 10pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.level-kicker .dot {
+  width: 2.2mm;
+  height: 2.2mm;
+}
+.level-minutes {
+  margin-left: auto;
+  font-size: 8.5pt;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.level-sources {
+  margin-top: 1mm;
+  font-size: 8.5pt;
+  color: var(--ink-3);
+}
+
+/* The small contents at the start of a level, and in the complete edition's
+   opener. */
+.mini-toc-label {
+  margin-bottom: 1.5mm;
+  font-family: var(--font-sans);
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.mini-toc {
+  margin-top: 3.5mm;
+  font-family: var(--font-sans);
+  font-size: 8.8pt;
+  color: var(--ink-2);
+}
+.mini-toc li + li {
+  margin-top: 0.9mm;
+}
+.mini-toc a {
+  color: inherit;
+  text-decoration: none;
+}
+.mini-toc-n {
+  min-width: 7mm;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.mini-toc-kind {
+  font-size: 7.8pt;
+  color: var(--ink-4);
+  white-space: nowrap;
+}
+.mini-toc .lesson-inline .katex {
+  font-size: 1.05em;
+}
+.opener-levels .mini-toc {
+  margin-top: 0;
+}
+.opener-levels .mini-toc .dot {
+  align-self: center;
+  margin-right: 1mm;
+}
+
+/* ------------------------------------------------------------------------
+   The chapter body, adjusted for paper.
+   ------------------------------------------------------------------------ */
+
+.level-body .lesson {
+  line-height: 1.6;
+  hyphens: auto;
+  text-align: left;
+}
+.lesson p,
+.lesson li {
+  orphans: 3;
+  widows: 3;
+}
+.lesson h2,
+.lesson h3,
+.lesson h4,
+.h2-kicker,
+.worked-label,
+.callout-label,
+.check-title,
+.check-answers-title {
+  break-after: avoid;
+}
+.lesson h2,
+.lesson h3 {
+  break-inside: avoid;
+}
+.lesson-section {
+  margin-top: 2.6rem;
+  transition: none;
+}
+.level-body .lesson > .lesson-section:first-child,
+.level-body .lesson > .lesson-intro:first-child {
+  margin-top: 0;
+}
+.h2-kicker {
+  font-size: 7.8pt;
+}
+.lesson-section.is-read .h2-num {
+  color: inherit;
+}
+
+/* Boxes keep their frame on both sides of a page break. */
+.lesson .worked,
+.lesson-section[data-kind="example"],
+.lesson .formula,
+.callout,
+.codeblock,
+.lesson .pitfall,
+.lesson-section[data-kind="stepup"] {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.lesson .formula,
+.callout,
+.lesson table,
+figure.demo,
+.lesson li {
+  break-inside: avoid;
+}
+.worked-label,
+.callout-label {
+  font-size: 7.8pt;
+}
+
+/* No scrolling on paper. Book.tsx shrinks anything too wide to fit. */
+.lesson .katex-display {
+  overflow: visible;
+}
+.lesson pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.74rem;
+}
+.lesson table {
+  display: table;
+  overflow: visible;
+  width: 100%;
+  font-size: 0.78rem;
+}
+.lesson thead {
+  display: table-header-group;
+}
+.codeblock-bar {
+  font-size: 7.5pt;
+  padding-bottom: 0.2rem;
+}
+.codeblock-bar button {
+  display: none;
+}
+
+/* Links stay live in the PDF, and read as ordinary text in print. */
+.lesson a {
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 2px;
+}
+
+/* A figure is a still of the demo, numbered within its chapter. */
+.lesson figure.demo {
+  margin-block: 1.6rem;
+  counter-increment: figure;
+}
+.demo-kicker::after {
+  content: counter(chapter) "." counter(figure);
+  margin-left: -0.2em;
+}
+figure.demo button,
+figure.demo input {
+  display: none;
+}
+.demo-online a {
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------------
+   Check yourself: the questions, then their answers.
+   ------------------------------------------------------------------------ */
+
+.check {
+  margin-top: 2.6rem;
+  border-top: 1.5px solid var(--ink);
+  padding-top: 4mm;
+}
+.check-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.check-list {
+  margin-top: 3mm;
+  padding-left: 1.6em;
+  list-style: decimal;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.check-list > li + li {
+  margin-top: 2.2mm;
+}
+.check-list > li::marker {
+  font-family: var(--font-sans);
+  font-size: 0.85em;
+  color: var(--ink-3);
+}
+.check-answers-title {
+  margin-top: 6mm;
+  font-family: var(--font-sans);
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.check-answers {
+  margin-top: 2mm;
+  font-size: 0.93rem;
+  color: var(--ink-2);
+}

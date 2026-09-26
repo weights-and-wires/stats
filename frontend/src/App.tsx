@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
+import DownloadBook from "./components/DownloadBook";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
 import Sidebar from "./components/Sidebar";
@@ -174,6 +175,7 @@ export default function App() {
           <span className="kbd hidden md:inline-flex">⌘K</span>
         </button>
 
+        <DownloadBook tier={tier} />
         <AppearanceMenu />
       </header>
 

@@ -92,8 +92,8 @@ contamination:
 
 $$IF(x; T, F) = \lim_{\epsilon \to 0^+} \frac{T(F_{\epsilon,x}) - T(F)}{\epsilon}$$
 
-**The mean.** With $T(F) = \int y\,dF(y)$, $T(F_{\epsilon,x}) = (1-\epsilon)\mu
-+ \epsilon x$ exactly, linear in $\epsilon$, so
+**The mean.** With $T(F) = \int y\,dF(y)$,
+$T(F_{\epsilon,x}) = (1-\epsilon)\mu + \epsilon x$ exactly, linear in $\epsilon$, so
 
 $$IF(x; \text{mean}, F) = x - \mu$$
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, Actions, Bars, Choice, Curve, DemoFrame, Plot, Readout, Readouts, Slider } from "./kit";
+import { Action, Actions, Bars, Choice, Curve, DemoFrame, Plot, Readout, Readouts, Slider, useWhenPrinted } from "./kit";
 import {
   exponentialPdf, fmt, histogram, linspace, mean as meanOf, mulberry32, normalPdf,
   randomBernoulli, randomExponential, randomNormal, randomUniform, sd as sdOf, uniformPdf,
@@ -72,6 +72,7 @@ export default function CltSampler({ caption }: DemoProps) {
     }
     setSampleMeans([...sampleMeans, ...added]);
   }
+  useWhenPrinted(() => drawSamples(1000));
 
   function reset(nextPopulation: Population = population, nextN: number = n) {
     setPopulation(nextPopulation);

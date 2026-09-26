@@ -12,6 +12,8 @@ export default defineConfig({
     proxy: {
       // API_TARGET points the dev server at a backend on another port.
       "/api": { target: process.env.API_TARGET ?? "http://127.0.0.1:8000", changeOrigin: true },
+      // The PDF editions, which the backend serves from book/.
+      "/book": { target: process.env.API_TARGET ?? "http://127.0.0.1:8000", changeOrigin: true },
     },
   },
   build: { outDir: "dist" },

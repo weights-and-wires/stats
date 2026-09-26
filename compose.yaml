@@ -8,7 +8,9 @@
 #
 # The site holds no state: every chapter is baked into the image and every
 # reader's place in the book lives in their own browser. A deploy is a pull and
-# a rebuild, and there is no volume to preserve.
+# a rebuild, and there is no volume to preserve. The PDF editions in ./book are
+# built on the deploying machine by scripts/deploy.sh and mounted read-only;
+# without them the site runs as before, with no download button.
 
 services:
   stats:
@@ -25,6 +27,8 @@ services:
       - "8000"
     environment:
       GIT_SHA: ${GIT_SHA:-unknown}
+    volumes:
+      - ./book:/app/book:ro
     networks:
       - web_network
     # Nothing here runs a reader's code, so the limits only stop a runaway

@@ -7,6 +7,7 @@ reload.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
         "commit": settings.git_sha,
         "chapters": len(chapters),
         "tiers": list(curriculum.TIERS),
+        "book": len(book_editions(settings)),
     }
 
 
@@ -59,6 +61,49 @@ def chapter(slug: str) -> dict[str, Any]:
     if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
     return found
+
+
+def book_editions(settings: Settings) -> list[dict[str, Any]]:
+    """The PDF editions on disk, as the book build's manifest lists them.
+
+    The PDFs are built on the deploying machine and copied beside the site,
+    so a fresh clone has none. Then the list is empty and the reader shows no
+    download button, rather than one that leads to a 404.
+    """
+    try:
+        manifest = json.loads((settings.book_dir / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    editions = []
+    for entry in manifest.get("editions", []):
+        name = entry.get("file")
+        if not isinstance(name, str) or "/" in name or not (settings.book_dir / name).is_file():
+            continue
+        editions.append(
+            {
+                "edition": entry.get("edition"),
+                "title": entry.get("title"),
+                "pages": entry.get("pages"),
+                "bytes": entry.get("bytes"),
+                "url": f"/book/{name}",
+                "built": manifest.get("built"),
+            }
+        )
+    return editions
+
+
+@app.get("/api/book")
+def book(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
+    """The book as PDFs: the complete edition and one edition per tier."""
+    return {"editions": book_editions(settings)}
+
+
+@app.get("/book/{name}")
+def book_file(name: str, settings: Settings = Depends(get_settings)) -> FileResponse:
+    """One edition, sent as a download. Only a file the manifest names is served."""
+    if not any(edition["url"] == f"/book/{name}" for edition in book_editions(settings)):
+        raise HTTPException(status_code=404, detail="No such edition")
+    return FileResponse(settings.book_dir / name, media_type="application/pdf", filename=name)
 
 
 @app.get("/api/search")

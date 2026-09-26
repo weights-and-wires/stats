@@ -10,6 +10,11 @@
 # The site is stateless, so a deploy has nothing to preserve: every chapter is
 # baked into the image and every reader's place in the book lives in their own
 # browser.
+#
+# The PDF editions are the one thing built here rather than on the VM, because
+# printing them needs Chrome and the VM has neither the disk nor the memory to
+# spare. The build skips itself when no chapter or layout file has changed.
+# Set STATS_SKIP_BOOK=1 to deploy without touching the PDFs already there.
 
 set -euo pipefail
 
@@ -23,6 +28,12 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   echo "Warning: the working directory has changes that will not be deployed." >&2
 fi
 
+ROOT="$(git rev-parse --show-toplevel)"
+if [ "${STATS_SKIP_BOOK:-0}" != "1" ]; then
+  echo "Building the PDF editions"
+  node "$ROOT/frontend/scripts/build-book.mjs"
+fi
+
 echo "Pushing ${SHA:0:12} on $BRANCH"
 git push origin "$BRANCH"
 
@@ -33,8 +44,15 @@ ssh -i "$KEY" "$HOST" "
   git fetch --prune origin
   git checkout $BRANCH
   git reset --hard $SHA
-  GIT_SHA=$SHA docker compose up -d --build
+  mkdir -p book
 " 2>&1 | tail -20
+
+if [ "${STATS_SKIP_BOOK:-0}" != "1" ]; then
+  echo "Copying the PDF editions"
+  rsync -az --delete --exclude .build -e "ssh -i $KEY" "$ROOT/book/" "$HOST:$REMOTE_DIR/book/"
+fi
+
+ssh -i "$KEY" "$HOST" "cd ~/$REMOTE_DIR && GIT_SHA=$SHA docker compose up -d --build" 2>&1 | tail -20
 
 # The VM's disk runs close to full, and each rebuild leaves a couple of
 # gigabytes of build cache behind. Keep the recent layers and drop the rest.
@@ -46,7 +64,10 @@ for _ in $(seq 1 60); do
     "docker exec stats python -c \"import urllib.request,json;print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health'))['commit'])\" 2>/dev/null" \
     || true)"
   if [ "$reported" = "$SHA" ]; then
-    echo "Live at ${SHA:0:12} on https://stats.dotslasha.me"
+    editions="$(ssh -i "$KEY" "$HOST" \
+      "docker exec stats python -c \"import urllib.request,json;print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health'))['book'])\"" \
+      || echo 0)"
+    echo "Live at ${SHA:0:12} on https://stats.dotslasha.me, with $editions PDF editions"
     exit 0
   fi
   sleep 5

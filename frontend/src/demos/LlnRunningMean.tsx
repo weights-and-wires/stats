@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, Actions, Choice, Curve, DemoFrame, Legend, Plot, Readout, Readouts } from "./kit";
+import { Action, Actions, Choice, Curve, DemoFrame, Legend, Plot, Readout, Readouts, useWhenPrinted } from "./kit";
 import {
   fmt,
   mulberry32,
@@ -60,6 +60,7 @@ export default function LlnRunningMean({ caption }: DemoProps) {
     setSum(runningSum);
     setPath([...path, ...added]);
   }
+  useWhenPrinted(() => addSamples(500));
 
   function reset(nextPopulation: Population = population) {
     setPopulation(nextPopulation);

@@ -10,6 +10,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
   useMemo,
   type ReactNode,
@@ -24,6 +25,25 @@ import {
  * It is rendered under the title rather than under the figure, because a reader
  * needs it before they start pushing buttons.
  */
+/**
+ * Set by the PDF book, where a demo is a still figure. `url` is the chapter
+ * online, where the reader can push on it.
+ */
+export const PrintedFigure = createContext<{ url: string } | null>(null);
+
+/**
+ * Runs a demo's simulation once when it is printed. A demo that starts empty
+ * and waits for a button would otherwise print as an empty plot.
+ */
+export function useWhenPrinted(run: () => void) {
+  const printed = useContext(PrintedFigure);
+  useEffect(() => {
+    if (printed) run();
+    // Once, on mount: a printed figure never changes afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
 export function DemoFrame({
   title,
   caption,
@@ -35,12 +55,13 @@ export function DemoFrame({
   controls?: ReactNode;
   children: ReactNode;
 }) {
+  const printed = useContext(PrintedFigure);
   return (
     <figure className="demo my-8 overflow-hidden rounded-[10px] bg-raise shadow-[inset_0_0_0_1px_var(--rule)]">
       <figcaption className="border-b border-rule px-5 pb-3.5 pt-4">
-        <span className="flex items-center gap-2 text-[12px] font-semibold text-tier">
+        <span className="demo-kicker flex items-center gap-2 text-[12px] font-semibold text-tier">
           <span className="size-1.5 rounded-full bg-tier" aria-hidden />
-          Try it
+          {printed ? "Figure" : "Try it"}
         </span>
         <span className="mt-1 block font-serif text-[1.12rem] font-semibold leading-snug text-ink">
           {title}
@@ -52,10 +73,19 @@ export function DemoFrame({
 
       <div className="px-5 py-4">{children}</div>
 
-      {controls && (
+      {controls && !printed && (
         <div className="grid gap-x-6 gap-y-4 border-t border-rule bg-chrome px-5 py-4 sm:grid-cols-2">
           {controls}
         </div>
+      )}
+      {printed && (
+        <p className="demo-online border-t border-rule bg-chrome px-5 py-2.5 text-[12px] text-ink-3">
+          The interactive version is at{" "}
+          <a href={`https://${printed.url}`} className="text-accent">
+            {printed.url}
+          </a>
+          .
+        </p>
       )}
     </figure>
   );

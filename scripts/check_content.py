@@ -205,6 +205,23 @@ def check_katex(report: Report, where: str, body: str) -> None:
     if inline % 2 != 0:
         report.error(where, "an odd number of $ delimiters, so an inline formula is unclosed")
 
+    # A wrapped line inside inline maths that starts with `- `, `+ `, or `1. `
+    # is a list item to Markdown. The formula breaks in two and the dollar
+    # signs after it pair up across the prose.
+    inside = False
+    for number, line in enumerate(body.split("\n"), start=1):
+        if not line.strip() or line.lstrip().startswith(("```", "$$")):
+            inside = False
+            continue
+        if inside and re.match(r"\s*([-+*]|\d+[.)])\s", line):
+            report.error(
+                where,
+                f"line {number} starts with {line.split()[0]!r} inside inline maths, which Markdown "
+                "reads as a list item; rewrap it so the formula starts on the line",
+            )
+        if line.replace("\\$", "").replace("$$", "").count("$") % 2 == 1:
+            inside = not inside
+
 
 def check_mappings(report: Report, where: str, meta: dict) -> None:
     """Catches the YAML colon trap before it blanks a page."""

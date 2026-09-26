@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DemoFrame, Slider, Action, Actions, Readout, Readouts, Plot, Curve, Rule, Legend } from "./kit";
+import { DemoFrame, Slider, Action, Actions, Readout, Readouts, Plot, Curve, Rule, Legend, useWhenPrinted } from "./kit";
 import { mulberry32, betaPdf, linspace, fmt } from "./stats";
 import type { Rng } from "./stats";
 import type { DemoProps } from "./index";
@@ -57,6 +57,7 @@ export default function BayesUpdater({ caption }: DemoProps) {
     setSuccesses((s) => s + heads);
     setFailures((f) => f + tails);
   }
+  useWhenPrinted(() => flip(30));
 
   function reset() {
     setSuccesses(0);
