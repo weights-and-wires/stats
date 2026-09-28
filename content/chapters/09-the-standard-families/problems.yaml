@@ -1,0 +1,416 @@
+undergrad:
+  classwork:
+    - title: "Poisson approximation to a count of rare defects"
+      problem: |
+        A wafer carries $n = 400$ chips, and each chip is defective independently with probability $p = 0.005$. Let $X$ be the number of defective chips.
+
+        1. Write down the exact distribution of $X$ and compute $P(X \le 2)$.
+        2. Approximate $P(X \le 2)$ with the Poisson limit of the binomial, and compare.
+      answer: |
+        $X \sim \text{Binomial}(400, 0.005)$ with $P(X \le 2) \approx 0.67668$; the Poisson($2$) approximation gives $5e^{-2} \approx 0.67668$, equal to four decimal places.
+      solution: |
+        **Exact.** $X$ counts successes in $400$ independent trials with constant success probability, so $X \sim \text{Binomial}(400, 0.005)$ and
+
+        $$P(X = k) = \binom{400}{k}(0.005)^k(0.995)^{400-k}$$
+
+        This gives $P(X=0) \approx 0.13466$, $P(X=1) \approx 0.27067$, and $P(X=2) \approx 0.27135$, so $P(X \le 2) \approx 0.67668$.
+
+        **Poisson.** Here $n$ is large and $p$ is small, with $\lambda = np = 2$. The Poisson limit replaces the binomial pmf with $e^{-\lambda}\lambda^k/k!$:
+
+        $$P(X \le 2) \approx e^{-2}\left(1 + 2 + \frac{2^2}{2}\right) = 5e^{-2} \approx 0.67668$$
+
+        The individual probabilities are $0.13534$, $0.27067$, and $0.27067$. The Poisson slightly overstates $P(X=0)$ and understates $P(X=2)$, and the two errors almost cancel in the sum.
+
+        The approximation needs only $\lambda = np$, so you never compute $\binom{400}{k}$; it is accurate here because $p$ is small, which also makes the binomial variance $np(1-p) = 1.99$ nearly equal to the Poisson variance $\lambda = 2$.
+
+    - title: "Remaining life of a memoryless component"
+      problem: |
+        A server's time to failure $X$, in hours, is exponential with mean $500$.
+
+        1. Given that the server has run $300$ hours, find the probability that it runs at least $200$ more.
+        2. Find $\mathbb{E}[X \mid X > 300]$ and the median of $X$.
+        3. Repeat part 1 for a lifetime that is uniform on $(0, 1000)$, and explain the difference.
+      answer: |
+        $P(X > 500 \mid X > 300) = e^{-0.4} \approx 0.670$, the same as $P(X > 200)$; $\mathbb{E}[X \mid X > 300] = 800$ hours; the median is $500\ln 2 \approx 346.6$ hours; for the uniform lifetime the answer is $5/7 \approx 0.714$, not $P(X > 200) = 0.8$.
+      solution: |
+        **Part 1.** The rate is $\lambda = 1/500$ and $P(X > x) = e^{-x/500}$. So
+
+        $$P(X > 500 \mid X > 300) = \frac{P(X > 500)}{P(X > 300)} = \frac{e^{-1}}{e^{-0.6}} = e^{-0.4} \approx 0.670$$
+
+        This equals $P(X > 200) = e^{-200/500}$, as memorylessness requires.
+
+        **Part 2.** Given $X > 300$, the excess $X - 300$ is again exponential with mean $500$, so $\mathbb{E}[X \mid X > 300] = 300 + 500 = 800$ hours. The median $m$ solves $e^{-m/500} = 1/2$, so $m = 500\ln 2 \approx 346.6$ hours.
+
+        **Part 3.** For $X \sim \text{Uniform}(0, 1000)$, $P(X > x) = 1 - x/1000$, so
+
+        $$P(X > 500 \mid X > 300) = \frac{0.5}{0.7} = \frac{5}{7} \approx 0.714$$
+
+        while $P(X > 200) = 0.8$. The uniform lifetime has an upper limit, so a component that has survived $300$ hours is closer to certain failure, and its remaining life shrinks.
+
+        Memorylessness means the age carries no information about the remaining life, so the exponential is the right model only for failures with a constant hazard, not for parts that wear out.
+
+    - title: "Recognise gamma and beta integrals"
+      problem: |
+        Use $\Gamma(\alpha) = \int_0^\infty x^{\alpha-1}e^{-x}\,dx$, $\Gamma(n) = (n-1)!$ for positive integers $n$, $\Gamma(1/2) = \sqrt{\pi}$, and $B(\alpha, \beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\,dx = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$ to evaluate the following integrals:
+
+        1. $\displaystyle\int_0^\infty x^5 e^{-2x}\,dx$
+        2. $\displaystyle\int_0^1 x^3(1-x)^4\,dx$
+        3. $\displaystyle\int_0^\infty x^2 e^{-x^2}\,dx$
+
+        Then use the second integral to find the mean of the Beta($4, 5$) distribution.
+      answer: |
+        $15/8$, $1/280$, and $\sqrt{\pi}/4 \approx 0.4431$; the Beta($4,5$) mean is $4/9$.
+      solution: |
+        **Integral 1.** Substitute $u = 2x$, $dx = du/2$:
+
+        $$\int_0^\infty x^5 e^{-2x}\,dx = \int_0^\infty \left(\frac{u}{2}\right)^5 e^{-u}\,\frac{du}{2} = \frac{\Gamma(6)}{2^6} = \frac{120}{64} = \frac{15}{8}$$
+
+        **Integral 2.** This is $B(4, 5)$:
+
+        $$\int_0^1 x^3(1-x)^4\,dx = \frac{\Gamma(4)\Gamma(5)}{\Gamma(9)} = \frac{3!\,4!}{8!} = \frac{144}{40320} = \frac{1}{280}$$
+
+        **Integral 3.** Substitute $u = x^2$, so $x = u^{1/2}$ and $dx = \tfrac{1}{2}u^{-1/2}\,du$:
+
+        $$\int_0^\infty x^2 e^{-x^2}\,dx = \frac{1}{2}\int_0^\infty u^{1/2}e^{-u}\,du = \frac{1}{2}\Gamma\left(\frac{3}{2}\right) = \frac{1}{2}\cdot\frac{1}{2}\Gamma\left(\frac{1}{2}\right) = \frac{\sqrt{\pi}}{4} \approx 0.4431$$
+
+        **Beta mean.** The Beta($4, 5$) density is $x^3(1-x)^4/B(4,5)$, so
+
+        $$\mathbb{E}[X] = \frac{B(5, 5)}{B(4, 5)} = \frac{\Gamma(5)\Gamma(9)}{\Gamma(10)\Gamma(4)} = \frac{4}{9}$$
+
+        which matches $\alpha/(\alpha+\beta)$.
+
+        Most integrals of this kind become a gamma or beta function after one substitution, and the skill is choosing the substitution that makes the exponent a plain $e^{-u}$ or the limits $0$ and $1$.
+
+  homework:
+    - title: "Flaws across several sheets of glass"
+      problem: |
+        The number of flaws on a sheet of glass is Poisson with mean $0.8$, independently from sheet to sheet. An order contains $5$ sheets. What is the probability that the order contains at least $2$ flaws in total?
+      choices:
+        - "$1 - 5e^{-4}$"
+        - "$5e^{-4}$"
+        - "$1 - 4e^{-4}$"
+        - "$1 - 13e^{-4}$"
+      hint: |
+        A sum of independent Poisson variables is Poisson, with the means added.
+      answer: |
+        A. The total is Poisson($4$), and $1 - 5e^{-4} \approx 0.908$.
+      solution: |
+        The moment generating function of a sum of independent variables is the product of their moment generating functions:
+
+        $$\left[\exp\{0.8(e^t - 1)\}\right]^5 = \exp\{4(e^t - 1)\}$$
+
+        This is the Poisson($4$) moment generating function, so the total $S$ is Poisson($4$). Then
+
+        $$P(S \ge 2) = 1 - P(S=0) - P(S=1) = 1 - e^{-4} - 4e^{-4} = 1 - 5e^{-4} \approx 0.908$$
+
+        Choice B is $P(S \le 1)$. Choice C drops the $P(S=0)$ term. Choice D is $P(S \ge 3)$, which subtracts $P(S=2) = 8e^{-4}$ as well.
+
+        Adding the means is the whole calculation, and the common error is to compute a per-sheet probability and then combine sheets as if they were binomial trials.
+
+    - title: "Waiting for the third sale"
+      problem: |
+        A sales agent closes each call independently with probability $0.4$. Let $X$ be the number of calls up to and including the third sale.
+
+        1. Find $P(X = 7)$.
+        2. Find $\mathbb{E}[X]$ and $\operatorname{Var}(X)$.
+      hint: |
+        The event $X = 7$ needs exactly two sales in the first six calls and a sale on the seventh.
+      answer: |
+        $P(X = 7) = 15(0.4)^3(0.6)^4 \approx 0.1244$; $\mathbb{E}[X] = 7.5$ and $\operatorname{Var}(X) = 11.25$.
+      solution: |
+        **Part 1.** $X$ is negative binomial with $r = 3$ and $p = 0.4$. The event $X = 7$ means the seventh call is a sale and exactly $2$ of the first $6$ are sales. There are $\binom{6}{2} = 15$ ways to place those two, so
+
+        $$P(X = 7) = \binom{6}{2}(0.4)^3(0.6)^4 = 15 \times 0.064 \times 0.1296 = 0.124416$$
+
+        **Part 2.** $X$ is a sum of $3$ independent geometric waits, each with mean $1/p$ and variance $(1-p)/p^2$. So
+
+        $$\mathbb{E}[X] = \frac{3}{0.4} = 7.5, \qquad \operatorname{Var}(X) = \frac{3 \times 0.6}{0.4^2} = 11.25$$
+
+        The binomial coefficient is $\binom{6}{2}$, not $\binom{7}{3}$, because the last call must be a sale; counting it among the free positions is the usual mistake.
+
+    - title: "Sampling a small lot without replacement"
+      problem: |
+        A lot of $40$ circuit boards contains $6$ faulty boards. An inspector draws $5$ boards without replacement. Let $X$ be the number of faulty boards drawn.
+
+        1. Find $P(X = 0)$ exactly, and compare it with the binomial approximation.
+        2. Find $\mathbb{E}[X]$ and $\operatorname{Var}(X)$.
+      hint: |
+        Count the ways to draw 5 boards from the 34 good ones, and divide by the ways to draw 5 from all 40.
+      answer: |
+        $P(X = 0) = \binom{34}{5}/\binom{40}{5} \approx 0.4229$, against the binomial $0.85^5 \approx 0.4437$; $\mathbb{E}[X] = 0.75$ and $\operatorname{Var}(X) \approx 0.5721$.
+      solution: |
+        **Part 1.** $X$ is hypergeometric with $N = 40$, $K = 6$, and $n = 5$:
+
+        $$P(X = 0) = \frac{\binom{6}{0}\binom{34}{5}}{\binom{40}{5}} = \frac{278256}{658008} \approx 0.4229$$
+
+        Treating the draws as independent with $p = 6/40 = 0.15$ gives $0.85^5 \approx 0.4437$. The binomial is too high because each good board drawn makes the next draw slightly more likely to be faulty.
+
+        **Part 2.** Each draw is faulty with marginal probability $K/N = 0.15$, so linearity gives $\mathbb{E}[X] = 5 \times 0.15 = 0.75$. The variance carries the finite population correction:
+
+        $$\operatorname{Var}(X) = 5 \times 0.15 \times 0.85 \times \frac{40 - 5}{40 - 1} = 0.6375 \times \frac{35}{39} \approx 0.5721$$
+
+        The mean ignores the dependence between draws and the variance does not: here the sample is $1/8$ of the lot, which is too large a fraction for the binomial variance $0.6375$ to be accurate.
+
+    - title: "True statements about a normal measurement"
+      problem: |
+        A fill volume $X$, in millilitres, is $N(50, 100)$, so $\sigma = 10$. Let $Y$ be an independent copy of $X$. Use $\Phi(1) = 0.8413$, $\Phi(1.5) = 0.9332$, and $\Phi(2) = 0.9772$. Which of the following statements are true? Select all that apply.
+      choices:
+        - "$P(X > 65) \\approx 0.0668$."
+        - "$2X - 30 \\sim N(70, 200)$."
+        - "$X - Y \\sim N(0, 200)$."
+        - "$P(30 < X < 70) \\approx 0.6827$."
+      hint: |
+        Standardise with $Z = (X - 50)/10$, and remember that scaling by $a$ multiplies a variance by $a^2$.
+      answer: |
+        A and C.
+      solution: |
+        **A.** $P(X > 65) = P(Z > 1.5) = 1 - 0.9332 = 0.0668$. True.
+
+        **B.** $\mathbb{E}[2X - 30] = 100 - 30 = 70$, but $\operatorname{Var}(2X - 30) = 4 \times 100 = 400$. So $2X - 30 \sim N(70, 400)$. False.
+
+        **C.** $X$ and $-Y$ are independent normals with variances $100$ and $100$, and variances of independent variables add. So $X - Y \sim N(0, 200)$. True.
+
+        **D.** $P(30 < X < 70) = P(-2 < Z < 2) = 2(0.9772) - 1 = 0.9544$. The value $0.6827$ belongs to $P(40 < X < 60)$, one standard deviation either side. False.
+
+        Both false statements come from one slip each: forgetting to square the scale factor, and confusing one standard deviation with two.
+
+    - title: "A total of exponential waits as a chi-square variable"
+      problem: |
+        Five independent service times $X_1, \dots, X_5$ are each exponential with mean $2$ minutes, and $S = X_1 + \dots + X_5$. Use the fact that $\chi^2_k$ is Gamma($k/2$, $1/2$) in the rate parameterisation, and the table value $\chi^2_{10,0.05} = 18.31$. Which value $c$ satisfies $P(S > c) = 0.05$?
+      choices:
+        - "$18.31$"
+        - "$9.155$"
+        - "$36.62$"
+        - "$11.07$"
+      hint: |
+        Find the distribution of $S$ from the moment generating function of one exponential, then match it to a chi-square.
+      answer: |
+        A. $S \sim \text{Gamma}(5, 1/2) = \chi^2_{10}$, so $c = \chi^2_{10,0.05} = 18.31$.
+      solution: |
+        Each $X_i$ is Exponential($\lambda$) with rate $\lambda = 1/2$, with moment generating function $\lambda/(\lambda - t)$. The sum of five independent copies has
+
+        $$M_S(t) = \left(\frac{1/2}{1/2 - t}\right)^5, \qquad t < \frac{1}{2}$$
+
+        which is the moment generating function of Gamma($5$, $1/2$). With $k = 10$, Gamma($k/2$, $1/2$) is $\chi^2_{10}$. So $S \sim \chi^2_{10}$, and the upper $5\%$ point is $c = \chi^2_{10,0.05} = 18.31$. As a check, $\mathbb{E}[S] = 10$, which is both $5 \times 2$ and the chi-square mean $k$.
+
+        Choice B treats the rate as $1$ and halves the table value. Choice C doubles it. Choice D is $\chi^2_{5,0.05}$, which uses the number of exponentials instead of twice that number.
+
+        Exponentials with mean $2$ are exactly $\chi^2_2$ variables, which is why a sum of $n$ of them is $\chi^2_{2n}$ with no rescaling at all.
+
+postgrad:
+  classwork:
+    - title: "Memorylessness characterises the exponential distribution"
+      problem: |
+        Let $X$ take values in $(0, \infty)$ with survival function $S(x) = P(X > x)$. Suppose that $S(s + t) = S(s)S(t)$ for all $s, t \ge 0$. Prove that $X$ is exponential: $S(x) = e^{-\lambda x}$ for some $\lambda > 0$.
+      answer: |
+        The functional equation forces $S(q) = S(1)^q$ on the positive rationals, $0 < S(1) < 1$, and right-continuity extends $S(x) = e^{-\lambda x}$ to every $x \ge 0$ with $\lambda = -\ln S(1) > 0$.
+      solution: |
+        **Rationals.** Induction on the functional equation gives $S(ns) = S(s)^n$ for every positive integer $n$ and $s \ge 0$. With $s = 1/n$, $S(1) = S(1/n)^n$, so $S(1/n) = S(1)^{1/n}$. Then for positive integers $m, n$,
+
+        $$S\left(\frac{m}{n}\right) = S\left(\frac{1}{n}\right)^m = S(1)^{m/n}$$
+
+        **The value $S(1)$ is strictly between $0$ and $1$.** If $S(1) = 0$, then $S(1/n) = 0$ for every $n$. Right-continuity of $S$ at $0$ then gives $S(0) = \lim_n S(1/n) = 0$. But $S(0) = P(X > 0) = 1$, a contradiction. If $S(1) = 1$, then $S(n) = 1$ for every $n$, which contradicts $S(x) \to 0$ as $x \to \infty$. So $0 < S(1) < 1$. Set $\lambda = -\ln S(1) > 0$, so $S(q) = e^{-\lambda q}$ for every positive rational $q$.
+
+        **All real $x$.** Fix $x > 0$ and choose rationals $q_k \downarrow x$. A survival function is right-continuous, so
+
+        $$S(x) = \lim_k S(q_k) = \lim_k e^{-\lambda q_k} = e^{-\lambda x}$$
+
+        With $S(0) = 1$, this holds for every $x \ge 0$, and $X \sim \text{Exponential}(\lambda)$.
+
+        The proof uses only the functional equation and the two limits that every survival function has, which is why memorylessness pins the exponential down among all distributions on $(0, \infty)$, not only among those with densities.
+
+    - title: "A gamma ratio is beta and independent of the gamma sum"
+      problem: |
+        Let $X \sim \text{Gamma}(\alpha, \lambda)$ and $Y \sim \text{Gamma}(\beta, \lambda)$ be independent, with a common rate $\lambda$. Define $U = X/(X+Y)$ and $V = X + Y$.
+
+        1. Find the joint density of $(U, V)$, and show that $U \sim \text{Beta}(\alpha, \beta)$, that $V \sim \text{Gamma}(\alpha + \beta, \lambda)$, and that $U$ and $V$ are independent.
+        2. Deduce the identity $B(\alpha, \beta) = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$.
+      answer: |
+        The joint density factors as a Beta($\alpha,\beta$) density in $u$ times a Gamma($\alpha+\beta,\lambda$) density in $v$, so $U$ and $V$ are independent with those laws, and normalising the $u$ factor gives $B(\alpha,\beta) = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$.
+      solution: |
+        **Change of variables.** The map $(x, y) \mapsto (u, v)$ is a bijection from $(0,\infty)^2$ to $(0,1) \times (0,\infty)$ with inverse $x = uv$ and $y = (1-u)v$. Its Jacobian is
+
+        $$\left|\det\begin{bmatrix} \partial x/\partial u & \partial x/\partial v \\ \partial y/\partial u & \partial y/\partial v\end{bmatrix}\right| = \left|\det\begin{bmatrix} v & u \\ -v & 1-u\end{bmatrix}\right| = v(1-u) + uv = v$$
+
+        The joint density of $(X, Y)$ is $\frac{\lambda^{\alpha+\beta}}{\Gamma(\alpha)\Gamma(\beta)}x^{\alpha-1}y^{\beta-1}e^{-\lambda(x+y)}$. Substituting and multiplying by $v$:
+
+        $$f_{U,V}(u, v) = \frac{\lambda^{\alpha+\beta}}{\Gamma(\alpha)\Gamma(\beta)}\,(uv)^{\alpha-1}\big((1-u)v\big)^{\beta-1}e^{-\lambda v}\,v = \frac{u^{\alpha-1}(1-u)^{\beta-1}}{\Gamma(\alpha)\Gamma(\beta)}\cdot\lambda^{\alpha+\beta}v^{\alpha+\beta-1}e^{-\lambda v}$$
+
+        **Factorisation.** The density is a function of $u$ times a function of $v$ on a product set, so $U$ and $V$ are independent. Integrate out $v$ using $\int_0^\infty \lambda^{\alpha+\beta}v^{\alpha+\beta-1}e^{-\lambda v}\,dv = \Gamma(\alpha+\beta)$:
+
+        $$f_U(u) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\,u^{\alpha-1}(1-u)^{\beta-1}, \qquad 0 < u < 1$$
+
+        which is the Beta($\alpha, \beta$) density. The $v$ factor, normalised, is the Gamma($\alpha+\beta, \lambda$) density.
+
+        **Part 2.** $f_U$ integrates to $1$, so
+
+        $$\int_0^1 u^{\alpha-1}(1-u)^{\beta-1}\,du = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}$$
+
+        and the left side is $B(\alpha, \beta)$ by definition.
+
+        The common rate is essential: with different rates the joint density does not factor, $U$ is no longer beta, and the proportion depends on the total.
+
+    - title: "Which families are one-parameter exponential families"
+      problem: |
+        Which of the following families are one-parameter exponential families, with support not depending on $\theta$? Select all that apply. For each family that is one, give $\eta$, $T(x)$, and $A(\eta)$; for the family in choice C, use $A$ to find $\mathbb{E}[\log X]$ and $\operatorname{Var}(\log X)$.
+      choices:
+        - "Poisson($\\theta$), $\\theta > 0$."
+        - "Uniform($0, \\theta$), $\\theta > 0$."
+        - "$f(x \\mid \\theta) = \\theta x^{\\theta - 1}$ on $(0, 1)$, $\\theta > 0$."
+        - "Cauchy location, $f(x \\mid \\theta) = 1/\\big(\\pi(1 + (x-\\theta)^2)\\big)$ on $\\mathbb{R}$."
+      answer: |
+        A and C. For C, $\eta = \theta$, $T(x) = \log x$, $A(\eta) = -\log\eta$, so $\mathbb{E}[\log X] = -1/\theta$ and $\operatorname{Var}(\log X) = 1/\theta^2$.
+      solution: |
+        **A is one.** $p(x \mid \theta) = \frac{1}{x!}\exp\{x\log\theta - \theta\}$, with $\eta = \log\theta$, $T(x) = x$, $h(x) = 1/x!$, and $A(\eta) = e^\eta$. The support $\{0, 1, 2, \dots\}$ is fixed.
+
+        **B is not.** The support $(0, \theta)$ moves with $\theta$. In an exponential family, $f(x \mid \theta) > 0$ exactly when $h(x) > 0$, whatever $\theta$ is, so the support cannot move.
+
+        **C is one.** On the fixed support $(0, 1)$,
+
+        $$\theta x^{\theta-1} = \frac{1}{x}\exp\{\theta\log x + \log\theta\}$$
+
+        so $\eta = \theta$, $T(x) = \log x$, $h(x) = 1/x$, and $A(\eta) = -\log\eta$ on the natural parameter space $\eta > 0$. The cumulant identities give
+
+        $$\mathbb{E}[\log X] = A'(\eta) = -\frac{1}{\theta}, \qquad \operatorname{Var}(\log X) = A''(\eta) = \frac{1}{\theta^2}$$
+
+        A direct check: $-\log X$ has density $\theta e^{-\theta y}$ on $y > 0$, an exponential with mean $1/\theta$ and variance $1/\theta^2$.
+
+        **D is not.** Suppose $f(x \mid \theta) = h(x)\exp\{\eta(\theta)T(x) - A(\theta)\}$. The log-likelihood ratio $\ell_\theta(x) = \log f(x \mid \theta) - \log f(x \mid 0) = \log(1+x^2) - \log(1+(x-\theta)^2)$ would equal $c_\theta T(x) + d_\theta$ for constants $c_\theta, d_\theta$. $\ell_1$ is not constant, so $c_1 \ne 0$. Solving for $T$ and substituting shows $\ell_{-1}(x) = a\,\ell_1(x) + b$ for all $x$, for some constants $a, b$. Both ratios tend to $0$ as $x \to \infty$, so $b = 0$. But at $x = 1/2$,
+
+        $$\ell_1(1/2) = \log 1.25 - \log 1.25 = 0, \qquad \ell_{-1}(1/2) = \log\frac{1.25}{3.25} \ne 0$$
+
+        which contradicts $\ell_{-1} = a\,\ell_1$. So the Cauchy location family is not a one-parameter exponential family, although its support is fixed.
+
+        A fixed support is necessary but not sufficient; the real test is whether every log-likelihood ratio is an affine function of one common statistic $T(x)$.
+
+  homework:
+    - title: "Negative binomial moments from the log-partition function"
+      problem: |
+        Let $X$ count the trials up to and including the $r$th success, with $r$ known and success probability $p \in (0, 1)$, so $P(X = k) = \binom{k-1}{r-1}p^r(1-p)^{k-r}$ for $k = r, r+1, \dots$.
+
+        1. Write the pmf in canonical exponential family form, and identify $\eta$, $T(k)$, $h(k)$, $A(\eta)$, and the natural parameter space.
+        2. Derive $\mathbb{E}[X]$ and $\operatorname{Var}(X)$ from $A$.
+      hint: |
+        Write $p^r(1-p)^{k-r} = \exp\{k\log(1-p) + r\log p - r\log(1-p)\}$, then express $p$ through $\eta = \log(1-p)$.
+      answer: |
+        $\eta = \log(1-p) < 0$, $T(k) = k$, $h(k) = \binom{k-1}{r-1}$, $A(\eta) = r\eta - r\log(1 - e^\eta)$; then $\mathbb{E}[X] = A'(\eta) = r/p$ and $\operatorname{Var}(X) = A''(\eta) = r(1-p)/p^2$.
+      solution: |
+        **Canonical form.**
+
+        $$P(X = k) = \binom{k-1}{r-1}\exp\left\{k\log(1-p) + r\log\frac{p}{1-p}\right\}$$
+
+        Set $\eta = \log(1-p)$, so $1 - p = e^\eta$ and $p = 1 - e^\eta$. Then $r\log\frac{p}{1-p} = r\log(1 - e^\eta) - r\eta$, and the pmf is $h(k)\exp\{\eta k - A(\eta)\}$ with
+
+        $$T(k) = k, \qquad h(k) = \binom{k-1}{r-1}, \qquad A(\eta) = r\eta - r\log(1 - e^\eta)$$
+
+        As $p$ ranges over $(0, 1)$, $\eta$ ranges over $(-\infty, 0)$, which is open, and $\sum_k h(k)e^{\eta k}$ diverges for $\eta \ge 0$. So the natural parameter space is $\eta < 0$.
+
+        **Moments.**
+
+        $$A'(\eta) = r + \frac{r e^\eta}{1 - e^\eta} = \frac{r}{1 - e^\eta} = \frac{r}{p}$$
+
+        $$A''(\eta) = \frac{r e^\eta}{(1 - e^\eta)^2} = \frac{r(1-p)}{p^2}$$
+
+        Because $T(X) = X$, these are $\mathbb{E}[X]$ and $\operatorname{Var}(X)$. They match the sum-of-geometrics argument.
+
+        The identities need $r$ fixed and $\eta$ in the interior of the natural parameter space; with $r$ unknown, the $\binom{k-1}{r-1}$ factor depends on the parameter and the family is no longer of this form.
+
+    - title: "Thinning a Poisson stream of calls"
+      problem: |
+        Calls reach a help line as $N \sim \text{Poisson}(\lambda)$ in an hour. Each call is a sales enquiry with probability $p$, independently of the others and of $N$. Let $K$ be the number of sales enquiries.
+
+        1. Prove that $K \sim \text{Poisson}(\lambda p)$, that $N - K \sim \text{Poisson}(\lambda(1-p))$, and that $K$ and $N - K$ are independent.
+        2. For $\lambda = 12$ and $p = 0.25$, find $P(K = 3)$.
+      hint: |
+        Compute the joint pmf $P(K = k, N - K = m)$ by conditioning on $N = k + m$.
+      answer: |
+        The joint pmf factors into Poisson($\lambda p$) and Poisson($\lambda(1-p)$) pmfs; for $\lambda = 12$, $p = 0.25$, $P(K = 3) = e^{-3}3^3/3! = 4.5e^{-3} \approx 0.2240$.
+      solution: |
+        **Part 1.** Given $N = n$, $K \sim \text{Binomial}(n, p)$. For $k, m \ge 0$ the event $\{K = k, N - K = m\}$ is $\{N = k+m, K = k\}$, so with $q = 1 - p$,
+
+        $$P(K = k, N - K = m) = \frac{e^{-\lambda}\lambda^{k+m}}{(k+m)!}\binom{k+m}{k}p^k q^m = \frac{e^{-\lambda}\lambda^{k+m}p^k q^m}{k!\,m!}$$
+
+        Split $e^{-\lambda} = e^{-\lambda p}e^{-\lambda q}$ and $\lambda^{k+m} = \lambda^k\lambda^m$:
+
+        $$P(K = k, N - K = m) = \frac{e^{-\lambda p}(\lambda p)^k}{k!}\cdot\frac{e^{-\lambda q}(\lambda q)^m}{m!}$$
+
+        The joint pmf is a product of a Poisson($\lambda p$) pmf in $k$ and a Poisson($\lambda q$) pmf in $m$. Summing over $m$ gives the marginal of $K$, summing over $k$ gives the marginal of $N - K$, and the factorisation is independence.
+
+        **Part 2.** $\lambda p = 3$, so
+
+        $$P(K = 3) = \frac{e^{-3}3^3}{3!} = 4.5e^{-3} \approx 0.2240$$
+
+        The independence is the surprise: $K$ and $N - K$ add up to $N$ and still carry no information about each other, which holds only because $N$ is Poisson; with a fixed $n$ they are perfectly negatively dependent.
+
+    - title: "The uniform maximum and a rate faster than root n"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent Uniform($0, \theta$), and let $X_{(n)} = \max_i X_i$.
+
+        1. Show that $X_{(n)}/\theta \sim \text{Beta}(n, 1)$, and find $\mathbb{E}[X_{(n)}]$ and $\operatorname{Var}(X_{(n)})$.
+        2. Prove that $n(\theta - X_{(n)})/\theta \xrightarrow{d} \text{Exponential}(1)$.
+        3. For $n = 10$ and $\theta = 1$, compute $\mathbb{E}[X_{(n)}]$, $\operatorname{Var}(X_{(n)})$, and the variance of $\frac{n+1}{n}X_{(n)}$.
+      hint: |
+        $X_{(n)} \le x$ exactly when every $X_i \le x$.
+      answer: |
+        $\mathbb{E}[X_{(n)}] = n\theta/(n+1)$ and $\operatorname{Var}(X_{(n)}) = n\theta^2/((n+1)^2(n+2))$; the scaled gap has survival function $(1 - y/n)^n \to e^{-y}$; for $n = 10$, $\theta = 1$ the values are $10/11 \approx 0.9091$, $10/1452 \approx 0.006887$, and $1/120 \approx 0.008333$.
+      solution: |
+        **Part 1.** For $0 \le u \le 1$, independence gives $P(X_{(n)}/\theta \le u) = \prod_i P(X_i \le u\theta) = u^n$. The density is $nu^{n-1} = u^{n-1}(1-u)^0/B(n, 1)$, because $B(n, 1) = \Gamma(n)\Gamma(1)/\Gamma(n+1) = 1/n$. So $X_{(n)}/\theta \sim \text{Beta}(n, 1)$. The beta moments give
+
+        $$\mathbb{E}[X_{(n)}] = \theta\,\frac{n}{n+1}, \qquad \operatorname{Var}(X_{(n)}) = \theta^2\,\frac{n \cdot 1}{(n+1)^2(n+2)}$$
+
+        **Part 2.** For $0 \le y \le n$,
+
+        $$P\left(\frac{n(\theta - X_{(n)})}{\theta} > y\right) = P\left(X_{(n)} < \theta\left(1 - \frac{y}{n}\right)\right) = \left(1 - \frac{y}{n}\right)^n \to e^{-y}$$
+
+        which is the survival function of Exponential($1$). Convergence of survival functions at every $y$ gives convergence in distribution.
+
+        **Part 3.** With $n = 10$, $\theta = 1$: $\mathbb{E}[X_{(10)}] = 10/11 \approx 0.9091$ and $\operatorname{Var}(X_{(10)}) = 10/(121 \times 12) = 10/1452 \approx 0.006887$. The unbiased version $\frac{11}{10}X_{(10)}$ has variance $\frac{121}{100}\cdot\frac{10}{1452} = \frac{1}{120} \approx 0.008333$, which in general is $\theta^2/(n(n+2))$.
+
+        The variance falls like $1/n^2$ rather than $1/n$, so the error falls like $1/n$ rather than $1/\sqrt{n}$; a support that moves with $\theta$ is what puts this family outside the regular exponential family theory.
+
+    - title: "A chi-square pivot for exponential lifetimes"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent Exponential($\lambda$) with rate $\lambda$, and $S = \sum_i X_i$. Prove that $2\lambda S \sim \chi^2_{2n}$. Then, for $n = 4$ and $\lambda = 2$, use $\chi^2_{8,0.05} = 15.51$ to find the value $c$ with $P(S \le c) = 0.95$.
+      choices:
+        - "$3.88$"
+        - "$7.76$"
+        - "$1.94$"
+        - "$62.04$"
+      hint: |
+        Compute the moment generating function of $2\lambda S$ and compare it with that of Gamma($n$, $1/2$).
+      answer: |
+        A. $4S \sim \chi^2_8$, so $c = 15.51/4 \approx 3.88$.
+      solution: |
+        **The pivot.** Each $X_i$ has $M(t) = \lambda/(\lambda - t)$ for $t < \lambda$. By independence, $M_S(t) = (\lambda/(\lambda - t))^n$, so
+
+        $$M_{2\lambda S}(t) = M_S(2\lambda t) = \left(\frac{\lambda}{\lambda - 2\lambda t}\right)^n = (1 - 2t)^{-n}, \qquad t < \frac{1}{2}$$
+
+        This is the moment generating function of Gamma($n$, $1/2$), which is $\chi^2_{2n}$. Uniqueness of moment generating functions gives $2\lambda S \sim \chi^2_{2n}$, whatever the value of $\lambda$.
+
+        **The quantile.** With $n = 4$ and $\lambda = 2$, $4S \sim \chi^2_8$. Then $P(S \le c) = P(4S \le 4c) = 0.95$ needs $4c = \chi^2_{8,0.05} = 15.51$, so $c = 3.8775 \approx 3.88$.
+
+        Choice B divides by $2$ instead of $2\lambda$. Choice C divides by $8$, the degrees of freedom. Choice D multiplies by $4$ instead of dividing.
+
+        Because $2\lambda S$ has a distribution free of $\lambda$, it is a pivot, and inverting it gives an exact confidence interval for an exponential rate at any sample size.
+
+    - title: "Competing exponential failures"
+      problem: |
+        A device has $k$ components with independent Exponential($\lambda_j$) lifetimes $T_1, \dots, T_k$, and it fails when the first component fails. Let $T = \min_j T_j$, let $J$ be the index of the component that fails first, and let $\Lambda = \sum_j \lambda_j$.
+
+        1. Prove that $P(T > t, J = j) = \dfrac{\lambda_j}{\Lambda}e^{-\Lambda t}$ for $t \ge 0$.
+        2. Deduce the distributions of $T$ and $J$, and show that they are independent.
+        3. For rates $1$, $2$, and $3$ per year, find $\mathbb{E}[T]$ and the probability that the third component fails first.
+      hint: |
+        Condition on $T_j = s$ and require every other lifetime to exceed $s$.
+      answer: |
+        $T \sim \text{Exponential}(\Lambda)$, $P(J = j) = \lambda_j/\Lambda$, and $T$ is independent of $J$; for rates $1, 2, 3$, $\mathbb{E}[T] = 1/6$ year (2 months) and $P(J = 3) = 1/2$.
+      solution: |
+        **Part 1.** The event $\{T > t, J = j\}$ is $\{T_j > t$ and $T_i > T_j$ for all $i \ne j\}$. Ties have probability zero. Condition on $T_j = s$ and use independence:
+
+        $$P(T > t, J = j) = \int_t^\infty \lambda_j e^{-\lambda_j s}\prod_{i \ne j}e^{-\lambda_i s}\,ds = \lambda_j\int_t^\infty e^{-\Lambda s}\,ds = \frac{\lambda_j}{\Lambda}e^{-\Lambda t}$$
+
+        **Part 2.** Setting $t = 0$ gives $P(J = j) = \lambda_j/\Lambda$. Summing over $j$ gives $P(T > t) = e^{-\Lambda t}$, so $T \sim \text{Exponential}(\Lambda)$. The joint probability is the product $P(T > t)\,P(J = j)$ for every $t$ and $j$, so $T$ and $J$ are independent.
+
+        **Part 3.** $\Lambda = 1 + 2 + 3 = 6$, so $\mathbb{E}[T] = 1/6$ year, which is 2 months, and $P(J = 3) = 3/6 = 1/2$.
+
+        The independence of $T$ and $J$ is a consequence of memorylessness: knowing how long the device lasted tells you nothing about which component failed, a property that most other lifetime distributions lack.

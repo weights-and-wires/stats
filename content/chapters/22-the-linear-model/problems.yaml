@@ -1,0 +1,621 @@
+undergrad:
+  classwork:
+    - title: "Fitting two predictors through the normal equations"
+      problem: |
+        An engineer measures a response $y$ at five settings of two coded
+        factors $x_1$ and $x_2$, and fits
+        $y = \beta_0 + \beta_1x_1 + \beta_2x_2 + \varepsilon$ with independent
+        $N(0, \sigma^2)$ errors. The data are as follows.
+
+        | $x_1$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+        |---|---|---|---|---|---|
+        | $x_2$ | $2$ | $-1$ | $-2$ | $-1$ | $2$ |
+        | $y$ | $3$ | $5$ | $6$ | $8$ | $13$ |
+
+        1. Write $X^\top X$ and $X^\top\mathbf y$, and solve the normal equations.
+        2. Find $\operatorname{RSS}$ and $\hat\sigma^2$.
+        3. Test $H_0: \beta_1 = 0$ and $H_0: \beta_2 = 0$ at $\alpha = 0.05$, using $t_{2,0.025} = 4.303$.
+      answer: |
+        $\hat{\boldsymbol\beta} = (7, 2.3, 0.5)^\top$, $\operatorname{RSS} = 1.6$, and $\hat\sigma^2 = 0.8$. The $t$ statistics are $8.13$ for $\beta_1$, which is significant, and $2.09$ for $\beta_2$, which is not.
+      solution: |
+        **Part 1.** The design matrix has columns $\mathbf 1$, $x_1$, and $x_2$.
+        The three columns are mutually orthogonal: $\sum x_1 = 0$,
+        $\sum x_2 = 0$, and $\sum x_1x_2 = -4 + 1 + 0 - 1 + 4 = 0$. So
+
+        $$X^\top X = \begin{bmatrix} 5 & 0 & 0 \\ 0 & 10 & 0 \\ 0 & 0 & 14 \end{bmatrix}, \qquad X^\top\mathbf y = \begin{bmatrix} 35 \\ 23 \\ 7 \end{bmatrix}$$
+
+        where $\sum x_1y = -6 - 5 + 0 + 8 + 26 = 23$ and
+        $\sum x_2y = 6 - 5 - 12 - 8 + 26 = 7$. A diagonal system solves one
+        equation at a time: $\hat\beta_0 = 35/5 = 7$,
+        $\hat\beta_1 = 23/10 = 2.3$, and $\hat\beta_2 = 7/14 = 0.5$.
+
+        **Part 2.** The fitted values $7 + 2.3x_1 + 0.5x_2$ are $3.4$, $4.2$,
+        $6$, $8.8$, and $12.6$. The residuals are $-0.4$, $0.8$, $0$, $-0.8$,
+        and $0.4$, so
+
+        $$\operatorname{RSS} = 0.16 + 0.64 + 0 + 0.64 + 0.16 = 1.6, \qquad \hat\sigma^2 = \frac{1.6}{5 - 3} = 0.8$$
+
+        **Part 3.** The diagonal of $(X^\top X)^{-1}$ is $(1/5, 1/10, 1/14)$.
+        The standard errors are
+        $\hat\sigma\sqrt{1/10} = \sqrt{0.08} = 0.283$ and
+        $\hat\sigma\sqrt{1/14} = \sqrt{0.0571} = 0.239$. The statistics are
+
+        $$t_1 = \frac{2.3}{0.283} = 8.13, \qquad t_2 = \frac{0.5}{0.239} = 2.09$$
+
+        Each has $n - p = 2$ degrees of freedom. Since $8.13 > 4.303$, you
+        reject $\beta_1 = 0$; since $2.09 < 4.303$, you do not reject
+        $\beta_2 = 0$.
+
+        With only two residual degrees of freedom the critical value is large,
+        so a coefficient that looks sizeable can still fail its test; the
+        orthogonal design is what lets you solve the system by hand.
+    - title: "One-way ANOVA fitted as a regression on indicators"
+      problem: |
+        Ten test plots receive one of three irrigation schedules. The yields
+        are A: $5, 7, 6$; B: $9, 8, 10, 9$; C: $4, 6, 5$. Code schedule A as
+        the baseline and fit
+        $y = \beta_0 + \beta_1D_B + \beta_2D_C + \varepsilon$ with independent
+        $N(0, \sigma^2)$ errors.
+
+        1. Find $\hat{\boldsymbol\beta}$.
+        2. Find $\operatorname{RSS}$ for this model and for the intercept-only model.
+        3. Test $H_0: \beta_1 = \beta_2 = 0$ at $\alpha = 0.05$, using $F_{2,7,0.05} = 4.74$.
+      answer: |
+        $\hat{\boldsymbol\beta} = (6, 3, -1)^\top$. $\operatorname{RSS}_{\text{full}} = \text{SSW} = 6$ and $\operatorname{RSS}_{\text{reduced}} = \text{SST} = 36.9$, so $F = 18.03 > 4.74$ and you reject equal means.
+      solution: |
+        **Part 1.** The group means are $\bar y_A = 18/3 = 6$,
+        $\bar y_B = 36/4 = 9$, and $\bar y_C = 15/3 = 5$. The fitted value for
+        a plot is its group's mean, so $\hat\beta_0 = \bar y_A = 6$,
+        $\hat\beta_1 = \bar y_B - \bar y_A = 3$, and
+        $\hat\beta_2 = \bar y_C - \bar y_A = -1$.
+
+        **Part 2.** The residuals are deviations from group means. Group A
+        contributes $1 + 1 + 0 = 2$, group B contributes $0 + 1 + 1 + 0 = 2$,
+        and group C contributes $1 + 1 + 0 = 2$, so
+        $\operatorname{RSS}_{\text{full}} = \text{SSW} = 6$.
+
+        The intercept-only model fits the grand mean $69/10 = 6.9$ everywhere.
+        Its residual sum of squares is SST, which splits as
+        $\text{SSW} + \text{SSB}$, with
+
+        $$\text{SSB} = 3(6 - 6.9)^2 + 4(9 - 6.9)^2 + 3(5 - 6.9)^2 = 2.43 + 17.64 + 10.83 = 30.9$$
+
+        so $\operatorname{RSS}_{\text{reduced}} = 36.9$.
+
+        **Part 3.** The hypothesis imposes $q = 2$ constraints and the full
+        model has $n - p = 10 - 3 = 7$ residual degrees of freedom:
+
+        $$F = \frac{(36.9 - 6)/2}{6/7} = \frac{15.45}{0.857} = 18.03$$
+
+        Since $18.03 > 4.74$, you reject equal mean yields; the p-value is
+        about $0.0017$.
+
+        The unequal group sizes change nothing in the method, because the
+        comparison of two fitted models does not need a balanced design.
+    - title: "Leverage in a straight-line fit"
+      problem: |
+        You fit $y = \beta_0 + \beta_1x + \varepsilon$ to four points with
+        $x = 0, 1, 2, 5$. What is the leverage $h_{ii}$ of the point at
+        $x = 5$, the diagonal entry of $H = X(X^\top X)^{-1}X^\top$?
+      choices:
+        - "$25/28$"
+        - "$9/14$"
+        - "$1/4$"
+        - "$1/2$"
+      answer: |
+        A. The leverage is $1/4 + 9/14 = 25/28 \approx 0.893$.
+      solution: |
+        For a straight line with an intercept, the diagonal of $H$ is
+
+        $$h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{S_{xx}}$$
+
+        Here $n = 4$, $\bar x = 2$, and
+        $S_{xx} = 4 + 1 + 0 + 9 = 14$. For $x = 5$,
+
+        $$h = \frac14 + \frac{9}{14} = \frac{7 + 18}{28} = \frac{25}{28} \approx 0.893$$
+
+        The other leverages are $0.536$, $0.321$, and $0.25$. The four values
+        sum to $2$, the trace of $H$, which equals the number of fitted
+        parameters. Choice B drops the $1/n$ term, and choice D is the average
+        leverage $p/n = 2/4$.
+
+        One point of four carries almost 90% of the leverage, so the fitted
+        line passes close to it whatever its $y$ value is.
+  homework:
+    - title: "Two unbiased estimators of a slope through the origin"
+      problem: |
+        The model is $y_i = \beta x_i + \varepsilon_i$ for $x = 1, 2, 3, 4$,
+        with uncorrelated errors of mean $0$ and variance $\sigma^2$. Compare
+        the least squares estimator $\hat\beta = \sum x_iy_i/\sum x_i^2$ with
+        the ratio estimator $\tilde\beta = \sum y_i/\sum x_i$. Both are
+        unbiased. Which statement about their variances is correct?
+      hint: "Write each estimator as a weighted sum of the y values and add the squared weights."
+      choices:
+        - "$\\operatorname{Var}(\\hat\\beta) = \\sigma^2/30$ and $\\operatorname{Var}(\\tilde\\beta) = \\sigma^2/25$"
+        - "$\\operatorname{Var}(\\hat\\beta) = \\operatorname{Var}(\\tilde\\beta) = \\sigma^2/30$"
+        - "$\\operatorname{Var}(\\hat\\beta) = \\sigma^2/25$ and $\\operatorname{Var}(\\tilde\\beta) = \\sigma^2/30$"
+        - "$\\operatorname{Var}(\\hat\\beta) = \\sigma^2/10$ and $\\operatorname{Var}(\\tilde\\beta) = \\sigma^2/100$"
+      answer: |
+        A. $\operatorname{Var}(\hat\beta) = \sigma^2/30 < \operatorname{Var}(\tilde\beta) = \sigma^2/25$, as Gauss-Markov requires.
+      solution: |
+        Both estimators are linear, $\sum a_iy_i$, and unbiased because
+        $\sum a_ix_i = 1$ in each case. Their variance is $\sigma^2\sum a_i^2$.
+
+        For least squares, $a_i = x_i/\sum x_j^2$ and $\sum x_j^2 = 30$, so
+
+        $$\operatorname{Var}(\hat\beta) = \sigma^2\frac{\sum x_i^2}{(\sum x_i^2)^2} = \frac{\sigma^2}{30}$$
+
+        For the ratio estimator, $a_i = 1/\sum x_j = 1/10$ for every $i$, so
+
+        $$\operatorname{Var}(\tilde\beta) = \sigma^2 \cdot \frac{4}{100} = \frac{\sigma^2}{25}$$
+
+        In general $\operatorname{Var}(\tilde\beta)/\operatorname{Var}(\hat\beta) = n\sum x_i^2/(\sum x_i)^2 \ge 1$
+        by the Cauchy-Schwarz inequality, with equality only when every $x_i$
+        is equal. Choice D confuses $\sum x_i$ with $\sum x_i^2$.
+
+        Unbiasedness does not rank estimators; among linear unbiased ones,
+        least squares has the smallest variance.
+    - title: "A t-test and confidence interval for one coefficient"
+      problem: |
+        A regression with an intercept and three predictors is fitted to
+        $n = 20$ observations with independent $N(0, \sigma^2)$ errors. The
+        output gives $\hat\beta_2 = 0.72$, $\operatorname{RSS} = 64$, and
+        $[(X^\top X)^{-1}]_{22} = 0.0225$. Test $H_0: \beta_2 = 0$ against a
+        two-sided alternative at $\alpha = 0.05$, and give a 95% confidence
+        interval for $\beta_2$. Use $t_{16,0.025} = 2.120$.
+      hint: "Count the columns of X, including the intercept, to get the residual degrees of freedom."
+      answer: |
+        $\hat\sigma = 2$, the standard error is $0.3$, and $t = 2.4 > 2.120$, so you reject $\beta_2 = 0$. The 95% interval is $(0.084, 1.356)$.
+      solution: |
+        The design has $p = 4$ columns, so $n - p = 16$ and
+
+        $$\hat\sigma^2 = \frac{64}{16} = 4, \qquad \hat\sigma = 2$$
+
+        The standard error of $\hat\beta_2$ is
+        $\hat\sigma\sqrt{0.0225} = 2 \times 0.15 = 0.3$, and
+
+        $$t = \frac{0.72}{0.3} = 2.4$$
+
+        Since $2.4 > t_{16,0.025} = 2.120$, you reject $H_0$. The two-sided
+        p-value is about $0.029$.
+
+        The confidence interval is
+        $0.72 \pm 2.120 \times 0.3 = 0.72 \pm 0.636$, which is
+        $(0.084, 1.356)$. It excludes $0$, which agrees with the test.
+
+        The usual slip is to use $n - 3 = 17$ degrees of freedom by forgetting
+        that the intercept is a column of $X$.
+    - title: "An F test that narrowly fails to reject"
+      problem: |
+        With $n = 30$ observations, a model with an intercept and four
+        predictors has $\operatorname{RSS} = 180$. Dropping two of the
+        predictors raises the residual sum of squares to $228$. Test at
+        $\alpha = 0.05$ whether the two dropped coefficients are both zero.
+        Use $F_{2,25,0.05} = 3.39$.
+      hint: "The number of constraints is the number of coefficients set to zero."
+      answer: |
+        $F = (48/2)/(180/25) = 3.33 < 3.39$, so you do not reject at the 5% level; the p-value is about $0.052$.
+      solution: |
+        The full model has $p = 5$ columns, so its residual degrees of freedom
+        are $30 - 5 = 25$. The hypothesis sets $q = 2$ coefficients to zero.
+        The statistic is
+
+        $$F = \frac{(\operatorname{RSS}_{\text{reduced}} - \operatorname{RSS}_{\text{full}})/q}{\operatorname{RSS}_{\text{full}}/(n - p)} = \frac{(228 - 180)/2}{180/25} = \frac{24}{7.2} = 3.33$$
+
+        Since $3.33 < 3.39$, you do not reject $H_0$. The p-value is
+        $P(F_{2,25} > 3.33) \approx 0.052$.
+
+        A miscount of degrees of freedom flips this borderline decision: with
+        $n - 3 = 27$ in the denominator, as if the full model had only three
+        columns, $F = 24/(180/27) = 3.60$ exceeds $F_{2,27,0.05} = 3.35$ and you
+        would wrongly reject.
+    - title: "The overall F statistic from R-squared"
+      problem: |
+        A model with an intercept and three predictors is fitted to $n = 25$
+        observations and has $R^2 = 0.40$. What is the $F$ statistic for
+        testing that all three slope coefficients are zero?
+      hint: "Write both residual sums of squares as fractions of the total sum of squares."
+      choices:
+        - "$4.67$"
+        - "$3.50$"
+        - "$5.56$"
+        - "$0.67$"
+      answer: |
+        A. $F = (0.40/3)/(0.60/21) = 4.67$, which exceeds $F_{3,21,0.05} = 3.07$.
+      solution: |
+        The reduced model is the intercept-only model, whose residual sum of
+        squares is SST. The full model has
+        $\operatorname{RSS} = (1 - R^2)\,\text{SST}$. So
+        $\operatorname{RSS}_{\text{reduced}} - \operatorname{RSS}_{\text{full}} = R^2\,\text{SST}$,
+        and SST cancels:
+
+        $$F = \frac{R^2/q}{(1 - R^2)/(n - p)} = \frac{0.40/3}{0.60/21} = \frac{0.1333}{0.02857} = 4.67$$
+
+        with $q = 3$ and $n - p = 25 - 4 = 21$. Since $4.67 > 3.07$, the three
+        predictors are jointly significant, with p-value about $0.012$.
+
+        Choice B divides by $p = 4$ in the numerator, choice C uses $n$ in
+        place of $n - p$, and choice D is $R^2/(1 - R^2)$ with no degrees of
+        freedom. An $R^2$ of $0.40$ is modest, but with $21$ residual degrees
+        of freedom it is far from what noise alone produces.
+    - title: "What the least squares residuals always satisfy"
+      problem: |
+        Let $\mathbf e = \mathbf y - X\hat{\boldsymbol\beta}$ be the residuals
+        from least squares with a full-rank $n \times p$ design $X$, and
+        $\hat{\mathbf y} = X\hat{\boldsymbol\beta}$. Select all that apply.
+        Which of the following statements hold for every dataset?
+      hint: "Start from the normal equations written as X transposed times e equals zero."
+      choices:
+        - "If $X$ has a column of ones, $\\sum_i e_i = 0$."
+        - "$\\sum_i e_i\\hat y_i = 0$."
+        - "$\\operatorname{RSS}/n$ is an unbiased estimator of $\\sigma^2$."
+        - "In a regression through the origin, $y_i = \\beta x_i + \\varepsilon_i$, $\\sum_i e_i = 0$."
+      answer: |
+        A and B.
+      solution: |
+        The normal equations $X^\top X\hat{\boldsymbol\beta} = X^\top\mathbf y$
+        say $X^\top\mathbf e = \mathbf 0$: the residuals are orthogonal to
+        every column of $X$.
+
+        **A holds.** If $\mathbf 1$ is a column of $X$, the corresponding row
+        of $X^\top\mathbf e = \mathbf 0$ is $\sum_i e_i = 0$.
+
+        **B holds.** $\hat{\mathbf y}^\top\mathbf e = \hat{\boldsymbol\beta}^\top X^\top\mathbf e = 0$.
+
+        **C fails.** $\mathbb{E}[\operatorname{RSS}] = (n - p)\sigma^2$, so
+        $\mathbb{E}[\operatorname{RSS}/n] = (n-p)\sigma^2/n < \sigma^2$. The
+        unbiased estimator divides by $n - p$.
+
+        **D fails.** With no intercept, the only equation is
+        $\sum x_ie_i = 0$. For $x = (1, 2)$ and $y = (1, 1)$,
+        $\hat\beta = 3/5$, the residuals are $0.4$ and $-0.2$, and they sum to
+        $0.2$.
+
+        Residuals sum to zero because of the intercept column, not because of
+        least squares as such; drop the intercept and the property goes with
+        it.
+postgrad:
+  classwork:
+    - title: "The residual sum of squares: its mean, and its independence of the estimate"
+      problem: |
+        In the model $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$
+        with $X$ fixed, $n \times p$, and of full column rank, assume
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$ and
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$.
+
+        1. Prove that $\mathbb{E}[\operatorname{RSS}] = (n - p)\sigma^2$ without assuming normality.
+        2. Prove that $\operatorname{Cov}(\hat{\boldsymbol\beta}, \mathbf e) = 0$.
+        3. Add normality and deduce that $(\hat\beta_j - \beta_j)/\bigl(\hat\sigma\sqrt{v_{jj}}\bigr) \sim t_{n-p}$, where $v_{jj} = [(X^\top X)^{-1}]_{jj}$. You may use that $\operatorname{RSS}/\sigma^2 \sim \chi^2_{n-p}$ under normality.
+      answer: |
+        $\mathbb{E}[\boldsymbol\varepsilon^\top(I-H)\boldsymbol\varepsilon] = \sigma^2\operatorname{tr}(I - H) = (n-p)\sigma^2$. $\operatorname{Cov}(\hat{\boldsymbol\beta}, \mathbf e) = \sigma^2(X^\top X)^{-1}X^\top(I - H) = 0$. Under normality, uncorrelated jointly normal vectors are independent, so the ratio is a standard normal over an independent $\sqrt{\chi^2_{n-p}/(n-p)}$.
+      solution: |
+        **Part 1.** Since $(I - H)X = 0$, the residual vector is
+        $\mathbf e = (I - H)\mathbf y = (I - H)\boldsymbol\varepsilon$, and
+        $I - H$ is symmetric and idempotent, so
+        $\operatorname{RSS} = \boldsymbol\varepsilon^\top(I - H)\boldsymbol\varepsilon$.
+        A scalar equals its trace, and trace is invariant under cyclic
+        permutation:
+
+        $$\mathbb{E}[\operatorname{RSS}] = \mathbb{E}\bigl[\operatorname{tr}\bigl((I-H)\boldsymbol\varepsilon\boldsymbol\varepsilon^\top\bigr)\bigr] = \operatorname{tr}\bigl((I-H)\sigma^2I\bigr) = \sigma^2(n - \operatorname{tr}H)$$
+
+        and $\operatorname{tr}H = \operatorname{tr}\bigl((X^\top X)^{-1}X^\top X\bigr) = \operatorname{tr}I_p = p$.
+        Only the first two moments of $\boldsymbol\varepsilon$ entered.
+
+        **Part 2.** Both vectors are linear in $\mathbf y$:
+        $\hat{\boldsymbol\beta} = A\mathbf y$ with $A = (X^\top X)^{-1}X^\top$,
+        and $\mathbf e = (I - H)\mathbf y$. So
+
+        $$\operatorname{Cov}(\hat{\boldsymbol\beta}, \mathbf e) = A(\sigma^2I)(I - H)^\top = \sigma^2(X^\top X)^{-1}X^\top(I - H) = 0$$
+
+        because $X^\top H = X^\top X(X^\top X)^{-1}X^\top = X^\top$.
+
+        **Part 3.** Under normality, $(\hat{\boldsymbol\beta}, \mathbf e)$ is
+        a linear transformation of the normal vector $\mathbf y$, so it is
+        jointly normal. Jointly normal and uncorrelated means independent, so
+        $\hat{\boldsymbol\beta}$ is independent of $\mathbf e$ and of
+        $\operatorname{RSS} = \mathbf e^\top\mathbf e$. Next,
+        $Z = (\hat\beta_j - \beta_j)/(\sigma\sqrt{v_{jj}}) \sim N(0, 1)$ and
+        $W = \operatorname{RSS}/\sigma^2 \sim \chi^2_{n-p}$, independent. With
+        $\hat\sigma^2 = \operatorname{RSS}/(n-p)$,
+
+        $$\frac{\hat\beta_j - \beta_j}{\hat\sigma\sqrt{v_{jj}}} = \frac{Z}{\sqrt{W/(n-p)}} \sim t_{n-p}$$
+
+        Parts 1 and 2 need only second moments; the exact $t$ distribution
+        needs normality, because zero correlation implies independence only
+        for jointly normal vectors.
+    - title: "Restricted least squares and the general linear hypothesis"
+      problem: |
+        In the full-rank model $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$,
+        let $C$ be a $q \times p$ matrix of full row rank and write
+        $A = X^\top X$. Prove that the minimiser of
+        $\operatorname{RSS}(\boldsymbol\beta)$ subject to
+        $C\boldsymbol\beta = \mathbf d$ is
+
+        $$\hat{\boldsymbol\beta}_R = \hat{\boldsymbol\beta} - A^{-1}C^\top(CA^{-1}C^\top)^{-1}(C\hat{\boldsymbol\beta} - \mathbf d)$$
+
+        and that
+        $\operatorname{RSS}(\hat{\boldsymbol\beta}_R) - \operatorname{RSS}(\hat{\boldsymbol\beta}) = (C\hat{\boldsymbol\beta} - \mathbf d)^\top(CA^{-1}C^\top)^{-1}(C\hat{\boldsymbol\beta} - \mathbf d)$.
+      answer: |
+        $\operatorname{RSS}(\boldsymbol\beta) = \operatorname{RSS}(\hat{\boldsymbol\beta}) + (\boldsymbol\beta - \hat{\boldsymbol\beta})^\top A(\boldsymbol\beta - \hat{\boldsymbol\beta})$, so the problem is to minimise a positive definite quadratic on an affine set. A Lagrange multiplier gives $\hat{\boldsymbol\beta}_R$, and substituting it gives the quadratic form, which is the numerator of the $F$ statistic times $q$.
+      solution: |
+        **Decomposition.** For any $\boldsymbol\beta$, write
+        $\mathbf y - X\boldsymbol\beta = (\mathbf y - X\hat{\boldsymbol\beta}) + X(\hat{\boldsymbol\beta} - \boldsymbol\beta)$.
+        The cross term is
+        $2(\hat{\boldsymbol\beta} - \boldsymbol\beta)^\top X^\top(\mathbf y - X\hat{\boldsymbol\beta}) = 0$
+        by the normal equations, so
+
+        $$\operatorname{RSS}(\boldsymbol\beta) = \operatorname{RSS}(\hat{\boldsymbol\beta}) + (\boldsymbol\beta - \hat{\boldsymbol\beta})^\top A(\boldsymbol\beta - \hat{\boldsymbol\beta})$$
+
+        **Minimisation.** Minimise $Q(\boldsymbol\beta) = (\boldsymbol\beta - \hat{\boldsymbol\beta})^\top A(\boldsymbol\beta - \hat{\boldsymbol\beta})$
+        subject to $C\boldsymbol\beta = \mathbf d$. The Lagrangian
+        $Q - 2\boldsymbol\lambda^\top(C\boldsymbol\beta - \mathbf d)$ has
+        gradient $2A(\boldsymbol\beta - \hat{\boldsymbol\beta}) - 2C^\top\boldsymbol\lambda$,
+        so a stationary point has
+        $\boldsymbol\beta = \hat{\boldsymbol\beta} + A^{-1}C^\top\boldsymbol\lambda$.
+        The constraint gives
+        $C\hat{\boldsymbol\beta} + CA^{-1}C^\top\boldsymbol\lambda = \mathbf d$.
+        The matrix $CA^{-1}C^\top$ is $q \times q$ and positive definite,
+        because $A^{-1}$ is positive definite and $C$ has full row rank, so
+
+        $$\boldsymbol\lambda = -(CA^{-1}C^\top)^{-1}(C\hat{\boldsymbol\beta} - \mathbf d)$$
+
+        which gives the stated $\hat{\boldsymbol\beta}_R$. Since $Q$ is
+        strictly convex and the constraint set is affine, the stationary point
+        is the unique minimiser.
+
+        **The increase.** Write $\mathbf u = C\hat{\boldsymbol\beta} - \mathbf d$
+        and $M = CA^{-1}C^\top$. Then
+        $\hat{\boldsymbol\beta}_R - \hat{\boldsymbol\beta} = -A^{-1}C^\top M^{-1}\mathbf u$,
+        and
+
+        $$Q(\hat{\boldsymbol\beta}_R) = \mathbf u^\top M^{-1}CA^{-1}AA^{-1}C^\top M^{-1}\mathbf u = \mathbf u^\top M^{-1}MM^{-1}\mathbf u = \mathbf u^\top M^{-1}\mathbf u$$
+
+        By the decomposition, this is
+        $\operatorname{RSS}(\hat{\boldsymbol\beta}_R) - \operatorname{RSS}(\hat{\boldsymbol\beta})$.
+
+        Dividing by $q\hat\sigma^2$ gives the general linear hypothesis $F$
+        statistic, which is why the compare-two-fits formula and the
+        quadratic-form formula always agree.
+    - title: "Estimable and non-estimable effects in an overparameterised ANOVA"
+      problem: |
+        Two groups give observations $4, 6$ and $7, 9, 8$. Fit
+        $y_{ij} = \mu + \alpha_i + \varepsilon_{ij}$ with design columns for
+        $\mu$, $\alpha_1$, and $\alpha_2$.
+
+        1. Show that $X^\top X$ is singular, and find two solutions of the normal equations from two different generalised inverses.
+        2. Show that $\alpha_1 - \alpha_2$ and $\mu + \alpha_1$ take the same value under both solutions, and prove that $\alpha_1$ is not estimable.
+      answer: |
+        $X^\top X$ has rank $2$. Two solutions are $(\mu, \alpha_1, \alpha_2) = (0, 5, 8)$ and $(8, -3, 0)$. Both give $\alpha_1 - \alpha_2 = -3$ and $\mu + \alpha_1 = 5$, while $\alpha_1$ differs, and $(0, 1, 0)$ is not in the row space of $X$.
+      solution: |
+        **Part 1.** The design has rows $(1, 1, 0)$ for group 1 and
+        $(1, 0, 1)$ for group 2, so
+
+        $$X^\top X = \begin{bmatrix} 5 & 2 & 3 \\ 2 & 2 & 0 \\ 3 & 0 & 3 \end{bmatrix}, \qquad X^\top\mathbf y = \begin{bmatrix} 34 \\ 10 \\ 24 \end{bmatrix}$$
+
+        The first column is the sum of the other two, so the rank is $2$.
+
+        A generalised inverse that zeros the $\mu$ row and column and inverts
+        the lower $2 \times 2$ block, $\operatorname{diag}(2, 3)$, gives
+        $(\mu, \alpha_1, \alpha_2) = (0, 10/2, 24/3) = (0, 5, 8)$. One that
+        zeros the $\alpha_2$ row and column and inverts the upper
+        $2 \times 2$ block gives $(8, -3, 0)$. Both satisfy
+        $X^\top X\mathbf b = X^\top\mathbf y$: for the first,
+        $(2 \times 5 + 3 \times 8, 2 \times 5, 3 \times 8) = (34, 10, 24)$; for
+        the second, $(40 - 6, 16 - 6, 24) = (34, 10, 24)$.
+
+        **Part 2.** Under the first solution, $\alpha_1 - \alpha_2 = -3$ and
+        $\mu + \alpha_1 = 5$. Under the second, $-3 - 0 = -3$ and
+        $8 - 3 = 5$. The Moore-Penrose solution, $(13/3, 2/3, 11/3)$, gives
+        the same two values. The group means are $5$ and $8$, which is what
+        these combinations estimate.
+
+        A combination $c^\top\boldsymbol\beta$ is estimable exactly when $c$
+        is in the row space of $X$, spanned by $(1, 1, 0)$ and $(1, 0, 1)$.
+        A general element is $a(1, 1, 0) + b(1, 0, 1) = (a + b, a, b)$. For
+        $(0, 1, -1)$ take $a = 1$, $b = -1$, and for $(1, 1, 0)$ take $a = 1$,
+        $b = 0$. For $(0, 1, 0)$ you need $a = 1$ and $b = 0$, but then
+        $a + b = 1 \ne 0$, so $\alpha_1$ is not estimable; the two solutions
+        give it the values $5$ and $-3$.
+
+        The data identify the group means and their difference; how the mean
+        of group 1 is split between $\mu$ and $\alpha_1$ is a convention the
+        data cannot settle.
+  homework:
+    - title: "The distribution of the quadratic form behind a confidence ellipsoid"
+      problem: |
+        In the normal linear model with full-rank $n \times p$ design $X$ and
+        $\hat\sigma^2 = \operatorname{RSS}/(n - p)$, what is the distribution
+        of
+
+        $$T = \frac{(\hat{\boldsymbol\beta} - \boldsymbol\beta)^\top X^\top X(\hat{\boldsymbol\beta} - \boldsymbol\beta)}{p\,\hat\sigma^2}\,?$$
+      hint: "Find the distribution of the numerator divided by sigma squared, then use the independence of the estimate and the residual sum of squares."
+      choices:
+        - "$F_{p,\\,n-p}$"
+        - "$F_{p,\\,n}$"
+        - "$\\chi^2_p$"
+        - "$t_{n-p}$"
+      answer: |
+        A. $T \sim F_{p,n-p}$, so $\{\boldsymbol\beta : T \le F_{p,n-p,\alpha}\}$ is an exact $1-\alpha$ confidence ellipsoid.
+      solution: |
+        Since $\hat{\boldsymbol\beta} - \boldsymbol\beta \sim N\bigl(\mathbf 0, \sigma^2(X^\top X)^{-1}\bigr)$,
+        let $L$ be a matrix with $LL^\top = X^\top X$ and set
+        $\mathbf z = L^\top(\hat{\boldsymbol\beta} - \boldsymbol\beta)/\sigma$.
+        Its covariance is
+        $L^\top(X^\top X)^{-1}L = L^\top(LL^\top)^{-1}L = I_p$, so
+        $\mathbf z \sim N(\mathbf 0, I_p)$ and
+
+        $$\frac{(\hat{\boldsymbol\beta} - \boldsymbol\beta)^\top X^\top X(\hat{\boldsymbol\beta} - \boldsymbol\beta)}{\sigma^2} = \mathbf z^\top\mathbf z \sim \chi^2_p$$
+
+        Independently of $\hat{\boldsymbol\beta}$,
+        $(n - p)\hat\sigma^2/\sigma^2 \sim \chi^2_{n-p}$. Dividing each
+        chi-square by its degrees of freedom,
+
+        $$T = \frac{\chi^2_p/p}{\chi^2_{n-p}/(n-p)} \sim F_{p,\,n-p}$$
+
+        Choice B uses the wrong denominator degrees of freedom, and choice C
+        ignores that $\sigma^2$ is estimated. Choice D describes
+        $\sqrt T$ in the case $p = 1$, up to sign, not $T$ itself. A simulation with
+        $n = 12$ and $p = 3$ puts the 95th percentile of $T$ at $3.89$,
+        against $F_{3,9,0.05} = 3.86$.
+
+        This is the general linear hypothesis statistic with $C = I_p$, so
+        inverting it gives a joint region for all $p$ coefficients at once.
+    - title: "Bounds on leverage and the variance of a residual"
+      problem: |
+        Let $H = X(X^\top X)^{-1}X^\top$ for a full-rank $n \times p$ design
+        $X$ whose first column is $\mathbf 1$, and let
+        $\mathbf e = (I - H)\mathbf y$ in the model with
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$.
+
+        1. Prove that $1/n \le h_{ii} \le 1$ for every $i$.
+        2. Prove that $\operatorname{Var}(e_i) = \sigma^2(1 - h_{ii})$, and interpret the case $h_{ii} = 1$.
+      hint: "Use that H and H minus J over n are both symmetric and idempotent, where J is the matrix of ones."
+      answer: |
+        Symmetry and idempotence give $h_{ii} = \sum_j h_{ij}^2 \ge h_{ii}^2$, so $h_{ii} \le 1$. $H - J/n$ is also a projection, so its diagonal $h_{ii} - 1/n$ is nonnegative. $\operatorname{Var}(\mathbf e) = \sigma^2(I - H)$, and $h_{ii} = 1$ forces $e_i = 0$ for every $\mathbf y$.
+      solution: |
+        **Upper bound.** $H$ is symmetric and idempotent, so
+        $h_{ii} = (H^2)_{ii} = \sum_j h_{ij}h_{ji} = \sum_j h_{ij}^2$. Then
+        $h_{ii} = h_{ii}^2 + \sum_{j \ne i}h_{ij}^2 \ge h_{ii}^2$, which gives
+        $0 \le h_{ii} \le 1$.
+
+        **Lower bound.** Let $J = \mathbf 1\mathbf 1^\top$. Since
+        $\mathbf 1 \in \operatorname{col}(X)$, $H\mathbf 1 = \mathbf 1$, so
+        $HJ = JH = J$, and $J^2 = nJ$. Then $P = H - J/n$ is symmetric and
+
+        $$P^2 = H - \frac{HJ}{n} - \frac{JH}{n} + \frac{J^2}{n^2} = H - \frac{J}{n} - \frac{J}{n} + \frac{J}{n} = P$$
+
+        By the upper-bound argument applied to $P$, its diagonal entries are
+        nonnegative: $h_{ii} - 1/n \ge 0$.
+
+        **Residual variance.** $\mathbf e = (I - H)\boldsymbol\varepsilon$, so
+        $\operatorname{Var}(\mathbf e) = (I - H)\sigma^2I(I - H)^\top = \sigma^2(I - H)$,
+        and the $i$th diagonal entry is $\sigma^2(1 - h_{ii})$.
+
+        If $h_{ii} = 1$, then $\operatorname{Var}(e_i) = 0$ and $e_i = 0$ for
+        every response vector: the fit passes through that point whatever its
+        $y$ value, so its residual carries no information about whether it is
+        an outlier.
+
+        High-leverage points have small residuals by construction, which is
+        why diagnostics standardise residuals by $\sqrt{1 - h_{ii}}$ before
+        comparing them.
+    - title: "Ordinary least squares is not best under unequal variances"
+      problem: |
+        Two uncorrelated measurements share a mean $\mu$:
+        $\operatorname{Var}(y_1) = \sigma^2$ and
+        $\operatorname{Var}(y_2) = 4\sigma^2$.
+
+        1. Find the variance of the ordinary least squares estimator $\bar y$.
+        2. Find the best linear unbiased estimator of $\mu$ and its variance, and show that it is the generalised least squares estimator.
+      hint: "Minimise the variance of a y_1 plus b y_2 subject to a plus b equal to one."
+      answer: |
+        $\operatorname{Var}(\bar y) = 5\sigma^2/4 = 1.25\sigma^2$. The best linear unbiased estimator is $(4y_1 + y_2)/5$, with variance $4\sigma^2/5 = 0.8\sigma^2$, and it equals $(X^\top V^{-1}X)^{-1}X^\top V^{-1}\mathbf y$ with $V = \operatorname{diag}(1, 4)$.
+      solution: |
+        **Part 1.** $\operatorname{Var}(\bar y) = (\sigma^2 + 4\sigma^2)/4 = 1.25\sigma^2$.
+
+        **Part 2.** A linear estimator $ay_1 + by_2$ is unbiased for every
+        $\mu$ exactly when $a + b = 1$. Its variance is
+        $\sigma^2(a^2 + 4b^2) = \sigma^2\bigl(a^2 + 4(1-a)^2\bigr)$.
+        Differentiating, $2a - 8(1 - a) = 0$, so $a = 4/5$ and $b = 1/5$. The
+        variance is
+
+        $$\sigma^2\Bigl(\frac{16}{25} + \frac{4}{25}\Bigr) = \frac{4}{5}\sigma^2 = 0.8\sigma^2$$
+
+        With $X = \mathbf 1$ and $V = \operatorname{diag}(1, 4)$,
+        $X^\top V^{-1}X = 1 + 1/4 = 5/4$ and
+        $X^\top V^{-1}\mathbf y = y_1 + y_2/4$, so
+
+        $$\hat\mu_{\text{GLS}} = \frac{y_1 + y_2/4}{5/4} = \frac{4y_1 + y_2}{5}$$
+
+        which is the estimator found by minimisation.
+
+        Ordinary least squares stays unbiased here, but it gives the noisy
+        measurement the same weight as the precise one, and its variance is
+        about 56% larger than the best achievable; the Gauss-Markov
+        conclusion depends on $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$.
+    - title: "What omitting a relevant predictor does to the fit"
+      problem: |
+        The true model is
+        $\mathbf y = X_1\boldsymbol\beta_1 + X_2\boldsymbol\beta_2 + \boldsymbol\varepsilon$,
+        with $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$ and
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$, where $X_1$
+        is $n \times p_1$ of full column rank. You fit only $X_1$, obtaining
+        $\hat{\boldsymbol\beta}_1 = (X_1^\top X_1)^{-1}X_1^\top\mathbf y$ and
+        residual sum of squares $\operatorname{RSS}_1$. Let
+        $H_1 = X_1(X_1^\top X_1)^{-1}X_1^\top$.
+
+        1. Prove that $\mathbb{E}[\hat{\boldsymbol\beta}_1] = \boldsymbol\beta_1 + (X_1^\top X_1)^{-1}X_1^\top X_2\boldsymbol\beta_2$.
+        2. Prove that $\mathbb{E}[\operatorname{RSS}_1] = (n - p_1)\sigma^2 + \boldsymbol\beta_2^\top X_2^\top(I - H_1)X_2\boldsymbol\beta_2$.
+        3. State when $\hat{\boldsymbol\beta}_1$ is unbiased despite the omission, and say what happens to $\operatorname{RSS}_1/(n - p_1)$.
+      hint: "For the expected quadratic form, use that the expectation of y transposed A y is the trace of A times the covariance plus the mean transposed A times the mean."
+      answer: |
+        The bias of $\hat{\boldsymbol\beta}_1$ is $(X_1^\top X_1)^{-1}X_1^\top X_2\boldsymbol\beta_2$, which vanishes when $X_1^\top X_2\boldsymbol\beta_2 = \mathbf 0$, for example when the omitted columns are orthogonal to $X_1$. The variance estimate $\operatorname{RSS}_1/(n - p_1)$ is biased upwards by the nonnegative term $\boldsymbol\beta_2^\top X_2^\top(I - H_1)X_2\boldsymbol\beta_2/(n - p_1)$.
+      solution: |
+        Write $\boldsymbol\mu = X_1\boldsymbol\beta_1 + X_2\boldsymbol\beta_2$
+        for the mean of $\mathbf y$.
+
+        **Part 1.** By linearity,
+
+        $$\mathbb{E}[\hat{\boldsymbol\beta}_1] = (X_1^\top X_1)^{-1}X_1^\top\boldsymbol\mu = \boldsymbol\beta_1 + (X_1^\top X_1)^{-1}X_1^\top X_2\boldsymbol\beta_2$$
+
+        **Part 2.** $\operatorname{RSS}_1 = \mathbf y^\top(I - H_1)\mathbf y$.
+        For any symmetric $A$,
+        $\mathbb{E}[\mathbf y^\top A\mathbf y] = \operatorname{tr}\bigl(A\operatorname{Var}(\mathbf y)\bigr) + \boldsymbol\mu^\top A\boldsymbol\mu$.
+        Here $\operatorname{tr}\bigl((I - H_1)\sigma^2I\bigr) = (n - p_1)\sigma^2$.
+        Since $(I - H_1)X_1 = 0$,
+        $(I - H_1)\boldsymbol\mu = (I - H_1)X_2\boldsymbol\beta_2$, and
+        idempotence gives
+
+        $$\boldsymbol\mu^\top(I - H_1)\boldsymbol\mu = \boldsymbol\beta_2^\top X_2^\top(I - H_1)X_2\boldsymbol\beta_2$$
+
+        **Part 3.** The bias vanishes exactly when
+        $X_1^\top X_2\boldsymbol\beta_2 = \mathbf 0$, which holds when the
+        omitted columns are orthogonal to every included column. The extra
+        term in $\mathbb{E}[\operatorname{RSS}_1]$ is
+        $\lVert(I - H_1)X_2\boldsymbol\beta_2\rVert^2 \ge 0$, so
+        $\operatorname{RSS}_1/(n - p_1)$ overestimates $\sigma^2$ unless
+        $X_2\boldsymbol\beta_2$ lies in $\operatorname{col}(X_1)$.
+
+        An omitted predictor contaminates the coefficients through its
+        correlation with the included ones and inflates the error variance
+        through the part of it they cannot reproduce; a simulation with one
+        omitted column matches both formulas to within Monte Carlo error.
+    - title: "Which distributional facts need normal errors"
+      problem: |
+        In the linear model with fixed, full-rank $n \times p$ design $X$,
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$, and
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$, select all
+        that apply. Which of the following statements are true?
+      hint: "Separate the facts that use only means and covariances from those that need the full error distribution, and test the doubtful one on a two-point error law."
+      choices:
+        - "If the errors are normal, $\\hat{\\boldsymbol\\beta}$ and $\\operatorname{RSS}$ are independent."
+        - "Without normality, $\\operatorname{Cov}(\\hat{\\boldsymbol\\beta}, \\mathbf e) = 0$ still holds."
+        - "$\\operatorname{RSS}/\\sigma^2 \\sim \\chi^2_{n-p}$ for every error distribution with these two moments."
+        - "If the errors are normal, $c^\\top\\hat{\\boldsymbol\\beta}$ has the smallest variance among all unbiased estimators of $c^\\top\\boldsymbol\\beta$, linear or not."
+      answer: |
+        A, B, and D.
+      solution: |
+        **A is true.** Under normality, $\hat{\boldsymbol\beta}$ and
+        $\mathbf e$ are jointly normal and uncorrelated, hence independent, and
+        $\operatorname{RSS} = \mathbf e^\top\mathbf e$.
+
+        **B is true.** $\operatorname{Cov}(\hat{\boldsymbol\beta}, \mathbf e) = \sigma^2(X^\top X)^{-1}X^\top(I - H) = 0$
+        uses only the covariance $\sigma^2I$.
+
+        **C is false.** Take $n = 2$, an intercept-only model ($p = 1$), and
+        errors equal to $\pm 1$ with probability $1/2$ each, independently, so
+        $\sigma^2 = 1$. Then
+        $\operatorname{RSS} = (\varepsilon_1 - \varepsilon_2)^2/2$ equals $0$
+        or $2$ with probability $1/2$ each. Its mean is $1 = (n - p)\sigma^2$,
+        as it must be, but it is discrete, not $\chi^2_1$.
+
+        **D is true.** Under normality the density of $\mathbf y$ is an
+        exponential family with complete sufficient statistic
+        $(X^\top\mathbf y, \mathbf y^\top\mathbf y)$. The estimator
+        $c^\top\hat{\boldsymbol\beta} = c^\top(X^\top X)^{-1}X^\top\mathbf y$
+        is an unbiased function of it, so by the Lehmann-Scheffé theorem it is
+        the uniformly minimum variance unbiased estimator.
+
+        Normality upgrades least squares twice: from uncorrelated to
+        independent pieces, which makes the $t$ and $F$ tests exact, and from
+        best linear unbiased to best unbiased.

@@ -1,0 +1,645 @@
+undergrad:
+  classwork:
+    - title: "Inclusion-exclusion for divisibility by 4, 6, or 10"
+      problem: |
+        A ticket machine prints the integers $1, 2, \dots, 360$, and you draw one
+        ticket so that every integer is equally likely. Let $A$, $B$, and $C$ be
+        the events that the number is divisible by 4, by 6, and by 10. Find
+        $P(A \cup B \cup C)$.
+      answer: |
+        $P(A \cup B \cup C) = 132/360 = 11/30 \approx 0.367$.
+      solution: |
+        Every outcome is equally likely on a finite $S$ with $|S| = 360$, so each
+        probability is a count divided by 360. Inclusion-exclusion for three
+        events gives
+
+        $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)$$
+
+        The single events count multiples: $\lfloor 360/4 \rfloor = 90$,
+        $\lfloor 360/6 \rfloor = 60$, and $\lfloor 360/10 \rfloor = 36$.
+
+        A number lies in $A \cap B$ when it is divisible by both 4 and 6, which
+        means divisible by their least common multiple, 12. That gives
+        $360/12 = 30$ numbers. In the same way, $A \cap C$ needs divisibility by
+        $\operatorname{lcm}(4, 10) = 20$, giving 18, and $B \cap C$ needs
+        $\operatorname{lcm}(6, 10) = 30$, giving 12. The triple intersection
+        needs $\operatorname{lcm}(4, 6, 10) = 60$, giving 6.
+
+        Put the counts together:
+
+        $$|A \cup B \cup C| = 90 + 60 + 36 - 30 - 18 - 12 + 6 = 132$$
+
+        so $P(A \cup B \cup C) = 132/360 = 11/30$.
+
+        The trap is to intersect by multiplying the divisors: using 24, 40, 60,
+        and 240 in place of 12, 20, 30, and 60 gives $157/360$, because 4 and 6 share a
+        factor of 2 and "divisible by 4 and by 6" does not mean "divisible by 24".
+
+    - title: "Probability that two arrivals within the same hour overlap"
+      problem: |
+        A delivery van arrives at a loading bay at a time $X$ minutes after
+        9:00, and you arrive at a time $Y$ minutes after 9:00. Model the pair
+        $(X, Y)$ as a point chosen uniformly from the square $[0, 60] \times [0, 60]$,
+        so the probability of any region is its area divided by 3600. The van
+        stays 10 minutes after it arrives. You wait 15 minutes after you arrive
+        and then leave. Find the probability that you and the van are at the bay
+        at the same time.
+      answer: |
+        $P(\text{meet}) = 1 - \dfrac{50^2 + 45^2}{2 \times 3600} = \dfrac{107}{288} \approx 0.372$.
+      solution: |
+        Write the meeting event as a condition on $X - Y$. If the van arrives
+        first ($X \le Y$), you find it only if you arrive within its 10 minutes,
+        so you need $Y - X \le 10$, which is $X - Y \ge -10$. If you arrive
+        first ($Y \le X$), the van must come within your 15 minutes, so you need
+        $X - Y \le 15$.
+
+        Hold on to the direction of each inequality. The meeting event is
+
+        $$M = \{-10 \le X - Y \le 15\}$$
+
+        which is the band of the square between the lines $X - Y = -10$ and
+        $X - Y = 15$.
+
+        The complement of $M$ is two right-angled triangles in the corners. The
+        region $X - Y > 15$ is a triangle with legs $60 - 15 = 45$, area
+        $45^2/2 = 1012.5$. The region $X - Y < -10$ is a triangle with legs
+        $60 - 10 = 50$, area $50^2/2 = 1250$. The complement rule gives
+
+        $$P(M) = 1 - \frac{1012.5 + 1250}{3600} = 1 - \frac{2262.5}{3600} = \frac{1337.5}{3600} = \frac{107}{288}$$
+
+        which is about 0.372.
+
+        A quick check on the answer: which person waits longer does not change
+        the result, since swapping the 10 and the 15 swaps the two triangles.
+        The common error is to use one waiting time for both corners, which
+        answers a different question.
+
+    - title: "Range of a parameter for three mutually exclusive events"
+      problem: |
+        Three mutually exclusive events $A$, $B$, and $C$ in a sample space $S$
+        have probabilities
+
+        $$P(A) = \frac{2 + p}{6}, \qquad P(B) = \frac{1 - p}{3}, \qquad P(C) = \frac{1 + 2p}{4}$$
+
+        for some real number $p$. The events need not cover $S$. Which set is
+        exactly the set of values of $p$ for which these can be valid
+        probabilities?
+      choices:
+        - "$-\\tfrac{1}{2} \\le p \\le \\tfrac{1}{4}$"
+        - "$-\\tfrac{1}{2} \\le p \\le 1$"
+        - "$-2 \\le p \\le \\tfrac{1}{4}$"
+        - "$0 \\le p \\le \\tfrac{1}{4}$"
+      answer: |
+        A. The axioms force $-\tfrac{1}{2} \le p \le \tfrac{1}{4}$.
+      solution: |
+        The axioms put two kinds of constraint on the numbers.
+
+        First, axiom 1 needs each probability to be non-negative:
+        $2 + p \ge 0$ gives $p \ge -2$, $1 - p \ge 0$ gives $p \le 1$, and
+        $1 + 2p \ge 0$ gives $p \ge -1/2$. Together these say
+        $-1/2 \le p \le 1$.
+
+        Second, the events are disjoint, so axiom 3 gives
+        $P(A \cup B \cup C) = P(A) + P(B) + P(C)$, and monotonicity with axiom 2
+        caps that union at $P(S) = 1$. Over the common denominator 12,
+
+        $$P(A) + P(B) + P(C) = \frac{2(2 + p) + 4(1 - p) + 3(1 + 2p)}{12} = \frac{11 + 4p}{12}$$
+
+        and $11 + 4p \le 12$ gives $p \le 1/4$.
+
+        Each individual probability is also at most 1, but those bounds
+        ($p \le 4$, $p \ge -2$, and $p \le 3/2$) are all weaker than the ones
+        already found. Intersecting the constraints gives
+        $-1/2 \le p \le 1/4$, which is choice A.
+
+        Choice B forgets that disjoint events must fit inside $S$ together.
+        Choice C keeps only the weakest lower bound, and choice D assumes $p$
+        is non-negative, which nothing in the problem requires.
+
+  homework:
+    - title: "Bounds on unions and intersections from three marginals"
+      problem: |
+        Three events in a sample space $S$ have $P(E_1) = 0.7$, $P(E_2) = 0.6$,
+        and $P(E_3) = 0.85$. Nothing else is known about how they overlap.
+        Which statements are true for every assignment of probabilities
+        consistent with these numbers? Select all that apply.
+      choices:
+        - "$P(E_1 \\cup E_2 \\cup E_3) \\ge 0.85$"
+        - "$P(E_1 \\cap E_2) \\ge 0.3$"
+        - "$P(E_1 \\cap E_2 \\cap E_3) \\ge 0.2$"
+        - "$P(E_2 \\cap E_3) \\le 0.6$"
+      hint: "Apply Boole's inequality to the complements, and remember that monotonicity bounds a set by any set containing it."
+      answer: |
+        A, B, and D. The triple intersection can be as small as $0.15$, so C fails.
+      solution: |
+        Check each statement against the axioms and their consequences.
+
+        **A.** $E_3 \subseteq E_1 \cup E_2 \cup E_3$, so monotonicity gives
+        $P(E_1 \cup E_2 \cup E_3) \ge P(E_3) = 0.85$. True.
+
+        **B.** The complement of $E_1 \cap E_2$ is $E_1^c \cup E_2^c$. Boole's
+        inequality bounds it:
+        $P(E_1^c \cup E_2^c) \le P(E_1^c) + P(E_2^c) = 0.3 + 0.4 = 0.7$.
+        The complement rule then gives $P(E_1 \cap E_2) \ge 1 - 0.7 = 0.3$.
+        True.
+
+        **C.** The same argument on three complements gives
+
+        $$P(E_1 \cap E_2 \cap E_3) \ge 1 - (0.3 + 0.4 + 0.15) = 0.15$$
+
+        and the bound is attained. The complements have total probability
+        $0.85 \le 1$, so you can place them on disjoint parts of $S$: give
+        $E_1^c$, $E_2^c$, and $E_3^c$ disjoint regions of probability 0.3, 0.4,
+        and 0.15. Then every outcome outside those regions lies in all three
+        events, and $P(E_1 \cap E_2 \cap E_3) = 1 - 0.85 = 0.15 < 0.2$. False.
+
+        **D.** $E_2 \cap E_3 \subseteq E_2$, so monotonicity gives
+        $P(E_2 \cap E_3) \le 0.6$. True.
+
+        The problem tests whether you can turn an intersection into a union of
+        complements. Boole's inequality applied that way is the Bonferroni
+        lower bound $P(\bigcap E_i) \ge \sum P(E_i) - (n - 1)$, and it holds
+        whatever the dependence between the events.
+
+    - title: "Probability that every server receives at least one job"
+      problem: |
+        A scheduler sends 6 distinct jobs to 4 servers. Each job goes to a
+        server chosen uniformly at random, independently of the other jobs, so
+        all $4^6$ assignments are equally likely. Find the probability that
+        every server receives at least one job.
+      hint: "Let $A_i$ be the event that server $i$ receives nothing, and count the union of the $A_i$ by inclusion-exclusion."
+      answer: |
+        $P = 1560/4096 = 195/512 \approx 0.381$.
+      solution: |
+        Let $A_i$ be the event that server $i$ receives no job, for
+        $i = 1, 2, 3, 4$. You want $P\big((A_1 \cup A_2 \cup A_3 \cup A_4)^c\big)$.
+
+        Count each intersection. If a specific set of $j$ servers is empty,
+        every job goes to one of the other $4 - j$ servers, which can happen in
+        $(4 - j)^6$ ways. There are $\binom{4}{j}$ ways to choose which $j$
+        servers are empty.
+
+        Inclusion-exclusion for four events alternates signs over these
+        counts:
+
+        $$|A_1 \cup \dots \cup A_4| = \binom{4}{1}3^6 - \binom{4}{2}2^6 + \binom{4}{3}1^6 - \binom{4}{4}0^6 = 2916 - 384 + 4 - 0 = 2536$$
+
+        The number of assignments that use every server is therefore
+        $4096 - 2536 = 1560$, and
+
+        $$P(\text{every server busy}) = \frac{1560}{4096} = \frac{195}{512} \approx 0.381$$
+
+        A tempting shortcut is to put one job on each server first and spread
+        the other two freely, giving $\binom{6}{4} 4! \, 4^2$. That count
+        multiplies by the number of ways to pick the "first" job on each
+        server, so it counts many assignments more than once. Inclusion-exclusion
+        avoids the double counting by construction.
+
+    - title: "Minimum or maximum of three numbers drawn without replacement"
+      problem: |
+        You draw three different numbers from $\{1, 2, \dots, 12\}$, with every
+        set of three equally likely. Find the probability that the smallest
+        number drawn is 4 or the largest number drawn is 9.
+      hint: "Count the event where both happen before you add."
+      answer: |
+        $P = (28 + 28 - 4)/220 = 13/55 \approx 0.236$.
+      solution: |
+        There are $\binom{12}{3} = 220$ equally likely sets of three numbers.
+
+        Let $L$ be the event that the minimum is 4. The set must contain 4, and
+        its other two members must come from $\{5, \dots, 12\}$, which has 8
+        numbers. So $|L| = \binom{8}{2} = 28$.
+
+        Let $H$ be the event that the maximum is 9. The set must contain 9, and
+        its other two members come from $\{1, \dots, 8\}$, so
+        $|H| = \binom{8}{2} = 28$.
+
+        For $L \cap H$ the set contains both 4 and 9, and its middle member
+        comes from $\{5, 6, 7, 8\}$, so $|L \cap H| = 4$.
+
+        The general addition rule gives
+
+        $$P(L \cup H) = \frac{28 + 28 - 4}{220} = \frac{52}{220} = \frac{13}{55}$$
+
+        Adding $28 + 28$ without the correction gives $56/220$, which counts the
+        four sets such as $\{4, 6, 9\}$ twice.
+
+    - title: "Rolling until the first six, using countable additivity"
+      problem: |
+        You roll a fair die repeatedly, with the rolls independent.
+
+        1. Let $B_n$ be the event that none of the first $n$ rolls shows a six.
+           Use continuity of probability to show that the probability of never
+           rolling a six is 0.
+        2. Use countable additivity to find the probability that the first six
+           appears on an even-numbered roll.
+      hint: "The events $B_n$ shrink as $n$ grows, and the event in part 2 is a countable disjoint union indexed by the roll number."
+      answer: |
+        $P(\text{no six ever}) = \lim_{n \to \infty} (5/6)^n = 0$, and $P(\text{first six on an even roll}) = 5/11 \approx 0.455$.
+      solution: |
+        **Part 1.** The events $B_1 \supseteq B_2 \supseteq B_3 \supseteq \cdots$
+        decrease, because avoiding a six in the first $n + 1$ rolls implies
+        avoiding one in the first $n$. "No six ever" is the intersection
+        $\bigcap_n B_n$. By independence, $P(B_n) = (5/6)^n$. Continuity of
+        probability for a decreasing sequence gives
+
+        $$P\Big(\bigcap_{n} B_n\Big) = \lim_{n \to \infty} P(B_n) = \lim_{n \to \infty} \left(\tfrac{5}{6}\right)^n = 0$$
+
+        **Part 2.** Let $F_k$ be the event that the first six appears on roll
+        $k$. It needs $k - 1$ non-sixes and then a six, so
+        $P(F_k) = (5/6)^{k-1}(1/6)$. The events $F_2, F_4, F_6, \dots$ are
+        pairwise disjoint, since the first six happens on exactly one roll.
+        Countable additivity lets you add all of them:
+
+        $$P\Big(\bigcup_{m=1}^{\infty} F_{2m}\Big) = \sum_{m=1}^{\infty} \left(\tfrac{5}{6}\right)^{2m-1}\tfrac{1}{6} = \frac{\tfrac{5}{6}\cdot\tfrac{1}{6}}{1 - \tfrac{25}{36}} = \frac{5/36}{11/36} = \frac{5}{11}$$
+
+        The ratio of the geometric series is $(5/6)^2 = 25/36$.
+
+        By part 1 a six arrives with probability 1, so the odd-numbered rolls
+        take the remaining $6/11$. Finite additivity alone could not give this
+        answer, because the event in part 2 is an infinite union.
+
+    - title: "Last digit of a sum of two powers"
+      problem: |
+        You choose $a$ and $b$ independently and uniformly from
+        $\{1, 2, \dots, 100\}$. What is the probability that $3^a + 7^b$ ends in
+        the digit 8?
+      choices:
+        - "$\\tfrac{1}{16}$"
+        - "$\\tfrac{3}{16}$"
+        - "$\\tfrac{1}{8}$"
+        - "$\\tfrac{1}{4}$"
+      hint: "The last digit of a power of 3, and of a power of 7, repeats with period 4."
+      answer: |
+        B. The probability is $3/16$.
+      solution: |
+        The last digit of $3^a$ cycles through 3, 9, 7, 1 as $a$ runs through
+        1, 2, 3, 4, and then repeats. The last digit of $7^b$ cycles through
+        7, 9, 3, 1. Since 100 is a multiple of 4, each of the four last digits
+        occurs for exactly 25 values of $a$, and likewise for $b$. So each last
+        digit has probability $1/4$ for each power, independently, and all
+        $4 \times 4 = 16$ pairs of last digits are equally likely.
+
+        The last digit of the sum is the last digit of the sum of the last
+        digits. Check which of the 16 pairs, written as (last digit of $3^a$,
+        last digit of $7^b$), give a sum ending in 8:
+
+        - $(1, 7)$, since $1 + 7 = 8$.
+        - $(7, 1)$, since $7 + 1 = 8$.
+        - $(9, 9)$, since $9 + 9 = 18$.
+
+        No other pair works, so the probability is $3/16$, choice B.
+
+        Choice A counts only one ordered pair such as $(1, 7)$, and choice C
+        forgets the carry in $9 + 9$. The multiplication principle is what
+        turns $100 \times 100$ outcomes into 16 equally likely classes.
+
+postgrad:
+  classwork:
+    - title: "The second Bonferroni inequality from an indicator argument"
+      problem: |
+        Let $A_1, \dots, A_n$ be events on a probability space
+        $(\Omega, \mathcal{F}, P)$.
+
+        1. Prove that
+           $$\sum_{i=1}^{n} P(A_i) - \sum_{i<j} P(A_i \cap A_j) \le P\Big(\bigcup_{i=1}^{n} A_i\Big) \le \sum_{i=1}^{n} P(A_i)$$
+        2. Take $n = 5$ independent events, each with probability $0.1$.
+           Evaluate both bounds and compare them with the exact value of the
+           union.
+      answer: |
+        Both bounds follow from $N - \binom{N}{2} \le \mathbf{1}\{N \ge 1\} \le N$ for $N = \sum_i \mathbf{1}_{A_i}$. For the example, $0.4 \le P(\bigcup A_i) \le 0.5$, and the exact value is $1 - 0.9^5 = 0.40951$.
+      solution: |
+        **Part 1.** Let $N(\omega) = \sum_{i=1}^{n} \mathbf{1}_{A_i}(\omega)$, the
+        number of events that occur. The union occurs exactly when $N \ge 1$.
+        Two facts about indicators turn the statement into arithmetic:
+
+        $$\sum_i \mathbf{1}_{A_i} = N, \qquad \sum_{i<j} \mathbf{1}_{A_i \cap A_j} = \binom{N}{2}$$
+
+        The second holds because an outcome in exactly $k$ of the events lies
+        in exactly $\binom{k}{2}$ of the pairwise intersections.
+
+        Next, compare the three quantities pointwise. If $N = 0$ all three are 0.
+        If $N = k \ge 1$, the indicator of the union is 1 and
+
+        $$k - \binom{k}{2} \le 1 \iff \frac{k^2 - 3k + 2}{2} \ge 0 \iff \frac{(k-1)(k-2)}{2} \ge 0$$
+
+        which holds for every integer $k$, because no integer lies strictly
+        between 1 and 2. The upper inequality $1 \le k$ holds for $k \ge 1$.
+
+        So $N - \binom{N}{2} \le \mathbf{1}\{N \ge 1\} \le N$ at every outcome.
+        Integrate against $P$. Expectation is monotone and linear, and the
+        expectation of an indicator is the probability of its event, which
+        gives both inequalities.
+
+        **Part 2.** With five events of probability 0.1, the upper bound is
+        $5 \times 0.1 = 0.5$. Independence gives
+        $P(A_i \cap A_j) = 0.01$ for each of the $\binom{5}{2} = 10$ pairs, so
+        the lower bound is $0.5 - 10 \times 0.01 = 0.4$. The exact value
+        uses the complement and independence:
+        $P(\bigcup A_i) = 1 - 0.9^5 = 0.40951$.
+
+        The two-term lower bound lands within 0.01 of the truth while Boole's
+        bound is off by nearly 0.1. The indicator proof extends to every
+        truncation of inclusion-exclusion, which is why the partial sums
+        alternate above and below the exact value.
+
+    - title: "Countable additivity is continuity at the empty set"
+      problem: |
+        Let $\mathcal{F}$ be a $\sigma$-field on $\Omega$, and let
+        $P : \mathcal{F} \to [0, 1]$ satisfy $P(\Omega) = 1$ and finite
+        additivity.
+
+        1. Prove that $P$ is countably additive if and only if
+           $P(B_n) \to 0$ for every decreasing sequence
+           $B_1 \supseteq B_2 \supseteq \cdots$ in $\mathcal{F}$ with
+           $\bigcap_n B_n = \varnothing$.
+        2. Show that the finiteness of $P$ matters: give a countably additive
+           measure $\mu$ on the subsets of $\mathbb{N}$ and a decreasing
+           sequence $B_n \downarrow \varnothing$ with $\mu(B_n) \not\to 0$.
+      answer: |
+        Part 1 holds with both directions proved from $P(A) = P(A_1 \cup \dots \cup A_n) + P(\bigcup_{i>n} A_i)$. For part 2, counting measure with $B_n = \{n, n+1, \dots\}$ has $\mu(B_n) = \infty$ for every $n$.
+      solution: |
+        **Countable additivity implies continuity at $\varnothing$.** Take
+        $B_n \downarrow \varnothing$. The sets $C_n = B_n \setminus B_{n+1}$
+        are pairwise disjoint, and $B_1 = \bigcup_{n \ge 1} C_n$, because every
+        point of $B_1$ leaves the sequence at some finite stage. More generally
+        $B_m = \bigcup_{n \ge m} C_n$. Countable additivity gives
+        $P(B_1) = \sum_{n=1}^{\infty} P(C_n) \le 1 < \infty$, so the tail sums
+        of this convergent series go to 0, and $P(B_m) = \sum_{n \ge m} P(C_n) \to 0$.
+
+        **Continuity at $\varnothing$ implies countable additivity.** Take
+        pairwise disjoint $A_1, A_2, \dots$ in $\mathcal{F}$ with union $A$.
+        The union lies in $\mathcal{F}$ because $\mathcal{F}$ is a
+        $\sigma$-field. Set $B_n = \bigcup_{i > n} A_i$. Then
+        $B_n \downarrow \varnothing$, since a point lies in at most one $A_i$,
+        and finite additivity gives
+
+        $$P(A) = \sum_{i=1}^{n} P(A_i) + P(B_n)$$
+
+        Letting $n \to \infty$ and using $P(B_n) \to 0$ gives
+        $P(A) = \sum_{i=1}^{\infty} P(A_i)$.
+
+        **Part 2.** Let $\mu$ be counting measure on $\mathbb{N}$, so $\mu(A)$
+        is the number of elements of $A$. It is countably additive. The sets
+        $B_n = \{n, n+1, n+2, \dots\}$ decrease to $\varnothing$, yet
+        $\mu(B_n) = \infty$ for every $n$. The first half of the proof broke at
+        exactly one step: it needed $\mu(B_1) < \infty$ so that the tail of a
+        convergent series vanishes.
+
+        The result explains why countable additivity is the axiom that makes
+        limit theorems possible. It is the same as asking that probability
+        respect limits of events, and for a probability, as opposed to a
+        general measure, the finiteness that the argument needs comes free.
+
+    - title: "Which collections of sets are sigma-fields"
+      problem: |
+        Which of the following collections are $\sigma$-fields on the stated
+        set? Select all that apply.
+      choices:
+        - "The subsets of $\\mathbb{N}$ that are finite or have a finite complement."
+        - "The subsets of $\\mathbb{R}$ that are countable or have a countable complement."
+        - "On $\\Omega = \\{1, 2, 3\\}$, the union $\\sigma(\\{1\\}) \\cup \\sigma(\\{2\\})$ of the $\\sigma$-fields generated by $\\{1\\}$ and by $\\{2\\}$."
+        - "The intersection of an arbitrary non-empty family of $\\sigma$-fields on a set $\\Omega$."
+      answer: |
+        B and D. Collection A is a field but not a $\sigma$-field, and collection C is not closed under unions.
+      solution: |
+        Check each against the three closure conditions: containing $\Omega$,
+        closure under complements, and closure under countable unions.
+
+        **A.** The finite and cofinite subsets of $\mathbb{N}$ contain
+        $\mathbb{N}$ and are closed under complements and finite unions, so
+        they form a field. Countable unions fail. Each singleton $\{2k\}$ is
+        finite, but the union over $k \ge 1$ is the set of even numbers, which
+        is infinite with an infinite complement. Not a $\sigma$-field.
+
+        **B.** $\mathbb{R}$ has empty, hence countable, complement, so it
+        belongs. The definition is symmetric in a set and its complement, so
+        complements are fine. For a countable union, if every $A_i$ is
+        countable, the union is a countable union of countable sets, which is
+        countable. If some $A_j$ has countable complement, then
+        $\big(\bigcup_i A_i\big)^c \subseteq A_j^c$ is countable. Either way
+        the union belongs. A $\sigma$-field.
+
+        **C.** $\sigma(\{1\}) = \{\varnothing, \Omega, \{1\}, \{2, 3\}\}$ and
+        $\sigma(\{2\}) = \{\varnothing, \Omega, \{2\}, \{1, 3\}\}$. Their union
+        contains $\{1\}$ and $\{2\}$ but not $\{1, 2\}$. Not a $\sigma$-field.
+
+        **D.** Let $\{\mathcal{F}_\alpha\}$ be the family and
+        $\mathcal{G} = \bigcap_\alpha \mathcal{F}_\alpha$. Each
+        $\mathcal{F}_\alpha$ contains $\Omega$, so $\mathcal{G}$ does. If
+        $A \in \mathcal{G}$, then $A \in \mathcal{F}_\alpha$ for every
+        $\alpha$, so $A^c \in \mathcal{F}_\alpha$ for every $\alpha$, and
+        $A^c \in \mathcal{G}$. The same argument handles countable unions. A
+        $\sigma$-field.
+
+        Collection D is the fact that makes "the smallest $\sigma$-field
+        containing a class of sets" well defined: intersect every
+        $\sigma$-field that contains the class. Collection C shows that no
+        corresponding construction works with unions.
+
+  homework:
+    - title: "Almost sure convergence of independent indicators"
+      problem: |
+        Let $X_1, X_2, \dots$ be independent random variables with
+        $P(X_n = 1) = p_n$ and $P(X_n = 0) = 1 - p_n$.
+
+        1. Prove that $X_n \to 0$ almost surely if and only if
+           $\sum_n p_n < \infty$.
+        2. Take $p_n = 1/n^2$. Bound
+           $P(X_n = 1 \text{ for some } n \ge 10)$ with Boole's inequality, and
+           then compute it exactly.
+      hint: "For a 0-1 sequence, $X_n \to 0$ means that $X_n = 1$ happens only finitely often."
+      answer: |
+        Part 1 follows from the two halves of Borel-Cantelli. For part 2 the bound is $\sum_{n \ge 10} n^{-2} = \pi^2/6 - \sum_{n=1}^{9} n^{-2} \approx 0.1052$, and the exact value is $1/10$.
+      solution: |
+        **Part 1.** Let $A_n = \{X_n = 1\}$. Each $X_n$ takes only the values
+        0 and 1, so $X_n(\omega) \to 0$ exactly when $X_n(\omega) = 1$ for only
+        finitely many $n$. Hence
+
+        $$\{X_n \to 0\}^c = \limsup_n A_n$$
+
+        If $\sum_n p_n < \infty$, the first Borel-Cantelli lemma gives
+        $P(\limsup A_n) = 0$, so $X_n \to 0$ almost surely. This direction does
+        not use independence.
+
+        If $\sum_n p_n = \infty$, the events $A_n$ are independent because the
+        $X_n$ are, and the second Borel-Cantelli lemma gives
+        $P(\limsup A_n) = 1$. Then $P(X_n \to 0) = 0$, so the convergence
+        fails, and in fact fails with probability 1.
+
+        **Part 2.** Boole's inequality gives
+
+        $$P\Big(\bigcup_{n \ge 10} A_n\Big) \le \sum_{n=10}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6} - \sum_{n=1}^{9} \frac{1}{n^2} \approx 0.1052$$
+
+        For the exact value, use the complement and independence. Continuity
+        of probability lets you pass from finite products to the infinite one:
+
+        $$P\Big(\bigcap_{n \ge 10} A_n^c\Big) = \prod_{n=10}^{\infty}\left(1 - \frac{1}{n^2}\right) = \lim_{M \to \infty} \prod_{n=10}^{M} \frac{(n-1)(n+1)}{n^2}$$
+
+        The finite product telescopes to $\frac{9}{10} \cdot \frac{M+1}{M}$,
+        which tends to $9/10$. So the exact probability is
+        $1 - 9/10 = 1/10$.
+
+        Boole's bound overshoots by only about 0.005 here, because the events
+        are rare and their overlaps are tiny. The proof of part 1 shows the
+        standard pattern: the first lemma handles "finitely often" for free,
+        and the second needs independence to reach "infinitely often".
+
+    - title: "A divergent series without independence"
+      problem: |
+        Let $U$ be uniform on $(0, 1)$, so $P(U \in B)$ is the Lebesgue
+        measure of $B \cap (0, 1)$. Define $A_n = \{U < 1/n\}$ for
+        $n = 1, 2, \dots$. Which statements are true? Select all that apply.
+      choices:
+        - "$\\sum_{n} P(A_n) = \\infty$."
+        - "$P(A_n \\text{ infinitely often}) = 1$."
+        - "The events $A_1, A_2, \\dots$ are independent."
+        - "$P(A_n \\text{ infinitely often}) = 0$."
+      hint: "The events are nested, so find the intersection of the tail unions directly."
+      answer: |
+        A and D. The series is harmonic and diverges, yet $\limsup A_n = \varnothing$ because the events are nested and not independent.
+      solution: |
+        **A.** $P(A_n) = 1/n$, and the harmonic series diverges. True.
+
+        **D, and so not B.** The events decrease: $A_1 \supseteq A_2 \supseteq \cdots$.
+        For a decreasing sequence the union of each tail is its first set,
+        $\bigcup_{n \ge N} A_n = A_N$. So
+
+        $$\limsup_n A_n = \bigcap_{N \ge 1} \bigcup_{n \ge N} A_n = \bigcap_{N \ge 1} \{U < 1/N\} = \{U \le 0\}$$
+
+        which is empty for $U \in (0, 1)$. Hence
+        $P(A_n \text{ infinitely often}) = 0$. D is true and B is false.
+
+        **C.** Independence fails. For example,
+        $P(A_2 \cap A_3) = P(U < 1/3) = 1/3$, while
+        $P(A_2)P(A_3) = (1/2)(1/3) = 1/6$. False.
+
+        Borel-Cantelli's second half cannot apply, and the example shows why
+        its independence hypothesis is not decoration. A divergent series of
+        probabilities says nothing about "infinitely often" when the events
+        are this strongly positively dependent.
+
+    - title: "Exactly two fixed points in a random permutation"
+      problem: |
+        Seven people each drop a distinct key into a box, and the keys are
+        handed back in a uniformly random order, so all $7!$ permutations are
+        equally likely.
+
+        1. Use inclusion-exclusion to prove that the probability a random
+           permutation of $m$ items has no fixed point is
+           $\sum_{j=0}^{m} (-1)^j / j!$.
+        2. Find the probability that exactly two of the seven people receive
+           their own key.
+      hint: "Choose the two people who get their own keys, then require the other five to form a permutation with no fixed point."
+      answer: |
+        The probability of no fixed point among $m$ items is $\sum_{j=0}^{m} (-1)^j/j!$. With $D_5 = 44$, the answer to part 2 is $\binom{7}{2} D_5 / 7! = 924/5040 = 11/60 \approx 0.183$.
+      solution: |
+        **Part 1.** Let $A_i$ be the event that item $i$ is a fixed point. For
+        any set $I$ of $j$ items, the event $\bigcap_{i \in I} A_i$ fixes those
+        $j$ items and lets the rest permute freely, so
+
+        $$P\Big(\bigcap_{i \in I} A_i\Big) = \frac{(m - j)!}{m!}$$
+
+        There are $\binom{m}{j}$ such sets, and
+        $\binom{m}{j}\frac{(m-j)!}{m!} = \frac{1}{j!}$. Inclusion-exclusion
+        gives
+
+        $$P\Big(\bigcup_i A_i\Big) = \sum_{j=1}^{m} (-1)^{j+1} \frac{1}{j!}$$
+
+        and the complement rule gives
+        $P(\text{no fixed point}) = \sum_{j=0}^{m} (-1)^j/j!$.
+
+        **Part 2.** Let $D_m$ be the number of permutations of $m$ items with
+        no fixed point, so $D_m = m! \sum_{j=0}^{m} (-1)^j/j!$. For $m = 5$:
+
+        $$D_5 = 120\left(1 - 1 + \tfrac{1}{2} - \tfrac{1}{6} + \tfrac{1}{24} - \tfrac{1}{120}\right) = 60 - 20 + 5 - 1 = 44$$
+
+        A permutation with exactly two fixed points is a choice of the two
+        fixed people, $\binom{7}{2} = 21$ ways, followed by a fixed-point-free
+        arrangement of the other five, $D_5 = 44$ ways. So
+
+        $$P(\text{exactly two}) = \frac{21 \times 44}{5040} = \frac{924}{5040} = \frac{11}{60} \approx 0.183$$
+
+        The common error is to use $4!$ or $5!$ for the remaining five people,
+        which lets some of them receive their own keys as well and so counts
+        permutations with more than two fixed points.
+
+    - title: "Size of the sigma-field generated by two overlapping sets"
+      problem: |
+        On $\Omega = \{1, 2, 3, 4, 5, 6\}$, let $\mathcal{F}$ be the smallest
+        $\sigma$-field containing $\{1, 2\}$ and $\{2, 3\}$. How many sets does
+        $\mathcal{F}$ contain?
+      choices:
+        - "8"
+        - "12"
+        - "16"
+        - "64"
+      hint: "Find the atoms: the non-empty sets of the form $G_1 \\cap G_2$ where each $G_i$ is a generator or its complement."
+      answer: |
+        C. The atoms are $\{1\}$, $\{2\}$, $\{3\}$, and $\{4, 5, 6\}$, so $\mathcal{F}$ has $2^4 = 16$ sets.
+      solution: |
+        Let $G = \{1, 2\}$ and $H = \{2, 3\}$. Any $\sigma$-field containing
+        them contains the four intersections of the generators and their
+        complements:
+
+        $$G \cap H = \{2\}, \quad G \cap H^c = \{1\}, \quad G^c \cap H = \{3\}, \quad G^c \cap H^c = \{4, 5, 6\}$$
+
+        These four sets are non-empty, pairwise disjoint, and cover $\Omega$,
+        so they form a partition.
+
+        The collection of all unions of blocks of a finite partition is closed
+        under complements and unions, so it is a $\sigma$-field. It contains
+        $G = \{1\} \cup \{2\}$ and $H = \{2\} \cup \{3\}$. It is also the
+        smallest one, since any $\sigma$-field containing $G$ and $H$ contains
+        the blocks, and therefore all their unions. A partition into four
+        blocks has $2^4 = 16$ unions of blocks, counting the empty union, so
+        $|\mathcal{F}| = 16$.
+
+        Choice A comes from listing only the generators, their complements,
+        $\varnothing$, and $\Omega$ and stopping too early. Choice D is the
+        power set, which would need all six singletons as atoms, but
+        $\mathcal{F}$ cannot separate 4, 5, and 6. A consequence is that
+        $X(\omega) = \omega$ is not $\mathcal{F}$-measurable, because
+        $\{X = 4\} \notin \mathcal{F}$.
+
+    - title: "Fatou-type inequalities for limsup and liminf of events"
+      problem: |
+        Let $A_1, A_2, \dots$ be events on $(\Omega, \mathcal{F}, P)$.
+
+        1. Prove that
+           $P(\liminf_n A_n) \le \liminf_n P(A_n) \le \limsup_n P(A_n) \le P(\limsup_n A_n)$.
+        2. Show that both outer inequalities can be strict. Take an event $A$
+           with $P(A) = 1/3$, and set $A_n = A$ for even $n$ and $A_n = A^c$
+           for odd $n$.
+      hint: "Write $\\limsup A_n$ as the decreasing limit of $\\bigcup_{k \\ge n} A_k$, and apply continuity of probability."
+      answer: |
+        The inequalities follow from monotonicity and continuity. In the example, $P(\liminf A_n) = 0 < 1/3 = \liminf P(A_n)$ and $\limsup P(A_n) = 2/3 < 1 = P(\limsup A_n)$.
+      solution: |
+        **Part 1.** Let $U_n = \bigcup_{k \ge n} A_k$. The $U_n$ decrease to
+        $\limsup A_n$, so continuity of probability gives
+        $P(U_n) \to P(\limsup A_n)$. Since $A_n \subseteq U_n$, monotonicity
+        gives $P(A_n) \le P(U_n)$ for every $n$, and more strongly
+        $\sup_{k \ge n} P(A_k) \le P(U_n)$, because $A_k \subseteq U_n$ for
+        every $k \ge n$. Let $n \to \infty$:
+
+        $$\limsup_n P(A_n) = \lim_{n} \sup_{k \ge n} P(A_k) \le \lim_n P(U_n) = P(\limsup_n A_n)$$
+
+        For the liminf, let $L_n = \bigcap_{k \ge n} A_k$, which increase to
+        $\liminf A_n$. Then $L_n \subseteq A_k$ for every $k \ge n$, so
+        $P(L_n) \le \inf_{k \ge n} P(A_k)$, and continuity from below gives
+        $P(\liminf A_n) \le \liminf P(A_n)$. The middle inequality holds for
+        any real sequence.
+
+        **Part 2.** Every point of $\Omega$ lies in $A$ or in $A^c$, and each of
+        those sets appears infinitely often in the sequence. So every point
+        lies in infinitely many $A_n$, and $\limsup A_n = \Omega$. No point
+        lies in both $A$ and $A^c$, so no point lies in all $A_k$ from some
+        stage on, and $\liminf A_n = \varnothing$. The numbers are
+        $P(A_n) \in \{1/3, 2/3\}$, alternating, so
+
+        $$P(\liminf A_n) = 0 < \tfrac{1}{3} = \liminf_n P(A_n), \qquad \limsup_n P(A_n) = \tfrac{2}{3} < 1 = P(\limsup A_n)$$
+
+        These are the set versions of Fatou's lemma. They explain why the first
+        Borel-Cantelli lemma needs a summable series rather than
+        $P(A_n) \to 0$: the probability of the events is one thing, and the
+        probability that they keep recurring is another.

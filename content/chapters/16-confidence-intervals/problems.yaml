@@ -1,0 +1,585 @@
+undergrad:
+  classwork:
+    - title: "A t interval for mean battery run time"
+      problem: |
+        A laboratory runs eight phone batteries of one model until they die and
+        records the run times, in hours:
+
+        $$12.4,\ 11.8,\ 13.1,\ 12.9,\ 12.2,\ 11.5,\ 12.7,\ 13.0$$
+
+        Assume the run times are a random sample from $N(\mu, \sigma^2)$ with
+        both parameters unknown. Build a 95% confidence interval for $\mu$. Use
+        $t_{7,0.025} = 2.365$.
+      answer: |
+        $\bar x = 12.45$, $s \approx 0.583$, and the interval is $12.45 \pm 0.488$, or about $(11.96, 12.94)$ hours.
+      solution: |
+        The pivot is $T = (\bar X - \mu)/(S/\sqrt n)$, which has a $t_{n-1}$
+        distribution for a normal sample. With $n = 8$ it is $t_7$.
+
+        **Step 1.** The total is $99.6$, so $\bar x = 99.6/8 = 12.45$.
+
+        **Step 2.** The deviations from $12.45$ are $-0.05, -0.65, 0.65, 0.45, -0.25, -0.95, 0.25, 0.55$.
+        Their squares sum to $2.38$, so
+
+        $$s^2 = \frac{2.38}{7} = 0.3400, \qquad s = 0.5831$$
+
+        **Step 3.** The standard error is $s/\sqrt 8 = 0.5831/2.8284 = 0.2062$.
+
+        **Step 4.** Inverting $-t_{7,0.025} \le T \le t_{7,0.025}$ for $\mu$
+        gives $\bar x \pm t_{7,0.025}\, s/\sqrt n$. The half-width is
+        $2.365 \times 0.2062 = 0.4876$, so the interval is
+
+        $$(12.45 - 0.49,\ 12.45 + 0.49) = (11.96,\ 12.94)$$
+
+        The procedure that produced this interval covers $\mu$ in 95% of
+        repeated samples; the realised interval either contains $\mu$ or it does
+        not, and using $z_{0.025} = 1.96$ here would understate the width
+        because $\sigma$ was estimated from only eight values.
+
+    - title: "An asymmetric interval for a filling machine's variance"
+      problem: |
+        A bottling plant weighs $n = 12$ bottles from one filling head and finds
+        a sample variance of $s^2 = 4.8\ \text{g}^2$. Assume the fill weights are
+        normal. Build a 90% confidence interval for $\sigma^2$, and then for
+        $\sigma$. Use the upper-tail critical values
+        $\chi^2_{11,0.05} = 19.675$ and $\chi^2_{11,0.95} = 4.575$.
+      answer: |
+        $\sigma^2 \in (2.68,\ 11.54)\ \text{g}^2$, so $\sigma \in (1.64,\ 3.40)$ g.
+      solution: |
+        For a normal sample, $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$, and its
+        distribution does not involve $\sigma^2$, so it is a pivot. With
+        $n - 1 = 11$,
+
+        $$P\left(4.575 \le \frac{11 S^2}{\sigma^2} \le 19.675\right) = 0.90$$
+
+        Take reciprocals of all three parts, which reverses the inequalities,
+        and multiply by $11S^2$:
+
+        $$\frac{11 S^2}{19.675} \le \sigma^2 \le \frac{11 S^2}{4.575}$$
+
+        With $11 s^2 = 52.8$ the endpoints are $52.8/19.675 = 2.684$ and
+        $52.8/4.575 = 11.541$. Taking square roots, which preserves order,
+        gives $\sigma \in (1.638,\ 3.397)$.
+
+        The point estimate $s^2 = 4.8$ sits much closer to the lower endpoint
+        than to the upper one. That asymmetry is the exact shape inherited from
+        the skewed chi-square pivot, and a common error is to write
+        $s^2 \pm$ a margin as if the interval were symmetric.
+
+    - title: "Choosing the multiplier for a uniform endpoint interval"
+      problem: |
+        Parcels arrive at a depot at uniformly random times in $(0, \theta)$
+        minutes after opening, where $\theta > 0$ is unknown. From a random
+        sample of $n = 5$ arrival times you form the interval
+        $(X_{(n)},\ c\,X_{(n)})$, where $X_{(n)}$ is the largest arrival time.
+        Which value of $c$ gives the interval confidence coefficient exactly
+        $0.95$?
+      choices:
+        - "$1.821$"
+        - "$1.349$"
+        - "$2.115$"
+        - "$2.000$"
+      answer: |
+        A. $c = 0.05^{-1/5} \approx 1.821$.
+      solution: |
+        The quantity $Q = X_{(n)}/\theta$ is a pivot. For $0 \le q \le 1$,
+
+        $$P(Q \le q) = P(X_1 \le q\theta, \dots, X_n \le q\theta) = q^n$$
+
+        which does not depend on $\theta$.
+
+        The event $X_{(n)} \le \theta \le c X_{(n)}$ is the same as
+        $1/c \le Q \le 1$. Its probability is $1 - c^{-n}$, because
+        $P(Q \le 1) = 1$. Setting $1 - c^{-5} = 0.95$ gives
+        $c^{-5} = 0.05$, so $c = 0.05^{-1/5} = 1.8206$.
+
+        The distractors fail as follows:
+
+        - $c = 1.349 = 0.05^{-1/10}$ uses the wrong exponent and has
+          coverage $1 - 1.349^{-5} = 0.776$.
+        - $c = 2.115 = 0.05^{-1/4}$ uses $n - 1$ in place of $n$ and has
+          coverage $0.976$.
+        - $c = 2$ has coverage $1 - 2^{-5} = 0.969$.
+
+        The lower endpoint is $X_{(n)}$ itself because $\theta$ can never be
+        smaller than the largest observation, so all of the error probability
+        belongs in the upper tail.
+  homework:
+    - title: "Wald and Wilson intervals for a rare defect"
+      problem: |
+        An inspector checks $n = 40$ circuit boards and finds $x = 4$ with a
+        soldering defect. Compute the 95% Wald interval and the 95% Wilson
+        interval for the defect rate $p$, using $z_{0.025} = 1.96$. Say which
+        interval you would report, and why.
+      hint: "Compute $\\hat p$, then plug it into each formula from the chapter; for Wilson, compute $z^2/n$ first."
+      answer: |
+        Wald: $0.100 \pm 0.093 = (0.007,\ 0.193)$. Wilson: $(0.040,\ 0.231)$. Report Wilson, because $n\hat p = 4$ is far below 10.
+      solution: |
+        **Wald.** $\hat p = 4/40 = 0.1$, and the estimated standard error is
+        $\sqrt{0.1 \times 0.9/40} = 0.04743$. The half-width is
+        $1.96 \times 0.04743 = 0.0930$, so the interval is $(0.0070,\ 0.1930)$.
+
+        **Wilson.** With $z^2 = 3.8416$, $z^2/n = 0.09604$ and
+        $z^2/(2n) = 0.04802$. The centre is
+
+        $$\tilde p = \frac{0.1 + 0.04802}{1.09604} = 0.1350$$
+
+        The half-width is
+
+        $$\frac{1.96}{1.09604}\sqrt{\frac{0.1 \times 0.9}{40} + \frac{3.8416}{4 \times 1600}} = 1.7883 \times \sqrt{0.00225 + 0.00060} = 0.0955$$
+
+        so the interval is $(0.0396,\ 0.2305)$. Both endpoints solve
+        $(\hat p - p)^2 = z^2 p(1-p)/n$ exactly, which is the inequality the
+        Wilson interval inverts.
+
+        The Wald rule of thumb asks for $n\hat p \ge 10$, and here
+        $n\hat p = 4$. The Wilson interval is centred at $0.135$, pulled away
+        from the boundary at 0, and keeps its coverage close to 95% in this
+        regime, so it is the one to report. The Wald interval's lower endpoint
+        of $0.007$ reflects the badly estimated standard error, not the data.
+
+    - title: "A one-sided interval for a shifted exponential threshold"
+      problem: |
+        A sensor has a dead time $\theta$ before it can register a signal, after
+        which the waiting time is exponential. Each response time has density
+        $f(x \mid \theta) = e^{-(x - \theta)}$ for $x > \theta$. In $n = 6$
+        trials the shortest response time is $x_{(1)} = 3.4$ milliseconds. Show
+        that $n(X_{(1)} - \theta)$ is a pivot, and use it to build a 95%
+        confidence interval for $\theta$ of the form $(X_{(1)} - c,\ X_{(1)})$.
+      hint: "Find $P(X_{(1)} - \\theta > t)$ as a product of six identical probabilities."
+      answer: |
+        $n(X_{(1)} - \theta) \sim \text{Exp}(1)$, so $c = (\ln 20)/6 \approx 0.499$ and the interval is $(2.901,\ 3.4)$ ms.
+      solution: |
+        For $t > 0$, each $X_i - \theta$ is standard exponential, so
+
+        $$P(X_{(1)} - \theta > t) = \prod_{i=1}^{6} P(X_i - \theta > t) = e^{-6t}$$
+
+        Hence $W = 6(X_{(1)} - \theta)$ satisfies $P(W > w) = e^{-w}$, a
+        standard exponential distribution that does not depend on $\theta$.
+
+        Because $X_{(1)} > \theta$ with probability 1, the upper endpoint
+        $X_{(1)}$ always covers. The interval covers $\theta$ exactly when
+        $X_{(1)} - \theta \le c$, that is, when $W \le 6c$:
+
+        $$P(W \le 6c) = 1 - e^{-6c} = 0.95 \quad\Longrightarrow\quad c = \frac{\ln 20}{6} = \frac{2.9957}{6} = 0.4993$$
+
+        With $x_{(1)} = 3.4$ the interval is $(3.4 - 0.4993,\ 3.4) = (2.901,\ 3.4)$.
+        A simulation of $200{,}000$ samples gives coverage $0.951$. Placing
+        any part of the error probability above $X_{(1)}$ would waste it,
+        since $\theta$ can never exceed the smallest observation.
+
+    - title: "Sample size for a target margin of error"
+      problem: |
+        A dietitian wants to estimate mean daily sodium intake, in milligrams,
+        with a 95% confidence interval whose half-width is at most 2 mg. A pilot
+        study suggests $\sigma = 12$ mg, which you may treat as known. What is
+        the smallest sample size that meets the target? How large must the
+        sample be to halve the half-width to 1 mg?
+      hint: "Set $z_{0.025}\\,\\sigma/\\sqrt n \\le 2$ and solve for $n$, rounding up."
+      answer: |
+        $n = 139$ for a 2 mg half-width, and $n = 554$ for 1 mg, about four times as many.
+      solution: |
+        The known-$\sigma$ interval is $\bar x \pm z_{0.025}\,\sigma/\sqrt n$,
+        with $z_{0.025} = 1.96$. The half-width condition is
+
+        $$\frac{1.96 \times 12}{\sqrt n} \le 2 \quad\Longleftrightarrow\quad n \ge \left(\frac{1.96 \times 12}{2}\right)^2 = 11.76^2 = 138.30$$
+
+        Sample sizes are whole numbers, and rounding down would miss the target,
+        so $n = 139$.
+
+        For a half-width of 1, $n \ge (23.52)^2 = 553.19$, so $n = 554$.
+
+        The half-width shrinks like $1/\sqrt n$, so halving it costs four times
+        the sample. Rounding $138.3$ down to $138$ is the usual slip; it gives
+        a half-width of $2.002$, which misses the target.
+
+    - title: "Reading tests from a reported confidence interval"
+      problem: |
+        A report states that a 95% confidence interval for the mean commute
+        time $\mu$, in minutes, is $(18.2,\ 23.6)$. The interval came from the
+        one-sample $t$ procedure $\bar x \pm t_{n-1,0.025}\, s/\sqrt n$. Select
+        all that apply.
+      choices:
+        - "A two-sided $t$ test of $H_0: \\mu = 24$ at level $0.05$ rejects $H_0$."
+        - "The sample mean was $\\bar x = 20.9$ minutes."
+        - "A two-sided $t$ test of $H_0: \\mu = 19$ at level $0.05$ rejects $H_0$."
+        - "The probability that $\\mu$ lies between $18.2$ and $23.6$ is $0.95$."
+      answer: |
+        A and B.
+      solution: |
+        **A is correct.** A two-sided level-$\alpha$ test built from the same
+        pivot rejects $H_0: \mu = \mu_0$ exactly when $\mu_0$ falls outside the
+        $1 - \alpha$ interval. The value 24 is outside $(18.2, 23.6)$.
+
+        **B is correct.** The $t$ interval is symmetric about $\bar x$, so
+        $\bar x$ is the midpoint, $(18.2 + 23.6)/2 = 20.9$, and the half-width
+        is $2.7$.
+
+        **C is wrong.** The value 19 is inside the interval, so the test does
+        not reject.
+
+        **D is wrong.** Once the data are in, $18.2$ and $23.6$ are fixed
+        numbers and $\mu$ is a fixed unknown, so this statement is either true
+        or false with no probability attached. The 95% describes how often the
+        procedure covers across repeated samples. D is the misreading the
+        chapter warns about.
+
+    - title: "An interval for a variance when the mean is known"
+      problem: |
+        A calibrated gauge has a known true mean reading $\mu = 50$ on a
+        reference block. You take $n = 10$ readings and find
+        $\sum_{i=1}^{10}(x_i - 50)^2 = 36.0$. Assume the readings are normal.
+        Which interval is a 95% confidence interval for $\sigma^2$? Use
+        $\chi^2_{10,0.025} = 20.483$, $\chi^2_{10,0.975} = 3.247$,
+        $\chi^2_{9,0.025} = 19.023$, $\chi^2_{9,0.975} = 2.700$,
+        $\chi^2_{10,0.05} = 18.307$, and $\chi^2_{10,0.95} = 3.940$.
+      choices:
+        - "$(1.758,\\ 11.087)$"
+        - "$(1.892,\\ 13.333)$"
+        - "$(1.966,\\ 9.136)$"
+        - "$(11.087,\\ 1.758)$"
+      answer: |
+        A. $\left(36.0/20.483,\ 36.0/3.247\right) = (1.758,\ 11.087)$.
+      hint: "With $\\mu$ known, count how many independent squared standard normals $\\sum (X_i - \\mu)^2/\\sigma^2$ contains."
+      solution: |
+        Each $(X_i - \mu)/\sigma$ is standard normal, and the ten are
+        independent, so
+
+        $$\frac{\sum_{i=1}^{10}(X_i - \mu)^2}{\sigma^2} \sim \chi^2_{10}$$
+
+        No degree of freedom is lost, because nothing is estimated. This is a
+        pivot, and
+
+        $$P\left(3.247 \le \frac{36.0}{\sigma^2} \le 20.483\right) = 0.95 \quad\Longrightarrow\quad \frac{36.0}{20.483} \le \sigma^2 \le \frac{36.0}{3.247}$$
+
+        which gives $(1.758,\ 11.087)$.
+
+        Choice B uses 9 degrees of freedom, the right count only when $\mu$ is
+        replaced by $\bar X$. Choice C uses the 90% critical values. Choice D
+        writes the endpoints in the wrong order. The trap is reflexively
+        subtracting a degree of freedom when the mean is known.
+postgrad:
+  classwork:
+    - title: "The shortest interval for a uniform endpoint"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$
+        and let $Q = X_{(n)}/\theta$.
+
+        1. Show that every interval of the form $(X_{(n)}/b,\ X_{(n)}/a)$ with
+           $0 < a < b \le 1$ has coverage $b^n - a^n$.
+        2. Among all such intervals with coverage $1 - \alpha$, prove that the
+           one with $b = 1$ and $a = \alpha^{1/n}$ has the smallest length for
+           every sample.
+        3. For $n = 8$ and $\alpha = 0.05$, compare its length with that of the
+           equal-tailed interval.
+      answer: |
+        The shortest interval is $(X_{(n)},\ \alpha^{-1/n} X_{(n)})$. For $n = 8$, $\alpha = 0.05$ its length is $0.454\,X_{(n)}$, against $0.583\,X_{(n)}$ for equal tails.
+      solution: |
+        **Part 1.** $P(Q \le q) = q^n$ on $[0, 1]$, free of $\theta$. The event
+        $X_{(n)}/b \le \theta \le X_{(n)}/a$ is the event $a \le Q \le b$,
+        which has probability $b^n - a^n$.
+
+        **Part 2.** The length is $X_{(n)}\,(1/a - 1/b)$, so for a fixed sample
+        you minimise $g = 1/a - 1/b$ subject to $b^n - a^n = 1 - \alpha$. The
+        constraint defines $a$ as a function of $b$ on
+        $b \in ((1-\alpha)^{1/n}, 1]$, with $n a^{n-1}\, a'(b) = n b^{n-1}$, so
+        $a'(b) = (b/a)^{n-1}$. Then
+
+        $$\frac{dg}{db} = -\frac{a'(b)}{a^2} + \frac{1}{b^2} = -\frac{b^{n-1}}{a^{n+1}} + \frac{1}{b^2} = \frac{a^{n+1} - b^{n+1}}{a^{n+1} b^2} < 0$$
+
+        because $a < b$. The length strictly decreases in $b$, so the minimum
+        sits at the boundary $b = 1$, which forces $a^n = \alpha$. A grid search
+        over $b$ for $n = 8$ confirms the minimiser at $b = 1$.
+
+        **Part 3.** With $n = 8$, $\alpha^{1/8} = 0.6877$, so the shortest
+        interval is $(X_{(n)},\ 1.4542\,X_{(n)})$, of length $0.4542\,X_{(n)}$.
+        The equal-tailed choice $a = 0.025^{1/8}$ and $b = 0.975^{1/8}$ gives
+        $(1.0032\,X_{(n)},\ 1.5858\,X_{(n)})$, of length $0.5827\,X_{(n)}$.
+
+        The density of $Q$ is $n q^{n-1}$, increasing on $[0,1]$, so the
+        highest-density region of the pivot is the top end. Equal tails are
+        the right choice only for a symmetric unimodal pivot, and here they
+        waste about 28% more length.
+
+    - title: "Equal density at the endpoints gives the shortest pivot interval"
+      problem: |
+        Let $f$ be a unimodal density with mode $x^\ast$. Suppose $[a, b]$
+        satisfies $\int_a^b f(x)\,dx = 1 - \alpha$, $f(a) = f(b) > 0$, and
+        $a \le x^\ast \le b$. Prove that every interval $[a', b']$ with
+        $\int_{a'}^{b'} f(x)\,dx \ge 1 - \alpha$ has $b' - a' \ge b - a$. Then
+        use the result to show that $\bar X \pm z_{\alpha/2}\,\sigma/\sqrt n$
+        is the shortest interval for a normal mean with known $\sigma$ that is
+        built from the pivot $Z = (\bar X - \mu)/(\sigma/\sqrt n)$.
+      answer: |
+        Any interval shorter than $b - a$ carries probability strictly less than $1 - \alpha$. For the standard normal pivot, $f(a) = f(b)$ forces $a = -b = -z_{\alpha/2}$.
+      solution: |
+        Unimodality gives $f(x) \ge f(a)$ for $x \in [a, b]$ and
+        $f(x) \le f(a)$ outside $[a, b]$. Suppose $b' - a' < b - a$; you show
+        $\int_{a'}^{b'} f < 1 - \alpha$. Take $a' \le a$, so $b' < b$. The case
+        $a' > a$ is the mirror image.
+
+        **Case $b' \le a$.** The whole interval lies left of the mode, so
+        $f \le f(b') \le f(a)$ on it and
+
+        $$\int_{a'}^{b'} f \le f(a)(b' - a') < f(a)(b - a) \le \int_a^b f = 1 - \alpha$$
+
+        **Case $a < b' < b$.** Write
+
+        $$\int_{a'}^{b'} f = \int_a^b f + \int_{a'}^{a} f - \int_{b'}^{b} f$$
+
+        The first extra integral is at most $f(a)(a - a')$, because
+        $f \le f(a)$ left of $a$. The second is at least $f(b)(b - b') = f(a)(b - b')$,
+        because $f \ge f(b)$ on $[b', b] \subseteq [a, b]$. So
+
+        $$\int_{a'}^{b'} f \le (1-\alpha) + f(a)\big[(b' - a') - (b - a)\big] < 1 - \alpha$$
+
+        Either way the shorter interval undercovers, which proves the claim.
+
+        **Application.** The $N(0,1)$ density is unimodal at 0 and symmetric,
+        so $\phi(a) = \phi(b)$ with $a < b$ forces $a = -b$, and the coverage
+        condition makes $b = z_{\alpha/2}$. Inverting $a \le Z \le b$ gives
+        $(\bar X - b\sigma/\sqrt n,\ \bar X - a\sigma/\sqrt n)$, whose length
+        $(b - a)\sigma/\sqrt n$ is proportional to $b - a$. Minimising $b - a$
+        therefore minimises the length in $\mu$.
+
+        The last step is the one to watch: the theorem minimises length in the
+        pivot's scale. When the interval in $\theta$ has a length that is not
+        proportional to $b - a$, as for a variance, the optimal condition changes.
+
+    - title: "Inverting an exact test for an exponential mean"
+      problem: |
+        Lifetimes $X_1, \dots, X_n$ of a component are independent exponential
+        with mean $\theta$. For each $\theta_0$, consider the equal-tailed
+        level-$\alpha$ test of $H_0: \theta = \theta_0$ that accepts when
+        $\chi^2_{2n, 1-\alpha/2} \le 2T/\theta_0 \le \chi^2_{2n,\alpha/2}$,
+        where $T = \sum X_i$.
+
+        1. Show that this test has size exactly $\alpha$.
+        2. Invert the family of acceptance regions to obtain a $1 - \alpha$
+           confidence set for $\theta$, and prove its coverage.
+        3. For $n = 5$ and $T = 23.5$ hours, compute the 90% interval. Use
+           $\chi^2_{10,0.05} = 18.307$ and $\chi^2_{10,0.95} = 3.940$. Does the
+           test of $H_0: \theta = 2$ at level $0.10$ reject?
+      answer: |
+        $C(T) = \left(2T/\chi^2_{2n,\alpha/2},\ 2T/\chi^2_{2n,1-\alpha/2}\right)$. For the data it is $(2.567,\ 11.929)$, and the test of $\theta = 2$ rejects because $2$ lies outside it.
+      solution: |
+        **Part 1.** Each $2X_i/\theta$ is exponential with mean 2, which is
+        $\chi^2_2$. The sum of $n$ independent $\chi^2_2$ variables is
+        $\chi^2_{2n}$, so $2T/\theta \sim \chi^2_{2n}$ under $P_\theta$. Under
+        $H_0$ the acceptance probability is
+        $P(\chi^2_{2n,1-\alpha/2} \le \chi^2_{2n} \le \chi^2_{2n,\alpha/2}) = 1 - \alpha$,
+        so the size is $\alpha$.
+
+        **Part 2.** Define $C(t) = \{\theta_0 : t \in A(\theta_0)\}$. Because
+        $2t/\theta_0$ is decreasing in $\theta_0$,
+
+        $$\chi^2_{2n,1-\alpha/2} \le \frac{2t}{\theta_0} \le \chi^2_{2n,\alpha/2} \iff \frac{2t}{\chi^2_{2n,\alpha/2}} \le \theta_0 \le \frac{2t}{\chi^2_{2n,1-\alpha/2}}$$
+
+        For every $\theta$, $\theta \in C(T)$ if and only if $T \in A(\theta)$,
+        so $P_\theta(\theta \in C(T)) = P_\theta(T \in A(\theta)) = 1 - \alpha$.
+
+        **Part 3.** $2T = 47$, so the interval is
+        $(47/18.307,\ 47/3.940) = (2.567,\ 11.929)$. For $\theta_0 = 2$ the
+        statistic is $2T/\theta_0 = 23.5 > 18.307$, so the test rejects, and
+        consistently $2 \notin C(23.5)$. A simulation at $\theta = 4$ gives
+        coverage $0.899$.
+
+        The interval and the test are the same inequality solved in two
+        directions, which is why you never need to check the coverage of an
+        inverted test family separately.
+  homework:
+    - title: "The exact coverage of the Wald interval at a small proportion"
+      problem: |
+        Let $X \sim \text{Binomial}(20, p)$ and consider the nominal 95% Wald
+        interval $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/20}$ with
+        $\hat p = X/20$. What is its exact coverage probability at $p = 0.1$?
+      choices:
+        - "$0.876$"
+        - "$0.950$"
+        - "$0.998$"
+        - "$0.606$"
+      hint: "List which of the 21 possible counts produce an interval that contains $0.1$, then add their binomial probabilities."
+      answer: |
+        A. Coverage is $P(1 \le X \le 6) \approx 0.876$ at $p = 0.1$.
+      solution: |
+        Coverage at a fixed $p$ is $\sum_{k} P_p(X = k)\,\mathbf 1\{p \in I(k)\}$,
+        where $I(k)$ is the interval computed from $X = k$. Checking each $k$:
+
+        - At $k = 0$, $\hat p = 0$ and the interval collapses to the single
+          point $\{0\}$, which misses $0.1$.
+        - For $k = 1$ to $6$ the intervals are $(-0.046, 0.146)$,
+          $(-0.032, 0.232)$, $(-0.007, 0.307)$, $(0.025, 0.375)$,
+          $(0.060, 0.440)$, and $(0.099, 0.501)$, all of which contain $0.1$.
+        - At $k = 7$, $\hat p = 0.35$ and the lower endpoint is
+          $0.35 - 1.96\sqrt{0.35 \times 0.65/20} = 0.141 > 0.1$; larger $k$
+          only move the interval further right.
+
+        So the coverage is $P_{0.1}(1 \le X \le 6)$. The binomial
+        probabilities for $k = 1, \dots, 6$ are $0.2702$, $0.2852$, $0.1901$,
+        $0.0898$, $0.0319$, and $0.0089$, which sum to $0.8760$. A simulation
+        of $400{,}000$ draws gives $0.877$.
+
+        The largest single loss is the degenerate interval at $k = 0$, which
+        carries probability $0.1216$. Asymptotic validity says nothing about
+        coverage at $n = 20$, and computing the exact sum is the only way to
+        see how far below nominal the interval falls.
+
+    - title: "Pivots in any location-scale family"
+      problem: |
+        Let $X_1, \dots, X_n$, $n \ge 2$, be a random sample from a
+        location-scale family with density $\sigma^{-1} f((x - \mu)/\sigma)$,
+        where $f$ is a fixed continuous density. Prove that $S/\sigma$ and
+        $(\bar X - \mu)/S$ are pivots. Explain how to turn the second into an
+        exact $1 - \alpha$ interval for $\mu$ when $f$ is the standard Cauchy
+        density, even though $\bar X$ obeys no central limit theorem there.
+      hint: "Write $X_i = \\mu + \\sigma Z_i$ with $Z_i$ drawn from $f$, and see how $\\bar X$ and $S$ transform."
+      answer: |
+        With $X_i = \mu + \sigma Z_i$, $S/\sigma = S_Z$ and $(\bar X - \mu)/S = \bar Z/S_Z$, both functions of $Z$ alone. For the Cauchy, the quantiles of $\bar Z/S_Z$ are computable by simulation and give an exact interval.
+      solution: |
+        Let $Z_i = (X_i - \mu)/\sigma$. By the change-of-variables formula each
+        $Z_i$ has density $f$, whatever $(\mu, \sigma)$ is, and the $Z_i$ are
+        independent. Then $X_i = \mu + \sigma Z_i$, so
+
+        $$\bar X = \mu + \sigma \bar Z, \qquad S^2 = \frac{1}{n-1}\sum (X_i - \bar X)^2 = \sigma^2 \cdot \frac{1}{n-1}\sum (Z_i - \bar Z)^2 = \sigma^2 S_Z^2$$
+
+        Hence $S/\sigma = S_Z$ and
+
+        $$\frac{\bar X - \mu}{S} = \frac{\sigma \bar Z}{\sigma S_Z} = \frac{\bar Z}{S_Z}$$
+
+        Both are functions of $(Z_1, \dots, Z_n)$ only, whose joint
+        distribution does not involve $(\mu, \sigma)$, so both are pivots.
+        Because $f$ is continuous, $S_Z > 0$ with probability 1 and the ratio
+        is well defined.
+
+        For the Cauchy case, let $q_{\alpha/2}$ and $q_{1-\alpha/2}$ be the
+        lower and upper quantiles of $\bar Z/S_Z$ when the $Z_i$ are standard
+        Cauchy. These are fixed numbers you can compute to any precision by
+        simulating standard Cauchy samples of size $n$. Then
+
+        $$P\left(q_{\alpha/2} \le \frac{\bar X - \mu}{S} \le q_{1-\alpha/2}\right) = 1 - \alpha \quad\Longrightarrow\quad \mu \in \left(\bar X - q_{1-\alpha/2} S,\ \bar X - q_{\alpha/2} S\right)$$
+
+        The coverage is exact at every $n$ because it rests on invariance, not
+        on a limit theorem. The interval is valid but inefficient for the
+        Cauchy, since $\bar X$ is a poor location estimate there; the same
+        argument with the sample median in place of $\bar X$ gives a far
+        shorter exact interval.
+
+    - title: "Conditional coverage for a unit-width uniform"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from
+        $\text{Uniform}(\theta, \theta + 1)$, and let $R = X_{(n)} - X_{(1)}$.
+
+        1. Show that $(X_{(1)} - c,\ X_{(1)})$ with $c = 1 - \alpha^{1/n}$ is a
+           $1 - \alpha$ confidence interval for $\theta$.
+        2. Prove that, conditional on $R \ge 1 - c$, the interval covers
+           $\theta$ with probability 1.
+        3. For $n = 5$ and $\alpha = 0.1$, compute $P(R \ge 1 - c)$ and the
+           conditional coverage given $R < 1 - c$. Use the fact that $R$ has
+           density $n(n-1) r^{n-2}(1 - r)$ on $(0, 1)$.
+      hint: "For part 2, use the fact that $\\theta \\ge X_{(n)} - 1$ always."
+      answer: |
+        $c = 0.369$, $P(R \ge 0.631) = 0.608$, and the conditional coverage given $R < 0.631$ is $0.745$. The unconditional 90% averages 100% over wide samples with 74.5% over narrow ones.
+      solution: |
+        **Part 1.** $X_{(1)} - \theta$ is the minimum of $n$ independent
+        $\text{Uniform}(0,1)$ variables, so $P(X_{(1)} - \theta > t) = (1 - t)^n$
+        for $0 \le t \le 1$. Since $X_{(1)} \ge \theta$ always, the interval
+        covers exactly when $X_{(1)} - \theta \le c$, with probability
+        $1 - (1 - c)^n = 1 - \alpha$.
+
+        **Part 2.** Every observation is at most $\theta + 1$, so
+        $\theta \ge X_{(n)} - 1 = X_{(1)} + R - 1$. If $R \ge 1 - c$, then
+        $\theta \ge X_{(1)} - c$, and together with $\theta \le X_{(1)}$ the
+        interval covers.
+
+        **Part 3.** $c = 1 - 0.1^{1/5} = 1 - 0.63096 = 0.36904$, so
+        $1 - c = 0.63096$. Integrating the density gives
+        $P(R \le r) = r^{n-1}(n - (n-1) r) = 5r^4 - 4r^5$, so
+
+        $$P(R \ge 0.63096) = 1 - \big(5(0.63096)^4 - 4(0.63096)^5\big) = 0.6076$$
+
+        The total coverage is $0.9 = 1 \times 0.6076 + p \times 0.3924$, so the
+        conditional coverage given $R < 0.631$ is
+        $p = (0.9 - 0.6076)/0.3924 = 0.745$. A simulation of $400{,}000$
+        samples gives $0.608$ and $0.746$.
+
+        Coverage is a promise averaged over all samples. Here the observable
+        statistic $R$ sorts samples into ones where the interval is certainly
+        right and ones where it covers only three times in four, which is the
+        standard counterexample to reading 90% confidence as a statement about
+        the sample in hand.
+
+    - title: "The shortest chi-square interval for a normal variance"
+      problem: |
+        For a normal sample of size $n$, consider intervals
+        $\left((n-1)S^2/b,\ (n-1)S^2/a\right)$ with $F(b) - F(a) = 1 - \alpha$,
+        where $F$ and $f$ are the $\chi^2_{n-1}$ distribution function and
+        density. Show that the interval of minimum length satisfies
+        $a^2 f(a) = b^2 f(b)$. For $n = 10$ and $\alpha = 0.05$, solve for
+        $a$ and $b$ numerically and compare the length with the equal-tailed
+        choice $a = 2.700$, $b = 19.023$.
+      hint: "Minimise $1/a - 1/b$ with a Lagrange multiplier on the coverage constraint."
+      answer: |
+        $a \approx 3.284$ and $b \approx 26.077$, with length $0.2662\,(n-1)S^2$ against $0.3177\,(n-1)S^2$ for equal tails. The tails are $0.048$ below and $0.002$ above.
+      solution: |
+        The length is $(n-1)S^2\,(1/a - 1/b)$, so minimise
+        $g(a, b) = 1/a - 1/b$ subject to $F(b) - F(a) = 1 - \alpha$. With a
+        multiplier $\lambda$, the stationarity conditions are
+
+        $$-\frac{1}{a^2} + \lambda f(a) = 0, \qquad \frac{1}{b^2} - \lambda f(b) = 0$$
+
+        so $\lambda = 1/(a^2 f(a)) = 1/(b^2 f(b))$, which gives
+        $a^2 f(a) = b^2 f(b)$.
+
+        For $n = 10$ the pivot is $\chi^2_9$. Solving the two equations
+        numerically gives $a = 3.2836$ and $b = 26.0769$, with lower tail
+        $F(a) = 0.0480$ and upper tail $1 - F(b) = 0.0020$. A brute-force
+        search over the split of $\alpha$ between the tails finds the same
+        point. The length factor is $1/3.2836 - 1/26.0769 = 0.2662$, against
+        $1/2.700 - 1/19.023 = 0.3177$ for equal tails, a saving of about 16%.
+
+        The condition is not $f(a) = f(b)$, which would give $a = 1.903$ and
+        $b = 17.392$ and minimise length in the pivot's own scale. Because the
+        endpoints for $\sigma^2$ are reciprocals of the pivot's cutoffs, the
+        optimum pushes almost all of $\alpha$ into the lower tail of the pivot,
+        which is the upper tail for $\sigma^2$.
+
+    - title: "Comparing two exact intervals for a uniform endpoint"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
+        and fix $0 < \alpha < 1$. Interval 1 is
+        $(X_{(n)},\ \alpha^{-1/n} X_{(n)})$. Interval 2 is
+        $\left((1 - \alpha/2)^{-1/n} X_{(n)},\ (\alpha/2)^{-1/n} X_{(n)}\right)$.
+        Select all that apply.
+      choices:
+        - "Both intervals have coverage exactly $1 - \\alpha$ for every $\\theta > 0$."
+        - "For every sample, interval 1 is strictly shorter than interval 2."
+        - "Interval 1 is the set of $\\theta_0$ not rejected by the size-$\\alpha$ test that rejects $H_0: \\theta = \\theta_0$ when $X_{(n)} \\ge \\theta_0$ or $X_{(n)} \\le \\alpha^{1/n}\\theta_0$."
+        - "The expected length of interval 1 is $\\theta(\\alpha^{-1/n} - 1)$."
+      answer: |
+        A, B, and C.
+      solution: |
+        Write $Q = X_{(n)}/\theta$, with $P(Q \le q) = q^n$ on $[0, 1]$.
+
+        **A is correct.** Interval 1 covers when $\alpha^{1/n} \le Q \le 1$,
+        with probability $1 - \alpha$. Interval 2 covers when
+        $(\alpha/2)^{1/n} \le Q \le (1-\alpha/2)^{1/n}$, with probability
+        $(1 - \alpha/2) - \alpha/2 = 1 - \alpha$.
+
+        **B is correct.** Both have the form $(X_{(n)}/b,\ X_{(n)}/a)$ with
+        $b^n - a^n = 1 - \alpha$, and the length $X_{(n)}(1/a - 1/b)$ strictly
+        decreases in $b$ along that constraint, so $b = 1$ is the unique
+        minimiser. A check over $n = 1, \dots, 59$ and five values of
+        $\alpha$ finds no exception.
+
+        **C is correct.** Under $\theta_0$, $P(X_{(n)} \ge \theta_0) = 0$ and
+        $P(X_{(n)} \le \alpha^{1/n}\theta_0) = \alpha$, so the size is $\alpha$.
+        The acceptance region $\alpha^{1/n}\theta_0 < X_{(n)} < \theta_0$
+        rearranges to $X_{(n)} < \theta_0 < \alpha^{-1/n} X_{(n)}$.
+
+        **D is wrong.** $\mathbb{E}[X_{(n)}] = n\theta/(n+1)$, so the expected
+        length is $\frac{n}{n+1}\theta(\alpha^{-1/n} - 1)$. For $n = 6$,
+        $\alpha = 0.1$, and $\theta = 5$, simulation gives $2.005$, matching
+        this formula and not the $2.339$ in D.
+
+        Both intervals are exact, so coverage alone cannot choose between them;
+        length, and its link to the power of the inverted test, does.

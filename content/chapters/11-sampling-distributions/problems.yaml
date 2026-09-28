@@ -1,0 +1,375 @@
+undergrad:
+  classwork:
+    - title: "Probabilities for the sample mean and sample standard deviation together"
+      problem: |
+        A filling machine delivers volumes that are normal with mean $\mu = 500$ ml and standard deviation $\sigma = 6$ ml. An inspector takes a random sample of $n = 9$ bottles.
+
+        Find $P(\bar X > 503)$, $P(S > 8)$, and the probability that both events happen on the same sample.
+      answer: |
+        $P(\bar X > 503) = 1 - \Phi(1.5) \approx 0.0668$, $P(S > 8) = P(\chi^2_8 > 14.22) \approx 0.0762$, and the joint probability is their product, about 0.0051.
+      solution: |
+        **The mean.** For a normal sample, $\bar X \sim N(\mu, \sigma^2/n) = N(500, 36/9) = N(500, 4)$, so $\bar X$ has standard deviation 2. Then
+
+        $$P(\bar X > 503) = P\left(Z > \frac{503 - 500}{2}\right) = 1 - \Phi(1.5) \approx 0.0668$$
+
+        **The standard deviation.** $S > 8$ is the same event as $S^2 > 64$. Since $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$,
+
+        $$P(S > 8) = P\left(\chi^2_8 > \frac{8 \times 64}{36}\right) = P(\chi^2_8 > 14.22) \approx 0.0762$$
+
+        A table places 14.22 between $\chi^2_{8,0.10} = 13.36$ and $\chi^2_{8,0.05} = 15.51$, consistent with the software value.
+
+        **Both together.** For a normal population, $\bar X$ and $S^2$ are independent, so the joint probability is the product: $0.0668 \times 0.0762 \approx 0.0051$.
+
+        The product rule is legitimate only because the population is normal; for a skewed population a high sample mean and a high sample spread tend to arrive together.
+
+    - title: "Recognising chi-square, t, and F constructions"
+      problem: |
+        Let $X_1, \dots, X_5$ be i.i.d. $N(0, \sigma^2)$.
+
+        Select all that apply.
+      choices:
+        - '$\dfrac{X_1 + X_2}{|X_3 - X_4|}$ has a $t_1$ distribution.'
+        - '$\dfrac{X_1^2 + X_2^2}{X_3^2 + X_4^2}$ has an $F_{2,2}$ distribution.'
+        - '$\dfrac{X_1}{\sqrt{X_2^2 + X_3^2}}$ has a $t_2$ distribution.'
+        - '$\dfrac{(X_1 + X_2 + X_3)^2}{3\sigma^2}$ has a $\chi^2_1$ distribution.'
+      answer: "A, B, and D."
+      solution: |
+        **A.** $X_1 + X_2 \sim N(0, 2\sigma^2)$, so $Z = (X_1 + X_2)/(\sigma\sqrt2) \sim N(0,1)$. Also $(X_3 - X_4)/(\sigma\sqrt2) \sim N(0,1)$, so $V = (X_3 - X_4)^2/(2\sigma^2) \sim \chi^2_1$, independent of $Z$. The $\sigma\sqrt2$ factors cancel, so the ratio is $Z/\sqrt{V/1} \sim t_1$. True.
+
+        **B.** $(X_1^2 + X_2^2)/\sigma^2 \sim \chi^2_2$ and $(X_3^2 + X_4^2)/\sigma^2 \sim \chi^2_2$, independent. Each is divided by its own degrees of freedom, 2, and the 2s and the $\sigma^2$s cancel. True.
+
+        **C.** $X_1/\sigma \sim N(0,1)$ and $(X_2^2 + X_3^2)/\sigma^2 \sim \chi^2_2$. The $t_2$ statistic divides by $\sqrt{\chi^2_2/2}$, so
+
+        $$\frac{X_1}{\sqrt{(X_2^2 + X_3^2)/2}} \sim t_2, \qquad \text{hence} \qquad \frac{X_1}{\sqrt{X_2^2 + X_3^2}} = \frac{t_2}{\sqrt2}$$
+
+        The statement is missing the $\sqrt2$, so it is false.
+
+        **D.** $X_1 + X_2 + X_3 \sim N(0, 3\sigma^2)$, so its square divided by $3\sigma^2$ is the square of a standard normal. True.
+
+        Choice C is the recurring trap: the chi-square in a $t$ denominator must be divided by its degrees of freedom before the square root is taken.
+
+    - title: "An F critical value for comparing two variances"
+      problem: |
+        Two independent normal samples, of sizes $n_1 = 8$ and $n_2 = 11$, give sample variances $S_1^2$ and $S_2^2$.
+
+        When the population variances are equal, find $c$ with $P(S_1^2/S_2^2 > c) = 0.05$, using the table value $F_{7,10,0.05} = 3.14$. Then find $P(S_1^2/S_2^2 > 3.14)$ when in fact $\sigma_1^2 = 2\sigma_2^2$.
+      answer: |
+        $c = F_{7,10,0.05} = 3.14$. When $\sigma_1^2 = 2\sigma_2^2$, $P(S_1^2/S_2^2 > 3.14) = P(F_{7,10} > 1.57) \approx 0.25$.
+      solution: |
+        **The null distribution.** Each $(n_i - 1)S_i^2/\sigma_i^2$ is $\chi^2_{n_i - 1}$, and the samples are independent, so
+
+        $$\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{7,10}$$
+
+        With $\sigma_1^2 = \sigma_2^2$ the ratio $S_1^2/S_2^2$ is itself $F_{7,10}$, and $c$ is its upper 5% point, $F_{7,10,0.05} = 3.14$ from the table (software gives 3.135).
+
+        **Unequal variances.** When $\sigma_1^2 = 2\sigma_2^2$, the pivot is $F = (S_1^2/S_2^2)\cdot(\sigma_2^2/\sigma_1^2) = \tfrac12\, S_1^2/S_2^2$, which is $F_{7,10}$. So
+
+        $$P\left(\frac{S_1^2}{S_2^2} > 3.14\right) = P\left(F_{7,10} > \frac{3.14}{2}\right) = P(F_{7,10} > 1.57) \approx 0.25$$
+
+        from software. This is the power of a 5% one-sided test against a doubling of the variance.
+
+        Even a doubled variance is detected only about a quarter of the time with samples this small, which is why variance comparisons need larger samples than mean comparisons.
+
+  homework:
+    - title: "Tail probability of a squared t statistic"
+      problem: |
+        Let $T \sim t_{12}$. Using the table values $t_{12,0.025} = 2.179$ and $F_{1,12,0.05} = 4.75$, find $P(T^2 > 4.75)$.
+      choices:
+        - '$0.05$'
+        - '$0.025$'
+        - '$0.10$'
+        - '$0.95$'
+      hint: |
+        Relate $T^2$ to an $F$ distribution, or rewrite $T^2 > 4.75$ as an event about $|T|$.
+      answer: "A: $P(T^2 > 4.75) = 0.05$."
+      solution: |
+        **Route 1, through F.** $T = Z/\sqrt{V/12}$ with $Z \sim N(0,1)$ and $V \sim \chi^2_{12}$ independent, so $T^2 = Z^2/(V/12)$. Since $Z^2 \sim \chi^2_1$, this is $(\chi^2_1/1)/(\chi^2_{12}/12) \sim F_{1,12}$. Then $P(T^2 > 4.75) = P(F_{1,12} > F_{1,12,0.05}) = 0.05$.
+
+        **Route 2, through t.** $T^2 > 4.75$ is the event $|T| > \sqrt{4.75} \approx 2.179 = t_{12,0.025}$. By symmetry of $t_{12}$, $P(|T| > t_{12,0.025}) = 2 \times 0.025 = 0.05$.
+
+        The two routes agree because $F_{1,\nu,\alpha} = t_{\nu,\alpha/2}^2$ exactly. Choice B forgets the lower tail $T < -2.179$, which squaring folds onto the upper tail.
+
+    - title: "Moments and a tail probability for the sample variance"
+      problem: |
+        A normal population has variance $\sigma^2 = 4$. For a random sample of size $n = 16$, find $\mathbb{E}[S^2]$, $\operatorname{Var}(S^2)$, and $P(S^2 \le 2.4)$.
+      hint: |
+        A $\chi^2_k$ variable has mean $k$ and variance $2k$.
+      answer: |
+        $\mathbb{E}[S^2] = 4$, $\operatorname{Var}(S^2) = 32/15 \approx 2.13$, and $P(S^2 \le 2.4) = P(\chi^2_{15} \le 9) \approx 0.122$.
+      solution: |
+        **The pivot.** $Q = (n-1)S^2/\sigma^2 = 15S^2/4 \sim \chi^2_{15}$, so $S^2 = 4Q/15$.
+
+        **The mean.** $\mathbb{E}[S^2] = \tfrac{4}{15}\mathbb{E}[Q] = \tfrac{4}{15}\cdot 15 = 4 = \sigma^2$, as it must be for an unbiased estimator.
+
+        **The variance.** $\operatorname{Var}(S^2) = \left(\tfrac{4}{15}\right)^2 \operatorname{Var}(Q) = \tfrac{16}{225}\cdot 30 = \tfrac{32}{15} \approx 2.13$. This matches the general formula $2\sigma^4/(n-1) = 2 \cdot 16/15$.
+
+        **The probability.** $S^2 \le 2.4$ is the event $Q \le 15 \times 2.4/4 = 9$, and $P(\chi^2_{15} \le 9) \approx 0.122$ from software. A table brackets it: $\chi^2_{15}$ has lower 10% point 8.55 and lower 25% point 11.04.
+
+        Even at $n = 16$ the sample variance has a standard deviation of about 1.46 around a true value of 4, so a single $S^2$ is a much noisier guess than a single $\bar X$.
+
+    - title: "Chance that the smallest of four exceeds the population median"
+      problem: |
+        A random sample $X_1, \dots, X_4$ is drawn from the density $f(x) = 3x^2$ on $0 < x < 1$. Find the probability that the smallest observation exceeds the median of the population.
+      choices:
+        - '$1/16$'
+        - '$15/16$'
+        - '$1/4$'
+        - '$(7/8)^4$'
+      hint: |
+        You do not need the value of the median, only the probability that one observation exceeds it.
+      answer: "A: the probability is $(1/2)^4 = 1/16$."
+      solution: |
+        **The event.** The minimum exceeds a number $m$ exactly when every observation exceeds $m$. By independence,
+
+        $$P(X_{(1)} > m) = \prod_{i=1}^{4} P(X_i > m) = [1 - F(m)]^4$$
+
+        **The median.** The population cdf is $F(x) = x^3$, and the median $m$ solves $F(m) = 1/2$, so $m = 2^{-1/3} \approx 0.794$. You need only $1 - F(m) = 1/2$.
+
+        **The answer.** $P(X_{(1)} > m) = (1/2)^4 = 1/16$, which is choice A.
+
+        **The distractors.** Choice B is the complement, the chance that at least one observation falls below the median. Choice C, $1/4 = 1/n$, is the chance that one particular observation is the smallest, which says nothing about the median. Choice D, about 0.586, is $P(X_{(1)} > 1/2)$: it treats $1/2$ as the median, which is true for a symmetric density on $(0, 1)$ but not for $3x^2$.
+
+        The answer is the same for every continuous population, because $F(X_i)$ is uniform on $(0,1)$ whatever the density.
+
+    - title: "A one-sample t statistic with sigma unknown"
+      problem: |
+        A laboratory measures the nitrate level in $n = 10$ water samples, assumed normal, and obtains $\bar x = 12.6$ mg/L and $s = 1.8$ mg/L. The regulatory target is $\mu_0 = 11.5$ mg/L.
+
+        Compute the $t$ statistic, state its distribution when $\mu = \mu_0$, and decide whether it falls beyond the two-sided 5% critical value $t_{9,0.025} = 2.262$. What would you conclude if you wrongly used $z_{0.025} = 1.96$?
+      hint: |
+        The denominator is $s/\sqrt{n}$, and the degrees of freedom are $n - 1$.
+      answer: |
+        $T = 1.1/(1.8/\sqrt{10}) \approx 1.93 \sim t_9$ under $\mu = 11.5$. It is below 2.262, with two-sided tail probability about 0.085; the normal cut-off 1.96 would also not be exceeded, but it would understate the tail probability as about 0.053.
+      solution: |
+        **The statistic.** The standard error is $s/\sqrt{n} = 1.8/\sqrt{10} \approx 0.569$, so
+
+        $$T = \frac{\bar x - \mu_0}{s/\sqrt n} = \frac{12.6 - 11.5}{0.569} \approx 1.93$$
+
+        **Its distribution.** For a normal sample, $(\bar X - \mu)/(\sigma/\sqrt n) \sim N(0,1)$ and $9S^2/\sigma^2 \sim \chi^2_9$ are independent, so $T = Z/\sqrt{\chi^2_9/9} \sim t_9$ when $\mu = 11.5$.
+
+        **The comparison.** $|T| = 1.93 < 2.262$, so the sample does not fall in the two-sided 5% rejection region. The two-sided tail probability is $P(|t_9| > 1.93) \approx 0.085$.
+
+        **The wrong reference.** Against $N(0,1)$ the same number gives a tail probability of about 0.053. The $t_9$ distribution has heavier tails because $S$ fluctuates from sample to sample, so it assigns more probability beyond 1.93. With $|T|$ a little larger, say 2.1, the normal reference would reject while the correct $t_9$ reference would not.
+
+        The heavier tail of $t_{n-1}$ is the price of estimating $\sigma$, and it matters most at small $n$.
+
+    - title: "Pooled two-sample t statistic and its degrees of freedom"
+      problem: |
+        Independent normal samples with a common unknown variance $\sigma^2$ give the following summaries: group 1 has $n_1 = 6$, $\bar x = 14.2$, and $s_1^2 = 2.5$; group 2 has $n_2 = 8$, $\bar y = 12.9$, and $s_2^2 = 3.1$.
+
+        Show that $T = (\bar X - \bar Y - (\mu_1 - \mu_2))\big/\big(S_p\sqrt{1/n_1 + 1/n_2}\big)$, with $S_p^2 = [(n_1-1)S_1^2 + (n_2-1)S_2^2]/(n_1 + n_2 - 2)$, has a $t$ distribution, and give its degrees of freedom. Compute $T$ for $\mu_1 = \mu_2$ and compare it with $t_{12,0.025} = 2.179$.
+      hint: |
+        Add the two independent chi-square variables $(n_i - 1)S_i^2/\sigma^2$.
+      answer: |
+        $T \sim t_{12}$; $s_p^2 = 2.85$, the standard error is about 0.912, and $T \approx 1.43$, below 2.179.
+      solution: |
+        **The numerator.** $\bar X - \bar Y \sim N\big(\mu_1 - \mu_2,\ \sigma^2(1/n_1 + 1/n_2)\big)$, so $Z = (\bar X - \bar Y - (\mu_1 - \mu_2))/\big(\sigma\sqrt{1/n_1 + 1/n_2}\big) \sim N(0,1)$.
+
+        **The denominator.** $(n_1 - 1)S_1^2/\sigma^2 \sim \chi^2_5$ and $(n_2 - 1)S_2^2/\sigma^2 \sim \chi^2_7$ are independent, and a sum of independent chi-squares is chi-square with the degrees of freedom added, so $V = (n_1 + n_2 - 2)S_p^2/\sigma^2 \sim \chi^2_{12}$.
+
+        **Independence.** Within each normal sample the mean is independent of the sample variance, and the two samples are independent of each other. So $Z$, a function of the two means, is independent of $V$, a function of the two sample variances. Then $T = Z/\sqrt{V/12} \sim t_{12}$, because the unknown $\sigma$ cancels.
+
+        **The numbers.**
+
+        $$s_p^2 = \frac{5(2.5) + 7(3.1)}{12} = \frac{34.2}{12} = 2.85, \qquad \text{SE} = \sqrt{2.85\left(\tfrac16 + \tfrac18\right)} \approx 0.912$$
+
+        $$T = \frac{14.2 - 12.9}{0.912} \approx 1.43 < 2.179$$
+
+        The degrees of freedom are $n_1 + n_2 - 2$ because each sample spends one degree of freedom estimating its own mean; the common variance assumption is what lets the two sums of squares be pooled into one chi-square.
+
+postgrad:
+  classwork:
+    - title: "Within-group and between-group sums of squares by Cochran's theorem"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\mu, \sigma^2)$, split into a first group of size $n_1$ and a second of size $n_2 = n - n_1$, with group means $\bar X_1$ and $\bar X_2$ and overall mean $\bar X$. Define
+
+        $$W = \sum_{i \in G_1}(X_i - \bar X_1)^2 + \sum_{i \in G_2}(X_i - \bar X_2)^2, \qquad B = \frac{n_1 n_2}{n}(\bar X_1 - \bar X_2)^2$$
+
+        Prove that $(n-1)S^2 = W + B$. Then prove that $W/\sigma^2 \sim \chi^2_{n-2}$ and $B/\sigma^2 \sim \chi^2_1$, independently, and deduce the distribution of $(n-2)B/W$.
+      answer: |
+        $(n-1)S^2 = W + B$; $W/\sigma^2 \sim \chi^2_{n-2}$ and $B/\sigma^2 \sim \chi^2_1$ are independent, so $(n-2)B/W \sim F_{1,n-2}$.
+      solution: |
+        **The identity.** Within group $g$, $\sum_{i \in G_g}(X_i - \bar X)^2 = \sum_{i \in G_g}(X_i - \bar X_g)^2 + n_g(\bar X_g - \bar X)^2$, because the cross term $2(\bar X_g - \bar X)\sum_{i\in G_g}(X_i - \bar X_g)$ vanishes. Adding over both groups gives $(n-1)S^2 = W + n_1(\bar X_1 - \bar X)^2 + n_2(\bar X_2 - \bar X)^2$. Substituting $\bar X = (n_1\bar X_1 + n_2\bar X_2)/n$ gives $\bar X_1 - \bar X = n_2(\bar X_1 - \bar X_2)/n$ and $\bar X_2 - \bar X = -n_1(\bar X_1 - \bar X_2)/n$, and the two terms combine to $n_1 n_2(\bar X_1 - \bar X_2)^2/n = B$.
+
+        **Standardise.** Let $Z_i = (X_i - \mu)/\sigma$. Each of $W$, $B$, and $(n-1)S^2$ is unchanged when every $X_i$ is shifted by $\mu$, so $W/\sigma^2 = \mathbf Z^\top P_W \mathbf Z$ and $B/\sigma^2 = \mathbf Z^\top P_B \mathbf Z$, where $P_W$ is block-diagonal with blocks $I_{n_g} - n_g^{-1}J_{n_g}$ and $P_B = (I - n^{-1}J) - P_W$.
+
+        **Ranks.** $P_W$ is a symmetric idempotent matrix, the projection onto vectors whose entries sum to zero within each group, so its rank is $(n_1 - 1) + (n_2 - 1) = n - 2$. $P_B$ projects onto the vectors that are constant within each group and sum to zero overall, a one-dimensional space, so its rank is 1.
+
+        **Cochran's theorem.** $\|\mathbf Z\|^2 = \mathbf Z^\top P_W\mathbf Z + \mathbf Z^\top P_B\mathbf Z + \mathbf Z^\top (n^{-1}J)\mathbf Z$, with ranks $(n-2) + 1 + 1 = n$. The theorem gives $W/\sigma^2 \sim \chi^2_{n-2}$ and $B/\sigma^2 \sim \chi^2_1$, mutually independent, and independent of $n(\bar X - \mu)^2/\sigma^2$.
+
+        **The ratio.** $(n-2)B/W = \dfrac{(B/\sigma^2)/1}{(W/\sigma^2)/(n-2)} \sim F_{1,n-2}$.
+
+        This is the one-way analysis of variance with two groups, and $F_{1,n-2}$ is the square of the pooled two-sample $t_{n-2}$ statistic; the ranks count exactly how many free directions each sum of squares lives in.
+
+    - title: "Moments of the t and F distributions from their constructions"
+      problem: |
+        Let $Z \sim N(0,1)$ and $V \sim \chi^2_\nu$ be independent, and let $T = Z/\sqrt{V/\nu}$.
+
+        Prove that $\mathbb{E}[1/V] = 1/(\nu - 2)$ for $\nu > 2$. Deduce that $\mathbb{E}[T] = 0$ for $\nu > 1$, that $\operatorname{Var}(T) = \nu/(\nu - 2)$ for $\nu > 2$, and that $\mathbb{E}[F] = d_2/(d_2 - 2)$ for $F \sim F_{d_1,d_2}$ with $d_2 > 2$. Show that $\mathbb{E}|T| = \infty$ when $\nu = 1$.
+      answer: |
+        $\mathbb{E}[1/V] = 1/(\nu - 2)$, so $\operatorname{Var}(T) = \nu/(\nu-2)$ and $\mathbb{E}[F_{d_1,d_2}] = d_2/(d_2 - 2)$; for $\nu = 1$, $T$ is Cauchy and $\mathbb{E}|T| = \infty$.
+      solution: |
+        **The inverse moment.** The $\chi^2_\nu$ density is $v^{\nu/2 - 1}e^{-v/2}/\big(2^{\nu/2}\Gamma(\nu/2)\big)$. Then
+
+        $$\mathbb{E}[V^{-1}] = \frac{1}{2^{\nu/2}\Gamma(\nu/2)}\int_0^\infty v^{\nu/2 - 2}e^{-v/2}\,dv = \frac{2^{\nu/2 - 1}\Gamma(\nu/2 - 1)}{2^{\nu/2}\Gamma(\nu/2)} = \frac{1}{2(\nu/2 - 1)} = \frac{1}{\nu - 2}$$
+
+        The integral converges at 0 only when $\nu/2 - 2 > -1$, that is, $\nu > 2$.
+
+        **The mean of $T$.** $\mathbb{E}|T| = \sqrt\nu\,\mathbb{E}|Z|\,\mathbb{E}[V^{-1/2}]$ by independence, and $\mathbb{E}[V^{-1/2}] < \infty$ exactly when $\nu/2 - 3/2 > -1$, that is, $\nu > 1$. Then $\mathbb{E}[T] = \sqrt\nu\,\mathbb{E}[Z]\,\mathbb{E}[V^{-1/2}] = 0$.
+
+        **The variance of $T$.** $\mathbb{E}[T^2] = \nu\,\mathbb{E}[Z^2]\,\mathbb{E}[1/V] = \nu/(\nu - 2)$, and since the mean is 0 this is the variance.
+
+        **The mean of $F$.** Write $F = (U/d_1)/(V/d_2)$ with $U \sim \chi^2_{d_1}$ independent of $V \sim \chi^2_{d_2}$. Then $\mathbb{E}[F] = \frac{d_2}{d_1}\mathbb{E}[U]\,\mathbb{E}[1/V] = \frac{d_2}{d_1}\cdot d_1 \cdot \frac{1}{d_2 - 2} = \frac{d_2}{d_2 - 2}$, which does not depend on $d_1$.
+
+        **The case $\nu = 1$.** The $t_1$ density is $1/[\pi(1 + t^2)]$, the Cauchy density, and $\int_0^\infty 2t/[\pi(1+t^2)]\,dt = \lim_{b\to\infty}\pi^{-1}\log(1 + b^2) = \infty$.
+
+        Every moment condition comes from the behaviour of the chi-square density near zero: a small denominator is what gives $t$ and $F$ their heavy tails.
+
+    - title: "Distribution of the sample range from a uniform population"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, 1)$, with minimum $X_{(1)}$ and maximum $X_{(n)}$.
+
+        Derive the joint density of $(X_{(1)}, X_{(n)})$ by a counting argument, and use it to show that the range $R = X_{(n)} - X_{(1)}$ has a $\text{Beta}(n-1, 2)$ distribution. For $n = 5$, find $\mathbb{E}[R]$ and $P(R > 1/2)$.
+      answer: |
+        $f(x, y) = n(n-1)(y - x)^{n-2}$ on $0 < x < y < 1$, so $f_R(r) = n(n-1)r^{n-2}(1 - r)$ on $(0,1)$; for $n = 5$, $\mathbb{E}[R] = 2/3$ and $P(R > 1/2) = 13/16$.
+      solution: |
+        **The joint density.** For $x < y$, the event that the minimum lies in $[x, x + dx]$ and the maximum in $[y, y + dy]$ needs one observation near $x$, one near $y$, and the other $n - 2$ inside $(x, y)$. There are $n(n-1)$ ways to choose which observation is the minimum and which the maximum, so
+
+        $$f_{X_{(1)},X_{(n)}}(x, y) = n(n-1)\,[F(y) - F(x)]^{n-2} f(x) f(y) = n(n-1)(y - x)^{n-2}, \qquad 0 < x < y < 1$$
+
+        **The range.** Change variables to $R = X_{(n)} - X_{(1)}$ and $M = X_{(1)}$, with Jacobian 1. The constraints $0 < m$ and $m + r < 1$ give
+
+        $$f_R(r) = \int_0^{1-r} n(n-1)r^{n-2}\,dm = n(n-1)r^{n-2}(1 - r), \qquad 0 < r < 1$$
+
+        This is the $\text{Beta}(n-1, 2)$ density, because $1/B(n-1, 2) = \Gamma(n+1)/[\Gamma(n-1)\Gamma(2)] = n(n-1)$.
+
+        **The case $n = 5$.** $\mathbb{E}[R] = (n-1)/(n+1) = 4/6 = 2/3$. The cdf is $\int_0^r 20s^3(1 - s)\,ds = 5r^4 - 4r^5$, so
+
+        $$P(R > \tfrac12) = 1 - \left(\tfrac{5}{16} - \tfrac{4}{32}\right) = 1 - \tfrac{3}{16} = \tfrac{13}{16}$$
+
+        The range depends on the population only through $F$, so for any continuous population, $F(X_{(n)}) - F(X_{(1)})$ has this same $\text{Beta}(n-1, 2)$ law.
+
+  homework:
+    - title: "Spacings of exponential order statistics"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with rate $\lambda$. Prove that the normalised spacings
+
+        $$D_1 = nX_{(1)}, \quad D_k = (n - k + 1)\big(X_{(k)} - X_{(k-1)}\big), \quad k = 2, \dots, n$$
+
+        are i.i.d. exponential with rate $\lambda$. Deduce formulas for $\mathbb{E}[X_{(n)}]$ and $\operatorname{Var}(X_{(n)})$, and evaluate them for $n = 4$ and $\lambda = 1/2$.
+      hint: |
+        Start from the joint density $n!\prod_k \lambda e^{-\lambda x_{(k)}}$ of the order statistics, and rewrite $\sum_k x_{(k)}$ in terms of the spacings.
+      answer: |
+        $D_1, \dots, D_n$ are i.i.d. $\text{Exponential}(\lambda)$, so $\mathbb{E}[X_{(n)}] = \lambda^{-1}\sum_{k=1}^{n}1/k$ and $\operatorname{Var}(X_{(n)}) = \lambda^{-2}\sum_{k=1}^n 1/k^2$; for $n = 4$ and $\lambda = 1/2$ these are $25/6$ and $205/36$.
+      solution: |
+        **The joint density.** The order statistics have joint density $n!\,\lambda^n\exp\big(-\lambda\sum_k x_{(k)}\big)$ on $0 < x_{(1)} < \dots < x_{(n)}$.
+
+        **The linear map.** The map to $(d_1, \dots, d_n)$ is linear and triangular, with $d_k = (n - k + 1)(x_{(k)} - x_{(k-1)})$ and $x_{(0)} = 0$. Its determinant is $\prod_{k}(n - k + 1) = n!$, so the inverse has Jacobian $1/n!$. It maps the ordered region onto $(0, \infty)^n$.
+
+        **The exponent.** Each spacing $x_{(k)} - x_{(k-1)}$ appears in $x_{(k)}, \dots, x_{(n)}$, that is, $n - k + 1$ times, so
+
+        $$\sum_{k=1}^n x_{(k)} = \sum_{k=1}^n (n - k + 1)\big(x_{(k)} - x_{(k-1)}\big) = \sum_{k=1}^n d_k$$
+
+        **The factorisation.** Substituting, $f_{\mathbf D}(\mathbf d) = n!\,\lambda^n e^{-\lambda\sum_k d_k}\cdot\frac{1}{n!} = \prod_{k=1}^n \lambda e^{-\lambda d_k}$ on $(0,\infty)^n$, which is a product of $\text{Exponential}(\lambda)$ densities on a rectangle.
+
+        **The maximum.** $X_{(n)} = \sum_{k=1}^n D_k/(n - k + 1)$, a sum of independent terms with means $1/[\lambda(n-k+1)]$ and variances $1/[\lambda(n-k+1)]^2$. Re-indexing by $j = n - k + 1$ gives the stated sums.
+
+        **The numbers.** With $\lambda = 1/2$ and $n = 4$, $\mathbb{E}[X_{(4)}] = 2(1 + \tfrac12 + \tfrac13 + \tfrac14) = 2 \cdot \tfrac{25}{12} = \tfrac{25}{6}$, and $\operatorname{Var}(X_{(4)}) = 4(1 + \tfrac14 + \tfrac19 + \tfrac1{16}) = 4\cdot\tfrac{205}{144} = \tfrac{205}{36}$.
+
+        The memoryless property is what makes the spacings independent: after each failure the survivors restart as fresh exponentials, fewer in number.
+
+    - title: "Which sampling facts hold beyond the obvious ones"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample with $n \ge 3$. Unless a statement says otherwise, the population is $N(\mu, \sigma^2)$.
+
+        Select all that apply.
+      choices:
+        - '$\mathbb{E}[S] = \sigma$.'
+        - '$\operatorname{Var}(S^2) = 2\sigma^4/(n-1)$.'
+        - '$\bar X$ is independent of the range $X_{(n)} - X_{(1)}$.'
+        - 'For any population with a finite fourth moment, $\operatorname{Cov}(\bar X, S^2) = 0$.'
+      hint: |
+        For D, expand $\operatorname{Cov}(\bar X, S^2)$ for a population with mean 0 and look for the third moment.
+      answer: "B and C."
+      solution: |
+        **A is false.** $S^2$ is unbiased for $\sigma^2$, but the square root is strictly concave, so Jensen's inequality gives $\mathbb{E}[S] < \sqrt{\mathbb{E}[S^2]} = \sigma$ whenever $S$ is not constant. The exact value is $\mathbb{E}[S] = \sigma\sqrt{2/(n-1)}\,\Gamma(n/2)/\Gamma((n-1)/2)$, about $0.952\sigma$ at $n = 6$.
+
+        **B is true.** $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ has variance $2(n-1)$, so $\operatorname{Var}(S^2) = \sigma^4 \cdot 2(n-1)/(n-1)^2 = 2\sigma^4/(n-1)$.
+
+        **C is true.** The range is $\max_i(X_i - \bar X) - \min_i(X_i - \bar X)$, a function of the deviation vector $(X_1 - \bar X, \dots, X_n - \bar X)$. For a normal sample that vector is jointly normal with $\bar X$ and has zero covariance with it, since $\operatorname{Cov}(X_i - \bar X, \bar X) = \sigma^2/n - \sigma^2/n = 0$. So the whole deviation vector is independent of $\bar X$, and so is any function of it.
+
+        **D is false.** Take $\mu = 0$ without loss of generality, since shifts change neither covariance. Write $(n-1)S^2 = \sum_j X_j^2 - n\bar X^2$. Then $\mathbb{E}[\bar X\sum_j X_j^2] = \mu_3$, where $\mu_3 = \mathbb{E}[X^3]$, because only terms with all indices equal survive. Also $n\,\mathbb{E}[\bar X^3] = \mu_3/n$. So $(n-1)\operatorname{Cov}(\bar X, S^2) = \mu_3(1 - 1/n)$, giving $\operatorname{Cov}(\bar X, S^2) = \mu_3/n$. For an exponential population with mean 1, $\mu_3 = 2$, so the covariance is $2/n \ne 0$.
+
+        Normality gives independence of $\bar X$ from every function of the deviations, not only from $S^2$; outside it, even zero correlation fails for a skewed population.
+
+    - title: "Power of a chi-square test through the noncentral chi-square"
+      problem: |
+        Let $X_1, \dots, X_{25}$ be i.i.d. $N(\mu, 1)$. To test $\mu = 0$, you reject when $25\bar X^2 > \chi^2_{1,0.05} = 3.841$.
+
+        Show that $25\bar X^2$ has a noncentral chi-square distribution, and give its noncentrality parameter as a function of $\mu$. Compute the power at $\mu = 0.4$ in two ways: from the noncentral chi-square, and directly from the normal distribution of $\bar X$ with $z_{0.025} = 1.96$.
+      hint: |
+        $5\bar X \sim N(5\mu, 1)$.
+      answer: |
+        $25\bar X^2 \sim \chi^2_1(\lambda)$ with $\lambda = 25\mu^2$; at $\mu = 0.4$, $\lambda = 4$ and the power is $\Phi(-3.96) + 1 - \Phi(-0.04) \approx 0.516$.
+      solution: |
+        **The distribution.** $\bar X \sim N(\mu, 1/25)$, so $Y = 5\bar X \sim N(5\mu, 1)$. The square of a $N(\delta, 1)$ variable is $\chi^2_1(\delta^2)$ by definition, so $25\bar X^2 = Y^2 \sim \chi^2_1(\lambda)$ with $\lambda = 25\mu^2$. Under $\mu = 0$ it is a central $\chi^2_1$, which is why the cut-off is $\chi^2_{1,0.05}$.
+
+        **The mean as a check.** $\mathbb{E}[Y^2] = \operatorname{Var}(Y) + (\mathbb{E}Y)^2 = 1 + \lambda$, matching the noncentral chi-square mean $\nu + \lambda$ with $\nu = 1$.
+
+        **Power from the noncentral law.** At $\mu = 0.4$, $\lambda = 25 \times 0.16 = 4$, and software gives $P(\chi^2_1(4) > 3.841) \approx 0.516$.
+
+        **Power from the normal law.** $Y^2 > 3.841$ is $|Y| > 1.96$, and $Y \sim N(2, 1)$, so
+
+        $$P(|Y| > 1.96) = P(Y - 2 < -3.96) + P(Y - 2 > -0.04) = \Phi(-3.96) + 1 - \Phi(-0.04) \approx 0.00004 + 0.516 = 0.516$$
+
+        The two routes agree because a one-degree-of-freedom noncentral chi-square is the square of a shifted normal; with more degrees of freedom only the noncentral route remains available.
+
+    - title: "Sample mean and variance fully dependent for a Bernoulli population"
+      problem: |
+        Let $X_1, X_2$ be i.i.d. Bernoulli with success probability $p \in (0, 1)$, a sample of size $n = 2$.
+
+        Show that $S^2$ is a function of $\bar X$, so the two are dependent for every $p$. Compute $\operatorname{Cov}(\bar X, S^2)$ as a function of $p$, evaluate it at $p = 0.3$, and explain what happens at $p = 1/2$.
+      hint: |
+        With two binary observations, $S^2 = (X_1 - X_2)^2/2$ is non-zero only when the observations differ.
+      answer: |
+        $S^2 = 1/2$ exactly when $\bar X = 1/2$, and $S^2 = 0$ otherwise; $\operatorname{Cov}(\bar X, S^2) = p(1-p)(1-2p)/2$, which is $0.042$ at $p = 0.3$ and 0 at $p = 1/2$, where the pair is uncorrelated yet still dependent.
+      solution: |
+        **The functional relation.** For $n = 2$, $S^2 = \sum_i(X_i - \bar X)^2 = (X_1 - X_2)^2/2$. The observations differ exactly when $\bar X = 1/2$. So $S^2 = \tfrac12\,\mathbb{1}\{\bar X = 1/2\}$, a function of $\bar X$.
+
+        **Dependence.** $P(S^2 = 1/2) = P(\bar X = 1/2) = 2p(1-p)$, which lies strictly between 0 and 1, yet $P(S^2 = 1/2 \mid \bar X = 1/2) = 1$. At $p = 0.3$ the unconditional probability is 0.42.
+
+        **The covariance.** $\bar X S^2$ is non-zero only on $\{\bar X = 1/2\}$, where it equals $1/4$, so $\mathbb{E}[\bar X S^2] = \tfrac14 \cdot 2p(1-p) = p(1-p)/2$. Also $\mathbb{E}[\bar X] = p$ and $\mathbb{E}[S^2] = p(1-p)$, so
+
+        $$\operatorname{Cov}(\bar X, S^2) = \frac{p(1-p)}{2} - p^2(1-p) = \frac{p(1-p)(1 - 2p)}{2}$$
+
+        This matches the general formula $\mu_3/n$, since the third central moment of a Bernoulli is $p(1-p)(1-2p)$. At $p = 0.3$ it is $0.3 \times 0.7 \times 0.4/2 = 0.042$.
+
+        **At $p = 1/2$.** The covariance is 0 because the population is symmetric, but $S^2$ is still a function of $\bar X$. Zero correlation is a statement about symmetry of the third moment, while independence of $\bar X$ and $S^2$ is special to the normal family.
+
+    - title: "Share of a chi-square sum carried by a few coordinates"
+      problem: |
+        Let $X_1, \dots, X_8$ be i.i.d. $N(0, \sigma^2)$ and
+
+        $$U = \frac{X_1^2 + X_2^2 + X_3^2}{\sum_{i=1}^{8} X_i^2}$$
+
+        Which is the distribution of $U$? Prove your answer, and find $\mathbb{E}[U]$.
+      choices:
+        - '$\text{Beta}(3/2,\ 5/2)$'
+        - '$\text{Beta}(3/2,\ 4)$'
+        - '$F_{3,5}$'
+        - '$\text{Beta}(3,\ 5)$'
+      hint: |
+        Split the denominator into the three coordinates in the numerator and the five that are not.
+      answer: "A: $U \\sim \\text{Beta}(3/2, 5/2)$, with $\\mathbb{E}[U] = 3/8$."
+      solution: |
+        **The chi-square pieces.** Let $A = (X_1^2 + X_2^2 + X_3^2)/\sigma^2 \sim \chi^2_3$ and $C = (X_4^2 + \dots + X_8^2)/\sigma^2 \sim \chi^2_5$. They involve disjoint coordinates, so they are independent, and $U = A/(A + C)$ because $\sigma^2$ cancels.
+
+        **Chi-square as gamma.** $\chi^2_k$ is $\text{Gamma}(k/2, \text{rate } 1/2)$. Scaling both by $1/2$ does not change the ratio, so $U$ has the law of $G_1/(G_1 + G_2)$ with independent $G_1 \sim \text{Gamma}(3/2, 1)$ and $G_2 \sim \text{Gamma}(5/2, 1)$.
+
+        **The beta law.** The change-of-variables argument for a gamma proportion, from chapter 10, shows that $V = G_1/(G_1 + G_2) \sim \text{Beta}(3/2, 5/2)$, independent of $G_1 + G_2$. So the answer is A.
+
+        **The mean.** $\mathbb{E}[U] = \frac{3/2}{3/2 + 5/2} = \frac38$, which you can confirm by symmetry: the eight ratios $X_i^2/\sum_j X_j^2$ are identically distributed and sum to 1, so each has mean $1/8$.
+
+        **The distractors.** D doubles both parameters, confusing degrees of freedom with gamma shapes. C describes $(A/3)/(C/5)$, a ratio with an independent denominator, whereas here the numerator also appears in the denominator. B uses the total degrees of freedom 8 instead of the 5 left over.
+
+        The numerator and denominator of $U$ are dependent, which is why $U$ is not an $F$ variable, even though it is a monotone function of one: $U = 3F/(3F + 5)$ with $F \sim F_{3,5}$.

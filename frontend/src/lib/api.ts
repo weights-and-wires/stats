@@ -20,12 +20,26 @@ export type ChapterMeta = {
 
 export type Question = { q: string; a: string };
 
+/** One classwork or homework problem. `hint` is homework only. */
+export type Problem = {
+  title: string;
+  problem: string;
+  choices: string[];
+  hint: string | null;
+  answer: string;
+  solution: string;
+};
+
+/** A tier's problems. Only the undergraduate and postgraduate tiers carry any. */
+export type Problems = { classwork: Problem[]; homework: Problem[] };
+
 export type TierBody = {
   tier: Tier;
   label: string;
   minutes: number | null;
   sources: string[];
   questions: Question[];
+  problems: Problems;
   body: string;
 };
 

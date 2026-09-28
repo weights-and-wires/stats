@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 
 import CheckYourself from "../components/CheckYourself";
 import Markdown from "../components/Markdown";
+import Problems from "../components/Problems";
 import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { api, TIERS, type Chapter, type Tier, type TierInfo } from "../lib/api";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
@@ -175,6 +176,14 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   const readAt = isRead(chapter.slug);
   const part = splitPart(chapter.part);
   const here = current >= 0 ? outline[current] : null;
+  // The problem sets sit after the numbered sections, so the menu lists them
+  // apart: they are work to do, not text to read past.
+  const practice = body
+    ? [
+        { id: "classwork", title: "Classwork", count: body.problems.classwork.length },
+        { id: "homework", title: "Homework", count: body.problems.homework.length },
+      ].filter((entry) => entry.count > 0)
+    : [];
   const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
 
   return (
@@ -234,6 +243,19 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
                     </li>
                   ))}
                 </ul>
+                {practice.length > 0 && (
+                  <ul className="mt-1 border-t border-rule pt-1">
+                    {practice.map((entry) => (
+                      <li key={entry.id}>
+                        <button type="button" role="menuitem" onClick={() => jump(entry.id)} className="menu-item">
+                          <span className="w-6 shrink-0" />
+                          <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+                          <span className="shrink-0 text-[11.5px] tabular-nums text-ink-4">{entry.count}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p className="mt-1 hidden border-t border-rule px-2.5 pb-1 pt-2 text-[11.5px] leading-relaxed text-ink-4 lg:block">
                   <span className="kbd">[</span> and <span className="kbd">]</span> move between chapters.{" "}
                   <span className="kbd">F</span> toggles focus.
@@ -328,6 +350,8 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
             </div>
 
             <CheckYourself questions={body.questions} />
+
+            <Problems problems={body.problems} />
 
             <section className="mt-12 flex flex-col gap-4 rounded-xl border border-rule-strong bg-raise p-5 sm:flex-row sm:items-center sm:gap-6">
               <div className="min-w-0 flex-1">

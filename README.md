@@ -26,11 +26,16 @@ and what technique the proofs use. One wants to do machine learning research,
 so every chapter names the classical object and the object it became, with
 papers.
 
+The undergraduate and postgraduate tiers also end with classwork and homework:
+problems modelled on IIT JAM (MS) and GATE statistics practice sets, written
+fresh for this site. Classwork is solved in full. Homework keeps its hint, its
+answer, and its working hidden until you ask for each one.
+
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files. |
+| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork and homework. |
 | `backend/` | FastAPI: the contents, one chapter, and search. No database, no session. |
 | `frontend/` | React and Vite: the reader, the tier switch, and thirteen interactive demos. |
 | `frontend/src/demos/` | The demos, the shared plotting kit, and the numerics behind them. |

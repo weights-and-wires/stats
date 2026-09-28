@@ -1,0 +1,588 @@
+undergrad:
+  classwork:
+    - title: "Family-wise error for ten independent tests, with and without correction"
+      problem: |
+        A quality team runs $m = 10$ independent tests, each at level
+        $\alpha = 0.05$, and every null hypothesis is true.
+
+        1. Find the family-wise error rate with no correction.
+        2. Find the expected number of false rejections.
+        3. Find the Bonferroni per-test level for $\text{FWER} \le 0.05$, and the exact FWER it gives under independence.
+        4. Find the Šidák per-test level.
+      answer: |
+        Uncorrected, $\text{FWER} = 1 - 0.95^{10} \approx 0.401$ and $\mathbb{E}[V] = 0.5$. Bonferroni uses $0.005$, with exact FWER $1 - 0.995^{10} \approx 0.0489$. Šidák uses $1 - 0.95^{1/10} \approx 0.005116$.
+      solution: |
+        **Part 1.** With all nulls true and the tests independent, the chance
+        that no test rejects is $0.95^{10}$, so
+
+        $$\text{FWER} = 1 - 0.95^{10} = 1 - 0.5987 = 0.4013$$
+
+        **Part 2.** The number of false rejections $V$ is a sum of ten
+        indicators, each with mean $0.05$, so $\mathbb{E}[V] = 10 \times 0.05 = 0.5$.
+        This holds with or without independence, because expectation is
+        linear.
+
+        **Part 3.** Bonferroni tests each hypothesis at
+        $\alpha/m = 0.05/10 = 0.005$. Under independence the exact FWER is
+        $1 - 0.995^{10} = 1 - 0.9511 = 0.0489$, a little below the target
+        $0.05$.
+
+        **Part 4.** Šidák solves $1 - (1 - \alpha^*)^{10} = 0.05$:
+
+        $$\alpha^* = 1 - 0.95^{1/10} = 1 - 0.994884 = 0.005116$$
+
+        This is slightly above Bonferroni's $0.005$, and it gives FWER exactly
+        $0.05$ under independence.
+
+        An expected $0.5$ false rejections sits alongside a 40% chance of at
+        least one, which is why controlling the average count and controlling
+        the chance of any error are different targets.
+    - title: "Bonferroni, Holm, and Benjamini-Hochberg on the same ten p-values"
+      problem: |
+        A lab screens ten compounds and obtains these p-values, already
+        sorted: $0.0008$, $0.0030$, $0.0062$, $0.0095$, $0.0180$, $0.0270$,
+        $0.0410$, $0.1300$, $0.4400$, $0.7600$. Using $\alpha = q = 0.05$,
+        find how many hypotheses each of Bonferroni, Holm, and
+        Benjamini-Hochberg rejects.
+      answer: |
+        Bonferroni rejects $2$, Holm rejects $3$, and Benjamini-Hochberg rejects $6$.
+      solution: |
+        Here $m = 10$.
+
+        **Bonferroni.** The threshold is $0.05/10 = 0.005$ for every p-value.
+        Only $0.0008$ and $0.0030$ are at or below it, so Bonferroni rejects
+        $2$.
+
+        **Holm.** The threshold at step $k$ is $0.05/(10 - k + 1)$, which for
+        $k = 1, \dots, 4$ is $0.005$, $0.00556$, $0.00625$, and $0.00714$.
+        Walking down the list, $0.0008 \le 0.005$, $0.0030 \le 0.00556$, and
+        $0.0062 \le 0.00625$ all pass. At $k = 4$, $0.0095 > 0.00714$, so Holm
+        stops and rejects $3$.
+
+        **Benjamini-Hochberg.** The threshold at rank $k$ is
+        $(k/10)(0.05) = 0.005k$. Compare each p-value with its threshold:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.0008 | 0.0030 | 0.0062 | 0.0095 | 0.0180 | 0.0270 | 0.0410 | 0.1300 |
+        | $0.005k$ | 0.005 | 0.010 | 0.015 | 0.020 | 0.025 | 0.030 | 0.035 | 0.040 |
+
+        The condition $p_{(k)} \le 0.005k$ holds up to $k = 6$ and fails for
+        every $k$ from $7$ to $10$. The largest passing rank is $6$, so
+        Benjamini-Hochberg rejects $6$.
+
+        Holm gains one rejection over Bonferroni at the same guarantee, while
+        Benjamini-Hochberg gains three more by answering a different question,
+        the expected share of false discoveries.
+    - title: "Bonferroni bounds for three simultaneous confidence statements"
+      problem: |
+        A report states three confidence intervals. Let $A$, $B$, and $C$ be
+        the events that each interval covers its parameter, with
+        $P(A) = 0.90$, $P(B) = 0.85$, and $P(C) = 0.95$. Nothing is known about
+        how the events depend on each other. Which one of the following
+        statements is false?
+      choices:
+        - "$P(A \\cup B \\cup C) \\ge 0.95$"
+        - "$P(A \\cap B \\cap C) \\ge 0.70$"
+        - "$P(A \\cap B \\cap C) \\le 0.85$"
+        - "$P(A \\cap B) \\ge 0.80$"
+      answer: |
+        D. The sharp lower bound is $P(A \cap B) \ge 0.75$, and $0.75$ is attained when $A^c$ and $B^c$ are disjoint.
+      solution: |
+        Check each statement against the general bounds.
+
+        **A is true.** A union contains each of its events, so
+        $P(A \cup B \cup C) \ge \max\{0.90, 0.85, 0.95\} = 0.95$.
+
+        **B is true.** By Boole's inequality applied to the complements,
+
+        $$P(A \cap B \cap C) = 1 - P(A^c \cup B^c \cup C^c) \ge 1 - (0.10 + 0.15 + 0.05) = 0.70$$
+
+        **C is true.** An intersection is contained in each event, so
+        $P(A \cap B \cap C) \le \min\{0.90, 0.85, 0.95\} = 0.85$.
+
+        **D is false.** The same argument as in B gives only
+        $P(A \cap B) \ge 1 - 0.10 - 0.15 = 0.75$. To show $0.80$ can fail,
+        take $A^c$ and $B^c$ disjoint, with $C^c$ a subset of $A^c$. Then
+        $P(A^c \cup B^c) = 0.25$, so $P(A \cap B) = 0.75 < 0.80$, and all
+        three stated probabilities hold.
+
+        Statement B is the Bonferroni argument for simultaneous intervals:
+        three intervals at individual levels $0.90$, $0.85$, and $0.95$ hold
+        jointly with probability at least $0.70$, whatever the dependence.
+  homework:
+    - title: "How many uncorrected tests before a false alarm is more likely than not"
+      problem: |
+        You run $m$ independent tests at level $0.05$ each with no correction,
+        and every null hypothesis is true. What is the smallest $m$ for which
+        the family-wise error rate exceeds $0.5$?
+      hint: "Set 1 minus 0.95 to the power m greater than 0.5 and take logarithms."
+      choices:
+        - "$10$"
+        - "$13$"
+        - "$14$"
+        - "$20$"
+      answer: |
+        C. The smallest such $m$ is $14$, where $\text{FWER} = 1 - 0.95^{14} \approx 0.512$.
+      solution: |
+        The FWER is $1 - 0.95^m$. It exceeds $0.5$ when $0.95^m < 0.5$.
+        Taking logarithms, and remembering that $\ln 0.95 < 0$ flips the
+        inequality,
+
+        $$m > \frac{\ln 0.5}{\ln 0.95} = \frac{-0.6931}{-0.0513} = 13.51$$
+
+        So the smallest integer is $m = 14$. Checking the neighbours:
+        $1 - 0.95^{13} = 0.487$ and $1 - 0.95^{14} = 0.512$.
+
+        Choice D is the value $m = 1/\alpha$, where the expected number of
+        false rejections reaches $1$; at $m = 20$ the FWER is already $0.64$.
+
+        The common mistake is to reason that twenty tests at $0.05$ produce
+        one false alarm, and so to confuse the expected count with the chance
+        of at least one.
+    - title: "Expected false discoveries in a genome scan"
+      problem: |
+        A scan tests $m = 2000$ genes. In truth $m_0 = 1800$ nulls are true,
+        and each of the other $200$ genes is detected with probability $0.8$
+        when tested at level $0.01$. The tests are independent.
+
+        1. Testing each gene at level $0.01$, find the expected number of false discoveries $\mathbb{E}[V]$, the expected number of true discoveries, and the ratio $\mathbb{E}[V]/\mathbb{E}[R]$.
+        2. With a Bonferroni correction for $\text{FWER} \le 0.05$, find the per-test level and the resulting $\mathbb{E}[V]$.
+      hint: "The number of false discoveries is binomial with 1800 trials."
+      answer: |
+        At level $0.01$, $\mathbb{E}[V] = 18$ and the expected true discoveries are $160$, so about $18/178 \approx 0.10$ of the discoveries are false. Bonferroni uses $2.5 \times 10^{-5}$ per test, and $\mathbb{E}[V]$ falls to $0.045$.
+      solution: |
+        **Part 1.** Each true null is rejected with probability $0.01$, so
+        $V \sim \text{Bin}(1800, 0.01)$ and $\mathbb{E}[V] = 18$. Each real
+        effect is detected with probability $0.8$, so the true discoveries
+        $S \sim \text{Bin}(200, 0.8)$ have $\mathbb{E}[S] = 160$. The total
+        $R = V + S$ has $\mathbb{E}[R] = 178$, and
+
+        $$\frac{\mathbb{E}[V]}{\mathbb{E}[R]} = \frac{18}{178} \approx 0.101$$
+
+        The false discovery rate is $\mathbb{E}[V/\max(R, 1)]$, not a ratio of
+        expectations, but with $R$ this large and concentrated the two agree
+        closely; a simulation gives $0.101$.
+
+        **Part 2.** Bonferroni tests each gene at
+        $0.05/2000 = 2.5 \times 10^{-5}$. Then
+        $\mathbb{E}[V] = 1800 \times 2.5 \times 10^{-5} = 0.045$, and by
+        Boole's inequality the FWER is at most $0.045$.
+
+        Uncorrected testing at $0.01$ looks strict gene by gene, yet about one
+        discovery in ten is false; Bonferroni removes nearly all false
+        discoveries at the cost of power for the $200$ real effects.
+    - title: "Which procedures reject what"
+      problem: |
+        You have $m$ p-values and apply each procedure at the same level,
+        $\alpha = q$. Select all that apply. Which of the following statements
+        are true for every set of p-values?
+      hint: "For each statement, compare the thresholds each procedure uses at the same rank."
+      choices:
+        - "Holm rejects every hypothesis that Bonferroni rejects."
+        - "Benjamini-Hochberg rejects every hypothesis that Bonferroni rejects."
+        - "Šidák's procedure controls the family-wise error rate at $\\alpha$ whatever the dependence between the tests."
+        - "Benjamini-Hochberg controls the family-wise error rate at $q$ whatever mix of true and false nulls is present."
+      answer: |
+        A and B.
+      solution: |
+        **A is true.** Holm's thresholds $\alpha/(m-k+1)$ are all at least
+        $\alpha/m$. If Bonferroni rejects $r$ hypotheses, then
+        $p_{(1)}, \dots, p_{(r)}$ are all at most $\alpha/m$, so each clears
+        its Holm threshold and Holm does not stop before step $r + 1$.
+
+        **B is true.** If Bonferroni rejects $r \ge 1$ hypotheses, then
+        $p_{(r)} \le q/m \le rq/m$. So rank $r$ satisfies the
+        Benjamini-Hochberg condition, the largest passing rank is at least
+        $r$, and Benjamini-Hochberg rejects at least the $r$ smallest
+        p-values.
+
+        **C is false.** Šidák's level $1 - (1-\alpha)^{1/m}$ gives FWER exactly
+        $\alpha$ under independence. Under negative dependence the FWER can
+        exceed $\alpha$; for two tests with $p_2 = 1 - p_1$, it is about
+        $0.0506$ at $\alpha = 0.05$.
+
+        **D is false.** Benjamini-Hochberg controls the false discovery rate.
+        When all nulls are true, FDR and FWER coincide, so it controls FWER in
+        that one case. With many false nulls present, its thresholds loosen
+        and the chance of at least one false rejection can exceed $q$.
+
+        Both true statements say that the stricter guarantee buys fewer
+        rejections, never more.
+    - title: "Benjamini-Hochberg is step-up, so do not stop at the first failure"
+      problem: |
+        Six hypotheses give sorted p-values $0.004$, $0.040$, $0.046$,
+        $0.062$, $0.071$, and $0.300$. Apply Benjamini-Hochberg at $q = 0.10$.
+        Then apply Holm at $\alpha = 0.10$, and compare the counts.
+      hint: "Compare every p-value with its threshold before deciding; Benjamini-Hochberg takes the largest passing rank."
+      answer: |
+        Benjamini-Hochberg rejects $5$ hypotheses, because rank $5$ passes even though rank $2$ fails. Holm rejects $1$.
+      solution: |
+        **Benjamini-Hochberg.** With $m = 6$ and $q = 0.10$, the threshold at
+        rank $k$ is $0.10k/6$:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.004 | 0.040 | 0.046 | 0.062 | 0.071 | 0.300 |
+        | $0.10k/6$ | 0.0167 | 0.0333 | 0.0500 | 0.0667 | 0.0833 | 0.1000 |
+        | passes | yes | no | yes | yes | yes | no |
+
+        The largest rank that passes is $k = 5$, so Benjamini-Hochberg rejects
+        the five smallest p-values, including the one at rank $2$ that fails
+        its own comparison.
+
+        **Holm.** The thresholds $0.10/(6 - k + 1)$ start at $0.0167$ and
+        $0.0200$. The first p-value passes, and $0.040 > 0.0200$ at step $2$,
+        so Holm stops and rejects $1$. Bonferroni, with threshold $0.0167$,
+        also rejects $1$.
+
+        Stopping at the first failure turns Benjamini-Hochberg into a
+        step-down rule it is not, and here that mistake would report $1$
+        discovery instead of $5$.
+    - title: "Bonferroni and Šidák widths for six simultaneous intervals"
+      problem: |
+        You report $95\%$ simultaneous normal-theory intervals
+        $\hat\theta_j \pm z\,\sigma_j$ for $j = 1, \dots, 6$, with independent
+        estimates. Find the per-interval error rate and the multiplier $z$
+        under Bonferroni and under Šidák. Then find the exact joint coverage
+        of the Bonferroni intervals under independence. Use software for the
+        normal quantiles and round $z$ to three decimals.
+      hint: "Each interval misses with probability equal to its per-interval error rate, split equally between the two tails."
+      answer: |
+        Bonferroni uses $0.05/6 = 0.008333$ and $z = 2.638$. Šidák uses $1 - 0.95^{1/6} = 0.008512$ and $z = 2.631$. The Bonferroni intervals cover jointly with probability $(1 - 0.05/6)^6 \approx 0.9510$.
+      solution: |
+        **Bonferroni.** Each interval gets error rate $0.05/6 = 0.008333$, so
+        the multiplier is $z_{0.008333/2} = z_{0.004167} = 2.638$.
+
+        **Šidák.** The per-interval error rate solves
+        $1 - (1 - \alpha^*)^6 = 0.05$:
+
+        $$\alpha^* = 1 - 0.95^{1/6} = 0.008512$$
+
+        so the multiplier is $z_{0.004256} = 2.631$.
+
+        **Joint coverage.** Independent intervals all cover with probability
+        equal to the product of their coverages. For Bonferroni,
+        $(1 - 0.008333)^6 = 0.9510$. For Šidák it is exactly $0.95$ by
+        construction.
+
+        The two multipliers differ in the third decimal, so under independence
+        the Šidák gain is real but small, and Bonferroni's slight excess
+        coverage is the price of a bound that holds under any dependence.
+postgrad:
+  classwork:
+    - title: "Holm's procedure controls family-wise error under any dependence"
+      problem: |
+        Let $p_1, \dots, p_m$ be p-values for $H_1, \dots, H_m$, and let
+        $I_0$ be the set of true nulls, with $m_0 = |I_0| \ge 1$. Assume only
+        that each true-null p-value is valid: $P(p_i \le u) \le u$ for all
+        $u \in [0, 1]$ and $i \in I_0$. Prove that Holm's step-down procedure
+        at level $\alpha$ has $\text{FWER} \le \alpha$, with no assumption on
+        the joint distribution of the p-values.
+      answer: |
+        If any true null is rejected, the smallest true-null p-value is rejected at a step $j \le m - m_0 + 1$, which needs $\min_{i \in I_0} p_i \le \alpha/m_0$. Boole's inequality bounds that event's probability by $m_0 \cdot \alpha/m_0 = \alpha$.
+      solution: |
+        Sort the p-values as $p_{(1)} \le \dots \le p_{(m)}$. Holm rejects
+        $H_{(1)}, \dots, H_{(k-1)}$, where $k$ is the first step with
+        $p_{(k)} > \alpha/(m - k + 1)$. The rejected set is always an initial
+        segment of the sorted list.
+
+        Let $i^*$ be the true null with the smallest p-value, and let $j$ be
+        its position in the sorted list. Every hypothesis ahead of it is a
+        false null, and there are only $m - m_0$ false nulls, so
+        $j \le m - m_0 + 1$.
+
+        Suppose Holm rejects some true null. The rejected set is an initial
+        segment, and $i^*$ comes first among the true nulls, so $H_{i^*}$ is
+        rejected. That requires passing step $j$:
+
+        $$p_{i^*} \le \frac{\alpha}{m - j + 1} \le \frac{\alpha}{m - (m - m_0 + 1) + 1} = \frac{\alpha}{m_0}$$
+
+        So the event "some true null is rejected" is contained in the event
+        $\{\min_{i \in I_0} p_i \le \alpha/m_0\}$. By Boole's inequality and
+        validity,
+
+        $$\text{FWER} \le P\Bigl(\bigcup_{i \in I_0}\{p_i \le \alpha/m_0\}\Bigr) \le \sum_{i \in I_0}\frac{\alpha}{m_0} = \alpha$$
+
+        Nothing in the argument used the joint law of the p-values. This is
+        strong control: the bound holds for every configuration of true and
+        false nulls, not only when all nulls are true.
+
+        The proof also shows where Holm's gain comes from: the first true null
+        can sit no deeper than position $m - m_0 + 1$, so dividing by the
+        number of remaining hypotheses never divides by more than $m_0$.
+    - title: "A proof that Benjamini-Hochberg controls the false discovery rate"
+      problem: |
+        Let $p_1, \dots, p_m$ be independent, with each true-null p-value
+        exactly $\text{Uniform}(0, 1)$, and let $I_0$ be the set of true nulls,
+        $m_0 = |I_0|$. Prove that Benjamini-Hochberg at level $q$ has
+        $\text{FDR} = (m_0/m)q$ exactly. Use this device: for $i \in I_0$, let
+        $R^{(i)}$ be the number of rejections the procedure makes when $p_i$ is
+        replaced by $0$ and the other p-values are unchanged.
+      answer: |
+        For each $k$, the event that $H_i$ is rejected and $R = k$ equals $\{p_i \le kq/m\} \cap \{R^{(i)} = k\}$. Independence then gives $\mathbb{E}[\mathbf 1\{H_i \text{ rejected}\}/\max(R,1)] = \sum_k \frac1k\cdot\frac{kq}{m}P(R^{(i)} = k) = q/m$, and summing over $I_0$ gives $(m_0/m)q$.
+      solution: |
+        **The rejection rule as a count.** Let $N(t) = \#\{l : p_l \le t\}$.
+        Since $p_{(j)} \le t$ exactly when $N(t) \ge j$, the procedure's number
+        of rejections is $R = \max\{j : N(jq/m) \ge j\}$, or $0$ if no $j$
+        qualifies, and it rejects $H_l$ exactly when $p_l \le Rq/m$. Write
+        $N_0$ and $R^{(i)}$ for the same quantities with $p_i$ set to $0$.
+        Since $N_0(q/m) \ge 1$, $R^{(i)} \ge 1$ always, and $R^{(i)}$ is a
+        function of the other p-values only.
+
+        **Lemma.** For $i \in I_0$ and $k \ge 1$,
+        $\{H_i \text{ rejected}, R = k\} = \{p_i \le kq/m, R^{(i)} = k\}$.
+
+        Whenever $p_i \le kq/m$, moving $p_i$ to $0$ does not change $N(t)$
+        for $t \ge kq/m$, so $N(jq/m) = N_0(jq/m)$ for every $j \ge k$.
+
+        For the inclusion from right to left, $R^{(i)} = k$ gives
+        $N_0(kq/m) \ge k$ and $N_0(jq/m) < j$ for $j > k$. By the equality of
+        counts, the same holds for $N$, so $R = k$. Then $p_i \le kq/m = Rq/m$,
+        so $H_i$ is rejected.
+
+        For the inclusion from left to right, $H_i$ rejected with $R = k$ gives
+        $p_i \le kq/m$. By the equality of counts, $N_0(kq/m) \ge k$ and
+        $N_0(jq/m) < j$ for $j > k$, so $R^{(i)} = k$.
+
+        **The expectation.** Write $V/\max(R,1)$ as a sum over true nulls and
+        over the value of $R$:
+
+        $$\text{FDR} = \sum_{i \in I_0}\sum_{k=1}^{m}\frac1k P(H_i \text{ rejected}, R = k) = \sum_{i \in I_0}\sum_{k=1}^{m}\frac1k P\Bigl(p_i \le \frac{kq}{m}\Bigr)P\bigl(R^{(i)} = k\bigr)$$
+
+        The factorisation uses the lemma and the independence of $p_i$ from
+        $R^{(i)}$. Uniformity gives $P(p_i \le kq/m) = kq/m$, so the $1/k$
+        cancels:
+
+        $$\text{FDR} = \sum_{i \in I_0}\frac{q}{m}\sum_{k=1}^{m}P\bigl(R^{(i)} = k\bigr) = \sum_{i \in I_0}\frac{q}{m} = \frac{m_0}{m}q$$
+
+        The inner sum is $1$ because $R^{(i)}$ takes values in
+        $\{1, \dots, m\}$. The false-null p-values never entered the
+        calculation, so the result holds whatever their distribution.
+
+        Independence is used exactly once, to split $P(p_i \le kq/m, R^{(i)} = k)$
+        into a product, and that step is what positive regression dependency
+        replaces with an inequality.
+    - title: "The positive false discovery rate as a posterior probability"
+      problem: |
+        Pairs $(H_i, p_i)$, $i = 1, \dots, m$, are independent and identically
+        distributed. Each $H_i$ is null with probability $\pi_0$; a null
+        p-value is $\text{Uniform}(0,1)$, and a non-null p-value has
+        distribution function $G$. You reject every hypothesis with
+        $p_i \le t$ for a fixed $t$.
+
+        1. Prove that $\text{pFDR}(t) = \mathbb{E}[V/R \mid R > 0]$ equals $P(H_i \text{ null} \mid p_i \le t) = \pi_0t/\bigl(\pi_0t + (1-\pi_0)G(t)\bigr)$.
+        2. Evaluate it for $\pi_0 = 0.9$, $t = 0.001$, and one-sided $z$-tests whose non-null statistics are $N(3, 1)$, using $z_{0.001} = 3.090$. For $m = 1000$, also give $\mathbb{E}[V]$ and $\mathbb{E}[R]$.
+      answer: |
+        Given $R = k$, $V$ is $\text{Bin}(k, \theta)$ with $\theta = P(\text{null} \mid p \le t)$, so $\mathbb{E}[V/R \mid R = k] = \theta$ for every $k \ge 1$. Here $G(0.001) \approx 0.464$ and $\text{pFDR} \approx 0.0190$; for $m = 1000$, $\mathbb{E}[V] = 0.9$ and $\mathbb{E}[R] \approx 47.3$.
+      solution: |
+        **Part 1.** Condition on the set $S$ of rejected indices, with
+        $|S| = k \ge 1$. The pairs are independent, so given $S$ the pairs
+        with $i \in S$ are independent draws from the law of $(H, p)$
+        conditioned on $p \le t$. Each is null with probability
+
+        $$\theta = P(H \text{ null} \mid p \le t) = \frac{P(H \text{ null})P(p \le t \mid \text{null})}{P(p \le t)} = \frac{\pi_0t}{\pi_0t + (1-\pi_0)G(t)}$$
+
+        So $V \mid S \sim \text{Bin}(k, \theta)$ and
+        $\mathbb{E}[V/R \mid S] = k\theta/k = \theta$. This does not depend on
+        $S$, so averaging over all $S$ with $R > 0$ gives
+        $\text{pFDR}(t) = \theta$.
+
+        **Part 2.** A non-null statistic $Z \sim N(3, 1)$ has p-value below
+        $t$ when $Z > z_{0.001} = 3.090$, so
+
+        $$G(0.001) = P(Z > 3.090) = 1 - \Phi(0.090) \approx 0.464$$
+
+        Then
+
+        $$\text{pFDR} = \frac{0.9 \times 0.001}{0.9 \times 0.001 + 0.1 \times 0.464} = \frac{0.0009}{0.04731} \approx 0.0190$$
+
+        For $m = 1000$, $\mathbb{E}[V] = 1000 \times 0.9 \times 0.001 = 0.9$ and
+        $\mathbb{E}[R] = 1000 \times 0.04731 \approx 47.3$. A simulation of the
+        mixture gives $\text{pFDR} \approx 0.019$.
+
+        The ordinary FDR is $\theta \cdot P(R > 0)$, which here is almost
+        $\theta$ because $R = 0$ is very unlikely; the frequentist error rate
+        of a fixed threshold is the Bayesian posterior null probability of the
+        rejection region.
+  homework:
+    - title: "The Benjamini-Yekutieli threshold for ten tests"
+      problem: |
+        You apply the Benjamini-Yekutieli procedure at $q = 0.05$ to $m = 10$
+        p-values with unknown dependence. What threshold does the largest
+        p-value, $p_{(10)}$, have to clear?
+      hint: "The procedure compares p sub k with k q divided by m times c of m, where c of m is the tenth harmonic number."
+      choices:
+        - "$0.0171$"
+        - "$0.0217$"
+        - "$0.0050$"
+        - "$0.0500$"
+      answer: |
+        A. With $c(10) = 7381/2520 \approx 2.929$, the rank-$10$ threshold is $0.05/2.929 \approx 0.0171$.
+      solution: |
+        The Benjamini-Yekutieli rule rejects $H_{(1)}, \dots, H_{(k)}$ for the
+        largest $k$ with $p_{(k)} \le kq/(m\,c(m))$, where
+        $c(m) = \sum_{i=1}^{m}1/i$. For $m = 10$,
+
+        $$c(10) = 1 + \tfrac12 + \tfrac13 + \dots + \tfrac1{10} = \frac{7381}{2520} \approx 2.929$$
+
+        At rank $k = m = 10$ the threshold is
+        $q/c(10) = 0.05/2.929 = 0.01707$.
+
+        Choice B uses $\ln 10 = 2.303$ in place of $c(10)$; the approximation
+        $\ln m + \gamma = 2.880$ is closer, but $\ln m$ alone is too small at
+        this $m$. Choice C is the Bonferroni threshold, and choice D is plain
+        Benjamini-Hochberg's threshold at rank $10$.
+
+        Even the most lenient Benjamini-Yekutieli threshold sits about three
+        times below plain Benjamini-Hochberg's, which is the price of a
+        guarantee under arbitrary dependence.
+    - title: "Šidák's correction fails under negative dependence"
+      problem: |
+        Show that Šidák's per-test level $\alpha^* = 1 - (1-\alpha)^{1/m}$
+        does not control the family-wise error rate under arbitrary
+        dependence. Use $m = 2$ true nulls with p-values $p_1 = U$ and
+        $p_2 = 1 - U$, where $U \sim \text{Uniform}(0, 1)$, and
+        $\alpha = 0.05$. Then compute the FWER of Bonferroni in the same
+        example.
+      hint: "The two rejection events are disjoint when the per-test level is below one half."
+      answer: |
+        $\alpha^* = 1 - 0.95^{1/2} \approx 0.025321$, and the two rejection events are disjoint, so $\text{FWER} = 2\alpha^* \approx 0.0506 > 0.05$. Bonferroni gives FWER exactly $0.05$ here.
+      solution: |
+        Each p-value is marginally uniform, so each test is exact at level
+        $\alpha^*$. The first test rejects when $U \le \alpha^*$ and the
+        second when $1 - U \le \alpha^*$, that is, when $U \ge 1 - \alpha^*$.
+        Since $\alpha^* < 1/2$, the events are disjoint, and
+
+        $$\text{FWER} = P(U \le \alpha^*) + P(U \ge 1 - \alpha^*) = 2\alpha^*$$
+
+        With $\alpha^* = 1 - \sqrt{0.95} = 1 - 0.974679 = 0.025321$, the FWER
+        is $0.050641 > 0.05$. A simulation with two million draws agrees to
+        four decimals.
+
+        Bonferroni uses $\alpha/2 = 0.025$, so its FWER is
+        $2 \times 0.025 = 0.05$ exactly. Boole's inequality is attained with
+        equality when the events are disjoint, so this example is the worst
+        case for Bonferroni as well.
+
+        Šidák's identity $1 - (1-\alpha^*)^m = \alpha$ is a formula for
+        independent events; negatively dependent rejections overlap less than
+        independent ones, so their union is more likely than the formula
+        assumes.
+    - title: "Benjamini-Hochberg controls family-wise error only under the global null"
+      problem: |
+        Take $m = 10$ hypotheses. Five are false nulls whose p-values are
+        $0$, and five are true nulls with independent $\text{Uniform}(0, 1)$
+        p-values. Apply Benjamini-Hochberg at $q = 0.05$.
+
+        1. Show that the family-wise error rate is at least $1 - 0.97^5 \approx 0.141$.
+        2. Show that the false discovery rate is at most $0.025$.
+        3. Explain why Benjamini-Hochberg does control the family-wise error rate at $q$ when all $m$ nulls are true.
+      hint: "The five zeros fill the first five ranks, so the smallest true-null p-value competes at rank six."
+      answer: |
+        The procedure rejects a true null whenever the smallest null p-value is at most $6q/10 = 0.03$, which has probability $1 - 0.97^5 \approx 0.141$. The theorem gives $\text{FDR} \le (m_0/m)q = 0.025$. Under the global null, $V = R$, so $\text{FDR} = \text{FWER}$.
+      solution: |
+        **Part 1.** The five zeros occupy ranks $1$ to $5$, and
+        $p_{(5)} = 0 \le 5q/10$, so $R \ge 5$ always and every false null is
+        rejected. Let $U_{(1)}$ be the smallest of the five null p-values; it
+        sits at rank $6$. If $U_{(1)} \le 6q/10 = 0.03$, rank $6$ passes, so
+        $R \ge 6$ and the corresponding null, with
+        $U_{(1)} \le 0.03 \le Rq/10$, is rejected. Therefore
+
+        $$\text{FWER} \ge P(U_{(1)} \le 0.03) = 1 - (1 - 0.03)^5 = 1 - 0.8587 = 0.1413$$
+
+        This is almost three times $q$. A simulation of the full procedure gives
+        $\text{FWER} \approx 0.141$.
+
+        **Part 2.** The true-null p-values are independent and uniform, so the
+        Benjamini-Hochberg theorem applies whatever the false-null p-values
+        are, and $\text{FDR} = (m_0/m)q = (5/10)(0.05) = 0.025$. The simulation
+        gives $0.025$.
+
+        **Part 3.** When every null is true, every rejection is false, so
+        $V = R$. Then $V/\max(R, 1)$ is $1$ when $R \ge 1$ and $0$ otherwise,
+        and $\text{FDR} = P(R \ge 1) = P(V \ge 1) = \text{FWER}$. The theorem
+        gives $\text{FWER} = \text{FDR} = q$ under independence.
+
+        Control under the global null alone is called weak control; the
+        false discoveries that Benjamini-Hochberg allows are cheap in
+        proportion but not rare in occurrence once real effects fill the top
+        ranks.
+    - title: "Storey's estimate of the null proportion is conservative"
+      problem: |
+        For a tuning constant $\lambda \in (0, 1)$, Storey's estimator is
+        $\hat\pi_0(\lambda) = \#\{i : p_i > \lambda\}/\bigl(m(1-\lambda)\bigr)$.
+
+        1. Prove that if each true-null p-value is $\text{Uniform}(0, 1)$, then $\mathbb{E}[\hat\pi_0(\lambda)] \ge m_0/m$, with no assumption about dependence or about the false-null p-values.
+        2. In a scan of $m = 1000$ tests, $380$ p-values exceed $\lambda = 0.5$. Compute $\hat\pi_0$ and the level at which adaptive Benjamini-Hochberg runs the plain procedure when the target is $q = 0.05$.
+      hint: "Split the count into true nulls and false nulls and drop the false-null part."
+      answer: |
+        The count's expectation is at least $\sum_{i \in I_0}P(p_i > \lambda) = m_0(1-\lambda)$, so $\mathbb{E}[\hat\pi_0] \ge m_0/m$. Here $\hat\pi_0 = 380/500 = 0.76$, and adaptive Benjamini-Hochberg runs at $q/\hat\pi_0 \approx 0.0658$.
+      solution: |
+        **Part 1.** Write the count as a sum of indicators and take
+        expectations. Linearity needs no independence:
+
+        $$\mathbb{E}\bigl[\#\{i : p_i > \lambda\}\bigr] = \sum_{i \in I_0}P(p_i > \lambda) + \sum_{i \notin I_0}P(p_i > \lambda) \ge m_0(1 - \lambda)$$
+
+        The inequality drops the false-null terms, which are nonnegative, and
+        uses $P(p_i > \lambda) = 1 - \lambda$ for a uniform true null.
+        Dividing by $m(1-\lambda)$ gives $\mathbb{E}[\hat\pi_0(\lambda)] \ge m_0/m$.
+        The bias is the false-null term divided by $m(1 - \lambda)$, and it is
+        small when false-null p-values rarely exceed $\lambda$.
+
+        **Part 2.** $\hat\pi_0 = 380/(1000 \times 0.5) = 0.76$. Plain
+        Benjamini-Hochberg at level $q$ has
+        $\text{FDR} = (m_0/m)q$ under independence, so it spends only a
+        fraction $m_0/m$ of the budget. The adaptive procedure divides out the
+        estimate and runs at $q/\hat\pi_0 = 0.05/0.76 \approx 0.0658$, with
+        thresholds $0.0658k/1000$.
+
+        An estimate biased upwards is the safe direction: overestimating
+        $\pi_0$ makes the adaptive level smaller, so the gain in power never
+        comes from an estimate that systematically undercounts the nulls.
+    - title: "Local and tail-area false discovery rates in a two-groups model"
+      problem: |
+        Test statistics follow the two-groups model
+        $f(z) = \pi_0f_0(z) + (1-\pi_0)f_1(z)$ with $\pi_0 = 0.8$,
+        $f_0 = N(0, 1)$, and $f_1 = N(2.5, 1)$. Let
+        $\text{fdr}(z) = \pi_0f_0(z)/f(z)$ and
+        $\text{Fdr}(z_0) = \pi_0\bar F_0(z_0)/\bar F(z_0)$, where $\bar F$
+        denotes a survival function. Select all that apply. Which of the
+        following statements are true?
+      hint: "Write the survival functions as integrals of densities over the tail."
+      choices:
+        - "$\\text{Fdr}(z_0)$ equals the average of $\\text{fdr}(z)$ over $z \\ge z_0$, weighted by $f$."
+        - "$\\text{fdr}(3) \\approx 0.048$ and $\\text{Fdr}(3) \\approx 0.017$."
+        - "Because $f_1/f_0$ is increasing in $z$, $\\text{Fdr}(z_0) \\le \\text{fdr}(z_0)$ for every $z_0$."
+        - "If you reject every hypothesis with $z \\ge 3$, each rejected hypothesis has posterior probability of being null at most $0.017$."
+      answer: |
+        A, B, and C.
+      solution: |
+        **A is true.** By definition of the survival functions,
+
+        $$\text{Fdr}(z_0) = \frac{\int_{z_0}^{\infty}\pi_0f_0(z)\,dz}{\int_{z_0}^{\infty}f(z)\,dz} = \frac{\int_{z_0}^{\infty}\text{fdr}(z)f(z)\,dz}{\int_{z_0}^{\infty}f(z)\,dz}$$
+
+        because $\pi_0f_0(z) = \text{fdr}(z)f(z)$.
+
+        **B is true.** With $\phi(3) = 0.004432$ and $\phi(0.5) = 0.352065$,
+
+        $$\text{fdr}(3) = \frac{0.8 \times 0.004432}{0.8 \times 0.004432 + 0.2 \times 0.352065} = 0.0479$$
+
+        With $1 - \Phi(3) = 0.001350$ and $1 - \Phi(0.5) = 0.308538$,
+
+        $$\text{Fdr}(3) = \frac{0.8 \times 0.001350}{0.8 \times 0.001350 + 0.2 \times 0.308538} = 0.0172$$
+
+        **C is true.** $f_1(z)/f_0(z) = \exp(2.5z - 3.125)$ is increasing, and
+        $\text{fdr}(z) = \pi_0/\bigl(\pi_0 + (1-\pi_0)f_1(z)/f_0(z)\bigr)$, so
+        $\text{fdr}$ is decreasing. By A, $\text{Fdr}(z_0)$ averages values of
+        $\text{fdr}$ that are all at most $\text{fdr}(z_0)$.
+
+        **D is false.** The tail-area rate $0.017$ is an average over the
+        rejection region. A hypothesis at the boundary, $z = 3$, has posterior
+        null probability $\text{fdr}(3) \approx 0.048$, almost three times as
+        large.
+
+        A rejection region with a small average error rate can still contain
+        borderline cases whose individual error probability is much higher,
+        which is the distinction between a tail-area and a local false
+        discovery rate.

@@ -1,0 +1,470 @@
+undergrad:
+  classwork:
+    - title: "Which moments exist for a symmetric heavy-tailed density"
+      problem: |
+        A measurement error $X$ has density
+
+        $$f(x) = \frac{1}{(1+|x|)^3}, \qquad -\infty < x < \infty$$
+
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - "$\\mathbb{E}[X]$ exists and equals $0$."
+        - "$\\mathbb{E}|X| = 1/2$."
+        - "$\\operatorname{Var}(X)$ is finite."
+        - "Markov's inequality gives $P(|X| \\ge 4) \\le 1/4$, and the exact value is $1/25$."
+      answer: |
+        A and D. $\mathbb{E}|X| = 1$, so the mean exists and is $0$ by symmetry, but $\mathbb{E}[X^2] = \infty$.
+      solution: |
+        First confirm that $f$ is a density. By symmetry,
+
+        $$\int_{-\infty}^{\infty} f(x)\,dx = 2\int_0^\infty (1+x)^{-3}\,dx = 2\cdot\frac{1}{2} = 1$$
+
+        **A mean needs $\mathbb{E}|X| < \infty$.** Write $x = (1+x) - 1$:
+
+        $$\mathbb{E}|X| = 2\int_0^\infty \frac{x}{(1+x)^3}\,dx = 2\int_0^\infty \left[(1+x)^{-2} - (1+x)^{-3}\right]dx = 2\left(1 - \frac{1}{2}\right) = 1$$
+
+        So $\mathbb{E}|X| = 1 < \infty$, and statement B, which drops the factor 2 from the two halves of the line, is false. Because the mean exists and $f$ is symmetric about $0$, $\mathbb{E}[X] = 0$. Statement A is true.
+
+        **The second moment.** For large $x$ the integrand $x^2/(1+x)^3$ behaves like $1/x$, and $\int_1^\infty x^{-1}\,dx$ diverges. So $\mathbb{E}[X^2] = \infty$ and the variance is not finite. Statement C is false.
+
+        **The tail.** $|X|$ is non-negative with $\mathbb{E}|X| = 1$, so Markov's inequality gives $P(|X| \ge 4) \le 1/4$. The exact value is
+
+        $$P(|X| \ge 4) = 2\int_4^\infty (1+x)^{-3}\,dx = (1+4)^{-2} = \frac{1}{25}$$
+
+        Statement D is true.
+
+        Symmetry alone never settles whether a mean exists; the absolute integral does, and here it converges for the first moment and diverges for the second.
+
+    - title: "Read a distribution off its moment generating function"
+      problem: |
+        A random variable $X$ has moment generating function
+
+        $$M_X(t) = 0.2e^{-t} + 0.5 + 0.3e^{2t}, \qquad t \in \mathbb{R}$$
+
+        1. Identify the distribution of $X$.
+        2. Find $\mathbb{E}[X]$, $\operatorname{Var}(X)$, and $\mathbb{E}[X^3]$ by differentiating $M_X$.
+        3. Find $P(X \ge 0)$.
+      answer: |
+        $P(X=-1) = 0.2$, $P(X=0) = 0.5$, $P(X=2) = 0.3$; $\mathbb{E}[X] = 0.4$, $\operatorname{Var}(X) = 1.24$, $\mathbb{E}[X^3] = 2.2$, and $P(X \ge 0) = 0.8$.
+      solution: |
+        **Identify the distribution.** A discrete random variable taking value $x_k$ with probability $p_k$ has $M(t) = \sum_k p_k e^{t x_k}$. The given function has this form with values $-1, 0, 2$ and weights $0.2, 0.5, 0.3$, which are non-negative and sum to $1$. That distribution has this moment generating function, and uniqueness says no other distribution does. So
+
+        $$P(X=-1) = 0.2, \qquad P(X=0) = 0.5, \qquad P(X=2) = 0.3$$
+
+        **Moments by differentiation.** Differentiate term by term:
+
+        $$M'(t) = -0.2e^{-t} + 0.6e^{2t}, \qquad M''(t) = 0.2e^{-t} + 1.2e^{2t}, \qquad M'''(t) = -0.2e^{-t} + 2.4e^{2t}$$
+
+        At $t = 0$ these give $\mathbb{E}[X] = 0.4$, $\mathbb{E}[X^2] = 1.4$, and $\mathbb{E}[X^3] = 2.2$. Then
+
+        $$\operatorname{Var}(X) = 1.4 - 0.4^2 = 1.24$$
+
+        A direct check from the pmf agrees: $\mathbb{E}[X] = -0.2 + 0.6 = 0.4$ and $\mathbb{E}[X^3] = -0.2 + 0.3 \cdot 8 = 2.2$.
+
+        **The probability.** $P(X \ge 0) = 0.5 + 0.3 = 0.8$.
+
+        Whenever a moment generating function is a finite sum of exponentials with positive weights, you can read the pmf off its coefficients and exponents, which is usually faster than differentiating.
+
+    - title: "Compare Markov, Chebyshev, and the exact tail of an exponential wait"
+      problem: |
+        The time $X$, in minutes, until a help-desk ticket is picked up is exponential with mean $2$, so $\operatorname{Var}(X) = 4$.
+
+        1. Use Markov's inequality to bound $P(X \ge 6)$.
+        2. Use Chebyshev's inequality to bound $P(X \ge 6)$.
+        3. Compute $P(X \ge 6)$ exactly and compare.
+      answer: |
+        Markov gives $1/3$, Chebyshev gives $1/4$, and the exact value is $e^{-3} \approx 0.0498$.
+      solution: |
+        **Markov.** $X$ is non-negative with $\mathbb{E}[X] = 2$, so
+
+        $$P(X \ge 6) \le \frac{\mathbb{E}[X]}{6} = \frac{1}{3}$$
+
+        **Chebyshev.** With $\mu = 2$ and $\sigma^2 = 4$, the event $X \ge 6$ means $X - \mu \ge 4$, which is contained in $|X - \mu| \ge 4$. So
+
+        $$P(X \ge 6) \le P(|X - 2| \ge 4) \le \frac{\sigma^2}{4^2} = \frac{4}{16} = \frac{1}{4}$$
+
+        **Exact.** The exponential with mean $2$ has rate $1/2$ and survival function $P(X > x) = e^{-x/2}$, so
+
+        $$P(X \ge 6) = e^{-3} \approx 0.0498$$
+
+        Both bounds hold, and both are loose by a factor of five or more. Chebyshev improves on Markov here because it uses the variance as well as the mean. It also counts the lower tail $X \le -2$, which is empty for this $X$.
+
+        The inequalities are guarantees for every distribution with the stated moments, so they cannot be tight for any particular one; use them when the distribution is unknown, not as estimates of a tail you can compute.
+
+  homework:
+    - title: "Skewness of a Poisson count from its factorial moments"
+      problem: |
+        The number of calls $X$ reaching a switchboard in a minute is Poisson with $\lambda = 4$.
+
+        1. Show that $\mathbb{E}[X(X-1)(X-2)] = \lambda^3$.
+        2. Use it to find $\mathbb{E}[X^3]$ and the third central moment $\mathbb{E}[(X-\mu)^3]$.
+        3. Find the skewness $\mathbb{E}[(X-\mu)^3]/\sigma^3$.
+      hint: |
+        Cancel $x(x-1)(x-2)$ against $x!$ and shift the summation index by three.
+      answer: |
+        $\mathbb{E}[X^3] = 116$, $\mathbb{E}[(X-\mu)^3] = 4$, and the skewness is $1/2$.
+      solution: |
+        **The factorial moment.** Terms with $x = 0, 1, 2$ vanish, so
+
+        $$\mathbb{E}[X(X-1)(X-2)] = \sum_{x=3}^\infty \frac{x(x-1)(x-2)\,e^{-\lambda}\lambda^x}{x!} = \lambda^3 \sum_{x=3}^\infty \frac{e^{-\lambda}\lambda^{x-3}}{(x-3)!} = \lambda^3$$
+
+        because the last sum runs over a whole Poisson pmf. The same argument gives $\mathbb{E}[X(X-1)] = \lambda^2$.
+
+        **Raw moments.** With $\lambda = 4$: $\mathbb{E}[X] = 4$ and $\mathbb{E}[X^2] = \mathbb{E}[X(X-1)] + \mathbb{E}[X] = 16 + 4 = 20$. Expanding $x^3 = x(x-1)(x-2) + 3x^2 - 2x$ gives
+
+        $$\mathbb{E}[X^3] = 64 + 3(20) - 2(4) = 116$$
+
+        **Third central moment.** Expand $(X-\mu)^3$ and take expectations:
+
+        $$\mathbb{E}[(X-\mu)^3] = \mathbb{E}[X^3] - 3\mu\,\mathbb{E}[X^2] + 2\mu^3 = 116 - 3(4)(20) + 2(64) = 4$$
+
+        This equals $\lambda$, which holds for every Poisson distribution.
+
+        **Skewness.** $\sigma^3 = 4^{3/2} = 8$, so the skewness is $4/8 = 1/2$. In general it is $\lambda/\lambda^{3/2} = 1/\sqrt{\lambda}$.
+
+        Factorial moments are the natural moments for count distributions because $x(x-1)\cdots$ cancels against $x!$; the skewness $1/\sqrt\lambda$ shows the Poisson becoming more symmetric as its mean grows.
+
+    - title: "Moments of the reciprocal of a variable on the unit interval"
+      problem: |
+        A proportion $X$ has density $f(x) = 3x^2$ for $0 < x < 1$. Which of the following statements are true? Select all that apply.
+      choices:
+        - "$\\mathbb{E}[1/X] = 3/2$."
+        - "$\\mathbb{E}[X^{-3}]$ is finite."
+        - "$\\operatorname{Var}(1/X) = 3/4$."
+        - "$\\mathbb{E}[1/X] = 1/\\mathbb{E}[X]$."
+      hint: |
+        Apply the law of the unconscious statistician to each function of $X$, and check each integral near $x = 0$.
+      answer: |
+        A and C.
+      solution: |
+        Use the law of the unconscious statistician, $\mathbb{E}[g(X)] = \int_0^1 g(x)\,3x^2\,dx$, for each function.
+
+        **A.** $\mathbb{E}[1/X] = \int_0^1 3x\,dx = 3/2$. True.
+
+        **B.** $\mathbb{E}[X^{-3}] = \int_0^1 3x^{-1}\,dx$, which diverges at $0$ like $3\ln(1/\varepsilon)$. False.
+
+        **C.** $\mathbb{E}[X^{-2}] = \int_0^1 3\,dx = 3$, so
+
+        $$\operatorname{Var}(1/X) = 3 - \left(\frac{3}{2}\right)^2 = \frac{3}{4}$$
+
+        True.
+
+        **D.** $\mathbb{E}[X] = \int_0^1 3x^3\,dx = 3/4$, so $1/\mathbb{E}[X] = 4/3$, which is not $3/2$. False. Jensen's inequality predicts the direction: $g(x) = 1/x$ is convex on $(0, \infty)$, so $\mathbb{E}[1/X] \ge 1/\mathbb{E}[X]$, with equality only when $X$ is constant.
+
+        Moving an expectation through a non-linear function is the error this problem is built to catch; the moments of $1/X$ also depend on how much mass sits near zero, which is why the third one fails to exist.
+
+    - title: "Mean and variance of a lifetime from its survival function"
+      problem: |
+        The lifetime $X$, in years, of a pump has survival function
+
+        $$P(X > x) = \left(1 + \frac{x}{2}\right)^{-3}, \qquad x \ge 0$$
+
+        Use the identities $\mathbb{E}[X] = \int_0^\infty P(X > x)\,dx$ and $\mathbb{E}[X^2] = \int_0^\infty 2x\,P(X > x)\,dx$, valid for non-negative $X$, to find $\mathbb{E}[X]$ and $\operatorname{Var}(X)$. Then say which moments $\mathbb{E}[X^r]$, $r > 0$, are finite.
+      hint: |
+        Substitute $u = x/2$, and use $\int_0^\infty u(1+u)^{-3}\,du = 1/2$.
+      answer: |
+        $\mathbb{E}[X] = 1$, $\mathbb{E}[X^2] = 4$, $\operatorname{Var}(X) = 3$; $\mathbb{E}[X^r]$ is finite exactly when $r < 3$.
+      solution: |
+        **Mean.** Substitute $u = x/2$, $dx = 2\,du$:
+
+        $$\mathbb{E}[X] = \int_0^\infty \left(1+\frac{x}{2}\right)^{-3} dx = 2\int_0^\infty (1+u)^{-3}\,du = 2 \cdot \frac{1}{2} = 1$$
+
+        **Second moment.** With the same substitution, $x = 2u$:
+
+        $$\mathbb{E}[X^2] = \int_0^\infty 2x\left(1+\frac{x}{2}\right)^{-3} dx = \int_0^\infty 2(2u)(1+u)^{-3}\,2\,du = 8\int_0^\infty \frac{u}{(1+u)^3}\,du$$
+
+        Writing $u = (1+u) - 1$ gives $\int_0^\infty u(1+u)^{-3}\,du = 1 - 1/2 = 1/2$, so $\mathbb{E}[X^2] = 4$ and
+
+        $$\operatorname{Var}(X) = 4 - 1^2 = 3$$
+
+        As a check, the density is $f(x) = -\frac{d}{dx}P(X > x) = \frac{3}{2}\left(1 + \frac{x}{2}\right)^{-4}$, and integrating $x f(x)$ and $x^2 f(x)$ directly gives the same $1$ and $4$.
+
+        **Which moments exist.** For large $x$, $P(X > x)$ behaves like $8x^{-3}$. The general identity $\mathbb{E}[X^r] = \int_0^\infty r x^{r-1} P(X > x)\,dx$ then has an integrand like $8r\,x^{r-4}$, which is integrable at infinity exactly when $r < 3$.
+
+        The tail-integral identity skips the density entirely, and the power of $x$ in the tail tells you at a glance how many moments the lifetime has.
+
+    - title: "Expected travel time at a random speed"
+      problem: |
+        A courier rides a $60$ km route. On a given day the average speed $V$ is $40$, $60$, or $120$ km/h, each with probability $1/3$, and the travel time is $T = 60/V$ hours.
+
+        1. Find $\mathbb{E}[T]$.
+        2. Compare it with $60/\mathbb{E}[V]$, and explain the gap with Jensen's inequality.
+      hint: |
+        Compute $\mathbb{E}[1/V]$ first, then decide whether $g(v) = 1/v$ is convex or concave for $v > 0$.
+      answer: |
+        $\mathbb{E}[T] = 1$ hour, while $60/\mathbb{E}[V] = 9/11 \approx 0.818$ hours; Jensen's inequality for the convex $1/v$ guarantees $\mathbb{E}[T] \ge 60/\mathbb{E}[V]$.
+      solution: |
+        **Expected time.**
+
+        $$\mathbb{E}\left[\frac{1}{V}\right] = \frac{1}{3}\left(\frac{1}{40} + \frac{1}{60} + \frac{1}{120}\right) = \frac{1}{3} \cdot \frac{3 + 2 + 1}{120} = \frac{1}{60}$$
+
+        so $\mathbb{E}[T] = 60 \cdot \frac{1}{60} = 1$ hour.
+
+        **The naive answer.** $\mathbb{E}[V] = (40 + 60 + 120)/3 = 220/3 \approx 73.3$ km/h, and
+
+        $$\frac{60}{\mathbb{E}[V]} = \frac{180}{220} = \frac{9}{11} \approx 0.818 \text{ hours} \approx 49 \text{ minutes}$$
+
+        **Why they differ.** $g(v) = 1/v$ has $g''(v) = 2/v^3 > 0$ on $v > 0$, so it is convex there. Jensen's inequality gives $\mathbb{E}[1/V] \ge 1/\mathbb{E}[V]$, so
+
+        $$\mathbb{E}[T] = 60\,\mathbb{E}[1/V] \ge \frac{60}{\mathbb{E}[V]}$$
+
+        with strict inequality because $V$ is not constant. Against the middle day, the slow day is only $20$ km/h slower and costs an extra $0.5$ hours, while the fast day is $60$ km/h faster and saves the same $0.5$ hours, so a drop in speed costs more time than an equal gain saves.
+
+        Plugging an average speed into a formula that is non-linear in speed underestimates the average time; the speed that matches the expected time is the harmonic mean, $60$ km/h here, not the arithmetic mean.
+
+    - title: "Spot the function that is not a moment generating function"
+      problem: |
+        Which of the following functions is not the moment generating function of any random variable?
+      choices:
+        - "$1/(2 - e^t)$ for $t < \\ln 2$"
+        - "$\\exp(3t + t^2)$ for $t \\in \\mathbb{R}$"
+        - "$0.6 + 0.6e^t - 0.2e^{2t}$ for $t \\in \\mathbb{R}$"
+        - "$(e^t - 1)/t$ for $t \\ne 0$, with value $1$ at $t = 0$"
+      hint: |
+        A moment generating function must satisfy $M''(0) = \mathbb{E}[X^2] \ge 0$.
+      answer: |
+        C. It would need $\mathbb{E}[X^2] = M''(0) = -0.2 < 0$.
+      solution: |
+        Check each candidate against a distribution you know, or find a property it violates.
+
+        **A.** The number of failures before the first success in trials with success probability $1/2$ has pmf $(1/2)^{x+1}$ for $x = 0, 1, 2, \dots$ and moment generating function
+
+        $$\sum_{x=0}^\infty e^{tx}\left(\frac{1}{2}\right)^{x+1} = \frac{1/2}{1 - e^t/2} = \frac{1}{2 - e^t}, \qquad e^t < 2$$
+
+        So A is valid.
+
+        **B.** $\exp(3t + t^2) = \exp(\mu t + \sigma^2 t^2/2)$ with $\mu = 3$ and $\sigma^2 = 2$, the moment generating function of $N(3, 2)$. Valid.
+
+        **D.** For $X$ uniform on $(0, 1)$, $\mathbb{E}[e^{tX}] = \int_0^1 e^{tx}\,dx = (e^t - 1)/t$ for $t \ne 0$ and $1$ at $t = 0$. Valid.
+
+        **C.** The function equals $1$ at $t = 0$, which a careless check accepts. But $M''(t) = 0.6e^t - 0.8e^{2t}$, so $M''(0) = -0.2$. A moment generating function has $M''(0) = \mathbb{E}[X^2] \ge 0$, so C is not one. Read as a sum of exponentials, it would put mass $-0.2$ at $x = 2$, which no distribution can do.
+
+        Checking $M(0) = 1$ is necessary but far from sufficient; the derivatives at zero must also be moments that a real distribution can have.
+
+postgrad:
+  classwork:
+    - title: "Prove the tail-integral formula for moments"
+      problem: |
+        Let $X \ge 0$ be a random variable and $r > 0$.
+
+        1. Prove that $\mathbb{E}[X^r] = \int_0^\infty r x^{r-1} P(X > x)\,dx$, where both sides may be $+\infty$.
+        2. Deduce that if $P(X > x) \le C x^{-a}$ for all $x \ge x_0$, with constants $C, a, x_0 > 0$, then $\mathbb{E}[X^r] < \infty$ for every $0 < r < a$.
+        3. Show that the conclusion can fail at $r = a$: for the Pareto survival function $P(X > x) = x^{-a}$ on $x \ge 1$, compute $\mathbb{E}[X^r]$ for $r < a$ and show that $\mathbb{E}[X^a] = \infty$.
+      answer: |
+        The identity follows from Tonelli's theorem; a tail $O(x^{-a})$ gives finite moments of every order below $a$; for the Pareto, $\mathbb{E}[X^r] = a/(a-r)$ for $r < a$ and $\mathbb{E}[X^a] = \infty$.
+      solution: |
+        **Part 1.** For each outcome, $X^r = \int_0^X r x^{r-1}\,dx = \int_0^\infty r x^{r-1}\,\mathbf{1}\{x < X\}\,dx$. The integrand $(x, \omega) \mapsto r x^{r-1}\mathbf{1}\{x < X(\omega)\}$ is non-negative and jointly measurable, so Tonelli's theorem lets you exchange $\mathbb{E}$ and $\int dx$ with no integrability assumption:
+
+        $$\mathbb{E}[X^r] = \int_0^\infty r x^{r-1}\,\mathbb{E}\left[\mathbf{1}\{X > x\}\right] dx = \int_0^\infty r x^{r-1} P(X > x)\,dx$$
+
+        The equality holds in $[0, \infty]$, so if one side is infinite, so is the other. With $r = 1$ this is $\mathbb{E}[X] = \int_0^\infty P(X > x)\,dx$.
+
+        **Part 2.** Split the integral at $x_0$. On $[0, x_0]$, $P(X > x) \le 1$, so that piece is at most $\int_0^{x_0} r x^{r-1}\,dx = x_0^r < \infty$. On $[x_0, \infty)$,
+
+        $$\int_{x_0}^\infty r x^{r-1} P(X > x)\,dx \le rC\int_{x_0}^\infty x^{r-a-1}\,dx = \frac{rC}{a-r}\,x_0^{r-a} < \infty$$
+
+        because $r - a - 1 < -1$. Hence $\mathbb{E}[X^r] < \infty$.
+
+        **Part 3.** Here $P(X > x) = 1$ for $x < 1$ and $x^{-a}$ for $x \ge 1$. For $r < a$,
+
+        $$\mathbb{E}[X^r] = \int_0^1 r x^{r-1}\,dx + \int_1^\infty r x^{r-a-1}\,dx = 1 + \frac{r}{a-r} = \frac{a}{a-r}$$
+
+        At $r = a$ the second integral is $\int_1^\infty a x^{-1}\,dx = \infty$, so $\mathbb{E}[X^a] = \infty$. The bound in part 2 therefore cannot be extended to $r = a$.
+
+        A polynomial tail of order $a$ buys moments of every order strictly below $a$ and no more, and the proof needs nothing beyond non-negativity because Tonelli's theorem asks for nothing else.
+
+    - title: "When does a vanishing spike keep its expectation"
+      problem: |
+        Let $U \sim \text{Uniform}(0, 1)$, fix $a > 0$, and define $X_n = n^a\,\mathbf{1}\{U \le 1/n\}$ for $n = 1, 2, \dots$.
+
+        1. Show that $X_n \to 0$ almost surely, and compute $\mathbb{E}[X_n]$.
+        2. For $a < 1$, find an integrable $Y$ with $|X_n| \le Y$ for every $n$, and confirm that the dominated convergence theorem gives the right limit.
+        3. For $a = 1$, show that $\lim_n \mathbb{E}[X_n] \ne \mathbb{E}[\lim_n X_n]$, identify which theorem gives only an inequality, and show directly that $\{X_n\}$ is not uniformly integrable.
+      answer: |
+        $\mathbb{E}[X_n] = n^{a-1}$; for $a < 1$, $Y = U^{-a}$ dominates and $\mathbb{E}[X_n] \to 0$; for $a = 1$, $\mathbb{E}[X_n] = 1$ for every $n$ while the limit is $0$, Fatou's lemma is strict, and uniform integrability fails.
+      solution: |
+        **Part 1.** Fix an outcome with $U > 0$, which has probability one. Once $n > 1/U$, the indicator is $0$, so $X_n = 0$ for all large $n$. Hence $X_n \to 0$ almost surely. Also $\mathbb{E}[X_n] = n^a P(U \le 1/n) = n^{a-1}$.
+
+        **Part 2.** If $U \le 1/n$ then $n \le 1/U$, so $n^a \le U^{-a}$. On the complementary event $X_n = 0$. Hence $0 \le X_n \le Y := U^{-a}$ for every $n$, and for $a < 1$,
+
+        $$\mathbb{E}[Y] = \int_0^1 u^{-a}\,du = \frac{1}{1-a} < \infty$$
+
+        Dominated convergence gives $\mathbb{E}[X_n] \to \mathbb{E}[0] = 0$, which matches $n^{a-1} \to 0$.
+
+        **Part 3.** With $a = 1$, $\mathbb{E}[X_n] = 1$ for every $n$, while $\lim_n X_n = 0$ almost surely. So $\lim_n \mathbb{E}[X_n] = 1 \ne 0 = \mathbb{E}[\lim_n X_n]$. The dominating candidate $U^{-1}$ has $\mathbb{E}[U^{-1}] = \infty$, so dominated convergence does not apply. The sequence is not monotone, so monotone convergence does not apply either. Fatou's lemma still holds and is strict:
+
+        $$\mathbb{E}\left[\liminf_n X_n\right] = 0 < 1 = \liminf_n \mathbb{E}[X_n]$$
+
+        For uniform integrability, fix any $M > 0$ and take $n > M$. On $\{U \le 1/n\}$, $X_n = n > M$, so
+
+        $$\mathbb{E}\left[X_n\,\mathbf{1}\{X_n > M\}\right] = n \cdot \frac{1}{n} = 1$$
+
+        Hence $\sup_n \mathbb{E}[X_n\mathbf{1}\{X_n > M\}] = 1$ for every $M$, which does not tend to $0$. The family is not uniformly integrable. For $a > 1$ the expectations diverge, which is a worse failure of the same kind.
+
+        The threshold $a = 1$ is exactly where the natural envelope $U^{-a}$ stops being integrable, which shows that the dominating function is the content of the theorem, not a formality.
+
+    - title: "Moments, moment generating functions, and characteristic functions"
+      problem: |
+        Let $X$ be a real random variable with characteristic function $\varphi_X(t) = \mathbb{E}[e^{itX}]$. Which of the following statements are true? Select all that apply.
+      choices:
+        - "If $\\mathbb{E}|X|^3 < \\infty$, then $\\mathbb{E}[X^2] < \\infty$."
+        - "If $M_X(t) = \\mathbb{E}[e^{tX}] < \\infty$ for all $|t| < h$, for some $h > 0$, then $\\mathbb{E}|X|^k < \\infty$ for every $k \\ge 1$."
+        - "If $\\mathbb{E}|X|^k < \\infty$ for every $k \\ge 1$, then $M_X(t)$ is finite on some open interval around $0$."
+        - "$\\varphi_X(t)$ is real for every $t$ if and only if $X$ and $-X$ have the same distribution."
+      answer: |
+        A, B, and D. C fails for the lognormal distribution.
+      solution: |
+        **A is true.** On a probability space, Jensen's inequality with the convex map $y \mapsto y^{3/2}$ applied to $Y = X^2$ gives $(\mathbb{E}[X^2])^{3/2} \le \mathbb{E}|X|^3 < \infty$. This is the nesting $L^3 \subseteq L^2$.
+
+        **B is true.** Fix $0 < s < h$. For every $x$ and $k$, $e^{s|x|} \ge (s|x|)^k/k!$, and $e^{s|x|} \le e^{sx} + e^{-sx}$. So
+
+        $$\mathbb{E}|X|^k \le \frac{k!}{s^k}\,\mathbb{E}\left[e^{s|X|}\right] \le \frac{k!}{s^k}\left(M_X(s) + M_X(-s)\right) < \infty$$
+
+        **C is false.** Let $X = e^Z$ with $Z \sim N(0, 1)$. Then $\mathbb{E}[X^k] = \mathbb{E}[e^{kZ}] = e^{k^2/2} < \infty$ for every $k$. For any $t > 0$ and any $k$, $e^{tX} \ge (tX)^k/k!$, so
+
+        $$M_X(t) \ge \frac{t^k e^{k^2/2}}{k!}$$
+
+        The logarithm of the right side is $k^2/2 + k\ln t - \ln k! \ge k^2/2 + k\ln t - k\ln k$, which tends to $\infty$ as $k \to \infty$. So $M_X(t) = \infty$ for every $t > 0$, and no open interval around $0$ works.
+
+        **D is true.** $\overline{\varphi_X(t)} = \mathbb{E}[e^{-itX}] = \varphi_{-X}(t)$. So $\varphi_X$ is real for every $t$ exactly when $\varphi_X = \varphi_{-X}$. By the uniqueness theorem for characteristic functions, that holds exactly when $X$ and $-X$ have the same distribution.
+
+        A finite moment generating function near zero is strictly stronger than having every moment, and the characteristic function is the tool that works without either assumption.
+
+  homework:
+    - title: "Lyapunov's inequality and the norms of an exponential variable"
+      problem: |
+        1. Prove Lyapunov's inequality: for any random variable $X$ and $0 < r < s$, $\left(\mathbb{E}|X|^r\right)^{1/r} \le \left(\mathbb{E}|X|^s\right)^{1/s}$, where the right side may be $+\infty$.
+        2. For $X \sim \text{Exponential}(1)$, compute $\|X\|_r = (\mathbb{E}|X|^r)^{1/r}$ for $r = 1, 2, 3, 4$ and confirm that the values increase.
+      hint: |
+        Apply Jensen's inequality to $Y = |X|^r$ with the convex function $y \mapsto y^{s/r}$ on $[0, \infty)$.
+      answer: |
+        $\|X\|_r = \Gamma(r+1)^{1/r}$, which gives $1$, $\sqrt2 \approx 1.414$, $6^{1/3} \approx 1.817$, and $24^{1/4} \approx 2.213$.
+      solution: |
+        **Part 1.** If $\mathbb{E}|X|^s = \infty$ there is nothing to prove, so assume it is finite. Let $Y = |X|^r \ge 0$ and $\phi(y) = y^{s/r}$. Because $s/r > 1$, $\phi$ is convex on $[0, \infty)$. Jensen's inequality on the probability space gives
+
+        $$\left(\mathbb{E}|X|^r\right)^{s/r} = \phi(\mathbb{E}[Y]) \le \mathbb{E}[\phi(Y)] = \mathbb{E}|X|^s$$
+
+        The right side is finite, so $\mathbb{E}|X|^r$ is finite too. Raising both sides to the power $1/s$ gives $(\mathbb{E}|X|^r)^{1/r} \le (\mathbb{E}|X|^s)^{1/s}$.
+
+        **Part 2.** $\mathbb{E}[X^r] = \int_0^\infty x^r e^{-x}\,dx = \Gamma(r+1)$, so $\|X\|_r = \Gamma(r+1)^{1/r}$. For integer $r$, $\Gamma(r+1) = r!$:
+
+        $$\|X\|_1 = 1, \quad \|X\|_2 = \sqrt{2} \approx 1.414, \quad \|X\|_3 = 6^{1/3} \approx 1.817, \quad \|X\|_4 = 24^{1/4} \approx 2.213$$
+
+        The values increase, as part 1 requires.
+
+        The proof uses $P(\Omega) = 1$ inside Jensen's inequality, and that is the whole reason $L^s \subseteq L^r$ on a probability space; on a space with infinite measure the ordering fails.
+
+    - title: "Cantelli's one-sided inequality and a distribution that attains it"
+      problem: |
+        Let $X$ have mean $0$ and finite variance $\sigma^2$, and let $a > 0$.
+
+        1. Prove Cantelli's inequality, $P(X \ge a) \le \dfrac{\sigma^2}{\sigma^2 + a^2}$.
+        2. Show that the bound is attained by a two-point distribution with mean $0$ and variance $\sigma^2$.
+        3. For $\sigma = 1$ and $a = 2$, compare the bound with what Chebyshev's inequality gives for $P(X \ge 2)$.
+      hint: |
+        For any $u \ge 0$, $X \ge a$ implies $(X + u)^2 \ge (a + u)^2$; apply Markov's inequality and choose $u$ to minimise the bound.
+      answer: |
+        $P(X \ge a) \le \sigma^2/(\sigma^2 + a^2)$, with equality when $X$ takes $a$ with probability $\sigma^2/(\sigma^2+a^2)$ and $-\sigma^2/a$ otherwise; for $\sigma = 1$, $a = 2$, Cantelli gives $1/5$ against Chebyshev's $1/4$.
+      solution: |
+        **Part 1.** Fix $u \ge 0$. Because $a + u > 0$, the event $X \ge a$ implies $X + u \ge a + u > 0$, and so $(X + u)^2 \ge (a+u)^2$. Markov's inequality applied to $(X+u)^2$ gives
+
+        $$P(X \ge a) \le \frac{\mathbb{E}[(X+u)^2]}{(a+u)^2} = \frac{\sigma^2 + u^2}{(a+u)^2}$$
+
+        using $\mathbb{E}[X] = 0$. Setting the derivative of $g(u) = (\sigma^2 + u^2)/(a+u)^2$ to zero gives $u(a + u) - (\sigma^2 + u^2) = 0$, so $u^* = \sigma^2/a$. Then
+
+        $$g(u^*) = \frac{\sigma^2 + \sigma^4/a^2}{(a + \sigma^2/a)^2} = \frac{\sigma^2(a^2 + \sigma^2)/a^2}{(a^2 + \sigma^2)^2/a^2} = \frac{\sigma^2}{\sigma^2 + a^2}$$
+
+        **Part 2.** Let $q = \sigma^2/(\sigma^2 + a^2)$, and let $X = a$ with probability $q$ and $X = -\sigma^2/a$ with probability $1 - q = a^2/(\sigma^2 + a^2)$. Then
+
+        $$\mathbb{E}[X] = \frac{a\sigma^2}{\sigma^2 + a^2} - \frac{\sigma^2}{a}\cdot\frac{a^2}{\sigma^2 + a^2} = 0, \qquad \mathbb{E}[X^2] = \frac{a^2\sigma^2}{\sigma^2 + a^2} + \frac{\sigma^4}{a^2}\cdot\frac{a^2}{\sigma^2 + a^2} = \sigma^2$$
+
+        and $P(X \ge a) = q$, so the bound holds with equality.
+
+        **Part 3.** With $\sigma = 1$, $a = 2$, Cantelli gives $1/(1 + 4) = 1/5$. Chebyshev bounds $P(|X| \ge 2) \le 1/4$, and that is the best it offers for the one-sided event.
+
+        Chebyshev spends its bound on both tails at once, so for a one-sided question Cantelli is sharper, and part 2 shows that nothing better is possible from a mean and a variance alone.
+
+    - title: "The lognormal has every moment and no moment generating function"
+      problem: |
+        Let $X = e^Z$ with $Z \sim N(0, 1)$.
+
+        1. Show that $\mathbb{E}[X^k] = e^{k^2/2}$ for every integer $k \ge 1$.
+        2. Show that $\mathbb{E}[e^{tX}] = \infty$ for every $t > 0$.
+        3. Evaluate the Carleman sum $\sum_{k=1}^\infty \left(\mathbb{E}[X^{2k}]\right)^{-1/(2k)}$, and say what its value does and does not tell you about moment determinacy.
+      hint: |
+        For part 1, use the moment generating function of $Z$. For part 2, bound $e^{tX}$ below by one term of its power series.
+      answer: |
+        $\mathbb{E}[X^k] = e^{k^2/2}$; $M_X(t) = \infty$ for all $t > 0$; the Carleman sum is $\sum_k e^{-k} = 1/(e - 1) \approx 0.582 < \infty$, so Carleman's sufficient condition fails, which is consistent with indeterminacy but does not prove it.
+      solution: |
+        **Part 1.** $\mathbb{E}[X^k] = \mathbb{E}[e^{kZ}] = M_Z(k) = e^{k^2/2}$, using $M_Z(t) = e^{t^2/2}$ for the standard normal, which is finite for every real $t$.
+
+        **Part 2.** Fix $t > 0$. Every term of $e^{tX} = \sum_j (tX)^j/j!$ is non-negative, so $e^{tX} \ge (tX)^k/k!$ for each $k$. Taking expectations,
+
+        $$\mathbb{E}[e^{tX}] \ge \frac{t^k e^{k^2/2}}{k!} \qquad \text{for every } k$$
+
+        Because $k! \le k^k$, the logarithm of the right side is at least $k^2/2 + k\ln t - k\ln k$, and this tends to $\infty$ as $k \to \infty$. So $\mathbb{E}[e^{tX}] = \infty$. For $t < 0$ the expectation is finite because $e^{tX} \le 1$, but no open interval around $0$ has a finite moment generating function.
+
+        **Part 3.** $\mathbb{E}[X^{2k}] = e^{(2k)^2/2} = e^{2k^2}$, so $(\mathbb{E}[X^{2k}])^{-1/(2k)} = e^{-k}$ and
+
+        $$\sum_{k=1}^\infty e^{-k} = \frac{e^{-1}}{1 - e^{-1}} = \frac{1}{e - 1} \approx 0.582$$
+
+        The sum converges, so Carleman's condition, which needs divergence, fails. Carleman's condition is sufficient for determinacy, not necessary, so this failure does not by itself prove that other distributions share these moments. Heyde's construction is what proves it.
+
+        Moments that grow like $e^{k^2/2}$ grow too fast for the series $\sum_k \mathbb{E}[X^k]t^k/k!$ to converge, and that one fact explains both the missing moment generating function and the failed Carleman test.
+
+    - title: "A series test for the existence of a mean"
+      problem: |
+        For any random variable $X$, prove the bounds
+
+        $$\sum_{n=1}^\infty P(|X| \ge n) \le \mathbb{E}|X| \le 1 + \sum_{n=1}^\infty P(|X| \ge n)$$
+
+        and deduce that $\mathbb{E}|X| < \infty$ if and only if the series converges. Then use the test to show that a standard Cauchy variable, with $P(|X| \ge x) = \frac{2}{\pi}\arctan(1/x)$ for $x > 0$, has no mean.
+      hint: |
+        Write $\mathbb{E}|X| = \int_0^\infty P(|X| > x)\,dx$, split the integral over $[n, n+1)$, and bound the integrand on each piece.
+      answer: |
+        Both bounds follow from the tail-integral formula; for the Cauchy, $P(|X| \ge n) \ge 1/(2n)$, so the series diverges like the harmonic series and $\mathbb{E}|X| = \infty$.
+      solution: |
+        **Part 1.** By the tail-integral formula for the non-negative $|X|$,
+
+        $$\mathbb{E}|X| = \int_0^\infty P(|X| > x)\,dx = \sum_{n=0}^\infty \int_n^{n+1} P(|X| > x)\,dx$$
+
+        For $x \in [n, n+1)$, monotonicity of the tail gives $P(|X| \ge n+1) \le P(|X| > x) \le P(|X| \ge n)$. Each interval has length $1$, so
+
+        $$\sum_{n=0}^\infty P(|X| \ge n+1) \le \mathbb{E}|X| \le \sum_{n=0}^\infty P(|X| \ge n)$$
+
+        The left sum is $\sum_{n=1}^\infty P(|X| \ge n)$. The right sum is $P(|X| \ge 0) + \sum_{n=1}^\infty P(|X| \ge n) = 1 + \sum_{n=1}^\infty P(|X| \ge n)$. Both bounds hold in $[0, \infty]$, so $\mathbb{E}|X|$ is finite exactly when the series is.
+
+        **Part 2.** $\arctan$ is concave on $[0, 1]$ with $\arctan 0 = 0$ and $\arctan 1 = \pi/4$, so $\arctan y \ge (\pi/4)\,y$ for $y \in [0, 1]$. With $y = 1/n$,
+
+        $$P(|X| \ge n) = \frac{2}{\pi}\arctan\frac{1}{n} \ge \frac{2}{\pi}\cdot\frac{\pi}{4n} = \frac{1}{2n}$$
+
+        The series $\sum_n 1/(2n)$ diverges, so $\sum_n P(|X| \ge n) = \infty$ and $\mathbb{E}|X| = \infty$ by part 1. The Cauchy distribution has no mean.
+
+        The test turns a question about an integral into a question about a tail sequence, and a tail that decays only like $1/n$ is exactly the borderline case that fails.
+
+    - title: "Optimise a Chernoff bound for a Poisson tail"
+      problem: |
+        Let $X \sim \text{Poisson}(\lambda)$ and $a > \lambda$. Starting from $P(X \ge a) \le e^{-ta}M_X(t)$ for $t > 0$, derive the optimised bound $P(X \ge a) \le e^{-\lambda}\left(e\lambda/a\right)^a$. For $\lambda = 2$ and $a = 6$, which value does it give?
+      choices:
+        - "$e^4/729 \\approx 0.0749$"
+        - "$1/8 = 0.125$"
+        - "$1/3 \\approx 0.333$"
+        - "$e^{-2}\\,2^6/6! \\approx 0.0120$"
+      hint: |
+        Minimise the exponent $-ta + \lambda(e^t - 1)$ over $t > 0$.
+      answer: |
+        A. The bound is $e^4/729 \approx 0.0749$, against the exact $P(X \ge 6) \approx 0.0166$.
+      solution: |
+        **The starting inequality.** For $t > 0$, $x \mapsto e^{tx}$ is increasing, so $\{X \ge a\} = \{e^{tX} \ge e^{ta}\}$. Markov's inequality gives $P(X \ge a) \le e^{-ta}\,\mathbb{E}[e^{tX}]$.
+
+        **Optimise.** With $M_X(t) = \exp(\lambda(e^t - 1))$, the bound is $\exp(h(t))$ with $h(t) = -ta + \lambda(e^t - 1)$. Then $h'(t) = -a + \lambda e^t = 0$ at $e^{t^*} = a/\lambda$, which is positive because $a > \lambda$. $h'' > 0$, so this is the minimum, and
+
+        $$h(t^*) = -a\ln\frac{a}{\lambda} + a - \lambda \quad\Longrightarrow\quad P(X \ge a) \le e^{-\lambda}\left(\frac{e\lambda}{a}\right)^a$$
+
+        **Evaluate.** With $\lambda = 2$, $a = 6$:
+
+        $$e^{-2}\left(\frac{2e}{6}\right)^6 = e^{-2}\,\frac{e^6}{3^6} = \frac{e^4}{729} \approx 0.0749$$
+
+        The other choices are other quantities. B is Chebyshev's bound $\operatorname{Var}(X)/4^2 = 2/16$. C is Markov's bound $\mathbb{E}[X]/6$. D is the single probability $P(X = 6)$, which is smaller than the tail $P(X \ge 6) \approx 0.0166$ and so cannot bound it.
+
+        The Chernoff bound uses the whole moment generating function rather than one or two moments, which is why it beats Chebyshev here and decays exponentially in $a$, while the polynomial bounds decay only like $1/a$ or $1/a^2$.

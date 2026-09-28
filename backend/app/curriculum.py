@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import frontmatter
+import yaml
 
 from .config import get_settings
 
@@ -71,6 +72,48 @@ def _questions(value: Any) -> list[dict[str, str]]:
     return out
 
 
+PROBLEM_KINDS = ("classwork", "homework")
+
+
+def _problems(value: Any) -> dict[str, list[dict[str, Any]]]:
+    """One tier's classwork and homework, dropping any problem missing a part.
+
+    A problem the reader cannot finish, because its answer or its working is
+    absent, is worse than no problem, so it never reaches the page.
+    """
+    out: dict[str, list[dict[str, Any]]] = {kind: [] for kind in PROBLEM_KINDS}
+    if not isinstance(value, dict):
+        return out
+    for kind in PROBLEM_KINDS:
+        items = value.get(kind)
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            fields = {f: item.get(f) for f in ("title", "problem", "answer", "solution")}
+            if not all(isinstance(v, str) and v.strip() for v in fields.values()):
+                continue
+            problem: dict[str, Any] = {k: v.strip() for k, v in fields.items()}
+            hint = item.get("hint")
+            problem["hint"] = hint.strip() if isinstance(hint, str) and hint.strip() else None
+            choices = item.get("choices")
+            problem["choices"] = (
+                [str(c).strip() for c in choices] if isinstance(choices, list) else []
+            )
+            out[kind].append(problem)
+    return out
+
+
+def _load_problems(directory: Path) -> dict[str, Any]:
+    """The chapter's `problems.yaml`, keyed by tier, or nothing when it is absent."""
+    path = directory / "problems.yaml"
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
 def _minutes(value: Any) -> dict[str, int]:
     if not isinstance(value, dict):
         return {}
@@ -86,7 +129,9 @@ def _chapters_dir() -> Path:
     return get_settings().content_dir / "chapters"
 
 
-def _load_tier(directory: Path, tier: str) -> dict[str, Any] | None:
+def _load_tier(
+    directory: Path, tier: str, problems: dict[str, Any]
+) -> dict[str, Any] | None:
     path = directory / f"{tier}.md"
     if not path.is_file():
         return None
@@ -98,6 +143,7 @@ def _load_tier(directory: Path, tier: str) -> dict[str, Any] | None:
         "minutes": meta.get("minutes"),
         "sources": _text_list(meta.get("sources", [])),
         "questions": _questions(meta.get("questions", [])),
+        "problems": _problems(problems.get(tier)),
         "body": post.content,
     }
 
@@ -118,9 +164,10 @@ def load_chapters() -> list[dict[str, Any]]:
         meta = dict(post.metadata)
         slug = str(meta.get("slug") or directory.name)
 
+        problems = _load_problems(directory)
         tiers = {}
         for tier in TIERS:
-            loaded = _load_tier(directory, tier)
+            loaded = _load_tier(directory, tier, problems)
             if loaded is not None:
                 tiers[tier] = loaded
 
@@ -207,7 +254,12 @@ def search(query: str, limit: int = 20) -> list[dict[str, Any]]:
         ).lower()
         matched_tiers = []
         for tier, loaded in chapter["tiers"].items():
-            text = shared + " " + loaded["body"].lower()
+            worked = " ".join(
+                problem["title"] + " " + problem["problem"]
+                for kind in PROBLEM_KINDS
+                for problem in loaded["problems"][kind]
+            )
+            text = f"{shared} {loaded['body']} {worked}".lower()
             if all(term in text for term in terms):
                 matched_tiers.append(tier)
         if not matched_tiers and not all(term in shared for term in terms):

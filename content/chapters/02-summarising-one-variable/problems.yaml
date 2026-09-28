@@ -1,0 +1,597 @@
+undergrad:
+  classwork:
+    - title: "Quartiles, median, and spread of a heavy-tailed density"
+      problem: |
+        The time, in minutes, that a support ticket stays open beyond its first
+        minute has density $f(x) = 4/x^5$ for $x > 1$ and $0$ otherwise. Which of
+        the following statements are true? Select all that apply.
+      choices:
+        - "The median is $2^{1/4}$."
+        - "The lower quartile is $(3/4)^{1/4}$."
+        - "The coefficient of variation $\\sigma/\\mu$ is $\\sqrt{2}/4$."
+        - "The mean is smaller than the median."
+      answer: |
+        A and C.
+      solution: |
+        Start with the distribution function. For $x > 1$,
+        $F(x) = \int_1^x 4t^{-5}\,dt = 1 - x^{-4}$.
+
+        **A.** Solve $1 - x^{-4} = 1/2$: $x^4 = 2$, so the median is
+        $2^{1/4} \approx 1.189$. True.
+
+        **B.** Solve $1 - x^{-4} = 1/4$: $x^{-4} = 3/4$, so $x^4 = 4/3$ and
+        $Q_1 = (4/3)^{1/4} \approx 1.075$. The stated value
+        $(3/4)^{1/4} \approx 0.931$ lies below 1, outside the support, which is a
+        quick sign that the inversion was done upside down. False.
+
+        **C.** The moments are
+        $\mu = \int_1^\infty x \cdot 4x^{-5}\,dx = 4/3$ and
+        $\mathbb{E}[X^2] = \int_1^\infty 4x^{-3}\,dx = 2$, so
+        $\sigma^2 = 2 - 16/9 = 2/9$ and $\sigma = \sqrt{2}/3$. Then
+        $\sigma/\mu = (\sqrt{2}/3)/(4/3) = \sqrt{2}/4 \approx 0.354$. True.
+
+        **D.** $\mu = 4/3 \approx 1.333$ exceeds the median $1.189$. False. The
+        density is decreasing, so the mode is at 1, and the order
+        mode < median < mean is the signature of right skew.
+
+        Choice B catches the most common inversion error: set $F(x) = p$ and
+        solve for $x$, then check that the answer lies in the support.
+    - title: "Sample variance under a change of units"
+      problem: |
+        Five noon temperatures, in degrees Celsius, are 12, 15, 9, 18, and 16.
+
+        1. Compute $\bar x$, the median, $s^2$ (dividing by $n - 1$), and $s$.
+        2. Convert each reading to Fahrenheit with $F = 1.8C + 32$ and find the
+           same four summaries without recomputing from the raw values.
+        3. Show that the $z$-scores are the same in both units.
+      answer: |
+        In Celsius, $\bar x = 14$, the median is 15, $s^2 = 12.5$, and $s \approx 3.536$. In Fahrenheit, $\bar x = 57.2$, the median is 59, $s^2 = 40.5$, and $s \approx 6.364$. The $z$-scores are unchanged.
+      solution: |
+        **Celsius.** $\bar x = (12 + 15 + 9 + 18 + 16)/5 = 70/5 = 14$. Sorted,
+        the data are 9, 12, 15, 16, 18, so the median is 15. The deviations are
+        $-2, 1, -5, 4, 2$, with squares $4, 1, 25, 16, 4$ summing to 50. So
+        $s^2 = 50/4 = 12.5$ and $s = \sqrt{12.5} \approx 3.536$.
+
+        **Fahrenheit.** For $y_i = a + bx_i$ with $a = 32$ and $b = 1.8$, every
+        deviation scales by $b$: $y_i - \bar y = b(x_i - \bar x)$. So
+        $\bar y = 32 + 1.8 \times 14 = 57.2$, the median is
+        $32 + 1.8 \times 15 = 59$, $s_y^2 = b^2 s_x^2 = 3.24 \times 12.5 = 40.5$,
+        and $s_y = |b|s_x = 1.8 \times 3.536 \approx 6.364$. The shift of 32
+        moves the centre and leaves the spread alone.
+
+        **$z$-scores.**
+        $z_i = \frac{y_i - \bar y}{s_y} = \frac{b(x_i - \bar x)}{|b|s_x} = \frac{x_i - \bar x}{s_x}$
+        for $b > 0$. For example, the 9 °C reading has $z = -5/3.536 \approx -1.414$
+        in both units.
+
+        Location summaries follow the whole affine map, spread summaries follow
+        only the scale factor, and a $z$-score follows neither, which is why it
+        is the right currency for comparing readings across units.
+    - title: "Chebyshev's bound against an exact exponential tail"
+      problem: |
+        Let $X$ be exponential with mean 1, so $\mu = 1$ and $\sigma = 1$.
+
+        1. Compute $P(|X - \mu| \ge 2\sigma)$ exactly and compare it with
+           Chebyshev's bound.
+        2. Construct a distribution with mean 0 and variance 1 for which
+           $P(|X| \ge 2) = 1/4$ exactly, which shows Chebyshev's bound at $k = 2$
+           cannot be improved without further assumptions.
+      answer: |
+        The exact probability is $e^{-3} \approx 0.050$, against the bound $1/4$. The three-point distribution with $P(X = \pm 2) = 1/8$ and $P(X = 0) = 3/4$ attains the bound.
+      solution: |
+        **Exact tail.** $|X - 1| \ge 2$ means $X \ge 3$ or $X \le -1$. The
+        exponential puts no mass below 0, so
+        $P(|X - 1| \ge 2) = P(X \ge 3) = e^{-3} \approx 0.0498$.
+
+        **Bound.** Chebyshev's inequality with $k = 2$ gives
+        $P(|X - \mu| \ge 2\sigma) \le 1/4$. The bound is five times the truth
+        here.
+
+        **A distribution that attains it.** Put mass $1/8$ at $-2$, mass $1/8$ at
+        $2$, and mass $3/4$ at 0. The mean is
+        $-2/8 + 2/8 + 0 = 0$ by symmetry. The variance is
+        $\mathbb{E}[X^2] = 4/8 + 4/8 = 1$. Then
+        $P(|X| \ge 2) = 1/8 + 1/8 = 1/4$, which equals the bound.
+
+        The proof of Chebyshev's inequality applies Markov's inequality to
+        $(X - \mu)^2$, and Markov's inequality is tight only when the mass sits
+        at 0 and at the threshold. The three-point distribution does exactly
+        that, so Chebyshev is sharp over all finite-variance distributions and
+        loose for any particular smooth one.
+  homework:
+    - title: "Ordering the mean, median, and mode of a frequency table"
+      problem: |
+        A survey records the number of people living in each of 40 flats, with
+        the following frequencies:
+
+        | People | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | Flats | 6 | 11 | 9 | 7 | 4 | 3 |
+
+        Which ordering of the mean, median, and mode is correct?
+      choices:
+        - "mean < median < mode"
+        - "median < mode < mean"
+        - "mode < mean < median"
+        - "mode < median < mean"
+      hint: "With 40 values, the median is the average of the 20th and 21st sorted values."
+      answer: |
+        D. The mode is 2, the median is 3, and the mean is $3.025$.
+      solution: |
+        **Mode.** The largest frequency is 11, at 2 people, so the mode is 2.
+
+        **Median.** The cumulative frequencies are 6, 17, 26, 33, 37, and 40.
+        The 20th and 21st values both fall in the block from the 18th to the
+        26th value, which is the value 3. So the median is 3.
+
+        **Mean.**
+
+        $$\bar x = \frac{1 \cdot 6 + 2 \cdot 11 + 3 \cdot 9 + 4 \cdot 7 + 5 \cdot 4 + 6 \cdot 3}{40} = \frac{6 + 22 + 27 + 28 + 20 + 18}{40} = \frac{121}{40} = 3.025$$
+
+        So mode $= 2$ < median $= 3$ < mean $= 3.025$.
+
+        The mean clears the median by a narrow margin, and the right tail of large flats
+        is what pulls it past; a single extra six-person flat moves the mean
+        further while the median stays at 3.
+    - title: "How many corrupted values break the mean and the median"
+      problem: |
+        Eleven delivery times, in minutes, are 12, 14, 15, 15, 16, 18, 19, 21,
+        22, 24, and 90. The value 90 is a logging error.
+
+        1. Compute the mean and the median, then recompute both after replacing
+           90 with the correct value, 25.
+        2. An adversary may replace any $m$ of the original eleven values with
+           arbitrary numbers. Find the smallest $m$ that lets the adversary make
+           the mean arbitrarily large, and the smallest $m$ that does the same
+           for the median.
+        3. State the finite-sample breakdown point of each estimator for this
+           sample.
+      hint: "The median is the 6th of 11 sorted values, so ask how many values must be moved to control the 6th position."
+      answer: |
+        With 90 the mean is $266/11 \approx 24.18$ and the median is 18. With 25 the mean is $201/11 \approx 18.27$ and the median is still 18. The mean breaks with $m = 1$ and the median with $m = 6$, so the breakdown points are $1/11$ and $6/11$.
+      solution: |
+        **Summaries.** The sum is 266, so $\bar x = 266/11 \approx 24.18$. The
+        median is the 6th sorted value, 18. Replacing 90 with 25 reduces the sum
+        by 65 to 201, so $\bar x = 201/11 \approx 18.27$. The 6th sorted value is
+        still 18.
+
+        **Mean.** Replace one value with $M$. The mean contains $M/11$, which
+        grows without bound as $M \to \infty$. So $m = 1$ suffices.
+
+        **Median.** The median is the 6th smallest of 11 values. If the
+        adversary moves $m \le 5$ values, at least 6 genuine values remain. If
+        the corrupted values go high, the 6th smallest value is one of the 6
+        genuine ones, so it is at most 90. If they go low, the 6th smallest value
+        is still at least the smallest genuine value, 12. Either way the median
+        stays in $[12, 90]$. With $m = 6$, the adversary sets six values to $M$,
+        the 6th smallest of the sample is $M$, and the median follows it to
+        infinity.
+
+        **Breakdown points.** $\epsilon^* = 1/11$ for the mean and $6/11$ for the
+        median. As $n$ grows these tend to $0$ and $1/2$.
+
+        The logging error moved the mean by nearly 6 minutes and the median by
+        nothing, which is the breakdown point showing up in a single sample.
+    - title: "Bias and mean squared error of the divide-by-n variance"
+      problem: |
+        Let $X_1, \dots, X_5$ be a random sample from $N(\mu, 20)$. Compare
+        $S^2 = \frac{1}{4}\sum_i (X_i - \bar X)^2$ with
+        $m_2 = \frac{1}{5}\sum_i (X_i - \bar X)^2$. You may use the normal-theory
+        result $\operatorname{Var}(S^2) = 2\sigma^4/(n-1)$.
+
+        1. Find $\mathbb{E}[m_2]$ and its bias.
+        2. Find $\operatorname{MSE}(S^2)$ and $\operatorname{MSE}(m_2)$.
+        3. Which estimator has the smaller mean squared error?
+      hint: "Write $m_2 = \\frac{n-1}{n}S^2$ and use $\\operatorname{Var}(cT) = c^2\\operatorname{Var}(T)$."
+      answer: |
+        $\mathbb{E}[m_2] = 16$, a bias of $-4$. $\operatorname{MSE}(S^2) = 200$ and $\operatorname{MSE}(m_2) = 144$, so the biased $m_2$ has the smaller mean squared error.
+      solution: |
+        **Bias.** $m_2 = \frac{n-1}{n}S^2 = 0.8\,S^2$, and $\mathbb{E}[S^2] = \sigma^2 = 20$,
+        so $\mathbb{E}[m_2] = 16$ and $\operatorname{Bias}(m_2) = -4$, which is
+        $-\sigma^2/n$.
+
+        **Mean squared error of $S^2$.** $S^2$ is unbiased, so
+        $\operatorname{MSE}(S^2) = \operatorname{Var}(S^2) = 2 \times 20^2/4 = 200$.
+
+        **Mean squared error of $m_2$.**
+        $\operatorname{Var}(m_2) = 0.8^2 \times 200 = 128$, so
+        $\operatorname{MSE}(m_2) = 128 + (-4)^2 = 144$. In general,
+        $\operatorname{MSE}(m_2) = \frac{(2n - 1)\sigma^4}{n^2}$, which gives
+        $9 \times 400/25 = 144$.
+
+        **Comparison.** $144 < 200$, so dividing by $n$ gives a smaller mean
+        squared error, even though it is biased. The shrinkage costs 16 in
+        squared bias and saves 72 in variance.
+
+        Dividing by $n - 1$ is the right choice when you need an unbiased
+        estimator, not a rule that it is more accurate; the comparison also uses
+        the normal fourth moment, so it can change for heavy-tailed data.
+    - title: "Sampling variability of the empirical distribution function"
+      problem: |
+        You draw a random sample of $n = 25$ from a continuous distribution $F$
+        with $F(4) = 0.4$, and compute the empirical distribution function
+        $\hat F_{25}$.
+
+        1. Find $\mathbb{E}[\hat F_{25}(4)]$ and the standard deviation of
+           $\hat F_{25}(4)$.
+        2. Find $P(\hat F_{25}(4) > 1/2)$ exactly.
+        3. Suppose you estimate the median of $F$ by the sample median. Explain
+           what the answer to part 2 says about how often that estimate falls
+           below 4.
+      hint: "$25\\hat F_{25}(4)$ counts the observations at or below 4."
+      answer: |
+        $\mathbb{E}[\hat F_{25}(4)] = 0.4$ with standard deviation $\approx 0.098$. $P(\hat F_{25}(4) > 1/2) = P(\text{Bin}(25, 0.4) \ge 13) \approx 0.154$, which is also the probability that the sample median is at most 4.
+      solution: |
+        **Mean and spread.** $25\hat F_{25}(4) = \sum_i \mathbf{1}\{X_i \le 4\}$ is
+        a sum of 25 independent Bernoulli$(0.4)$ indicators, so it is
+        Binomial$(25, 0.4)$. Then $\mathbb{E}[\hat F_{25}(4)] = 0.4$ and
+
+        $$\operatorname{Var}(\hat F_{25}(4)) = \frac{0.4 \times 0.6}{25} = 0.0096, \qquad \operatorname{SD} \approx 0.098$$
+
+        **Tail probability.** $\hat F_{25}(4) > 1/2$ means at least 13 of the 25
+        values are at or below 4:
+
+        $$P(\text{Bin}(25, 0.4) \ge 13) = \sum_{k=13}^{25}\binom{25}{k}0.4^k\,0.6^{25-k} \approx 0.154$$
+
+        **Link to the median.** With 25 values, the sample median is the 13th
+        smallest. It is at most 4 exactly when at least 13 values are at most 4,
+        so $P(\text{sample median} \le 4) \approx 0.154$. The true median exceeds
+        4, since $F(4) = 0.4 < 0.5$, and still about one sample in six puts the
+        estimate at or below 4.
+
+        Every statement about a sample quantile is a statement about a binomial
+        count, which is how the postgraduate tier derives the quantile's
+        asymptotic variance.
+    - title: "Bounds on the variance of a bounded variable"
+      problem: |
+        A random variable $X$ takes values in the interval $[0, 4]$. Which
+        statements must hold for every such $X$? Select all that apply.
+      choices:
+        - "$\\operatorname{Var}(X) \\le 4$."
+        - "$\\operatorname{Var}(X) \\le 2$."
+        - "$\\mathbb{E}[X^2] \\le 4\\,\\mathbb{E}[X]$."
+        - "If the median of $X$ is 2, then $\\mathbb{E}[X] = 2$."
+      hint: "The product $X(4 - X)$ is never negative on $[0, 4]$."
+      answer: |
+        A and C.
+      solution: |
+        **C first.** On $[0, 4]$, $X(4 - X) \ge 0$, so
+        $\mathbb{E}[4X - X^2] \ge 0$, which is $\mathbb{E}[X^2] \le 4\mathbb{E}[X]$.
+        True.
+
+        **A.** Write $m = \mathbb{E}[X]$. Using C,
+        $\operatorname{Var}(X) = \mathbb{E}[X^2] - m^2 \le 4m - m^2 = 4 - (m - 2)^2 \le 4$.
+        True. This is the bound $(b - a)^2/4$ with $a = 0$ and $b = 4$.
+
+        **B.** Take $P(X = 0) = P(X = 4) = 1/2$. Then $m = 2$ and
+        $\operatorname{Var}(X) = 4$, so the bound 2 fails. False. The same
+        distribution shows A is attained, so A cannot be tightened.
+
+        **D.** Take $P(X = 2) = 0.6$ and $P(X = 4) = 0.4$. The median is 2,
+        because $P(X \le 2) = 0.6 \ge 1/2$ and $P(X \ge 2) = 1 \ge 1/2$, but
+        $\mathbb{E}[X] = 1.2 + 1.6 = 2.8$. False. Mean equals median for
+        symmetric distributions, and this one is not symmetric.
+
+        The two-point distribution at the endpoints is the extreme case for
+        spread, and checking it is the fastest way to test any claimed variance
+        bound.
+postgrad:
+  classwork:
+    - title: "Influence function of the variance functional"
+      problem: |
+        Let $F$ have mean $\mu$, variance $\sigma^2$, and finite fourth central
+        moment $\mu_4$. Consider the variance functional
+        $T(F) = \int (y - \mu_F)^2\,dF(y)$, where $\mu_F = \int y\,dF(y)$.
+
+        1. Compute $T(F_{\epsilon, x})$ exactly for the contaminated distribution
+           $F_{\epsilon, x} = (1 - \epsilon)F + \epsilon\delta_x$.
+        2. Derive $IF(x; T, F)$, and show that $\mathbb{E}_F[IF(X; T, F)] = 0$.
+        3. Compute $\mathbb{E}_F[IF(X; T, F)^2]$, and evaluate it for
+           $F = N(\mu, \sigma^2)$.
+      answer: |
+        $T(F_{\epsilon,x}) = (1-\epsilon)\sigma^2 + \epsilon(1-\epsilon)(x-\mu)^2$, so $IF(x; T, F) = (x - \mu)^2 - \sigma^2$, which is unbounded and has mean zero. $\mathbb{E}_F[IF^2] = \mu_4 - \sigma^4$, which is $2\sigma^4$ under normality.
+      solution: |
+        **The contaminated mean.** $\mu_\epsilon = (1 - \epsilon)\mu + \epsilon x = \mu + \epsilon(x - \mu)$.
+
+        **The contaminated variance.** Split the integral over the two parts of
+        the mixture:
+
+        $$T(F_{\epsilon,x}) = (1 - \epsilon)\int (y - \mu_\epsilon)^2\,dF(y) + \epsilon(x - \mu_\epsilon)^2$$
+
+        The first integral is $\sigma^2 + (\mu - \mu_\epsilon)^2 = \sigma^2 + \epsilon^2(x - \mu)^2$,
+        and $x - \mu_\epsilon = (1 - \epsilon)(x - \mu)$. So
+
+        $$T(F_{\epsilon,x}) = (1 - \epsilon)\sigma^2 + (x - \mu)^2\left[(1 - \epsilon)\epsilon^2 + \epsilon(1 - \epsilon)^2\right] = (1 - \epsilon)\sigma^2 + \epsilon(1 - \epsilon)(x - \mu)^2$$
+
+        **Influence function.** Differentiate at $\epsilon = 0$:
+
+        $$IF(x; T, F) = -\sigma^2 + (x - \mu)^2$$
+
+        It grows quadratically in $x$, faster than the mean's $x - \mu$, so the
+        variance is even more fragile than the mean. Its expectation is
+        $\mathbb{E}[(X - \mu)^2] - \sigma^2 = 0$.
+
+        **Second moment.**
+        $\mathbb{E}[IF^2] = \mathbb{E}[(X - \mu)^4] - 2\sigma^2\mathbb{E}[(X-\mu)^2] + \sigma^4 = \mu_4 - \sigma^4$.
+        For the normal, $\mu_4 = 3\sigma^4$, which gives $2\sigma^4$.
+
+        That second moment is the asymptotic variance of $\sqrt{n}(S^2 - \sigma^2)$,
+        and it depends on $\mu_4$: under heavy tails the sample variance is far
+        less precise than the normal-theory value $2\sigma^4/n$ suggests.
+    - title: "Asymptotic efficiency of the median against the mean"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from a distribution symmetric
+        about $\theta$, with density $f$ positive and continuous at $\theta$ and
+        finite variance $\sigma^2$. The asymptotic relative efficiency of the
+        sample median to the sample mean is the ratio of their asymptotic
+        variances, $\operatorname{ARE} = \sigma^2 / \left[1/(4f(\theta)^2)\right] = 4\sigma^2 f(\theta)^2$.
+
+        1. Compute the ARE for $N(\theta, \sigma^2)$.
+        2. Compute the ARE for the Laplace density
+           $f(x) = \frac{1}{2b}e^{-|x - \theta|/b}$.
+        3. Interpret both numbers as sample-size ratios.
+      answer: |
+        For the normal, $\operatorname{ARE} = 2/\pi \approx 0.637$. For the Laplace, $\operatorname{ARE} = 2$. The median needs about 57% more data than the mean under normality, and half as much under the Laplace.
+      solution: |
+        Both estimators are asymptotically normal: $\sqrt{n}(\bar X - \theta)$
+        has limit variance $\sigma^2$ by the central limit theorem, and
+        $\sqrt{n}(\hat\xi_{1/2} - \theta)$ has limit variance
+        $\frac{1/2 \cdot 1/2}{f(\theta)^2} = \frac{1}{4f(\theta)^2}$ by the
+        quantile result with $p = 1/2$.
+
+        **Normal.** $f(\theta) = \frac{1}{\sigma\sqrt{2\pi}}$, so
+        $\frac{1}{4f(\theta)^2} = \frac{2\pi\sigma^2}{4} = \frac{\pi\sigma^2}{2}$.
+        Then $\operatorname{ARE} = \sigma^2/(\pi\sigma^2/2) = 2/\pi \approx 0.637$.
+
+        **Laplace.** $f(\theta) = 1/(2b)$, so $\frac{1}{4f(\theta)^2} = b^2$.
+        The variance is $\sigma^2 = 2b^2$, since $|X - \theta|$ is exponential
+        with mean $b$ and $\mathbb{E}[(X-\theta)^2] = 2b^2$. Then
+        $\operatorname{ARE} = 2b^2/b^2 = 2$.
+
+        **Interpretation.** An ARE of $e$ means the median based on $n$
+        observations matches the mean based on about $en$. Under normality, the
+        median needs $1/0.637 \approx 1.57$ times as many observations as the
+        mean for the same precision. Under the Laplace, the mean needs twice as
+        many as the median.
+
+        Neither estimator dominates: the answer depends on the density at the
+        centre relative to the overall spread, which is the local-versus-global
+        contrast between quantiles and moments.
+    - title: "Gross-error sensitivity and efficiency of Huber's estimator"
+      problem: |
+        Let $F = N(\theta, 1)$, and let $T$ be Huber's M-estimator of location
+        with $\psi_k(u) = \max(-k, \min(k, u))$. For an M-estimator with a
+        monotone, bounded $\psi$ and $F$ symmetric about $\theta$, the influence
+        function is
+        $IF(x; T, F) = \psi_k(x - \theta)/\mathbb{E}_F[\psi_k'(X - \theta)]$ and
+        the asymptotic variance is
+        $\mathbb{E}_F[\psi_k(X-\theta)^2]/\left(\mathbb{E}_F[\psi_k'(X-\theta)]\right)^2$.
+
+        1. Show that $\mathbb{E}_F[\psi_k'(X - \theta)] = 2\Phi(k) - 1$, and find
+           the gross-error sensitivity $\sup_x |IF(x; T, F)|$.
+        2. Show that
+           $\mathbb{E}_F[\psi_k(X-\theta)^2] = 2\Phi(k) - 1 - 2k\phi(k) + 2k^2(1 - \Phi(k))$.
+        3. Evaluate the gross-error sensitivity and the asymptotic efficiency
+           relative to $\bar X$ at $k = 1.345$, using $\Phi(1.345) = 0.91069$ and
+           $\phi(1.345) = 0.16147$.
+      answer: |
+        $\mathbb{E}[\psi_k'] = 2\Phi(k) - 1$ and the gross-error sensitivity is $k/(2\Phi(k) - 1)$. At $k = 1.345$ it is about $1.637$, and the efficiency relative to $\bar X$ is about $0.95$.
+      solution: |
+        Write $Z = X - \theta \sim N(0, 1)$.
+
+        **Denominator.** $\psi_k'(u) = 1$ for $|u| < k$ and $0$ for $|u| > k$,
+        so $\mathbb{E}[\psi_k'(Z)] = P(|Z| < k) = 2\Phi(k) - 1$.
+
+        **Gross-error sensitivity.** $|\psi_k| \le k$, with equality for
+        $|x - \theta| \ge k$, so
+        $\sup_x |IF(x)| = k/(2\Phi(k) - 1)$. The mean has $\psi(u) = u$ and
+        unbounded influence; capping $\psi$ at $k$ caps the influence.
+
+        **Numerator.** Split at $\pm k$:
+
+        $$\mathbb{E}[\psi_k(Z)^2] = \int_{-k}^{k} z^2\phi(z)\,dz + 2k^2(1 - \Phi(k))$$
+
+        Integrate by parts with $z\phi(z) = -\phi'(z)$:
+        $\int_{-k}^{k} z^2\phi(z)\,dz = [-z\phi(z)]_{-k}^{k} + \int_{-k}^{k}\phi(z)\,dz = -2k\phi(k) + 2\Phi(k) - 1$.
+        Adding the tail term gives the stated formula.
+
+        **Numbers at $k = 1.345$.** $2\Phi(k) - 1 = 0.82138$, so the gross-error
+        sensitivity is $1.345/0.82138 \approx 1.637$. The numerator is
+        $0.82138 - 2(1.345)(0.16147) + 2(1.345)^2(0.08931) \approx 0.82138 - 0.43435 + 0.32313 = 0.71015$.
+        The asymptotic variance is $0.71015/0.82138^2 \approx 1.0526$, against 1
+        for $\bar X$, so the efficiency is $1/1.0526 \approx 0.950$.
+
+        The constant 1.345 is chosen to give 95% efficiency at the normal: you
+        give up 5% of precision when the model holds and buy an influence
+        function bounded by 1.64 when it does not.
+  homework:
+    - title: "Influence function of a quantile and its variance"
+      problem: |
+        Let $F$ have a density $f$ that is continuous and positive at
+        $\xi_p = F^{-1}(p)$ for a fixed $p \in (0, 1)$, and let
+        $T(F) = F^{-1}(p)$.
+
+        1. Differentiate the identity $F_{\epsilon,x}(T(F_{\epsilon,x})) = p$ to
+           show that, for $x \ne \xi_p$,
+           $IF(x; T, F) = \frac{p - \mathbf{1}\{x \le \xi_p\}}{f(\xi_p)}$.
+        2. Show that $\mathbb{E}_F[IF(X; T, F)] = 0$ and
+           $\mathbb{E}_F[IF(X; T, F)^2] = p(1-p)/f(\xi_p)^2$, and compare the
+           latter with the asymptotic variance of the sample quantile.
+      hint: "For small $\\epsilon$, the point mass at $x$ sits on one side of $T(F_{\\epsilon,x})$, so the indicator $\\mathbf{1}\\{x \\le T(F_{\\epsilon,x})\\}$ is constant."
+      answer: |
+        $IF(x) = (p - \mathbf{1}\{x \le \xi_p\})/f(\xi_p)$, which takes the values $-(1-p)/f(\xi_p)$ and $p/f(\xi_p)$. Its mean is 0 and its second moment is $p(1-p)/f(\xi_p)^2$, which equals the asymptotic variance of $\sqrt{n}(\hat\xi_p - \xi_p)$.
+      solution: |
+        **Setting up.** Write $\xi_\epsilon = T(F_{\epsilon,x})$. By definition,
+
+        $$(1 - \epsilon)F(\xi_\epsilon) + \epsilon\,\mathbf{1}\{x \le \xi_\epsilon\} = p$$
+
+        Since $x \ne \xi_p$ and $\xi_\epsilon \to \xi_p$ as $\epsilon \to 0$,
+        the indicator equals $c = \mathbf{1}\{x \le \xi_p\}$ for all small
+        $\epsilon$.
+
+        **Differentiating.** Differentiate with respect to $\epsilon$ at
+        $\epsilon = 0$, where $\xi_0 = \xi_p$ and $F(\xi_p) = p$:
+
+        $$-F(\xi_p) + f(\xi_p)\,\xi'_0 + c = 0 \quad\Longrightarrow\quad \xi'_0 = \frac{p - c}{f(\xi_p)}$$
+
+        The positivity of $f(\xi_p)$ is what makes $\xi_\epsilon$ differentiable
+        here, through the implicit function theorem.
+
+        **Moments.** $IF = -(1-p)/f(\xi_p)$ with probability $p$, and
+        $IF = p/f(\xi_p)$ with probability $1 - p$. The mean is
+        $[-p(1-p) + (1-p)p]/f(\xi_p) = 0$. The second moment is
+
+        $$\frac{p(1-p)^2 + (1-p)p^2}{f(\xi_p)^2} = \frac{p(1-p)}{f(\xi_p)^2}$$
+
+        **Comparison.** This matches the limit variance of
+        $\sqrt{n}(\hat\xi_p - \xi_p)$. That agreement is the general heuristic
+        $\sqrt{n}(T(\mathbb{P}_n) - T(F)) \approx \frac{1}{\sqrt{n}}\sum_i IF(X_i; T, F)$,
+        made rigorous for quantiles by the Bahadur representation.
+
+        The influence function depends on $x$ only through which side of
+        $\xi_p$ it falls, which is the formal reason quantiles ignore how far
+        away an outlier lies.
+    - title: "Sample size for a uniform band around the true distribution"
+      problem: |
+        The Dvoretzky-Kiefer-Wolfowitz inequality with Massart's constant states
+        that, for i.i.d. real observations with any distribution function $F$,
+        $P\left(\sup_x |\hat F_n(x) - F(x)| > \epsilon\right) \le 2e^{-2n\epsilon^2}$
+        for every $\epsilon > 0$. What is the smallest $n$ for which this
+        inequality guarantees that $\hat F_n$ lies within $0.05$ of $F$
+        everywhere with probability at least $0.95$?
+      choices:
+        - "$369$"
+        - "$738$"
+        - "$600$"
+        - "$1476$"
+      hint: "Set $2e^{-2n\\epsilon^2} \\le 0.05$ and solve for $n$."
+      answer: |
+        B. $n = 738$.
+      solution: |
+        **Solve the bound.** You need $2e^{-2n(0.05)^2} \le 0.05$, so
+        $e^{-0.005n} \le 0.025$ and $n \ge \ln(40)/0.005$. Since
+        $\ln 40 \approx 3.68888$, this gives $n \ge 737.78$, and the smallest
+        integer is 738.
+
+        **Check.** At $n = 738$ the bound is
+        $2e^{-3.69} \approx 0.04994 \le 0.05$. At $n = 737$ it is about
+        $0.05019$, which is too large.
+
+        **Distractors.** 369 uses $4\epsilon^2$ in place of $2\epsilon^2$ in
+        the exponent. 600 drops the factor 2 in front, solving
+        $e^{-2n\epsilon^2} \le 0.05$. 1476 uses $\epsilon^2$ in place of
+        $2\epsilon^2$.
+
+        The same $n$ works for every $F$, continuous or not, which is what makes
+        the band a distribution-free confidence set for the whole distribution
+        function rather than for one value of it.
+    - title: "Breakdown point of the trimmed mean"
+      problem: |
+        For a sample of size $n$ and an integer $0 \le g < n/2$, the
+        $g$-trimmed mean discards the $g$ smallest and $g$ largest order
+        statistics and averages the remaining $n - 2g$:
+        $T_g = \frac{1}{n - 2g}\sum_{i=g+1}^{n-g} X_{(i)}$.
+
+        1. Prove that the finite-sample breakdown point of $T_g$ is
+           $(g + 1)/n$.
+        2. Evaluate it for $n = 20$ and $g = 2$, and find its limit when
+           $g = \lfloor \alpha n \rfloor$ for a fixed $\alpha \in [0, 1/2)$.
+      hint: "Show that $g$ corrupted points keep $T_g$ between the smallest and largest genuine values, and that $g + 1$ points do not."
+      answer: |
+        $\epsilon_n^*(T_g) = (g+1)/n$, which is $3/20$ for $n = 20$ and $g = 2$, and tends to $\alpha$ for $g = \lfloor \alpha n \rfloor$.
+      solution: |
+        **At most $g$ corrupted points.** Suppose $m \le g$ values are replaced
+        arbitrarily, and let $a$ and $b$ be the smallest and largest of the
+        $n - m$ genuine values. At most $m \le g$ values lie above $b$, so the
+        order statistic $X_{(n-g)}$ is at most $b$. At most $g$ values lie
+        below $a$, so $X_{(g+1)}$ is at least $a$. Every retained order
+        statistic $X_{(g+1)}, \dots, X_{(n-g)}$ lies in $[a, b]$, and so does
+        their average. Since $a$ and $b$ are bounded by the original sample's
+        extremes, $T_g$ stays bounded.
+
+        **$g + 1$ corrupted points.** Set $g + 1$ values to $M$. Then at least
+        $g + 1$ values equal $M$ once $M$ exceeds every genuine value, so
+        $X_{(n-g)} = M$ is retained. The average contains $M/(n - 2g)$, and
+        $T_g \to \infty$ as $M \to \infty$.
+
+        **Conclusion.** The smallest breaking fraction is $(g + 1)/n$. For
+        $n = 20$ and $g = 2$, it is $3/20 = 0.15$. With
+        $g = \lfloor \alpha n \rfloor$, $(\lfloor \alpha n \rfloor + 1)/n \to \alpha$.
+        The case $g = 0$ is the mean, with breakdown $1/n$.
+
+        Trimming $\alpha$ from each end buys breakdown point $\alpha$, not
+        $2\alpha$, because the adversary needs to push only one tail.
+    - title: "Sample size for estimating a Cauchy centre with the median"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the Cauchy density
+        $f(x) = \frac{1}{\pi[1 + (x - \theta)^2]}$.
+
+        1. Explain why $\bar X$ is useless for estimating $\theta$ at every $n$.
+        2. Find the asymptotic distribution of the sample median
+           $\hat\theta$.
+        3. Using that approximation and $z_{0.025} = 1.96$, find the smallest
+           $n$ for which $\hat\theta$ lies within $0.1$ of $\theta$ with
+           probability about $0.95$.
+      hint: "The median of this density is $\\theta$, and $f(\\theta) = 1/\\pi$."
+      answer: |
+        $\bar X$ has the same Cauchy distribution as one observation. $\sqrt{n}(\hat\theta - \theta) \xrightarrow{d} N(0, \pi^2/4)$, and $n = 948$ gives the required precision.
+      solution: |
+        **The mean.** The Cauchy characteristic function is
+        $e^{i\theta t - |t|}$, so $\bar X$ has characteristic function
+        $\left(e^{i\theta t/n - |t|/n}\right)^n = e^{i\theta t - |t|}$. The mean
+        of $n$ observations has exactly the distribution of one observation, so
+        its spread never shrinks.
+
+        **The median.** The density is symmetric about $\theta$, so
+        $\xi_{1/2} = \theta$, and it is continuous and positive there with
+        $f(\theta) = 1/\pi$. The quantile theorem gives
+
+        $$\sqrt{n}(\hat\theta - \theta) \xrightarrow{d} N\left(0, \frac{1/4}{(1/\pi)^2}\right) = N\left(0, \frac{\pi^2}{4}\right)$$
+
+        No moment condition enters, so the result holds although $F$ has no mean.
+
+        **Sample size.** You need $1.96 \cdot \frac{\pi/2}{\sqrt{n}} \le 0.1$,
+        so $\sqrt{n} \ge 1.96 \times 1.5708/0.1 = 30.788$ and $n \ge 947.9$. The
+        smallest integer is 948. A simulation at $n = 949$ gives coverage within
+        $0.1$ of about $0.950$.
+
+        The quantile theorem needs a positive density at the target, not finite
+        moments, which is why the median succeeds where every moment-based
+        estimator fails.
+    - title: "Medians of a discrete uniform distribution"
+      problem: |
+        Let $X$ be uniform on $\{1, 2, 3, 4\}$. Call $\xi$ a median of $X$ when
+        $F(\xi^-) \le 1/2 \le F(\xi)$, where $F(\xi^-)$ is the left limit.
+        Which statements are true? Select all that apply.
+      choices:
+        - "2 is a median of $X$."
+        - "2.5 is a median of $X$."
+        - "3 is a median of $X$."
+        - "For odd $n$, the sample median of $n$ i.i.d. copies of $X$ converges in probability to a constant as $n \\to \\infty$."
+      hint: "For odd $n$, find $P(\\text{sample median} \\le 2)$ by counting how many observations are at most 2."
+      answer: |
+        A, B, and C.
+      solution: |
+        The distribution function is $F(x) = 0$ for $x < 1$, $1/4$ on $[1, 2)$,
+        $1/2$ on $[2, 3)$, $3/4$ on $[3, 4)$, and 1 from 4 on.
+
+        **A.** $F(2^-) = 1/4 \le 1/2 \le F(2) = 1/2$. True.
+
+        **B.** $F(2.5^-) = F(2.5) = 1/2$. True.
+
+        **C.** $F(3^-) = 1/2 \le 1/2 \le F(3) = 3/4$. True. Every point of
+        $[2, 3]$ is a median, so the population median is not unique.
+
+        **D.** For odd $n = 2m + 1$, the sample median is the $(m+1)$th order
+        statistic, and it is at most 2 exactly when at least $m + 1$
+        observations are at most 2. The count of such observations is
+        Binomial$(n, 1/2)$, so by symmetry
+        $P(\text{sample median} \le 2) = 1/2$ for every odd $n$. The sample
+        median also concentrates on $\{2, 3\}$, since values 1 or 4 need a
+        binomial count far from $n/2$. So it is close to 2 or 3 with probability
+        near $1/2$ each, and converges to no constant. A simulation with
+        $n = 1001$ gives about 0.50 for each value. False.
+
+        A flat stretch of $F$ at the target level breaks the quantile theorem
+        outright: there is no positive $f(\xi_p)$ to put in the variance, and
+        the estimator never settles.

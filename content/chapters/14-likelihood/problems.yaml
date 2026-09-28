@@ -1,0 +1,642 @@
+undergrad:
+  classwork:
+    - title: "Fit a failure-time model by maximum likelihood and report its uncertainty"
+      problem: |
+        A component's time to failure, in years, has density
+
+        $$f(x;\lambda) = \frac{3x^2}{\lambda}e^{-x^3/\lambda}, \qquad x > 0,\ \lambda > 0$$
+
+        Five components fail at 1.2, 0.8, 1.5, 1.1, and 0.9 years.
+
+        (a) Write the log-likelihood and the score, and find the maximum
+        likelihood estimator of $\lambda$.
+
+        (b) Compute the estimate from the data.
+
+        (c) Compute the observed information and the standard error.
+
+        (d) Find the maximum likelihood estimate of the probability that a
+        component survives beyond one year.
+      answer: |
+        $\hat\lambda = \frac1n\sum_i x_i^3 = 7.675/5 = 1.535$. The observed information is $n/\hat\lambda^2 = 2.122$, so the standard error is $\hat\lambda/\sqrt n = 0.686$. The estimated survival probability is $e^{-1/\hat\lambda} = 0.521$.
+      solution: |
+        **(a)** For a sample of size $n$,
+
+        $$\ell(\lambda) = n\ln 3 + 2\sum_i \ln x_i - n\ln\lambda - \frac{1}{\lambda}\sum_i x_i^3$$
+
+        so the score is $\ell'(\lambda) = -n/\lambda + \sum_i x_i^3/\lambda^2$.
+        Setting it to zero gives $\hat\lambda = \frac1n\sum_i x_i^3$. The second
+        derivative is $\ell''(\lambda) = n/\lambda^2 - 2\sum_i x_i^3/\lambda^3$,
+        and at $\hat\lambda$ it equals $n/\hat\lambda^2 - 2n/\hat\lambda^2 = -n/\hat\lambda^2 < 0$,
+        so the stationary point is a maximum.
+
+        **(b)** The cubes are 1.728, 0.512, 3.375, 1.331, and 0.729, which sum
+        to 7.675. So $\hat\lambda = 7.675/5 = 1.535$.
+
+        **(c)** The observed information is
+        $-\ell''(\hat\lambda) = 5/1.535^2 = 2.122$, and
+
+        $$\widehat{\operatorname{SE}}(\hat\lambda) = \frac{1}{\sqrt{2.122}} = \frac{\hat\lambda}{\sqrt n} = 0.686$$
+
+        **(d)** $P(X > x) = \int_x^\infty f(u;\lambda)\,du = e^{-x^3/\lambda}$,
+        so $P(X > 1) = e^{-1/\lambda}$. The map $\lambda \mapsto e^{-1/\lambda}$
+        is one-to-one on $\lambda > 0$, so by invariance its maximum likelihood
+        estimate is $e^{-1/1.535} = 0.521$.
+
+        The standard error is almost half the estimate, because five
+        observations carry little information about a scale parameter.
+    - title: "Identify every maximum likelihood estimate for a sliding uniform window"
+      problem: |
+        A timing signal arrives uniformly within a window of known width 2,
+        so each arrival is uniform on the closed interval
+        $[\theta, \theta + 2]$ with $\theta$ unknown. Five arrivals are 3.1, 4.6, 3.8, 4.9, and 3.4. Which of the
+        following values are maximum likelihood estimates of $\theta$? Select
+        all that apply.
+      choices:
+        - '$2.9$'
+        - '$3.05$'
+        - '$3.25$'
+        - '$\bar x - 1 = 2.96$'
+      answer: "A, B, and D. Every value in $[x_{(n)} - 2, x_{(1)}] = [2.9, 3.1]$ maximises the likelihood."
+      solution: |
+        The density of one arrival is $1/2$ on $[\theta, \theta+2]$ and 0
+        elsewhere, so
+
+        $$L(\theta) = \begin{cases} 2^{-5} & \text{if } \theta \le x_{(1)} \text{ and } \theta + 2 \ge x_{(5)} \\ 0 & \text{otherwise} \end{cases}$$
+
+        With $x_{(1)} = 3.1$ and $x_{(5)} = 4.9$, the likelihood equals $2^{-5}$
+        on the whole interval $[2.9, 3.1]$ and is 0 outside it. Every point of
+        the interval is a maximum likelihood estimate. Check each choice
+        against the interval:
+
+        - **A.** 2.9 is the left endpoint. It is an estimate.
+        - **B.** 3.05 lies inside. It is an estimate.
+        - **C.** 3.25 exceeds $x_{(1)} = 3.1$, which would put the observation 3.1 outside the window. The likelihood is 0.
+        - **D.** $\bar x = 19.8/5 = 3.96$, so $\bar x - 1 = 2.96$ lies inside. It is an estimate for these data.
+
+        The trap is to expect a single answer: when the likelihood is flat on
+        an interval, the maximum likelihood estimate is not unique, and $\bar x - 1$
+        is one of many values rather than a formula that always lands inside.
+    - title: "Estimate the underweight fraction with maximum likelihood and invariance"
+      problem: |
+        A machine fills cereal boxes with weights that are
+        $N(\mu, \sigma^2)$, both parameters unknown. Six boxes weigh 502, 497,
+        505, 499, 503, and 494 grams.
+
+        (a) Find the maximum likelihood estimates of $\mu$ and $\sigma^2$.
+
+        (b) Find the maximum likelihood estimate of the fraction of boxes below
+        495 grams.
+
+        (c) Repeat (b) with the sample standard deviation $S$ in place of
+        $\hat\sigma$, and explain why that value is not the maximum likelihood
+        estimate.
+      answer: |
+        $\hat\mu = 500$ and $\hat\sigma^2 = 14$, so $\hat\sigma = 3.742$. The maximum likelihood estimate of the underweight fraction is $\Phi(-1.336) = 0.091$. Using $S = 4.099$ gives $\Phi(-1.220) = 0.111$ instead.
+      solution: |
+        **(a)** The weights sum to 3000, so $\hat\mu = \bar x = 500$. The
+        deviations are 2, $-3$, 5, $-1$, 3, and $-6$, and the sum of their
+        squares is 84. The maximum likelihood estimate divides by $n$:
+        $\hat\sigma^2 = 84/6 = 14$, so $\hat\sigma = 3.742$.
+
+        **(b)** The fraction below 495 is
+        $g(\mu, \sigma) = \Phi\big((495 - \mu)/\sigma\big)$. By invariance, its
+        maximum likelihood estimate is
+
+        $$g(\hat\mu, \hat\sigma) = \Phi\!\left(\frac{495 - 500}{3.742}\right) = \Phi(-1.336) = 0.091$$
+
+        **(c)** $S^2 = 84/5 = 16.8$ and $S = 4.099$, which gives
+        $\Phi(-5/4.099) = \Phi(-1.220) = 0.111$. Invariance applies to the
+        maximum likelihood estimates themselves, and $S$ is not the maximum
+        likelihood estimate of $\sigma$, so this plug-in is a different
+        estimator.
+
+        The two answers differ by about a fifth, which shows that the divisor
+        matters when you push an estimate through a steep function such as a
+        normal tail probability.
+  homework:
+    - title: "Compute the maximum likelihood estimate for a power density"
+      problem: |
+        Proportions of a task completed by five workers are modelled as a
+        sample from $f(x;\theta) = \theta x^{\theta - 1}$ on $(0,1)$, with
+        $\theta > 0$. The observed values are 0.62, 0.85, 0.47, 0.91, and 0.73.
+        What is the maximum likelihood estimate of $\theta$, to two decimal
+        places?
+      choices:
+        - '$2.77$'
+        - '$2.52$'
+        - '$2.22$'
+        - '$0.36$'
+      hint: "Take logarithms before you differentiate: $\\ell(\\theta) = n\\ln\\theta + (\\theta - 1)\\sum_i \\ln x_i$."
+      answer: "A. $\\hat\\theta = -n/\\sum_i \\ln x_i = 5/1.8046 = 2.77$."
+      solution: |
+        The log-likelihood is $\ell(\theta) = n\ln\theta + (\theta-1)\sum_i \ln x_i$,
+        with score $n/\theta + \sum_i \ln x_i$ and second derivative
+        $-n/\theta^2 < 0$. The unique root is
+
+        $$\hat\theta = -\frac{n}{\sum_i \ln x_i}$$
+
+        The logarithms are $-0.4780$, $-0.1625$, $-0.7550$, $-0.0943$, and
+        $-0.3147$, which sum to $-1.8046$. So $\hat\theta = 5/1.8046 = 2.77$.
+
+        The other choices are each a different estimator:
+
+        - **B.** $\mathbb{E}[X] = \theta/(\theta+1)$, and matching $\bar x = 0.716$ gives the method of moments estimate $\bar x/(1-\bar x) = 2.52$.
+        - **C.** $(n-1)/(-\sum_i \ln x_i) = 2.22$ is the unbiased modification, not the maximiser.
+        - **D.** $-\sum_i \ln x_i/n = 0.36$ is the maximum likelihood estimate of $1/\theta$, by invariance.
+
+        Method of moments and maximum likelihood agree in some models and not
+        in this one, so you check which recipe a question asks for.
+    - title: "Estimate an allele frequency under Hardy-Weinberg proportions"
+      problem: |
+        Under Hardy-Weinberg equilibrium, the genotypes AA, Aa, and aa occur
+        with probabilities $\theta^2$, $2\theta(1-\theta)$, and $(1-\theta)^2$,
+        where $\theta$ is the frequency of allele A. A sample of 100 people
+        contains 38 AA, 44 Aa, and 18 aa.
+
+        (a) Find the maximum likelihood estimate of $\theta$.
+
+        (b) Find the Fisher information per person, $I(\theta)$.
+
+        (c) Report the standard error of $\hat\theta$, from both the expected
+        and the observed information.
+      hint: "Collect the powers of $\\theta$ and $1-\\theta$ in the likelihood before taking logarithms."
+      answer: |
+        $\hat\theta = (2 \cdot 38 + 44)/200 = 0.6$. $I(\theta) = 2/(\theta(1-\theta))$, and both routes give a standard error of $\sqrt{0.24/200} = 0.0346$.
+      solution: |
+        **(a)** The likelihood is
+
+        $$L(\theta) \propto (\theta^2)^{38}\,[2\theta(1-\theta)]^{44}\,[(1-\theta)^2]^{18} \propto \theta^{120}(1-\theta)^{80}$$
+
+        so $\ell'(\theta) = 120/\theta - 80/(1-\theta)$, which is zero at
+        $\hat\theta = 120/200 = 0.6$.
+
+        **(b)** For one person, the number of A alleles is 2, 1, or 0, and
+        $\ell''$ for that person is $-(\text{A alleles})/\theta^2 - (\text{a alleles})/(1-\theta)^2$.
+        The expected numbers of A and a alleles are $2\theta$ and
+        $2(1-\theta)$, so
+
+        $$I(\theta) = \frac{2\theta}{\theta^2} + \frac{2(1-\theta)}{(1-\theta)^2} = \frac{2}{\theta(1-\theta)}$$
+
+        **(c)** Expected information for 100 people is
+        $100 \times 2/(0.6 \times 0.4) = 833.3$. The observed information is
+        $120/0.36 + 80/0.16 = 333.3 + 500 = 833.3$, the same value. Either way,
+
+        $$\widehat{\operatorname{SE}}(\hat\theta) = \frac{1}{\sqrt{833.3}} = \sqrt{\frac{0.24}{200}} = 0.0346$$
+
+        Each person contributes two alleles, so the answer matches a binomial
+        proportion from 200 draws, which is a useful check on the information
+        calculation.
+    - title: "Find the maximum likelihood estimate when the score's root is not allowed"
+      problem: |
+        A contaminant concentration $\mu$ is known to satisfy $\mu \ge 0$.
+        Nine lab measurements are modelled as $N(\mu, 1)$, and their mean is
+        $\bar x = -0.3$. What is the maximum likelihood estimate of $\mu$?
+      choices:
+        - '$-0.3$'
+        - '$0$'
+        - '$0.3$'
+        - 'It does not exist.'
+      hint: "Write the log-likelihood as a quadratic in $\\mu$ and sketch it over $[0, \\infty)$."
+      answer: "B. The maximum over $\\mu \\ge 0$ is at the boundary, $\\hat\\mu = \\max(\\bar x, 0) = 0$."
+      solution: |
+        The log-likelihood is
+
+        $$\ell(\mu) = \text{const} - \frac12\sum_i (x_i - \mu)^2 = \text{const}' - \frac{n}{2}(\bar x - \mu)^2$$
+
+        a downward parabola with its peak at $\mu = \bar x = -0.3$. That point
+        is outside the parameter space. On $[0, \infty)$ the parabola is
+        decreasing, so its maximum is at the left end, $\hat\mu = 0$. The other
+        choices fail for these reasons:
+
+        - **A.** $-0.3$ solves the score equation but is not an allowed value.
+        - **C.** $0.3$ flips the sign of $\bar x$ and has a smaller likelihood than 0.
+        - **D.** A continuous function on $[0,\infty)$ that decreases from its value at 0 attains its maximum at 0, so the estimate exists.
+
+        The general rule is $\hat\mu = \max(\bar x, 0)$: when the score's root
+        lies outside the parameter space, you maximise over the space itself.
+    - title: "Pool two exponential samples that share one parameter"
+      problem: |
+        Service times at counter X are exponential with mean $\lambda$, and
+        service times at counter Y are exponential with mean $3\lambda$. You
+        record $n = 8$ times at X with total 24 minutes and $m = 12$ times at Y
+        with total 81 minutes.
+
+        (a) Find the maximum likelihood estimate of $\lambda$ from all 20
+        times.
+
+        (b) Find its standard error from the observed information.
+
+        (c) Compare with the average of $\bar x$ and $\bar y/3$.
+      hint: "Write one log-likelihood for all 20 observations."
+      answer: |
+        $\hat\lambda = (24 + 81/3)/20 = 2.55$ minutes, with standard error $\hat\lambda/\sqrt{20} = 0.570$. The equal-weight average of $\bar x = 3$ and $\bar y/3 = 2.25$ is 2.625, which is not the maximum likelihood estimate.
+      solution: |
+        **(a)** Each X time has density $\lambda^{-1}e^{-x/\lambda}$ and each Y
+        time has density $(3\lambda)^{-1}e^{-y/(3\lambda)}$. So
+
+        $$\ell(\lambda) = -(n+m)\ln\lambda - m\ln 3 - \frac{1}{\lambda}\left(\sum_i x_i + \frac13\sum_j y_j\right)$$
+
+        The score is $-(n+m)/\lambda + (24 + 27)/\lambda^2$, which is zero at
+        $\hat\lambda = 51/20 = 2.55$.
+
+        **(b)** $\ell''(\lambda) = (n+m)/\lambda^2 - 2(51)/\lambda^3$. At
+        $\hat\lambda$, with $51 = 20\hat\lambda$, this is
+        $20/\hat\lambda^2 - 40/\hat\lambda^2 = -20/\hat\lambda^2$. The observed
+        information is $20/2.55^2 = 3.076$, and the standard error is
+        $2.55/\sqrt{20} = 0.570$.
+
+        **(c)** $\bar x = 3$ and $\bar y/3 = 81/36 = 2.25$, whose average is
+        2.625. The maximum likelihood estimate weights the two by sample size,
+        $(8 \times 3 + 12 \times 2.25)/20 = 2.55$.
+
+        The mistake the problem is built to catch is averaging the two
+        per-counter estimates equally, which throws away the fact that counter
+        Y contributed more observations.
+    - title: "Estimate a uniform endpoint and see the curvature formula break"
+      problem: |
+        Signal delays are $\text{Uniform}(0, \theta)$. Six delays are 4.2,
+        7.9, 1.3, 6.6, 5.0, and 3.8 milliseconds.
+
+        (a) Find the maximum likelihood estimate of $\theta$.
+
+        (b) Find the maximum likelihood estimate of the population variance
+        $\theta^2/12$.
+
+        (c) Show that $\mathbb{E}[X_{(n)}] = n\theta/(n+1)$, and give the
+        unbiased multiple of $X_{(n)}$ and its value here.
+
+        (d) Try to compute a standard error as $1/\sqrt{-\ell''(\hat\theta)}$.
+        What goes wrong, and why?
+      hint: "$X_{(n)}$ has distribution function $(x/\theta)^n$ on $(0, \\theta)$."
+      answer: |
+        $\hat\theta = x_{(6)} = 7.9$ and the estimated variance is $7.9^2/12 = 5.20$. The unbiased estimator is $\tfrac76 X_{(6)} = 9.22$. The curvature formula fails because $\ell''(\hat\theta) = 6/7.9^2 > 0$: the maximum sits at a boundary, not at a stationary point.
+      solution: |
+        **(a)** $L(\theta) = \theta^{-6}$ for $\theta \ge x_{(6)} = 7.9$ and 0
+        otherwise. It is decreasing on $[7.9, \infty)$, so $\hat\theta = 7.9$.
+
+        **(b)** The map $\theta \mapsto \theta^2/12$ is one-to-one on
+        $\theta > 0$, so by invariance the estimate is $7.9^2/12 = 62.41/12 = 5.20$.
+
+        **(c)** Differentiating the distribution function gives the density
+        $n x^{n-1}/\theta^n$, so
+
+        $$\mathbb{E}[X_{(n)}] = \int_0^\theta \frac{n x^n}{\theta^n}\,dx = \frac{n\theta}{n+1}$$
+
+        The estimator $\frac{n+1}{n}X_{(n)}$ is unbiased. Here it is
+        $\tfrac76 \times 7.9 = 9.22$.
+
+        **(d)** Where the likelihood is positive, $\ell(\theta) = -6\ln\theta$,
+        so $\ell''(\theta) = 6/\theta^2$, which is positive: the log-likelihood
+        curves upward. Then $-\ell''(\hat\theta) = -0.096$ is negative and its
+        square root is not a real number. The curvature formula assumes the
+        maximum is an interior point where the score is zero, and here the
+        score $-6/\theta$ is never zero.
+
+        The uniform endpoint breaks both the calculus that finds the maximum
+        and the calculus that measures its precision, for the same reason: the
+        support moves with $\theta$.
+postgrad:
+  classwork:
+    - title: "Compute the Fisher information of the logistic location model two ways"
+      problem: |
+        Let $X$ have the logistic density
+        $f(x;\theta) = e^{-(x-\theta)}/\big(1 + e^{-(x-\theta)}\big)^2$ on
+        $\mathbb{R}$, and let $F(z) = 1/(1 + e^{-z})$ be the standard logistic
+        distribution function.
+
+        (a) Show that the score is $\ell'(\theta;x) = 2F(x-\theta) - 1$.
+
+        (b) Compute $I(\theta)$ as $\operatorname{Var}(\ell')$ and as
+        $-\mathbb{E}[\ell'']$, and confirm that the two agree.
+
+        (c) State the asymptotic variance of the maximum likelihood estimator,
+        and compare it with that of $\bar X$, given that the logistic variance
+        is $\pi^2/3$.
+      answer: |
+        The score is $2F(X-\theta) - 1$, which is $2U - 1$ with $U$ uniform, so $I(\theta) = 1/3$ by both routes. The maximum likelihood estimator has asymptotic variance $3/n$, against $\pi^2/(3n) \approx 3.29/n$ for $\bar X$, an efficiency gain of $\pi^2/9 \approx 1.097$.
+      solution: |
+        **(a)** With $z = x - \theta$,
+        $\ln f = -z - 2\ln(1 + e^{-z})$. Since $\partial z/\partial\theta = -1$,
+
+        $$\ell'(\theta;x) = 1 - \frac{2e^{-z}}{1 + e^{-z}} = 1 - 2\big(1 - F(z)\big) = 2F(x - \theta) - 1$$
+
+        **(b)** Under $\theta$, $F(X - \theta)$ is uniform on $(0,1)$ by the
+        probability integral transform. So $\ell' = 2U - 1$ with $U$ uniform,
+        giving $\mathbb{E}[\ell'] = 0$ and $\operatorname{Var}(\ell') = 4/12 = 1/3$.
+
+        For the second route, $\ell'' = \partial_\theta\,[2F(x-\theta) - 1] = -2F'(x-\theta)$,
+        and $F' = F(1-F)$ is the density. So
+
+        $$-\mathbb{E}[\ell''] = 2\int_{-\infty}^{\infty} F'(z)^2\,dz = 2\int_{-\infty}^{\infty} F(1-F)\,F'(z)\,dz = 2\int_0^1 u(1-u)\,du = 2 \cdot \frac16 = \frac13$$
+
+        The two agree, as the information equality requires. The model is
+        regular: the support is all of $\mathbb{R}$ for every $\theta$, the
+        density is smooth in $\theta$, and $0 < I(\theta) < \infty$.
+
+        **(c)** $\sqrt n(\hat\theta - \theta) \xrightarrow{d} N(0, 3)$, so the
+        asymptotic variance is $3/n$. The sample mean has variance
+        $\pi^2/(3n) = 3.290/n$. The ratio $\pi^2/9 = 1.097$ says that the mean
+        needs about 10% more data to match the maximum likelihood estimator.
+
+        Computing the information both ways is a cheap check, and it only works
+        because the regularity conditions hold; the next problems show what
+        happens when they do not.
+    - title: "Derive the limit of a maximum likelihood estimator on a boundary"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(\mu, 1)$ with parameter
+        space $[0, \infty)$, so the maximum likelihood estimator is
+        $\hat\mu = \max(\bar X, 0)$.
+
+        (a) At $\mu = 0$, find the exact distribution of $\sqrt n\,\hat\mu$ for
+        every $n$, and give $P(\hat\mu = 0)$, $\mathbb{E}[\sqrt n\,\hat\mu]$,
+        and $\operatorname{Var}(\sqrt n\,\hat\mu)$.
+
+        (b) At $\mu > 0$, prove that $\sqrt n(\hat\mu - \mu) \xrightarrow{d} N(0,1)$.
+
+        (c) Name the condition of the asymptotic normality theorem that fails
+        at $\mu = 0$, and compare $n \operatorname{MSE}(\hat\mu)$ with
+        $n\operatorname{MSE}(\bar X)$ there.
+      answer: |
+        At $\mu = 0$, $\sqrt n\,\hat\mu \sim \max(Z, 0)$ with $Z \sim N(0,1)$: $P(\hat\mu = 0) = 1/2$, mean $1/\sqrt{2\pi} = 0.399$, variance $1/2 - 1/(2\pi) = 0.341$. At $\mu > 0$ the usual normal limit holds. The interior-point condition fails at 0, where $n\operatorname{MSE}(\hat\mu) = 1/2$ against 1 for $\bar X$.
+      solution: |
+        **(a)** At $\mu = 0$, $\sqrt n\,\bar X = Z \sim N(0,1)$ exactly, so
+        $\sqrt n\,\hat\mu = \max(Z, 0)$ for every $n$. Then
+        $P(\hat\mu = 0) = P(Z \le 0) = 1/2$, and
+
+        $$\mathbb{E}[\max(Z,0)] = \int_0^\infty z\phi(z)\,dz = \frac{1}{\sqrt{2\pi}} = 0.399, \qquad \mathbb{E}[\max(Z,0)^2] = \frac12$$
+
+        so the variance is $1/2 - 1/(2\pi) = 0.341$. The limit puts mass
+        $1/2$ at 0 and spreads the rest as a half-normal, so it is not normal.
+
+        **(b)** For $\mu > 0$, $P(\hat\mu \ne \bar X) = P(\bar X < 0) = \Phi(-\sqrt n\,\mu) \to 0$.
+        Write $\sqrt n(\hat\mu - \mu) = \sqrt n(\bar X - \mu) + \sqrt n(\hat\mu - \bar X)$.
+        The first term is exactly $N(0,1)$, the second is 0 with probability
+        tending to 1, and Slutsky's theorem gives the limit.
+
+        **(c)** The theorem needs the true value to be an interior point of
+        $\Theta$, so that the Taylor expansion of the score has room on both
+        sides. At $\mu = 0$ it does not. There,
+        $n\operatorname{MSE}(\hat\mu) = \mathbb{E}[\max(Z,0)^2] = 1/2$, while
+        $n\operatorname{MSE}(\bar X) = 1$.
+
+        A boundary changes the shape of the limit, not only its constant, so a
+        normal-theory interval built from $1/I(\mu)$ is wrong at the boundary
+        even though the estimator itself is better there.
+    - title: "Compute the sandwich variance for a misspecified exponential model"
+      problem: |
+        You fit the exponential model $f(x;\lambda) = \lambda e^{-\lambda x}$
+        by maximum likelihood, so $\hat\lambda = 1/\bar X$. The data actually
+        come from a gamma distribution with shape 2 and rate 1.
+
+        (a) Find the limit $\lambda^\star$ of $\hat\lambda$, and confirm that it
+        maximises $\mathbb{E}[\ln f(X;\lambda)]$ under the true distribution.
+
+        (b) Compute $A = -\mathbb{E}[\ell''(\lambda^\star; X)]$ and
+        $B = \operatorname{Var}(\ell'(\lambda^\star; X))$ under the true
+        distribution.
+
+        (c) Compare the sandwich asymptotic variance $B/A^2$ with the
+        model-based value $1/I(\lambda^\star)$, and check the sandwich value
+        with the delta method.
+
+        (d) Generalise to a gamma truth with shape $k$.
+      answer: |
+        $\lambda^\star = 1/2$, $A = 4$, and $B = 2$. The sandwich variance of $\sqrt n(\hat\lambda - \lambda^\star)$ is $1/8$, while the model-based value is $1/4$, twice as large. For shape $k$ the model-based variance is $k$ times the sandwich variance.
+      solution: |
+        **(a)** $\bar X \xrightarrow{p} \mathbb{E}[X] = 2$, so
+        $\hat\lambda \xrightarrow{p} 1/2$. Under the truth,
+        $\mathbb{E}[\ln\lambda - \lambda X] = \ln\lambda - 2\lambda$, which is
+        maximised at $\lambda = 1/2$, the Kullback-Leibler minimiser.
+
+        **(b)** $\ell'(\lambda;x) = 1/\lambda - x$ and
+        $\ell''(\lambda;x) = -1/\lambda^2$. So $A = 1/\lambda^{\star 2} = 4$ and
+        $B = \operatorname{Var}(X) = 2$.
+
+        **(c)** The sandwich variance is $B/A^2 = 2/16 = 1/8$. The model-based
+        value is $1/I(\lambda^\star) = \lambda^{\star 2} = 1/4$. By the delta
+        method with $g(t) = 1/t$,
+
+        $$n\operatorname{Var}(1/\bar X) \approx \frac{\operatorname{Var}(X)}{(\mathbb{E}[X])^4} = \frac{2}{16} = \frac18$$
+
+        which agrees with the sandwich. A simulation with $n = 400$ gives
+        $n\operatorname{Var}(\hat\lambda) = 0.124$.
+
+        **(d)** For shape $k$ and rate 1: $\lambda^\star = 1/k$, $A = k^2$,
+        $B = k$, so $B/A^2 = 1/k^3$, while $\lambda^{\star 2} = 1/k^2$. The
+        model-based variance is $k$ times too large.
+
+        The exponential model forces the variance to equal the squared mean,
+        and when the data are less variable than that, $A$ and $B$ part ways
+        and only the sandwich tracks the truth.
+  homework:
+    - title: "Show that the joint maximum likelihood estimator fails with many small groups"
+      problem: |
+        Let $X_{ij} \sim N(\mu_i, \sigma^2)$ independently, for groups
+        $i = 1,\dots,n$ and replicates $j = 1,\dots,m$, where $m \ge 2$ is
+        fixed and each group has its own mean $\mu_i$.
+
+        (a) Find the joint maximum likelihood estimator of $\sigma^2$.
+
+        (b) Prove that it converges in probability to $(m-1)\sigma^2/m$ as
+        $n \to \infty$.
+
+        (c) Give a consistent estimator, and explain which assumption of the
+        consistency theorem the model breaks.
+      hint: "Within each group, $\\sum_j (X_{ij} - \\bar X_i)^2/\\sigma^2$ has a chi-squared distribution."
+      answer: |
+        $\hat\sigma^2 = \frac{1}{nm}\sum_{i,j}(X_{ij} - \bar X_i)^2 \xrightarrow{p} (m-1)\sigma^2/m$. Dividing by $n(m-1)$ instead gives a consistent estimator. The number of parameters, $n+1$, grows with the sample.
+      solution: |
+        **(a)** The log-likelihood is
+
+        $$\ell = -\frac{nm}{2}\ln\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n\sum_{j=1}^m (x_{ij} - \mu_i)^2 + \text{const}$$
+
+        For any $\sigma^2$, each $\mu_i$ is maximised at $\hat\mu_i = \bar x_i$.
+        Substituting and differentiating in $\sigma^2$ gives
+        $\hat\sigma^2 = \frac{1}{nm}\sum_{i,j}(x_{ij} - \bar x_i)^2$.
+
+        **(b)** Let $W_i = \sum_j (X_{ij} - \bar X_i)^2$. Each $W_i/\sigma^2$
+        is $\chi^2_{m-1}$, the $W_i$ are independent across groups, and
+        $\mathbb{E}[W_i] = (m-1)\sigma^2$. By the weak law of large numbers,
+        $\frac1n\sum_i W_i \xrightarrow{p} (m-1)\sigma^2$, so
+
+        $$\hat\sigma^2 = \frac1m \cdot \frac1n\sum_i W_i \xrightarrow{p} \frac{m-1}{m}\sigma^2$$
+
+        With $m = 2$ this is the Neyman-Scott limit $\sigma^2/2$. A simulation
+        with $m = 3$, $n = 2000$, and $\sigma = 1$ gives 0.672, against
+        $2/3$.
+
+        **(c)** $\tilde\sigma^2 = \frac{1}{n(m-1)}\sum_i W_i \xrightarrow{p} \sigma^2$.
+        The consistency theorem fixes the dimension of $\theta$ as $n$ grows.
+        Here every new group brings a new $\mu_i$, and each is estimated from
+        only $m$ observations, so a fixed fraction $1/m$ of the variation is
+        absorbed into the fitted means no matter how many groups you add.
+
+        Consistency is a property of the model and the estimator together:
+        the same data with the nuisance means removed, through within-group
+        deviations, support a consistent estimate.
+    - title: "Judge four claims about maximum likelihood estimators"
+      problem: |
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - 'If the maximum likelihood estimate is unique and $T$ is sufficient for $\theta$, the estimate is a function of $T$.'
+        - 'A maximum likelihood estimator is unbiased whenever it exists.'
+        - 'For a sample from $\text{Uniform}(0, \theta)$, $n(\theta - X_{(n)})$ converges in distribution to an exponential law with mean $\theta$.'
+        - 'For a sample from $\text{Uniform}(0, \theta)$, $\sqrt n(X_{(n)} - \theta) \xrightarrow{d} N(0, \theta^2)$.'
+      answer: "A and C."
+      solution: |
+        **A. True.** By the factorisation theorem,
+        $L(\theta \mid x) = g(T(x), \theta)h(x)$ with $h$ free of $\theta$.
+        Maximising over $\theta$ depends on $x$ only through $T(x)$, so a
+        unique maximiser is a function of $T$.
+
+        **B. False.** For a normal sample,
+        $\hat\sigma^2 = \frac1n\sum_i (X_i - \bar X)^2$ has expectation
+        $(n-1)\sigma^2/n$.
+
+        **C. True.** For $t \ge 0$ and $n > t/\theta$,
+
+        $$P\big(n(\theta - X_{(n)}) > t\big) = P\left(X_{(n)} < \theta - \frac tn\right) = \left(1 - \frac{t}{n\theta}\right)^n \to e^{-t/\theta}$$
+
+        which is the survival function of an exponential law with mean
+        $\theta$. A simulation with $\theta = 2$ and $n = 500$ gives mean 2.01
+        and variance 4.00.
+
+        **D. False.** By C, $\sqrt n(\theta - X_{(n)}) = n(\theta - X_{(n)})/\sqrt n \xrightarrow{p} 0$,
+        so the $\sqrt n$-scaled error collapses to 0 and has no normal limit.
+
+        The uniform endpoint converges at rate $n$ to a skewed limit, which is
+        what a boundary parameter does when the support moves with $\theta$.
+    - title: "Recover the Fisher information of the Laplace model despite a kinked likelihood"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the Laplace density
+        $f(x;\theta) = \tfrac12 e^{-|x-\theta|}$, and let $n$ be odd.
+
+        (a) Show that the maximum likelihood estimator is the sample median.
+
+        (b) Show that the score of one observation is $\operatorname{sign}(x - \theta)$
+        for $x \ne \theta$, and compute $\operatorname{Var}(\ell')$.
+
+        (c) Show that $\ell'' = 0$ wherever it exists, so the formula
+        $-\mathbb{E}[\ell'']$ returns 0. Explain which step of the information
+        equality fails, and show how the lost term restores the value from (b).
+
+        (d) Compare the asymptotic variance of the median with $1/(nI(\theta))$.
+      hint: "Differentiate $\\int \\operatorname{sign}(x - \\theta) f(x;\\theta)\\,dx = 0$ in $\\theta$, keeping the jump of the sign function at $x = \\theta$."
+      answer: |
+        The maximum likelihood estimator is the median. $\operatorname{Var}(\ell') = 1$, so $I(\theta) = 1$, while the second-derivative formula gives 0 because the score jumps at $x = \theta$. The jump contributes $-2f(\theta;\theta) = -1$, which restores the equality. The median's asymptotic variance $1/(4nf(\theta;\theta)^2) = 1/n$ equals $1/(nI(\theta))$.
+      solution: |
+        **(a)** $\ell(\theta) = -n\ln 2 - \sum_i |x_i - \theta|$, so maximising
+        the likelihood means minimising $\sum_i |x_i - \theta|$. For odd $n$
+        the unique minimiser is the sample median.
+
+        **(b)** For $x \ne \theta$, $\partial_\theta(-|x - \theta|) = \operatorname{sign}(x - \theta)$.
+        Since $P(X > \theta) = P(X < \theta) = 1/2$, the score has mean 0 and
+        variance 1, so $I(\theta) = 1$.
+
+        **(c)** The score is a step function of $\theta$, so $\ell'' = 0$ for
+        every $x \ne \theta$ and $-\mathbb{E}[\ell''] = 0$. The information
+        equality comes from differentiating
+        $\int \ell'(\theta;x) f(x;\theta)\,dx = 0$ under the integral sign,
+        which needs $\ell'$ to be differentiable in $\theta$. Here it is not:
+        $\operatorname{sign}(x - \theta)$ drops by 2 as $\theta$ passes $x$.
+        Differentiating correctly,
+
+        $$0 = \frac{d}{d\theta}\left[\int_\theta^\infty f\,dx - \int_{-\infty}^\theta f\,dx\right] = -2f(\theta;\theta) + \int \operatorname{sign}(x-\theta)\,\partial_\theta f(x;\theta)\,dx$$
+
+        The last integral is $\mathbb{E}[(\ell')^2] = 1$, and the jump term is
+        $-2 \cdot \tfrac12 = -1$, so the equality holds with the jump in place
+        of $\mathbb{E}[\ell'']$.
+
+        **(d)** The median has asymptotic variance
+        $1/(4nf(\theta;\theta)^2) = 1/(4n \cdot \tfrac14) = 1/n$, which equals
+        $1/(nI(\theta))$. At $n = 2001$ the exact value is $n\operatorname{Var}(M_n) \approx 1.04$,
+        approaching 1 slowly.
+
+        The conclusion of the asymptotic theorem survives here even though its
+        smoothness conditions fail, and the variance form of the information
+        is the one to trust when the likelihood has kinks.
+    - title: "Find the Fisher information when the mean and variance share a parameter"
+      problem: |
+        Let $X \sim N(\theta, \theta)$ with $\theta > 0$, so the mean and the
+        variance are equal. What is the Fisher information $I(\theta)$ of one
+        observation?
+      choices:
+        - '$1/\theta$'
+        - '$1/(2\theta^2)$'
+        - '$(2\theta + 1)/(2\theta^2)$'
+        - '$(\theta + 1)/\theta^2$'
+      hint: "Expand $(x - \\theta)^2/(2\\theta)$ before you differentiate, and use $\\mathbb{E}[X^2] = \\theta + \\theta^2$."
+      answer: "C. $I(\\theta) = 1/\\theta + 1/(2\\theta^2)$, the information from the mean plus the information from the variance."
+      solution: |
+        Expanding the exponent, $(x-\theta)^2/(2\theta) = x^2/(2\theta) - x + \theta/2$, so
+
+        $$\ell(\theta;x) = \text{const} - \frac12\ln\theta - \frac{x^2}{2\theta} + x - \frac\theta2$$
+
+        Differentiating twice:
+
+        $$\ell' = -\frac{1}{2\theta} + \frac{x^2}{2\theta^2} - \frac12, \qquad \ell'' = \frac{1}{2\theta^2} - \frac{x^2}{\theta^3}$$
+
+        With $\mathbb{E}[X^2] = \theta + \theta^2$,
+
+        $$I(\theta) = -\frac{1}{2\theta^2} + \frac{\theta + \theta^2}{\theta^3} = \frac{1}{\theta} + \frac{1}{2\theta^2} = \frac{2\theta + 1}{2\theta^2}$$
+
+        Choice A is the information the mean alone carries, $\mu'(\theta)^2/\sigma^2 = 1/\theta$,
+        and choice B is the information the variance alone carries,
+        $[\sigma^{2\prime}(\theta)]^2/(2\sigma^4) = 1/(2\theta^2)$. Choice D
+        does not arise from either. For a sample, setting the total score to
+        zero gives $\theta^2 + \theta - m_2 = 0$ with $m_2 = \frac1n\sum_i x_i^2$,
+        so $\hat\theta = \big(-1 + \sqrt{1 + 4m_2}\big)/2$.
+
+        When one parameter drives both the mean and the variance, the two
+        sources of information add, and an answer that uses only one of them
+        understates the precision available.
+    - title: "Prove consistency of maximum likelihood on a finite parameter space"
+      problem: |
+        Let $\Theta = \{\theta_0, \theta_1, \dots, \theta_k\}$ be finite, and
+        let $X_1,\dots,X_n$ be i.i.d. from $f(\cdot;\theta_0)$. Assume the
+        family is identifiable and that $\mathbb{E}_{\theta_0}|\ln f(X;\theta)| < \infty$
+        for every $\theta \in \Theta$. Let $\hat\theta_n$ maximise the
+        likelihood over $\Theta$, with ties broken in any way.
+
+        (a) Prove that $P_{\theta_0}(\hat\theta_n = \theta_0) \to 1$.
+
+        (b) Explain which step fails if $\Theta$ is infinite, and what replaces
+        it.
+      hint: "For each $\\theta \\ne \\theta_0$, apply the weak law of large numbers to the average log-likelihood ratio."
+      answer: |
+        For each $\theta \ne \theta_0$, the average log-likelihood ratio converges to $-\operatorname{KL}(f_{\theta_0} \,\|\, f_\theta) < 0$, so the likelihood at $\theta$ falls below the likelihood at $\theta_0$ with probability tending to 1. A union over the $k$ alternatives finishes the proof. With infinitely many alternatives the union bound fails, and a uniform law of large numbers replaces it.
+      solution: |
+        **(a)** For $\theta \ne \theta_0$ define
+
+        $$D_n(\theta) = \frac1n\sum_{i=1}^n \ln\frac{f(X_i;\theta)}{f(X_i;\theta_0)}$$
+
+        The summands are i.i.d. with finite mean by assumption, so the weak law
+        of large numbers gives
+        $D_n(\theta) \xrightarrow{p} \mathbb{E}_{\theta_0}[\ln(f_\theta/f_{\theta_0})] = -\operatorname{KL}(f_{\theta_0} \,\|\, f_\theta)$.
+
+        The limit is strictly negative. By Jensen's inequality,
+        $\mathbb{E}_{\theta_0}[\ln(f_\theta/f_{\theta_0})] \le \ln \mathbb{E}_{\theta_0}[f_\theta/f_{\theta_0}] \le \ln 1 = 0$,
+        with equality only if $f_\theta/f_{\theta_0}$ equals 1 almost surely
+        under $P_{\theta_0}$ and $f_\theta$ puts no mass outside the support of
+        $f_{\theta_0}$, that is, only if $f_\theta = f_{\theta_0}$.
+        Identifiability rules this out.
+
+        So $P_{\theta_0}(D_n(\theta) \ge 0) \to 0$ for each of the $k$
+        alternatives. If $\hat\theta_n \ne \theta_0$, then some alternative
+        has likelihood at least that of $\theta_0$, so
+
+        $$P_{\theta_0}(\hat\theta_n \ne \theta_0) \le \sum_{j=1}^k P_{\theta_0}\big(D_n(\theta_j) \ge 0\big) \to 0$$
+
+        because a finite sum of terms tending to 0 tends to 0.
+
+        **(b)** With infinitely many alternatives, the sum of probabilities is
+        no longer finite and can stay large even when each term vanishes. The
+        standard repair is a uniform law of large numbers,
+        $\sup_\theta |n^{-1}\ell_n(\theta) - \mathbb{E}_{\theta_0}[\ln f(X;\theta)]| \xrightarrow{p} 0$,
+        together with compactness of $\Theta$ and continuity in $\theta$.
+
+        The finite case isolates the idea behind every consistency proof for
+        maximum likelihood: the Kullback-Leibler divergence separates the truth
+        from each alternative, and the technical work lies in controlling all
+        alternatives at once.

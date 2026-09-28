@@ -1,0 +1,405 @@
+undergrad:
+  classwork:
+    - title: "Normal approximation to a total count with a continuity correction"
+      problem: |
+        A shop's daily number of returned items is Poisson with mean 2, independently from day to day. Let $S$ be the total number of returns over 50 days.
+
+        Use the central limit theorem, with a continuity correction, to approximate $P(S > 115)$. Compare your answer with the approximation that skips the correction and with the exact value $P(S > 115) \approx 0.0632$.
+      answer: |
+        With the correction, $P(S > 115) \approx 1 - \Phi(1.55) \approx 0.0606$; without it, $1 - \Phi(1.5) \approx 0.0668$. The exact value is about 0.0632.
+      solution: |
+        **The moments.** Each day has mean 2 and variance 2, so $S$ has mean $50 \times 2 = 100$ and variance $50 \times 2 = 100$, a standard deviation of 10.
+
+        **The approximation.** By the central limit theorem, $(S - 100)/10$ is approximately $N(0, 1)$.
+
+        **The continuity correction.** $S$ takes whole-number values, so $S > 115$ is the same event as $S \ge 116$. On the continuous scale the boundary between 115 and 116 sits at 115.5:
+
+        $$P(S > 115) \approx P\left(Z > \frac{115.5 - 100}{10}\right) = 1 - \Phi(1.55) \approx 0.0606$$
+
+        **Without the correction.** Using 115 as the boundary gives $1 - \Phi(1.5) \approx 0.0668$.
+
+        **The exact value.** A sum of independent Poisson variables is Poisson, so $S \sim \text{Poisson}(100)$ exactly, and software gives $P(S \ge 116) \approx 0.0632$. Both approximations are within about 0.004 of it here.
+
+        The continuity correction matters most when the standard deviation is small, because half a unit is then a larger share of it.
+
+    - title: "Sample size from Chebyshev's inequality and from the CLT"
+      problem: |
+        A sensor's readings are i.i.d. with unknown mean $\mu$ and known standard deviation $\sigma = 3$. You want $P(|\bar X_n - \mu| < 0.5) \ge 0.95$.
+
+        Find the smallest $n$ that guarantees this by Chebyshev's inequality, and the smallest $n$ that achieves it approximately by the central limit theorem, using $z_{0.025} = 1.96$. Explain why the two answers differ.
+      answer: |
+        Chebyshev guarantees it for $n \ge 720$; the central limit theorem gives $n \ge 139$.
+      solution: |
+        **Chebyshev.** $\bar X_n$ has mean $\mu$ and variance $9/n$, so
+
+        $$P(|\bar X_n - \mu| \ge 0.5) \le \frac{9/n}{0.5^2} = \frac{36}{n}$$
+
+        The failure probability is at most 0.05 when $36/n \le 0.05$, that is, $n \ge 720$.
+
+        **The central limit theorem.** $\sqrt n(\bar X_n - \mu)/3$ is approximately $N(0,1)$, so
+
+        $$P(|\bar X_n - \mu| < 0.5) \approx 2\Phi\left(\frac{0.5\sqrt n}{3}\right) - 1$$
+
+        This reaches 0.95 when $0.5\sqrt n/3 \ge 1.96$, that is, $n \ge (1.96 \times 3/0.5)^2 = 138.3$. The smallest whole number is 139.
+
+        **Why they differ.** Chebyshev's bound holds for every distribution with variance 9, including the least favourable one, so it is conservative. The central limit answer uses the approximate normal shape of $\bar X_n$, which puts much less probability in the tails than the worst case allows.
+
+        Chebyshev's 720 is a guarantee and the CLT's 139 is an approximation; which one you quote depends on whether you can afford to be wrong about the shape.
+
+    - title: "Delta-method standard error and interval for a log-odds"
+      problem: |
+        In a survey of $n = 400$ people, 80 report using a service, so $\hat p = 0.2$.
+
+        Use the delta method to find the approximate standard error of the estimated log-odds $\log[\hat p/(1 - \hat p)]$, and build an approximate 95% interval for the log-odds with $z_{0.025} = 1.96$. Transform it into an interval for the odds $p/(1-p)$.
+      answer: |
+        The log-odds estimate is $\log(0.25) \approx -1.386$ with standard error $0.125$; the interval is $(-1.631, -1.141)$ for the log-odds and $(0.196, 0.319)$ for the odds.
+      solution: |
+        **The central limit statement.** $\hat p$ is a mean of Bernoulli variables, so $\sqrt n(\hat p - p) \xrightarrow{d} N\big(0, p(1-p)\big)$.
+
+        **The derivative.** For $g(p) = \log p - \log(1 - p)$,
+
+        $$g'(p) = \frac1p + \frac{1}{1-p} = \frac{1}{p(1-p)}$$
+
+        which is non-zero for $0 < p < 1$.
+
+        **The delta method.** The asymptotic variance of $g(\hat p)$ is $g'(p)^2\, p(1-p)/n = 1/[np(1-p)]$. Plugging in $\hat p = 0.2$:
+
+        $$\operatorname{SE} = \sqrt{\frac{1}{400 \times 0.2 \times 0.8}} = \sqrt{\frac{1}{64}} = 0.125$$
+
+        **The interval.** $g(0.2) = \log(0.25) \approx -1.386$, so the interval is $-1.386 \pm 1.96 \times 0.125$, that is, $(-1.631, -1.141)$.
+
+        **The odds.** Exponentiating both endpoints gives $(e^{-1.631}, e^{-1.141}) \approx (0.196, 0.319)$, around the point estimate $0.25$.
+
+        The odds interval is not symmetric around 0.25, because the approximation is made on the log scale, where the sampling distribution is closer to normal.
+
+  homework:
+    - title: "Limiting distribution of the scaled gap below a maximum"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with density $f(x) = 2x$ on $0 < x < 1$, and let $Y_n = n\big(1 - X_{(n)}\big)$. To which distribution does $Y_n$ converge?
+      choices:
+        - 'Exponential with mean $1/2$'
+        - 'Exponential with mean $2$'
+        - 'Exponential with mean $1$'
+        - 'The point mass at 0'
+      hint: |
+        Compute $P(Y_n > y)$ from the cdf of the maximum, and use $(1 - a/n)^n \to e^{-a}$.
+      answer: "A: $Y_n$ converges in distribution to an exponential with rate 2, which has mean $1/2$."
+      solution: |
+        **The cdf of the maximum.** The population cdf is $F(x) = x^2$ on $(0, 1)$, so $P(X_{(n)} \le x) = x^{2n}$.
+
+        **The tail of $Y_n$.** For $y \ge 0$ and $n > y$,
+
+        $$P(Y_n > y) = P\left(X_{(n)} < 1 - \frac yn\right) = \left(1 - \frac yn\right)^{2n}$$
+
+        **The limit.** $\left(1 - y/n\right)^{2n} = \left[\left(1 - y/n\right)^n\right]^2 \to (e^{-y})^2 = e^{-2y}$. So $P(Y_n \le y) \to 1 - e^{-2y}$ for every $y \ge 0$, which is the cdf of an exponential with rate 2 and mean $1/2$. This is choice A.
+
+        **The distractors.** Choice C is the limit for a uniform population, where $F(x) = x$. Choice B inverts the rate. Choice D is the limit of $1 - X_{(n)}$ without the factor $n$: the maximum converges in probability to 1, and the scaling by $n$ is what keeps a non-degenerate limit.
+
+        The rate 2 is the density at the endpoint, $f(1) = 2$: the more probability packed near the top of the support, the faster the maximum approaches it.
+
+    - title: "A weighted average that still converges to the mean"
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance $\sigma^2$, and let
+
+        $$T_n = \frac{2}{n(n+1)}\sum_{i=1}^{n} iX_i$$
+
+        which puts more weight on later observations. Show that $\mathbb{E}[T_n] = \mu$, find $\operatorname{Var}(T_n)$, and prove that $T_n \xrightarrow{p} \mu$. Compare $\operatorname{Var}(T_9)$ with $\operatorname{Var}(\bar X_9)$.
+      hint: |
+        Use $\sum_{i=1}^n i = n(n+1)/2$, $\sum_{i=1}^n i^2 = n(n+1)(2n+1)/6$, and Chebyshev's inequality.
+      answer: |
+        $\mathbb{E}[T_n] = \mu$ and $\operatorname{Var}(T_n) = \dfrac{2\sigma^2(2n+1)}{3n(n+1)} \to 0$, so $T_n \xrightarrow{p} \mu$. At $n = 9$, $\operatorname{Var}(T_9) = 19\sigma^2/135$, larger than $\operatorname{Var}(\bar X_9) = 15\sigma^2/135$.
+      solution: |
+        **The mean.** By linearity, $\mathbb{E}[T_n] = \frac{2\mu}{n(n+1)}\sum_{i=1}^n i = \frac{2\mu}{n(n+1)}\cdot\frac{n(n+1)}{2} = \mu$.
+
+        **The variance.** By independence,
+
+        $$\operatorname{Var}(T_n) = \frac{4\sigma^2}{n^2(n+1)^2}\sum_{i=1}^n i^2 = \frac{4\sigma^2}{n^2(n+1)^2}\cdot\frac{n(n+1)(2n+1)}{6} = \frac{2\sigma^2(2n+1)}{3n(n+1)}$$
+
+        This behaves like $4\sigma^2/(3n)$ for large $n$, so it tends to 0.
+
+        **Convergence in probability.** Chebyshev's inequality gives, for every $\varepsilon > 0$,
+
+        $$P(|T_n - \mu| \ge \varepsilon) \le \frac{2\sigma^2(2n+1)}{3n(n+1)\varepsilon^2} \to 0$$
+
+        **The comparison.** At $n = 9$, $\operatorname{Var}(T_9) = 2\sigma^2 \cdot 19/(3 \cdot 9 \cdot 10) = 19\sigma^2/135$, while $\operatorname{Var}(\bar X_9) = \sigma^2/9 = 15\sigma^2/135$.
+
+        The weak law's proof works for any unbiased average whose variance goes to zero, but unequal weights cost efficiency: for large $n$, $T_n$ has about $4/3$ times the variance of $\bar X_n$.
+
+    - title: "Convergence in probability without convergence of moments"
+      problem: |
+        For each $n \ge 1$, let $X_n$ equal $n^2$ with probability $1/n$ and 0 otherwise.
+
+        Select all that apply.
+      choices:
+        - '$X_n \xrightarrow{p} 0$.'
+        - '$\mathbb{E}[X_n] \to 0$.'
+        - '$X_n \xrightarrow{d} 0$, meaning convergence to the point mass at 0.'
+        - '$\mathbb{E}[X_n^2] \to 0$.'
+      hint: |
+        For convergence in probability, you need only $P(|X_n| > \varepsilon)$, not the size of $X_n$ on that event.
+      answer: "A and C."
+      solution: |
+        **A is true.** For any $\varepsilon > 0$, $P(|X_n| > \varepsilon) \le P(X_n = n^2) = 1/n \to 0$.
+
+        **B is false.** $\mathbb{E}[X_n] = n^2 \cdot \frac1n = n$, which grows without bound.
+
+        **C is true.** The cdf of $X_n$ is $1 - 1/n$ on $[0, n^2)$ and 1 from $n^2$ onwards. For every $x > 0$ it tends to 1, and for every $x < 0$ it is 0. That matches the cdf of the point mass at 0 at every point except 0, which is the only discontinuity of the limit. It also follows from A, because convergence in probability implies convergence in distribution.
+
+        **D is false.** $\mathbb{E}[X_n^2] = n^4 \cdot \frac1n = n^3 \to \infty$.
+
+        A rare but enormous value leaves the probability of being far from 0 small while dragging the mean to infinity, so a statement about the probabilities says nothing about the moments.
+
+    - title: "Normal approximation for a total service time"
+      problem: |
+        A help desk handles 40 calls in a shift. Call durations are i.i.d. exponential with mean 3 minutes. Use the central limit theorem to approximate the probability that the total handling time exceeds 135 minutes, and compare it with the exact value from the Gamma distribution of the total, which is about 0.208.
+      hint: |
+        An exponential with mean 3 has standard deviation 3.
+      answer: |
+        $P(S > 135) \approx 1 - \Phi(0.79) \approx 0.215$, close to the exact value of about 0.208.
+      solution: |
+        **The moments.** Each duration has mean 3 and variance 9, so the total $S$ has mean $40 \times 3 = 120$ and variance $40 \times 9 = 360$, a standard deviation of $\sqrt{360} \approx 18.97$.
+
+        **The approximation.** By the central limit theorem, $(S - 120)/18.97$ is approximately $N(0,1)$, so
+
+        $$P(S > 135) \approx 1 - \Phi\left(\frac{135 - 120}{18.97}\right) = 1 - \Phi(0.79) \approx 0.215$$
+
+        No continuity correction applies, because $S$ is continuous.
+
+        **The exact value.** A sum of 40 independent exponentials with mean 3 is Gamma with shape 40 and scale 3, and software gives $P(S > 135) \approx 0.208$.
+
+        The approximation overstates the upper tail slightly here, because the Gamma total is still right-skewed at $n = 40$, and a skewed population needs a larger $n$ before the normal shape fits well.
+
+    - title: "Studentising a Poisson mean for a large-sample interval"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. Poisson with mean $\lambda$. Which of the following converges in distribution to $N(0,1)$ for every $\lambda > 0$?
+
+        Then use your choice to build an approximate 95% interval for $\lambda$ when $n = 100$ and $\bar x = 4.41$, with $z_{0.025} = 1.96$.
+      choices:
+        - '$\sqrt n(\bar X_n - \lambda)/\sqrt{\bar X_n}$'
+        - '$\sqrt n(\bar X_n - \lambda)/\bar X_n$'
+        - '$n(\bar X_n - \lambda)/\sqrt{\lambda}$'
+        - '$\sqrt n(\bar X_n - \lambda)/\lambda$'
+      hint: |
+        A Poisson variable has variance $\lambda$, and $\bar X_n \xrightarrow{p} \lambda$.
+      answer: |
+        A. The interval is $4.41 \pm 1.96 \times 0.21 = (3.998, 4.822)$.
+      solution: |
+        **The central limit statement.** Each $X_i$ has mean and variance $\lambda$, so $\sqrt n(\bar X_n - \lambda)/\sqrt\lambda \xrightarrow{d} N(0, 1)$.
+
+        **Slutsky's theorem.** By the weak law, $\bar X_n \xrightarrow{p} \lambda$, so $\sqrt{\lambda/\bar X_n} \xrightarrow{p} 1$ by continuity of the square root on $(0,\infty)$. Multiplying the central limit statement by this factor gives
+
+        $$\frac{\sqrt n(\bar X_n - \lambda)}{\sqrt{\bar X_n}} = \frac{\sqrt n(\bar X_n - \lambda)}{\sqrt\lambda}\cdot\sqrt{\frac{\lambda}{\bar X_n}} \xrightarrow{d} N(0, 1)$$
+
+        so A is correct.
+
+        **The distractors.** B and D divide by an estimate of $\lambda$, not of $\sqrt\lambda$, and converge to $N(0, 1/\lambda)$, which is standard only when $\lambda = 1$. C uses the scaling $n$ instead of $\sqrt n$, so its variance is $n$ and it does not converge at all.
+
+        **The interval.** The standard error is $\sqrt{\bar x/n} = \sqrt{4.41/100} = 0.21$, so the interval is $4.41 \pm 1.96 \times 0.21 = 4.41 \pm 0.412$, that is, $(3.998, 4.822)$.
+
+        The denominator must estimate the standard deviation of one observation, and for a Poisson population that is $\sqrt\lambda$, not $\lambda$.
+
+postgrad:
+  classwork:
+    - title: "Convergence in probability and in mean without almost sure convergence"
+      problem: |
+        Let $X_1, X_2, \dots$ be independent, with $X_n \sim \text{Bernoulli}(1/n)$.
+
+        Prove that $X_n \xrightarrow{p} 0$ and that $X_n \to 0$ in $L^p$ for every $p \ge 1$, but that $X_n$ does not converge to 0 almost surely. Then show that if instead $X_n \sim \text{Bernoulli}(1/n^2)$, independence or not, $X_n \to 0$ almost surely.
+      answer: |
+        $P(X_n \ne 0) = \mathbb{E}|X_n|^p = 1/n \to 0$, but $P(X_k = 0 \text{ for all } k = m, \dots, N) = (m-1)/N \to 0$, so almost every path has $X_k = 1$ infinitely often. With $p_n = 1/n^2$ the first Borel-Cantelli lemma gives almost sure convergence.
+      solution: |
+        **In probability and in $L^p$.** For $0 < \varepsilon < 1$, $P(|X_n| > \varepsilon) = 1/n \to 0$. Since $|X_n|^p = X_n$, $\mathbb{E}|X_n|^p = 1/n \to 0$ for every $p \ge 1$.
+
+        **No almost sure convergence.** Fix $m \ge 2$ and $N \ge m$. By independence,
+
+        $$P(X_k = 0 \text{ for } k = m, \dots, N) = \prod_{k=m}^{N}\left(1 - \frac1k\right) = \prod_{k=m}^{N}\frac{k-1}{k} = \frac{m-1}{N}$$
+
+        The product telescopes. Letting $N \to \infty$, by continuity from above, $P(X_k = 0 \text{ for all } k \ge m) = 0$. So for each $m$, almost surely some $k \ge m$ has $X_k = 1$. Intersecting over the countably many $m$, almost surely $X_k = 1$ for infinitely many $k$. On that event the sequence of zeros and ones does not converge to 0, so almost sure convergence fails.
+
+        **The summable case.** With $P(X_n = 1) = 1/n^2$, $\sum_n P(X_n = 1) = \pi^2/6 < \infty$. The first Borel-Cantelli lemma, which needs no independence, gives $P(X_n = 1 \text{ infinitely often}) = 0$. So almost every path is eventually 0, and $X_n \to 0$ almost surely.
+
+        What separates the two cases is not the size of each $P(X_n \ne 0)$, which tends to 0 in both, but whether those probabilities are summable.
+
+    - title: "Second-order delta method when the derivative vanishes"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. Bernoulli($p$) with sample proportion $\hat p$, and let $g(p) = p(1-p)$, the variance of one observation.
+
+        For $p \ne 1/2$, give the limiting distribution of $\sqrt n\big(g(\hat p) - g(p)\big)$. For $p = 1/2$, show that this limit is degenerate, and prove that $n\big(g(\hat p) - 1/4\big) \xrightarrow{d} -\tfrac14\chi^2_1$.
+      answer: |
+        For $p \ne 1/2$, $\sqrt n(g(\hat p) - g(p)) \xrightarrow{d} N\big(0, (1-2p)^2p(1-p)\big)$. At $p = 1/2$ the first-order variance is 0, and $n(g(\hat p) - 1/4) = -\big(\sqrt n(\hat p - 1/2)\big)^2 \xrightarrow{d} -\tfrac14\chi^2_1$.
+      solution: |
+        **The central limit statement.** $\sqrt n(\hat p - p) \xrightarrow{d} N\big(0, p(1-p)\big)$.
+
+        **First order.** $g'(p) = 1 - 2p$, which is non-zero for $p \ne 1/2$. The delta method gives
+
+        $$\sqrt n\big(g(\hat p) - g(p)\big) \xrightarrow{d} N\big(0,\ (1-2p)^2\,p(1-p)\big)$$
+
+        At $p = 0.3$, for example, the asymptotic variance is $0.16 \times 0.21 = 0.0336$.
+
+        **Degeneracy at $p = 1/2$.** Here $g'(1/2) = 0$, so the first-order limit is $N(0, 0)$, the point mass at 0. That only says $\sqrt n\big(g(\hat p) - 1/4\big) \xrightarrow{p} 0$, and it gives no usable distribution.
+
+        **Second order.** Because $g$ is quadratic, the Taylor expansion is exact:
+
+        $$g(\hat p) - \tfrac14 = \hat p - \hat p^2 - \tfrac14 = -\left(\hat p - \tfrac12\right)^2$$
+
+        So $n\big(g(\hat p) - \tfrac14\big) = -\big(\sqrt n(\hat p - \tfrac12)\big)^2$. With $\sqrt n(\hat p - 1/2) \xrightarrow{d} N(0, 1/4)$, the continuous mapping theorem with $h(x) = -x^2$ gives the limit $-W^2$ with $W \sim N(0, 1/4)$, which is $-\tfrac14\chi^2_1$. This matches the general formula $\tfrac12 g''(\theta)\sigma^2\chi^2_1 = \tfrac12(-2)\tfrac14\chi^2_1$.
+
+        At $p = 1/2$ the estimate of $p(1-p)$ converges at rate $n$ rather than $\sqrt n$, and it always falls below the true value $1/4$, so a symmetric interval built from the first-order formula would be wrong in both width and shape.
+
+    - title: "Central limit theorem for the number of records via Lindeberg"
+      problem: |
+        In an i.i.d. sequence from a continuous distribution, call observation $k$ a record if it exceeds all earlier ones. Take as given that the record indicators $I_1, I_2, \dots$ are independent with $I_k \sim \text{Bernoulli}(1/k)$.
+
+        Let $R_n = \sum_{k=1}^n I_k$. Prove that $(R_n - \mathbb{E}R_n)/\sqrt{\operatorname{Var}R_n} \xrightarrow{d} N(0,1)$ by checking the Lindeberg condition. For $n = 1000$, find the mean and standard deviation of $R_n$ and approximate $P(R_{1000} \ge 10)$ with a continuity correction.
+      answer: |
+        The centred indicators are bounded by 1 and $s_n^2 = \sum_k (1/k)(1 - 1/k) \to \infty$, so the Lindeberg sum is 0 once $\varepsilon s_n > 1$. For $n = 1000$, $\mathbb{E}R_n \approx 7.485$, $\operatorname{sd}(R_n) \approx 2.417$, and $P(R_{1000} \ge 10) \approx 1 - \Phi(0.834) \approx 0.202$, against an exact value of about 0.196.
+      solution: |
+        **The triangular array.** Set $Y_{n,k} = I_k - 1/k$ for $k = 1, \dots, n$. These are independent with mean 0 and variance $\sigma_k^2 = (1/k)(1 - 1/k)$. Write $s_n^2 = \sum_{k=1}^n \sigma_k^2$.
+
+        **The variance diverges.** $s_n^2 = \sum_{k=1}^n 1/k - \sum_{k=1}^n 1/k^2 \ge \log n - \pi^2/6 \to \infty$, because the harmonic sum grows like $\log n$ and the second sum is bounded.
+
+        **The Lindeberg condition.** Each $|Y_{n,k}| \le 1$. Fix $\varepsilon > 0$ and choose $n$ so large that $\varepsilon s_n > 1$. Then every indicator $\mathbb{1}\{|Y_{n,k}| > \varepsilon s_n\}$ is 0, and
+
+        $$\frac{1}{s_n^2}\sum_{k=1}^n \mathbb{E}\Big[Y_{n,k}^2\,\mathbb{1}\{|Y_{n,k}| > \varepsilon s_n\}\Big] = 0$$
+
+        for all such $n$. The Lindeberg-Feller theorem gives $s_n^{-1}\sum_k Y_{n,k} = (R_n - \mathbb{E}R_n)/s_n \xrightarrow{d} N(0,1)$.
+
+        **The numbers.** For $n = 1000$, $\mathbb{E}R_n = \sum_{k=1}^{1000} 1/k \approx 7.485$ and $s_n^2 \approx 7.485 - 1.644 = 5.842$, so $s_n \approx 2.417$. With the continuity correction,
+
+        $$P(R_{1000} \ge 10) \approx 1 - \Phi\left(\frac{9.5 - 7.485}{2.417}\right) = 1 - \Phi(0.834) \approx 0.202$$
+
+        The exact value, from convolving the 1000 Bernoulli distributions, is about 0.196.
+
+        Bounded summands with a diverging total variance always satisfy Lindeberg, but the variance here grows only like $\log n$, so the normal approximation settles slowly, and at $n = 1000$ you still see a skewed, integer-valued count with a mean below 8.
+
+  homework:
+    - title: "Which implications between modes of convergence hold"
+      problem: |
+        All random variables are defined on one probability space, and $c$ is a constant.
+
+        Select all that apply.
+      choices:
+        - 'If $X_n \xrightarrow{d} c$, then $X_n \xrightarrow{p} c$.'
+        - 'If $X_n \xrightarrow{p} 0$ and every $\mathbb{E}[X_n]$ exists, then $\mathbb{E}[X_n] \to 0$.'
+        - 'If $X_n \xrightarrow{d} X$ and $Y_n \xrightarrow{p} c$, then $X_nY_n \xrightarrow{d} cX$.'
+        - 'If $X_n \xrightarrow{d} N(0,1)$ and $Y_n \xrightarrow{d} N(0,1)$, then $X_n + Y_n \xrightarrow{d} N(0, 2)$.'
+      hint: |
+        For each false statement, look for a sequence built from a single standard normal $Z$, or one that is large on a small event.
+      answer: "A and C."
+      solution: |
+        **A is true.** Fix $\varepsilon > 0$. The limit cdf is the step function at $c$, which is continuous at $c - \varepsilon$ and $c + \varepsilon$. Then
+
+        $$P(|X_n - c| > \varepsilon) \le F_n(c - \varepsilon) + 1 - F_n(c + \varepsilon) \to 0 + 1 - 1 = 0$$
+
+        **B is false.** Let $X_n = n$ with probability $1/n$ and 0 otherwise. Then $P(|X_n| > \varepsilon) \le 1/n \to 0$, but $\mathbb{E}[X_n] = 1$ for every $n$. Convergence in probability controls where most of the mass sits, not how far the remainder reaches.
+
+        **C is true.** This is Slutsky's theorem. The key step is that $(X_n, Y_n) \xrightarrow{d} (X, c)$ jointly when the second limit is a constant, and then continuous mapping applies to $(x, y) \mapsto xy$.
+
+        **D is false.** Let $Z \sim N(0,1)$, $X_n = Z$, and $Y_n = -Z$ for every $n$. Both sequences are exactly $N(0,1)$, so both converge in distribution to $N(0,1)$. But $X_n + Y_n = 0$ for every $n$, whose limit is the point mass at 0, not $N(0, 2)$.
+
+        Convergence in distribution is a statement about each marginal law alone, so it cannot determine the law of a sum, which depends on the joint behaviour; Slutsky escapes this only because a constant limit carries no dependence.
+
+    - title: "A variance-stabilising transformation for a Poisson mean"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. Poisson with mean $\lambda > 0$.
+
+        Find a function $g$ such that $\sqrt n\big(g(\bar X_n) - g(\lambda)\big) \xrightarrow{d} N(0, 1)$ for every $\lambda$, and prove the limit. For $n = 50$ and $\bar x = 9$, build an approximate 95% interval for $\lambda$ through $g$, with $z_{0.025} = 1.96$, and compare it with the plug-in interval $\bar x \pm 1.96\sqrt{\bar x/n}$.
+      hint: |
+        The delta-method variance is $g'(\lambda)^2\lambda$; set it equal to 1 and solve for $g$.
+      answer: |
+        $g(\lambda) = 2\sqrt\lambda$. The interval for $2\sqrt\lambda$ is $6 \pm 0.277$, which gives $(8.19, 9.85)$ for $\lambda$; the plug-in interval is $(8.17, 9.83)$.
+      solution: |
+        **Choosing $g$.** The central limit theorem gives $\sqrt n(\bar X_n - \lambda) \xrightarrow{d} N(0, \lambda)$. For a differentiable $g$ with $g'(\lambda) \ne 0$, the delta method gives asymptotic variance $g'(\lambda)^2\lambda$. Setting this equal to 1 for every $\lambda$ gives $g'(\lambda) = \lambda^{-1/2}$, so $g(\lambda) = 2\sqrt\lambda$.
+
+        **The limit.** $g'(\lambda) = 1/\sqrt\lambda$ is non-zero for $\lambda > 0$, so
+
+        $$\sqrt n\big(2\sqrt{\bar X_n} - 2\sqrt\lambda\big) \xrightarrow{d} N\big(0,\ \lambda^{-1}\cdot\lambda\big) = N(0, 1)$$
+
+        The limit variance no longer involves $\lambda$, so no estimated standard error is needed.
+
+        **The interval on the transformed scale.** $2\sqrt{9} = 6$ and $1.96/\sqrt{50} \approx 0.277$, so the interval for $2\sqrt\lambda$ is $(5.723, 6.277)$.
+
+        **Back to $\lambda$.** The map $u \mapsto (u/2)^2$ is increasing on $u > 0$, so the interval for $\lambda$ is $\big((5.723/2)^2,\ (6.277/2)^2\big) \approx (8.19, 9.85)$.
+
+        **The plug-in interval.** $9 \pm 1.96\sqrt{9/50} = 9 \pm 0.832$, that is, $(8.17, 9.83)$.
+
+        The two intervals nearly agree at this sample size, but the transformed one is asymmetric about 9 and never extends below 0, which matters when $\lambda$ is small.
+
+    - title: "Almost sure limit and asymptotic distribution of a geometric mean"
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with density $f(x) = 2x$ on $0 < x < 1$, and let $G_n = \big(\prod_{i=1}^n X_i\big)^{1/n}$ be their geometric mean.
+
+        Prove that $G_n$ converges almost surely, and identify the limit. Then find the limiting distribution of $\sqrt n\big(G_n - \lim G_n\big)$.
+      hint: |
+        Take logarithms: $\log G_n$ is the sample mean of $\log X_i$.
+      answer: |
+        $G_n \to e^{-1/2} \approx 0.607$ almost surely, and $\sqrt n(G_n - e^{-1/2}) \xrightarrow{d} N(0, e^{-1}/4)$, a variance of about 0.092.
+      solution: |
+        **Logarithms.** $\log G_n = n^{-1}\sum_{i=1}^n \log X_i$, the sample mean of the i.i.d. variables $Y_i = \log X_i$.
+
+        **The first moment.** Integrating by parts,
+
+        $$\mathbb{E}[Y] = \int_0^1 2x\log x\,dx = \Big[x^2\log x\Big]_0^1 - \int_0^1 x\,dx = -\frac12$$
+
+        and $\mathbb{E}|Y| = 1/2 < \infty$, since $Y \le 0$.
+
+        **The strong law.** Kolmogorov's strong law applies because $\mathbb{E}|Y| < \infty$, so $\log G_n \to -1/2$ almost surely. The exponential is continuous, so $G_n = \exp(\log G_n) \to e^{-1/2}$ almost surely, path by path.
+
+        **The second moment.** Integrating by parts twice, $\int_0^1 2x\log^2 x\,dx = 1/2$, so $\operatorname{Var}(Y) = 1/2 - 1/4 = 1/4$.
+
+        **The central limit theorem and the delta method.** $\sqrt n(\log G_n + 1/2) \xrightarrow{d} N(0, 1/4)$. Apply the delta method with $h(u) = e^u$, for which $h'(-1/2) = e^{-1/2} \ne 0$:
+
+        $$\sqrt n\big(G_n - e^{-1/2}\big) \xrightarrow{d} N\big(0,\ e^{-1}\cdot\tfrac14\big)$$
+
+        The limit is $e^{\mathbb{E}\log X} = e^{-1/2} \approx 0.607$, which is smaller than $\mathbb{E}[X] = 2/3$, as Jensen's inequality for the concave logarithm requires.
+
+    - title: "Averages of Cauchy observations never settle"
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. standard Cauchy, with density $1/[\pi(1 + x^2)]$ and characteristic function $\varphi(t) = e^{-|t|}$.
+
+        Prove that $\bar X_n$ is standard Cauchy for every $n$. Deduce $P(|\bar X_n| > 1)$ for every $n$, show that $\bar X_n$ does not converge in probability to any constant, and name the hypothesis of the laws of large numbers that fails.
+      hint: |
+        Compute $\varphi_{\bar X_n}(t) = \big[\varphi(t/n)\big]^n$.
+      answer: |
+        $\varphi_{\bar X_n}(t) = (e^{-|t|/n})^n = e^{-|t|}$, so $\bar X_n$ is standard Cauchy and $P(|\bar X_n| > 1) = 1/2$ for all $n$; no constant limit exists, because $\mathbb{E}|X_1| = \infty$.
+      solution: |
+        **The characteristic function of the mean.** By independence,
+
+        $$\varphi_{\bar X_n}(t) = \mathbb{E}\Big[e^{it\sum_j X_j/n}\Big] = \prod_{j=1}^n \varphi\left(\frac tn\right) = \left(e^{-|t|/n}\right)^n = e^{-|t|}$$
+
+        A characteristic function determines the distribution, so $\bar X_n$ is standard Cauchy for every $n$.
+
+        **The probability.** The Cauchy cdf is $\tfrac12 + \pi^{-1}\arctan x$, so $P(|\bar X_n| > 1) = 2\big(\tfrac12 - \pi^{-1}\arctan 1\big) = 2\big(\tfrac12 - \tfrac14\big) = \tfrac12$, the same for every $n$.
+
+        **No constant limit.** If $\bar X_n \xrightarrow{p} c$, then $\bar X_n \xrightarrow{d} c$. But every $\bar X_n$ has the same standard Cauchy law, so the only possible limit in distribution is that law, which is not a point mass. So no constant $c$ works.
+
+        **The failed hypothesis.** $\mathbb{E}|X_1| = \int_{-\infty}^{\infty}|x|/[\pi(1+x^2)]\,dx = \infty$. Kolmogorov's strong law requires $\mathbb{E}|X_1| < \infty$, and Chebyshev's proof of the weak law requires a finite variance. Both fail.
+
+        Averaging $n$ Cauchy observations gives exactly the spread of one, because the chance of a single enormous observation dominating the sum does not shrink as $n$ grows.
+
+    - title: "Limit law of the maximum of exponential observations"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $\text{Exponential}(\lambda = 1)$. As $n \to \infty$, $X_{(n)} - \log n$ converges in distribution. Which is its limiting cdf?
+
+        Prove your answer, and compare the limiting value of $P(X_{(n)} \le \log n + 1)$ with the exact value at $n = 50$.
+      choices:
+        - '$G(x) = \exp(-e^{-x})$ for all real $x$'
+        - '$G(x) = \Phi(x)$'
+        - '$G(x) = 1 - e^{-x}$ for $x \ge 0$'
+        - 'The point mass at 0'
+      hint: |
+        Write $P(X_{(n)} \le \log n + x) = (1 - e^{-x}/n)^n$ and let $n \to \infty$.
+      answer: |
+        A, the Gumbel cdf. The limit of $P(X_{(n)} \le \log n + 1)$ is $\exp(-e^{-1}) \approx 0.692$; the exact value at $n = 50$ is $(1 - e^{-1}/50)^{50} \approx 0.691$.
+      solution: |
+        **The cdf.** For real $x$ and $n$ large enough that $\log n + x > 0$,
+
+        $$P\big(X_{(n)} - \log n \le x\big) = \big[1 - e^{-(\log n + x)}\big]^n = \left(1 - \frac{e^{-x}}{n}\right)^n$$
+
+        **The limit.** Using $(1 - a/n)^n \to e^{-a}$ with $a = e^{-x}$, the cdf tends to $\exp(-e^{-x})$ at every real $x$. This is a continuous cdf, the Gumbel distribution, so the convergence in distribution holds, and the answer is A.
+
+        **The distractors.** B is wrong, because the maximum is not a sum and has no reason to be normal; its limit is skewed to the right. C describes the gap $X_{(n)} - X_{(n-1)}$, which is exactly exponential by the memoryless property. D would require a centring that tracked the maximum to within $o(1)$ in probability, but the maximum fluctuates on a scale of order 1 around $\log n$.
+
+        **The numbers.** The limit is $\exp(-e^{-1}) \approx 0.6922$, and at $n = 50$ the exact value is $(1 - e^{-1}/50)^{50} \approx 0.6913$.
+
+        The centring $\log n$ grows but the fluctuations do not, so the maximum of exponentials is predictable to within a few units no matter how large the sample.

@@ -1,0 +1,684 @@
+undergrad:
+  classwork:
+    - title: "Which analyser processed a slow sample"
+      problem: |
+        A laboratory sends 70% of its samples to analyser A and 30% to
+        analyser B. For a sample on analyser A, the probability that the
+        turnaround time exceeds $t$ hours is $e^{-t/2}$ for $t \ge 0$. On
+        analyser B the turnaround time is equally likely to fall anywhere in
+        $[0, 5]$ hours, so the probability that it exceeds $t$ is $(5 - t)/5$
+        for $0 \le t \le 5$. A sample takes more than 3 hours. Find the
+        probability that it went to analyser B.
+      answer: |
+        $P(B \mid T > 3) = \dfrac{0.3 \times 0.4}{0.3 \times 0.4 + 0.7\,e^{-1.5}} \approx 0.435$.
+      solution: |
+        Let $T$ be the turnaround time, and let $A$ and $B$ be the events that
+        the sample went to each analyser. $A$ and $B$ partition $\Omega$, with
+        prior probabilities $P(A) = 0.7$ and $P(B) = 0.3$.
+
+        The two likelihoods of the evidence $E = \{T > 3\}$ come from the
+        stated tail probabilities:
+
+        $$P(E \mid A) = e^{-3/2} \approx 0.2231, \qquad P(E \mid B) = \frac{5 - 3}{5} = 0.4$$
+
+        The law of total probability gives the denominator:
+
+        $$P(E) = 0.7 \times 0.2231 + 0.3 \times 0.4 = 0.1562 + 0.12 = 0.2762$$
+
+        Bayes' theorem then gives
+
+        $$P(B \mid E) = \frac{P(E \mid B)\,P(B)}{P(E)} = \frac{0.12}{0.2762} \approx 0.435$$
+
+        Analyser B handles fewer than a third of the samples, yet it accounts
+        for more than 40% of the slow ones, because a long wait is almost
+        twice as likely on B. The error to avoid is to compare the two
+        likelihoods alone, 0.4 against 0.22, which ignores that A processes
+        more than twice as many samples.
+
+    - title: "Combining two conditionally independent tests with odds"
+      problem: |
+        A condition has prevalence 2% in a clinic's population. Test 1 has
+        sensitivity 0.90 and specificity 0.95. Test 2 has sensitivity 0.80 and
+        specificity 0.99. Given disease status, the two test results are
+        independent. Use the odds form of Bayes' rule to find the posterior
+        probability of the condition for a patient who:
+
+        1. Tests positive on both tests.
+        2. Tests positive on test 1 and negative on test 2.
+      answer: |
+        Both positive: posterior odds $\tfrac{2}{98} \times 18 \times 80 \approx 29.4$, so the probability is about $0.967$. Positive then negative: odds $\tfrac{2}{98} \times 18 \times \tfrac{20}{99} \approx 0.0742$, so the probability is about $0.069$.
+      solution: |
+        Let $H$ be the event that the patient has the condition. The prior
+        odds are $O(H) = 0.02/0.98 = 1/49$.
+
+        Each result contributes a likelihood ratio. A positive result has
+        $\text{LR}^+ = \text{sensitivity}/(1 - \text{specificity})$, and a
+        negative result has $\text{LR}^- = (1 - \text{sensitivity})/\text{specificity}$:
+
+        $$\text{LR}^+_1 = \frac{0.90}{0.05} = 18, \qquad \text{LR}^+_2 = \frac{0.80}{0.01} = 80, \qquad \text{LR}^-_2 = \frac{0.20}{0.99} \approx 0.202$$
+
+        Because the tests are conditionally independent given $H$ and given
+        $H^c$, the likelihood of the pair of results factors under each
+        hypothesis, and the ratios multiply into the odds.
+
+        **Part 1.** The posterior odds are
+
+        $$O(H \mid +,+) = \frac{1}{49} \times 18 \times 80 = \frac{1440}{49} \approx 29.39$$
+
+        Convert odds $o$ back to a probability with $o/(1 + o)$:
+        $1440/1489 \approx 0.967$.
+
+        **Part 2.** The posterior odds are
+
+        $$O(H \mid +,-) = \frac{1}{49} \times 18 \times \frac{20}{99} = \frac{40}{539} \approx 0.0742$$
+
+        so the probability is $40/579 \approx 0.069$.
+
+        After test 1 alone the odds are $18/49$, a probability of about 0.27.
+        Test 2 then pushes it to 0.97 or down to 0.07, because its specificity
+        makes a false positive rare. The calculation is only as good as the
+        conditional independence assumption: two tests that share a failure
+        mode would not multiply this way.
+
+    - title: "Pairwise, mutual, and conditional independence on eight outcomes"
+      problem: |
+        A random number $\omega$ is drawn uniformly from
+        $\Omega = \{1, 2, \dots, 8\}$. Define
+
+        $$A = \{1, 2, 3, 4\}, \qquad B = \{1, 2, 5, 6\}, \qquad C = \{3, 4, 5, 6\}$$
+
+        Which statements are true? Select all that apply.
+      choices:
+        - "$A$ and $B$ are independent."
+        - "$A$ and $C$ are independent."
+        - "$A$, $B$, and $C$ are mutually independent."
+        - "$A$ and $B$ are conditionally independent given $C$."
+      answer: |
+        A and B. Every pair is independent, but $P(A \cap B \cap C) = 0 \ne 1/8$, and given $C$ the events $A$ and $B$ exclude each other.
+      solution: |
+        Each outcome has probability $1/8$, and each of $A$, $B$, and $C$
+        holds 4 outcomes, so each has probability $1/2$.
+
+        **A.** $A \cap B = \{1, 2\}$, so
+        $P(A \cap B) = 2/8 = 1/4 = P(A)P(B)$. True.
+
+        **B.** $A \cap C = \{3, 4\}$, so $P(A \cap C) = 1/4 = P(A)P(C)$. True.
+        The same check on $B \cap C = \{5, 6\}$ shows that the third pair is
+        independent too.
+
+        **C.** $A \cap B \cap C = \varnothing$, since no outcome lies in all
+        three sets. Then $P(A \cap B \cap C) = 0$, while
+        $P(A)P(B)P(C) = 1/8$. The three-way factorisation fails, so the
+        events are not mutually independent. False.
+
+        **D.** Conditioning on $C$ leaves four equally likely outcomes.
+        $P(A \mid C) = P(\{3, 4\})/P(C) = 1/2$ and
+        $P(B \mid C) = P(\{5, 6\})/P(C) = 1/2$, but
+        $P(A \cap B \mid C) = 0$, not $1/4$. False.
+
+        The set $C$ is "exactly one of $A$ and $B$ occurs", so knowing $C$
+        makes $A$ and $B$ mutually exclusive. The problem is designed to show
+        that checking every pair certifies nothing about the triple, and that
+        independent events can become dependent once you condition.
+
+  homework:
+    - title: "What positive association between two events implies"
+      problem: |
+        Events $E$ and $F$ satisfy $0 < P(E) < 1$, $0 < P(F) < 1$, and
+        $P(E \mid F) > P(E)$. Which statements must be true? Select all that
+        apply.
+      choices:
+        - "$P(F \\mid E) > P(F)$"
+        - "$P(E \\mid F^c) < P(E)$"
+        - "$P(E^c \\mid F) < P(E^c)$"
+        - "$P(F \\mid E^c) > P(F)$"
+      hint: "Write $P(E)$ as a weighted average of $P(E \\mid F)$ and $P(E \\mid F^c)$."
+      answer: |
+        A, B, and C. Statement D always fails: positive association forces $P(F \mid E^c) < P(F)$.
+      solution: |
+        The hypothesis says $P(E \cap F)/P(F) > P(E)$, which is the same as
+
+        $$P(E \cap F) > P(E)\,P(F)$$
+
+        **A.** Divide that inequality by $P(E) > 0$ to get
+        $P(F \mid E) > P(F)$. True. Positive association is symmetric.
+
+        **B.** The law of total probability over the partition $\{F, F^c\}$
+        gives
+
+        $$P(E) = P(E \mid F)\,P(F) + P(E \mid F^c)\,P(F^c)$$
+
+        with weights $P(F)$ and $P(F^c)$ that are positive and sum to 1. So
+        $P(E)$ lies between $P(E \mid F)$ and $P(E \mid F^c)$, and strictly
+        between them unless the two are equal. Since $P(E \mid F) > P(E)$, the
+        other term must satisfy $P(E \mid F^c) < P(E)$. True.
+
+        **C.** $P(\cdot \mid F)$ is a probability measure, so
+        $P(E^c \mid F) = 1 - P(E \mid F) < 1 - P(E) = P(E^c)$. True.
+
+        **D.** Apply the weighted-average argument of B to $F$ over the
+        partition $\{E, E^c\}$. By A, $P(F \mid E) > P(F)$, so
+        $P(F \mid E^c) < P(F)$. Statement D is the reverse, and it is false
+        for every pair of events satisfying the hypothesis.
+
+        The conditions $0 < P(E) < 1$ and $0 < P(F) < 1$ are what make every
+        conditional probability here defined. The trap in D is to assume that
+        association carries over to a complement unchanged.
+
+    - title: "Families of random size and children of both sexes"
+      problem: |
+        In a region, a family chosen at random has exactly $k$ children with
+        probability $\tfrac{2}{3}\left(\tfrac{1}{3}\right)^{k-1}$, for
+        $k = 1, 2, 3, \dots$. Each child is a boy or a girl with probability
+        $1/2$, independently of the other children and of the family size.
+
+        1. Find the probability that a randomly chosen family has at least one
+           boy and at least one girl.
+        2. Given that a family has children of both sexes, find the
+           probability that it has exactly two children.
+      hint: "Condition on the number of children, which partitions the sample space into countably many events."
+      answer: |
+        Part 1: $1/5$. Part 2: $\tfrac{(2/9)(1/2)}{1/5} = 5/9$.
+      solution: |
+        Let $N$ be the number of children and $M$ the event that the family
+        has at least one boy and at least one girl. The events
+        $\{N = k\}$ for $k = 1, 2, \dots$ partition $\Omega$.
+
+        **Part 1.** Given $N = k$, the family lacks one of the sexes only if
+        all $k$ children are boys or all are girls, which has probability
+        $2(1/2)^k$. So $P(M \mid N = k) = 1 - 2(1/2)^k$. For $k = 1$ this is
+        0, as expected. The law of total probability for a countable
+        partition gives
+
+        $$P(M) = \sum_{k=1}^{\infty} \tfrac{2}{3}\left(\tfrac{1}{3}\right)^{k-1}\left(1 - 2\left(\tfrac{1}{2}\right)^{k}\right) = 1 - \tfrac{2}{3}\sum_{k=1}^{\infty} \left(\tfrac{1}{3}\right)^{k-1}\left(\tfrac{1}{2}\right)^{k-1}$$
+
+        The first sum is the total probability 1. In the second,
+        $2(1/2)^k = (1/2)^{k-1}$, and the series has ratio $1/6$:
+
+        $$P(M) = 1 - \tfrac{2}{3} \cdot \frac{1}{1 - 1/6} = 1 - \tfrac{2}{3} \cdot \tfrac{6}{5} = 1 - \tfrac{4}{5} = \tfrac{1}{5}$$
+
+        **Part 2.** By Bayes' theorem,
+
+        $$P(N = 2 \mid M) = \frac{P(M \mid N = 2)\,P(N = 2)}{P(M)} = \frac{\tfrac{1}{2} \cdot \tfrac{2}{9}}{\tfrac{1}{5}} = \frac{5}{9}$$
+
+        Two-child families make up only $2/9$ of all families but $5/9$ of
+        mixed ones, because one-child families can never be mixed. Forgetting
+        that $P(M \mid N = 1) = 0$ is the usual slip.
+
+    - title: "Alternating rolls until one player hits a target sum"
+      problem: |
+        Priya and Omar take turns rolling a pair of fair dice, with Priya
+        rolling first. Priya wins if she rolls a sum of 8 before Omar rolls a
+        sum of 5. Omar wins if he rolls a sum of 5 first. All rolls are
+        independent. What is the probability that Priya wins?
+      choices:
+        - "$\\tfrac{45}{76}$"
+        - "$\\tfrac{5}{9}$"
+        - "$\\tfrac{31}{76}$"
+        - "$\\tfrac{5}{36}$"
+      hint: "Condition on what happens in the first full round, one roll each."
+      answer: |
+        A. $P(\text{Priya wins}) = 45/76 \approx 0.592$.
+      solution: |
+        A sum of 8 arises from $(2,6), (3,5), (4,4), (5,3), (6,2)$, so
+        $p = P(\text{sum } 8) = 5/36$. A sum of 5 arises from
+        $(1,4), (2,3), (3,2), (4,1)$, so $q = P(\text{sum } 5) = 4/36$.
+
+        Let $w$ be the probability that Priya wins. Condition on the first
+        round. Priya wins at once with probability $p$. With probability
+        $(1 - p)q$ she misses and Omar wins. With probability
+        $(1 - p)(1 - q)$ both miss, and because the rolls are independent the
+        game starts again from the same position. The law of total probability
+        gives
+
+        $$w = p + (1 - p)(1 - q)\,w \quad\Longrightarrow\quad w = \frac{p}{1 - (1 - p)(1 - q)}$$
+
+        With the numbers:
+
+        $$w = \frac{5/36}{1 - \tfrac{31}{36}\cdot\tfrac{32}{36}} = \frac{5/36}{304/1296} = \frac{180}{304} = \frac{45}{76}$$
+
+        Choice B is $p/(p + q)$, which would be right only if the two players
+        rolled at the same moment. Moving first is worth something: Priya wins
+        more often than $5/9$ of the time. Choice D is the probability that she
+        wins on her first roll only.
+
+    - title: "Transferring balls between urns and reasoning backwards"
+      problem: |
+        Urn 1 holds 4 red and 2 blue balls. Urn 2 holds 3 red and 3 blue
+        balls. You draw two balls at random, without replacement, from urn 1
+        and put them into urn 2. You then draw one ball at random from urn 2.
+
+        1. Find the probability that the ball drawn from urn 2 is red.
+        2. Given that it is red, find the probability that both transferred
+           balls were red.
+      hint: "Partition on the colours of the two transferred balls."
+      answer: |
+        Part 1: $P(\text{red}) = 13/24 \approx 0.542$. Part 2: $6/13 \approx 0.462$.
+      solution: |
+        The transfer has three outcomes, which partition $\Omega$. There are
+        $\binom{6}{2} = 15$ equally likely pairs from urn 1:
+
+        - Two red, $T_{RR}$: $\binom{4}{2} = 6$ pairs, probability $6/15$.
+        - One of each, $T_{RB}$: $4 \times 2 = 8$ pairs, probability $8/15$.
+        - Two blue, $T_{BB}$: $\binom{2}{2} = 1$ pair, probability $1/15$.
+
+        After the transfer, urn 2 holds 8 balls. The number of red balls in it
+        is 5, 4, or 3 in the three cases, so the conditional probabilities of
+        drawing red are $5/8$, $4/8$, and $3/8$.
+
+        **Part 1.** The law of total probability gives
+
+        $$P(\text{red}) = \frac{6}{15}\cdot\frac{5}{8} + \frac{8}{15}\cdot\frac{4}{8} + \frac{1}{15}\cdot\frac{3}{8} = \frac{30 + 32 + 3}{120} = \frac{65}{120} = \frac{13}{24}$$
+
+        **Part 2.** Bayes' theorem gives
+
+        $$P(T_{RR} \mid \text{red}) = \frac{(6/15)(5/8)}{13/24} = \frac{30/120}{65/120} = \frac{30}{65} = \frac{6}{13}$$
+
+        The prior probability of a red-red transfer was $6/15 = 0.4$, and
+        seeing red raises it to about $0.46$. The evidence is weak because the
+        three original red balls in urn 2 can produce a red draw on their own.
+
+    - title: "A rare DNA match in a large pool of possible sources"
+      problem: |
+        A crime-scene sample comes from exactly one person in a pool of
+        1,000,000 people, and before any testing each of them is equally
+        likely to be the source. The source's profile matches the sample
+        with certainty. Any other person's profile matches with probability
+        $1/200{,}000$, independently of everyone else. Investigators test one
+        person for reasons unrelated to the DNA, and the profile matches.
+        Find the probability that this person is the source, and say how it
+        differs from the figure a prosecutor might quote.
+      hint: "Use the odds form, with prior odds of $1$ to $999{,}999$."
+      answer: |
+        $P(\text{source} \mid \text{match}) = \dfrac{1}{1 + 999{,}999/200{,}000} \approx 0.167$, far from the $1 - 1/200{,}000$ that the prosecutor's fallacy suggests.
+      solution: |
+        Let $H$ be the event that the tested person is the source, and $E$ the
+        event that the profile matches. The prior is $P(H) = 10^{-6}$, so the
+        prior odds are $O(H) = 1/999{,}999$.
+
+        The likelihood ratio is
+
+        $$\text{LR} = \frac{P(E \mid H)}{P(E \mid H^c)} = \frac{1}{1/200{,}000} = 200{,}000$$
+
+        The odds form of Bayes' rule gives
+
+        $$O(H \mid E) = 200{,}000 \times \frac{1}{999{,}999} \approx 0.2000$$
+
+        and the posterior probability is
+
+        $$P(H \mid E) = \frac{O(H \mid E)}{1 + O(H \mid E)} = \frac{1}{1 + 999{,}999/200{,}000} \approx 0.167$$
+
+        Another way to see it: among the 999,999 people who are not the
+        source, about $999{,}999/200{,}000 \approx 5$ would match by chance.
+        The matching person is one of about six matches, and only one of them
+        is the source.
+
+        The prosecutor's fallacy reads $P(E \mid H^c) = 1/200{,}000$ as
+        $P(H^c \mid E)$ and reports a probability of guilt of $0.999995$.
+        The match statistic is strong evidence, a likelihood ratio of
+        200,000, but it multiplies a very small prior. Other evidence that
+        narrows the pool raises the prior, and the posterior with it.
+
+postgrad:
+  classwork:
+    - title: "Conditional expectation given a two-set partition"
+      problem: |
+        Let $\Omega = [0, 1)$ with Lebesgue measure $P$, let $X(\omega) = \omega^2$,
+        and let $\mathcal{G} = \sigma\big([0, \tfrac{1}{3})\big)$, the
+        $\sigma$-field generated by the partition
+        $\{[0, \tfrac{1}{3}), [\tfrac{1}{3}, 1)\}$.
+
+        1. Find $\mathbb{E}[X \mid \mathcal{G}]$ from the defining identity, and
+           check that $\mathbb{E}\big[\mathbb{E}[X \mid \mathcal{G}]\big] = \mathbb{E}[X]$.
+        2. Verify the law of total variance by computing
+           $\operatorname{Var}(X)$, $\operatorname{Var}(\mathbb{E}[X \mid \mathcal{G}])$,
+           and $\mathbb{E}[\operatorname{Var}(X \mid \mathcal{G})]$ separately.
+      answer: |
+        $\mathbb{E}[X \mid \mathcal{G}]$ is $1/27$ on $[0, 1/3)$ and $13/27$ on $[1/3, 1)$. Then $\operatorname{Var}(X) = 4/45$, $\operatorname{Var}(\mathbb{E}[X \mid \mathcal{G}]) = 32/729$, and $\mathbb{E}[\operatorname{Var}(X \mid \mathcal{G})] = 164/3645$, which sum correctly.
+      solution: |
+        **Part 1.** A $\mathcal{G}$-measurable random variable is constant on
+        each block, so write $Y = \mathbb{E}[X \mid \mathcal{G}] = y_1$ on
+        $G_1 = [0, 1/3)$ and $y_2$ on $G_2 = [1/3, 1)$. The defining identity
+        $\int_{G} Y \, dP = \int_{G} X \, dP$ for $G = G_1$ gives
+
+        $$\tfrac{1}{3}\,y_1 = \int_0^{1/3} \omega^2 \, d\omega = \frac{1}{81} \quad\Longrightarrow\quad y_1 = \frac{1}{27}$$
+
+        and for $G = G_2$ gives
+
+        $$\tfrac{2}{3}\,y_2 = \int_{1/3}^{1} \omega^2 \, d\omega = \frac{1}{3} - \frac{1}{81} = \frac{26}{81} \quad\Longrightarrow\quad y_2 = \frac{13}{27}$$
+
+        The identity for $G = \varnothing$ and $G = \Omega$ follows by
+        additivity. Averaging, $\mathbb{E}[Y] = \tfrac{1}{3}\cdot\tfrac{1}{27} + \tfrac{2}{3}\cdot\tfrac{13}{27} = \tfrac{27}{81} = \tfrac{1}{3}$,
+        which matches $\mathbb{E}[X] = \int_0^1 \omega^2 \, d\omega = 1/3$.
+
+        **Part 2.** $\mathbb{E}[X^2] = \int_0^1 \omega^4 \, d\omega = 1/5$, so
+        $\operatorname{Var}(X) = 1/5 - 1/9 = 4/45$.
+
+        For the conditional mean,
+
+        $$\operatorname{Var}(Y) = \tfrac{1}{3}\left(\tfrac{1}{27}\right)^2 + \tfrac{2}{3}\left(\tfrac{13}{27}\right)^2 - \tfrac{1}{9} = \frac{1 + 338}{2187} - \frac{243}{2187} = \frac{96}{2187} = \frac{32}{729}$$
+
+        For the conditional variance, compute on each block with the uniform
+        conditional law:
+
+        $$\operatorname{Var}(X \mid G_1) = 3\int_0^{1/3} \omega^4 \, d\omega - \left(\tfrac{1}{27}\right)^2, \qquad \operatorname{Var}(X \mid G_2) = \tfrac{3}{2}\int_{1/3}^{1} \omega^4 \, d\omega - \left(\tfrac{13}{27}\right)^2$$
+
+        Weighting by $1/3$ and $2/3$ and simplifying gives
+        $\mathbb{E}[\operatorname{Var}(X \mid \mathcal{G})] = 164/3645$.
+        Over the common denominator 3645, $32/729 = 160/3645$ and
+        $4/45 = 324/3645$, so
+
+        $$\frac{164}{3645} + \frac{160}{3645} = \frac{324}{3645} = \frac{4}{45} = \operatorname{Var}(X)$$
+
+        Coarsening information to two blocks keeps the between-block part of
+        the variance, a little under half, and averages away the rest. The
+        defining identity, not a ratio of probabilities, is what you solve,
+        and it has one equation per block.
+
+    - title: "A binomial count with a uniformly random success probability"
+      problem: |
+        A random success probability $P$ is uniform on $(0, 1)$. Given
+        $P = p$, the count $X$ is binomial with $n$ trials and success
+        probability $p$.
+
+        1. Use the tower property and the law of total variance to find
+           $\mathbb{E}[X]$ and $\operatorname{Var}(X)$ as functions of $n$.
+        2. Show that $X$ is uniform on $\{0, 1, \dots, n\}$, and use this to
+           check your variance for $n = 10$.
+      answer: |
+        $\mathbb{E}[X] = n/2$ and $\operatorname{Var}(X) = n/6 + n^2/12$. $X$ is uniform on $\{0, \dots, n\}$, and for $n = 10$ both routes give variance 10.
+      solution: |
+        **Part 1.** Given $P$, the binomial mean and variance are
+        $\mathbb{E}[X \mid P] = nP$ and $\operatorname{Var}(X \mid P) = nP(1 - P)$.
+        The tower property gives
+        $\mathbb{E}[X] = \mathbb{E}[nP] = n/2$. The law of total variance
+        gives
+
+        $$\operatorname{Var}(X) = \mathbb{E}[nP(1 - P)] + \operatorname{Var}(nP) = n\left(\tfrac{1}{2} - \tfrac{1}{3}\right) + n^2 \cdot \tfrac{1}{12} = \frac{n}{6} + \frac{n^2}{12}$$
+
+        using $\mathbb{E}[P] = 1/2$, $\mathbb{E}[P^2] = 1/3$, and
+        $\operatorname{Var}(P) = 1/12$ for a uniform $P$.
+
+        **Part 2.** Average the conditional pmf over $P$:
+
+        $$P(X = x) = \int_0^1 \binom{n}{x} p^x (1 - p)^{n - x} \, dp = \binom{n}{x} \frac{x!\,(n - x)!}{(n + 1)!} = \frac{1}{n + 1}$$
+
+        The middle step is the beta integral
+        $\int_0^1 p^a (1 - p)^b \, dp = a!\,b!/(a + b + 1)!$ for non-negative
+        integers $a$ and $b$. So $X$ is uniform on $\{0, 1, \dots, n\}$.
+
+        A discrete uniform on $\{0, \dots, n\}$ has variance
+        $\big((n + 1)^2 - 1\big)/12 = (n^2 + 2n)/12 = n^2/12 + n/6$, the same
+        formula. For $n = 10$ it is $120/12 = 10$.
+
+        The between-$P$ term $n^2/12$ grows quadratically while the within
+        term grows linearly. Uncertainty about the success probability
+        dominates the spread of $X$ for large $n$, and treating $P$ as known
+        understates the variance badly.
+
+    - title: "Which implications about independence and conditioning hold"
+      problem: |
+        Which statements are true for all events and integrable random
+        variables on a probability space $(\Omega, \mathcal{F}, P)$, with every
+        conditioning event of positive probability? Select all that apply.
+      choices:
+        - "If $A$ and $B$ are conditionally independent given $C$ and also given $C^c$, then $A$ and $B$ are independent."
+        - "If $A$, $B$, and $C$ are mutually independent, then $A$ and $B$ are conditionally independent given $C$."
+        - "If $\\mathbb{E}[X \\mid \\mathcal{G}] = \\mathbb{E}[X]$ almost surely, then $X$ is independent of $\\mathcal{G}$."
+        - "If $X$ is independent of $\\mathcal{G}$, then $\\mathbb{E}[X \\mid \\mathcal{G}] = \\mathbb{E}[X]$ almost surely."
+      answer: |
+        B and D. A and C have counterexamples.
+      solution: |
+        **A is false.** Let $P(C) = 1/2$. Given $C$, let $A$ and $B$ be
+        independent with probability 0.9 each. Given $C^c$, let them be
+        independent with probability 0.1 each. Then $P(A) = P(B) = 1/2$, but
+
+        $$P(A \cap B) = \tfrac{1}{2}(0.81) + \tfrac{1}{2}(0.01) = 0.41 \ne 0.25 = P(A)P(B)$$
+
+        A common cause $C$ makes $A$ and $B$ dependent even though they are
+        independent within each stratum.
+
+        **B is true.** Mutual independence gives
+        $P(A \cap B \cap C) = P(A)P(B)P(C)$, $P(A \cap C) = P(A)P(C)$, and
+        $P(B \cap C) = P(B)P(C)$. Divide each by $P(C)$:
+        $P(A \cap B \mid C) = P(A)P(B) = P(A \mid C)\,P(B \mid C)$.
+
+        **C is false.** Let $W$ be a fair coin taking values 0 and 1, and set
+        $\mathcal{G} = \sigma(W)$. Given $W = 0$, let $X$ be $\pm 1$ with equal
+        probability. Given $W = 1$, let $X$ be $\pm 2$ with equal probability.
+        Then $\mathbb{E}[X \mid W] = 0 = \mathbb{E}[X]$, yet
+        $P(|X| = 2 \mid W = 1) = 1 \ne 1/2 = P(|X| = 2)$, so $X$ is not
+        independent of $W$. Mean independence is weaker than independence.
+
+        **D is true.** The constant $\mathbb{E}[X]$ is $\mathcal{G}$-measurable.
+        For $G \in \mathcal{G}$, the indicator $\mathbf{1}_G$ is independent
+        of $X$, so
+
+        $$\int_G X \, dP = \mathbb{E}[X \mathbf{1}_G] = \mathbb{E}[X]\,P(G) = \int_G \mathbb{E}[X] \, dP$$
+
+        The constant satisfies the defining identity, and uniqueness up to a
+        null set gives the result.
+
+        The pattern to remember is that each implication runs from the
+        stronger property to the weaker one, never back.
+
+  homework:
+    - title: "Two answers to conditioning on the event that Y equals X"
+      problem: |
+        Let $X$ and $Y$ be independent with common density $e^{-x}$ for
+        $x > 0$. The event $\{Y = X\}$ has probability zero, so you can only
+        condition on it through a random variable. Let $Z = Y - X$ and
+        $R = Y/X$. Both $\{Z = 0\}$ and $\{R = 1\}$ equal the event
+        $\{Y = X\}$. Compute $\mathbb{E}[X \mid Z = 0]$ and
+        $\mathbb{E}[X \mid R = 1]$ from the joint densities of $(X, Z)$ and
+        $(X, R)$. Which pair is correct?
+      choices:
+        - "$\\mathbb{E}[X \\mid Z = 0] = \\tfrac{1}{2}$ and $\\mathbb{E}[X \\mid R = 1] = 1$"
+        - "$\\mathbb{E}[X \\mid Z = 0] = 1$ and $\\mathbb{E}[X \\mid R = 1] = 1$"
+        - "$\\mathbb{E}[X \\mid Z = 0] = \\tfrac{1}{2}$ and $\\mathbb{E}[X \\mid R = 1] = \\tfrac{1}{2}$"
+        - "$\\mathbb{E}[X \\mid Z = 0] = 1$ and $\\mathbb{E}[X \\mid R = 1] = \\tfrac{1}{2}$"
+      hint: "The Jacobian of $(x, y) \\mapsto (x, y/x)$ contributes a factor of $x$ that the map $(x, y) \\mapsto (x, y - x)$ does not."
+      answer: |
+        A. Given $Z = 0$, $X$ has density $2e^{-2x}$ with mean $1/2$. Given $R = 1$, $X$ has density $4x e^{-2x}$ with mean $1$.
+      solution: |
+        The joint density of $(X, Y)$ is $e^{-x - y}$ on $x, y > 0$.
+
+        **Conditioning through $Z$.** The map $(x, y) \mapsto (x, z) = (x, y - x)$
+        has inverse $y = x + z$ and Jacobian 1, so $(X, Z)$ has density
+        $e^{-x}e^{-(x + z)}$ on $\{x > 0, x + z > 0\}$. The conditional density
+        of $X$ given $Z = 0$ is proportional to the joint density at $z = 0$:
+
+        $$f_{X \mid Z}(x \mid 0) \propto e^{-2x} \quad\Longrightarrow\quad f_{X \mid Z}(x \mid 0) = 2e^{-2x}, \qquad \mathbb{E}[X \mid Z = 0] = \tfrac{1}{2}$$
+
+        **Conditioning through $R$.** The map $(x, y) \mapsto (x, r) = (x, y/x)$
+        has inverse $y = rx$ and Jacobian $|\partial y/\partial r| = x$, so
+        $(X, R)$ has density $x e^{-x}e^{-rx}$ on $x, r > 0$. At $r = 1$:
+
+        $$f_{X \mid R}(x \mid 1) \propto x e^{-2x} \quad\Longrightarrow\quad f_{X \mid R}(x \mid 1) = 4x e^{-2x}, \qquad \mathbb{E}[X \mid R = 1] = \int_0^\infty 4x^2 e^{-2x} \, dx = 1$$
+
+        The two answers differ although $\{Z = 0\} = \{R = 1\}$. Near the
+        diagonal, a thin band $\{|Y - X| < \varepsilon\}$ has constant width,
+        while a thin band $\{|Y/X - 1| < \varepsilon\}$ widens in proportion
+        to $x$, so it favours large values of $X$. This is the
+        Borel-Kolmogorov paradox in its simplest form. A conditional
+        distribution given a null event is defined by the random variable that
+        generates the conditioning $\sigma$-field, not by the event alone.
+        Choices B and C both treat the question as if it had one answer.
+
+    - title: "Conditional expectation as the best mean-square predictor"
+      problem: |
+        Let $X$ satisfy $\mathbb{E}[X^2] < \infty$, let $\mathcal{G}$ be a
+        sub-$\sigma$-field of $\mathcal{F}$, and write
+        $Y = \mathbb{E}[X \mid \mathcal{G}]$.
+
+        1. From the defining identity, prove that
+           $\mathbb{E}[WX] = \mathbb{E}[WY]$ for every simple
+           $\mathcal{G}$-measurable $W = \sum_{k=1}^{m} c_k \mathbf{1}_{G_k}$
+           with $G_k \in \mathcal{G}$. You may assume the identity extends to
+           every $\mathcal{G}$-measurable $W$ with $\mathbb{E}[W^2] < \infty$,
+           and that $\mathbb{E}[Y^2] < \infty$.
+        2. Prove that for every $\mathcal{G}$-measurable $Z$ with
+           $\mathbb{E}[Z^2] < \infty$,
+           $$\mathbb{E}[(X - Z)^2] = \mathbb{E}[(X - Y)^2] + \mathbb{E}[(Y - Z)^2]$$
+           and conclude that $Y$ minimises $\mathbb{E}[(X - Z)^2]$ over such
+           $Z$, uniquely up to a null set.
+      hint: "Expand $X - Z = (X - Y) + (Y - Z)$, and apply part 1 with $W = Y - Z$."
+      answer: |
+        The cross term $\mathbb{E}[(X - Y)(Y - Z)]$ vanishes by part 1, which gives the Pythagorean identity. The minimum is attained exactly when $\mathbb{E}[(Y - Z)^2] = 0$, that is when $Z = Y$ almost surely.
+      solution: |
+        **Part 1.** For a single indicator $W = \mathbf{1}_G$ with
+        $G \in \mathcal{G}$, the defining identity says
+        $\mathbb{E}[\mathbf{1}_G X] = \int_G X \, dP = \int_G Y \, dP = \mathbb{E}[\mathbf{1}_G Y]$.
+        Both sides are linear in $W$, so for $W = \sum_k c_k \mathbf{1}_{G_k}$,
+
+        $$\mathbb{E}[WX] = \sum_k c_k \,\mathbb{E}[\mathbf{1}_{G_k} X] = \sum_k c_k \,\mathbb{E}[\mathbf{1}_{G_k} Y] = \mathbb{E}[WY]$$
+
+        **Part 2.** Write $X - Z = (X - Y) + (Y - Z)$ and expand:
+
+        $$\mathbb{E}[(X - Z)^2] = \mathbb{E}[(X - Y)^2] + 2\,\mathbb{E}[(X - Y)(Y - Z)] + \mathbb{E}[(Y - Z)^2]$$
+
+        Every term is finite because $X$, $Y$, and $Z$ are square-integrable.
+        The variable $W = Y - Z$ is $\mathcal{G}$-measurable and
+        square-integrable, so part 1, in its extended form, gives
+        $\mathbb{E}[WX] = \mathbb{E}[WY]$, which is
+        $\mathbb{E}[(Y - Z)(X - Y)] = 0$. The cross term vanishes and the
+        identity follows.
+
+        The second term on the right is non-negative, so
+        $\mathbb{E}[(X - Z)^2] \ge \mathbb{E}[(X - Y)^2]$ for every admissible
+        $Z$, and $Y$ attains the bound. Equality holds exactly when
+        $\mathbb{E}[(Y - Z)^2] = 0$, which means $Z = Y$ almost surely.
+
+        Geometrically, $Y$ is the orthogonal projection of $X$ onto the
+        subspace of square-integrable $\mathcal{G}$-measurable variables, and
+        the identity is Pythagoras' theorem. Taking
+        $\mathcal{G} = \sigma(X_1)$ for another variable $X_1$ says that
+        $\mathbb{E}[X \mid X_1]$ is the best predictor of $X$ from $X_1$ in
+        mean square, which is the regression function later chapters
+        estimate.
+
+    - title: "Posterior for a coin's bias after two heads"
+      problem: |
+        A coin's probability of heads, $\Theta$, is uniform on $(0, 1)$. Given
+        $\Theta = \theta$, you toss it twice, independently, and it lands
+        heads both times. What is $P(\Theta > 1/2 \mid \text{two heads})$?
+      choices:
+        - "$\\tfrac{7}{8}$"
+        - "$\\tfrac{3}{4}$"
+        - "$\\tfrac{1}{2}$"
+        - "$\\tfrac{15}{16}$"
+      hint: "The posterior density is proportional to the prior density times the likelihood $\\theta^2$."
+      answer: |
+        A. The posterior density is $3\theta^2$ on $(0, 1)$, so $P(\Theta > 1/2 \mid \text{two heads}) = 1 - (1/2)^3 = 7/8$.
+      solution: |
+        The event $\{\Theta > 1/2\}$ has positive probability, but the prior is
+        continuous, so Bayes' theorem takes its density form. The prior
+        density is 1 on $(0, 1)$, and the likelihood of two heads given
+        $\Theta = \theta$ is $\theta^2$. The marginal probability of two heads
+        is
+
+        $$P(\text{HH}) = \int_0^1 \theta^2 \, d\theta = \frac{1}{3}$$
+
+        so the posterior density is $\theta^2/(1/3) = 3\theta^2$ on $(0, 1)$.
+        Then
+
+        $$P(\Theta > \tfrac{1}{2} \mid \text{HH}) = \int_{1/2}^{1} 3\theta^2 \, d\theta = 1 - \tfrac{1}{8} = \tfrac{7}{8}$$
+
+        This is the regular conditional distribution of $\Theta$ given the
+        data, and averaging it over the data recovers the uniform prior.
+
+        Choice B is the answer after a single head, where the posterior
+        density is $2\theta$ and $P(\Theta > 1/2) = 3/4$. Choice C ignores the
+        data. Choice D, $1 - (1/2)^4$, would follow from three heads.
+
+    - title: "Variance of a random sum of claims"
+      problem: |
+        An insurer receives $N$ claims in a week, with sizes $C_1, C_2, \dots$
+        that are independent and identically distributed with mean $\mu$ and
+        variance $\sigma^2$. $N$ takes values in $\{0, 1, 2, \dots\}$, has
+        finite variance, and is independent of the claim sizes. Let
+        $S = \sum_{i=1}^{N} C_i$, with $S = 0$ when $N = 0$.
+
+        1. Prove that $\mathbb{E}[S] = \mu\,\mathbb{E}[N]$ and
+           $\operatorname{Var}(S) = \sigma^2\,\mathbb{E}[N] + \mu^2 \operatorname{Var}(N)$.
+        2. Evaluate both when $N$ is uniform on $\{0, 1, 2, 3\}$, $\mu = 2$,
+           and $\sigma^2 = 3$.
+      hint: "Condition on $N$: given $N = n$, $S$ is a sum of $n$ independent claims."
+      answer: |
+        $\mathbb{E}[S] = \mu\,\mathbb{E}[N]$ and $\operatorname{Var}(S) = \sigma^2\,\mathbb{E}[N] + \mu^2 \operatorname{Var}(N)$. For the example, $\mathbb{E}[S] = 3$ and $\operatorname{Var}(S) = 3(1.5) + 4(1.25) = 9.5$.
+      solution: |
+        **Part 1.** Because $N$ is independent of the claims, conditioning on
+        $N = n$ leaves the claims' joint law unchanged, and $S$ given $N = n$
+        is a sum of $n$ independent claims. So
+
+        $$\mathbb{E}[S \mid N] = N\mu, \qquad \operatorname{Var}(S \mid N) = N\sigma^2$$
+
+        The tower property gives $\mathbb{E}[S] = \mathbb{E}[N\mu] = \mu\,\mathbb{E}[N]$.
+        $S$ has finite variance because $\mathbb{E}[S^2 \mid N] = N\sigma^2 + N^2\mu^2$
+        has finite expectation. The law of total variance then gives
+
+        $$\operatorname{Var}(S) = \mathbb{E}[\operatorname{Var}(S \mid N)] + \operatorname{Var}(\mathbb{E}[S \mid N]) = \sigma^2\,\mathbb{E}[N] + \mu^2 \operatorname{Var}(N)$$
+
+        **Part 2.** For $N$ uniform on $\{0, 1, 2, 3\}$,
+        $\mathbb{E}[N] = 3/2$ and $\mathbb{E}[N^2] = (0 + 1 + 4 + 9)/4 = 7/2$,
+        so $\operatorname{Var}(N) = 7/2 - 9/4 = 5/4$. Then
+
+        $$\mathbb{E}[S] = 2 \times 1.5 = 3, \qquad \operatorname{Var}(S) = 3 \times 1.5 + 4 \times 1.25 = 4.5 + 5 = 9.5$$
+
+        The second term is the price of not knowing how many claims arrive.
+        Plugging in $N = \mathbb{E}[N]$ and computing $1.5\,\sigma^2 = 4.5$
+        understates the variance by more than half, and here the uncertainty
+        about the count contributes more than the uncertainty about the sizes.
+
+    - title: "When stratified comparisons survive aggregation"
+      problem: |
+        Let $R$ be the event that a patient recovers, $T$ the event that the
+        patient receives a treatment, and $K$ the event that the patient is in
+        a stratum such as "small stone". Assume every conditioning event below
+        has positive probability, and that
+
+        $$P(R \mid T \cap K) > P(R \mid T^c \cap K), \qquad P(R \mid T \cap K^c) > P(R \mid T^c \cap K^c)$$
+
+        1. Prove that if $T$ and $K$ are independent, then
+           $P(R \mid T) > P(R \mid T^c)$.
+        2. Use the kidney-stone table from the undergraduate tier, with
+           treatment A as $T$ and small stones as $K$, to show that the
+           independence assumption fails there, and explain why the aggregate
+           comparison reverses. Treatment A succeeded in 81 of 87 small-stone
+           and 192 of 263 large-stone cases, and treatment B in 234 of 270
+           and 55 of 80.
+      hint: "Write $P(R \\mid T)$ as an average of the two stratum rates, weighted by $P(K \\mid T)$ and $P(K^c \\mid T)$."
+      answer: |
+        Under independence, $P(R \mid T)$ and $P(R \mid T^c)$ are averages of the stratum rates with the same weights $P(K)$ and $P(K^c)$, so the inequality survives. In the kidney-stone data, $P(K \mid T) = 87/350 \approx 0.25$ but $P(K \mid T^c) = 270/350 \approx 0.77$.
+      solution: |
+        **Part 1.** Split $R \cap T$ by $K$:
+        $P(R \cap T) = P(R \cap T \cap K) + P(R \cap T \cap K^c)$. Divide by
+        $P(T)$ and use the multiplication rule on each piece:
+
+        $$P(R \mid T) = P(R \mid T \cap K)\,P(K \mid T) + P(R \mid T \cap K^c)\,P(K^c \mid T)$$
+
+        The same argument gives the formula for $T^c$ with weights
+        $P(K \mid T^c)$ and $P(K^c \mid T^c)$. If $T$ and $K$ are
+        independent, so are $T^c$ and $K$, and all four weights reduce to
+        $P(K)$ or $P(K^c)$. Subtracting,
+
+        $$P(R \mid T) - P(R \mid T^c) = P(K)\big[P(R \mid T \cap K) - P(R \mid T^c \cap K)\big] + P(K^c)\big[P(R \mid T \cap K^c) - P(R \mid T^c \cap K^c)\big]$$
+
+        Both brackets are positive by hypothesis, and the weights are
+        positive, so the difference is positive.
+
+        **Part 2.** In the table, treatment A treated 87 small-stone and 263
+        large-stone patients, and treatment B treated 270 and 80. So
+
+        $$P(K \mid T) = \frac{87}{350} \approx 0.25, \qquad P(K \mid T^c) = \frac{270}{350} \approx 0.77$$
+
+        The weights differ, so part 1 does not apply. Treatment A's overall
+        rate averages its two stratum rates with 75% of the weight on the
+        harder large-stone stratum. Treatment B's rate puts 77% of its weight
+        on the easier small-stone stratum. Each stratum favours A, but the
+        weights favour B enough to reverse the comparison: 78% against 83%.
+
+        Simpson's paradox needs the stratifying variable to be associated
+        with the treatment. Randomised assignment makes $T$ independent of
+        every pre-treatment $K$, which is why randomisation removes this
+        failure.

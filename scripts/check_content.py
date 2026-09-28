@@ -11,6 +11,10 @@ counts, the demo ids against the registry the app actually loads, the banned
 words, the mathematics for commands KaTeX cannot render, and the thread that
 runs from each chapter to the next. It exits non-zero when anything fails.
 
+A chapter may also carry `problems.yaml`, the classwork and homework for the
+undergraduate and postgraduate tiers. When it is there, the same banned-word
+and mathematics checks run over every problem, answer, and solution in it.
+
 `scripts/check_links.py` is the companion: it fetches every URL the chapters
 and the research notes cite, because a citation pointing nowhere is worse than
 no citation.
@@ -24,6 +28,7 @@ from pathlib import Path
 
 try:
     import frontmatter
+    import yaml
 except ImportError:  # pragma: no cover - the message is the point
     sys.exit("Install the dependencies first: pip install -r backend/requirements.txt")
 
@@ -380,6 +385,82 @@ def check_tier(
             report.error(where, f"the research tier carries {len(links)} links, and needs four")
 
 
+# The tiers that carry classwork and homework, and how many of each a tier
+# holds. The problem sets they are modelled on sit between a first course and
+# a graduate sequence, so the school and research tiers carry none.
+PROBLEM_TIERS = ("undergrad", "postgrad")
+PROBLEM_COUNTS = {"classwork": (2, 4), "homework": (4, 6)}
+PROBLEM_FIELDS = ("title", "problem", "answer", "solution")
+
+
+def check_problems(report: Report, directory: Path) -> None:
+    """Checks `problems.yaml`, which is optional."""
+    where = f"{directory.name}/problems.yaml"
+    path = directory / "problems.yaml"
+    if not path.is_file():
+        return
+
+    try:
+        data = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as exc:
+        report.error(where, f"is not valid YAML: {exc}")
+        return
+    if not isinstance(data, dict):
+        report.error(where, "must be a mapping of tier to classwork and homework")
+        return
+
+    for tier in data:
+        if tier not in PROBLEM_TIERS:
+            report.error(where, f"{tier!r} is not a tier that carries problems")
+
+    for tier in PROBLEM_TIERS:
+        sets = data.get(tier)
+        if not isinstance(sets, dict):
+            report.error(where, f"there is no {tier} entry")
+            continue
+        for kind, (low, high) in PROBLEM_COUNTS.items():
+            items = sets.get(kind)
+            if not isinstance(items, list) or not low <= len(items) <= high:
+                report.error(where, f"{tier}.{kind} must hold between {low} and {high} problems")
+                continue
+            for i, item in enumerate(items, start=1):
+                at = f"{where} {tier}.{kind}[{i}]"
+                if not isinstance(item, dict):
+                    report.error(at, "is not a mapping")
+                    continue
+                for field in PROBLEM_FIELDS:
+                    if not isinstance(item.get(field), str) or not item[field].strip():
+                        report.error(at, f"has no {field}")
+                extra = set(item) - set(PROBLEM_FIELDS) - {"choices", "hint"}
+                if extra:
+                    report.error(at, f"has fields the site does not render: {sorted(extra)}")
+                if "hint" in item and (not isinstance(item["hint"], str) or not item["hint"].strip()):
+                    report.error(at, "has an empty hint")
+                if kind == "classwork" and "hint" in item:
+                    report.error(at, "carries a hint, and only homework does")
+                choices = item.get("choices")
+                if choices is not None and (
+                    not isinstance(choices, list)
+                    or not 2 <= len(choices) <= 5
+                    or not all(isinstance(c, str) and c.strip() for c in choices)
+                ):
+                    report.error(at, "choices must be two to five non-empty strings")
+                title = str(item.get("title", ""))
+                if len(title) > 80:
+                    report.error(at, f"the title is {len(title)} characters, over the 80 limit")
+                if len(str(item.get("solution", "")).split()) < 30:
+                    report.warn(at, "the solution is very short")
+                text = "\n\n".join(
+                    str(item.get(f, "")) for f in ("problem", "hint", "answer", "solution")
+                ) + "\n\n" + "\n\n".join(str(c) for c in (choices or []))
+                check_banned(report, at, text + "\n\n" + title)
+                for field in ("problem", "hint", "answer", "solution"):
+                    if field in item:
+                        check_katex(report, f"{at}.{field}", str(item[field]))
+                for c, choice in enumerate(choices or [], start=1):
+                    check_katex(report, f"{at}.choices[{c}]", str(choice))
+
+
 def check_thread(report: Report, heads: list[tuple[str, dict]]) -> None:
     """The first chapter inherits nothing and the last hands on nothing."""
     for index, (name, meta) in enumerate(heads):
@@ -417,6 +498,7 @@ def main() -> int:
         heads.append((directory.name, head))
         for tier in TIERS:
             check_tier(report, directory, tier, head, demo_ids)
+        check_problems(report, directory)
 
     if not wanted:
         check_thread(report, heads)

@@ -1,0 +1,684 @@
+undergrad:
+  classwork:
+    - title: "The exact null distribution of the signed-rank statistic for five pairs"
+      problem: |
+        Five volunteers each sleep one night with a weighted blanket and one
+        night without. The differences in hours slept (with minus without)
+        are
+
+        $$0.8, \quad -0.3, \quad 1.1, \quad 0.5, \quad 1.4.$$
+
+        Let $T^+$ be the sum of the ranks of $|D_i|$ over the positive
+        differences. Test $H_0$: the differences are symmetric about $0$,
+        against the alternative that they tend to be positive.
+
+        **(a)** Compute $T^+$.
+
+        **(b)** Under $H_0$, find the exact distribution of $T^+$ in its upper
+        tail, and the exact one-sided p-value.
+
+        **(c)** Find the smallest one-sided p-value any dataset of five pairs
+        can produce.
+      answer: |
+        (a) $T^+ = 14$. (b) $P(T^+ \ge 14) = 2/32 = 0.0625$. (c) $1/32 \approx 0.031$, reached only when all five differences are positive.
+      solution: |
+        **(a)** Ranking $|D_i|$ from smallest to largest gives
+        $0.3 \to 1$, $0.5 \to 2$, $0.8 \to 3$, $1.1 \to 4$, and $1.4 \to 5$.
+        Only $-0.3$ is negative, so $T^+ = 2 + 3 + 4 + 5 = 14$.
+
+        **(b)** Under $H_0$, each rank $1, \dots, 5$ carries a plus or a minus
+        sign with probability $1/2$ each, independently, so all $2^5 = 32$
+        sign patterns are equally likely. $T^+$ is the sum of the ranks that
+        get a plus. Counting the subsets of $\{1, 2, 3, 4, 5\}$ with each sum
+        in the upper tail:
+
+        | $t$ | Subsets with sum $t$ | $P(T^+ = t)$ |
+        |---|---|---|
+        | 15 | $\{1,2,3,4,5\}$ | $1/32$ |
+        | 14 | $\{2,3,4,5\}$ | $1/32$ |
+        | 13 | $\{1,3,4,5\}$ | $1/32$ |
+        | 12 | $\{3,4,5\}$, $\{1,2,4,5\}$ | $2/32$ |
+
+        The p-value is $P(T^+ \ge 14) = 2/32 = 0.0625$, so you don't reject
+        $H_0$ at the 5% level.
+
+        **(c)** The most extreme value is $T^+ = 15$, with probability
+        $1/32 \approx 0.031$. A two-sided test doubles this to $0.0625$, so
+        with five pairs a two-sided signed-rank test at the 5% level can never
+        reject. The exact null distribution is discrete, and with small $n$
+        the attainable levels, not the nominal $\alpha$, decide what the test
+        can detect.
+
+    - title: "An exact rank-sum test for two small samples"
+      problem: |
+        A workshop times how long it takes to assemble a unit, in minutes,
+        under two layouts. Layout A: $12.1$, $14.3$, $15.0$. Layout B: $15.8$,
+        $16.2$, $13.9$, $17.4$.
+
+        Use the Wilcoxon rank-sum statistic $W$, the sum of the pooled ranks of
+        the layout A times, to test $H_0$: both samples come from the same
+        continuous distribution, against the alternative that layout A tends
+        to give shorter times.
+
+        **(a)** Compute $W$.
+
+        **(b)** Find the exact p-value from the null distribution of $W$.
+      answer: |
+        (a) $W = 8$. (b) $P(W \le 8) = 4/35 \approx 0.114$, so you don't reject $H_0$ at the 5% level.
+      solution: |
+        **(a)** Pool and sort the seven times: $12.1$ (A), $13.9$ (B), $14.3$
+        (A), $15.0$ (A), $15.8$ (B), $16.2$ (B), and $17.4$ (B). Layout A holds
+        ranks $1$, $3$, and $4$, so $W = 8$.
+
+        **(b)** Under $H_0$, every choice of $3$ ranks out of $7$ for layout A
+        is equally likely, so there are $\binom{7}{3} = 35$ outcomes, each with
+        probability $1/35$. Small $W$ supports the alternative. The rank sets
+        with $W \le 8$ are:
+
+        $$\{1,2,3\}\ (W = 6), \quad \{1,2,4\}\ (W = 7), \quad \{1,2,5\}\ (W = 8), \quad \{1,3,4\}\ (W = 8).$$
+
+        So $P(W \le 8) = 4/35 \approx 0.114$.
+
+        This null distribution needed only the sample sizes, never the shape
+        of the assembly-time distribution. The price is discreteness: the
+        smallest attainable one-sided p-value with three and four
+        observations is $1/35 \approx 0.029$.
+
+    - title: "Counting bootstrap resamples and the bootstrap standard error of a mean"
+      problem: |
+        A sample of $n = 4$ values is $2, 4, 6, 12$. A bootstrap resample
+        draws $4$ values from these with replacement.
+
+        **(a)** How many different resamples are there if you ignore the
+        order of the draws?
+
+        **(b)** Find the probability that a given observation, say $12$, is
+        missing from a resample, and the probability that the resample
+        contains each of the four values exactly once.
+
+        **(c)** Find the exact bootstrap standard error of $\bar X^*$, and
+        compare it with $S/\sqrt n$.
+      answer: |
+        (a) $\binom{7}{4} = 35$. (b) $(3/4)^4 = 81/256 \approx 0.316$ and $4!/4^4 = 3/32 \approx 0.094$. (c) $\sqrt{14/4} \approx 1.871$, against $S/\sqrt n \approx 2.160$.
+      solution: |
+        **(a)** A resample, ignoring order, is a choice of how many times each
+        of the $4$ values appears, with the counts adding to $4$. By stars and
+        bars, the number of such count vectors is
+        $\binom{4 + 4 - 1}{4} = \binom{7}{4} = 35$.
+
+        **(b)** Each draw misses $12$ with probability $3/4$, independently,
+        so $P(12 \text{ missing}) = (3/4)^4 = 81/256 \approx 0.316$. Of the
+        $4^4 = 256$ equally likely ordered resamples, $4! = 24$ use each value
+        once, so the probability is $24/256 = 3/32 \approx 0.094$. The $35$
+        unordered resamples are not equally likely, and this one, the
+        original sample itself, is the most probable of them.
+
+        **(c)** Each bootstrap draw $X_i^*$ comes from $\hat F_n$, which puts
+        mass $1/4$ on each value. Its variance is the plug-in variance
+
+        $$\hat\sigma^2 = \frac14\left[(2 - 6)^2 + (4 - 6)^2 + (6 - 6)^2 + (12 - 6)^2\right] = \frac{56}{4} = 14.$$
+
+        The draws are independent, so $\operatorname{Var}^*(\bar X^*) = \hat\sigma^2/n = 14/4 = 3.5$
+        and the bootstrap standard error is $\sqrt{3.5} \approx 1.871$.
+        Enumerating all $256$ ordered resamples gives the same value. By
+        contrast, $S^2 = 56/3$ divides by $n - 1$, and
+        $S/\sqrt n = \sqrt{56/3}/2 \approx 2.160$.
+
+        The bootstrap standard error of the mean is the plug-in formula
+        $\hat\sigma/\sqrt n$, which is smaller than $S/\sqrt n$ by the factor
+        $\sqrt{(n-1)/n}$; with $n = 4$ that gap is about $13\%$.
+
+  homework:
+    - title: "A sign test for a taste preference"
+      problem: |
+        Ten tasters each compare a dark roast and a light roast of the same
+        coffee. Eight prefer the dark roast and two prefer the light roast,
+        with no ties. Use the sign test of $H_0$: each taster is equally
+        likely to prefer either roast. What is the exact two-sided p-value?
+      choices:
+        - "$0.0547$"
+        - "$0.1094$"
+        - "$0.0439$"
+        - "$0.0215$"
+      hint: |
+        Under $H_0$, the number preferring the dark roast is $\operatorname{Binomial}(10, 1/2)$.
+      answer: "B."
+      solution: |
+        Let $K$ be the number preferring the dark roast. Under $H_0$,
+        $K \sim \operatorname{Binomial}(10, 1/2)$. The upper tail at the
+        observed $K = 8$ is
+
+        $$P(K \ge 8) = \frac{\binom{10}{8} + \binom{10}{9} + \binom{10}{10}}{2^{10}} = \frac{45 + 10 + 1}{1024} = \frac{56}{1024} \approx 0.0547.$$
+
+        The null distribution is symmetric, so the two-sided p-value is
+        $2 \times 56/1024 = 112/1024 \approx 0.1094$, which is choice B.
+
+        Choice A is the one-sided p-value. Choice C is $P(K = 8)$ alone, which
+        leaves out the more extreme outcomes. Choice D doubles $P(K \ge 9)$,
+        which leaves out the observed outcome. The sign test uses only the
+        direction of each preference, which is why it applies here, where
+        there is no magnitude to rank.
+
+    - title: "A distribution-free confidence interval for a median"
+      problem: |
+        Ten independent measurements of the time to failure of a component,
+        in hundreds of hours, from a continuous distribution with median
+        $\xi$, are
+
+        $$14.2, \ 11.8, \ 15.6, \ 13.1, \ 12.4, \ 16.9, \ 13.7, \ 12.9, \ 18.3, \ 14.8.$$
+
+        Among the intervals $(X_{(r)}, X_{(11 - r)})$ for $r = 1, 2, 3, 4$,
+        which is the shortest whose confidence level is at least $95\%$?
+      choices:
+        - "$(11.8, 18.3)$"
+        - "$(12.4, 16.9)$"
+        - "$(12.9, 15.6)$"
+        - "$(13.1, 14.8)$"
+      hint: |
+        The interval misses $\xi$ exactly when fewer than $r$ observations, or more than $10 - r$, fall below $\xi$.
+      answer: "B."
+      solution: |
+        Let $K$ be the number of observations below $\xi$. Each observation
+        falls below the median with probability $1/2$, so
+        $K \sim \operatorname{Binomial}(10, 1/2)$ whatever the shape of the
+        distribution. The interval $(X_{(r)}, X_{(11-r)})$ contains $\xi$ when
+        $r \le K \le 10 - r$, so its confidence level is
+
+        $$P(r \le K \le 10 - r) = 1 - 2P(K \le r - 1).$$
+
+        With $P(K \le 0) = 1/1024$, $P(K \le 1) = 11/1024$,
+        $P(K \le 2) = 56/1024$, and $P(K \le 3) = 176/1024$, the levels for
+        $r = 1, 2, 3, 4$ are $0.998$, $0.979$, $0.891$, and $0.656$.
+
+        The largest $r$ with a level of at least $0.95$ is $r = 2$. The
+        ordered sample is $11.8, 12.4, 12.9, 13.1, 13.7, 14.2, 14.8, 15.6, 16.9, 18.3$,
+        so the interval is $(X_{(2)}, X_{(9)}) = (12.4, 16.9)$ with level
+        $501/512 \approx 0.979$. That is choice B.
+
+        The level is exactly $0.979$, not approximately, for every continuous
+        distribution, and you can't get exactly $95\%$ from an order-statistic
+        interval with $n = 10$: the levels jump from $0.979$ to $0.891$.
+
+    - title: "An exact permutation test for a difference in means"
+      problem: |
+        Six seedlings are split at random into two groups of three. The
+        treated group gets a growth supplement. Their heights after two weeks,
+        in centimetres, are $7, 9, 11$ (treated) and $4, 5, 8$ (control).
+
+        Using $T = \bar X_{\text{treated}} - \bar X_{\text{control}}$, find the
+        exact two-sided permutation p-value for the sharp null hypothesis
+        that the supplement has no effect on any seedling.
+      hint: |
+        List all $\binom{6}{3} = 20$ ways to choose which three heights are called treated.
+      answer: |
+        $T_{\text{obs}} = 10/3 \approx 3.33$, and $4$ of the $20$ relabellings give $|T| \ge 10/3$, so $p = 4/20 = 0.2$.
+      solution: |
+        The observed statistic is $T_{\text{obs}} = 9 - 17/3 = 10/3 \approx 3.33$.
+        The six heights sum to $44$. If a relabelling puts heights summing to
+        $s$ in the treated group, then
+
+        $$T = \frac{s}{3} - \frac{44 - s}{3} = \frac{2s - 44}{3},$$
+
+        so $|T| \ge 10/3$ exactly when $|2s - 44| \ge 10$, that is, $s \ge 27$
+        or $s \le 17$.
+
+        The treated triples with $s \ge 27$ are $\{8, 9, 11\}$ ($s = 28$,
+        $T = 4$) and $\{7, 9, 11\}$ ($s = 27$, the observed one). No other
+        triple reaches $27$: the next largest, $\{7, 8, 11\}$, sums to $26$.
+        By symmetry, their complements $\{4, 5, 7\}$ ($s = 16$) and
+        $\{4, 5, 8\}$ ($s = 17$) give $T = -4$ and $T = -10/3$. That makes $4$
+        of the $20$ equally likely relabellings, so
+
+        $$p = \frac{4}{20} = 0.2.$$
+
+        The smallest two-sided p-value any data could give here is
+        $2/20 = 0.1$, so with three seedlings per group this test can't reach
+        the 5% level at all, however large the effect.
+
+    - title: "How often a bootstrap resample keeps the sample maximum"
+      problem: |
+        A sample holds $n = 10$ distinct values. You draw a bootstrap resample
+        of size $10$ with replacement. What is the probability that the
+        resample's maximum equals the original sample's maximum?
+      choices:
+        - "$0.1$"
+        - "$0.3487$"
+        - "$0.6321$"
+        - "$0.6513$"
+      hint: |
+        The resample maximum equals the sample maximum exactly when the largest value is drawn at least once.
+      answer: "D."
+      solution: |
+        The resample maximum equals $X_{(n)}$ when the largest value appears
+        at least once among the $10$ draws. Each draw misses it with
+        probability $9/10$, independently, so
+
+        $$P(X^*_{(n)} = X_{(n)}) = 1 - (0.9)^{10} = 1 - 0.3487 = 0.6513,$$
+
+        which is choice D.
+
+        Choice A is the probability for a single draw. Choice B is the
+        probability of missing the maximum. Choice C is the limit
+        $1 - e^{-1} \approx 0.6321$ as $n \to \infty$, not the value at
+        $n = 10$. The atom of about two-thirds at the observed maximum is why
+        the bootstrap distribution of $n(X_{(n)} - X^*_{(n)})$ can't approach
+        the continuous limit of $n(\theta - X_{(n)})$ for a uniform sample.
+
+    - title: "Bootstrap bias correction for the plug-in variance"
+      problem: |
+        The plug-in variance
+        $\hat\sigma^2 = \frac1n\sum_{i=1}^n (X_i - \bar X)^2$ is biased for
+        $\sigma^2$. For the sample $1, 2, 6$:
+
+        **(a)** Compute $\hat\sigma^2$.
+
+        **(b)** Find the ideal bootstrap bias estimate
+        $\mathbb{E}^*[\hat\sigma^{2*}] - \hat\sigma^2$, where $\mathbb{E}^*$
+        averages over all $3^3 = 27$ equally likely ordered resamples.
+
+        **(c)** Form the bias-corrected estimate
+        $2\hat\sigma^2 - \mathbb{E}^*[\hat\sigma^{2*}]$, and compare it with
+        $S^2$.
+      hint: |
+        A resample is an i.i.d. sample of size $n$ from $\hat F_n$, whose variance is $\hat\sigma^2$, and you know the expectation of the plug-in variance of an i.i.d. sample.
+      answer: |
+        (a) $\hat\sigma^2 = 14/3 \approx 4.667$. (b) $\mathbb{E}^*[\hat\sigma^{2*}] = 28/9$, so the bias estimate is $-14/9 \approx -1.556$. (c) The corrected estimate is $56/9 \approx 6.222$, against $S^2 = 7$.
+      solution: |
+        **(a)** $\bar X = 3$, so
+        $\hat\sigma^2 = \frac13[(1 - 3)^2 + (2 - 3)^2 + (6 - 3)^2] = 14/3 \approx 4.667$.
+
+        **(b)** For any i.i.d. sample of size $n$ from a distribution with
+        variance $\tau^2$, the plug-in variance has expectation
+        $\frac{n-1}{n}\tau^2$. A bootstrap resample is an i.i.d. sample of
+        size $3$ from $\hat F_n$, whose variance is $\hat\sigma^2$. So
+
+        $$\mathbb{E}^*[\hat\sigma^{2*}] = \frac{2}{3}\cdot\frac{14}{3} = \frac{28}{9} \approx 3.111,$$
+
+        and the bootstrap bias estimate is $28/9 - 14/3 = -14/9 \approx -1.556$.
+        Averaging $\hat\sigma^{2*}$ over the $27$ ordered resamples gives the
+        same $28/9$; the $3$ resamples that repeat one value contribute $0$.
+
+        **(c)** The corrected estimate is $2(14/3) - 28/9 = 56/9 \approx 6.222$.
+        The unbiased $S^2 = 14/2 = 7$. In general the correction gives
+        $\hat\sigma^2(2 - (n-1)/n) = \hat\sigma^2(1 + 1/n)$, which removes the
+        leading $\sigma^2/n$ term of the bias but not all of it:
+        $\mathbb{E}[\hat\sigma^2(1 + 1/n)] = \sigma^2(1 - 1/n^2)$. The bootstrap
+        estimates the bias from $\hat F_n$ in place of $F$, so it inherits a
+        smaller bias of its own.
+
+postgrad:
+  classwork:
+    - title: "Moments and the generating function of the signed-rank statistic"
+      problem: |
+        Let $D_1, \dots, D_n$ be i.i.d. from a continuous distribution
+        symmetric about $0$. Let $R_i$ be the rank of $|D_i|$ among
+        $|D_1|, \dots, |D_n|$, and let $T^+ = \sum_i R_i \mathbf{1}\{D_i > 0\}$.
+
+        **(a)** Show that $T^+$ has the same distribution as
+        $\sum_{k=1}^n k Z_k$, where $Z_1, \dots, Z_n$ are i.i.d.
+        $\operatorname{Bernoulli}(1/2)$.
+
+        **(b)** Deduce $\mathbb{E}[T^+] = n(n+1)/4$ and
+        $\operatorname{Var}(T^+) = n(n+1)(2n+1)/24$, and write the moment
+        generating function of $T^+$.
+
+        **(c)** For $n = 10$, the exact null probability is
+        $P(T^+ \ge 45) = 43/1024$. Compare it with the normal approximation
+        with a continuity correction.
+      answer: |
+        (b) $M(t) = \prod_{k=1}^n (1 + e^{kt})/2$. (c) $\mathbb{E}[T^+] = 27.5$ and $\operatorname{Var}(T^+) = 96.25$, so $z = (44.5 - 27.5)/9.811 \approx 1.73$ and the approximation gives $0.0416$, against the exact $0.0420$.
+      solution: |
+        **(a)** Symmetry about $0$ means $D_i$ and $-D_i$ have the same
+        distribution. So the sign $S_i = \mathbf{1}\{D_i > 0\}$ is
+        independent of $|D_i|$, with $P(S_i = 1) = 1/2$; continuity makes
+        $D_i = 0$ a null event. Across $i$, the pairs $(S_i, |D_i|)$ are
+        independent, so the signs $(S_1, \dots, S_n)$ are independent of the
+        whole vector $(|D_1|, \dots, |D_n|)$, and so of the ranks. Let
+        $Z_k$ be the sign attached to the observation of rank $k$. Given the
+        ranks, the $Z_k$ are a fixed rearrangement of the i.i.d. signs, so
+        they are i.i.d. $\operatorname{Bernoulli}(1/2)$ and independent of the
+        ranks. Then $T^+ = \sum_k k Z_k$.
+
+        **(b)** With $\mathbb{E}[Z_k] = 1/2$ and $\operatorname{Var}(Z_k) = 1/4$,
+
+        $$\mathbb{E}[T^+] = \frac12\sum_{k=1}^n k = \frac{n(n+1)}{4}, \qquad \operatorname{Var}(T^+) = \frac14\sum_{k=1}^n k^2 = \frac{n(n+1)(2n+1)}{24}.$$
+
+        By independence,
+        $M(t) = \prod_k \mathbb{E}[e^{tkZ_k}] = \prod_k (1 + e^{kt})/2$, and
+        $P(T^+ = j)$ is the coefficient of $e^{jt}$ in its expansion.
+
+        **(c)** For $n = 10$, $\mathbb{E}[T^+] = 27.5$ and
+        $\operatorname{Var}(T^+) = 10 \cdot 11 \cdot 21/24 = 96.25$, so the
+        standard deviation is $9.811$. With the continuity correction,
+
+        $$P(T^+ \ge 45) \approx 1 - \Phi\left(\frac{44.5 - 27.5}{9.811}\right) = 1 - \Phi(1.733) = 0.0416.$$
+
+        The exact value is $43/1024 \approx 0.0420$. Without the correction,
+        $z = 1.78$ and the approximation drops to about $0.037$. The
+        distribution-free property rests on the independence of signs and
+        ranks, which is exactly what symmetry buys, and fails for a skewed
+        distribution with median $0$.
+
+    - title: "Moments of the Mann-Whitney statistic under the null"
+      problem: |
+        Let $X_1, \dots, X_{n_1}$ and $Y_1, \dots, Y_{n_2}$ be independent
+        samples from continuous distributions $F$ and $G$. Define
+        $U = \sum_{i=1}^{n_1}\sum_{j=1}^{n_2}\mathbf{1}\{X_i > Y_j\}$, and let
+        $W$ be the sum of the pooled ranks of the $X$ sample.
+
+        **(a)** Show that $W = U + n_1(n_1 + 1)/2$.
+
+        **(b)** Show that $U/(n_1 n_2)$ is unbiased for $P(X > Y)$ for any
+        continuous $F$ and $G$.
+
+        **(c)** Under $H_0: F = G$, show that
+        $\operatorname{Var}(U) = n_1 n_2(n_1 + n_2 + 1)/12$.
+
+        **(d)** For $n_1 = 3$ and $n_2 = 4$, give the mean and variance of $W$
+        under $H_0$, and the normal approximation to $P(W \le 8)$.
+      answer: |
+        (d) $\mathbb{E}[W] = 12$ and $\operatorname{Var}(W) = 8$; with a continuity correction, $P(W \le 8) \approx \Phi((8.5 - 12)/\sqrt 8) = \Phi(-1.24) \approx 0.108$, against the exact $4/35 \approx 0.114$.
+      solution: |
+        **(a)** Let $X_{(k)}$ be the $k$-th smallest $X$. Its pooled rank is
+        $k$, for the $X$ values at or below it, plus the number of $Y_j$
+        below it. Summing over $k$,
+        $W = \sum_{k=1}^{n_1} k + \sum_{i,j}\mathbf{1}\{X_i > Y_j\} = n_1(n_1 + 1)/2 + U$.
+
+        **(b)** Each indicator has expectation $P(X_i > Y_j) = P(X > Y)$, and
+        there are $n_1 n_2$ of them, so
+        $\mathbb{E}[U] = n_1 n_2 P(X > Y)$.
+
+        **(c)** Write $I_{ij} = \mathbf{1}\{X_i > Y_j\}$. Under $H_0$, all
+        $n_1 + n_2$ values are i.i.d. and continuous, so $P(I_{ij} = 1) = 1/2$
+        and $\operatorname{Var}(I_{ij}) = 1/4$. The covariances fall into three cases:
+
+        - Pairs sharing $X_i$ with $j \ne j'$: $P(X_i > Y_j, X_i > Y_{j'})$
+          is the probability that $X_i$ is the largest of three i.i.d.
+          values, $1/3$, so the covariance is $1/3 - 1/4 = 1/12$. There are
+          $n_1 n_2(n_2 - 1)$ ordered such pairs.
+        - Pairs sharing $Y_j$ with $i \ne i'$: by the same argument, the
+          covariance is $1/12$, and there are $n_2 n_1(n_1 - 1)$ of them.
+        - Pairs sharing nothing are independent.
+
+        Adding the pieces,
+
+        $$\operatorname{Var}(U) = \frac{n_1 n_2}{4} + \frac{n_1 n_2(n_2 - 1)}{12} + \frac{n_1 n_2(n_1 - 1)}{12} = \frac{n_1 n_2(n_1 + n_2 + 1)}{12}.$$
+
+        **(d)** From (a), $\mathbb{E}[W] = n_1 n_2/2 + n_1(n_1 + 1)/2 = 6 + 6 = 12$
+        and $\operatorname{Var}(W) = \operatorname{Var}(U) = 3 \cdot 4 \cdot 8/12 = 8$.
+        The approximation is $\Phi((8.5 - 12)/\sqrt 8) = \Phi(-1.24) \approx 0.108$,
+        against the exact $4/35 \approx 0.114$. Part (b) is what the test
+        targets: under $F \ne G$, $U$ estimates $P(X > Y)$, and the test has
+        power against alternatives that move this probability away from
+        $1/2$, not against every difference between $F$ and $G$.
+
+    - title: "Counting resamples and the observations a bootstrap leaves out"
+      problem: |
+        Let $x_1, \dots, x_n$ be distinct, and let a bootstrap resample be $n$
+        i.i.d. draws from $\hat F_n$.
+
+        **(a)** Prove that the number of distinct resamples, ignoring order,
+        is $\binom{2n - 1}{n}$.
+
+        **(b)** Prove that the probability that $x_j$ is absent from a
+        resample tends to $e^{-1}$ as $n \to \infty$.
+
+        **(c)** Find the expected number of distinct original values in a
+        resample, and its limit as a fraction of $n$.
+
+        **(d)** Evaluate (a), (b), and (c) for $n = 10$.
+      answer: |
+        (b) $(1 - 1/n)^n \to e^{-1}$. (c) $n[1 - (1 - 1/n)^n]$, a fraction tending to $1 - e^{-1} \approx 0.632$. (d) $92{,}378$ resamples; $0.3487$; $6.513$.
+      solution: |
+        **(a)** An unordered resample is determined by the counts
+        $(k_1, \dots, k_n)$ of each value, with $k_j \ge 0$ and
+        $\sum_j k_j = n$. Represent it as $n$ stars separated by $n - 1$ bars
+        into $n$ groups. Each arrangement of $n$ stars and $n - 1$ bars in a
+        row of $2n - 1$ positions gives one count vector, and every count
+        vector arises once, so the number is $\binom{2n - 1}{n}$.
+
+        **(b)** Each draw avoids $x_j$ with probability $1 - 1/n$,
+        independently, so $P(x_j \text{ absent}) = (1 - 1/n)^n$. Since
+        $n\ln(1 - 1/n) = -1 - 1/(2n) + O(n^{-2}) \to -1$, the probability
+        tends to $e^{-1}$.
+
+        **(c)** Write the number of distinct values as
+        $\sum_j \mathbf{1}\{x_j \text{ present}\}$. By linearity of
+        expectation, its mean is $n[1 - (1 - 1/n)^n]$, and dividing by $n$
+        gives $1 - (1 - 1/n)^n \to 1 - e^{-1} \approx 0.632$.
+
+        **(d)** For $n = 10$: $\binom{19}{10} = 92{,}378$ unordered
+        resamples; $(0.9)^{10} \approx 0.3487$; and
+        $10(1 - 0.3487) \approx 6.513$ distinct values on average.
+
+        A typical resample uses about $63\%$ of the data, which is why a
+        bootstrap sample looks thinner than the original. The same limit
+        gives the atom $1 - e^{-1}$ in the bootstrap distribution of the
+        sample maximum, and the out-of-bag fraction $e^{-1} \approx 0.368$
+        used in bagging.
+
+  homework:
+    - title: "The Kolmogorov-Smirnov statistic is distribution-free"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with continuous distribution function
+        $F$, and let $D_n = \sup_x |\hat F_n(x) - F(x)|$.
+
+        **(a)** Prove that the distribution of $D_n$ is the same for every
+        continuous $F$.
+
+        **(b)** For $n = 1$, show that $P(D_1 \le d) = 2d - 1$ for
+        $1/2 \le d \le 1$.
+
+        **(c)** For $n = 2$, show that $P(D_2 \le 1/2) = 1/2$.
+      hint: |
+        Set $U_i = F(X_i)$, and use the fact that, for uniform order statistics, the supremum is attained at a jump: $D_n = \max_i \max\{i/n - U_{(i)},\ U_{(i)} - (i-1)/n\}$.
+      answer: |
+        (a) With $U_i = F(X_i) \sim \operatorname{Uniform}(0,1)$, $D_n = \sup_{0 < u < 1}|G_n(u) - u|$ for the empirical distribution function $G_n$ of the $U_i$. (b) $D_1 = \max(U, 1 - U)$. (c) $D_2 \le 1/2$ exactly when $U_{(1)} \le 1/2 \le U_{(2)}$, which has probability $1 - 2(1/2)^2 = 1/2$.
+      solution: |
+        **(a)** Because $F$ is continuous, $U_i = F(X_i)$ is
+        $\operatorname{Uniform}(0, 1)$, and the $U_i$ are i.i.d. With
+        probability one, $X_i \le x$ exactly when $U_i \le F(x)$: the two
+        differ only when $X_i$ lands in an interval where $F$ is flat, which
+        has probability zero. So $\hat F_n(x) = G_n(F(x))$, where $G_n$ is the
+        empirical distribution function of the $U_i$. Then
+
+        $$D_n = \sup_x |G_n(F(x)) - F(x)| = \sup_{u \in (0,1)} |G_n(u) - u|,$$
+
+        because a continuous $F$ takes every value in $(0, 1)$. The right side
+        is a function of $U_1, \dots, U_n$ alone, so its distribution doesn't
+        depend on $F$.
+
+        **(b)** With one observation $U$, $G_1$ jumps from $0$ to $1$ at $U$,
+        so $D_1 = \max(U, 1 - U)$. For $1/2 \le d \le 1$,
+        $P(D_1 \le d) = P(1 - d \le U \le d) = 2d - 1$.
+
+        **(c)** For $n = 2$, the supremum is taken at the jumps, so
+
+        $$D_2 = \max\left\{\tfrac12 - U_{(1)},\ U_{(1)},\ 1 - U_{(2)},\ U_{(2)} - \tfrac12\right\}.$$
+
+        The first and last terms never exceed $1/2$. So $D_2 \le 1/2$ exactly
+        when $U_{(1)} \le 1/2$ and $U_{(2)} \ge 1/2$: one observation on each
+        side of $1/2$. That fails only when both fall in the same half, with
+        probability $2(1/2)^2 = 1/2$, so $P(D_2 \le 1/2) = 1/2$.
+
+        Part (a) is why one table of critical values serves every continuous
+        null. The argument needs $F$ fully specified: if you estimate its
+        parameters from the same data, $D_n$ is smaller on average, and the
+        table's critical values make the test conservative.
+
+    - title: "Efficiency of the rank-sum test against the t test"
+      problem: |
+        Consider testing for a location shift between two populations with a
+        continuous density $f$ and finite variance, and compare the Wilcoxon
+        rank-sum test with the two-sample $t$ test by Pitman asymptotic
+        relative efficiency (ARE). Select all that apply.
+      choices:
+        - "When $f$ is normal, the ARE of the rank-sum test relative to the $t$ test is $3/\\pi \\approx 0.955$."
+        - "For every such $f$, the ARE is at least $0.955$."
+        - "Under $H_0$, the distribution of the rank-sum statistic $W$ depends on the common distribution $f$."
+        - "For some $f$, the ARE is greater than $1$."
+      hint: |
+        For shift alternatives, the ARE of the rank-sum test relative to the $t$ test is $12\sigma^2\left(\int f^2\right)^2$, where $\sigma^2$ is the variance of $f$.
+      answer: "A and D."
+      solution: |
+        Use $\text{ARE} = 12\sigma^2\left(\int f(x)^2\,dx\right)^2$.
+
+        **A is true.** For the standard normal, $\sigma^2 = 1$ and
+        $\int\phi^2 = 1/(2\sqrt\pi)$, so $\text{ARE} = 12/(4\pi) = 3/\pi \approx 0.955$.
+
+        **B is false.** The value $0.955$ is the normal case, not a lower
+        bound. The Hodges-Lehmann bound is $108/125 = 0.864$, so the ARE can
+        fall below $0.955$ for some light-tailed densities.
+
+        **C is false.** Under $H_0$, all $n_1 + n_2$ observations are i.i.d.
+        and continuous, so every assignment of ranks is equally likely, and
+        the distribution of $W$ depends only on $n_1$ and $n_2$.
+
+        **D is true.** For the Laplace density $f(x) = e^{-|x|/b}/(2b)$,
+        $\sigma^2 = 2b^2$ and $\int f^2 = 1/(4b)$, so
+        $\text{ARE} = 12 \cdot 2b^2/(16b^2) = 1.5$. The rank test then needs
+        only two-thirds as many observations as the $t$ test for the same
+        power.
+
+        The asymmetry is the point: the rank test gives up at most about
+        $14\%$ against the $t$ test, and can gain without bound as the tails
+        get heavier.
+
+    - title: "Sample size for a distribution-free tolerance interval"
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. from an unknown continuous
+        distribution $F$. You want the interval $(X_{(1)}, X_{(n)})$ to
+        contain at least $90\%$ of the population with probability at least
+        $0.95$:
+
+        $$P\{F(X_{(n)}) - F(X_{(1)}) \ge 0.9\} \ge 0.95.$$
+
+        What is the smallest $n$ that achieves this?
+      choices:
+        - "$29$"
+        - "$45$"
+        - "$46$"
+        - "$59$"
+      hint: |
+        $F(X_{(n)}) - F(X_{(1)})$ is the range of $n$ i.i.d. uniforms; find its density.
+      answer: "C."
+      solution: |
+        With $U_i = F(X_i)$ i.i.d. uniform, the coverage is the range
+        $V = U_{(n)} - U_{(1)}$, whose distribution doesn't depend on $F$. The
+        joint density of $(U_{(1)}, U_{(n)})$ is $n(n-1)(v - u)^{n-2}$ on
+        $0 < u < v < 1$. Integrating out the position gives the density of
+        the range, $n(n-1)v^{n-2}(1 - v)$ on $(0, 1)$, which is
+        $\operatorname{Beta}(n - 1, 2)$. Then
+
+        $$P(V \ge p) = \int_p^1 n(n-1)v^{n-2}(1 - v)\,dv = 1 - np^{n-1} + (n-1)p^n.$$
+
+        At $p = 0.9$, this is $0.9476$ for $n = 45$ and $0.9520$ for $n = 46$,
+        and it increases with $n$. So the smallest $n$ is $46$, choice C.
+
+        Choice A solves $1 - 0.9^n \ge 0.95$, which is the one-sided interval
+        $(X_{(1)}, \infty)$: that needs only $F(X_{(1)}) \le 0.1$. At
+        $n = 29$ the two-sided requirement holds with probability only about
+        $0.80$. Choice B falls short by $0.0024$. Choice D is the one-sided
+        answer for $95\%$ coverage. Each end of a two-sided interval gives up
+        coverage, which costs about $17$ extra observations here.
+
+    - title: "The exact bootstrap distribution of a sample median"
+      problem: |
+        Let $x_{(1)} < \dots < x_{(n)}$ be distinct ordered data with $n$
+        odd, and let $M^*$ be the median of a bootstrap resample of size $n$.
+
+        **(a)** Prove that
+        $P^*(M^* \le x_{(k)}) = P\left(\operatorname{Binomial}(n, k/n) \ge (n+1)/2\right)$.
+
+        **(b)** For the data $3.1, 4.7, 5.2, 6.8, 9.5$, find the exact
+        bootstrap distribution of $M^*$ and the exact bootstrap standard
+        error.
+
+        **(c)** Define the bootstrap $q$ quantile as the smallest $v$ with
+        $P^*(M^* \le v) \ge q$. Find the $80\%$ percentile interval and the
+        $80\%$ basic interval,
+        $(2\hat\theta - \hat\theta^*_{(0.9)},\ 2\hat\theta - \hat\theta^*_{(0.1)})$,
+        where $\hat\theta = 5.2$.
+      hint: |
+        The resample median is at most $x_{(k)}$ exactly when at least $(n+1)/2$ of the draws are at most $x_{(k)}$.
+      answer: |
+        (b) $P^*(M^* = x_{(k)}) = (181, 811, 1141, 811, 181)/3125$ for $k = 1, \dots, 5$, and the bootstrap standard error is about $1.373$. (c) The percentile interval is $(4.7, 6.8)$ and the basic interval is $(3.6, 5.7)$.
+      solution: |
+        **(a)** For odd $n$, the median of the resample is its
+        $\tfrac{n+1}{2}$-th smallest value. It is at most $x_{(k)}$ exactly
+        when at least $(n+1)/2$ of the $n$ draws are at most $x_{(k)}$. Each
+        draw is at most $x_{(k)}$ with probability $k/n$, independently, so
+        the count is $\operatorname{Binomial}(n, k/n)$.
+
+        **(b)** With $n = 5$, $P^*(M^* \le x_{(k)}) = \sum_{j=3}^5\binom{5}{j}k^j(5 - k)^{5-j}/5^5$,
+        which for $k = 1, 2, 3, 4$ gives $181$, $992$, $2133$, and $2944$ over
+        $3125$. Differencing,
+
+        | $x_{(k)}$ | $3.1$ | $4.7$ | $5.2$ | $6.8$ | $9.5$ |
+        |---|---|---|---|---|---|
+        | $P^*(M^* = x_{(k)})$ | $0.0579$ | $0.2595$ | $0.3651$ | $0.2595$ | $0.0579$ |
+
+        The bootstrap mean is $\mathbb{E}^*[M^*] \approx 5.613$, and
+        $\sqrt{\sum_k p_k(x_{(k)} - 5.613)^2} \approx 1.373$. Enumerating all
+        $5^5 = 3125$ ordered resamples gives the same numbers.
+
+        **(c)** The cumulative probabilities are $0.058$, $0.317$, $0.683$,
+        $0.942$, and $1$. The $0.1$ quantile is the first value with
+        cumulative probability at least $0.1$, which is $4.7$. The $0.9$
+        quantile is $6.8$. So the percentile interval is $(4.7, 6.8)$, and the
+        basic interval is $(2(5.2) - 6.8,\ 2(5.2) - 4.7) = (3.6, 5.7)$.
+
+        The bootstrap distribution of a median lives on the data points, so
+        its quantiles jump, and raising $B$ in a simulation only converges to
+        these lumpy values. The same calculation shows why a $95\%$
+        percentile interval from five points is $(x_{(1)}, x_{(5)})$: each end
+        carries mass $0.058 > 0.025$.
+
+    - title: "The exact null distribution of the number of runs"
+      problem: |
+        A sequence holds $n_1$ symbols of type D and $n_2$ of type N. Under
+        $H_0$, all $\binom{n_1 + n_2}{n_1}$ orderings are equally likely. Let
+        $R$ be the number of runs, the maximal blocks of identical symbols.
+
+        **(a)** Prove that, for $j \ge 1$,
+        $P(R = 2j) = 2\binom{n_1 - 1}{j - 1}\binom{n_2 - 1}{j - 1}\Big/\binom{n_1 + n_2}{n_1}$.
+
+        **(b)** Prove that $\mathbb{E}[R] = 1 + 2n_1 n_2/(n_1 + n_2)$.
+
+        **(c)** An inspector records eight items in production order as
+        D D D N N N N D, with D for defective. Find the exact p-value for the
+        alternative that defectives cluster, which predicts too few runs.
+      hint: |
+        Count the ways to split $n_1$ identical symbols into $j$ nonempty blocks, and write $R$ as $1$ plus a sum of indicators of a change between neighbours.
+      answer: |
+        (b) $\mathbb{E}[R] = 5$ when $n_1 = n_2 = 4$. (c) $R = 3$, and $P(R \le 3) = (2 + 6)/70 = 4/35 \approx 0.114$, so the data don't show clustering at the 5% level.
+      solution: |
+        **(a)** If $R = 2j$, the sequence has $j$ runs of each type, and they
+        alternate. It starts with D or with N, which gives the factor $2$.
+        Splitting $n_1$ identical D symbols into $j$ nonempty ordered blocks
+        means choosing $j - 1$ of the $n_1 - 1$ gaps between them, in
+        $\binom{n_1 - 1}{j - 1}$ ways, and the same holds for N. Dividing by
+        the number of equally likely orderings gives the formula. The same
+        count gives, for odd $R = 2j + 1$,
+        $P(R = 2j + 1) = \left[\binom{n_1 - 1}{j}\binom{n_2 - 1}{j - 1} + \binom{n_1 - 1}{j - 1}\binom{n_2 - 1}{j}\right]\Big/\binom{n_1 + n_2}{n_1}$.
+
+        **(b)** Write $R = 1 + \sum_{i=1}^{n_1 + n_2 - 1}\mathbf{1}\{\text{positions } i, i+1 \text{ differ}\}$.
+        By exchangeability, every pair of adjacent positions has the same
+        chance of holding one D and one N:
+
+        $$P(\text{differ}) = \frac{2n_1 n_2}{(n_1 + n_2)(n_1 + n_2 - 1)}.$$
+
+        Multiplying by the $n_1 + n_2 - 1$ adjacent pairs gives
+        $\mathbb{E}[R] = 1 + 2n_1 n_2/(n_1 + n_2)$.
+
+        **(c)** The sequence D D D N N N N D has runs DDD, NNNN, and D, so
+        $R = 3$, with $n_1 = n_2 = 4$ and $\binom{8}{4} = 70$ orderings. From
+        (a), $P(R = 2) = 2/70$. The odd formula with $j = 1$ gives
+        $P(R = 3) = [\binom{3}{1}\binom{3}{0} + \binom{3}{0}\binom{3}{1}]/70 = 6/70$.
+        The p-value is $P(R \le 3) = 8/70 = 4/35 \approx 0.114$, below the
+        null mean of $5$ but not significant at the 5% level.
+
+        The null distribution comes from counting equally likely orderings,
+        the same permutation argument that makes any randomisation test
+        exact, so it needs no model for the defect process beyond
+        exchangeability under $H_0$.

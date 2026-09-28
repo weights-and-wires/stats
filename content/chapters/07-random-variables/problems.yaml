@@ -1,0 +1,637 @@
+undergrad:
+  classwork:
+    - title: "Reading point masses and interval probabilities from a mixed cdf"
+      problem: |
+        A random variable $X$ has distribution function
+
+        $$F(x) = \begin{cases} 0 & x < 0 \\ \tfrac{1}{5} + \tfrac{x^2}{10} & 0 \le x < 2 \\ 1 & x \ge 2 \end{cases}$$
+
+        1. Find $P(X = 0)$ and $P(X = 2)$.
+        2. Find $P(1 \le X \le 2)$ and $P(1 < X < 2)$.
+        3. Find $P(X > 1 \mid X < 2)$.
+        4. Describe the continuous part of the distribution.
+      answer: |
+        $P(X = 0) = 1/5$ and $P(X = 2) = 2/5$. $P(1 \le X \le 2) = 7/10$ and $P(1 < X < 2) = 3/10$. $P(X > 1 \mid X < 2) = 1/2$. The continuous part has density $x/5$ on $(0, 2)$ and total mass $2/5$.
+      solution: |
+        Every question reduces to values of $F$ and its left limits
+        $F(x^-)$, using $P(X = x) = F(x) - F(x^-)$, $P(X \le x) = F(x)$, and
+        $P(X < x) = F(x^-)$.
+
+        **Part 1.** At 0, $F(0) = 1/5$ and $F(0^-) = 0$, so
+        $P(X = 0) = 1/5$. At 2, the left limit is
+        $F(2^-) = 1/5 + 4/10 = 3/5$ and $F(2) = 1$, so $P(X = 2) = 2/5$.
+
+        **Part 2.** $F$ is continuous at 1, with $F(1) = F(1^-) = 1/5 + 1/10 = 3/10$.
+        Then
+
+        $$P(1 \le X \le 2) = F(2) - F(1^-) = 1 - \tfrac{3}{10} = \tfrac{7}{10}$$
+
+        $$P(1 < X < 2) = F(2^-) - F(1) = \tfrac{3}{5} - \tfrac{3}{10} = \tfrac{3}{10}$$
+
+        The two answers differ by $P(X = 2) = 2/5$, the mass at the right
+        endpoint. The endpoint at 1 carries no mass.
+
+        **Part 3.** $\{X > 1\} \cap \{X < 2\} = \{1 < X < 2\}$, so
+
+        $$P(X > 1 \mid X < 2) = \frac{P(1 < X < 2)}{P(X < 2)} = \frac{3/10}{F(2^-)} = \frac{3/10}{3/5} = \frac{1}{2}$$
+
+        **Part 4.** Between the jumps, $F'(x) = x/5$ on $(0, 2)$, and
+        $\int_0^2 x/5 \, dx = 2/5$. The three pieces add to
+        $1/5 + 2/5 + 2/5 = 1$.
+
+        With a mixed distribution, whether an endpoint is included changes the
+        answer exactly when that endpoint is an atom. Reading $F(2)$ where
+        $F(2^-)$ is needed is the error this problem is built to catch.
+
+    - title: "Density of the square of a uniform variable on an asymmetric interval"
+      problem: |
+        $X$ is uniform on $(-1, 2)$, with density $1/3$ there. Let $Y = X^2$.
+        Use the cdf method to find the distribution function and the density
+        of $Y$, and compute $P(Y \le 2)$.
+      answer: |
+        $F_Y(y) = \tfrac{2}{3}\sqrt{y}$ for $0 \le y < 1$ and $F_Y(y) = \tfrac{1}{3}(\sqrt{y} + 1)$ for $1 \le y < 4$, so $f_Y(y) = \tfrac{1}{3\sqrt{y}}$ on $(0, 1)$ and $\tfrac{1}{6\sqrt{y}}$ on $(1, 4)$. $P(Y \le 2) = (\sqrt{2} + 1)/3 \approx 0.805$.
+      solution: |
+        $Y$ takes values in $[0, 4)$. For $y$ in that range,
+
+        $$F_Y(y) = P(X^2 \le y) = P(-\sqrt{y} \le X \le \sqrt{y})$$
+
+        and the answer depends on whether $-\sqrt{y}$ lies inside the support
+        of $X$.
+
+        **Case $0 \le y < 1$.** Both $-\sqrt{y}$ and $\sqrt{y}$ lie in
+        $(-1, 2)$, so the interval has length $2\sqrt{y}$ and
+        $F_Y(y) = 2\sqrt{y}/3$.
+
+        **Case $1 \le y < 4$.** Here $-\sqrt{y} \le -1$, so the lower limit is
+        cut off at $-1$. The interval is $(-1, \sqrt{y}]$, of length
+        $\sqrt{y} + 1$, and $F_Y(y) = (\sqrt{y} + 1)/3$.
+
+        The cdf is 0 for $y < 0$ and 1 for $y \ge 4$. It is continuous at
+        $y = 1$, where both formulas give $2/3$. Differentiating,
+
+        $$f_Y(y) = \begin{cases} \dfrac{1}{3\sqrt{y}} & 0 < y < 1 \\[1ex] \dfrac{1}{6\sqrt{y}} & 1 < y < 4 \end{cases}$$
+
+        As a check, $\int_0^1 \tfrac{1}{3\sqrt{y}}\,dy + \int_1^4 \tfrac{1}{6\sqrt{y}}\,dy = \tfrac{2}{3} + \tfrac{1}{3} = 1$.
+        Finally, $P(Y \le 2) = F_Y(2) = (\sqrt{2} + 1)/3 \approx 0.805$.
+
+        The density halves at $y = 1$ because below 1 two values of $x$, one
+        negative and one positive, map to each $y$, and above 1 only the
+        positive branch remains. Applying the single-branch change-of-variables
+        formula everywhere misses that switch.
+
+    - title: "Normalising a telescoping pmf and the chance of an even value"
+      problem: |
+        A random variable $X$ takes values $1, 2, 3, \dots$ with
+        $P(X = k) = \dfrac{c}{k(k+1)}$. Find $c$, and then find the
+        probability that $X$ is even.
+      choices:
+        - "$1 - \\ln 2$"
+        - "$\\tfrac{1}{2}$"
+        - "$\\ln 2$"
+        - "$\\tfrac{1}{3}$"
+      answer: |
+        A. The constant is $c = 1$, and $P(X \text{ even}) = 1 - \ln 2 \approx 0.307$.
+      solution: |
+        Partial fractions give $\dfrac{1}{k(k+1)} = \dfrac{1}{k} - \dfrac{1}{k+1}$,
+        so the partial sums telescope:
+
+        $$\sum_{k=1}^{K} \frac{1}{k(k+1)} = 1 - \frac{1}{K+1} \to 1$$
+
+        The masses must sum to 1, so $c = 1$. As a by-product,
+        $P(X \ge n) = 1/n$ for every $n \ge 1$.
+
+        For the even values, write $k = 2m$:
+
+        $$P(X \text{ even}) = \sum_{m=1}^{\infty} \left(\frac{1}{2m} - \frac{1}{2m+1}\right) = \tfrac{1}{2} - \tfrac{1}{3} + \tfrac{1}{4} - \tfrac{1}{5} + \cdots$$
+
+        Compare this with the alternating harmonic series,
+        $\ln 2 = 1 - \tfrac{1}{2} + \tfrac{1}{3} - \tfrac{1}{4} + \cdots$.
+        Subtracting it from 1 gives
+        $1 - \ln 2 = \tfrac{1}{2} - \tfrac{1}{3} + \tfrac{1}{4} - \cdots$,
+        the same series, so $P(X \text{ even}) = 1 - \ln 2 \approx 0.307$.
+
+        Choice B assumes even and odd values share the mass equally, but the
+        pmf decreases, so the odd value 1 alone carries $1/2$. Choice C is
+        $P(X \text{ odd})$. A pmf is a complete description of a discrete
+        random variable, and any event's probability is a sum over it.
+
+  homework:
+    - title: "Statements about a step distribution function"
+      problem: |
+        A random variable $X$ has distribution function
+
+        $$F(x) = \begin{cases} 0 & x < -1 \\ 1/8 & -1 \le x < 0 \\ 1/2 & 0 \le x < 1 \\ 5/8 & 1 \le x < 3 \\ 1 & x \ge 3 \end{cases}$$
+
+        Which statements are true? Select all that apply.
+      choices:
+        - "$P(X = 0) = P(X = 3)$"
+        - "$P(X < 1) = \\tfrac{1}{2}$"
+        - "$P(0 \\le X < 3) = \\tfrac{5}{8}$"
+        - "The smallest $x$ with $F(x) \\ge \\tfrac{1}{2}$ is $x = 0$."
+      hint: "Read the pmf off the jump sizes first."
+      answer: |
+        A, B, and D. The pmf is $1/8, 3/8, 1/8, 3/8$ at $-1, 0, 1, 3$, so $P(0 \le X < 3) = 1/2$ and C fails.
+      solution: |
+        $F$ is a step function, so $X$ is discrete, and the mass at each jump
+        is $p(x) = F(x) - F(x^-)$:
+
+        $$p(-1) = \tfrac{1}{8}, \quad p(0) = \tfrac{1}{2} - \tfrac{1}{8} = \tfrac{3}{8}, \quad p(1) = \tfrac{5}{8} - \tfrac{1}{2} = \tfrac{1}{8}, \quad p(3) = 1 - \tfrac{5}{8} = \tfrac{3}{8}$$
+
+        **A.** $p(0) = p(3) = 3/8$. True.
+
+        **B.** $P(X < 1) = F(1^-) = 1/2$, or equivalently
+        $p(-1) + p(0) = 1/2$. True.
+
+        **C.** $P(0 \le X < 3) = F(3^-) - F(0^-) = 5/8 - 1/8 = 1/2$, which
+        is $p(0) + p(1)$. The value $5/8$ is $F(3^-)$ alone, which forgets to
+        remove the mass $1/8$ at $-1$. False.
+
+        **D.** $F(x) < 1/2$ for $x < 0$ and $F(0) = 1/2$, so the smallest $x$
+        with $F(x) \ge 1/2$ is 0. True. This is the median in the
+        generalised-inverse sense. Every value in $[0, 1]$ is also a median,
+        since each has at least half the mass on either side.
+
+        Right-continuity is what makes $F(0)$ equal $1/2$ rather than $1/8$.
+        Each question about a strict or non-strict inequality is a question
+        about whether a jump is included.
+
+    - title: "Inverse transform sampling from a heavy-tailed distribution"
+      problem: |
+        A claim size $X$ has distribution function
+        $F(x) = 1 - (1 + x)^{-3}$ for $x \ge 0$, and $F(x) = 0$ for $x < 0$.
+
+        1. Find the density of $X$ and the inverse function $F^{-1}(u)$ for
+           $0 < u < 1$.
+        2. A uniform draw gives $u = 0.875$. Which value of $X$ does inverse
+           transform sampling produce?
+        3. Find the median of $X$.
+      hint: "Solve $u = 1 - (1 + x)^{-3}$ for $x$."
+      answer: |
+        $f(x) = 3(1 + x)^{-4}$ for $x > 0$, and $F^{-1}(u) = (1 - u)^{-1/3} - 1$. The draw $u = 0.875$ gives $x = 1$. The median is $2^{1/3} - 1 \approx 0.260$.
+      solution: |
+        **Part 1.** $F$ is differentiable for $x > 0$, and
+        $f(x) = F'(x) = 3(1 + x)^{-4}$. $F$ is continuous and strictly
+        increasing on $[0, \infty)$, so it has an honest inverse on $(0, 1)$.
+        Solve $u = 1 - (1 + x)^{-3}$:
+
+        $$(1 + x)^{-3} = 1 - u \quad\Longrightarrow\quad 1 + x = (1 - u)^{-1/3} \quad\Longrightarrow\quad F^{-1}(u) = (1 - u)^{-1/3} - 1$$
+
+        **Part 2.** $1 - 0.875 = 0.125 = 2^{-3}$, so
+        $F^{-1}(0.875) = (2^{-3})^{-1/3} - 1 = 2 - 1 = 1$. As a check,
+        $F(1) = 1 - 2^{-3} = 0.875$.
+
+        **Part 3.** The median solves $F(m) = 1/2$, so
+        $m = F^{-1}(1/2) = 2^{1/3} - 1 \approx 0.260$.
+
+        The probability integral transform guarantees that $F^{-1}(U)$ has
+        distribution function $F$ when $U$ is uniform on $(0, 1)$, so a
+        simulation of claim sizes needs only uniform draws. The common slip in
+        part 1 is to invert the density instead of the cdf.
+
+    - title: "The pmf of a non-monotone function of a discrete variable"
+      problem: |
+        $X$ takes the values $-2, -1, 0, 1, 2$ with
+        $P(X = x) = (x + 3)/15$. Let $Y = (X - 1)^2$. Find the pmf of $Y$.
+      hint: "List each value of $x$, its image $y$, and its probability, then collect equal values of $y$."
+      answer: |
+        $P(Y = 0) = 4/15$, $P(Y = 1) = 8/15$, $P(Y = 4) = 2/15$, and $P(Y = 9) = 1/15$.
+      solution: |
+        First check the pmf of $X$: the masses are
+        $1/15, 2/15, 3/15, 4/15, 5/15$ at $x = -2, \dots, 2$, and they sum to 1.
+
+        The event $\{Y = y\}$ is the union of the events $\{X = x\}$ over
+        every $x$ with $(x - 1)^2 = y$. Compute the image of each value:
+
+        - $x = -2$ gives $y = 9$, with probability $1/15$.
+        - $x = -1$ gives $y = 4$, with probability $2/15$.
+        - $x = 0$ gives $y = 1$, with probability $3/15$.
+        - $x = 1$ gives $y = 0$, with probability $4/15$.
+        - $x = 2$ gives $y = 1$, with probability $5/15$.
+
+        Two values of $x$, 0 and 2, map to $y = 1$, so their masses add:
+
+        $$P(Y = 0) = \tfrac{4}{15}, \quad P(Y = 1) = \tfrac{3 + 5}{15} = \tfrac{8}{15}, \quad P(Y = 4) = \tfrac{2}{15}, \quad P(Y = 9) = \tfrac{1}{15}$$
+
+        These sum to 1. The function $y = (x - 1)^2$ is not one-to-one on the
+        support, and forgetting to merge the two preimages of $y = 1$ leaves
+        a "pmf" that assigns $y = 1$ two different masses.
+
+    - title: "A warranty cap turns a continuous lifetime into a mixed one"
+      problem: |
+        A component's lifetime $X$, in years, has distribution function
+        $F_X(x) = 1 - e^{-x/4}$ for $x \ge 0$. A warranty pays for the time
+        the component works, up to a cap of 3 years, so the insurer's exposure
+        is $Y = \min(X, 3)$.
+
+        1. Find the distribution function of $Y$.
+        2. Find $P(Y = 3)$ and $P(Y \le 2)$.
+        3. Explain why $Y$ has neither a pmf nor a density alone.
+      hint: "For $y < 3$, the event $\\{\\min(X, 3) \\le y\\}$ is the same as $\\{X \\le y\\}$."
+      answer: |
+        $F_Y(y) = 0$ for $y < 0$, $1 - e^{-y/4}$ for $0 \le y < 3$, and $1$ for $y \ge 3$. $P(Y = 3) = e^{-3/4} \approx 0.472$ and $P(Y \le 2) = 1 - e^{-1/2} \approx 0.393$.
+      solution: |
+        **Part 1.** For $y < 0$, $Y \ge 0$ always, so $F_Y(y) = 0$. For
+        $0 \le y < 3$, the minimum is at most $y$ exactly when $X \le y$,
+        because the cap 3 is larger than $y$. So
+        $F_Y(y) = F_X(y) = 1 - e^{-y/4}$. For $y \ge 3$, $Y \le 3 \le y$
+        always, so $F_Y(y) = 1$:
+
+        $$F_Y(y) = \begin{cases} 0 & y < 0 \\ 1 - e^{-y/4} & 0 \le y < 3 \\ 1 & y \ge 3 \end{cases}$$
+
+        **Part 2.** The jump at 3 is
+
+        $$P(Y = 3) = F_Y(3) - F_Y(3^-) = 1 - \left(1 - e^{-3/4}\right) = e^{-3/4} \approx 0.472$$
+
+        which is $P(X \ge 3)$, the chance that the component outlives the cap.
+        Next, $P(Y \le 2) = F_Y(2) = 1 - e^{-1/2} \approx 0.393$.
+
+        **Part 3.** $F_Y$ rises smoothly on $(0, 3)$ with slope
+        $\tfrac{1}{4}e^{-y/4}$ and then jumps by $e^{-3/4}$ at 3. A pmf alone
+        cannot describe the smooth part, which gives zero probability to
+        every point in $(0, 3)$. A density alone cannot describe the jump. $Y$
+        is mixed: a point mass of about 0.472 at 3 and a continuous part of
+        mass $1 - e^{-3/4} \approx 0.528$.
+
+        Censoring and capping produce mixed distributions all the time.
+        Treating $Y$ as continuous with density $\tfrac{1}{4}e^{-y/4}$ on
+        $(0, 3)$ loses nearly half of the probability.
+
+    - title: "Density of minus the logarithm of a power-law variable"
+      problem: |
+        $X$ has density $f_X(x) = 3x^2$ for $0 < x < 1$. Let $Y = -\ln X$.
+        What is the density of $Y$ for $y > 0$?
+      choices:
+        - "$3e^{-3y}$"
+        - "$e^{-y}$"
+        - "$\\tfrac{1}{3}e^{-y/3}$"
+        - "$3e^{-2y}$"
+      hint: "$g(x) = -\\ln x$ is decreasing on $(0, 1)$, so $\\{Y \\le y\\} = \\{X \\ge e^{-y}\\}$."
+      answer: |
+        A. $F_Y(y) = 1 - e^{-3y}$, so $f_Y(y) = 3e^{-3y}$ for $y > 0$.
+      solution: |
+        The map $g(x) = -\ln x$ sends $(0, 1)$ onto $(0, \infty)$ and is
+        strictly decreasing. For $y > 0$ the cdf method gives
+
+        $$F_Y(y) = P(-\ln X \le y) = P(X \ge e^{-y}) = \int_{e^{-y}}^{1} 3x^2 \, dx = 1 - e^{-3y}$$
+
+        Differentiating gives $f_Y(y) = 3e^{-3y}$, the exponential density
+        with rate 3.
+
+        The change-of-variables formula agrees. The inverse is
+        $g^{-1}(y) = e^{-y}$, with $\left|\tfrac{d}{dy} g^{-1}(y)\right| = e^{-y}$, so
+
+        $$f_Y(y) = f_X(e^{-y})\,e^{-y} = 3e^{-2y} \cdot e^{-y} = 3e^{-3y}$$
+
+        Choice D is $f_X(g^{-1}(y))$ without the Jacobian factor, and it
+        integrates to $3/2$, so it cannot be a density. Choice B is the answer
+        when $X$ is uniform on $(0, 1)$. Choice C has the right shape with
+        the rate inverted.
+
+postgrad:
+  classwork:
+    - title: "The generalised inverse samples from any distribution function"
+      problem: |
+        Let $F$ be any distribution function on $\mathbb{R}$, with no
+        continuity assumed, and define the generalised inverse
+
+        $$Q(u) = \inf\{x \in \mathbb{R} : F(x) \ge u\}, \qquad 0 < u < 1$$
+
+        1. Prove that $Q(u)$ is finite and that, for every $u \in (0, 1)$ and
+           $x \in \mathbb{R}$, $Q(u) \le x$ if and only if $u \le F(x)$.
+        2. Deduce that $Q(U)$ has distribution function $F$ when $U$ is
+           uniform on $(0, 1)$.
+        3. Find $Q$ explicitly for $X$ taking the values 0, 1, and 3 with
+           probabilities $0.2$, $0.5$, and $0.3$.
+      answer: |
+        The equivalence $Q(u) \le x \iff u \le F(x)$ follows from monotonicity and right-continuity of $F$, and it gives $P(Q(U) \le x) = P(U \le F(x)) = F(x)$. In the example, $Q(u) = 0$ on $(0, 0.2]$, $1$ on $(0.2, 0.7]$, and $3$ on $(0.7, 1)$.
+      solution: |
+        **Part 1.** Fix $u \in (0, 1)$ and let $A_u = \{x : F(x) \ge u\}$.
+        Since $F(x) \to 1 > u$ as $x \to \infty$, $A_u$ is non-empty. Since
+        $F(x) \to 0 < u$ as $x \to -\infty$, $A_u$ is bounded below. So
+        $Q(u) = \inf A_u$ is a finite real number.
+
+        $A_u$ is an interval unbounded above, because $F$ is non-decreasing:
+        if $x \in A_u$ and $x' > x$, then $F(x') \ge F(x) \ge u$. It also
+        contains its infimum. Take $x_n \in A_u$ with $x_n \downarrow Q(u)$.
+        Right-continuity gives $F(Q(u)) = \lim F(x_n) \ge u$. So
+        $A_u = [Q(u), \infty)$.
+
+        The equivalence is membership in this interval: $u \le F(x)$ means
+        $x \in A_u$, which means $x \ge Q(u)$.
+
+        **Part 2.** For every $x$,
+
+        $$P(Q(U) \le x) = P(U \le F(x)) = F(x)$$
+
+        where the first step uses part 1 pointwise on $(0, 1)$, which holds
+        with probability 1, and the second uses $P(U \le t) = t$ for
+        $t \in [0, 1]$.
+
+        **Part 3.** $F$ takes the values 0.2 on $[0, 1)$, 0.7 on $[1, 3)$, and
+        1 on $[3, \infty)$. For $u \le 0.2$ the smallest $x$ with
+        $F(x) \ge u$ is 0. For $0.2 < u \le 0.7$ it is 1. For $0.7 < u < 1$ it
+        is 3. So $Q(U)$ equals 0, 1, and 3 with probabilities 0.2, 0.5, and
+        0.3, as required.
+
+        The ordinary inverse does not exist here, since $F$ is flat and
+        jumps, but the generalised inverse needs neither continuity nor
+        strict monotonicity. Right-continuity is the one property the proof
+        cannot do without: it is what makes $A_u$ closed at its left end.
+
+    - title: "Lebesgue decomposition of a three-part mixture"
+      problem: |
+        Let $C$ denote the Cantor function, the distribution function of the
+        Cantor distribution on $[0, 1]$, and let $K \subset [0, 1]$ be the
+        Cantor set. A random variable $X$ has distribution function
+
+        $$F(x) = \tfrac{1}{4}\,\mathbf{1}\{x \ge 0\} + \tfrac{1}{4}\,G(x) + \tfrac{1}{2}\,C(x)$$
+
+        where $G(x) = \min(\max(x, 0), 1)$ is the uniform distribution
+        function on $[0, 1]$.
+
+        1. State the weights $a$, $b$, and $c$ of the atomic, absolutely
+           continuous, and singular continuous parts.
+        2. Find $P(X \le 1/3)$ and $P(1/3 < X < 2/3)$.
+        3. Find $P(X \in K)$.
+      answer: |
+        $a = b = 1/4$ and $c = 1/2$. $P(X \le 1/3) = 7/12$ and $P(1/3 < X < 2/3) = 1/12$. $P(X \in K) = 3/4$, because the atom at 0 lies in $K$.
+      solution: |
+        **Part 1.** The indicator term is a point mass at 0, so $a = 1/4$.
+        $G$ has density $\mathbf{1}_{[0,1]}$ with respect to Lebesgue measure,
+        so $b = 1/4$. The Cantor distribution has no atoms and is concentrated
+        on the Lebesgue-null set $K$, so $c = 1/2$. The weights sum to 1, and
+        by uniqueness of the decomposition these are the only weights.
+
+        **Part 2.** Evaluate each component at $1/3$. The atom contributes
+        $1/4$. The uniform part contributes $G(1/3) = 1/3$. The Cantor
+        function has $C(1/3) = 1/2$, since the Cantor distribution puts half
+        its mass in $[0, 1/3]$, where its first ternary digit is 0. So
+
+        $$P(X \le \tfrac{1}{3}) = \tfrac{1}{4} + \tfrac{1}{4}\cdot\tfrac{1}{3} + \tfrac{1}{2}\cdot\tfrac{1}{2} = \tfrac{3}{12} + \tfrac{1}{12} + \tfrac{3}{12} = \tfrac{7}{12}$$
+
+        On $(1/3, 2/3)$, the middle third removed first when building $K$,
+        the atom contributes nothing and $C$ is constant, so only the uniform
+        part contributes: $P(1/3 < X < 2/3) = \tfrac{1}{4}\cdot\tfrac{1}{3} = \tfrac{1}{12}$.
+
+        **Part 3.** Split by component. The Cantor part lives on $K$ and
+        contributes $1/2$. The uniform part gives $K$ Lebesgue measure 0 and
+        contributes nothing. The atom sits at $0$, and $0 \in K$, since its
+        ternary expansion $0.000\ldots$ uses no digit 1. So
+        $P(X \in K) = \tfrac{1}{2} + 0 + \tfrac{1}{4} = \tfrac{3}{4}$.
+
+        Differentiating $F$ recovers only the uniform part, since $F' = 1/4$
+        almost everywhere on $(0, 1)$, and it integrates to $1/4$, not 1. The
+        other three quarters of the probability sit where the derivative
+        cannot see them: one quarter on a point and one half on a set of
+        length zero.
+
+    - title: "True statements about distribution functions and densities"
+      problem: |
+        Let $X$ be a random variable with distribution function $F$. Which
+        statements are true in general? Select all that apply.
+      choices:
+        - "If $F$ is continuous, then $X$ has a density with respect to Lebesgue measure."
+        - "$F$ has at most countably many points of discontinuity."
+        - "$P(X = x) = F(x) - F(x^-)$ for every $x \\in \\mathbb{R}$."
+        - "If $X$ has a density $f$ with respect to Lebesgue measure, then no other function is a density of $X$."
+      answer: |
+        B and C. The Cantor distribution refutes A, and changing a density at one point refutes D.
+      solution: |
+        **A is false.** The Cantor distribution has a continuous $F$, yet it
+        is concentrated on a Lebesgue-null set, so no density exists.
+        Continuity of $F$ rules out atoms, not singular continuous parts.
+
+        **B is true.** Every discontinuity of a non-decreasing $F$ is a jump,
+        and the jump sizes are masses $P(X = x)$ of disjoint events, so their
+        total is at most 1. For each integer $k \ge 1$, fewer than $k$ jumps
+        can exceed $1/k$. The set of all jumps is the union over $k$ of these
+        finite sets, which is countable.
+
+        **C is true.** The events $\{X \le x - 1/n\}$ increase to $\{X < x\}$,
+        so continuity of probability gives $P(X < x) = \lim_n F(x - 1/n) = F(x^-)$.
+        Then $P(X = x) = P(X \le x) - P(X < x) = F(x) - F(x^-)$.
+
+        **D is false.** If $f$ is a density, so is the function $\tilde f$
+        that equals $f$ except at a single point, since
+        $\int_A \tilde f \, dx = \int_A f \, dx$ for every Borel $A$. A density
+        is a Radon-Nikodym derivative, unique only up to a Lebesgue-null set.
+
+        Statements A and D are the two shortcuts that the Radon-Nikodym view
+        corrects: a density need not exist, and when it exists it is an
+        equivalence class rather than a single function.
+
+  homework:
+    - title: "Which functions are measurable for a coarse sigma-field"
+      problem: |
+        Let $\Omega = \{1, 2, 3, 4\}$ with the $\sigma$-field
+        $\mathcal{F} = \{\varnothing, \{1, 2\}, \{3, 4\}, \Omega\}$. Which of
+        the following functions $X : \Omega \to \mathbb{R}$ are random
+        variables, meaning $\mathcal{F}$-measurable? Select all that apply.
+      choices:
+        - "$X(\\omega) = \\omega$"
+        - "$X(\\omega) = 5 \\cdot \\mathbf{1}\\{\\omega \\le 2\\} - 1$"
+        - "$X(\\omega) = (\\omega - 2.5)^2$"
+        - "$X(\\omega) = \\lceil \\omega / 2 \\rceil$"
+      hint: "A function on a finite space is measurable exactly when each level set $\\{X = v\\}$ is in $\\mathcal{F}$."
+      answer: |
+        B and D. Both are constant on $\{1, 2\}$ and on $\{3, 4\}$. A and C each have a level set outside $\mathcal{F}$.
+      solution: |
+        On a finite $\Omega$, $X$ takes finitely many values, and every
+        preimage $X^{-1}(B)$ is a finite union of level sets $\{X = v\}$. So
+        $X$ is measurable exactly when each level set lies in $\mathcal{F}$.
+        Here that means $X$ must be constant on $\{1, 2\}$ and on $\{3, 4\}$.
+
+        **A.** $\{X = 1\} = \{1\} \notin \mathcal{F}$. Not measurable.
+
+        **B.** $X = 4$ on $\{1, 2\}$ and $X = -1$ on $\{3, 4\}$. Both level
+        sets are in $\mathcal{F}$. Measurable.
+
+        **C.** $X(1) = 2.25$, $X(2) = 0.25$, $X(3) = 0.25$, and
+        $X(4) = 2.25$. The level set $\{X = 0.25\} = \{2, 3\}$ is not in
+        $\mathcal{F}$. Not measurable, although $X$ takes only two values.
+
+        **D.** $X = 1$ on $\{1, 2\}$ and $X = 2$ on $\{3, 4\}$. Measurable.
+
+        Measurability is relative to $\mathcal{F}$, not a property of the
+        function alone: on the power set every function in the list is a
+        random variable. Choice C is the trap, since having few values is not
+        the same as having the right level sets. A $\sigma$-field this coarse
+        records only whether $\omega \le 2$, and a random variable is any
+        function of that one bit.
+
+    - title: "Moments and a cdf value of the Cantor distribution"
+      problem: |
+        Let $D_1, D_2, \dots$ be independent, each equal to 0 or 2 with
+        probability $1/2$, and let $X = \sum_{i=1}^{\infty} D_i 3^{-i}$, so $X$
+        has the Cantor distribution with distribution function $C$.
+
+        1. Show that $\mathbb{E}[X] = 1/2$ and $\operatorname{Var}(X) = 1/8$.
+        2. Show that $P(X = x) = 0$ for every $x$.
+        3. Show that $C(1/4) = 1/3$.
+      hint: "In base 3, $1/4 = 0.020202\\ldots$, and a number with ternary digits in $\\{0, 2\\}$ is below $1/4$ when its first digit that differs from this expansion is smaller."
+      answer: |
+        $\mathbb{E}[X] = \sum_i 3^{-i} = 1/2$ and $\operatorname{Var}(X) = \sum_i 9^{-i} = 1/8$. Each point has probability at most $2^{-n}$ for every $n$, so 0. $C(1/4) = \sum_{m \ge 1} 4^{-m} = 1/3$.
+      solution: |
+        **Part 1.** Each $D_i$ has mean 1 and variance
+        $\mathbb{E}[D_i^2] - 1 = 2 - 1 = 1$. The series converges absolutely,
+        and its partial sums are bounded by 1, so expectation passes through
+        the sum by dominated convergence:
+
+        $$\mathbb{E}[X] = \sum_{i=1}^{\infty} 3^{-i} = \frac{1/3}{1 - 1/3} = \frac{1}{2}$$
+
+        The terms are independent, so the variance of each partial sum is the
+        sum of the variances, and the limit gives
+
+        $$\operatorname{Var}(X) = \sum_{i=1}^{\infty} 9^{-i}\operatorname{Var}(D_i) = \frac{1/9}{1 - 1/9} = \frac{1}{8}$$
+
+        **Part 2.** Two different sequences of digits in $\{0, 2\}$ give
+        different numbers: at the first index $j$ where they differ, the gap
+        of $2 \cdot 3^{-j}$ exceeds the most the later digits can make up,
+        $\sum_{i > j} 2 \cdot 3^{-i} = 3^{-j}$. So $\{X = x\}$ is contained in
+        the event that $D_1, \dots, D_n$ equal the first $n$ digits of one
+        fixed sequence, which has probability $2^{-n}$. Letting
+        $n \to \infty$ gives $P(X = x) = 0$, so $C$ is continuous.
+
+        **Part 3.** $1/4 = \sum_{m \ge 1} 2 \cdot 9^{-m}$, which is
+        $0.020202\ldots$ in base 3, with digit 2 at the even positions. By
+        the argument of part 2, $X < 1/4$ exactly when, at the first position
+        $j$ where the digits of $X$ differ from those of $1/4$, the digit of
+        $X$ is smaller. That forces $j$ to be even, with $D_j = 0$ where
+        $1/4$ has a 2. The first difference occurs at position $j$ with
+        probability $2^{-j}$, since the first $j - 1$ digits must match and
+        the $j$-th must not. So
+
+        $$C(1/4) = P(X < 1/4) + P(X = 1/4) = \sum_{m=1}^{\infty} 2^{-2m} + 0 = \frac{1}{3}$$
+
+        $C$ is flat on every removed interval, yet its values at points of $K$
+        such as $1/4$ are determined by this digit-matching argument. The
+        variance $1/8$ is larger than a uniform variable's $1/12$, because
+        the mass is pushed toward the two ends of $[0, 1]$.
+
+    - title: "A density for a mixed law with respect to a combined measure"
+      problem: |
+        A rainfall total $X$ is 0 with probability $0.3$. Otherwise, with
+        probability $0.7$, it follows the density $2e^{-2x}$ on $(0, \infty)$.
+        Let $\lambda$ be Lebesgue measure and $\delta_0$ the unit point mass
+        at 0.
+
+        1. Show that the law $P_X$ is not absolutely continuous with respect
+           to $\lambda$.
+        2. Find the density $f = dP_X/d\mu$ with respect to
+           $\mu = \delta_0 + \lambda$, and verify $P_X(A) = \int_A f \, d\mu$.
+        3. Use $f$ to compute $\mathbb{E}[X]$ and $\operatorname{Var}(X)$.
+      hint: "Integration against $\\delta_0 + \\lambda$ is evaluation at 0 plus an ordinary integral."
+      answer: |
+        $\lambda(\{0\}) = 0$ but $P_X(\{0\}) = 0.3$. The density is $f(0) = 0.3$, $f(x) = 1.4e^{-2x}$ for $x > 0$, and $f(x) = 0$ for $x < 0$. Then $\mathbb{E}[X] = 0.35$ and $\operatorname{Var}(X) = 0.35 - 0.35^2 = 0.2275$.
+      solution: |
+        **Part 1.** Absolute continuity would need $\lambda(A) = 0$ to imply
+        $P_X(A) = 0$. The set $A = \{0\}$ has $\lambda(A) = 0$ but
+        $P_X(A) = 0.3$. So no Lebesgue density exists, and differentiating
+        $F$ would lose the atom.
+
+        **Part 2.** $\mu(A) = 0$ forces both $\delta_0(A) = 0$, so
+        $0 \notin A$, and $\lambda(A) = 0$. Then $P_X(A) = 0.7\int_A 2e^{-2x}\,dx = 0$.
+        So $P_X \ll \mu$, and the Radon-Nikodym theorem gives a density.
+        Define
+
+        $$f(x) = \begin{cases} 0.3 & x = 0 \\ 1.4\,e^{-2x} & x > 0 \\ 0 & x < 0 \end{cases}$$
+
+        For a Borel set $A$,
+
+        $$\int_A f \, d\mu = f(0)\,\mathbf{1}\{0 \in A\} + \int_A f \, d\lambda = 0.3\,\mathbf{1}\{0 \in A\} + 0.7\int_{A \cap (0, \infty)} 2e^{-2x} \, dx = P_X(A)$$
+
+        The single point 0 has $\lambda$-measure zero, so the value $f(0)$
+        does not affect the Lebesgue integral.
+
+        **Part 3.** With the same rule,
+
+        $$\mathbb{E}[X] = \int x f(x) \, \mu(dx) = 0 \times 0.3 + \int_0^\infty x \cdot 1.4e^{-2x} \, dx = 1.4 \times \tfrac{1}{4} = 0.35$$
+
+        $$\mathbb{E}[X^2] = \int_0^\infty x^2 \cdot 1.4e^{-2x} \, dx = 1.4 \times \tfrac{2}{8} = 0.35, \qquad \operatorname{Var}(X) = 0.35 - 0.1225 = 0.2275$$
+
+        One dominating measure, counting measure on the atom plus Lebesgue
+        measure elsewhere, turns the pmf and the density into a single
+        function. That is why a likelihood for censored or zero-inflated data
+        can be written as one product rather than two cases.
+
+    - title: "The distribution function applied to its own variable"
+      problem: |
+        Let $X$ have distribution function $F$, and let $V = F(X)$.
+
+        1. Prove that $P(V \le u) \le u$ for every $u \in [0, 1]$.
+        2. Prove that $V$ is uniform on $(0, 1)$ if $F$ is continuous, and
+           that $P(V \le u) < u$ for some $u$ if $F$ has a jump.
+        3. Find the distribution of $V$ when $X$ is Bernoulli with
+           $P(X = 1) = 0.3$.
+      hint: "Because $F$ is non-decreasing, the set $\\{x : F(x) \\le u\\}$ is a half-line, either closed or open at its right end."
+      answer: |
+        $P(V \le u) \le u$ always, with equality for every $u$ exactly when $F$ is continuous. For the Bernoulli case, $V = 0.7$ with probability $0.7$ and $V = 1$ with probability $0.3$.
+      solution: |
+        **Part 1.** Fix $u \in [0, 1)$; the case $u = 1$ is trivial. Let
+        $H = \{x : F(x) \le u\}$. Because $F$ is non-decreasing, $H$ is empty
+        or a half-line $(-\infty, a]$ or $(-\infty, a)$ with
+        $a = \sup H < \infty$. It cannot be all of $\mathbb{R}$, since
+        $F(x) \to 1 > u$. Then $\{V \le u\} = \{X \in H\}$.
+
+        - If $H$ is empty, $P(V \le u) = 0 \le u$.
+        - If $H = (-\infty, a]$, then $F(a) \le u$ and $P(V \le u) = F(a) \le u$.
+        - If $H = (-\infty, a)$, then $P(V \le u) = P(X < a) = F(a^-)$, which
+          is the limit of $F(x) \le u$ as $x \uparrow a$, so it is at most $u$.
+
+        **Part 2.** If $F$ is continuous and $0 < u < 1$, the intermediate
+        value theorem gives points where $F = u$, and $a = \sup H$ satisfies
+        $F(a) = u$ by continuity. Then $H = (-\infty, a]$ and
+        $P(V \le u) = F(a) = u$. So $V$ is uniform on $(0, 1)$.
+
+        If $F$ jumps at $x_0$, choose $u$ with $F(x_0^-) < u < F(x_0)$. Then
+        $F(x) \le F(x_0^-) < u$ for $x < x_0$, and $F(x) \ge F(x_0) > u$ for
+        $x \ge x_0$, so $H = (-\infty, x_0)$ and
+        $P(V \le u) = F(x_0^-) < u$.
+
+        **Part 3.** $F(0) = 0.7$ and $F(1) = 1$, so $V = 0.7$ when $X = 0$,
+        with probability 0.7, and $V = 1$ when $X = 1$, with probability 0.3.
+        For $0.7 \le u < 1$, $P(V \le u) = 0.7 \le u$, and for $u < 0.7$,
+        $P(V \le u) = 0 < u$.
+
+        $V$ is stochastically at least as large as a uniform variable, which
+        is why a p-value computed from a discrete test statistic, $P(V \le u) \le u$,
+        is conservative rather than exact.
+
+    - title: "Quantile coupling for a discrete uniform sequence"
+      problem: |
+        Let $X_n$ be uniform on $\{1/n, 2/n, \dots, n/n\}$, with distribution
+        function $F_n$. $X_n$ converges in distribution to a uniform variable
+        on $(0, 1)$. The Skorokhod construction sets $Y_n = Q_n(U)$ for one
+        uniform $U$, where $Q_n(u) = \inf\{x : F_n(x) \ge u\}$. Which formula
+        gives $Q_n(u)$ for every $u \in (0, 1]$?
+      choices:
+        - "$\\lceil nu \\rceil / n$"
+        - "$\\lfloor nu \\rfloor / n$"
+        - "$\\lfloor nu \\rfloor / n + 1/n$"
+        - "$u$"
+      hint: "$F_n(k/n) = k/n$, and $F_n$ is constant between consecutive support points."
+      answer: |
+        A. $Q_n(u) = \lceil nu \rceil / n$, so $|Y_n - U| \le 1/n$ and $Y_n \to U$ at every $u$.
+      solution: |
+        $F_n$ is a step function with $F_n(x) = \lfloor nx \rfloor / n$ for
+        $0 \le x \le 1$. It jumps by $1/n$ at each support point $k/n$, and
+        $F_n(k/n) = k/n$. The infimum of $\{x : F_n(x) \ge u\}$ is attained at a
+        support point, since $F_n$ only increases there. It is the smallest
+        $k/n$ with $k/n \ge u$, which is $k = \lceil nu \rceil$. So
+        $Q_n(u) = \lceil nu \rceil / n$, choice A.
+
+        The other choices fail at particular $u$:
+
+        - Choice B gives 0 for $u < 1/n$, which is not in the support.
+        - Choice C agrees with A except at $u = k/n$, where it gives
+          $(k + 1)/n$. The definition asks for $F_n(x) \ge u$, which $x = k/n$
+          already satisfies.
+        - Choice D is the identity, the quantile function of the limit, not
+          $Q_n$.
+
+        Since $u \le \lceil nu \rceil / n < u + 1/n$, the coupled variables
+        satisfy $|Y_n - U| < 1/n$ for every outcome. Each $Y_n$ has the
+        distribution of $X_n$, by the generalised inverse theorem, and
+        $Y_n \to U$ surely. This is the Skorokhod representation made
+        explicit: convergence in distribution, a statement about laws, becomes
+        pointwise convergence on one probability space.

@@ -1,0 +1,678 @@
+undergrad:
+  classwork:
+    - title: "Rank three estimators of a uniform endpoint by mean squared error"
+      problem: |
+        The wait at a pedestrian crossing is uniform on $(0, \theta)$ seconds,
+        where $\theta$ is the unknown length of the signal cycle. You time
+        $n = 4$ independent waits: 38, 12, 51, and 27 seconds. Consider three
+        estimators of $\theta$:
+
+        $$\hat\theta_1 = 2\bar X, \qquad \hat\theta_2 = X_{(4)}, \qquad \hat\theta_3 = \tfrac{5}{4}X_{(4)}$$
+
+        where $X_{(4)}$ is the largest of the four waits.
+
+        (a) Compute each estimate from the data.
+
+        (b) Find the bias and the mean squared error of each estimator as a
+        multiple of $\theta^2$. You can use the fact that $X_{(n)}/\theta$ has
+        density $n u^{n-1}$ on $(0, 1)$.
+
+        (c) Rank the three estimators.
+      answer: |
+        The estimates are 64, 51, and 63.75 seconds. The mean squared errors are $\theta^2/12$, $\theta^2/15$, and $\theta^2/24$, so $\tfrac54 X_{(4)}$ is best, the biased $X_{(4)}$ is second, and the unbiased $2\bar X$ is last.
+      solution: |
+        **(a)** The sample mean is $(38+12+51+27)/4 = 32$, so
+        $\hat\theta_1 = 64$. The maximum is 51, so $\hat\theta_2 = 51$ and
+        $\hat\theta_3 = 1.25 \times 51 = 63.75$.
+
+        **(b)** For $\hat\theta_1$: a uniform $(0,\theta)$ variable has mean
+        $\theta/2$ and variance $\theta^2/12$, so $\mathbb{E}[2\bar X] = \theta$
+        and
+
+        $$\operatorname{MSE}(\hat\theta_1) = \operatorname{Var}(2\bar X) = 4 \cdot \frac{\theta^2}{12 \cdot 4} = \frac{\theta^2}{12}$$
+
+        For $\hat\theta_2$, write $X_{(4)} = \theta U$ with $U$ having density
+        $4u^3$ on $(0,1)$:
+
+        $$\mathbb{E}[U] = \int_0^1 4u^4\,du = \frac{4}{5}, \qquad \mathbb{E}[U^2] = \int_0^1 4u^5\,du = \frac{2}{3}$$
+
+        So $\mathbb{E}[X_{(4)}] = 4\theta/5$, the bias is $-\theta/5$, and
+        $\operatorname{Var}(X_{(4)}) = \theta^2(2/3 - 16/25) = 2\theta^2/75$.
+        Then
+
+        $$\operatorname{MSE}(\hat\theta_2) = \frac{2\theta^2}{75} + \frac{\theta^2}{25} = \frac{5\theta^2}{75} = \frac{\theta^2}{15}$$
+
+        For $\hat\theta_3$, $\mathbb{E}[\tfrac54 X_{(4)}] = \theta$, so it is
+        unbiased, and
+
+        $$\operatorname{MSE}(\hat\theta_3) = \frac{25}{16} \cdot \frac{2\theta^2}{75} = \frac{\theta^2}{24}$$
+
+        **(c)** Since $1/24 < 1/15 < 1/12$, the ranking is $\hat\theta_3$,
+        then $\hat\theta_2$, then $\hat\theta_1$. The efficiency of
+        $\hat\theta_3$ relative to $\hat\theta_1$ is 2.
+
+        The biased maximum beats the unbiased $2\bar X$, which is the point of
+        ranking by mean squared error rather than by bias alone.
+    - title: "Decide which statistics are unbiased for the square of the mean"
+      problem: |
+        Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from any
+        population with mean $\mu$ and finite variance $\sigma^2$. Which of the
+        following statistics are unbiased for $\mu^2$? Select all that apply.
+      choices:
+        - '$\bar X^2$'
+        - '$\bar X^2 - S^2/n$'
+        - '$\dfrac{1}{n(n-1)}\sum_{i \ne j} X_i X_j$'
+        - '$\bar X^2 - S^2$'
+      answer: "B and C. They are the same statistic written two ways."
+      solution: |
+        Start from two facts: $\mathbb{E}[\bar X^2] = \operatorname{Var}(\bar X) + (\mathbb{E}[\bar X])^2 = \sigma^2/n + \mu^2$,
+        and $\mathbb{E}[S^2] = \sigma^2$.
+
+        **A.** $\mathbb{E}[\bar X^2] = \mu^2 + \sigma^2/n$, so the bias is
+        $\sigma^2/n$. Not unbiased.
+
+        **B.** $\mathbb{E}[\bar X^2 - S^2/n] = \mu^2 + \sigma^2/n - \sigma^2/n = \mu^2$.
+        Unbiased.
+
+        **C.** For $i \ne j$, independence gives
+        $\mathbb{E}[X_i X_j] = \mathbb{E}[X_i]\mathbb{E}[X_j] = \mu^2$. The sum
+        has $n(n-1)$ ordered pairs, so the expectation is $\mu^2$. Unbiased.
+
+        **D.** $\mathbb{E}[\bar X^2 - S^2] = \mu^2 + \sigma^2/n - \sigma^2 = \mu^2 - (n-1)\sigma^2/n$.
+        Not unbiased.
+
+        B and C are the same statistic. Expanding the square gives
+        $\sum_{i \ne j} X_i X_j = n^2 \bar X^2 - \sum_i X_i^2$, and
+        $(n-1)S^2 = \sum_i X_i^2 - n\bar X^2$, so
+
+        $$\bar X^2 - \frac{S^2}{n} = \frac{n(n-1)\bar X^2 - \sum_i X_i^2 + n\bar X^2}{n(n-1)} = \frac{n^2\bar X^2 - \sum_i X_i^2}{n(n-1)}$$
+
+        The trap is option A: squaring an unbiased estimator of $\mu$ adds the
+        estimator's variance to the target.
+    - title: "Find where a shrunken proportion beats the sample proportion"
+      problem: |
+        A clinic tests $n = 12$ patients, and the number who respond, $X$, is
+        $\text{Binomial}(12, p)$. Two estimators of $p$ are the sample
+        proportion $\hat p = X/12$ and the shrunken proportion
+        $\tilde p = (X+1)/14$.
+
+        (a) Find $\operatorname{MSE}(\hat p)$ and $\operatorname{MSE}(\tilde p)$
+        as functions of $p$.
+
+        (b) Find the set of $p$ for which $\tilde p$ has the smaller mean
+        squared error.
+
+        (c) Evaluate both mean squared errors at $p = 0.5$ and at $p = 0.05$.
+      answer: |
+        $\operatorname{MSE}(\hat p) = p(1-p)/12$ and $\operatorname{MSE}(\tilde p) = [12p(1-p) + (1-2p)^2]/196$. The shrunken estimator wins exactly when $p(1-p) > 0.12$, that is for $0.139 < p < 0.861$. At $p = 0.5$ the values are 0.0208 and 0.0153; at $p = 0.05$ they are 0.00396 and 0.00704.
+      solution: |
+        **(a)** $\hat p$ is unbiased with variance $p(1-p)/12$, so
+        $\operatorname{MSE}(\hat p) = p(1-p)/12$.
+
+        For $\tilde p$, $\mathbb{E}[\tilde p] = (12p+1)/14$, so
+
+        $$\operatorname{Bias}(\tilde p) = \frac{12p + 1 - 14p}{14} = \frac{1-2p}{14}, \qquad \operatorname{Var}(\tilde p) = \frac{12p(1-p)}{196}$$
+
+        Adding the variance and the squared bias:
+
+        $$\operatorname{MSE}(\tilde p) = \frac{12p(1-p) + (1-2p)^2}{196}$$
+
+        **(b)** Write $q = p(1-p)$ and use $(1-2p)^2 = 1 - 4q$. Then
+        $\operatorname{MSE}(\tilde p) = (8q + 1)/196$, and
+        $\operatorname{MSE}(\tilde p) < \operatorname{MSE}(\hat p)$ exactly when
+
+        $$\frac{8q+1}{196} < \frac{q}{12} \iff 96q + 12 < 196q \iff q > 0.12$$
+
+        The condition $p^2 - p + 0.12 < 0$ holds between the roots
+        $p = \tfrac12 \pm \tfrac12\sqrt{0.52} = \tfrac12 \pm \tfrac{\sqrt{13}}{10}$,
+        so $0.139 < p < 0.861$.
+
+        **(c)** At $p = 0.5$, $q = 0.25$: $\operatorname{MSE}(\hat p) = 0.25/12 = 0.0208$
+        and $\operatorname{MSE}(\tilde p) = 3/196 = 0.0153$. At $p = 0.05$,
+        $q = 0.0475$: $\operatorname{MSE}(\hat p) = 0.00396$ and
+        $\operatorname{MSE}(\tilde p) = 1.38/196 = 0.00704$.
+
+        Neither estimator wins for every $p$: shrinking toward $\tfrac12$ pays
+        off in the middle of the range and costs you near the edges.
+  homework:
+    - title: "Pick the consistent estimators for a uniform on theta to three theta"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
+        $(\theta, 3\theta)$, with $\theta > 0$. Which of the following are
+        consistent estimators of $\theta$? Select all that apply.
+      choices:
+        - '$\bar X/2$'
+        - '$X_{(1)}$'
+        - '$(X_1 + X_2)/4$'
+        - '$(X_{(n)} - X_{(1)})/2$'
+      hint: "Use the mean squared error where you can, and compute $P(X_{(1)} > \\theta + \\varepsilon)$ directly for the order statistics."
+      answer: "A, B, and D. Option C is unbiased but not consistent."
+      solution: |
+        A single observation has mean $2\theta$ and variance
+        $(2\theta)^2/12 = \theta^2/3$.
+
+        **A.** $\mathbb{E}[\bar X/2] = \theta$ and
+        $\operatorname{Var}(\bar X/2) = \theta^2/(12n) \to 0$. The mean squared
+        error goes to 0, so Chebyshev's inequality gives consistency.
+
+        **B.** $X_{(1)} \ge \theta$ always. For $0 < \varepsilon < 2\theta$,
+
+        $$P(X_{(1)} > \theta + \varepsilon) = \left(1 - \frac{\varepsilon}{2\theta}\right)^n \to 0$$
+
+        so $X_{(1)} \xrightarrow{p} \theta$.
+
+        **C.** $\mathbb{E}[(X_1+X_2)/4] = 4\theta/4 = \theta$, so it is
+        unbiased. Its variance is $2(\theta^2/3)/16 = \theta^2/24$ for every
+        $n$, and its distribution does not change with $n$. The probability of
+        missing $\theta$ by more than a fixed $\varepsilon < \theta/2$ stays
+        positive, so it is not consistent.
+
+        **D.** By the argument in B, $P(X_{(n)} < 3\theta - \varepsilon) = (1 - \varepsilon/(2\theta))^n \to 0$,
+        so $X_{(n)} \xrightarrow{p} 3\theta$. Combining the two limits,
+        $(X_{(n)} - X_{(1)})/2 \xrightarrow{p} (3\theta - \theta)/2 = \theta$.
+
+        Option C is the trap: an estimator that ignores most of the sample can
+        be unbiased at every $n$ and still never settle down.
+    - title: "Compare the sample mean and sample variance as estimators of a Poisson rate"
+      problem: |
+        For a Poisson($\lambda$) population, both $\bar X$ and $S^2$ are
+        unbiased for $\lambda$, because the mean and the variance are both
+        $\lambda$. For an i.i.d. sample with finite fourth moment,
+
+        $$\operatorname{Var}(S^2) = \frac{\mu_4}{n} - \frac{\sigma^4(n-3)}{n(n-1)}$$
+
+        where $\mu_4 = \mathbb{E}[(X-\mu)^4]$.
+
+        (a) Show that $\operatorname{Var}(S^2) = \lambda/n + 2\lambda^2/(n-1)$
+        for Poisson data.
+
+        (b) With $n = 10$ and $\lambda = 2$, compute both variances and the
+        efficiency of $\bar X$ relative to $S^2$.
+      hint: "For a Poisson distribution, $\\mu_4 = \\lambda + 3\\lambda^2$."
+      answer: |
+        $\operatorname{Var}(\bar X) = 0.2$ and $\operatorname{Var}(S^2) = 0.2 + 8/9 = 49/45 \approx 1.089$, so $\bar X$ is about 5.44 times as efficient.
+      solution: |
+        **(a)** Substitute $\mu_4 = \lambda + 3\lambda^2$ and
+        $\sigma^4 = \lambda^2$:
+
+        $$\operatorname{Var}(S^2) = \frac{\lambda + 3\lambda^2}{n} - \frac{\lambda^2(n-3)}{n(n-1)} = \frac{\lambda}{n} + \lambda^2\,\frac{3(n-1) - (n-3)}{n(n-1)} = \frac{\lambda}{n} + \frac{2\lambda^2}{n-1}$$
+
+        since $3(n-1) - (n-3) = 2n$.
+
+        **(b)** $\operatorname{Var}(\bar X) = \lambda/n = 2/10 = 0.2$. For
+        $S^2$:
+
+        $$\operatorname{Var}(S^2) = 0.2 + \frac{2 \cdot 4}{9} = 0.2 + 0.889 = \frac{49}{45} \approx 1.089$$
+
+        Both estimators are unbiased, so the relative efficiency is the ratio of
+        variances: $\operatorname{eff}(\bar X, S^2) = 1.089/0.2 \approx 5.44$.
+
+        $S^2$ carries the whole of $\bar X$'s variance plus an extra
+        $2\lambda^2/(n-1)$, so two unbiased estimators of the same number can
+        differ greatly in precision.
+    - title: "Combine two independent unbiased measurements with the best weight"
+      problem: |
+        Two laboratories measure the same physical constant $\theta$. Lab A
+        reports $T_A = 12.40$ with standard error 0.30, and lab B reports
+        $T_B = 12.90$ with standard error 0.40. Treat $T_A$ and $T_B$ as
+        independent and unbiased, with the standard errors as known.
+
+        (a) Show that $T_a = aT_A + (1-a)T_B$ is unbiased for every constant $a$.
+
+        (b) Find the $a$ that minimises $\operatorname{Var}(T_a)$.
+
+        (c) Report the combined estimate and its standard error, and compare
+        with the equal-weight average.
+      hint: "Write the variance as a quadratic in $a$ and differentiate."
+      answer: |
+        The best weight is $a = 0.64$. The combined estimate is 12.58 with standard error 0.24, against a standard error of 0.25 for the equal-weight average.
+      solution: |
+        **(a)** $\mathbb{E}[T_a] = a\theta + (1-a)\theta = \theta$.
+
+        **(b)** Write $v_A = 0.09$ and $v_B = 0.16$. By independence,
+
+        $$\operatorname{Var}(T_a) = a^2 v_A + (1-a)^2 v_B$$
+
+        Setting the derivative $2a v_A - 2(1-a) v_B$ to zero gives
+
+        $$a = \frac{v_B}{v_A + v_B} = \frac{0.16}{0.25} = 0.64$$
+
+        The second derivative $2(v_A + v_B)$ is positive, so this is a minimum.
+
+        **(c)** The estimate is $0.64 \times 12.40 + 0.36 \times 12.90 = 12.58$.
+        The minimum variance is
+
+        $$\frac{v_A v_B}{v_A + v_B} = \frac{0.0144}{0.25} = 0.0576$$
+
+        so the standard error is 0.24. With $a = 1/2$, the variance is
+        $(0.09 + 0.16)/4 = 0.0625$ and the standard error is 0.25.
+
+        Weighting by inverse variance gives a standard error smaller than
+        either lab's own, and it beats the equal-weight average, which gives
+        the noisier lab too much say.
+    - title: "Find the unbiased estimator of a gamma rate"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the density
+
+        $$f(x;\theta) = \frac{\theta^3}{2}x^2 e^{-\theta x}, \qquad x > 0,\ \theta > 0$$
+
+        and let $T = \sum_{i=1}^n X_i$. Which of the following is unbiased for
+        $\theta$?
+      choices:
+        - '$3n/T$'
+        - '$(3n-1)/T$'
+        - '$(3n-2)/T$'
+        - '$\bar X/3$'
+      hint: "$T$ has a gamma distribution with shape $3n$ and rate $\\theta$; compute $\\mathbb{E}[1/T]$ as an integral."
+      answer: "B. $\\mathbb{E}[1/T] = \\theta/(3n-1)$, so $(3n-1)/T$ is unbiased for $\\theta$."
+      solution: |
+        Each $X_i$ is gamma with shape 3 and rate $\theta$, so
+        $\mathbb{E}[X_i] = 3/\theta$. A sum of $n$ independent gamma variables
+        with a common rate is gamma with the shapes added, so $T$ has density
+        $\theta^{3n} t^{3n-1} e^{-\theta t}/\Gamma(3n)$. Then
+
+        $$\mathbb{E}\left[\frac1T\right] = \frac{\theta^{3n}}{\Gamma(3n)}\int_0^\infty t^{3n-2} e^{-\theta t}\,dt = \frac{\theta^{3n}}{\Gamma(3n)} \cdot \frac{\Gamma(3n-1)}{\theta^{3n-1}} = \frac{\theta}{3n-1}$$
+
+        Check each choice against this:
+
+        - **A.** $\mathbb{E}[3n/T] = 3n\theta/(3n-1) > \theta$. Biased upward.
+        - **B.** $\mathbb{E}[(3n-1)/T] = \theta$. Unbiased.
+        - **C.** $\mathbb{E}[(3n-2)/T] = (3n-2)\theta/(3n-1) < \theta$. Biased downward.
+        - **D.** $\mathbb{E}[\bar X/3] = 1/\theta$. Unbiased for $1/\theta$, not for $\theta$.
+
+        Option A is the trap: $\bar X/3$ is unbiased for $1/\theta$, but its
+        reciprocal $3/\bar X = 3n/T$ is not unbiased for $\theta$, because
+        $\mathbb{E}[1/T] \ne 1/\mathbb{E}[T]$.
+    - title: "Estimate a triangular endpoint by moments and catch an impossible estimate"
+      problem: |
+        A sensor reading has density $f(x;\theta) = 2x/\theta^2$ on
+        $(0, \theta)$, with $\theta > 0$ unknown. Six readings are 1.2, 3.9,
+        2.0, 2.4, 1.8, and 2.7.
+
+        (a) Find the method of moments estimator of $\theta$ and its value.
+
+        (b) Show that it is unbiased with variance $\theta^2/(8n)$, and that it
+        is consistent.
+
+        (c) Compare the estimate with the largest reading. What is wrong?
+
+        (d) The maximum $X_{(n)}$ has density $2n x^{2n-1}/\theta^{2n}$ on
+        $(0,\theta)$. Show that $\tilde\theta = \frac{2n+1}{2n}X_{(n)}$ is
+        unbiased with variance $\theta^2/(4n(n+1))$. Compute $\tilde\theta$ and
+        the ratio of the two variances for $n = 6$.
+      hint: "Compute $\\mathbb{E}[X]$ and $\\mathbb{E}[X^2]$ from the density before anything else."
+      answer: |
+        $\hat\theta_{\text{MM}} = 3\bar X/2 = 3.5$, which is below the observed maximum 3.9 and so impossible. $\tilde\theta = \tfrac{13}{12} \times 3.9 = 4.225$, and at $n = 6$ the method of moments variance $\theta^2/48$ is 3.5 times the variance $\theta^2/168$ of $\tilde\theta$.
+      solution: |
+        **(a)** $\mathbb{E}[X] = \int_0^\theta x \cdot 2x/\theta^2\,dx = 2\theta/3$.
+        Matching $\bar x = 2\hat\theta/3$ gives $\hat\theta_{\text{MM}} = 3\bar X/2$.
+        The readings sum to 14.0, so $\bar x = 2.333$ and
+        $\hat\theta_{\text{MM}} = 3.5$.
+
+        **(b)** $\mathbb{E}[3\bar X/2] = \tfrac32 \cdot \tfrac{2\theta}{3} = \theta$.
+        Next, $\mathbb{E}[X^2] = \int_0^\theta 2x^3/\theta^2\,dx = \theta^2/2$,
+        so $\operatorname{Var}(X) = \theta^2/2 - 4\theta^2/9 = \theta^2/18$ and
+
+        $$\operatorname{Var}(\hat\theta_{\text{MM}}) = \frac94 \cdot \frac{\theta^2}{18n} = \frac{\theta^2}{8n}$$
+
+        The estimator is unbiased and its variance goes to 0, so its mean
+        squared error goes to 0 and it is consistent.
+
+        **(c)** Every reading is below $\theta$, so $\theta \ge 3.9$ for these
+        data. The estimate 3.5 is a value of $\theta$ the data have already
+        ruled out.
+
+        **(d)** From the density of $X_{(n)}$:
+
+        $$\mathbb{E}[X_{(n)}] = \frac{2n\theta}{2n+1}, \qquad \mathbb{E}[X_{(n)}^2] = \frac{2n\theta^2}{2n+2} = \frac{n\theta^2}{n+1}$$
+
+        So $\mathbb{E}[\tilde\theta] = \theta$, and
+
+        $$\operatorname{Var}(\tilde\theta) = \frac{(2n+1)^2}{4n^2} \cdot \frac{n\theta^2}{n+1} - \theta^2 = \theta^2\,\frac{(2n+1)^2 - 4n(n+1)}{4n(n+1)} = \frac{\theta^2}{4n(n+1)}$$
+
+        For $n = 6$: $\tilde\theta = \tfrac{13}{12} \times 3.9 = 4.225$, and the
+        variances are $\theta^2/48$ and $\theta^2/168$, a ratio of $168/48 = 3.5$.
+
+        Matching moments ignores the information in the support, which is why
+        it can return an impossible value and why the maximum-based estimator
+        is far more precise.
+postgrad:
+  classwork:
+    - title: "Show that no multiple of the sample mean has uniformly smallest risk"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(\mu, \sigma^2)$ with
+        $\sigma^2$ known, and use squared-error loss. Consider the estimators
+        $\delta_c = c\bar X$ for constants $c \ge 0$.
+
+        (a) Find the risk function $R(\mu, \delta_c)$.
+
+        (b) Prove that every $\delta_c$ with $c > 1$ is dominated by $\delta_1$.
+
+        (c) Prove that no $c \in [0, 1]$ gives an estimator whose risk is at
+        most that of every other $\delta_{c'}$ at every $\mu$.
+
+        (d) Take $\sigma^2/n = 1$. Find the values of $\mu$ at which $\delta_{1/2}$
+        has smaller risk than $\delta_1$.
+      answer: |
+        $R(\mu, \delta_c) = c^2\sigma^2/n + (1-c)^2\mu^2$. For $c > 1$ the risk exceeds that of $\delta_1$ everywhere. No $c$ is uniformly best, because the pointwise minimiser $\mu^2/(\mu^2 + \sigma^2/n)$ depends on $\mu$. With $\sigma^2/n = 1$, $\delta_{1/2}$ wins exactly when $|\mu| < \sqrt3 \approx 1.732$.
+      solution: |
+        **(a)** $\mathbb{E}[c\bar X] = c\mu$ and $\operatorname{Var}(c\bar X) = c^2\sigma^2/n$,
+        so under squared-error loss
+
+        $$R(\mu, \delta_c) = \frac{c^2\sigma^2}{n} + (1-c)^2\mu^2$$
+
+        **(b)** For $c > 1$ and every $\mu$,
+
+        $$R(\mu, \delta_c) - R(\mu, \delta_1) = (c^2 - 1)\frac{\sigma^2}{n} + (c-1)^2\mu^2 > 0$$
+
+        so $\delta_1$ dominates $\delta_c$, and $\delta_c$ is inadmissible.
+
+        **(c)** Suppose $\delta_{c_0}$, with $c_0 \in [0,1]$, has risk at most
+        that of every $\delta_{c'}$ at every $\mu$. At $\mu = 0$ the risk is
+        $c^2\sigma^2/n$, and $\delta_0$ achieves 0, so the supposition forces
+        $c_0^2\sigma^2/n \le 0$, that is $c_0 = 0$. But
+        $R(\mu, \delta_0) = \mu^2$, which exceeds $R(\mu, \delta_1) = \sigma^2/n$
+        whenever $\mu^2 > \sigma^2/n$. That contradicts the supposition. The
+        same conclusion follows from minimising the risk in $c$ at a fixed
+        $\mu$: the minimiser $c^*(\mu) = \mu^2/(\mu^2 + \sigma^2/n)$ changes
+        with $\mu$.
+
+        **(d)** With $\sigma^2/n = 1$, $R(\mu, \delta_1) = 1$ and
+        $R(\mu, \delta_{1/2}) = \tfrac14 + \tfrac14\mu^2$. The second is smaller
+        exactly when $\mu^2 < 3$, that is $|\mu| < \sqrt3 \approx 1.732$.
+
+        The risk functions cross, so "best" needs a restricted class or a
+        summary of the whole risk function before it means anything.
+    - title: "Separate consistency from vanishing mean squared error"
+      problem: |
+        For each $n \ge 1$, let an estimator $T_n$ of $\theta$ take the value
+        $\theta$ with probability $1 - 1/n$ and the value $\theta + n^{3/4}$
+        with probability $1/n$. Which of the following statements are true?
+        Select all that apply.
+      choices:
+        - '$T_n$ is consistent for $\theta$.'
+        - '$\operatorname{Bias}(T_n) \to 0$ as $n \to \infty$.'
+        - '$\operatorname{MSE}(T_n) \to 0$ as $n \to \infty$.'
+        - '$\operatorname{Var}(T_n) \to \infty$ as $n \to \infty$.'
+      answer: "A, B, and D. The mean squared error grows like $\\sqrt n$."
+      solution: |
+        **A.** For any $\varepsilon > 0$,
+        $P(|T_n - \theta| > \varepsilon) \le P(T_n \ne \theta) = 1/n \to 0$.
+        True.
+
+        **B.** $\operatorname{Bias}(T_n) = n^{3/4} \cdot \tfrac1n = n^{-1/4} \to 0$.
+        True.
+
+        **C.** $\operatorname{MSE}(T_n) = \mathbb{E}[(T_n - \theta)^2] = n^{3/2} \cdot \tfrac1n = n^{1/2} \to \infty$.
+        False.
+
+        **D.** $\operatorname{Var}(T_n) = \operatorname{MSE}(T_n) - \operatorname{Bias}(T_n)^2 = n^{1/2} - n^{-1/2} \to \infty$.
+        True.
+
+        Mean squared error going to 0 is sufficient for consistency through
+        Chebyshev's inequality, and this example shows it is not necessary:
+        consistency controls how often the estimator misses, and says nothing
+        about how far it misses on that rare event.
+    - title: "Prove that a constant-risk Bayes estimator of a binomial proportion is minimax"
+      problem: |
+        Let $X \sim \text{Binomial}(16, p)$ with $p \in (0,1)$, and use
+        squared-error loss. Define $\delta^*(X) = (X + 2)/20$.
+
+        (a) Show that $R(p, \delta^*)$ is constant in $p$, and find it.
+
+        (b) Show that $\delta^*$ is the Bayes estimator under a Beta(2, 2)
+        prior.
+
+        (c) Prove that $\delta^*$ is minimax.
+
+        (d) Find the maximum risk of $X/16$ and the values of $p$ at which
+        $X/16$ has smaller risk than $\delta^*$.
+      answer: |
+        $R(p, \delta^*) = 1/100$ for every $p$. $\delta^*$ is the posterior mean under Beta(2, 2), so it is Bayes with constant risk and therefore minimax. $X/16$ has maximum risk $1/64 \approx 0.0156$, and it beats $\delta^*$ only when $p < 0.2$ or $p > 0.8$.
+      solution: |
+        **(a)** $\mathbb{E}[\delta^*] = (16p + 2)/20$, so the bias is
+        $(2 - 4p)/20 = (1 - 2p)/10$. The variance is $16p(1-p)/400$. Then
+
+        $$R(p, \delta^*) = \frac{16p(1-p) + 4(1-2p)^2}{400} = \frac{16p - 16p^2 + 4 - 16p + 16p^2}{400} = \frac{4}{400} = \frac{1}{100}$$
+
+        **(b)** With a Beta(2, 2) prior and $X = x$, the posterior is
+        Beta$(x + 2, 16 - x + 2)$, with mean $(x+2)/20$. Under squared-error
+        loss the Bayes estimator is the posterior mean, which is $\delta^*$.
+
+        **(c)** Let $\pi$ be the Beta(2, 2) prior and $\delta$ any estimator.
+        Because a supremum is at least an average, and $\delta^*$ minimises the
+        Bayes risk,
+
+        $$\sup_p R(p, \delta) \ge \int_0^1 R(p, \delta)\,\pi(dp) \ge \int_0^1 R(p, \delta^*)\,\pi(dp) = \frac{1}{100} = \sup_p R(p, \delta^*)$$
+
+        So no estimator has a smaller maximum risk than $\delta^*$.
+
+        **(d)** $R(p, X/16) = p(1-p)/16$, which peaks at $p = 1/2$ with value
+        $1/64 \approx 0.0156$. It is below $1/100$ exactly when
+        $p(1-p) < 0.16$, whose roots are $p = 0.2$ and $p = 0.8$, so $X/16$
+        wins for $p < 0.2$ or $p > 0.8$.
+
+        The minimax estimator buys a flat worst case by giving up accuracy near
+        the edges, and the general form is $(X + \sqrt n/2)/(n + \sqrt n)$.
+  homework:
+    - title: "Prove that a constant estimator is admissible, and find where it is not"
+      problem: |
+        Let $\{P_\theta : \theta \in \Theta\}$ be a family whose members are
+        mutually absolutely continuous: they share the same null sets. Use
+        squared-error loss, and fix $\theta_0 \in \Theta$.
+
+        (a) Prove that the constant estimator $\delta \equiv \theta_0$ is
+        admissible.
+
+        (b) Let $X \sim \text{Uniform}(0, \theta)$ with $\Theta = (0, \infty)$,
+        a family that is not mutually absolutely continuous. Show that
+        $\delta'(X) = \max(\theta_0, X)$ dominates $\delta \equiv \theta_0$.
+      hint: "Start at $\\theta = \\theta_0$, where the constant has zero risk."
+      answer: |
+        (a) Any $\delta'$ with risk at most that of $\delta$ must have zero risk at $\theta_0$, so $\delta' = \theta_0$ almost surely under $P_{\theta_0}$, hence under every $P_\theta$, so it cannot improve anywhere. (b) $\delta'$ has the same risk for $\theta \le \theta_0$ and strictly smaller risk for $\theta > \theta_0$.
+      solution: |
+        **(a)** Suppose $\delta'$ satisfies $R(\theta, \delta') \le R(\theta, \delta)$
+        for every $\theta$. At $\theta_0$ the constant has risk 0, so
+
+        $$\mathbb{E}_{\theta_0}[(\delta'(X) - \theta_0)^2] = 0$$
+
+        which forces $P_{\theta_0}(\delta'(X) \ne \theta_0) = 0$. The event
+        $\{\delta'(X) \ne \theta_0\}$ is a $P_{\theta_0}$-null set, and by
+        mutual absolute continuity it is $P_\theta$-null for every $\theta$.
+        So $\delta' = \delta$ almost surely under every $P_\theta$, and
+        $R(\theta, \delta') = R(\theta, \delta)$ everywhere. No estimator
+        improves on $\delta$ at any $\theta$, so $\delta$ is admissible.
+
+        **(b)** If $\theta \le \theta_0$, then $X < \theta \le \theta_0$
+        almost surely, so $\delta'(X) = \theta_0$ and the two risks agree. If
+        $\theta > \theta_0$, then $\theta_0 \le \max(\theta_0, X) < \theta$
+        almost surely, so
+
+        $$|\max(\theta_0, X) - \theta| \le |\theta_0 - \theta|$$
+
+        with strict inequality on the event $X > \theta_0$, which has
+        probability $1 - \theta_0/\theta > 0$. The risk of $\delta'$ is
+        therefore strictly smaller for every $\theta > \theta_0$, and $\delta'$
+        dominates $\delta$.
+
+        Part (a) shows how weak admissibility is, since a guess that ignores
+        the data qualifies, and part (b) shows that the mutual absolute
+        continuity condition is doing real work.
+    - title: "Show how Hodges' estimator fails near zero"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(\theta, 1)$, and define
+        Hodges' estimator
+
+        $$\delta_n = \begin{cases} \bar X_n & \text{if } |\bar X_n| \ge n^{-1/4} \\ 0 & \text{if } |\bar X_n| < n^{-1/4} \end{cases}$$
+
+        (a) Prove that $\sqrt n(\delta_n - \theta) \xrightarrow{d} N(0,1)$ for
+        each fixed $\theta \ne 0$.
+
+        (b) Prove that $\sqrt n\,\delta_n \xrightarrow{p} 0$ when $\theta = 0$.
+
+        (c) Let $\theta_n = n^{-1/4}$. Show that $P_{\theta_n}(\delta_n = 0) \to 1/2$
+        and that $n R(\theta_n, \delta_n) \to \infty$ under squared-error loss.
+      hint: "Write $\\bar X_n = \\theta + Z/\\sqrt n$ with $Z \\sim N(0,1)$ and locate the event $\\{\\delta_n = 0\\}$ in terms of $Z$."
+      answer: |
+        (a) and (b) follow because $\delta_n$ equals $\bar X_n$, or 0, with probability tending to 1. (c) $P_{\theta_n}(\delta_n = 0) = \Phi(0) - \Phi(-2n^{1/4}) \to 1/2$, so $nR(\theta_n, \delta_n) \ge \sqrt n\,P_{\theta_n}(\delta_n = 0) \to \infty$; numerically $nR \approx 50.5$ at $n = 10^4$, against 1 for $\bar X_n$.
+      solution: |
+        Write $\bar X_n = \theta + Z/\sqrt n$ with $Z \sim N(0,1)$.
+
+        **(a)** Fix $\theta \ne 0$. Then
+
+        $$P(\delta_n \ne \bar X_n) = P(|\bar X_n| < n^{-1/4}) \le P\big(|\bar X_n - \theta| > |\theta| - n^{-1/4}\big) \to 0$$
+
+        because $|\theta| - n^{-1/4} \to |\theta| > 0$ and $\bar X_n \xrightarrow{p} \theta$.
+        Write $\sqrt n(\delta_n - \theta) = Z + \sqrt n(\delta_n - \bar X_n)$.
+        The second term is 0 with probability tending to 1, so it goes to 0 in
+        probability, and Slutsky's theorem gives the $N(0,1)$ limit.
+
+        **(b)** At $\theta = 0$, $\sqrt n \bar X_n = Z$, and
+        $P(\delta_n \ne 0) = P(|Z| \ge n^{1/4}) \to 0$. So $\sqrt n\,\delta_n = 0$
+        with probability tending to 1.
+
+        **(c)** At $\theta_n = n^{-1/4}$, the event $\delta_n = 0$ is
+        $-n^{-1/4} < n^{-1/4} + Z/\sqrt n < n^{-1/4}$, that is
+        $-2n^{1/4} < Z < 0$. Its probability is
+        $\Phi(0) - \Phi(-2n^{1/4}) \to 1/2$. On that event the loss is
+        $\theta_n^2 = n^{-1/2}$, so
+
+        $$n R(\theta_n, \delta_n) \ge n \cdot n^{-1/2} \cdot P_{\theta_n}(\delta_n = 0) = \sqrt n\,P_{\theta_n}(\delta_n = 0) \to \infty$$
+
+        A numerical integration of the exact risk gives $nR(\theta_n, \delta_n)$
+        of about 5.5, 50.5, and 500.5 at $n = 10^2, 10^4, 10^6$, while
+        $nR(\theta, \bar X_n) = 1$ for every $\theta$.
+
+        The gain at the single point $\theta = 0$ is paid for by unbounded
+        scaled risk along a sequence of parameters approaching it, which is
+        why efficiency is stated for behaviour uniform over neighbourhoods.
+    - title: "Judge four claims about admissibility and minimaxity"
+      problem: |
+        Use squared-error loss throughout. Which of the following statements
+        are true? Select all that apply.
+      choices:
+        - 'An admissible estimator can have a larger maximum risk than a minimax estimator.'
+        - 'Every minimax estimator is admissible.'
+        - 'If $\delta$ dominates $\delta''$, then $\sup_\theta R(\theta, \delta) \le \sup_\theta R(\theta, \delta'')$.'
+        - 'Every unbiased estimator is admissible.'
+      answer: "A and C."
+      solution: |
+        **A. True.** For $X_1,\dots,X_n$ from $N(\theta, 1)$ with
+        $\theta \in \mathbb{R}$, the constant $\delta \equiv 0$ is admissible,
+        because normal distributions with different means share the same null
+        sets (the previous exercise). Its risk $\theta^2$ is unbounded, while
+        the minimax estimator $\bar X$ has constant risk $1/n$.
+
+        **B. False.** For $X \sim N_p(\theta, I_p)$ with $p \ge 3$, the
+        estimator $X$ has constant risk $p$ and is minimax, since it is the
+        limit of Bayes estimators under $N(0, \tau^2 I_p)$ priors whose Bayes
+        risks $p\tau^2/(1+\tau^2)$ increase to $p$. The James-Stein estimator
+        dominates it, so $X$ is minimax and inadmissible.
+
+        **C. True.** Domination gives
+        $R(\theta, \delta) \le R(\theta, \delta') \le \sup_{\theta'} R(\theta', \delta')$
+        for every $\theta$. Taking the supremum over $\theta$ on the left gives
+        the claim.
+
+        **D. False.** For a normal sample, $S^2$ is unbiased for $\sigma^2$,
+        yet $\sum_i (X_i - \bar X)^2/(n+1)$ has strictly smaller mean squared
+        error at every $(\mu, \sigma^2)$, so $S^2$ is inadmissible.
+
+        Admissibility and minimaxity answer different questions: one rules out
+        uniform improvement, the other bounds the worst case, and neither
+        implies the other.
+    - title: "Find when the median beats the mean under contamination"
+      problem: |
+        Observations are $\theta + E_i$, where the errors $E_i$ are i.i.d. from
+        the mixture $(1-\varepsilon)N(0,1) + \varepsilon N(0, 9)$ with
+        $0 \le \varepsilon \le 1$. For a density $f$ that is positive and
+        continuous at its median $\theta$, the sample median has asymptotic
+        variance $1/(4nf(\theta)^2)$.
+
+        (a) Show that the asymptotic relative efficiency of the median to the
+        mean is
+
+        $$\operatorname{ARE}(\varepsilon) = \frac{2(1+8\varepsilon)(1-2\varepsilon/3)^2}{\pi}$$
+
+        (b) Evaluate it at $\varepsilon = 0$, 0.05, and 0.10.
+
+        (c) Find the range of $\varepsilon$ for which the median is more
+        efficient than the mean, to three decimal places.
+      hint: "The variance of a mixture of zero-mean normals is the weighted average of their variances."
+      answer: |
+        $\operatorname{ARE} = 0.637$, 0.833, and 0.998 at $\varepsilon = 0$, 0.05, and 0.10. The median is more efficient for $0.101 < \varepsilon < 0.814$, and the efficiency peaks at $\varepsilon = 5/12$ with value 1.439.
+      solution: |
+        **(a)** The mixture has mean 0 and variance
+        $(1-\varepsilon) \cdot 1 + \varepsilon \cdot 9 = 1 + 8\varepsilon$, so
+        the mean has asymptotic variance $(1 + 8\varepsilon)/n$. The density at
+        the centre is
+
+        $$f(\theta) = (1-\varepsilon)\phi(0) + \varepsilon\,\frac{\phi(0)}{3} = \frac{1 - 2\varepsilon/3}{\sqrt{2\pi}}$$
+
+        so the median has asymptotic variance
+        $\pi/\big(2n(1-2\varepsilon/3)^2\big)$. The ratio of the mean's variance
+        to the median's is the stated formula.
+
+        **(b)** $\operatorname{ARE}(0) = 2/\pi = 0.637$,
+        $\operatorname{ARE}(0.05) = 2(1.4)(0.9667)^2/\pi = 0.833$, and
+        $\operatorname{ARE}(0.10) = 2(1.8)(0.9333)^2/\pi = 0.998$.
+
+        **(c)** The derivative of $(1+8\varepsilon)(1-2\varepsilon/3)^2$ is
+        $(1-2\varepsilon/3)(20/3 - 16\varepsilon)$, positive for
+        $\varepsilon < 5/12$ and negative after. The efficiency rises from
+        0.637 to $\operatorname{ARE}(5/12) = 1.439$ and falls back to
+        $\operatorname{ARE}(1) = 2/\pi$, so it crosses 1 twice. Solving
+        $\operatorname{ARE}(\varepsilon) = 1$ numerically gives
+        $\varepsilon = 0.101$ and $\varepsilon = 0.814$.
+
+        About 10% contamination at three times the scale erases the mean's
+        advantage, and at $\varepsilon = 1$ the population is normal again,
+        which is why the median's edge disappears at both ends.
+    - title: "Show that the Cauchy sample mean is inconsistent and the median is not"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the Cauchy location family
+        with density $f(x;\theta) = 1/\{\pi[1 + (x-\theta)^2]\}$, whose
+        characteristic function is $e^{i\theta t - |t|}$.
+
+        (a) Show that $\bar X_n$ has the same distribution as $X_1$ for every
+        $n$, and conclude that $P(|\bar X_n - \theta| > 1) = 1/2$ for every $n$.
+
+        (b) Prove that the sample median $M_n$ is consistent for $\theta$, and
+        give its asymptotic variance.
+
+        (c) Use the normal approximation to estimate
+        $P(|M_n - \theta| > 0.25)$ at $n = 100$.
+      hint: "For (b), the median exceeds $\\theta + \\varepsilon$ only if at least half the sample does."
+      answer: |
+        $\bar X_n \sim$ Cauchy$(\theta)$ for every $n$, so it is not consistent. $M_n$ is consistent with asymptotic variance $\pi^2/(4n)$. At $n = 100$, $P(|M_n - \theta| > 0.25) \approx 2(1 - \Phi(1.59)) \approx 0.11$.
+      solution: |
+        **(a)** By independence, the characteristic function of $\bar X_n$ is
+
+        $$\big(e^{i\theta t/n - |t|/n}\big)^n = e^{i\theta t - |t|}$$
+
+        which is that of $X_1$. So $\bar X_n - \theta$ is standard Cauchy and
+
+        $$P(|\bar X_n - \theta| > 1) = 1 - \frac{2}{\pi}\arctan 1 = \frac12$$
+
+        for every $n$. The probability does not go to 0, so $\bar X_n$ is not
+        consistent.
+
+        **(b)** Fix $\varepsilon > 0$. Each observation exceeds
+        $\theta + \varepsilon$ with probability
+        $q = \tfrac12 - \tfrac1\pi\arctan\varepsilon < \tfrac12$. The median
+        exceeds $\theta + \varepsilon$ only if the proportion of such
+        observations is at least $1/2$, and that proportion converges in
+        probability to $q < 1/2$ by the weak law of large numbers. So
+        $P(M_n > \theta + \varepsilon) \to 0$, and the lower tail follows by
+        symmetry. The density at the median is $f(\theta) = 1/\pi$, positive
+        and continuous, so the asymptotic variance is
+        $1/(4nf(\theta)^2) = \pi^2/(4n)$.
+
+        **(c)** At $n = 100$ the approximate standard deviation of $M_n$ is
+        $\pi/20 = 0.157$, so $z = 0.25/0.157 = 1.59$. Using the table value
+        $\Phi(1.59) = 0.9441$, the probability is about
+        $2(1 - 0.9441) = 0.112$. A simulation with $10^5$ samples gives 0.115.
+
+        Averaging does nothing for a population without a mean, while the
+        median, which uses only the ordering of the data, concentrates at the
+        usual $1/\sqrt n$ rate.

@@ -1,0 +1,549 @@
+undergrad:
+  classwork:
+    - title: "Critical value, power, and p-value for a one-sided z test"
+      problem: |
+        A cereal maker claims the mean box weight is $\mu = 500$ g. A consumer
+        group suspects overfilling costs and tests $H_0: \mu = 500$ against
+        $H_1: \mu > 500$ at $\alpha = 0.05$, using $n = 25$ boxes and a known
+        $\sigma = 40$ g. Use $z_{0.05} = 1.645$.
+
+        1. Find the rejection region in terms of $\bar x$.
+        2. Find the power of the test when $\mu = 520$.
+        3. The sample gives $\bar x = 514.5$. Find the $p$-value and state the
+           decision.
+      answer: |
+        Reject when $\bar x > 513.16$. The power at $\mu = 520$ is about $0.804$. For $\bar x = 514.5$, $z = 1.81$ and $p \approx 0.035$, so reject $H_0$ at the 5% level.
+      solution: |
+        **Part 1.** Under $H_0$, $Z = (\bar X - 500)/(40/\sqrt{25}) = (\bar X - 500)/8$
+        is standard normal. Size $0.05$ requires rejecting when $Z > 1.645$,
+        that is when $\bar x > 500 + 1.645 \times 8 = 513.16$.
+
+        **Part 2.** When $\mu = 520$, $\bar X \sim N(520, 64)$, so
+
+        $$P_{520}(\bar X > 513.16) = P\left(Z > \frac{513.16 - 520}{8}\right) = P(Z > -0.855) = 0.804$$
+
+        **Part 3.** The observed statistic is $z = 14.5/8 = 1.8125$, and the
+        one-sided $p$-value is $P(Z \ge 1.8125) = 0.035$. Since $0.035 < 0.05$,
+        and equivalently $514.5 > 513.16$, you reject $H_0$.
+
+        The critical value, the power, and the $p$-value all come from the same
+        sampling distribution of $\bar X$, shifted to the null mean for size
+        and $p$-value and to the alternative mean for power.
+
+    - title: "Power of a test for the upper limit of a uniform"
+      problem: |
+        A random number generator should produce values uniform on
+        $(0, \theta)$ with $\theta = 1$. You suspect it overshoots, and test
+        $H_0: \theta = 1$ against $H_1: \theta > 1$ from $n = 4$ outputs,
+        rejecting when $X_{(4)} = \max X_i > c$. The value of $c$ gives size
+        exactly $0.05$. What is the power of the test when $\theta = 1.2$?
+      choices:
+        - "$0.542$"
+        - "$0.458$"
+        - "$0.050$"
+        - "$0.987$"
+      answer: |
+        A. $c = 0.95^{1/4} = 0.9873$ and the power is $1 - 0.95/1.2^4 \approx 0.542$.
+      solution: |
+        For $\text{Uniform}(0, \theta)$ data, $P_\theta(X_{(4)} \le t) = (t/\theta)^4$
+        for $0 \le t \le \theta$.
+
+        **Size.** $P_1(X_{(4)} > c) = 1 - c^4 = 0.05$, so $c^4 = 0.95$ and
+        $c = 0.95^{1/4} = 0.98726$.
+
+        **Power.** At $\theta = 1.2$,
+
+        $$P_{1.2}(X_{(4)} > c) = 1 - \left(\frac{c}{1.2}\right)^4 = 1 - \frac{0.95}{2.0736} = 1 - 0.4581 = 0.5419$$
+
+        A simulation of $400{,}000$ samples gives size $0.050$ and power
+        $0.541$.
+
+        Choice B is the Type II error rate $0.458$, not the power. Choice C is
+        the size, and choice D is the cutoff $c$. Any value of $X_{(4)}$ above
+        1 is impossible under $H_0$, so an observation there proves the null
+        false outright; the test still needs the region slightly below 1 to
+        spend its $5\%$ of Type I error.
+
+    - title: "A pooled two-sample t test for two fertilisers"
+      problem: |
+        An agronomist compares two fertilisers. Plot yields, in kilograms, give
+        $n_1 = 8$, $\bar x_1 = 24.6$, $s_1 = 3.2$ for fertiliser A and
+        $n_2 = 10$, $\bar x_2 = 21.1$, $s_2 = 2.8$ for fertiliser B. Assuming
+        normal yields with a common variance, test $H_0: \mu_1 = \mu_2$ against
+        $H_1: \mu_1 \ne \mu_2$ at $\alpha = 0.05$. Use $t_{16,0.025} = 2.120$.
+      answer: |
+        $s_p^2 = 8.89$, $t = 3.5/1.414 = 2.47 > 2.120$, so reject $H_0$; the two-sided $p$-value is about $0.025$.
+      solution: |
+        **Step 1.** The pooled variance is
+
+        $$s_p^2 = \frac{7 \times 3.2^2 + 9 \times 2.8^2}{16} = \frac{71.68 + 70.56}{16} = 8.89, \qquad s_p = 2.9816$$
+
+        **Step 2.** The standard error of $\bar X_1 - \bar X_2$ is
+        $s_p\sqrt{1/8 + 1/10} = 2.9816 \times 0.4743 = 1.4143$.
+
+        **Step 3.** The statistic is $t = (24.6 - 21.1)/1.4143 = 2.475$. Under
+        $H_0$ it follows $t_{n_1 + n_2 - 2} = t_{16}$.
+
+        **Step 4.** Since $|t| = 2.475 > 2.120$, reject $H_0$. The exact
+        two-sided $p$-value is $2P(t_{16} > 2.475) = 0.025$.
+
+        The degrees of freedom are $n_1 + n_2 - 2 = 16$, not $n_1 + n_2 - 1$ or
+        $\min(n_1, n_2) - 1$: one degree of freedom is spent on each sample
+        mean. The pooled test is valid here only because the two sample
+        standard deviations are close enough to support a common variance.
+  homework:
+    - title: "Error rates for a coin test that rejects on extreme counts"
+      problem: |
+        You toss a coin 5 times to test $H_0: p = 1/2$ against
+        $H_1: p \ne 1/2$, where $p$ is the probability of heads, and you
+        reject $H_0$ when the number of heads $S$ is 0 or 5. What are the Type
+        I error rate $\alpha$ and the Type II error rate $\beta$ when $p = 0.7$?
+      choices:
+        - "$\\alpha = 1/16$, $\\beta \\approx 0.830$"
+        - "$\\alpha = 1/32$, $\\beta \\approx 0.830$"
+        - "$\\alpha = 1/16$, $\\beta \\approx 0.170$"
+        - "$\\alpha = 1/8$, $\\beta \\approx 0.830$"
+      hint: "Type II error is the probability of landing in the acceptance region $1 \\le S \\le 4$ when $p = 0.7$."
+      answer: |
+        A. $\alpha = 2/32 = 1/16$ and $\beta = 1 - 0.3^5 - 0.7^5 \approx 0.830$.
+      solution: |
+        Under $H_0$, $S \sim \text{Binomial}(5, 1/2)$, so
+
+        $$\alpha = P(S = 0) + P(S = 5) = \frac{1}{32} + \frac{1}{32} = \frac{1}{16} = 0.0625$$
+
+        When $p = 0.7$, the test fails to reject when $1 \le S \le 4$:
+
+        $$\beta = 1 - P(S = 0) - P(S = 5) = 1 - 0.3^5 - 0.7^5 = 1 - 0.00243 - 0.16807 = 0.8295$$
+
+        Choice B counts only one of the two rejection outcomes. Choice C
+        reports the power $0.1705$ in place of $\beta$. Choice D doubles the
+        correct $\alpha$. With only five tosses, a test this strict almost
+        never detects even a strongly biased coin.
+
+    - title: "Sample size for a one-sided test of battery life"
+      problem: |
+        A battery maker tests $H_0: \mu = 200$ hours against $H_1: \mu > 200$
+        at $\alpha = 0.05$ with known $\sigma = 15$ hours. How many batteries
+        must be tested so that the power is at least $0.90$ when the true mean
+        is $\mu = 205$? Use $z_{0.05} = 1.645$ and $z_{0.10} = 1.2816$.
+      hint: "Use $n = \\sigma^2(z_\\alpha + z_\\beta)^2/\\delta^2$ and round up."
+      answer: |
+        $n = 78$, since the formula gives $77.08$.
+      solution: |
+        Here $\delta = 5$, $\alpha = 0.05$, and $\beta = 0.10$. The chapter's
+        formula gives
+
+        $$n = \frac{\sigma^2(z_\alpha + z_\beta)^2}{\delta^2} = \frac{225 \times (1.645 + 1.2816)^2}{25} = 9 \times 8.5650 = 77.08$$
+
+        Round up to $n = 78$. Check the power directly:
+        $P(Z > 1.645 - 5\sqrt{78}/15) = P(Z > -1.299) = 0.903$, while $n = 77$
+        gives $0.8997$, which falls short.
+
+        The common slip is to use $z_{0.05/2} = 1.96$ for a one-sided test,
+        which inflates the answer to about 95; the one-sided alternative puts
+        all of $\alpha$ in the upper tail.
+
+    - title: "A two-sided t test and its matching interval"
+      problem: |
+        A nutrition label states that a snack bar contains 10 g of protein.
+        A laboratory measures $n = 12$ bars and finds $\bar x = 10.9$ g and
+        $s = 1.6$ g. Assuming normal measurements, test $H_0: \mu = 10$
+        against $H_1: \mu \ne 10$. Report the $t$ statistic and the $p$-value,
+        and state the decision at $\alpha = 0.05$ and at $\alpha = 0.10$. Then
+        build the 95% confidence interval and check that it agrees with the
+        test. Use $t_{11,0.025} = 2.201$ and $t_{11,0.05} = 1.796$.
+      hint: "The standard error is $s/\\sqrt{12}$."
+      answer: |
+        $t = 1.95$ with 11 degrees of freedom and $p \approx 0.077$. Do not reject at 5%, but reject at 10%. The 95% interval is $(9.88,\ 11.92)$, which contains 10.
+      solution: |
+        The standard error is $1.6/\sqrt{12} = 0.4619$, so
+        $t = (10.9 - 10)/0.4619 = 1.949$.
+
+        The two-sided $p$-value is $2P(t_{11} > 1.949) = 0.077$.
+
+        - At $\alpha = 0.05$ the critical value is $2.201$, and
+          $|t| = 1.949 < 2.201$, so you do not reject.
+        - At $\alpha = 0.10$ the critical value is $1.796$, and
+          $1.949 > 1.796$, so you reject.
+
+        The 95% interval is $10.9 \pm 2.201 \times 0.4619 = 10.9 \pm 1.017$,
+        or $(9.88,\ 11.92)$. It contains $10$, which matches the failure to
+        reject at the 5% level.
+
+        The $p$-value is the smallest level at which you would reject, so a
+        single number, $0.077$, answers both decisions at once. A reader given
+        only "not significant at 5%" loses that information.
+
+    - title: "Statements about p-values and power"
+      problem: |
+        Consider the one-sided $z$ test of $H_0: \mu = \mu_0$ against
+        $H_1: \mu > \mu_0$ with known $\sigma$ and a continuous test statistic.
+        Select all that apply.
+      choices:
+        - "When $H_0$ is true, the $p$-value is uniformly distributed on $(0, 1)$, so $P(p \\le 0.05) = 0.05$."
+        - "The $p$-value is the probability that $H_0$ is true given the data."
+        - "For a fixed alternative $\\mu_1 > \\mu_0$ and fixed $\\alpha$, the power increases as $n$ increases."
+        - "For fixed $n$ and a fixed alternative $\\mu_1 > \\mu_0$, lowering $\\alpha$ from $0.05$ to $0.01$ increases the power."
+      hint: "Write the power as $P(Z > z_\\alpha - (\\mu_1 - \\mu_0)\\sqrt n/\\sigma)$ and see how it moves with $n$ and $z_\\alpha$."
+      answer: |
+        A and C.
+      solution: |
+        **A is correct.** With $T$ continuous and distribution function $F_0$
+        under $H_0$, $p = 1 - F_0(T)$ and $P(p \le u) = u$ by the probability
+        integral transform.
+
+        **B is wrong.** The $p$-value is computed assuming $H_0$ is true; it
+        is a tail probability of the data, not a probability of the
+        hypothesis. The latter needs a prior.
+
+        **C is correct.** The power is $P(Z > z_\alpha - \delta\sqrt n/\sigma)$
+        with $\delta = \mu_1 - \mu_0 > 0$, and the threshold decreases in $n$.
+        For $\delta/\sigma = 0.5$ the power is $0.26$, $0.64$, and $0.99$ at
+        $n = 4$, $16$, and $64$.
+
+        **D is wrong.** Lowering $\alpha$ raises $z_\alpha$ from $1.645$ to
+        $2.326$, which raises the threshold and lowers the power. With
+        $\delta\sqrt n/\sigma = 2$, the power drops from $0.639$ to $0.372$.
+
+        Trading Type I error for Type II error is unavoidable at a fixed $n$;
+        only more data buys both.
+
+    - title: "A chi-square test for excess variability in a process"
+      problem: |
+        A machine is certified if the variance of part diameters is at most
+        $4\ \mu\text{m}^2$. A sample of $n = 15$ parts has $s^2 = 6.9$. Assuming
+        normal diameters, test $H_0: \sigma^2 = 4$ against $H_1: \sigma^2 > 4$
+        at $\alpha = 0.05$, using $\chi^2_{14,0.05} = 23.685$, and report the
+        $p$-value.
+      hint: "Under $H_0$, $(n-1)S^2/\\sigma_0^2$ has a known distribution; reject for large values."
+      answer: |
+        The statistic is $14 \times 6.9/4 = 24.15 > 23.685$, so reject $H_0$; $p \approx 0.044$.
+      solution: |
+        Under $H_0$, $(n-1)S^2/\sigma_0^2 \sim \chi^2_{14}$. The alternative
+        says the variance is larger, so large values of the statistic are
+        evidence against $H_0$, and the size-$0.05$ region is
+        $\{(n-1)s^2/\sigma_0^2 > \chi^2_{14,0.05}\}$.
+
+        The observed statistic is
+
+        $$\frac{14 \times 6.9}{4} = 24.15$$
+
+        which exceeds $23.685$, so you reject $H_0$. The $p$-value is
+        $P(\chi^2_{14} > 24.15) = 0.044$.
+
+        This is the confidence-interval pivot from the previous chapter,
+        evaluated at the null value instead of inverted. The result sits close
+        to the boundary, and the chi-square test for a variance is sensitive to
+        non-normality, so for a heavy-tailed process the test can reject a
+        true $H_0$ more often than 5% of the time.
+postgrad:
+  classwork:
+    - title: "A randomised binomial test with exact size"
+      problem: |
+        Let $X \sim \text{Binomial}(10, p)$. For $H_0: p = 1/2$ against
+        $H_1: p > 1/2$ at $\alpha = 0.05$:
+
+        1. Show that no nonrandomised test of the form "reject when $X \ge k$"
+           has size exactly $0.05$.
+        2. Construct the randomised test $\phi$ that rejects for large $X$ and
+           has size exactly $0.05$.
+        3. Compute its power at $p = 0.7$.
+      answer: |
+        $P(X \ge 9) = 11/1024$ and $P(X \ge 8) = 56/1024$ bracket $0.05$. The test rejects when $X \ge 9$ and with probability $\gamma = 40.2/45 \approx 0.893$ when $X = 8$. Its power at $p = 0.7$ is about $0.358$.
+      solution: |
+        **Part 1.** Under $H_0$ the tail probabilities are
+        $P(X \ge 9) = (10 + 1)/1024 = 0.01074$ and
+        $P(X \ge 8) = (45 + 10 + 1)/1024 = 0.05469$. These are consecutive
+        achievable sizes for tests of the form $X \ge k$, and $0.05$ lies
+        strictly between them.
+
+        **Part 2.** Take $k^\ast = 8$, the largest $k$ with
+        $P(X \ge k) \ge 0.05$. Define $\phi(x) = 1$ for $x \ge 9$,
+        $\phi(8) = \gamma$, and $\phi(x) = 0$ for $x \le 7$, with
+
+        $$\gamma = \frac{0.05 - P(X \ge 9)}{P(X = 8)} = \frac{0.05 - 11/1024}{45/1024} = \frac{51.2 - 11}{45} = 0.8933$$
+
+        Then $\mathbb{E}_{1/2}[\phi(X)] = 11/1024 + 0.8933 \times 45/1024 = 0.05$
+        exactly.
+
+        **Part 3.** At $p = 0.7$, $P(X \ge 9) = 0.1493$ and
+        $P(X = 8) = 0.2335$, so the power is
+        $0.1493 + 0.8933 \times 0.2335 = 0.3579$.
+
+        The nonrandomised test $X \ge 9$ has power only $0.149$ because it
+        wastes most of the allowed Type I error. Randomisation is a
+        theoretical device that fills the gap; in practice you report the
+        exact $p$-value.
+
+    - title: "A likelihood ratio test where Wilks' theorem fails"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from
+        $\text{Uniform}(0, \theta)$, and test $H_0: \theta = \theta_0$ against
+        $H_1: \theta \ne \theta_0$.
+
+        1. Show that the likelihood ratio statistic is
+           $\lambda(x) = (x_{(n)}/\theta_0)^n$ when $x_{(n)} \le \theta_0$ and
+           $\lambda(x) = 0$ otherwise.
+        2. Prove that under $H_0$, $-2\log\lambda(X)$ has an exact
+           $\chi^2_2$ distribution for every $n$.
+        3. Find the size-$\alpha$ likelihood ratio test in terms of $X_{(n)}$,
+           and compute the actual size if you use the Wilks cutoff
+           $\chi^2_{1,0.05} = 3.841$ instead.
+      answer: |
+        $-2\log\lambda = -2n\log(X_{(n)}/\theta_0) \sim \chi^2_2$. The size-$\alpha$ test rejects when $X_{(n)} > \theta_0$ or $X_{(n)} < \theta_0\alpha^{1/n}$. The Wilks cutoff gives size $e^{-3.841/2} \approx 0.147$, not $0.05$.
+      solution: |
+        **Part 1.** The likelihood is $L(\theta \mid x) = \theta^{-n}$ for
+        $\theta \ge x_{(n)}$ and 0 otherwise. It decreases in $\theta$, so its
+        unrestricted maximum is at $\hat\theta = x_{(n)}$, with value
+        $x_{(n)}^{-n}$. Under $H_0$ the likelihood is $\theta_0^{-n}$ if
+        $x_{(n)} \le \theta_0$ and 0 otherwise. The ratio is therefore
+        $(x_{(n)}/\theta_0)^n$ or 0.
+
+        **Part 2.** Under $H_0$, $U = X_{(n)}/\theta_0$ has $P(U \le u) = u^n$,
+        so $P(-n\log U > t) = P(U < e^{-t/n}) = e^{-t}$. Thus $-n\log U$ is
+        standard exponential, and $-2\log\lambda = -2n\log U$ is exponential
+        with mean 2, which is the $\chi^2_2$ distribution. The event
+        $\lambda = 0$ has probability 0 under $H_0$.
+
+        **Part 3.** The test rejects for small $\lambda$. Values with
+        $X_{(n)} > \theta_0$ give $\lambda = 0$ and always reject. Otherwise
+        reject when $-2n\log(X_{(n)}/\theta_0) > \chi^2_{2,\alpha} = -2\log\alpha$,
+        that is when $X_{(n)} < \theta_0\alpha^{1/n}$. The size is
+        $P(U < \alpha^{1/n}) = \alpha$.
+
+        With the Wilks cutoff $3.841$ the size is
+        $P(\chi^2_2 > 3.841) = e^{-1.9207} = 0.1465$. A simulation with $n = 5$
+        gives $0.147$, against $0.050$ with the correct cutoff $5.991$.
+
+        Wilks' theorem needs a likelihood that is smooth in $\theta$ with a
+        support that does not depend on $\theta$. Here the support moves with
+        $\theta$, the maximum likelihood estimator converges at rate $1/n$
+        rather than $1/\sqrt n$, and the limit has two degrees of freedom for a
+        one-parameter problem.
+
+    - title: "A discrete p-value is super-uniform"
+      problem: |
+        Let $T$ be a test statistic with a discrete null distribution, where
+        large values favour $H_1$, and let $p(t) = P_0(T \ge t)$.
+
+        1. Prove that $P_0(p(T) \le u) \le u$ for every $u \in [0, 1]$.
+        2. For $T \sim \text{Poisson}(2)$ under $H_0$, find the exact
+           probability that $p(T) \le 0.05$, and explain what this implies for
+           the test "reject when $p \le 0.05$".
+      answer: |
+        For each $u$, the event $\{p(T) \le u\}$ equals $\{T \ge t_u\}$, where $t_u$ is the smallest support point with $P_0(T \ge t_u) \le u$, so its probability is at most $u$. For Poisson(2), $p(T) \le 0.05$ exactly when $T \ge 6$, with probability $0.0166$.
+      solution: |
+        **Part 1.** The function $p(t) = P_0(T \ge t)$ is non-increasing in
+        $t$. Fix $u$, and let $t_u$ be the smallest support point with
+        $p(t_u) \le u$; if none exists the event is empty and the bound is
+        trivial. By monotonicity, $p(T) \le u$ holds exactly when $T \ge t_u$,
+        so
+
+        $$P_0(p(T) \le u) = P_0(T \ge t_u) = p(t_u) \le u$$
+
+        Equality holds only when $u$ equals one of the attainable values
+        $p(t)$.
+
+        **Part 2.** Under $\text{Poisson}(2)$,
+        $P(T \ge 5) = 0.0527$ and $P(T \ge 6) = 0.0166$. The observation
+        $t = 5$ gives $p = 0.0527 > 0.05$, so $p \le 0.05$ exactly when
+        $T \ge 6$, and
+
+        $$P_0(p(T) \le 0.05) = 0.0166$$
+
+        The rule "reject when $p \le 0.05$" is valid, with size $0.0166$, but
+        it spends only a third of the Type I error it is allowed. This is the
+        loss that the randomised test repairs, and it is why methods that treat
+        discrete $p$-values as exactly uniform are conservative rather than
+        exact.
+  homework:
+    - title: "The likelihood ratio test for a normal mean is the t test"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(\mu, \sigma^2)$ with
+        both parameters unknown. For $H_0: \mu = \mu_0$ against
+        $H_1: \mu \ne \mu_0$, show that the likelihood ratio statistic is
+
+        $$\lambda(x) = \left(1 + \frac{t^2}{n-1}\right)^{-n/2}, \qquad t = \frac{\bar x - \mu_0}{s/\sqrt n}$$
+
+        and conclude that the size-$\alpha$ likelihood ratio test is the
+        two-sided $t$ test.
+      hint: "Maximise over $\\sigma^2$ first; each supremum is a power of the corresponding mean squared deviation."
+      answer: |
+        $\lambda = (\hat\sigma^2/\hat\sigma_0^2)^{n/2}$ with $\hat\sigma_0^2 = \hat\sigma^2 + (\bar x - \mu_0)^2$, which equals $(1 + t^2/(n-1))^{-n/2}$. Small $\lambda$ is large $|t|$, so the test rejects when $|t| > t_{n-1,\alpha/2}$.
+      solution: |
+        For fixed $\mu$, the normal likelihood is maximised over $\sigma^2$ at
+        $\frac1n\sum(x_i - \mu)^2$, and the maximised value is
+        $(2\pi \cdot \frac1n\sum(x_i-\mu)^2)^{-n/2}e^{-n/2}$.
+
+        Over the full space $\hat\mu = \bar x$ and
+        $\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2$. Under $H_0$,
+        $\hat\sigma_0^2 = \frac1n\sum(x_i - \mu_0)^2$. The factors
+        $(2\pi)^{-n/2}e^{-n/2}$ cancel, so
+
+        $$\lambda(x) = \left(\frac{\hat\sigma^2}{\hat\sigma_0^2}\right)^{n/2}$$
+
+        Expanding around $\bar x$ gives
+        $\sum(x_i - \mu_0)^2 = \sum(x_i - \bar x)^2 + n(\bar x - \mu_0)^2$, so
+        $\hat\sigma_0^2 = \hat\sigma^2 + (\bar x - \mu_0)^2$. With
+        $n\hat\sigma^2 = (n-1)s^2$,
+
+        $$\frac{\hat\sigma_0^2}{\hat\sigma^2} = 1 + \frac{n(\bar x - \mu_0)^2}{(n-1)s^2} = 1 + \frac{t^2}{n-1}$$
+
+        which gives the stated form. A numerical check with $n = 7$ matches
+        both expressions to machine precision.
+
+        $\lambda$ is a strictly decreasing function of $|t|$, so
+        $\{\lambda < c\}$ is $\{|t| > c'\}$. Under $H_0$, $t \sim t_{n-1}$
+        whatever $\sigma^2$ is, so choosing $c' = t_{n-1,\alpha/2}$ gives size
+        exactly $\alpha$ over the whole composite null. The likelihood ratio
+        recipe reproduces the familiar test, including its exact null
+        distribution, without any appeal to Wilks' theorem.
+
+    - title: "Unbiasedness of one-sided and two-sided normal tests"
+      problem: |
+        Let $X \sim N(\theta, 1)$ and test $H_0: \theta = 0$ against
+        $H_1: \theta \ne 0$. Test 1 rejects when $X > 1.645$. Test 2 rejects
+        when $|X| > 1.96$. Select all that apply.
+      choices:
+        - "Test 1 has size $0.05$."
+        - "Test 1 is unbiased."
+        - "The power of test 1 at $\\theta = -1$ is $P(Z > 2.645) \\approx 0.004$."
+        - "Test 2 is unbiased."
+      hint: "A test is unbiased when its power at every alternative is at least its size."
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is correct.** $P_0(X > 1.645) = 0.05$.
+
+        **B is wrong, and C is correct.** At $\theta$, the power of test 1 is
+        $P(Z > 1.645 - \theta)$. At $\theta = -1$ this is
+        $P(Z > 2.645) = 0.0041 < 0.05$, so the test rejects a false null
+        less often than a true one on the negative side, which is the
+        definition of a biased test.
+
+        **D is correct.** The power of test 2 is
+        $w(\theta) = P(Z > 1.96 - \theta) + P(Z < -1.96 - \theta)$. It is
+        symmetric in $\theta$, and its derivative is
+        $\phi(1.96 - \theta) - \phi(1.96 + \theta)$, which is positive for
+        $\theta > 0$ because $|1.96 - \theta| < 1.96 + \theta$. So
+        $w(\theta) \ge w(0) = 0.05$ for all $\theta$, with value $0.170$ at
+        $\theta = \pm 1$. A grid over $[-3, 3]$ confirms the minimum at 0.
+
+        Test 1 beats test 2 for every $\theta > 0$, and test 2 beats it for
+        every $\theta < 0$, which is the whole reason the two-sided problem has
+        no uniformly most powerful test and why restricting to unbiased tests
+        is needed to pick one.
+
+    - title: "The exact likelihood ratio test for an exponential mean"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent exponential with mean $\theta$,
+        and test $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$.
+
+        1. Show that $\lambda$ is a function of $W = 2n\bar X/\theta_0$ alone,
+           namely $\lambda = (W/2n)^n e^{n - W/2}$.
+        2. Show that the size-$\alpha$ likelihood ratio test rejects when
+           $W < a$ or $W > b$, where $a < b$ satisfy
+           $a^n e^{-a/2} = b^n e^{-b/2}$ and
+           $P(a \le \chi^2_{2n} \le b) = 1 - \alpha$.
+        3. For $n = 5$ and $\alpha = 0.05$, find $a$ and $b$ numerically and
+           compare them with the equal-tailed cutoffs
+           $\chi^2_{10,0.975} = 3.247$ and $\chi^2_{10,0.025} = 20.483$.
+      hint: "Under $H_0$, $W \\sim \\chi^2_{2n}$, and $\\lambda$ rises then falls in $W$ with its peak at $W = 2n$."
+      answer: |
+        $a \approx 3.516$ and $b \approx 21.729$, with tail probabilities $0.033$ and $0.017$. The likelihood ratio test is not equal-tailed.
+      solution: |
+        **Part 1.** The likelihood is $\theta^{-n}e^{-n\bar x/\theta}$,
+        maximised at $\hat\theta = \bar x$ with value $\bar x^{-n}e^{-n}$. So
+
+        $$\lambda = \frac{\theta_0^{-n}e^{-n\bar x/\theta_0}}{\bar x^{-n}e^{-n}} = \left(\frac{\bar x}{\theta_0}\right)^n e^{n - n\bar x/\theta_0} = \left(\frac{W}{2n}\right)^n e^{n - W/2}$$
+
+        **Part 2.** $\log\lambda = n\log(W/2n) + n - W/2$ has derivative
+        $n/W - 1/2$, positive below $W = 2n$ and negative above. So
+        $\{\lambda < c\}$ is $\{W < a\} \cup \{W > b\}$ with $\lambda(a) = \lambda(b)$,
+        which is $a^n e^{-a/2} = b^n e^{-b/2}$. Since $2X_i/\theta_0 \sim \chi^2_2$
+        under $H_0$, $W \sim \chi^2_{2n}$, and size $\alpha$ requires
+        $P(a \le \chi^2_{2n} \le b) = 1 - \alpha$.
+
+        **Part 3.** Solving the two equations for $n = 5$ gives $a = 3.516$
+        and $b = 21.729$. Then $P(\chi^2_{10} < a) = 0.0335$ and
+        $P(\chi^2_{10} > b) = 0.0165$, which sum to $0.05$.
+
+        The equal-tailed test uses $3.247$ and $20.483$, so the two tests
+        differ. The condition $a^n e^{-a/2} = b^n e^{-b/2}$ is the condition
+        that the $\chi^2_{2n+2}$ density takes equal values at $a$ and $b$,
+        which the numerical solution confirms. Equal tails are a convention,
+        and the likelihood ratio test splits $\alpha$ unevenly between the
+        tails when the null distribution is skewed.
+
+    - title: "The distribution of a p-value under the alternative"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(\mu, \sigma^2)$ with
+        $\sigma$ known, and let $P = 1 - \Phi(Z)$ be the $p$-value of the
+        one-sided $z$ test of $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$,
+        where $Z = (\bar X - \mu_0)/(\sigma/\sqrt n)$.
+
+        1. Show that under $\mu = \mu_0 + \delta$, the distribution function
+           of $P$ is $P(P \le u) = \Phi(\Delta - z_u)$, where
+           $\Delta = \delta\sqrt n/\sigma$.
+        2. Deduce that $P$ is uniform under $H_0$ and stochastically smaller
+           than uniform when $\delta > 0$.
+        3. For $\Delta = 2$, compute $P(P \le 0.05)$ and the median of $P$,
+           using $z_{0.05} = 1.645$.
+      hint: "Write $\\{P \\le u\\}$ as $\\{Z \\ge z_u\\}$, and use $Z \\sim N(\\Delta, 1)$ under the alternative."
+      answer: |
+        $P(P \le u) = \Phi(\Delta - z_u)$. For $\Delta = 2$, $P(P \le 0.05) = \Phi(0.355) \approx 0.639$, which is the power, and the median $p$-value is $1 - \Phi(2) \approx 0.023$.
+      solution: |
+        **Part 1.** $P \le u$ exactly when $\Phi(Z) \ge 1 - u$, that is when
+        $Z \ge z_u$. Under $\mu = \mu_0 + \delta$,
+        $Z \sim N(\Delta, 1)$, so
+
+        $$P(P \le u) = P(Z \ge z_u) = 1 - \Phi(z_u - \Delta) = \Phi(\Delta - z_u)$$
+
+        **Part 2.** At $\Delta = 0$, $\Phi(-z_u) = u$, the uniform distribution
+        function. For $\Delta > 0$, $\Phi(\Delta - z_u) > \Phi(-z_u) = u$ for
+        every $u \in (0, 1)$, so $P$ is stochastically smaller than uniform.
+
+        **Part 3.** $P(P \le 0.05) = \Phi(2 - 1.645) = \Phi(0.355) = 0.639$,
+        exactly the power of the level-$0.05$ test at this alternative. The
+        median $m$ solves $\Phi(2 - z_m) = 1/2$, so $z_m = 2$ and
+        $m = 1 - \Phi(2) = 0.0228$. A simulation of $400{,}000$ draws gives
+        $0.639$ and $0.0229$.
+
+        Even with power only $0.64$, half of all $p$-values fall below $0.023$
+        and more than a third fall above $0.05$. The $p$-value of one study is a noisy
+        quantity, and its distribution under the alternative is the power curve
+        read sideways.
+
+    - title: "The real Type I error rate of peeking twice"
+      problem: |
+        An analyst collects $m$ observations from $N(\mu, 1)$, computes the
+        two-sided $z$ statistic for $H_0: \mu = 0$, and stops and rejects if
+        $|Z_m| > 1.96$. Otherwise the analyst collects $m$ more observations
+        and rejects if $|Z_{2m}| > 1.96$, where $Z_k = \sqrt k\,\bar X_k$.
+        What is the actual probability of rejecting $H_0$ when it is true?
+      choices:
+        - "$0.050$"
+        - "$0.083$"
+        - "$0.098$"
+        - "$0.100$"
+      hint: "Find the correlation of $Z_m$ and $Z_{2m}$ under $H_0$, then compute a bivariate normal rectangle probability."
+      answer: |
+        B. The statistics are bivariate normal with correlation $1/\sqrt2$, and $1 - P(|Z_m| \le 1.96, |Z_{2m}| \le 1.96) \approx 0.083$.
+      solution: |
+        Under $H_0$, write $S_k = \sum_{i \le k} X_i$, so $Z_m = S_m/\sqrt m$
+        and $Z_{2m} = S_{2m}/\sqrt{2m}$. Both are standard normal, and
+
+        $$\operatorname{Cov}(Z_m, Z_{2m}) = \frac{\operatorname{Cov}(S_m, S_{2m})}{\sqrt m\sqrt{2m}} = \frac{m}{m\sqrt2} = \frac{1}{\sqrt 2}$$
+
+        because the second half of the data is independent of the first. The
+        pair is bivariate normal with correlation $\rho = 0.7071$.
+
+        The procedure fails to reject only when both statistics lie in
+        $[-1.96, 1.96]$. Numerical integration of the bivariate normal gives
+        that probability as $0.9169$, so the Type I error rate is $0.0831$. A
+        simulation with $m = 50$ and $400{,}000$ replications gives $0.0833$.
+
+        Choice A ignores the second look. Choice C, $1 - 0.95^2$, treats the
+        looks as independent, and choice D, $2\alpha$, is the Bonferroni upper
+        bound. The positive correlation keeps the true rate between 5% and
+        $9.75\%$, and more looks push it steadily higher.

@@ -215,6 +215,77 @@ notes, and they are the first place to look before you search. Every paper you
 cite must have a working link. Do not invent a paper, an author, a year, or an
 arXiv number. If you cannot verify a paper, leave it out.
 
+## Classwork and homework
+
+The undergraduate and postgraduate tiers also carry problems for a reader to
+work: classwork, solved in full as a teacher would at the board, and homework,
+which the reader attempts before opening anything. They live in one optional
+file per chapter, `content/chapters/NN-slug/problems.yaml`, and render after
+"Check yourself" on those two tiers.
+
+The problems are modelled on IIT JAM (MS) and GATE statistics practice sets,
+which sit between a first course and a graduate sequence. They are written
+fresh for this site: the numbers, the wording, and the solutions are this
+site's own. A problem may test the same idea as a problem in a practice set,
+and it never copies one.
+
+The file has the following shape:
+
+```yaml
+undergrad:
+  classwork:
+    - title: "Maximum likelihood for a geometric success rate"
+      problem: |
+        A machine is restarted until it boots. Across $n = 8$ days you record
+        the number of attempts, $X_i$, each day ...
+      choices:            # optional, for a multiple-choice problem
+        - "$8/23$"
+        - "$15/23$"
+      answer: "$\hat p = 8/23 \approx 0.348$."
+      solution: |
+        The pmf is $p(1-p)^{x-1}$ for $x = 1, 2, \dots$, so ...
+  homework:
+    - title: "..."
+      problem: |
+        ...
+      hint: "Optional. One sentence that points at the first step."
+      answer: "..."
+      solution: |
+        ...
+postgrad:
+  classwork: [...]
+  homework: [...]
+```
+
+Each tier holds two to four classwork problems and four to six homework
+problems. The rules for each field are as follows:
+
+- `title` is sentence case, under 80 characters, and names what the problem
+  asks rather than numbering it.
+- `problem` states everything the reader needs: the model, the numbers, and
+  exactly what to find or prove.
+- `choices` is optional. Use it for multiple-choice and multiple-select
+  problems, which the practice sets lean on. The site labels the choices A, B,
+  C, and D, so do not write the letters yourself. `answer` then names the
+  correct letters.
+- `hint` is optional and homework only.
+- `answer` is the final result in one or two sentences, so a reader can check
+  their number without reading the working.
+- `solution` is the complete working: every step a reader needs to reproduce
+  the answer, and a closing sentence on what the result means or where the
+  common error lies.
+
+Write `problem`, `hint`, and `solution` as YAML block scalars (`|`). Inside a
+block scalar, a backslash is a backslash, so KaTeX needs no escaping. A
+single-line value holding a colon must be quoted.
+
+A problem on the undergraduate tier is answerable with that tier's
+derivations: computations, distributions, and estimators worked by hand. A
+problem on the postgraduate tier asks for the general result, a proof, or a
+counterexample, at the level of Casella and Berger's exercises. Every number
+in an answer must be checked by computing it, and every claim in a solution
+carries the same accuracy burden as the chapter itself.
+
 ## Prose style
 
 Follow the Google developer documentation style guide.

@@ -1,0 +1,592 @@
+undergrad:
+  classwork:
+    - title: "The most powerful test for a normal variance"
+      problem: |
+        A vibration sensor records readings $X_1, \dots, X_8$ that are
+        independent $N(0, \sigma^2)$. In normal operation $\sigma^2 = 1$; a worn
+        bearing raises it to $\sigma^2 = 3$. Use the Neyman-Pearson lemma to
+        find the most powerful test of $H_0: \sigma^2 = 1$ against
+        $H_1: \sigma^2 = 3$ at $\alpha = 0.05$, and compute its power. Use
+        $\chi^2_{8,0.05} = 15.507$.
+      answer: |
+        Reject when $\sum X_i^2 > 15.507$. The power is $P(\chi^2_8 > 5.169) \approx 0.739$.
+      solution: |
+        The likelihood under variance $\sigma^2$ is
+        $(2\pi\sigma^2)^{-4}\exp\{-\sum x_i^2/(2\sigma^2)\}$. The ratio is
+
+        $$\Lambda(x) = \frac{L(3 \mid x)}{L(1 \mid x)} = 3^{-4}\exp\left\{\frac{\sum x_i^2}{2}\left(1 - \frac13\right)\right\} = 3^{-4}\exp\left\{\frac{\sum x_i^2}{3}\right\}$$
+
+        which increases in $\sum x_i^2$. So $\Lambda(x) > k$ is the same as
+        $\sum x_i^2 > c$ for some $c$.
+
+        Under $H_0$, $\sum X_i^2 \sim \chi^2_8$, so size $0.05$ gives
+        $c = \chi^2_{8,0.05} = 15.507$.
+
+        Under $H_1$, $\sum X_i^2/3 \sim \chi^2_8$, so the power is
+
+        $$P\left(\chi^2_8 > \frac{15.507}{3}\right) = P(\chi^2_8 > 5.169) = 0.739$$
+
+        A simulation with $\sigma^2 = 3$ gives $0.739$. The mean is known, so
+        the statistic has 8 degrees of freedom, not 7, and nothing about the
+        cutoff depends on the alternative value 3.
+
+    - title: "Which observations a most powerful test rejects"
+      problem: |
+        A single measurement $X$ on $[0, 1]$ has density either
+        $f_0(x) = 3x^2$ or $f_1(x) = 1$. For the most powerful test of
+        $H_0: f = f_0$ against $H_1: f = f_1$ at $\alpha = 0.05$, which of
+        these observed values lead to rejecting $H_0$? Select all that apply.
+      choices:
+        - "$x = 0.30$"
+        - "$x = 0.35$"
+        - "$x = 0.40$"
+        - "$x = 0.45$"
+      answer: |
+        A and B. The test rejects when $x < 0.05^{1/3} \approx 0.368$.
+      solution: |
+        The likelihood ratio is
+
+        $$\Lambda(x) = \frac{f_1(x)}{f_0(x)} = \frac{1}{3x^2}$$
+
+        which decreases in $x$. Large $\Lambda$ corresponds to small $x$, so
+        the most powerful test rejects when $x < c$.
+
+        Size: $P_0(X < c) = \int_0^c 3t^2\,dt = c^3 = 0.05$, so
+        $c = 0.05^{1/3} = 0.3684$. The values $0.30$ and $0.35$ are below $c$,
+        and $0.40$ and $0.45$ are above it.
+
+        The power is $P_1(X < c) = c = 0.368$. The trap is to reject for large
+        $x$ by habit: $f_0$ piles its mass near 1, so large values favour
+        $H_0$, and the direction of the rejection region comes from the ratio,
+        not from convention.
+
+    - title: "A uniformly most powerful test from a monotone likelihood ratio"
+      problem: |
+        Let $X_1, \dots, X_6$ be independent with density
+        $f(x \mid \theta) = \theta x^{\theta - 1}$ on $(0, 1)$, where
+        $\theta > 0$.
+
+        1. Show that the family has a monotone likelihood ratio in
+           $T = \sum \log X_i$.
+        2. Find the uniformly most powerful level-$0.05$ test of
+           $H_0: \theta \le 1$ against $H_1: \theta > 1$, using the fact that
+           $-2\theta\sum \log X_i \sim \chi^2_{12}$. Use
+           $\chi^2_{12,0.95} = 5.226$.
+        3. Compute its power at $\theta = 3$.
+      answer: |
+        Reject when $-2\sum \log X_i < 5.226$. The power at $\theta = 3$ is $P(\chi^2_{12} < 15.678) \approx 0.794$.
+      solution: |
+        **Part 1.** The likelihood is $\theta^6\exp\{(\theta - 1)T\}$. For
+        $\theta_2 > \theta_1$,
+
+        $$\frac{L(\theta_2 \mid x)}{L(\theta_1 \mid x)} = \left(\frac{\theta_2}{\theta_1}\right)^6 \exp\{(\theta_2 - \theta_1)T\}$$
+
+        which increases in $T$. This is a one-parameter exponential family with
+        natural statistic $T$.
+
+        **Part 2.** By the monotone likelihood ratio, the most powerful test
+        against any $\theta_1 > 1$ rejects for large $T$, that is for small
+        $-2T$. Under $\theta = 1$, $-2T \sim \chi^2_{12}$, so size $0.05$ needs
+        the lower 5% point:
+
+        $$\text{reject } H_0 \iff -2\sum \log X_i < \chi^2_{12,0.95} = 5.226$$
+
+        The cutoff does not depend on $\theta_1$, so the test is uniformly most
+        powerful against $\theta > 1$. Its power increases in $\theta$, so the
+        size over $\theta \le 1$ is attained at $\theta = 1$.
+
+        **Part 3.** At $\theta = 3$, $-6T \sim \chi^2_{12}$, so
+
+        $$P_3(-2T < 5.226) = P(-6T < 15.678) = P(\chi^2_{12} < 15.678) = 0.794$$
+
+        A simulation gives $0.793$, and size $0.050$ at $\theta = 1$. Each
+        $\log X_i$ is negative, so a large $\theta$, which pushes the $X_i$
+        towards 1, makes $T$ closer to 0; rejecting for small $-2T$ is the
+        right direction.
+  homework:
+    - title: "A most powerful test for a drop in a normal mean"
+      problem: |
+        The mean fill of a paint can should be $20$ litres, and underfilling
+        by a faulty valve would lower it to $18$. With $n = 16$ cans and known
+        $\sigma = 4$, find the most powerful test of $H_0: \mu = 20$ against
+        $H_1: \mu = 18$ at $\alpha = 0.05$, and compute its power and its Type
+        II error rate. Use $z_{0.05} = 1.645$.
+      hint: "Here $\\mu_1 < \\mu_0$, so check which direction of $\\bar x$ makes the likelihood ratio large."
+      answer: |
+        Reject when $\bar x < 18.355$. The power is $\Phi(0.355) \approx 0.639$, and $\beta \approx 0.361$.
+      solution: |
+        The likelihood ratio for $\mu_1 = 18$ against $\mu_0 = 20$ is
+
+        $$\Lambda(x) = \exp\left\{\frac{n}{\sigma^2}(\mu_1 - \mu_0)\bar x - \frac{n}{2\sigma^2}(\mu_1^2 - \mu_0^2)\right\}$$
+
+        With $\mu_1 - \mu_0 = -2 < 0$, $\Lambda$ decreases in $\bar x$, so the
+        most powerful test rejects for small $\bar x$.
+
+        Under $H_0$, $\bar X \sim N(20, 1)$ because $\sigma/\sqrt n = 4/4 = 1$.
+        Size $0.05$ gives the cutoff $20 - 1.645 = 18.355$.
+
+        Under $H_1$, $\bar X \sim N(18, 1)$, so the power is
+        $P(\bar X < 18.355) = \Phi(0.355) = 0.639$ and $\beta = 0.361$.
+
+        The same region is most powerful against every $\mu_1 < 20$, so it is
+        uniformly most powerful for $H_1: \mu < 20$. With only a one-standard-error
+        gap between the hypotheses, a Type II error rate above a third is the
+        price of $n = 16$.
+
+    - title: "The form of the most powerful test for gamma against exponential"
+      problem: |
+        Waiting times $X_1, \dots, X_n$ are independent and positive. Under
+        $H_0$ they have density $f_0(x) = x e^{-x}$, a gamma distribution with
+        shape 2. Under $H_1$ they have density $f_1(x) = e^{-x}$. Which
+        rejection region gives the most powerful size-$\alpha$ test, for some
+        constant $c$?
+      choices:
+        - "$\\sum_{i=1}^n \\log X_i \\le c$"
+        - "$\\sum_{i=1}^n \\log X_i \\ge c$"
+        - "$\\sum_{i=1}^n X_i \\le c$"
+        - "$\\sum_{i=1}^n X_i \\ge c$"
+      hint: "Write the product of $f_1(x_i)/f_0(x_i)$ and see which statistic survives."
+      answer: |
+        A. The likelihood ratio is $\prod x_i^{-1}$, which is large when $\sum \log x_i$ is small.
+      solution: |
+        The joint likelihood ratio is
+
+        $$\Lambda(x) = \prod_{i=1}^n \frac{e^{-x_i}}{x_i e^{-x_i}} = \prod_{i=1}^n \frac{1}{x_i} = \exp\left\{-\sum \log x_i\right\}$$
+
+        The exponential factors cancel, so $\sum x_i$ plays no role. $\Lambda$
+        is a decreasing function of $\sum \log x_i$, and $\Lambda > k$ is the
+        same as $\sum \log x_i < c$.
+
+        The two densities have the same exponential tail, and the shape-2 gamma
+        pushes mass away from 0. Under $H_1$ small values are more likely, and
+        the product $\prod x_i$ is the statistic that detects them. Choice C
+        is the natural guess, and it is wrong because the sum of the $x_i$
+        cancels from the ratio.
+
+    - title: "A most powerful test that is not unique"
+      problem: |
+        Let $X_1, X_2, X_3$ be independent $\text{Uniform}(0, \theta)$, and
+        test $H_0: \theta = 4$ against $H_1: \theta = 2$ at $\alpha = 0.05$.
+
+        1. Find the likelihood ratio $L(2 \mid x)/L(4 \mid x)$ as a function of
+           $X_{(3)}$.
+        2. Show that "reject when $X_{(3)} \le c$" is most powerful for a
+           suitable $c$, and find $c$ and the power.
+        3. Show that "reject when $X_{(3)} > d$ and $X_{(3)} \le 2$" is also
+           most powerful for a suitable $d$.
+      hint: "The ratio takes only two values; a region inside $\\{X_{(3)} \\le 2\\}$ with null probability $0.05$ is all the lemma needs."
+      answer: |
+        The ratio is 8 when $X_{(3)} \le 2$ and 0 when $2 < X_{(3)} \le 4$. $c = 4(0.05)^{1/3} \approx 1.474$ with power $0.4$, and $d \approx 1.687$ also gives power $0.4$.
+      solution: |
+        **Part 1.** $L(\theta \mid x) = \theta^{-3}$ when $X_{(3)} \le \theta$
+        and 0 otherwise. For $X_{(3)} \le 2$ the ratio is $4^3/2^3 = 8$. For
+        $2 < X_{(3)} \le 4$ it is $0$.
+
+        **Part 2.** Any test that rejects only when $X_{(3)} \le 2$ and has
+        size $0.05$ has the Neyman-Pearson form with $k = 8$: it never rejects
+        where $\Lambda < 8$, and $\{\Lambda > 8\}$ is empty. Such a test is
+        most powerful. Under $H_0$, $P_4(X_{(3)} \le c) = (c/4)^3 = 0.05$
+        gives $c = 4 \times 0.05^{1/3} = 1.4736$. The power is
+        $P_2(X_{(3)} \le c) = (c/2)^3 = 8 \times 0.05 = 0.4$.
+
+        **Part 3.** $P_4(d < X_{(3)} \le 2) = (8 - d^3)/64 = 0.05$ gives
+        $d^3 = 4.8$, so $d = 1.687$, and the power is
+        $P_2(d < X_{(3)} \le 2) = (8 - d^3)/8 = 0.4$.
+
+        Every most powerful test here has power $8\alpha = 0.4$, because the
+        density under $H_1$ is exactly 8 times the density under $H_0$ on the
+        region where rejection can help. When the likelihood ratio is constant
+        on a set of positive probability, the lemma picks a power, not a
+        unique region.
+
+    - title: "A likelihood ratio test for a normal mean with known variance"
+      problem: |
+        A scale is supposed to read $\mu_0 = 10$ kg on a reference weight.
+        Nine readings from $N(\mu, 9)$ give $\bar x = 12.4$. Compute
+        $-2\log\lambda(x)$ for $H_0: \mu = 10$ against $H_1: \mu \ne 10$, state
+        the decision at $\alpha = 0.05$ using $\chi^2_{1,0.05} = 3.841$, and
+        give the exact $p$-value.
+      hint: "For this model $-2\\log\\lambda = n(\\bar x - \\mu_0)^2/\\sigma^2$."
+      answer: |
+        $-2\log\lambda = 5.76 > 3.841$, so reject $H_0$; the exact $p$-value is $P(\chi^2_1 > 5.76) \approx 0.016$.
+      solution: |
+        The unrestricted maximum likelihood estimate is $\hat\mu = \bar x$, so
+
+        $$-2\log\lambda(x) = -2\left[\ell(\mu_0) - \ell(\bar x)\right] = \frac{n(\bar x - \mu_0)^2}{\sigma^2} = \frac{9 \times 2.4^2}{9} = 5.76$$
+
+        This is $z^2$ with $z = (12.4 - 10)/(3/3) = 2.4$.
+
+        Under $H_0$, $z$ is exactly standard normal, so $-2\log\lambda$ is
+        exactly $\chi^2_1$ at every $n$. Since $5.76 > 3.841$, reject $H_0$.
+        The $p$-value is $P(\chi^2_1 > 5.76) = 2P(Z > 2.4) = 0.016$.
+
+        The likelihood ratio test reproduces the two-sided $z$ test, and here
+        the chi-square reference is exact rather than a Wilks approximation.
+
+    - title: "When a uniformly most powerful test exists"
+      problem: |
+        For each testing problem, decide whether a uniformly most powerful
+        level-$\alpha$ test exists among all tests, randomised or not. Select
+        all that apply.
+      choices:
+        - "$X_1, \\dots, X_n$ from $N(\\mu, 1)$, $H_0: \\mu \\le 0$ against $H_1: \\mu > 0$."
+        - "$X_1, \\dots, X_n$ from $N(\\mu, 1)$, $H_0: \\mu = 0$ against $H_1: \\mu \\ne 0$."
+        - "$X_1, \\dots, X_n$ from $\\text{Poisson}(\\lambda)$, $H_0: \\lambda \\le 1$ against $H_1: \\lambda > 1$."
+        - "A single $X$ from a Cauchy location family, $H_0: \\theta \\le 0$ against $H_1: \\theta > 0$, using the test that rejects when $X > c$."
+      hint: "Look for a monotone likelihood ratio, and remember which alternatives it cannot handle."
+      answer: |
+        A and C.
+      solution: |
+        **A exists.** The normal family has a monotone likelihood ratio in
+        $\bar x$, so rejecting when $\bar x > z_\alpha/\sqrt n$ is uniformly
+        most powerful.
+
+        **B does not exist.** The most powerful test against $\mu > 0$ rejects
+        for large $\bar x$, and the most powerful test against $\mu < 0$
+        rejects for small $\bar x$. No single region is best on both sides.
+
+        **C exists.** The Poisson family is a one-parameter exponential family
+        with a monotone likelihood ratio in $\sum X_i$. Because $\sum X_i$ is
+        discrete, the test that achieves size exactly $\alpha$ randomises at
+        one boundary count, and that randomised test is uniformly most
+        powerful.
+
+        **D fails.** The Cauchy location family has no monotone likelihood
+        ratio in $X$: the ratio $(1 + x^2)/(1 + (x - \theta)^2)$ tends to 1 at
+        both ends of the real line. The most powerful region against a given
+        $\theta_1$ changes shape with $\theta_1$, so no test, including
+        $X > c$, is best against all $\theta > 0$.
+
+        The monotone likelihood ratio is what turns a single-alternative result
+        into a uniform one, and it only works in one direction at a time.
+postgrad:
+  classwork:
+    - title: "A randomised uniformly most powerful test for a Poisson rate"
+      problem: |
+        Let $X_1, \dots, X_4$ be independent $\text{Poisson}(\lambda)$ and
+        $T = \sum X_i$.
+
+        1. Construct the randomised most powerful test of $H_0: \lambda = 0.5$
+           against $H_1: \lambda = 1$ with size exactly $\alpha = 0.05$.
+        2. Compute its power at $\lambda = 1$.
+        3. Explain why the same test is uniformly most powerful for
+           $H_0: \lambda \le 0.5$ against $H_1: \lambda > 0.5$.
+      answer: |
+        Reject when $T \ge 6$, and with probability $\gamma \approx 0.926$ when $T = 5$. The power at $\lambda = 1$ is about $0.360$. The test does not depend on the alternative, and Karlin-Rubin extends it to the composite hypotheses.
+      solution: |
+        **Part 1.** The likelihood ratio is
+        $(1/0.5)^{T}e^{-4(1 - 0.5)} = 2^T e^{-2}$, increasing in $T$, so the
+        Neyman-Pearson test rejects for large $T$. Under $H_0$,
+        $T \sim \text{Poisson}(2)$, with $P(T \ge 5) = 0.05265$,
+        $P(T \ge 6) = 0.01656$, and $P(T = 5) = 0.03609$. The target $0.05$
+        lies between the two tail probabilities, so take
+
+        $$\phi(t) = \begin{cases} 1 & t \ge 6 \\ \gamma & t = 5 \\ 0 & t \le 4 \end{cases}, \qquad \gamma = \frac{0.05 - 0.01656}{0.03609} = 0.9265$$
+
+        This $\phi$ equals 1 where $\Lambda > 2^5 e^{-2}$, equals 0 where
+        $\Lambda < 2^5 e^{-2}$, and has size exactly $0.05$, so the
+        Neyman-Pearson lemma makes it most powerful.
+
+        **Part 2.** Under $\lambda = 1$, $T \sim \text{Poisson}(4)$, with
+        $P(T \ge 6) = 0.2149$ and $P(T = 5) = 0.1563$. The power is
+        $0.2149 + 0.9265 \times 0.1563 = 0.3597$.
+
+        **Part 3.** For any $\lambda_1 > 0.5$ the ratio is
+        $(\lambda_1/0.5)^T e^{-4(\lambda_1 - 0.5)}$, still increasing in $T$,
+        and the size condition at $0.5$ fixes the same $\phi$. So $\phi$ is
+        most powerful against every $\lambda_1 > 0.5$. The monotone likelihood
+        ratio also makes its power non-decreasing in $\lambda$, so its size
+        over $\lambda \le 0.5$ is $0.05$.
+
+        Without randomisation the best available size-$0.05$ test is $T \ge 6$,
+        with power only $0.215$ at $\lambda = 1$.
+
+    - title: "Monotone power under a monotone likelihood ratio"
+      problem: |
+        Let $\{f_\theta\}$ have a monotone likelihood ratio in $T(X)$: for
+        every $\theta_1 < \theta_2$, the ratio $f_{\theta_2}(x)/f_{\theta_1}(x)$
+        is a non-decreasing function $g(T(x))$ on the set where the two
+        densities are not both 0. Let $\phi(x) = \mathbf 1\{T(x) > c\}$ and
+        write $w(\theta) = \mathbb{E}_\theta[\phi(X)]$.
+
+        1. Show that for each pair $\theta_1 < \theta_2$, $\phi$ is a most
+           powerful test of $\theta_1$ against $\theta_2$ at its own size
+           $w(\theta_1)$.
+        2. Deduce that $w(\theta_1) \le w(\theta_2)$.
+        3. Conclude that the size of $\phi$ over $H_0: \theta \le \theta_0$
+           is $w(\theta_0)$.
+      answer: |
+        With $k = g(c)$, $\phi$ equals 1 where the ratio exceeds $k$ and 0 where it is below $k$, so it is most powerful at its size. Comparing with the constant test $\phi' \equiv w(\theta_1)$ gives $w(\theta_2) \ge w(\theta_1)$.
+      solution: |
+        **Part 1.** Set $k = g(c)$. If $g(T(x)) > k = g(c)$, then
+        $T(x) > c$, because $g$ is non-decreasing, so $\phi(x) = 1$. If
+        $g(T(x)) < k$, then $T(x) < c$ and $\phi(x) = 0$. So $\phi$ rejects
+        wherever the likelihood ratio exceeds $k$ and accepts wherever it falls
+        below $k$. The sufficiency half of the Neyman-Pearson lemma, whose
+        proof only uses that product inequality
+        $(\phi - \phi')(f_{\theta_2} - k f_{\theta_1}) \ge 0$, shows that any
+        such test is most powerful among tests with size at most its own size,
+        $w(\theta_1)$.
+
+        **Part 2.** The constant test $\phi' \equiv w(\theta_1)$ has size
+        $w(\theta_1)$ at $\theta_1$ and power $w(\theta_1)$ at $\theta_2$.
+        Since $\phi$ is most powerful at that size,
+
+        $$w(\theta_2) = \mathbb{E}_{\theta_2}[\phi] \ge \mathbb{E}_{\theta_2}[\phi'] = w(\theta_1)$$
+
+        **Part 3.** By Part 2, $w(\theta) \le w(\theta_0)$ for every
+        $\theta \le \theta_0$, so
+        $\sup_{\theta \le \theta_0} w(\theta) = w(\theta_0)$.
+
+        This is the step that lets Karlin-Rubin fix the cutoff at the boundary
+        point alone. The comparison with a constant test also shows that a most
+        powerful test is never worse than a coin flip at its own level, which is
+        the one-line reason most powerful tests are unbiased.
+
+    - title: "The likelihood ratio, Wald, and score statistics for a proportion"
+      problem: |
+        Let $X \sim \text{Binomial}(n, p)$ and test $H_0: p = p_0$ against
+        $H_1: p \ne p_0$.
+
+        1. Derive the likelihood ratio, Wald, and score statistics in closed
+           form, using the Fisher information $I(p) = n/[p(1-p)]$.
+        2. For $n = 50$, $x = 32$, and $p_0 = 0.5$, compute all three and
+           compare them with $\chi^2_{1,0.05} = 3.841$.
+        3. The exact two-sided binomial $p$-value for these data is $0.065$.
+           Explain what this says about the asymptotic tests.
+      answer: |
+        $W = (\hat p - p_0)^2 n/[\hat p(1-\hat p)] = 4.25$, $S = (\hat p - p_0)^2 n/[p_0(1-p_0)] = 3.92$, and $\text{LR} = 2[x\log(\hat p/p_0) + (n-x)\log((1-\hat p)/(1-p_0))] = 3.97$. All three exceed $3.841$, but the exact test does not reject at 5%.
+      solution: |
+        **Part 1.** The log-likelihood is $\ell(p) = x\log p + (n - x)\log(1-p)$,
+        maximised at $\hat p = x/n$. Its score is
+        $\ell'(p) = x/p - (n-x)/(1-p) = n(\hat p - p)/[p(1-p)]$.
+
+        - The likelihood ratio statistic is
+          $\text{LR} = 2[\ell(\hat p) - \ell(p_0)] = 2[x\log(\hat p/p_0) + (n-x)\log((1-\hat p)/(1-p_0))]$.
+        - The Wald statistic evaluates the information at $\hat p$:
+          $W = (\hat p - p_0)^2 I(\hat p) = n(\hat p - p_0)^2/[\hat p(1-\hat p)]$.
+        - The score statistic evaluates everything at $p_0$:
+          $S = \ell'(p_0)^2/I(p_0) = n(\hat p - p_0)^2/[p_0(1-p_0)]$.
+
+        **Part 2.** With $\hat p = 0.64$ and $(\hat p - p_0)^2 = 0.0196$:
+
+        $$W = \frac{50 \times 0.0196}{0.64 \times 0.36} = 4.253, \qquad S = \frac{50 \times 0.0196}{0.25} = 3.920$$
+
+        $$\text{LR} = 2\left[32\log 1.28 + 18\log 0.72\right] = 2[7.8996 - 5.9131] = 3.973$$
+
+        All three exceed $3.841$, with asymptotic $p$-values $0.039$, $0.048$,
+        and $0.046$.
+
+        **Part 3.** The three statistics agree to first order, but at $n = 50$
+        they differ by more than 8%, and all three reject where the exact
+        binomial test, with $p = 0.065$, does not. The chi-square limit is an
+        approximation to a discrete distribution, and a result this close to the
+        cutoff depends on which approximation you choose. The Wald statistic
+        exceeds the score statistic here because
+        $\hat p(1-\hat p) < p_0(1-p_0) = 1/4$ whenever $\hat p \ne 1/2$.
+  homework:
+    - title: "No uniformly most powerful test for a two-sided normal mean"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\theta, 1)$, and consider
+        $H_0: \theta = 0$ against $H_1: \theta \ne 0$ at level
+        $\alpha \in (0, 1)$. Prove that no uniformly most powerful level-$\alpha$
+        test exists. Then compute the power of the one-sided test
+        $\sqrt n\,\bar X > 1.645$ at an alternative with $\sqrt n\,\theta = -0.5$.
+      hint: "A uniformly most powerful test must be most powerful against $\\theta = 1$ and against $\\theta = -1$, and each of those most powerful tests is essentially unique."
+      answer: |
+        A UMP test would equal $\mathbf 1\{\sqrt n\bar X > z_\alpha\}$ and $\mathbf 1\{\sqrt n\bar X < -z_\alpha\}$ almost everywhere, which is impossible. The one-sided test has power $P(Z > 2.145) \approx 0.016$ at $\sqrt n\theta = -0.5$.
+      solution: |
+        Suppose $\phi$ is uniformly most powerful at level $\alpha$. Its size
+        must be exactly $\alpha$, since otherwise the most powerful test
+        against $\theta = 1$ at size $\alpha$ would beat it.
+
+        Against $\theta_1 = 1$, the likelihood ratio is
+        $\exp\{n\bar x - n/2\}$, a strictly increasing function of $\bar x$
+        whose distribution under $H_0$ is continuous. The Neyman-Pearson test
+        $\phi_+ = \mathbf 1\{\sqrt n\bar X > z_\alpha\}$ is therefore the
+        essentially unique most powerful size-$\alpha$ test, and $\phi$ must
+        equal $\phi_+$ almost everywhere.
+
+        Against $\theta_1 = -1$ the same argument gives
+        $\phi = \phi_- = \mathbf 1\{\sqrt n\bar X < -z_\alpha\}$ almost
+        everywhere. But $\phi_+$ and $\phi_-$ differ on
+        $\{|\sqrt n\bar X| > z_\alpha\}$, which has probability $2\alpha > 0$
+        under $H_0$. This contradiction shows no such $\phi$ exists.
+
+        The power of $\phi_+$ at $\theta$ is $P(Z > z_\alpha - \sqrt n\theta)$.
+        With $z_{0.05} = 1.645$ and $\sqrt n\theta = -0.5$ it is
+        $P(Z > 2.145) = 0.016$, below the size $0.05$.
+
+        The proof rests on uniqueness of the most powerful test. When that
+        uniqueness fails, as it can for families whose support depends on
+        $\theta$, the argument breaks and a two-sided uniformly most powerful
+        test can exist.
+
+    - title: "The randomisation probability for a Bernoulli most powerful test"
+      problem: |
+        Let $X_1, \dots, X_5$ be independent $\text{Bernoulli}(p)$. For the
+        most powerful size-$0.05$ test of $H_0: p = 1/2$ against
+        $H_1: p = 0.8$, which rejects when $T = \sum X_i = 5$ and rejects with
+        probability $\gamma$ when $T = 4$, what is $\gamma$?
+      choices:
+        - "$0.12$"
+        - "$0.32$"
+        - "$0.27$"
+        - "$0.05$"
+      hint: "The size is $P(T = 5) + \\gamma P(T = 4)$ under $H_0$."
+      answer: |
+        A. $\gamma = (0.05 - 1/32)/(5/32) = 0.12$, and the power at $p = 0.8$ is about $0.377$.
+      solution: |
+        The likelihood ratio $(0.8/0.5)^T(0.2/0.5)^{5-T}$ increases in $T$, so
+        the test rejects for large $T$. Under $H_0$,
+        $P(T = 5) = 1/32 = 0.03125$ and $P(T = 4) = 5/32 = 0.15625$.
+
+        Setting the size to $0.05$:
+
+        $$0.03125 + \gamma \times 0.15625 = 0.05 \quad\Longrightarrow\quad \gamma = \frac{0.01875}{0.15625} = 0.12$$
+
+        The power at $p = 0.8$ is
+        $0.8^5 + 0.12 \times 5(0.8)^4(0.2) = 0.32768 + 0.12 \times 0.4096 = 0.3768$.
+
+        Choice B is $0.05/0.15625$, which forgets that $T = 5$ already spends
+        $0.03125$ of the size. Choice C is $0.05/P(T \ge 4)$, and choice D
+        treats $\gamma$ as the level itself.
+
+    - title: "Wald tests depend on the parameterisation"
+      problem: |
+        Let $X_1, \dots, X_{20}$ be independent $\text{Poisson}(\lambda)$ with
+        total count $s = 54$, and test $H_0: \lambda = 2$ against
+        $H_1: \lambda \ne 2$.
+
+        1. Compute the Wald statistic in the $\lambda$ parameterisation,
+           $W_\lambda = n(\hat\lambda - \lambda_0)^2/\hat\lambda$.
+        2. Using the delta method, compute the Wald statistic for the same
+           hypothesis written as $\log\lambda = \log 2$,
+           $W_{\log} = n\hat\lambda(\log\hat\lambda - \log\lambda_0)^2$.
+        3. Compute the likelihood ratio statistic, and show that it is the same
+           in both parameterisations.
+        4. Compare the three with $\chi^2_{1,0.05} = 3.841$.
+      hint: "The information per observation is $1/\\lambda$, and the delta method gives $\\operatorname{Var}(\\log\\hat\\lambda) \\approx 1/(n\\lambda)$."
+      answer: |
+        $W_\lambda = 3.63$, $W_{\log} = 4.86$, and $\text{LR} = 4.41$. The first does not reject at 5%, and the other two do.
+      solution: |
+        Here $\hat\lambda = 54/20 = 2.7$.
+
+        **Part 1.** With $I(\lambda) = n/\lambda$ evaluated at $\hat\lambda$,
+        $W_\lambda = 20 \times 0.7^2/2.7 = 3.630$.
+
+        **Part 2.** For $\eta = \log\lambda$, the delta method gives the
+        information $I(\eta) = I(\lambda)(d\lambda/d\eta)^2 = (n/\lambda)\lambda^2 = n\lambda$.
+        So $W_{\log} = 20 \times 2.7 \times (\log 1.35)^2 = 54 \times 0.09006 = 4.863$.
+
+        **Part 3.** With $\ell(\lambda) = s\log\lambda - n\lambda$ up to a
+        constant,
+
+        $$\text{LR} = 2[\ell(\hat\lambda) - \ell(\lambda_0)] = 2n\left[\hat\lambda\log\frac{\hat\lambda}{\lambda_0} - (\hat\lambda - \lambda_0)\right] = 40[2.7 \times 0.30010 - 0.7] = 4.411$$
+
+        In the $\eta$ parameterisation the likelihood is the same function
+        evaluated at $\lambda = e^\eta$. Its maximum over $\eta$ equals its
+        maximum over $\lambda$, and its value at $\eta_0 = \log 2$ equals its
+        value at $\lambda_0 = 2$, so LR does not change.
+
+        **Part 4.** $W_\lambda = 3.63 < 3.841$ does not reject.
+        $W_{\log} = 4.86$ and $\text{LR} = 4.41$ both reject. The score
+        statistic, $n(\hat\lambda - \lambda_0)^2/\lambda_0 = 4.90$, also rejects.
+
+        The hypotheses $\lambda = 2$ and $\log\lambda = \log 2$ are the same
+        statement, yet the Wald test reaches different decisions for them.
+        Report the likelihood ratio when a result is this close to the cutoff.
+
+    - title: "A two-sided uniformly most powerful test for a uniform endpoint"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $\text{Uniform}(0, \theta)$, and
+        consider $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$
+        at level $\alpha$. Let $\phi$ reject when $X_{(n)} > \theta_0$ or
+        $X_{(n)} \le \theta_0\alpha^{1/n}$.
+
+        1. Show that $\phi$ has size $\alpha$.
+        2. Prove that for every $\theta > \theta_0$ no level-$\alpha$ test has
+           power above $1 - (1-\alpha)(\theta_0/\theta)^n$, and that $\phi$
+           attains it.
+        3. Prove that for every $\theta < \theta_0$ no level-$\alpha$ test has
+           power above $\min\{1, \alpha(\theta_0/\theta)^n\}$, and that $\phi$
+           attains it.
+        4. Explain why this does not contradict the argument that two-sided
+           problems have no uniformly most powerful test.
+      hint: "On $\\{X_{(n)} \\le \\min(\\theta, \\theta_0)\\}$ the density under $\\theta$ is a constant multiple of the density under $\\theta_0$."
+      answer: |
+        $\phi$ attains the most powerful bound on both sides, so it is uniformly most powerful for the two-sided alternative. This is possible because the one-sided most powerful tests here are not unique.
+      solution: |
+        Write $f_\theta$ for the joint density, which equals $\theta^{-n}$ when
+        $0 < X_{(n)} \le \theta$.
+
+        **Part 1.** $P_{\theta_0}(X_{(n)} > \theta_0) = 0$ and
+        $P_{\theta_0}(X_{(n)} \le \theta_0\alpha^{1/n}) = \alpha$.
+
+        **Part 2.** Take $\theta > \theta_0$ and any test $\psi$ with
+        $\mathbb{E}_{\theta_0}\psi \le \alpha$. On $\{X_{(n)} \le \theta_0\}$,
+        $f_\theta = (\theta_0/\theta)^n f_{\theta_0}$. Split the power:
+
+        $$\mathbb{E}_\theta\psi \le (\theta_0/\theta)^n\,\mathbb{E}_{\theta_0}\psi + P_\theta(X_{(n)} > \theta_0) \le \alpha(\theta_0/\theta)^n + 1 - (\theta_0/\theta)^n$$
+
+        For $\phi$, the first region contributes
+        $P_\theta(X_{(n)} \le \theta_0\alpha^{1/n}) = \alpha(\theta_0/\theta)^n$
+        and the second contributes $1 - (\theta_0/\theta)^n$, so equality holds.
+
+        **Part 3.** Take $\theta < \theta_0$. The density $f_\theta$ vanishes
+        unless $X_{(n)} \le \theta$, where it equals $(\theta_0/\theta)^n f_{\theta_0}$.
+        So $\mathbb{E}_\theta\psi \le (\theta_0/\theta)^n\alpha$, and also
+        $\mathbb{E}_\theta\psi \le 1$. For $\phi$,
+        $P_\theta(X_{(n)} \le \theta_0\alpha^{1/n}) = \min\{1, \alpha(\theta_0/\theta)^n\}$.
+        With $n = 3$ and $\alpha = 0.05$, $\phi$ has power $0.4$ at
+        $\theta = 0.5\theta_0$ and $0.450$ at $\theta = 1.2\theta_0$, matching
+        the bounds and a simulation.
+
+        **Part 4.** The usual argument says the most powerful test against
+        $\theta > \theta_0$ must reject only for large values of the
+        statistic. That holds when the most powerful test is essentially
+        unique, as in an exponential family. Here the likelihood ratio is
+        constant on $\{X_{(n)} \le \theta_0\}$, so any size-$\alpha$ region
+        inside that set, combined with $\{X_{(n)} > \theta_0\}$, is most
+        powerful against $\theta > \theta_0$. Choosing the region at the bottom
+        also serves $\theta < \theta_0$. The no-UMP result for two-sided
+        alternatives is a theorem about families such as the exponential
+        families, not a law for every model.
+
+    - title: "Properties of the likelihood ratio, Wald, and score tests"
+      problem: |
+        Consider testing $H_0: \theta = \theta_0$ with the likelihood ratio,
+        Wald, and score statistics in a model with log-likelihood
+        $\ell(\theta)$. Select all that apply.
+      choices:
+        - "The likelihood ratio statistic takes the same value under any smooth one-to-one reparameterisation of $\\theta$."
+        - "The score statistic requires only the maximum likelihood estimate under $H_0$."
+        - "When testing that a variance component equals 0, $-2\\log\\lambda$ converges to $\\chi^2_1$ under the usual conditions."
+        - "The Wald statistic requires only the maximum likelihood estimate under $H_0$."
+      hint: "Ask for each statistic which fitted model it needs, and whether the null value lies inside the parameter space."
+      answer: |
+        A and B.
+      solution: |
+        **A is correct.** $\text{LR} = 2[\sup_\Theta \ell - \sup_{\Theta_0} \ell]$
+        depends only on the values of the likelihood function, and a
+        one-to-one relabelling of $\theta$ changes neither supremum.
+
+        **B is correct.** $S = \ell'(\theta_0)^\top I(\theta_0)^{-1}\ell'(\theta_0)$
+        is evaluated entirely at the null value, which for a composite null
+        means the restricted estimate. This is why the score test is cheap when
+        the alternative model is hard to fit.
+
+        **C is wrong.** A variance of 0 sits on the boundary of the parameter
+        space, which violates the interior condition in Wilks' theorem. The
+        unrestricted estimate hits the boundary with positive probability, and
+        the limit is a mixture with an atom at 0, close to an equal mixture of
+        a point mass at 0 and $\chi^2_1$ for a single variance component.
+
+        **D is wrong.** The Wald statistic
+        $(\hat\theta - \theta_0)^\top I(\hat\theta)(\hat\theta - \theta_0)$
+        uses the unrestricted estimate $\hat\theta$, which is why it is cheap
+        when the null model is the awkward one to fit.
+
+        Choosing among the three is a trade between computational cost and
+        finite-sample behaviour; only the likelihood ratio is free of the
+        choice of coordinates.

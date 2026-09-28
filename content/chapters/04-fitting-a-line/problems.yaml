@@ -1,0 +1,631 @@
+undergrad:
+  classwork:
+    - title: "Fitting a least squares line from summary sums"
+      problem: |
+        For $n = 12$ market stalls, $x$ is the number of hours open on a Saturday
+        and $y$ is the takings in hundreds of pounds. You have the following
+        sums: $\sum x_i = 48$, $\sum y_i = 90$, $\sum x_i^2 = 240$,
+        $\sum y_i^2 = 780$, and $\sum x_i y_i = 420$.
+
+        1. Find the least squares line $\hat y = \hat\beta_0 + \hat\beta_1 x$.
+        2. Predict the takings of a stall open for 6 hours.
+        3. Find $R^2$, the residual sum of squares, $\hat\sigma^2$, and the
+           standard error of $\hat\beta_1$.
+      answer: |
+        $\hat y = 2.5 + 1.25x$, so the prediction at $x = 6$ is 10, which is £1,000. $R^2 = 5/7 \approx 0.714$, $\text{RSS} = 30$, $\hat\sigma^2 = 3$, and $\operatorname{SE}(\hat\beta_1) = 0.25$.
+      solution: |
+        **Corrected sums.**
+
+        $$S_{xx} = 240 - \frac{48^2}{12} = 48, \qquad S_{xy} = 420 - \frac{48 \times 90}{12} = 60, \qquad S_{yy} = 780 - \frac{90^2}{12} = 105$$
+
+        **Line.** $\hat\beta_1 = S_{xy}/S_{xx} = 60/48 = 1.25$. The means are
+        $\bar x = 4$ and $\bar y = 7.5$, so
+        $\hat\beta_0 = 7.5 - 1.25 \times 4 = 2.5$.
+
+        **Prediction.** $\hat y(6) = 2.5 + 1.25 \times 6 = 10$.
+
+        **Fit.** $R^2 = \frac{S_{xy}^2}{S_{xx}S_{yy}} = \frac{3600}{5040} = \frac{5}{7} \approx 0.714$.
+        The explained sum of squares is $\hat\beta_1 S_{xy} = 75$, so
+        $\text{RSS} = S_{yy} - \hat\beta_1 S_{xy} = 105 - 75 = 30$.
+
+        **Error variance and standard error.** $\hat\sigma^2 = 30/(12 - 2) = 3$,
+        and $\operatorname{SE}(\hat\beta_1) = \sqrt{\hat\sigma^2/S_{xx}} = \sqrt{3/48} = 0.25$.
+
+        The identity $\text{RSS} = S_{yy} - \hat\beta_1 S_{xy}$ means you never
+        need the individual residuals to measure the fit, which is why the
+        practice sets can give only five sums.
+    - title: "Identifying the two regression lines and recovering r"
+      problem: |
+        For a set of paired data, the two least squares regression lines are
+        $4x - 5y + 10 = 0$ and $20x - 9y - 110 = 0$. The standard deviation of
+        $x$ is 3.
+
+        1. Decide which line is the regression of $y$ on $x$ and which is the
+           regression of $x$ on $y$.
+        2. Find $\bar x$, $\bar y$, the correlation $r$, and the standard
+           deviation of $y$.
+      answer: |
+        The line $y = 0.8x + 2$ is $y$ on $x$ and $x = 0.45y + 5.5$ is $x$ on $y$. Then $\bar x = \bar y = 10$, $r = 0.6$, and $s_y = 4$.
+      solution: |
+        **Two readings.** Each line can be solved for $y$ or for $x$, which gives
+        two readings:
+
+        - Reading 1: $y = 0.8x + 2$ is $y$ on $x$ with $b_{yx} = 0.8$, and
+          $x = 0.45y + 5.5$ is $x$ on $y$ with $b_{xy} = 0.45$.
+        - Reading 2: $x = 1.25y - 2.5$ is $x$ on $y$ with $b_{xy} = 1.25$, and
+          $y = \frac{20}{9}x - \frac{110}{9}$ is $y$ on $x$ with
+          $b_{yx} = 20/9$.
+
+        **Which reading.** Since $b_{yx} = r s_y/s_x$ and $b_{xy} = r s_x/s_y$,
+        the product is $b_{yx}b_{xy} = r^2 \le 1$. Reading 2 gives
+        $1.25 \times 20/9 \approx 2.78 > 1$, which is impossible. Reading 1 gives
+        $0.8 \times 0.45 = 0.36$, so reading 1 is correct.
+
+        **Means.** Both lines pass through $(\bar x, \bar y)$. Substitute
+        $y = 0.8x + 2$ into $x = 0.45y + 5.5$: $x = 0.36x + 0.9 + 5.5$, so
+        $0.64x = 6.4$ and $\bar x = 10$. Then $\bar y = 0.8 \times 10 + 2 = 10$.
+
+        **Correlation.** $r^2 = 0.36$, and $r$ has the sign shared by both
+        slopes, which is positive, so $r = 0.6$.
+
+        **Spread of $y$.** $b_{yx} = r s_y/s_x$ gives $0.8 = 0.6 s_y/3$, so
+        $s_y = 4$. As a check, $b_{xy} = 0.6 \times 3/4 = 0.45$.
+
+        Both slopes carry the sign of $r$ and their product is $r^2$, and those
+        two facts are all you need to tell the lines apart.
+    - title: "Residuals, their constraints, and the variance partition"
+      problem: |
+        Five observations are $(x, y) = (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)$.
+
+        1. Fit the least squares line and list the fitted values and residuals.
+        2. Verify that $\sum e_i = 0$ and $\sum x_i e_i = 0$.
+        3. Compute SST, SSE, SSR, and $R^2$, and check that $R^2 = r^2$.
+        4. Compute $\hat\sigma^2$.
+      answer: |
+        $\hat y = 2.2 + 0.6x$, with residuals $-0.8, 0.6, 1.0, -0.6, -0.2$. SST $= 6$, SSE $= 2.4$, SSR $= 3.6$, $R^2 = r^2 = 0.6$, and $\hat\sigma^2 = 0.8$.
+      solution: |
+        **Fit.** $\bar x = 3$ and $\bar y = 4$. The deviations are
+        $x_i - \bar x = -2, -1, 0, 1, 2$ and $y_i - \bar y = -2, 0, 1, 0, 1$. So
+        $S_{xx} = 10$, $S_{xy} = 4 + 0 + 0 + 0 + 2 = 6$, and $S_{yy} = 6$. Then
+        $\hat\beta_1 = 0.6$ and $\hat\beta_0 = 4 - 1.8 = 2.2$.
+
+        **Fitted values and residuals.** The fitted values are 2.8, 3.4, 4.0,
+        4.6, and 5.2, so the residuals are $-0.8$, $0.6$, $1.0$, $-0.6$, and
+        $-0.2$.
+
+        **Constraints.** $\sum e_i = -0.8 + 0.6 + 1.0 - 0.6 - 0.2 = 0$ and
+        $\sum x_i e_i = -0.8 + 1.2 + 3.0 - 2.4 - 1.0 = 0$. These are the two
+        normal equations, and they are why the residuals carry only $n - 2 = 3$
+        degrees of freedom.
+
+        **Partition.** $\text{SST} = S_{yy} = 6$. $\text{SSE} = 0.64 + 0.36 + 1 + 0.36 + 0.04 = 2.4$.
+        $\text{SSR} = 6 - 2.4 = 3.6$, which matches $\hat\beta_1 S_{xy} = 0.6 \times 6$.
+        So $R^2 = 3.6/6 = 0.6$, and $r^2 = S_{xy}^2/(S_{xx}S_{yy}) = 36/60 = 0.6$.
+
+        **Error variance.** $\hat\sigma^2 = 2.4/(5 - 2) = 0.8$.
+
+        Checking $\sum e_i = 0$ and $\sum x_ie_i = 0$ catches almost every
+        arithmetic slip in a hand-fitted line, because a wrong slope or
+        intercept breaks at least one of them.
+  homework:
+    - title: "Predicting from a fitted line"
+      problem: |
+        A simple linear regression with unknown intercept and slope is fitted by
+        least squares to the following data:
+
+        | $x$ | $-1$ | 0 | 1 | 2 | 3 |
+        |---|---|---|---|---|---|
+        | $y$ | 4 | 6 | 7 | 9 | 12 |
+
+        What is the predicted value of $y$ at $x = 6$?
+      choices:
+        - "$19.0$"
+        - "$17.1$"
+        - "$22.8$"
+        - "$11.4$"
+      hint: "Compute $\\bar x$, $\\bar y$, $S_{xx}$, and $S_{xy}$ before anything else."
+      answer: |
+        B. The line is $\hat y = 5.7 + 1.9x$, so $\hat y(6) = 17.1$.
+      solution: |
+        **Means.** $\bar x = 5/5 = 1$ and $\bar y = 38/5 = 7.6$.
+
+        **Sums.** The $x$ deviations are $-2, -1, 0, 1, 2$, so $S_{xx} = 10$. The
+        $y$ deviations are $-3.6, -1.6, -0.6, 1.4, 4.4$, so
+        $S_{xy} = 7.2 + 1.6 + 0 + 1.4 + 8.8 = 19$.
+
+        **Line.** $\hat\beta_1 = 19/10 = 1.9$ and
+        $\hat\beta_0 = 7.6 - 1.9 \times 1 = 5.7$.
+
+        **Prediction.** $\hat y(6) = 5.7 + 1.9 \times 6 = 17.1$.
+
+        The distractors come from specific slips. 19.0 uses $\bar y$ as the
+        intercept, 22.8 fits a line through the origin with slope
+        $\sum x_iy_i/\sum x_i^2 = 3.8$, and 11.4 drops the intercept. The
+        prediction at $x = 6$ also lies well outside the observed range of $x$,
+        so it leans on the straight-line assumption more than any fitted value
+        does.
+    - title: "Reading means, correlation, and predictions off two lines"
+      problem: |
+        Based on $n = 8$ observations, the least squares regression line of $y$
+        on $x$ is $x + 2y = 16$, and the regression line of $x$ on $y$ is
+        $25x + 18y = 208$. Which statements are true? Select all that apply.
+      choices:
+        - "The sample correlation is $r = -0.6$."
+        - "$\\sum_{i=1}^8 x_i = 32$."
+        - "$S_{yy}/S_{xx} = 1.44$."
+        - "The least squares prediction of $x$ for an observation with $y = 10$ is $1.12$."
+      hint: "Solve the two lines together for the means, and multiply the two slopes to get $r^2$."
+      answer: |
+        A, B, and D.
+      solution: |
+        **Slopes.** From $x + 2y = 16$, $y = 8 - 0.5x$, so $b_{yx} = -0.5$. From
+        $25x + 18y = 208$, $x = 8.32 - 0.72y$, so $b_{xy} = -0.72$.
+
+        **A.** $r^2 = b_{yx}b_{xy} = 0.36$, and $r$ shares the negative sign of
+        both slopes, so $r = -0.6$. True.
+
+        **B.** Solve the two equations together. From the first, $x = 16 - 2y$;
+        substitute into the second: $400 - 50y + 18y = 208$, so $y = 6$ and
+        $x = 4$. So $\bar x = 4$ and $\sum x_i = 8 \times 4 = 32$. True.
+
+        **C.** $b_{yx}/b_{xy} = (r s_y/s_x)/(r s_x/s_y) = s_y^2/s_x^2 = S_{yy}/S_{xx}$.
+        So $S_{yy}/S_{xx} = 0.5/0.72 \approx 0.694$, and the ratio 1.44 is
+        $S_{xx}/S_{yy}$. False.
+
+        **D.** Predicting $x$ from $y$ uses the $x$ on $y$ line:
+        $x = 8.32 - 0.72 \times 10 = 1.12$. True. Inverting the $y$ on $x$ line
+        instead gives $x = 16 - 20 = -4$, which is the most common error with
+        two regression lines.
+
+        The two lines answer two different questions, and each prediction has
+        to use the line that minimises errors in the variable being predicted.
+    - title: "Least squares through the origin"
+      problem: |
+        A spring is loaded with weights $x_i$ of 1, 2, 3, and 4 kg, and its
+        extension $y_i$ is 3, 5, 10, and 12 mm. Physics says the line passes
+        through the origin, so you fit $Y_i = \beta x_i + \varepsilon_i$ with
+        independent errors of mean 0 and variance $\sigma^2$.
+
+        1. Derive the least squares estimator $\hat\beta$, and show it is
+           unbiased with $\operatorname{Var}(\hat\beta) = \sigma^2/\sum x_i^2$.
+        2. Compute $\hat\beta$ and the residuals.
+        3. Show that $\sum x_i e_i = 0$ but $\sum e_i \ne 0$, and explain the
+           difference from a fit with an intercept.
+      hint: "Minimise $\\sum_i (y_i - \\beta x_i)^2$ over the single parameter $\\beta$."
+      answer: |
+        $\hat\beta = \sum x_iy_i/\sum x_i^2 = 91/30 \approx 3.033$ mm per kg. The residuals are about $-0.033, -1.067, 0.900, -0.133$, which sum to $-1/3$, while $\sum x_ie_i = 0$.
+      solution: |
+        **Estimator.** Setting $\frac{d}{d\beta}\sum_i(y_i - \beta x_i)^2 = -2\sum_i x_i(y_i - \beta x_i) = 0$
+        gives $\hat\beta = \sum_i x_iy_i/\sum_i x_i^2$.
+
+        **Mean and variance.** $\hat\beta = \sum_i c_iY_i$ with
+        $c_i = x_i/\sum_j x_j^2$. Then
+        $\mathbb{E}[\hat\beta] = \beta\sum_i c_ix_i = \beta$, and by independence
+        $\operatorname{Var}(\hat\beta) = \sigma^2\sum_i c_i^2 = \sigma^2/\sum_i x_i^2$.
+
+        **Numbers.** $\sum x_iy_i = 3 + 10 + 30 + 48 = 91$ and
+        $\sum x_i^2 = 30$, so $\hat\beta = 91/30 \approx 3.033$. The fitted
+        values are $3.033, 6.067, 9.100, 12.133$, and the residuals are
+        $-0.033, -1.067, 0.900, -0.133$.
+
+        **Constraints.** $\sum x_ie_i = 0$ is the single normal equation, and it
+        holds exactly. $\sum e_i = -1/3 \ne 0$: with no intercept there is no
+        normal equation $\sum e_i = 0$, because nothing in the model can shift
+        the line up or down. The identity SST = SSR + SSE with SST centred at
+        $\bar y$ fails for the same reason, so $R^2$ from a no-intercept fit is
+        not comparable with $R^2$ from an ordinary fit.
+
+        Dropping the intercept is a modelling claim, and here the free fit
+        $\hat y = -0.5 + 3.2x$ has an intercept close enough to zero that the
+        claim looks reasonable.
+    - title: "Variance and covariance of the intercept and slope"
+      problem: |
+        In the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with independent
+        errors of mean 0 and variance $\sigma^2$, write
+        $\hat\beta_1 = \sum_i c_iY_i$ with $c_i = (x_i - \bar x)/S_{xx}$.
+
+        1. Show that $\operatorname{Cov}(\bar Y, \hat\beta_1) = 0$.
+        2. Use part 1 to derive
+           $\operatorname{Var}(\hat\beta_0) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{S_{xx}}\right)$ and
+           $\operatorname{Cov}(\hat\beta_0, \hat\beta_1) = -\bar x\sigma^2/S_{xx}$.
+        3. Evaluate $\operatorname{Var}(\hat\beta_1)$, $\operatorname{Var}(\hat\beta_0)$,
+           the covariance, and the correlation for $x = 2, 4, 6, 8, 10$ and
+           $\sigma^2 = 4$.
+      hint: "$\\bar Y = \\sum_i Y_i/n$ is also a weighted sum of the $Y_i$, with weights $1/n$."
+      answer: |
+        $\operatorname{Var}(\hat\beta_1) = 0.1$, $\operatorname{Var}(\hat\beta_0) = 4.4$, $\operatorname{Cov}(\hat\beta_0, \hat\beta_1) = -0.6$, and the correlation is about $-0.905$.
+      solution: |
+        **Part 1.** For independent $Y_i$ with common variance,
+        $\operatorname{Cov}\left(\sum_i a_iY_i, \sum_i b_iY_i\right) = \sigma^2\sum_i a_ib_i$.
+        With $a_i = 1/n$ and $b_i = c_i$, this is
+        $\frac{\sigma^2}{n}\sum_i c_i = 0$, since $\sum_i (x_i - \bar x) = 0$.
+
+        **Part 2.** $\hat\beta_0 = \bar Y - \bar x\hat\beta_1$. The covariance
+        term vanishes by part 1, so
+
+        $$\operatorname{Var}(\hat\beta_0) = \operatorname{Var}(\bar Y) + \bar x^2\operatorname{Var}(\hat\beta_1) = \frac{\sigma^2}{n} + \frac{\bar x^2\sigma^2}{S_{xx}}$$
+
+        and
+
+        $$\operatorname{Cov}(\hat\beta_0, \hat\beta_1) = \operatorname{Cov}(\bar Y, \hat\beta_1) - \bar x\operatorname{Var}(\hat\beta_1) = -\frac{\bar x\sigma^2}{S_{xx}}$$
+
+        **Part 3.** $\bar x = 6$ and $S_{xx} = 16 + 4 + 0 + 4 + 16 = 40$. Then
+        $\operatorname{Var}(\hat\beta_1) = 4/40 = 0.1$,
+        $\operatorname{Var}(\hat\beta_0) = 4(0.2 + 36/40) = 4.4$, and
+        $\operatorname{Cov}(\hat\beta_0, \hat\beta_1) = -6 \times 4/40 = -0.6$. The
+        correlation is $-0.6/\sqrt{4.4 \times 0.1} = -0.6/0.6633 \approx -0.905$.
+
+        The strong negative correlation comes from $\bar x$ sitting far from 0:
+        a steeper fitted slope must be paired with a lower intercept to keep the
+        line through $(\bar x, \bar y)$. Centring $x$ at its mean makes the
+        covariance zero.
+    - title: "Predicting the midterm from the final"
+      problem: |
+        In a large class, midterm scores have mean 60 and standard deviation 10,
+        final scores have mean 65 and standard deviation 12, and the correlation
+        between them is 0.5. A student who scored 80 on the midterm has a
+        predicted final of 77 from the regression of final on midterm. Another
+        student scored 77 on the final. What is the least squares prediction of
+        that student's midterm score?
+      choices:
+        - "$80$"
+        - "$65$"
+        - "$70$"
+        - "$77$"
+      hint: "Work in $z$-scores: the prediction multiplies the $z$-score of the predictor by $r$."
+      answer: |
+        B. The predicted midterm is 65.
+      solution: |
+        **Check the given prediction.** The midterm score 80 has
+        $z = (80 - 60)/10 = 2$. The regression of final on midterm predicts
+        $z = 0.5 \times 2 = 1$, which is $65 + 12 = 77$.
+
+        **Reverse prediction.** The final score 77 has $z = (77 - 65)/12 = 1$.
+        The regression of midterm on final predicts $z = 0.5 \times 1 = 0.5$,
+        which is a midterm of $60 + 0.5 \times 10 = 65$.
+
+        **Why not 80.** Inverting the first line gives 80, but that line
+        minimises errors in the final, not the midterm. Each regression pulls
+        its prediction towards the mean of the variable it predicts, so going
+        there and back does not return you to the start: $80 \to 77 \to 65$.
+
+        This is regression to the mean in both directions at once. Top midterm
+        students are predicted to do less well on the final, and top final
+        students are predicted to have done less well on the midterm, with no
+        contradiction, because $|r| < 1$.
+postgrad:
+  classwork:
+    - title: "The two regression lines, their product, and the angle between them"
+      problem: |
+        For paired data with $s_x, s_y > 0$ and sample correlation $r \ne 0$,
+        let $b_{yx}$ and $b_{xy}$ be the least squares slopes of $y$ on $x$ and
+        of $x$ on $y$.
+
+        1. Prove that $b_{yx}b_{xy} = r^2$ and that the two slopes have the same
+           sign.
+        2. Prove that the two lines coincide if and only if $|r| = 1$.
+        3. Show that the acute angle $\theta$ between the lines satisfies
+           $\tan\theta = \frac{1 - r^2}{|r|}\cdot\frac{s_xs_y}{s_x^2 + s_y^2}$,
+           and evaluate it for $r = 0.6$, $s_x = 3$, and $s_y = 4$.
+      answer: |
+        $b_{yx}b_{xy} = S_{xy}^2/(S_{xx}S_{yy}) = r^2$. Both lines pass through $(\bar x, \bar y)$ and have $(x, y)$-plane slopes $rs_y/s_x$ and $s_y/(rs_x)$, which are equal exactly when $r^2 = 1$. For the given values, $\tan\theta = 0.512$.
+      solution: |
+        **Product and sign.** $b_{yx} = S_{xy}/S_{xx}$ and
+        $b_{xy} = S_{xy}/S_{yy}$, so $b_{yx}b_{xy} = S_{xy}^2/(S_{xx}S_{yy}) = r^2$.
+        Both slopes have the sign of $S_{xy}$, which is the sign of $r$.
+
+        **Slopes in one plane.** Draw both lines in the $(x, y)$ plane. The
+        $y$ on $x$ line has slope $m_1 = b_{yx} = rs_y/s_x$. The $x$ on $y$ line
+        is $x - \bar x = b_{xy}(y - \bar y)$, so its slope as a function of $x$
+        is $m_2 = 1/b_{xy} = s_y/(rs_x)$. Both lines pass through
+        $(\bar x, \bar y)$ by the first normal equation.
+
+        **Coincidence.** Two lines through a common point coincide exactly when
+        their slopes agree. $m_1 = m_2$ means $rs_y/s_x = s_y/(rs_x)$, which is
+        $r^2 = 1$.
+
+        **Angle.** For two lines with slopes $m_1$ and $m_2$,
+        $\tan\theta = \left|\frac{m_2 - m_1}{1 + m_1m_2}\right|$. Here
+        $m_2 - m_1 = \frac{s_y}{s_x}\cdot\frac{1 - r^2}{r}$ and
+        $1 + m_1m_2 = 1 + s_y^2/s_x^2 = (s_x^2 + s_y^2)/s_x^2$. Dividing,
+
+        $$\tan\theta = \frac{1 - r^2}{|r|}\cdot\frac{s_ys_x}{s_x^2 + s_y^2}$$
+
+        **Numbers.** $\frac{0.64}{0.6}\cdot\frac{12}{25} = 1.0667 \times 0.48 = 0.512$.
+
+        As $|r| \to 1$ the angle closes to 0, and as $r \to 0$ it opens towards
+        a right angle, where the $y$ on $x$ line is horizontal at $\bar y$ and
+        the $x$ on $y$ line is vertical at $\bar x$: each predicts its own mean
+        whatever the other variable does.
+    - title: "Leverage in simple linear regression"
+      problem: |
+        In simple linear regression with an intercept, $n \ge 3$, and not all
+        $x_i$ equal, the hat matrix has diagonal entries
+        $h_{ii} = \frac{1}{n} + \frac{(x_i - \bar x)^2}{S_{xx}}$.
+
+        1. Prove that $\sum_i h_{ii} = 2$ and that $1/n \le h_{ii} \le 1$.
+        2. Prove that $\operatorname{Var}(e_i) = \sigma^2(1 - h_{ii})$ under
+           independent errors with common variance $\sigma^2$.
+        3. For $x = 1, 2, 3, 4, 10$, compute every $h_{ii}$ and
+           $\operatorname{Var}(e_5)/\sigma^2$, and explain what the result says
+           about the point at $x = 10$.
+      answer: |
+        $\sum h_{ii} = 1 + S_{xx}/S_{xx} = 2$, and $h_{ii} = \operatorname{Var}(\hat y_i)/\sigma^2 \le 1$. The leverages are $0.38, 0.28, 0.22, 0.20, 0.92$, and $\operatorname{Var}(e_5) = 0.08\sigma^2$.
+      solution: |
+        **Trace.** $\sum_i h_{ii} = n \cdot \frac{1}{n} + \frac{\sum_i (x_i - \bar x)^2}{S_{xx}} = 1 + 1 = 2$,
+        the number of fitted parameters.
+
+        **Lower bound.** The second term is non-negative, so $h_{ii} \ge 1/n$,
+        with equality at $x_i = \bar x$.
+
+        **Residual variance.** $e_i = Y_i - \hat Y_i$ and
+        $\hat Y_i = \sum_j h_{ij}Y_j$, with
+        $h_{ij} = \frac{1}{n} + \frac{(x_i - \bar x)(x_j - \bar x)}{S_{xx}}$. So
+        $\operatorname{Cov}(Y_i, \hat Y_i) = \sigma^2h_{ii}$ and
+        $\operatorname{Var}(\hat Y_i) = \sigma^2\sum_j h_{ij}^2$. Expanding and
+        using $\sum_j (x_j - \bar x) = 0$ gives
+        $\sum_j h_{ij}^2 = \frac{1}{n} + \frac{(x_i - \bar x)^2}{S_{xx}} = h_{ii}$.
+        Therefore
+
+        $$\operatorname{Var}(e_i) = \sigma^2 - 2\sigma^2h_{ii} + \sigma^2h_{ii} = \sigma^2(1 - h_{ii})$$
+
+        **Upper bound.** A variance is non-negative, so $h_{ii} \le 1$.
+
+        **Numbers.** $\bar x = 4$ and $S_{xx} = 9 + 4 + 1 + 0 + 36 = 50$, so
+        $h_{ii} = 0.2 + (x_i - 4)^2/50$ gives $0.38, 0.28, 0.22, 0.20$, and
+        $0.92$. They sum to 2. For the fifth point,
+        $\operatorname{Var}(e_5) = 0.08\sigma^2$.
+
+        The point at $x = 10$ drags the line so close to itself that its
+        residual has less than a tenth of the error variance, so a small
+        residual there is evidence of leverage, not of a good fit. This is why
+        diagnostics standardise each residual by $\sqrt{1 - h_{ii}}$.
+    - title: "Best linear predictor of a curved conditional mean"
+      problem: |
+        Let $X \sim \text{Uniform}(0, 1)$ and $Y = X^2 + \varepsilon$, where
+        $\varepsilon$ is independent of $X$ with mean 0 and variance $\sigma^2$.
+
+        1. Find $\mathbb{E}[Y \mid X]$ and its mean squared prediction error.
+        2. Find the best linear predictor $L(X) = a + bX$, the one minimising
+           $\mathbb{E}[(Y - a - bX)^2]$.
+        3. Find the extra mean squared error the linear predictor pays over
+           $\mathbb{E}[Y \mid X]$.
+      answer: |
+        $\mathbb{E}[Y \mid X] = X^2$, with error $\sigma^2$. The best linear predictor is $L(X) = X - 1/6$, and it pays an extra $1/180 \approx 0.0056$ in mean squared error.
+      solution: |
+        **Conditional mean.** By independence,
+        $\mathbb{E}[Y \mid X] = X^2 + \mathbb{E}[\varepsilon] = X^2$, and its
+        error is $\mathbb{E}[\varepsilon^2] = \sigma^2$.
+
+        **Best linear predictor.** Setting the derivatives of
+        $\mathbb{E}[(Y - a - bX)^2]$ to zero gives the population normal
+        equations, whose solution is $b = \operatorname{Cov}(X, Y)/\operatorname{Var}(X)$
+        and $a = \mathbb{E}[Y] - b\,\mathbb{E}[X]$. With
+        $\mathbb{E}[X^k] = 1/(k+1)$:
+        $\operatorname{Cov}(X, Y) = \operatorname{Cov}(X, X^2) = 1/4 - 1/6 = 1/12$
+        and $\operatorname{Var}(X) = 1/12$, so $b = 1$. Then
+        $a = 1/3 - 1/2 = -1/6$.
+
+        **Extra error.** Using the decomposition from the chapter,
+        $\mathbb{E}[(Y - L(X))^2] = \sigma^2 + \mathbb{E}[(X^2 - X + 1/6)^2]$.
+        Expand the square:
+
+        $$\int_0^1\left(x^4 - 2x^3 + \tfrac{4}{3}x^2 - \tfrac{1}{3}x + \tfrac{1}{36}\right)dx = \frac{1}{5} - \frac{1}{2} + \frac{4}{9} - \frac{1}{6} + \frac{1}{36} = \frac{1}{180}$$
+
+        The line misses the curve by a root-mean-square gap of
+        $1/\sqrt{180} \approx 0.075$, small because $x^2$ is nearly straight on
+        $[0, 1]$.
+
+        Least squares on a large sample estimates $L$, not $X^2$, whatever the
+        sample size; the gap between the two is a bias of the model class, not a
+        sampling error.
+  homework:
+    - title: "Gauss-Markov for the slope by Cauchy-Schwarz"
+      problem: |
+        In the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with
+        uncorrelated errors of mean 0 and common variance $\sigma^2$, and not
+        all $x_i$ equal, consider linear estimators $\tilde\beta_1 = \sum_i c_iY_i$.
+
+        1. Show that $\tilde\beta_1$ is unbiased for $\beta_1$, for every
+           $\beta_0$ and $\beta_1$, if and only if $\sum_i c_i = 0$ and
+           $\sum_i c_ix_i = 1$.
+        2. Prove that every such estimator has
+           $\operatorname{Var}(\tilde\beta_1) \ge \sigma^2/S_{xx}$, with equality
+           only for the least squares weights.
+        3. For $x = 1, 2, 3, 4, 5$, compute the efficiency of the endpoint
+           estimator $(Y_5 - Y_1)/(x_5 - x_1)$ relative to least squares.
+      hint: "Under the constraints, $\\sum_i c_i(x_i - \\bar x) = 1$; apply Cauchy-Schwarz to this sum."
+      answer: |
+        Unbiasedness is equivalent to $\sum c_i = 0$ and $\sum c_ix_i = 1$. Cauchy-Schwarz gives $\sum c_i^2 \ge 1/S_{xx}$, with equality only at $c_i = (x_i - \bar x)/S_{xx}$. The endpoint estimator has variance $\sigma^2/8$ against $\sigma^2/10$, an efficiency of $0.8$.
+      solution: |
+        **Unbiasedness.** $\mathbb{E}[\tilde\beta_1] = \beta_0\sum_i c_i + \beta_1\sum_i c_ix_i$.
+        This equals $\beta_1$ for every $(\beta_0, \beta_1)$ exactly when the
+        coefficient of $\beta_0$ is 0 and that of $\beta_1$ is 1.
+
+        **Lower bound.** Under the constraints,
+        $\sum_i c_i(x_i - \bar x) = \sum_i c_ix_i - \bar x\sum_i c_i = 1$. By
+        Cauchy-Schwarz,
+
+        $$1 = \left(\sum_i c_i(x_i - \bar x)\right)^2 \le \sum_i c_i^2 \cdot \sum_i (x_i - \bar x)^2 = S_{xx}\sum_i c_i^2$$
+
+        Since the errors are uncorrelated with common variance,
+        $\operatorname{Var}(\tilde\beta_1) = \sigma^2\sum_i c_i^2 \ge \sigma^2/S_{xx}$.
+
+        **Equality.** Cauchy-Schwarz is tight only when
+        $c_i = \lambda(x_i - \bar x)$ for a constant $\lambda$. The constraint
+        $\sum_i c_i(x_i - \bar x) = 1$ forces $\lambda = 1/S_{xx}$, which gives
+        the least squares weights, and those satisfy $\sum_i c_i = 0$.
+
+        **Endpoint estimator.** Its weights are $c_1 = -1/4$, $c_5 = 1/4$, and 0
+        elsewhere. They satisfy both constraints, so it is unbiased, with
+        variance $\sigma^2(1/16 + 1/16) = \sigma^2/8$. Least squares has
+        $S_{xx} = 10$ and variance $\sigma^2/10$. The efficiency is
+        $(1/10)/(1/8) = 0.8$.
+
+        The proof never uses normality or independence, only uncorrelated
+        errors with equal variance, which is the exact scope of the
+        Gauss-Markov theorem.
+    - title: "Bracketing a slope under measurement error in x"
+      problem: |
+        The true relationship is $Y = \beta X + \varepsilon$ with $\beta > 0$,
+        $\operatorname{Var}(X) = \sigma_X^2$, and $\varepsilon$ independent of $X$
+        with variance $\sigma_\varepsilon^2$. You observe $W = X + U$, where $U$
+        is independent of $(X, \varepsilon)$ with mean 0 and variance
+        $\sigma_U^2 > 0$. You have a large i.i.d. sample of $(W, Y)$.
+
+        1. Find the probability limit of the least squares slope $b_{YW}$ of $Y$
+           on $W$.
+        2. Find the probability limit of $1/b_{WY}$, the reciprocal of the slope
+           of $W$ on $Y$.
+        3. Prove that $\beta$ lies between the two limits, and evaluate them for
+           $\beta = 2$, $\sigma_X^2 = 4$, $\sigma_U^2 = 1$, and
+           $\sigma_\varepsilon^2 = 4$.
+      hint: "Both slopes converge to ratios of population moments; find $\\operatorname{Cov}(W, Y)$, $\\operatorname{Var}(W)$, and $\\operatorname{Var}(Y)$."
+      answer: |
+        $b_{YW} \xrightarrow{p} \beta\sigma_X^2/(\sigma_X^2 + \sigma_U^2)$ and $1/b_{WY} \xrightarrow{p} \beta + \sigma_\varepsilon^2/(\beta\sigma_X^2)$, so $\beta$ is bracketed. For the given values the limits are $1.6$ and $2.5$, around $\beta = 2$.
+      solution: |
+        **Moments.** By the independence assumptions,
+        $\operatorname{Cov}(W, Y) = \operatorname{Cov}(X, \beta X) = \beta\sigma_X^2$,
+        $\operatorname{Var}(W) = \sigma_X^2 + \sigma_U^2$, and
+        $\operatorname{Var}(Y) = \beta^2\sigma_X^2 + \sigma_\varepsilon^2$.
+
+        **Limits.** Sample moments converge in probability to population
+        moments by the weak law of large numbers, and the ratios converge by the
+        continuous mapping theorem, since the denominators are positive. So
+
+        $$b_{YW} \xrightarrow{p} \frac{\beta\sigma_X^2}{\sigma_X^2 + \sigma_U^2}, \qquad \frac{1}{b_{WY}} \xrightarrow{p} \frac{\beta^2\sigma_X^2 + \sigma_\varepsilon^2}{\beta\sigma_X^2} = \beta + \frac{\sigma_\varepsilon^2}{\beta\sigma_X^2}$$
+
+        **Bracket.** For $\beta > 0$, the first limit is $\beta$ times a factor
+        in $(0, 1)$, so it is below $\beta$. The second is $\beta$ plus a
+        non-negative term, so it is at least $\beta$. The true slope lies
+        between them.
+
+        **Numbers.** $2 \times 4/5 = 1.6$ and $2 + 4/(2 \times 4) = 2.5$. A
+        simulation with a million pairs gives $1.600$ and $2.500$.
+
+        The direct regression is attenuated by noise in $W$, and the reverse
+        regression is inflated by noise in $Y$, so the pair gives honest bounds
+        when you cannot say which variable carries the error.
+    - title: "Algebraic properties of least squares residuals"
+      problem: |
+        Fit $y = \beta_0 + \beta_1x$ by least squares to $n \ge 3$ points with
+        not all $x_i$ equal, and write $e_i = y_i - \hat y_i$. Assume the errors
+        are independent with common variance $\sigma^2$. Which statements are
+        true? Select all that apply.
+      choices:
+        - "$\\sum_i e_i\\hat y_i = 0$."
+        - "$\\sum_i e_iy_i = \\sum_i e_i^2$."
+        - "$\\operatorname{Cov}(e_i, e_j) = 0$ for $i \\ne j$."
+        - "If you fit $y = \\beta x$ without an intercept, then $\\sum_i e_i = 0$."
+      answer: |
+        A and B.
+      solution: |
+        The normal equations with an intercept are $\sum_i e_i = 0$ and
+        $\sum_i x_ie_i = 0$.
+
+        **A.** $\hat y_i = \hat\beta_0 + \hat\beta_1x_i$, so
+        $\sum_i e_i\hat y_i = \hat\beta_0\sum_i e_i + \hat\beta_1\sum_i x_ie_i = 0$.
+        True.
+
+        **B.** $\sum_i e_iy_i = \sum_i e_i(\hat y_i + e_i) = \sum_i e_i\hat y_i + \sum_i e_i^2 = \sum_i e_i^2$
+        by A. True.
+
+        **C.** $e = (I - H)Y$ with $I - H$ symmetric and idempotent, so
+        $\operatorname{Cov}(e) = \sigma^2(I - H)$ and
+        $\operatorname{Cov}(e_i, e_j) = -\sigma^2h_{ij}$, where
+        $h_{ij} = \frac{1}{n} + \frac{(x_i - \bar x)(x_j - \bar x)}{S_{xx}}$. This
+        is non-zero for most pairs. False. The residuals are correlated even
+        when the errors are not, because the two constraints tie them together.
+
+        **D.** Without an intercept, the only normal equation is
+        $\sum_i x_ie_i = 0$, and nothing forces $\sum_i e_i = 0$. For example,
+        the points $(1, 3)$, $(2, 3)$, and $(3, 3)$ give $\hat\beta = 18/14 = 9/7$
+        and residuals $12/7$, $3/7$, and $-6/7$, which sum to $9/7$. False.
+
+        Statement C is the one that trips up residual plots: independent errors
+        do not make independent residuals, so patterns in a small sample can be
+        induced by the fit itself.
+    - title: "Weighted least squares when variance grows with x"
+      problem: |
+        In the model $Y_i = \beta x_i + \varepsilon_i$ with $x_i > 0$, the
+        errors are uncorrelated with mean 0 and
+        $\operatorname{Var}(\varepsilon_i) = \sigma^2x_i$. This variance pattern
+        holds, for example, when $Y_i$ is a Poisson count with mean $\beta x_i$.
+
+        1. Show that the ratio estimator $\tilde\beta = \sum_i Y_i/\sum_i x_i$ is
+           unbiased, and find its variance.
+        2. Find the variance of the ordinary least squares estimator
+           $\hat\beta = \sum_i x_iY_i/\sum_i x_i^2$.
+        3. Prove that $\operatorname{Var}(\tilde\beta) \le \operatorname{Var}(\hat\beta)$
+           for every design, and compute the efficiency of $\hat\beta$ for
+           $x = 1, 2, 3, 6$.
+      hint: "For the inequality, apply Cauchy-Schwarz to $\\sum_i x_i^2 = \\sum_i x_i^{1/2} \\cdot x_i^{3/2}$."
+      answer: |
+        $\operatorname{Var}(\tilde\beta) = \sigma^2/\sum x_i$ and $\operatorname{Var}(\hat\beta) = \sigma^2\sum x_i^3/(\sum x_i^2)^2$. Cauchy-Schwarz gives the inequality. For $x = 1, 2, 3, 6$, the variances are $0.0833\sigma^2$ and $0.1008\sigma^2$, so ordinary least squares has efficiency about $0.827$.
+      solution: |
+        **Ratio estimator.** $\mathbb{E}[\tilde\beta] = \beta\sum_i x_i/\sum_i x_i = \beta$.
+        Since the errors are uncorrelated,
+        $\operatorname{Var}(\tilde\beta) = \frac{\sum_i \sigma^2x_i}{(\sum_i x_i)^2} = \frac{\sigma^2}{\sum_i x_i}$.
+        It is the weighted least squares estimator: minimising
+        $\sum_i (y_i - \beta x_i)^2/x_i$ gives
+        $\sum_i (y_i - \beta x_i) = 0$, which is $\tilde\beta$.
+
+        **Ordinary least squares.** It is still unbiased, and
+        $\operatorname{Var}(\hat\beta) = \frac{\sum_i x_i^2 \cdot \sigma^2x_i}{(\sum_i x_i^2)^2} = \frac{\sigma^2\sum_i x_i^3}{(\sum_i x_i^2)^2}$.
+
+        **Inequality.** By Cauchy-Schwarz,
+        $\left(\sum_i x_i^2\right)^2 = \left(\sum_i x_i^{1/2}x_i^{3/2}\right)^2 \le \sum_i x_i \cdot \sum_i x_i^3$.
+        Rearranging, $\frac{1}{\sum_i x_i} \le \frac{\sum_i x_i^3}{(\sum_i x_i^2)^2}$,
+        which is the claim. Equality needs $x_i^{3/2} \propto x_i^{1/2}$, which
+        means all $x_i$ are equal.
+
+        **Numbers.** $\sum x_i = 12$, $\sum x_i^2 = 50$, and
+        $\sum x_i^3 = 252$. Then $\operatorname{Var}(\tilde\beta) = \sigma^2/12 \approx 0.0833\sigma^2$
+        and $\operatorname{Var}(\hat\beta) = 252\sigma^2/2500 = 0.1008\sigma^2$, so
+        the efficiency is $0.0833/0.1008 \approx 0.827$.
+
+        Ordinary least squares stays unbiased under heteroscedasticity and loses
+        only efficiency, and the loss grows with the spread of the $x_i$,
+        because it gives the noisiest observations the most weight.
+    - title: "Population regression lines for a density on the unit square"
+      problem: |
+        Let $(X, Y)$ have joint density $f(x, y) = x + y$ for
+        $0 < x, y < 1$. What is the correlation $\rho$ between $X$ and $Y$?
+        Then find the best linear predictor of $Y$ from $X$, and compare it with
+        $\mathbb{E}[Y \mid X = x]$.
+      choices:
+        - "$1/11$"
+        - "$-1/144$"
+        - "$-1/11$"
+        - "$-1/12$"
+      hint: "The density is symmetric in $x$ and $y$, so $X$ and $Y$ have the same mean and variance."
+      answer: |
+        C. $\rho = -1/11$. The best linear predictor is $L(x) = 7/11 - x/11$, while $\mathbb{E}[Y \mid X = x] = \frac{3x + 2}{3(2x + 1)}$ is not linear.
+      solution: |
+        **Marginal moments.** The marginal density of $X$ is
+        $f_X(x) = x + 1/2$. So
+        $\mathbb{E}[X] = \int_0^1 x(x + 1/2)\,dx = 1/3 + 1/4 = 7/12$ and
+        $\mathbb{E}[X^2] = 1/4 + 1/6 = 5/12$, giving
+        $\operatorname{Var}(X) = 5/12 - 49/144 = 11/144$. By symmetry, $Y$ has
+        the same moments.
+
+        **Cross moment.**
+        $\mathbb{E}[XY] = \int_0^1\int_0^1 xy(x + y)\,dx\,dy = \frac{1}{6} + \frac{1}{6} = \frac{1}{3}$,
+        so $\operatorname{Cov}(X, Y) = 1/3 - 49/144 = -1/144$.
+
+        **Correlation.** $\rho = \frac{-1/144}{11/144} = -\frac{1}{11}$. The
+        choice $-1/144$ is the covariance, and $1/11$ has the wrong sign.
+
+        **Regression lines.** With equal variances, $b_{YX} = b_{XY} = \rho = -1/11$,
+        and their product is $1/121 = \rho^2$. The best linear predictor is
+        $L(x) = 7/12 - \frac{1}{11}(x - 7/12) = \frac{7}{11} - \frac{x}{11}$.
+
+        **Conditional mean.**
+        $\mathbb{E}[Y \mid X = x] = \frac{\int_0^1 y(x + y)\,dy}{x + 1/2} = \frac{x/2 + 1/3}{x + 1/2} = \frac{3x + 2}{3(2x + 1)}$.
+        It equals $2/3$ at $x = 0$ and $5/9$ at $x = 1$, while $L$ gives
+        $7/11 \approx 0.636$ and $6/11 \approx 0.545$. The curve is convex, and
+        the line is its best straight approximation under the marginal of $X$.
+
+        The regression lines are always defined by the first two moments, and
+        they coincide with the conditional means only when those means happen to
+        be linear, as they are for the bivariate normal.

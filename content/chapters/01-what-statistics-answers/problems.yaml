@@ -1,0 +1,646 @@
+undergrad:
+  classwork:
+    - title: "Sampling distribution of the mean from a four-shop population"
+      problem: |
+        A small chain has $N = 4$ shops, and last week they received 1, 3, 4, and
+        8 deliveries. Treat these four numbers as the whole population. You draw a
+        simple random sample of $n = 2$ shops without replacement and record the
+        sample mean $\bar X$.
+
+        1. Find the population mean $\mu$ and the population variance
+           $\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(y_i - \mu)^2$.
+        2. List every possible sample and its $\bar X$, and write down the sampling
+           distribution of $\bar X$.
+        3. Compute $\mathbb{E}[\bar X]$ and $\operatorname{Var}(\bar X)$ from that
+           distribution, and compare the variance with
+           $\frac{\sigma^2}{n}\cdot\frac{N-n}{N-1}$.
+      answer: |
+        $\mu = 4$ and $\sigma^2 = 6.5$. $\mathbb{E}[\bar X] = 4$ and $\operatorname{Var}(\bar X) = 13/6 \approx 2.17$, which equals $(6.5/2)(2/3)$.
+      solution: |
+        **Population values.** The mean is $\mu = (1 + 3 + 4 + 8)/4 = 4$. The
+        squared deviations are 9, 1, 0, and 16, which sum to 26, so
+        $\sigma^2 = 26/4 = 6.5$.
+
+        **All samples.** Without replacement there are $\binom{4}{2} = 6$
+        unordered samples, and under simple random sampling each has probability
+        $1/6$:
+
+        | Sample | $\bar X$ |
+        |---|---|
+        | $\{1, 3\}$ | 2 |
+        | $\{1, 4\}$ | 2.5 |
+        | $\{1, 8\}$ | 4.5 |
+        | $\{3, 4\}$ | 3.5 |
+        | $\{3, 8\}$ | 5.5 |
+        | $\{4, 8\}$ | 6 |
+
+        The sampling distribution puts probability $1/6$ on each of the values
+        2, 2.5, 3.5, 4.5, 5.5, and 6.
+
+        **Mean.** $\mathbb{E}[\bar X] = (2 + 2.5 + 4.5 + 3.5 + 5.5 + 6)/6 = 24/6 = 4 = \mu$,
+        so $\bar X$ is unbiased.
+
+        **Variance.** The squared deviations of the six means from 4 are 4, 2.25,
+        0.25, 0.25, 2.25, and 4, which sum to 13. So
+        $\operatorname{Var}(\bar X) = 13/6 \approx 2.17$.
+
+        **Formula.** $\frac{\sigma^2}{n}\cdot\frac{N-n}{N-1} = \frac{6.5}{2}\cdot\frac{2}{3} = \frac{13}{6}$,
+        which matches exactly. The independent-draws formula $\sigma^2/n = 3.25$
+        overstates the variance by half, because drawing one shop removes it from
+        the pool and makes the second draw negatively dependent on the first.
+
+        The problem shows that a statistic is a random variable with a
+        distribution you can write down completely, and that the finite
+        population correction is not a small-print detail when $n$ is a large
+        fraction of $N$.
+    - title: "Counting samples of three laptops from six"
+      problem: |
+        A repair shop has 6 laptops waiting, labelled 1 to 6. A technician checks
+        3 of them. Which of the following statements are true? Select all that
+        apply.
+      choices:
+        - "There are 20 possible unordered samples when the technician draws without replacement."
+        - "There are 216 possible ordered samples when the technician draws with replacement."
+        - "Under simple random sampling without replacement, laptop 4 is in the sample with probability $1/2$."
+        - "Under ordered draws with replacement, each of the 56 possible unordered outcomes has probability $1/56$."
+      answer: |
+        A, B, and C.
+      solution: |
+        Check each statement in turn.
+
+        **A.** An unordered sample without replacement is a subset of size 3,
+        and there are $\binom{6}{3} = 20$ of them. True.
+
+        **B.** Each of the 3 ordered draws with replacement has 6 outcomes, so
+        there are $6^3 = 216$ ordered samples. True.
+
+        **C.** The samples containing laptop 4 choose the other 2 laptops from
+        the remaining 5, which gives $\binom{5}{2} = 10$ samples out of 20. The
+        probability is $10/20 = 1/2$, which is also $n/N = 3/6$. True.
+
+        **D.** The number of unordered outcomes with replacement is the number of
+        multisets of size 3 from 6 labels, $\binom{6+3-1}{3} = 56$, so the count
+        is right. The claim of equal probability is false. The 216 equally likely
+        ordered draws do not spread evenly over the 56 multisets: the outcome
+        $\{1, 1, 1\}$ arises from 1 ordered draw, so its probability is $1/216$,
+        while $\{1, 2, 3\}$ arises from $3! = 6$ ordered draws, so its probability
+        is $6/216$. False.
+
+        Statement D is the trap: counting outcomes is not the same as assigning
+        them equal probability, and only the design tells you which outcomes are
+        equally likely.
+    - title: "Bias from sampling children to estimate family size"
+      problem: |
+        A town has 100 families: 50 have one child, 30 have two children, and 20
+        have three. A researcher wants the mean number of children per family.
+        Instead of sampling families, she picks a child at random from the list
+        of all children in the town and asks how many children are in that
+        child's family.
+
+        1. Find the true mean number of children per family.
+        2. Find the distribution of the reported family size and its expected
+           value.
+        3. Find the bias, and say whether a larger sample of children reduces it.
+      answer: |
+        The true mean is $1.7$. The expected reported size is $35/17 \approx 2.06$, so the bias is $61/170 \approx 0.36$ children, and it does not shrink as the sample grows.
+      solution: |
+        **True mean.** The town has $50 \cdot 1 + 30 \cdot 2 + 20 \cdot 3 = 170$
+        children in 100 families, so $\mu = 170/100 = 1.7$.
+
+        **Reported size.** A child is equally likely to be any of the 170
+        children. The 50 one-child families hold 50 children, the two-child
+        families hold 60, and the three-child families hold 60. So the reported
+        size $K$ has distribution
+
+        $$P(K = 1) = \frac{50}{170} = \frac{5}{17}, \qquad P(K = 2) = \frac{60}{170} = \frac{6}{17}, \qquad P(K = 3) = \frac{60}{170} = \frac{6}{17}$$
+
+        and expectation
+
+        $$\mathbb{E}[K] = \frac{5 \cdot 1 + 6 \cdot 2 + 6 \cdot 3}{17} = \frac{35}{17} \approx 2.059$$
+
+        **Bias.** The sample mean of $n$ reported sizes has expectation $35/17$
+        for every $n$, so its bias is $\frac{35}{17} - \frac{17}{10} = \frac{350 - 289}{170} = \frac{61}{170} \approx 0.359$.
+        A larger sample shrinks $\operatorname{Var}(\bar K)$ towards zero, but the
+        bias is a property of the selection mechanism and does not move. The
+        estimator converges, with growing confidence, to $35/17$ rather than
+        $1.7$.
+
+        A large family has more children through whom it can be selected, which
+        is the same mechanism that makes a survey at a gym overstate how often
+        people exercise.
+  homework:
+    - title: "Sampling with replacement from a three-value population"
+      problem: |
+        A population consists of the three values 0, 1, and 5. You draw a sample
+        of size $n = 2$ with replacement, so the 9 ordered pairs are equally
+        likely.
+
+        1. Find $\mu$ and $\sigma^2 = \frac{1}{3}\sum_i (y_i - \mu)^2$.
+        2. Write down the sampling distribution of $\bar X$.
+        3. Verify that $\mathbb{E}[\bar X] = \mu$ and
+           $\operatorname{Var}(\bar X) = \sigma^2/2$.
+        4. Find $P(|\bar X - \mu| \le 1)$.
+      hint: "List the 9 ordered pairs before you compute anything."
+      answer: |
+        $\mu = 2$ and $\sigma^2 = 14/3$. $\operatorname{Var}(\bar X) = 7/3$, and $P(|\bar X - 2| \le 1) = 5/9$.
+      solution: |
+        **Population.** $\mu = (0 + 1 + 5)/3 = 2$. The squared deviations are 4,
+        1, and 9, so $\sigma^2 = 14/3$.
+
+        **Sampling distribution.** The 9 ordered pairs and their means are
+        $(0,0) \to 0$, $(0,1)$ and $(1,0) \to 0.5$, $(1,1) \to 1$, $(0,5)$ and
+        $(5,0) \to 2.5$, $(1,5)$ and $(5,1) \to 3$, and $(5,5) \to 5$. So $\bar X$
+        takes the values 0, 0.5, 1, 2.5, 3, and 5 with probabilities $1/9$,
+        $2/9$, $1/9$, $2/9$, $2/9$, and $1/9$.
+
+        **Mean.** $\mathbb{E}[\bar X] = (0 + 2 \cdot 0.5 + 1 + 2 \cdot 2.5 + 2 \cdot 3 + 5)/9 = 18/9 = 2$.
+
+        **Variance.** The squared deviations from 2 are 4, 2.25, 1, 0.25, 1, and
+        9, with weights 1, 2, 1, 2, 2, and 1. The weighted sum is
+        $4 + 4.5 + 1 + 0.5 + 2 + 9 = 21$, so
+        $\operatorname{Var}(\bar X) = 21/9 = 7/3$, which equals
+        $\sigma^2/2 = (14/3)/2$. With replacement, the draws are independent and
+        no finite population correction applies.
+
+        **Probability.** $|\bar X - 2| \le 1$ means $1 \le \bar X \le 3$, which
+        holds for the values 1, 2.5, and 3, with total probability
+        $(1 + 2 + 2)/9 = 5/9$.
+
+        Even this tiny example shows the sampling distribution is not the
+        population: the population has three values, and $\bar X$ has six.
+    - title: "Which statistics are unbiased for the square of the mean"
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from a population with mean
+        $\mu$ and finite variance $\sigma^2$, with $n \ge 2$. You may use
+        $\mathbb{E}[S^2] = \sigma^2$. Which of the following statistics have
+        expectation $\mu^2$ for every $\mu$ and $\sigma^2$? Select all that
+        apply.
+      choices:
+        - "$\\bar X^2$"
+        - "$\\bar X^2 - S^2/n$"
+        - "$\\frac{1}{n}\\sum_{i=1}^n X_i^2 - S^2$"
+        - "$\\bar X^2 - S^2/(n-1)$"
+      hint: "Start from $\\mathbb{E}[\\bar X^2] = \\operatorname{Var}(\\bar X) + (\\mathbb{E}[\\bar X])^2$."
+      answer: |
+        B and C.
+      solution: |
+        Two facts do all the work. First,
+        $\mathbb{E}[\bar X^2] = \operatorname{Var}(\bar X) + \mu^2 = \sigma^2/n + \mu^2$.
+        Second, $\mathbb{E}[X_i^2] = \sigma^2 + \mu^2$ for each $i$, so
+        $\mathbb{E}\left[\frac{1}{n}\sum_i X_i^2\right] = \sigma^2 + \mu^2$.
+
+        **A.** $\mathbb{E}[\bar X^2] = \mu^2 + \sigma^2/n$, which exceeds $\mu^2$.
+        Not unbiased.
+
+        **B.** $\mathbb{E}[\bar X^2 - S^2/n] = \mu^2 + \sigma^2/n - \sigma^2/n = \mu^2$.
+        Unbiased.
+
+        **C.** $\mathbb{E}\left[\frac{1}{n}\sum_i X_i^2 - S^2\right] = \mu^2 + \sigma^2 - \sigma^2 = \mu^2$.
+        Unbiased.
+
+        **D.** $\mathbb{E}[\bar X^2 - S^2/(n-1)] = \mu^2 + \sigma^2\left(\frac{1}{n} - \frac{1}{n-1}\right) = \mu^2 - \frac{\sigma^2}{n(n-1)}$.
+        Not unbiased.
+
+        Squaring an unbiased estimator does not give an unbiased estimator of the
+        square, because the square picks up the variance of $\bar X$ as a bias
+        term.
+    - title: "Standard error with the finite population correction"
+      problem: |
+        An energy supplier serves $N = 500$ households, and their monthly usage
+        has population standard deviation $\sigma = 12$ kWh. An auditor draws a
+        simple random sample of $n = 100$ households without replacement.
+
+        1. Find $\operatorname{SE}(\bar X)$, with and without the finite
+           population correction.
+        2. How large a sample drawn with replacement gives the same standard
+           error as the 100 drawn without replacement?
+        3. Find the smallest sample size without replacement for which
+           $\operatorname{SE}(\bar X) \le 1$ kWh.
+      hint: "The corrected variance is $\\frac{\\sigma^2}{n}\\cdot\\frac{N-n}{N-1}$."
+      answer: |
+        $\operatorname{SE} \approx 1.074$ kWh with the correction and $1.2$ kWh without. About 125 draws with replacement match it, and $n = 112$ is the smallest sample giving $\operatorname{SE} \le 1$.
+      solution: |
+        **Standard errors.** Without the correction,
+        $\operatorname{SE} = 12/\sqrt{100} = 1.2$. The correction factor is
+        $(N - n)/(N - 1) = 400/499 \approx 0.8016$, so
+
+        $$\operatorname{SE}(\bar X) = 1.2 \times \sqrt{0.8016} \approx 1.2 \times 0.8953 \approx 1.074 \text{ kWh}$$
+
+        **Equivalent sample with replacement.** Set
+        $\sigma^2/m = (\sigma^2/100)(400/499)$ and solve:
+        $m = 100 \times 499/400 = 124.75$. About 125 independent draws carry the
+        same precision as 100 draws without replacement, because the latter
+        never waste a draw on a household already measured.
+
+        **Required size.** Solve $\frac{144}{n}\cdot\frac{500 - n}{499} \le 1$.
+        Multiply out: $144(500 - n) \le 499n$, so $72{,}000 \le 643n$ and
+        $n \ge 111.98$. The smallest integer is $n = 112$.
+
+        With a sampling fraction of 20%, dropping the correction overstates the
+        standard error by about 12%, well past the 5% rule of thumb for ignoring
+        it.
+    - title: "Stratifying staff by role before estimating hours"
+      problem: |
+        A company has 1,000 staff: 600 office staff and 400 field staff. Weekly
+        overtime has mean 5 hours and standard deviation 2 hours among office
+        staff, and mean 12 hours and standard deviation 6 hours among field
+        staff. You can afford a sample of $n = 50$. Ignore the finite population
+        correction throughout.
+
+        1. With proportional allocation, find the sample size in each stratum
+           and the standard error of the stratified estimator of mean overtime.
+        2. Find the population mean and variance of overtime across all 1,000
+           staff, and the standard error of $\bar X$ from a simple random sample
+           of 50.
+        3. How large a simple random sample matches the stratified standard
+           error?
+      hint: "The population variance is the average within-stratum variance plus the variance of the stratum means."
+      answer: |
+        The stratified standard error is $\sqrt{0.336} \approx 0.580$ hours, against $\sqrt{0.5712} \approx 0.756$ hours for a simple random sample of 50. A simple random sample needs 85 staff to match it.
+      solution: |
+        **Allocation.** The stratum weights are $w_1 = 0.6$ and $w_2 = 0.4$, so
+        proportional allocation gives $n_1 = 30$ and $n_2 = 20$.
+
+        **Stratified variance.**
+
+        $$\operatorname{Var}(\bar X_{\text{strat}}) = \frac{w_1^2\sigma_1^2}{n_1} + \frac{w_2^2\sigma_2^2}{n_2} = \frac{0.36 \times 4}{30} + \frac{0.16 \times 36}{20} = 0.048 + 0.288 = 0.336$$
+
+        so the standard error is $\sqrt{0.336} \approx 0.580$ hours.
+
+        **Whole population.** The mean is $\mu = 0.6 \times 5 + 0.4 \times 12 = 7.8$
+        hours. The variance splits into a within part and a between part:
+
+        $$\sigma^2 = \underbrace{0.6 \times 4 + 0.4 \times 36}_{16.8} + \underbrace{0.6 \times (5 - 7.8)^2 + 0.4 \times (12 - 7.8)^2}_{4.704 + 7.056 = 11.76} = 28.56$$
+
+        A simple random sample of 50 has
+        $\operatorname{Var}(\bar X) = 28.56/50 = 0.5712$ and standard error
+        $\approx 0.756$ hours.
+
+        **Matching size.** Solve $28.56/m = 0.336$, which gives $m = 85$.
+
+        Stratification removed the between-stratum part of the variance from the
+        estimator entirely, which is why it bought the equivalent of 35 extra
+        observations for free.
+    - title: "A shrunken sample mean with smaller mean squared error"
+      problem: |
+        Let $X_1, \dots, X_9$ be a random sample from a population with
+        $\mu = 2$ and $\sigma = 3$. Consider the estimator $T = 0.9\,\bar X$ of
+        $\mu$. What is $\operatorname{MSE}(T)$?
+      choices:
+        - "$0.81$"
+        - "$1.01$"
+        - "$0.85$"
+        - "$0.90$"
+      hint: "Find the bias and the variance of $T$ separately, then use $\\operatorname{MSE} = \\operatorname{Var} + \\operatorname{Bias}^2$."
+      answer: |
+        C. $\operatorname{MSE}(T) = 0.85$, below $\operatorname{MSE}(\bar X) = 1$.
+      solution: |
+        **Bias.** $\mathbb{E}[T] = 0.9\mu = 1.8$, so
+        $\operatorname{Bias}(T) = 1.8 - 2 = -0.2$.
+
+        **Variance.** $\operatorname{Var}(\bar X) = \sigma^2/n = 9/9 = 1$, so
+        $\operatorname{Var}(T) = 0.9^2 \times 1 = 0.81$.
+
+        **Mean squared error.**
+        $\operatorname{MSE}(T) = 0.81 + (-0.2)^2 = 0.81 + 0.04 = 0.85$.
+
+        For comparison, $\bar X$ is unbiased with
+        $\operatorname{MSE}(\bar X) = \operatorname{Var}(\bar X) = 1$. The choice
+        0.81 forgets the bias, 1.01 adds the bias without squaring it, and 0.90
+        scales the variance by 0.9 instead of $0.9^2$.
+
+        A biased estimator can beat an unbiased one on mean squared error, but
+        only here because $\mu = 2$ is small relative to the standard error: the
+        gain depends on the unknown $\mu$, so it is not a free improvement.
+postgrad:
+  classwork:
+    - title: "Variance of the sample mean under sampling without replacement"
+      problem: |
+        A finite population has values $y_1, \dots, y_N$ with mean $\mu$ and
+        variance $\sigma^2 = \frac{1}{N}\sum_{i=1}^N (y_i - \mu)^2$. A simple
+        random sample of size $n$ is drawn without replacement, with inclusion
+        indicators $I_1, \dots, I_N$, so that
+        $\bar y_s = \frac{1}{n}\sum_{i=1}^N I_i y_i$.
+
+        1. Find $\mathbb{E}[I_i]$, $\operatorname{Var}(I_i)$, and
+           $\operatorname{Cov}(I_i, I_j)$ for $i \ne j$.
+        2. Prove that
+           $\operatorname{Var}(\bar y_s) = \frac{\sigma^2}{n}\cdot\frac{N-n}{N-1}$.
+        3. Check the formula on the population $(2, 7, 3, 9, 4)$ with $n = 3$.
+      answer: |
+        $\mathbb{E}[I_i] = n/N$ and $\operatorname{Cov}(I_i, I_j) = -\frac{n(N-n)}{N^2(N-1)}$, which gives $\operatorname{Var}(\bar y_s) = \frac{\sigma^2}{n}\cdot\frac{N-n}{N-1}$. For the check population, $\sigma^2 = 34/5$ and $\operatorname{Var}(\bar y_s) = 17/15$.
+      solution: |
+        **Moments of the indicators.** Each unit is in $\binom{N-1}{n-1}$ of the
+        $\binom{N}{n}$ equally likely samples, so
+        $\pi = \mathbb{E}[I_i] = n/N$ and
+        $\operatorname{Var}(I_i) = \pi(1 - \pi) = \frac{n(N-n)}{N^2}$. A pair
+        $i \ne j$ is in $\binom{N-2}{n-2}$ samples, so
+        $\mathbb{E}[I_iI_j] = \frac{n(n-1)}{N(N-1)}$ and
+
+        $$\operatorname{Cov}(I_i, I_j) = \frac{n(n-1)}{N(N-1)} - \frac{n^2}{N^2} = -\frac{n(N-n)}{N^2(N-1)}$$
+
+        **Variance.** Write $d_i = y_i - \mu$. Since $\sum_i I_i = n$,
+        $\bar y_s - \mu = \frac{1}{n}\sum_i I_i d_i$. Then
+
+        $$\operatorname{Var}(\bar y_s) = \frac{1}{n^2}\left[\sum_i d_i^2 \operatorname{Var}(I_i) + \sum_{i \ne j} d_i d_j \operatorname{Cov}(I_i, I_j)\right]$$
+
+        Because $\sum_i d_i = 0$, the cross sum is
+        $\sum_{i \ne j} d_i d_j = \left(\sum_i d_i\right)^2 - \sum_i d_i^2 = -N\sigma^2$,
+        while $\sum_i d_i^2 = N\sigma^2$. Substituting,
+
+        $$\operatorname{Var}(\bar y_s) = \frac{N\sigma^2}{n^2}\cdot\frac{n(N-n)}{N^2}\left[1 + \frac{1}{N-1}\right] = \frac{\sigma^2}{n}\cdot\frac{N-n}{N}\cdot\frac{N}{N-1} = \frac{\sigma^2}{n}\cdot\frac{N-n}{N-1}$$
+
+        **Check.** For $(2, 7, 3, 9, 4)$, $\mu = 5$ and the squared deviations are
+        9, 4, 4, 16, and 1, which sum to 34, so $\sigma^2 = 34/5 = 6.8$. The
+        formula gives
+        $\frac{6.8}{3}\cdot\frac{2}{4} = \frac{17}{15}$. Enumerating the 10
+        samples of size 3 and computing the variance of their means also gives
+        $17/15 \approx 1.133$.
+
+        The negative covariance of the indicators is the whole mechanism: once a
+        unit is in, every other unit is slightly less likely to be, and that
+        dependence pulls the variance below $\sigma^2/n$.
+    - title: "Deciding which parametric models are identifiable"
+      problem: |
+        In each model, $X$ is a single observation and $\theta$ is the
+        parameter. Which models are identifiable? Select all that apply.
+      choices:
+        - "$X \\sim N(\\mu, \\sigma^2)$ with $\\theta = (\\mu, \\sigma^2) \\in \\mathbb{R} \\times (0, \\infty)$."
+        - "$X \\sim \\text{Bernoulli}(\\theta_1\\theta_2)$ with $\\theta = (\\theta_1, \\theta_2) \\in (0,1)^2$."
+        - "$X \\sim \\text{Uniform}(0, \\theta^2)$ with $\\theta \\in \\mathbb{R} \\setminus \\{0\\}$."
+        - "$X \\sim \\text{Poisson}(e^\\theta)$ with $\\theta \\in \\mathbb{R}$."
+      answer: |
+        A and D.
+      solution: |
+        A model is identifiable when $\theta \mapsto P_\theta$ is injective, so
+        for each model ask whether two distinct parameter values can give the
+        same distribution.
+
+        **A.** A normal distribution has mean $\mu$ and variance $\sigma^2$, and
+        both are functionals of $P_\theta$. Equal distributions force equal
+        $(\mu, \sigma^2)$. Identifiable.
+
+        **B.** The distribution depends on $\theta$ only through the product
+        $\theta_1\theta_2$. The values $(0.5, 0.4)$ and $(0.4, 0.5)$, or
+        $(0.8, 0.25)$, all give $\text{Bernoulli}(0.2)$. Not identifiable. The
+        function $g(\theta) = \theta_1\theta_2$ is identifiable, and it is all
+        the data can ever tell you.
+
+        **C.** The distribution depends on $\theta$ only through $\theta^2$, so
+        $\theta$ and $-\theta$ give the same law. Not identifiable. Restricting
+        to $\theta > 0$ repairs it, and that restriction is a relabelling, not
+        information.
+
+        **D.** The Poisson mean is $e^\theta$, which is a functional of the
+        distribution, and $\theta \mapsto e^\theta$ is injective on $\mathbb{R}$.
+        Identifiable.
+
+        The trap is to treat B and C as estimation problems that more data could
+        solve: when two parameter values induce one distribution, every sample
+        size produces the same data law under both.
+    - title: "Horvitz-Thompson estimation under an unequal-probability design"
+      problem: |
+        A population has three units with values $y = (2, 5, 11)$, so the total
+        is $T = 18$. A design selects two units, choosing the sample
+        $\{1, 2\}$ with probability 0.5, $\{1, 3\}$ with probability 0.3, and
+        $\{2, 3\}$ with probability 0.2.
+
+        1. Find the inclusion probabilities $\pi_1, \pi_2, \pi_3$.
+        2. Compute the Horvitz-Thompson estimate
+           $\hat T = \sum_{i \in s} y_i/\pi_i$ for each sample, and show that
+           $\mathbb{E}[\hat T] = T$.
+        3. Compute $\operatorname{Var}(\hat T)$.
+        4. Compute the bias and mean squared error of the naive estimator
+           $3\bar y_s$, and compare.
+      answer: |
+        $\pi = (0.8, 0.7, 0.5)$. $\mathbb{E}[\hat T] = 18$ and $\operatorname{Var}(\hat T) = 507/7 \approx 72.4$. The naive estimator has expectation $15.9$, bias $-2.1$, and mean squared error $36$.
+      solution: |
+        **Inclusion probabilities.** Add the probabilities of the samples that
+        contain each unit: $\pi_1 = 0.5 + 0.3 = 0.8$,
+        $\pi_2 = 0.5 + 0.2 = 0.7$, and $\pi_3 = 0.3 + 0.2 = 0.5$. They sum to 2,
+        the fixed sample size.
+
+        **Estimates.** The weights $1/\pi_i$ are $1.25$, $10/7$, and $2$, so
+        each unit contributes $y_i/\pi_i$: $2.5$, $50/7 \approx 7.143$, and $22$.
+        This gives the following estimates:
+
+        | Sample | Probability | $\hat T$ | $3\bar y_s$ |
+        |---|---|---|---|
+        | $\{1, 2\}$ | 0.5 | $2.5 + 50/7 = 135/14 \approx 9.643$ | 10.5 |
+        | $\{1, 3\}$ | 0.3 | $2.5 + 22 = 24.5$ | 19.5 |
+        | $\{2, 3\}$ | 0.2 | $50/7 + 22 = 204/7 \approx 29.143$ | 24 |
+
+        **Unbiasedness.**
+        $\mathbb{E}[\hat T] = 0.5 \times \frac{135}{14} + 0.3 \times 24.5 + 0.2 \times \frac{204}{7} = 4.821 + 7.35 + 5.829 = 18$.
+        This is no accident: $\mathbb{E}[\hat T] = \sum_i \pi_i \cdot y_i/\pi_i = \sum_i y_i$
+        by linearity, whatever the $y_i$ are.
+
+        **Variance.** The squared errors $(\hat T - 18)^2$ are $69.84$, $42.25$,
+        and $124.16$, so
+        $\operatorname{Var}(\hat T) = 0.5 \times 69.84 + 0.3 \times 42.25 + 0.2 \times 124.16 = 507/7 \approx 72.43$.
+
+        **Naive estimator.** $\mathbb{E}[3\bar y_s] = 0.5 \times 10.5 + 0.3 \times 19.5 + 0.2 \times 24 = 15.9$,
+        a bias of $-2.1$, because the design favours the sample that omits the
+        large unit. Its mean squared error is
+        $0.5 \times 7.5^2 + 0.3 \times 1.5^2 + 0.2 \times 6^2 = 28.125 + 0.675 + 7.2 = 36$.
+
+        Unbiasedness under the design does not mean lower error: here the biased
+        estimator has half the mean squared error. The design gives the largest
+        unit the smallest inclusion probability, and Horvitz-Thompson pays for
+        that in variance; it does best when $\pi_i$ is roughly proportional to
+        $y_i$.
+  homework:
+    - title: "Exchangeable Bernoulli draws that are not independent"
+      problem: |
+        Draw $\theta \sim \text{Uniform}(0, 1)$, and then, given $\theta$, let
+        $X_1, X_2, \dots$ be independent $\text{Bernoulli}(\theta)$.
+
+        1. Show that the sequence is exchangeable.
+        2. Find $P(X_1 = 1)$, $P(X_1 = 1, X_2 = 1)$, and
+           $\operatorname{Corr}(X_1, X_2)$.
+        3. Conclude that the $X_i$ are not independent, and say which quantity
+           in the model their correlation measures.
+      hint: "Condition on $\\theta$ and use $\\mathbb{E}[\\theta^k] = 1/(k+1)$."
+      answer: |
+        $P(X_1 = 1) = 1/2$ and $P(X_1 = X_2 = 1) = 1/3$, so $\operatorname{Cov}(X_1, X_2) = 1/12$ and $\operatorname{Corr}(X_1, X_2) = 1/3$. The covariance equals $\operatorname{Var}(\theta)$.
+      solution: |
+        **Exchangeability.** For any $x_1, \dots, x_n \in \{0, 1\}$ with
+        $s = \sum_i x_i$,
+
+        $$P(X_1 = x_1, \dots, X_n = x_n) = \int_0^1 \theta^s(1-\theta)^{n-s}\,d\theta = \frac{s!\,(n-s)!}{(n+1)!}$$
+
+        This depends on the $x_i$ only through $s$, which a permutation does not
+        change, so the joint law is permutation-invariant.
+
+        **Moments.** $P(X_1 = 1) = \mathbb{E}[\theta] = 1/2$ and
+        $P(X_1 = 1, X_2 = 1) = \mathbb{E}[\theta^2] = 1/3$. So
+        $\operatorname{Cov}(X_1, X_2) = 1/3 - 1/4 = 1/12$. Each $X_i$ is
+        Bernoulli$(1/2)$ marginally, with variance $1/4$, so
+        $\operatorname{Corr}(X_1, X_2) = (1/12)/(1/4) = 1/3$.
+
+        **Not independent.** Independence would force
+        $P(X_1 = 1, X_2 = 1) = 1/4$, but the value is $1/3$. In general
+        $\operatorname{Cov}(X_1, X_2) = \mathbb{E}[\theta^2] - (\mathbb{E}[\theta])^2 = \operatorname{Var}(\theta)$,
+        so the correlation measures your uncertainty about $\theta$: seeing
+        $X_1 = 1$ shifts belief towards large $\theta$, which raises the chance
+        of $X_2 = 1$.
+
+        This is de Finetti's representation read forwards: conditional
+        independence given $\theta$ becomes positive dependence once $\theta$ is
+        integrated out.
+    - title: "A finite exchangeable pair with no de Finetti representation"
+      problem: |
+        An urn holds one red ball and one white ball. You draw both, one at a
+        time, without replacement, and set $X_k = 1$ if draw $k$ is red.
+
+        1. Show that $(X_1, X_2)$ is exchangeable.
+        2. Prove that no probability measure $\pi$ on $[0, 1]$ satisfies
+           $P(X_1 = x_1, X_2 = x_2) = \int_0^1 \theta^{x_1 + x_2}(1-\theta)^{2 - x_1 - x_2}\,\pi(d\theta)$
+           for all $x_1, x_2 \in \{0, 1\}$.
+        3. Say what this shows about de Finetti's theorem.
+      hint: "Under any such mixture, compare $P(X_1 = X_2 = 1)$ with $P(X_1 = 1)^2$."
+      answer: |
+        The pair is exchangeable, with $P(1,0) = P(0,1) = 1/2$. Any mixture of i.i.d. Bernoulli laws has $P(X_1 = X_2 = 1) = \mathbb{E}_\pi[\theta^2] \ge (\mathbb{E}_\pi[\theta])^2 = P(X_1 = 1)^2 = 1/4$, but here $P(X_1 = X_2 = 1) = 0$, so no representation exists. The theorem needs an infinite sequence.
+      solution: |
+        **Exchangeability.** The only outcomes are $(1, 0)$ and $(0, 1)$, each
+        with probability $1/2$. Swapping the coordinates maps one to the other,
+        and both have the same probability, so the law is invariant under the
+        only non-trivial permutation.
+
+        **No mixture.** Suppose such a $\pi$ exists. Then
+        $P(X_1 = 1) = \int \theta\,\pi(d\theta) = \mathbb{E}_\pi[\theta]$ and
+        $P(X_1 = 1, X_2 = 1) = \mathbb{E}_\pi[\theta^2]$. By Jensen's inequality,
+        or because a variance is non-negative,
+        $\mathbb{E}_\pi[\theta^2] \ge (\mathbb{E}_\pi[\theta])^2$. Here
+        $P(X_1 = 1) = 1/2$, so the mixture would need
+        $P(X_1 = X_2 = 1) \ge 1/4$. The urn gives $P(X_1 = X_2 = 1) = 0$, a
+        contradiction.
+
+        Equivalently, every mixture of i.i.d. sequences has
+        $\operatorname{Cov}(X_1, X_2) = \operatorname{Var}_\pi(\theta) \ge 0$,
+        while the urn pair has covariance $0 - 1/4 = -1/4$.
+
+        **What it shows.** De Finetti's theorem needs the sequence to be
+        infinitely extendible. This pair cannot be extended to an exchangeable
+        sequence of length 3 or more, because an urn with two balls runs out.
+        Sampling without replacement from a small finite population is the
+        standard case where exchangeability holds and the i.i.d.-given-$\theta$
+        picture fails.
+    - title: "Size-biased sampling and a harmonic-mean correction"
+      problem: |
+        A positive random variable $Y$ has mean $\mu$ and finite variance
+        $\sigma^2$, and has density $f$. A sampling scheme selects units with
+        probability proportional to their value, so the observed value
+        $\tilde Y$ has density $\tilde f(y) = y f(y)/\mu$.
+
+        1. Prove that $\mathbb{E}[\tilde Y] = \mu + \sigma^2/\mu$, so the mean of a
+           size-biased sample overestimates $\mu$ unless $Y$ is degenerate.
+        2. Prove that $\mathbb{E}[1/\tilde Y] = 1/\mu$, and use it to build a
+           consistent estimator of $\mu$ from an i.i.d. size-biased sample
+           $\tilde Y_1, \dots, \tilde Y_n$.
+        3. Check both results when $Y$ is exponential with mean 4.
+      hint: "Each expectation under $\\tilde f$ is an expectation under $f$ with an extra factor of $y/\\mu$."
+      answer: |
+        $\mathbb{E}[\tilde Y] = \mathbb{E}[Y^2]/\mu = \mu + \sigma^2/\mu$ and $\mathbb{E}[1/\tilde Y] = 1/\mu$, so $n/\sum_i \tilde Y_i^{-1}$ is consistent for $\mu$. For the exponential with mean 4, $\mathbb{E}[\tilde Y] = 8$.
+      solution: |
+        **Mean.** Using $\tilde f(y) = yf(y)/\mu$,
+
+        $$\mathbb{E}[\tilde Y] = \int_0^\infty y \cdot \frac{y f(y)}{\mu}\,dy = \frac{\mathbb{E}[Y^2]}{\mu} = \frac{\sigma^2 + \mu^2}{\mu} = \mu + \frac{\sigma^2}{\mu}$$
+
+        The excess $\sigma^2/\mu$ is positive whenever $\sigma^2 > 0$, so the
+        size-biased mean overshoots every non-degenerate population, and the
+        overshoot does not shrink with $n$.
+
+        **Reciprocal.**
+
+        $$\mathbb{E}[1/\tilde Y] = \int_0^\infty \frac{1}{y}\cdot\frac{y f(y)}{\mu}\,dy = \frac{1}{\mu}\int_0^\infty f(y)\,dy = \frac{1}{\mu}$$
+
+        This expectation is finite, so by the weak law of large numbers
+        $\frac{1}{n}\sum_i \tilde Y_i^{-1} \xrightarrow{p} 1/\mu$. The map
+        $u \mapsto 1/u$ is continuous at $1/\mu > 0$, so by the continuous
+        mapping theorem
+
+        $$\hat\mu = \frac{n}{\sum_{i=1}^n 1/\tilde Y_i} \xrightarrow{p} \mu$$
+
+        The estimator is the harmonic mean of the observed values. It is
+        consistent, though not unbiased at finite $n$.
+
+        **Exponential check.** For $Y$ exponential with mean 4,
+        $\sigma^2 = 16$, so $\mathbb{E}[\tilde Y] = 4 + 16/4 = 8$. Directly,
+        $\tilde f(y) = y \cdot \frac{1}{4}e^{-y/4}/4 = \frac{y}{16}e^{-y/4}$ is the
+        Gamma density with shape 2 and scale 4, whose mean is 8, and
+        $\mathbb{E}[1/\tilde Y] = \int_0^\infty \frac{1}{16}e^{-y/4}\,dy = 1/4$.
+
+        Length-biased designs appear whenever units are reached through their
+        own size, such as spells of unemployment sampled on a given day, and the
+        reweighting by $1/y$ is the same idea as Horvitz-Thompson with
+        $\pi_i \propto y_i$.
+    - title: "Identifiability of a two-component normal mixture"
+      problem: |
+        Let $X$ have the distribution $p\,N(0, 1) + (1 - p)\,N(\mu, 1)$, with
+        $\theta = (p, \mu)$.
+
+        1. Show that the model is not identifiable on
+           $\Theta = [0, 1] \times \mathbb{R}$, and describe every set of
+           parameter values that share a distribution.
+        2. Prove that the model is identifiable on
+           $\Theta_0 = [0, 1) \times (\mathbb{R} \setminus \{0\})$.
+      hint: "Compute $\\mathbb{E}[X]$ and $\\mathbb{E}[X^2]$ as functions of $(p, \\mu)$."
+      answer: |
+        Every $(p, 0)$ and every $(1, \mu)$ give $N(0, 1)$, so identifiability fails. On $\Theta_0$, $\mu = (\mathbb{E}[X^2] - 1)/\mathbb{E}[X]$ and $p = 1 - \mathbb{E}[X]/\mu$ are functionals of the distribution, so $\theta$ is identified.
+      solution: |
+        **Failure on $\Theta$.** If $\mu = 0$, both components are $N(0, 1)$, so
+        $(p, 0)$ gives $N(0, 1)$ for every $p \in [0, 1]$. If $p = 1$, the second
+        component has weight zero, so $(1, \mu)$ gives $N(0, 1)$ for every
+        $\mu$. The set $\{(p, 0) : p \in [0,1]\} \cup \{(1, \mu) : \mu \in \mathbb{R}\}$
+        maps to one distribution. Away from that set, part 2 shows the map is
+        injective, so this is the only collision.
+
+        **Identifiability on $\Theta_0$.** The moments of a mixture are the
+        weighted moments of its components:
+
+        $$\mathbb{E}[X] = (1 - p)\mu, \qquad \mathbb{E}[X^2] = p \cdot 1 + (1 - p)(1 + \mu^2) = 1 + (1 - p)\mu^2$$
+
+        On $\Theta_0$, $1 - p > 0$ and $\mu \ne 0$, so $\mathbb{E}[X] \ne 0$ and
+
+        $$\mu = \frac{\mathbb{E}[X^2] - 1}{\mathbb{E}[X]}, \qquad p = 1 - \frac{\mathbb{E}[X]}{\mu}$$
+
+        Both right sides are functionals of the law of $X$. If
+        $P_{\theta_1} = P_{\theta_2}$, the two laws have the same moments, so the
+        formulas return the same $(p, \mu)$, and $\theta_1 = \theta_2$.
+
+        Identifiability fails exactly where a component vanishes or two
+        components coincide, which is also where the likelihood surface of a
+        mixture flattens and estimators of $p$ become unstable near the boundary.
+    - title: "Inclusion probabilities under simple random sampling"
+      problem: |
+        A simple random sample of $n = 4$ units is drawn without replacement from
+        a population of $N = 10$ units, with inclusion indicators
+        $I_1, \dots, I_{10}$. Which statements are true? Select all that apply.
+      choices:
+        - "The joint inclusion probability of units 1 and 2 is $\\pi_{12} = 2/15$."
+        - "The Horvitz-Thompson estimator of the total equals $N\\bar y_s$."
+        - "$\\operatorname{Cov}(I_1, I_2) > 0$."
+        - "$\\sum_{i=1}^{10} \\pi_i = 4$."
+      answer: |
+        A, B, and D.
+      solution: |
+        Check each statement in turn.
+
+        **A.** $\pi_{12} = \binom{8}{2}/\binom{10}{4} = 28/210 = 2/15$, which is
+        also $\frac{n(n-1)}{N(N-1)} = \frac{12}{90}$. True.
+
+        **B.** Each $\pi_i = n/N = 2/5$, so
+        $\hat T = \sum_{i \in s} y_i/(n/N) = N \cdot \frac{1}{n}\sum_{i \in s} y_i = N\bar y_s$.
+        True.
+
+        **C.** $\operatorname{Cov}(I_1, I_2) = \pi_{12} - \pi_1\pi_2 = 2/15 - 4/25 = -2/75 < 0$.
+        False. Fixing the sample size makes inclusions compete for the same
+        slots.
+
+        **D.** $\sum_i \pi_i = \mathbb{E}\left[\sum_i I_i\right] = \mathbb{E}[n] = 4$.
+        True, and this holds for every fixed-size design.
+
+        The negative covariance in C is the source of the finite population
+        correction, so a design with positive covariance between inclusions,
+        such as cluster sampling, has the opposite effect on variance.

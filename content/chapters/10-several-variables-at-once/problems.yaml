@@ -1,0 +1,397 @@
+undergrad:
+  classwork:
+    - title: "Marginals and a conditional from a density on a triangle"
+      problem: |
+        The pair $(X, Y)$ has joint density $f(x, y) = kx$ on the triangle $0 < x < y < 1$, and zero elsewhere.
+
+        Find the constant $k$, both marginal densities, and the conditional density of $X$ given $Y = y$. Then compute $P(X \le 1/2 \mid Y = 3/4)$ and $\mathbb{E}[X \mid Y = y]$, and check your answer for $\mathbb{E}[X]$ by the law of total expectation. Finally, decide whether $X$ and $Y$ are independent.
+      answer: |
+        $k = 6$, $f_X(x) = 6x(1-x)$ on $(0,1)$, $f_Y(y) = 3y^2$ on $(0,1)$, $f_{X \mid Y}(x \mid y) = 2x/y^2$ on $(0, y)$, $P(X \le 1/2 \mid Y = 3/4) = 4/9$, $\mathbb{E}[X \mid Y = y] = 2y/3$, and $X$ and $Y$ are dependent.
+      solution: |
+        **The constant.** Integrate over the triangle, taking $y$ from $x$ to 1 for each $x$:
+
+        $$\int_0^1 \int_x^1 kx \, dy \, dx = k\int_0^1 x(1 - x)\, dx = k\left(\frac12 - \frac13\right) = \frac{k}{6}$$
+
+        Setting this equal to 1 gives $k = 6$.
+
+        **The marginals.** For fixed $x$, $y$ runs over $(x, 1)$:
+        $f_X(x) = \int_x^1 6x \, dy = 6x(1 - x)$ for $0 < x < 1$.
+        For fixed $y$, $x$ runs over $(0, y)$:
+        $f_Y(y) = \int_0^y 6x \, dx = 3y^2$ for $0 < y < 1$.
+
+        **The conditional.** Divide the joint density by the marginal of $Y$:
+
+        $$f_{X \mid Y}(x \mid y) = \frac{6x}{3y^2} = \frac{2x}{y^2}, \qquad 0 < x < y$$
+
+        At $y = 3/4$ the conditional cdf is $x^2/y^2$, so
+
+        $$P\left(X \le \tfrac12 \,\middle|\, Y = \tfrac34\right) = \frac{(1/2)^2}{(3/4)^2} = \frac{1/4}{9/16} = \frac49$$
+
+        **The conditional mean.** $\mathbb{E}[X \mid Y = y] = \int_0^y x \cdot 2x/y^2 \, dx = 2y^3/(3y^2) = 2y/3$.
+
+        **The tower check.** $\mathbb{E}[Y] = \int_0^1 y \cdot 3y^2 \, dy = 3/4$, so $\mathbb{E}\big[\mathbb{E}[X \mid Y]\big] = \frac23 \cdot \frac34 = \frac12$. Directly, $\mathbb{E}[X] = \int_0^1 6x^2(1-x)\,dx = 6(1/3 - 1/4) = 1/2$. The two routes agree.
+
+        **Independence.** The support is a triangle, not a rectangle. At the point $(1/2, 1/4)$ the joint density is 0, because $x > y$ there, but $f_X(1/2) f_Y(1/4) = \frac32 \cdot \frac{3}{16} = \frac{9}{32} > 0$. The factorisation fails, so $X$ and $Y$ are dependent.
+
+        The formula $f(x, y) = 6x$ has no $y$ in it, which tempts you to call the variables independent; the region, not the formula, decides.
+
+    - title: "Reading a joint mass function for marginals, conditionals, and independence"
+      problem: |
+        A small workshop records $X$, the number of rush orders on a day ($X \in \{0, 1, 2\}$), and $Y$, the number of staff on shift ($Y \in \{1, 2\}$). The joint mass function is $p(x, y) = (x + 2y)/c$ on those six points and zero elsewhere.
+
+        Select all that apply.
+      choices:
+        - '$P(Y = 2) = 5/8$.'
+        - '$X$ and $Y$ are independent.'
+        - '$P(X = 2 \mid Y = 1) = 4/9$.'
+        - '$\mathbb{E}[X] = \mathbb{E}[X \mid Y = 2]$.'
+      answer: "A and C."
+      solution: |
+        **The constant.** For $y = 1$ the values of $x + 2y$ are 2, 3, and 4, which sum to 9. For $y = 2$ they are 4, 5, and 6, which sum to 15. So $c = 24$.
+
+        **The marginals.** $P(Y = 1) = 9/24 = 3/8$ and $P(Y = 2) = 15/24 = 5/8$, so A is true. For $X$, add the two entries in each column: $P(X = 0) = (2 + 4)/24 = 1/4$, $P(X = 1) = (3 + 5)/24 = 1/3$, and $P(X = 2) = (4 + 6)/24 = 5/12$.
+
+        **Independence.** $P(X = 0, Y = 1) = 2/24 = 1/12$, while $P(X = 0)P(Y = 1) = \frac14 \cdot \frac38 = \frac{3}{32}$. One mismatch is enough, so B is false.
+
+        **The conditional.** $P(X = 2 \mid Y = 1) = p(2, 1)/P(Y = 1) = (4/24)/(9/24) = 4/9$, so C is true.
+
+        **The conditional mean.** $\mathbb{E}[X] = 0 \cdot \frac14 + 1 \cdot \frac13 + 2 \cdot \frac{5}{12} = \frac{7}{6}$. Given $Y = 2$, the conditional masses are $4/15$, $5/15$, and $6/15$, so $\mathbb{E}[X \mid Y = 2] = (0 + 5 + 12)/15 = 17/15$. Since $17/15 \ne 7/6$, D is false.
+
+        A single cell where the joint mass differs from the product of the marginals settles independence; you do not need to check all six.
+
+    - title: "The density of a ratio by a change of variables"
+      problem: |
+        Two independent processes finish after times $X$ and $Y$, each $\text{Exponential}(\lambda = 1)$. Let $Z = X/Y$.
+
+        Using the change-of-variables formula with the auxiliary variable $V = Y$, find the density of $Z$. Then compute $P(X < 2Y)$, and decide whether $\mathbb{E}[Z]$ is finite.
+      answer: |
+        $f_Z(z) = 1/(1+z)^2$ for $z > 0$, $P(X < 2Y) = P(Z < 2) = 2/3$, and $\mathbb{E}[Z] = \infty$.
+      solution: |
+        **The transformation.** Set $U = X/Y$ and $V = Y$. The map from $(x, y)$ with $x, y > 0$ to $(u, v)$ with $u, v > 0$ is one-to-one, with inverse $x = uv$ and $y = v$.
+
+        **The Jacobian.** The determinant of the inverse map's partial derivatives is
+
+        $$J = \det\begin{bmatrix} \partial x/\partial u & \partial x/\partial v \\ \partial y/\partial u & \partial y/\partial v \end{bmatrix} = \det\begin{bmatrix} v & u \\ 0 & 1 \end{bmatrix} = v$$
+
+        **The joint density.** By independence $f_{X,Y}(x, y) = e^{-x}e^{-y}$, so
+
+        $$f_{U,V}(u, v) = e^{-uv} e^{-v} \cdot v = v e^{-v(1+u)}, \qquad u, v > 0$$
+
+        **The marginal of $Z = U$.** Integrate $v$ out, using $\int_0^\infty v e^{-av}\,dv = 1/a^2$ with $a = 1 + u$:
+
+        $$f_Z(z) = \frac{1}{(1+z)^2}, \qquad z > 0$$
+
+        **The probability.** $P(X < 2Y) = P(Z < 2) = \int_0^2 (1+z)^{-2}\,dz = 1 - \frac13 = \frac23$.
+
+        **The mean.** $\int_0^\infty z/(1+z)^2 \, dz$ behaves like $\int^\infty dz/z$ for large $z$, which diverges. So $\mathbb{E}[Z] = \infty$, even though $X$ and $Y$ each have mean 1.
+
+        The ratio of two well-behaved variables can have no mean at all, because the denominator can come arbitrarily close to zero.
+
+  homework:
+    - title: "A probability from a density above the diagonal"
+      problem: |
+        The joint density of $(X, Y)$ is $f(x, y) = e^{-y}$ for $0 < x < y$, and zero elsewhere. Find $P(X + Y < 3)$.
+      choices:
+        - '$\left(1 - e^{-3/2}\right)^2$'
+        - '$1 - 4e^{-3}$'
+        - '$1 - e^{-3/2}$'
+        - '$1 - 2e^{-3/2}$'
+      hint: "Sketch the region: the line $x + y = 3$ meets the diagonal $y = x$ at $x = 3/2$."
+      answer: |
+        A: $P(X + Y < 3) = 1 - 2e^{-3/2} + e^{-3} = (1 - e^{-3/2})^2 \approx 0.604$.
+      solution: |
+        **The region.** You need $0 < x < y$ and $x + y < 3$ at the same time. For fixed $x$, $y$ runs from $x$ up to $3 - x$, which is possible only while $x < 3 - x$, that is, $x < 3/2$.
+
+        **The inner integral.** For $0 < x < 3/2$,
+
+        $$\int_x^{3-x} e^{-y}\,dy = e^{-x} - e^{-(3-x)}$$
+
+        **The outer integral.**
+
+        $$\int_0^{3/2} \left(e^{-x} - e^{-3}e^{x}\right) dx = \left(1 - e^{-3/2}\right) - e^{-3}\left(e^{3/2} - 1\right) = 1 - 2e^{-3/2} + e^{-3}$$
+
+        This factors as $(1 - e^{-3/2})^2 \approx 0.604$, which is choice A.
+
+        **The distractors.** Choice B is $P(Y < 3)$, because the marginal of $Y$ is $f_Y(y) = \int_0^y e^{-y}dx = ye^{-y}$, a Gamma density with cdf $1 - (1 + y)e^{-y}$; at $y = 3$ that gives $1 - 4e^{-3} \approx 0.801$. Choice C is $P(X < 3/2)$, because $f_X(x) = e^{-x}$. Choice D, about 0.554, comes from dropping the $e^{-3}$ term in the outer integral.
+
+        The event concerns both coordinates at once, so no single marginal can deliver it.
+
+    - title: "Mean and variance of a count with a random rate"
+      problem: |
+        A cable manufacturer cuts lengths $X$, in hundreds of metres, that are uniform on $(1, 3)$. Given $X = x$, the number of flaws $Y$ in the length is Poisson with mean $3x$.
+
+        Use the laws of total expectation and total variance to find $\mathbb{E}[Y]$ and $\operatorname{Var}(Y)$.
+      hint: "The conditional mean and conditional variance of a Poisson count are both equal to its rate."
+      answer: "$\\mathbb{E}[Y] = 6$ and $\\operatorname{Var}(Y) = 9$."
+      solution: |
+        **The conditional moments.** Given $X$, $Y$ is Poisson with mean $3X$, so $\mathbb{E}[Y \mid X] = 3X$ and $\operatorname{Var}(Y \mid X) = 3X$.
+
+        **The moments of $X$.** For a uniform on $(1, 3)$, $\mathbb{E}[X] = 2$ and $\operatorname{Var}(X) = (3 - 1)^2/12 = 1/3$.
+
+        **Total expectation.** $\mathbb{E}[Y] = \mathbb{E}\big[\mathbb{E}[Y \mid X]\big] = 3\,\mathbb{E}[X] = 6$.
+
+        **Total variance.**
+
+        $$\operatorname{Var}(Y) = \mathbb{E}\big[\operatorname{Var}(Y \mid X)\big] + \operatorname{Var}\big(\mathbb{E}[Y \mid X]\big) = 3\,\mathbb{E}[X] + 9\operatorname{Var}(X) = 6 + 9 \cdot \frac13 = 9$$
+
+        A Poisson count has variance equal to its mean, but this $Y$ has mean 6 and variance 9: the extra 3 is the spread contributed by the random length, and ignoring it understates the variability.
+
+    - title: "Deciding independence from the form of a joint density"
+      problem: |
+        Each of the following is a valid joint density of $(X, Y)$, equal to zero outside the stated region. For which of them are $X$ and $Y$ independent?
+
+        Select all that apply.
+      choices:
+        - '$f(x, y) = 6xy^2$ for $0 < x < 1$, $0 < y < 1$.'
+        - '$f(x, y) = 24xy$ for $x > 0$, $y > 0$, $x + y < 1$.'
+        - '$f(x, y) = 2e^{-x - 2y}$ for $x > 0$, $y > 0$.'
+        - '$f(x, y) = x + y$ for $0 < x < 1$, $0 < y < 1$.'
+      hint: "Independence needs two things: a rectangular support, and a formula that splits into a function of $x$ times a function of $y$."
+      answer: "A and C."
+      solution: |
+        **A.** The support is the unit square, a rectangle, and $6xy^2 = (2x)(3y^2)$, where $2x$ and $3y^2$ are densities on $(0, 1)$. The marginals are $f_X(x) = 2x$ and $f_Y(y) = 3y^2$, and their product is the joint density. Independent.
+
+        **B.** The formula $24xy$ factors, but the support is the triangle $x + y < 1$. At $(0.6, 0.6)$ the joint density is 0, while both marginals are positive at 0.6, because $f_X(x) = \int_0^{1-x} 24xy\,dy = 12x(1-x)^2 > 0$ there and $Y$ has the same marginal by symmetry. Dependent.
+
+        **C.** The support is the positive quadrant, a product of two half-lines, and $2e^{-x-2y} = (e^{-x})(2e^{-2y})$. So $X \sim \text{Exponential}(1)$ and $Y \sim \text{Exponential}(2)$ independently. Independent.
+
+        **D.** The support is the unit square, but $x + y$ is not a product. The marginals are $f_X(x) = x + 1/2$ and $f_Y(y) = y + 1/2$, and at $(0, 0)$ their product is $1/4$ while the joint density is 0. Dependent.
+
+        Choice B is the trap: a factorable formula on a coupled region never gives independence.
+
+    - title: "Sum of two binomials and the conditional count given the total"
+      problem: |
+        A clinic runs two sessions. In the morning 5 patients each fail to attend with probability 0.3, and in the afternoon 7 patients each fail to attend with probability 0.3, all independently. Let $X$ and $Y$ be the morning and afternoon no-shows.
+
+        Use moment generating functions to find the distribution of $S = X + Y$, and compute $P(S = 2)$. Then find $P(X = 1 \mid S = 3)$.
+      hint: |
+        The mgf of a $\text{Binomial}(n, p)$ variable is $(1 - p + pe^t)^n$.
+      answer: |
+        $S \sim \text{Binomial}(12, 0.3)$, $P(S = 2) = \binom{12}{2}(0.3)^2(0.7)^{10} \approx 0.1678$, and $P(X = 1 \mid S = 3) = 21/44 \approx 0.477$.
+      solution: |
+        **The mgf of the sum.** By independence,
+
+        $$M_S(t) = M_X(t)M_Y(t) = (0.7 + 0.3e^t)^5(0.7 + 0.3e^t)^7 = (0.7 + 0.3e^t)^{12}$$
+
+        which is the mgf of a $\text{Binomial}(12, 0.3)$ variable. The mgf determines the distribution, so $S \sim \text{Binomial}(12, 0.3)$.
+
+        **The probability.** $P(S = 2) = \binom{12}{2}(0.3)^2(0.7)^{10} = 66 \times 0.09 \times 0.028248 \approx 0.1678$.
+
+        **The conditional.** Write the event $\{X = 1, S = 3\}$ as $\{X = 1, Y = 2\}$ and use independence:
+
+        $$P(X = 1 \mid S = 3) = \frac{\binom51 (0.3)(0.7)^4 \cdot \binom72 (0.3)^2(0.7)^5}{\binom{12}{3}(0.3)^3(0.7)^9} = \frac{\binom51\binom72}{\binom{12}{3}} = \frac{5 \times 21}{220} = \frac{21}{44}$$
+
+        Every power of 0.3 and 0.7 cancels, so given the total, $X$ is hypergeometric: the 3 no-shows are equally likely to be any 3 of the 12 patients. The mgf method works here only because the two success probabilities are equal; with different probabilities the product is not a binomial mgf.
+
+    - title: "Covariance inside a multinomial classification"
+      problem: |
+        An inspector classifies each of 20 castings, independently, as good with probability 0.7, repairable with probability 0.2, or scrap with probability 0.1. Let $X$ be the number good and $Y$ the number repairable.
+
+        Find $\mathbb{E}[Y \mid X = 14]$, $\operatorname{Cov}(X, Y)$, and $\operatorname{Var}(X + Y)$. Check the last by a second route.
+      hint: "Once you know how many castings are good, each of the others is repairable with probability $0.2/0.3$."
+      answer: |
+        $\mathbb{E}[Y \mid X = 14] = 4$, $\operatorname{Cov}(X, Y) = -2.8$, and $\operatorname{Var}(X + Y) = 1.8$.
+      solution: |
+        **The conditional mean.** Given $X = 14$, the other 6 castings are each repairable or scrap. Conditioning on "not good", repairable has probability $0.2/(0.2 + 0.1) = 2/3$. So $Y \mid X = 14 \sim \text{Binomial}(6, 2/3)$ and $\mathbb{E}[Y \mid X = 14] = 4$.
+
+        **The marginals.** $X \sim \text{Binomial}(20, 0.7)$ with variance $20(0.7)(0.3) = 4.2$, and $Y \sim \text{Binomial}(20, 0.2)$ with variance $20(0.2)(0.8) = 3.2$.
+
+        **The covariance.** For multinomial counts, $\operatorname{Cov}(X, Y) = -np_1p_2 = -20(0.7)(0.2) = -2.8$. Each casting falls in exactly one class, so a good casting cannot also be repairable, and the counts pull against each other.
+
+        **The variance of the sum.**
+
+        $$\operatorname{Var}(X + Y) = 4.2 + 3.2 + 2(-2.8) = 1.8$$
+
+        **The second route.** $X + Y = 20 - Z$, where $Z \sim \text{Binomial}(20, 0.1)$ counts scrap castings, so $\operatorname{Var}(X + Y) = \operatorname{Var}(Z) = 20(0.1)(0.9) = 1.8$.
+
+        Adding the two variances without the covariance term gives 7.4, four times too large, which is the error this problem is designed to catch.
+
+postgrad:
+  classwork:
+    - title: "Conditional distribution in a bivariate normal by an affine argument"
+      problem: |
+        Let $(X, Y)$ be jointly normal with $\mu_X = 10$, $\mu_Y = 20$, $\operatorname{Var}(X) = 4$, $\operatorname{Var}(Y) = 9$, and $\operatorname{Cov}(X, Y) = 3$.
+
+        Without using the bivariate normal density, prove that $W = Y - \beta X$ is independent of $X$ for $\beta = \operatorname{Cov}(X, Y)/\operatorname{Var}(X)$, and deduce the conditional distribution of $Y$ given $X = x$. Then compute $P(Y > 24 \mid X = 12)$.
+      answer: |
+        $Y \mid X = x \sim N\big(20 + \tfrac34(x - 10),\ 6.75\big)$, so $P(Y > 24 \mid X = 12) = 1 - \Phi(2.5/\sqrt{6.75}) = 1 - \Phi(0.962) \approx 0.168$.
+      solution: |
+        **Joint normality of $(X, W)$.** The pair $(X, W)$ is the image of $(X, Y)$ under the linear map with matrix $\begin{bmatrix} 1 & 0 \\ -\beta & 1 \end{bmatrix}$. Affine images of a normal vector are normal, so $(X, W)$ is jointly normal.
+
+        **Zero covariance.** $\operatorname{Cov}(X, W) = \operatorname{Cov}(X, Y) - \beta\operatorname{Var}(X) = 0$ by the choice of $\beta$. For a jointly normal pair, a diagonal covariance matrix makes the characteristic function factor, so $X$ and $W$ are independent.
+
+        **The conditional distribution.** Write $Y = \beta X + W$. Conditioning on $X = x$ leaves the distribution of $W$ unchanged, by independence, so $Y \mid X = x$ has the distribution of $\beta x + W$. Here $\beta = 3/4$, and
+
+        $$\mathbb{E}[W] = \mu_Y - \beta\mu_X = 20 - 7.5 = 12.5, \qquad \operatorname{Var}(W) = \operatorname{Var}(Y) - \beta^2\operatorname{Var}(X) = 9 - \tfrac{9}{16}\cdot 4 = 6.75$$
+
+        So $Y \mid X = x \sim N(12.5 + 0.75x,\ 6.75)$, which is $N\big(20 + \tfrac34(x - 10),\ 6.75\big)$.
+
+        **The number.** At $x = 12$ the conditional mean is 21.5 and the conditional standard deviation is $\sqrt{6.75} \approx 2.598$. Then
+
+        $$P(Y > 24 \mid X = 12) = 1 - \Phi\left(\frac{24 - 21.5}{2.598}\right) = 1 - \Phi(0.962) \approx 0.168$$
+
+        The conditional variance $6.75$ does not depend on $x$, and it equals $\operatorname{Var}(Y)(1 - \rho^2)$ with $\rho = 0.5$; both facts come from the decomposition, not from completing a square in the density.
+
+    - title: "Normal marginals, zero covariance, and no joint normality"
+      problem: |
+        Let $X \sim N(0, 1)$ and, for a constant $c > 0$, define $Y = X$ when $|X| \le c$ and $Y = -X$ when $|X| > c$.
+
+        Prove that $Y \sim N(0, 1)$ for every $c$. Show that there is a $c$ making $\operatorname{Cov}(X, Y) = 0$, and find it numerically. For that $c$, prove that $X$ and $Y$ are not independent and that $(X, Y)$ is not jointly normal.
+      answer: |
+        $Y \sim N(0,1)$ by symmetry for every $c$; $\operatorname{Cov}(X, Y) = 0$ at $c \approx 1.538$; the pair is dependent because $|Y| = |X|$, and $X + Y$ has an atom at 0 of mass $2[1 - \Phi(c)] \approx 0.124$, so the pair is not jointly normal.
+      solution: |
+        **The marginal of $Y$.** For any Borel set $B$,
+
+        $$P(Y \in B) = P(X \in B,\ |X| \le c) + P(-X \in B,\ |X| > c)$$
+
+        Since $-X$ has the same distribution as $X$, and $|{-X}| = |X|$, the second term equals $P(X \in B,\ |X| > c)$. The two terms add to $P(X \in B)$, so $Y \sim N(0, 1)$.
+
+        **The covariance.** Both variables have mean 0, so
+
+        $$\operatorname{Cov}(X, Y) = \mathbb{E}[X^2; |X| \le c] - \mathbb{E}[X^2; |X| > c] = 2\,\mathbb{E}[X^2; |X| \le c] - 1$$
+
+        Integration by parts gives $h(c) = \mathbb{E}[X^2; |X| \le c] = 2\Phi(c) - 1 - 2c\,\phi(c)$. This is continuous and increasing, from $h(0) = 0$ to $h(\infty) = 1$, so the intermediate value theorem gives a unique $c$ with $h(c) = 1/2$. A root-finder returns $c \approx 1.538$.
+
+        **Dependence.** $|Y| = |X|$ always. So $P(|X| \le 1,\ |Y| > 2) = 0$, while $P(|X| \le 1)\,P(|Y| > 2) \approx 0.683 \times 0.046 > 0$.
+
+        **No joint normality.** If $(X, Y)$ were jointly normal, $X + Y$ would be normal, with variance $2 + 2\operatorname{Cov}(X, Y) = 2$. But $X + Y = 0$ whenever $|X| > c$, an event of probability $2[1 - \Phi(c)] \approx 0.124$. A normal variable with positive variance has no atom, so the pair is not jointly normal.
+
+        Zero covariance implies independence only for a jointly normal vector, and two normal marginals do not make one.
+
+    - title: "Sum and proportion of independent gamma variables"
+      problem: |
+        Let $X \sim \text{Gamma}(\alpha, 1)$ and $Y \sim \text{Gamma}(\beta, 1)$ be independent, with $\alpha, \beta > 0$. Set $U = X + Y$ and $V = X/(X + Y)$.
+
+        Prove that $U$ and $V$ are independent, with $U \sim \text{Gamma}(\alpha + \beta, 1)$ and $V \sim \text{Beta}(\alpha, \beta)$. Deduce the identity $\int_0^1 v^{\alpha-1}(1-v)^{\beta-1}\,dv = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$.
+      answer: |
+        $f_{U,V}(u, v) = \dfrac{u^{\alpha+\beta-1}e^{-u}}{\Gamma(\alpha)\Gamma(\beta)}\, v^{\alpha-1}(1-v)^{\beta-1}$ on $u > 0$, $0 < v < 1$, which factors on a rectangle; normalising each factor gives the gamma and beta laws and the beta-function identity.
+      solution: |
+        **The map.** $(x, y) \mapsto (u, v) = (x + y,\ x/(x+y))$ is a bijection from $(0,\infty)^2$ onto $(0, \infty) \times (0, 1)$, with inverse $x = uv$ and $y = u(1 - v)$.
+
+        **The Jacobian.**
+
+        $$J = \det\begin{bmatrix} v & u \\ 1 - v & -u \end{bmatrix} = -uv - u(1 - v) = -u, \qquad |J| = u$$
+
+        **The joint density.** Substitute into $f_{X,Y}(x, y) = x^{\alpha-1}y^{\beta-1}e^{-x-y}/[\Gamma(\alpha)\Gamma(\beta)]$:
+
+        $$f_{U,V}(u, v) = \frac{(uv)^{\alpha-1}\,[u(1-v)]^{\beta-1}\,e^{-u}}{\Gamma(\alpha)\Gamma(\beta)}\cdot u = \frac{u^{\alpha+\beta-1}e^{-u}\; v^{\alpha-1}(1-v)^{\beta-1}}{\Gamma(\alpha)\Gamma(\beta)}$$
+
+        **Independence.** The support is the rectangle $(0,\infty) \times (0,1)$ and the density is a function of $u$ times a function of $v$, so $U$ and $V$ are independent. Each marginal is proportional to its factor.
+
+        **The laws and the identity.** The $u$ factor is proportional to the $\text{Gamma}(\alpha + \beta, 1)$ density, whose integral is $\Gamma(\alpha + \beta)$. Integrating $u$ out gives
+
+        $$f_V(v) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}\, v^{\alpha-1}(1-v)^{\beta-1}$$
+
+        which is the $\text{Beta}(\alpha, \beta)$ density. Because $f_V$ integrates to 1, $\int_0^1 v^{\alpha-1}(1-v)^{\beta-1}dv = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$.
+
+        The result needs a common rate: with different rates the $e^{-x-y}$ term no longer collapses to $e^{-u}$, and the factorisation fails.
+
+  homework:
+    - title: "Mean and variance of a random sum by conditioning"
+      problem: |
+        Let $N$ be Poisson with mean $\lambda$, and let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and variance $\sigma^2$, independent of $N$. Define $S = \sum_{i=1}^{N} X_i$, with $S = 0$ when $N = 0$.
+
+        Prove that $\mathbb{E}[S] = \lambda\mu$ and $\operatorname{Var}(S) = \lambda(\sigma^2 + \mu^2)$. Evaluate both when $\lambda = 4$ and each $X_i$ is exponential with mean 2.
+      hint: "Condition on $N$ and use the laws of total expectation and total variance."
+      answer: |
+        $\mathbb{E}[S] = \lambda\mu$ and $\operatorname{Var}(S) = \lambda(\sigma^2 + \mu^2) = \lambda\,\mathbb{E}[X_1^2]$; with $\lambda = 4$, $\mu = 2$, $\sigma^2 = 4$ these are 8 and 32.
+      solution: |
+        **Conditional moments.** Given $N = n$, $S$ is a sum of $n$ i.i.d. terms independent of $N$, so $\mathbb{E}[S \mid N] = N\mu$ and $\operatorname{Var}(S \mid N) = N\sigma^2$. Both are measurable functions of $N$, as the tower property requires.
+
+        **The mean.** $\mathbb{E}[S] = \mathbb{E}\big[\mathbb{E}[S \mid N]\big] = \mu\,\mathbb{E}[N] = \lambda\mu$.
+
+        **The variance.** By the law of total variance,
+
+        $$\operatorname{Var}(S) = \mathbb{E}[N\sigma^2] + \operatorname{Var}(N\mu) = \lambda\sigma^2 + \mu^2\lambda = \lambda(\sigma^2 + \mu^2)$$
+
+        using $\operatorname{Var}(N) = \lambda$ for a Poisson count.
+
+        **The numbers.** An exponential with mean 2 has variance 4, so $\mathbb{E}[S] = 4 \times 2 = 8$ and $\operatorname{Var}(S) = 4(4 + 4) = 32$.
+
+        The independence of $N$ and the $X_i$ is essential: if the number of claims and their sizes are linked, $\mathbb{E}[S \mid N] = N\mu$ fails and so does the formula.
+
+    - title: "Properties of a standard bivariate normal pair"
+      problem: |
+        Let $(X, Y)$ be jointly normal with $\mathbb{E}[X] = \mathbb{E}[Y] = 0$, $\operatorname{Var}(X) = \operatorname{Var}(Y) = 1$, and correlation $\rho \in (-1, 1)$.
+
+        Select all that apply.
+      choices:
+        - '$\mathbb{E}[Y \mid X] = \rho X$.'
+        - '$\operatorname{Var}(Y \mid X) = 1 - \rho^2$.'
+        - '$X + Y$ and $X - Y$ are independent.'
+        - '$\mathbb{E}[Y^2 \mid X] = \rho^2 X^2$.'
+      answer: "A, B, and C."
+      solution: |
+        **A and B.** Write $Y = \rho X + W$ with $W = Y - \rho X$. The pair $(X, W)$ is jointly normal with $\operatorname{Cov}(X, W) = \rho - \rho = 0$, so $W$ is independent of $X$, with mean 0 and variance $1 - 2\rho^2 + \rho^2 = 1 - \rho^2$. Hence $\mathbb{E}[Y \mid X] = \rho X$ and $\operatorname{Var}(Y \mid X) = 1 - \rho^2$. Both are true.
+
+        **C.** The pair $(X + Y, X - Y)$ is a linear image of $(X, Y)$, so it is jointly normal. Its covariance is $\operatorname{Var}(X) - \operatorname{Var}(Y) = 0$, so the two are independent. True, for every $\rho$, because the variances are equal.
+
+        **D.** $\mathbb{E}[Y^2 \mid X] = \operatorname{Var}(Y \mid X) + (\mathbb{E}[Y \mid X])^2 = 1 - \rho^2 + \rho^2X^2$. The statement drops the $1 - \rho^2$, so it is false. A quick check: taking expectations of the true formula returns $\mathbb{E}[Y^2] = 1$, while the false one returns $\rho^2$.
+
+        Choice C depends on joint normality; for two uncorrelated variables in general, zero covariance of $X + Y$ and $X - Y$ gives no independence at all.
+
+    - title: "A double series whose iterated sums disagree"
+      problem: |
+        Define $a_{mn}$ for $m, n \ge 1$ by $a_{mm} = 1$, $a_{m,m+1} = -1$, and $a_{mn} = 0$ otherwise.
+
+        Compute $\sum_{m}\sum_{n} a_{mn}$ and $\sum_{n}\sum_{m} a_{mn}$. Explain which hypothesis of the Fubini-Tonelli theorem fails, and what this means for computing $\mathbb{E}[g(X, Y)]$ by iterated sums over a joint mass function.
+      hint: "Each row holds exactly two non-zero entries, and so does each column except the first."
+      answer: |
+        Summing each row first gives 0; summing each column first gives 1. The terms are not absolutely summable, since $\sum_{m,n}|a_{mn}| = \infty$, so Fubini does not apply, and Tonelli does not apply because the terms change sign.
+      solution: |
+        **Rows first.** Row $m$ holds $a_{mm} = 1$ and $a_{m,m+1} = -1$, so each row sum is 0 and $\sum_m \sum_n a_{mn} = 0$.
+
+        **Columns first.** Column 1 holds only $a_{11} = 1$, since $a_{01}$ is not defined. Column $n \ge 2$ holds $a_{nn} = 1$ and $a_{n-1,n} = -1$, so its sum is 0. Hence $\sum_n\sum_m a_{mn} = 1 + 0 + 0 + \dots = 1$.
+
+        **The failed hypothesis.** Counting measure on $\mathbb{N}\times\mathbb{N}$ is a product of $\sigma$-finite measures, so the only hypothesis left to check is integrability. Tonelli needs $a_{mn} \ge 0$, which fails. Fubini needs $\sum_{m,n}|a_{mn}| < \infty$, but each row contributes $|1| + |-1| = 2$, so the absolute sum is infinite. With neither hypothesis, the two orders have no reason to agree.
+
+        **The lesson for expectations.** For a joint mass function $p(x, y)$, computing $\mathbb{E}[g(X, Y)] = \sum_x \sum_y g(x, y)\,p(x, y)$ in either order is justified when $g \ge 0$ or when $\mathbb{E}|g(X, Y)| < \infty$. Otherwise the expectation is undefined and an iterated sum can return any answer the order happens to give.
+
+    - title: "Sum and difference of two exponentials are uncorrelated but dependent"
+      problem: |
+        Let $X$ and $Y$ be i.i.d. $\text{Exponential}(\lambda = 1)$, and set $U = X + Y$ and $V = X - Y$.
+
+        Prove that $\operatorname{Cov}(U, V) = 0$, and prove that $U$ and $V$ are not independent by exhibiting two events whose joint probability differs from the product of their probabilities. Compute both sides.
+      hint: |
+        Since $|X - Y| \le X + Y$ for non-negative $X$ and $Y$, look at small $U$ together with large $V$.
+      answer: |
+        $\operatorname{Cov}(U, V) = \operatorname{Var}(X) - \operatorname{Var}(Y) = 0$, yet $P(U < 1, V > 1) = 0$ while $P(U < 1)P(V > 1) = (1 - 2e^{-1}) \cdot \tfrac12 e^{-1} \approx 0.0486$.
+      solution: |
+        **Zero covariance.** By bilinearity,
+
+        $$\operatorname{Cov}(X + Y, X - Y) = \operatorname{Var}(X) - \operatorname{Cov}(X, Y) + \operatorname{Cov}(Y, X) - \operatorname{Var}(Y) = 1 - 1 = 0$$
+
+        **The support.** For $X, Y \ge 0$, $|V| = |X - Y| \le X + Y = U$. So $\{U < 1, V > 1\}$ is empty and $P(U < 1, V > 1) = 0$.
+
+        **The first marginal probability.** $U \sim \text{Gamma}(2, 1)$, so $P(U < 1) = 1 - (1 + 1)e^{-1} = 1 - 2e^{-1} \approx 0.264$.
+
+        **The second marginal probability.** $V = X - Y$ has the Laplace density $\frac12 e^{-|v|}$, so $P(V > 1) = \frac12 e^{-1} \approx 0.184$. You can also get this by conditioning: $P(X > Y + 1) = \mathbb{E}[e^{-(Y+1)}] = e^{-1}\cdot\frac12$.
+
+        **The conclusion.** The product is about $0.264 \times 0.184 \approx 0.0486 > 0 = P(U < 1, V > 1)$, so $U$ and $V$ are dependent.
+
+        For normal $X$ and $Y$ the same zero covariance would give independence, because $(U, V)$ would be jointly normal; for exponentials the coupled support $|v| \le u$ rules it out.
+
+    - title: "Conditioning in a normal vector with a singular covariance matrix"
+      problem: |
+        Let $Z_1, Z_2$ be i.i.d. $N(0, 1)$ and $\mathbf{X} = (X_1, X_2, X_3) = (Z_1,\ Z_2,\ Z_1 + Z_2)$. Show that $\mathbf{X}$ is multivariate normal with a singular covariance matrix, so it has no density on $\mathbb{R}^3$. Which is the conditional distribution of $X_1$ given $X_3 = s$?
+      choices:
+        - '$N(s/2,\ 1/2)$'
+        - '$N(s/2,\ 1)$'
+        - '$N(s,\ 1/2)$'
+        - '$N(s/\sqrt2,\ 1/2)$'
+      hint: "The pair $(X_1, X_3)$ is an affine image of $(Z_1, Z_2)$ with an invertible covariance matrix, so the conditioning formula applies to it."
+      answer: "A: $X_1 \\mid X_3 = s \\sim N(s/2,\\ 1/2)$."
+      solution: |
+        **Normality and singularity.** $\mathbf{X} = A\mathbf{Z}$ with
+
+        $$A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \qquad \Sigma = AA^\top = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix}$$
+
+        so $\mathbf{X}$ is multivariate normal by the affine definition. The rank of $\Sigma$ is 2 and $\det\Sigma = 1(2 - 1) - 0 + 1(0 - 1) = 0$. The vector lies on the plane $x_3 = x_1 + x_2$, a set of Lebesgue measure 0 in $\mathbb{R}^3$, so no density with respect to Lebesgue measure on $\mathbb{R}^3$ exists.
+
+        **The conditional.** The pair $(X_1, X_3)$ has covariance matrix $\begin{bmatrix} 1 & 1 \\ 1 & 2\end{bmatrix}$, which is invertible. The conditioning formula gives
+
+        $$\mathbb{E}[X_1 \mid X_3 = s] = \frac{\operatorname{Cov}(X_1, X_3)}{\operatorname{Var}(X_3)}\, s = \frac{s}{2}, \qquad \operatorname{Var}(X_1 \mid X_3) = 1 - \frac{1^2}{2} = \frac12$$
+
+        so the answer is A. By symmetry $X_2 \mid X_3 = s$ has the same law, and the two conditional means add to $s$, as the constraint $X_1 + X_2 = X_3$ requires.
+
+        **The distractors.** B keeps the unconditional variance, C uses the wrong regression coefficient $\operatorname{Cov}/\operatorname{Var}(X_1)$, and D rescales by a standard deviation instead of a variance. A singular $\Sigma$ blocks the density formula, not the affine and conditioning arguments, which only need the relevant sub-block to be invertible.

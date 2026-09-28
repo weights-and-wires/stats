@@ -1,0 +1,701 @@
+undergrad:
+  classwork:
+    - title: "Odds ratios and a fitted probability from a logistic model"
+      problem: |
+        A clinic fits a logistic regression for whether a patient develops
+        high blood pressure within five years. The predictors are age in years,
+        $x_1$, and smoking status, $x_2$ ($1$ for a smoker, $0$ otherwise). The
+        fitted model is
+
+        $$\ln\frac{p}{1-p} = -4.0 + 0.05\,x_1 + 0.7\,x_2.$$
+
+        **(a)** Find the odds ratio for smokers against non-smokers of the same
+        age.
+
+        **(b)** Find the odds ratio for a 10-year increase in age, holding
+        smoking status fixed.
+
+        **(c)** Find the fitted probability for a 50-year-old smoker, and for a
+        50-year-old non-smoker.
+      answer: |
+        (a) $e^{0.7} \approx 2.01$. (b) $e^{0.5} \approx 1.65$. (c) $\hat p \approx 0.310$ for the smoker and $\hat p \approx 0.182$ for the non-smoker.
+      solution: |
+        **(a)** Changing $x_2$ from $0$ to $1$ with $x_1$ fixed raises the
+        linear predictor $\eta$ by $0.7$. The log-odds rise by $0.7$, so the
+        odds are multiplied by $e^{0.7} \approx 2.014$.
+
+        **(b)** A 10-year increase raises $\eta$ by $10 \times 0.05 = 0.5$. The
+        odds ratio is $e^{0.5} \approx 1.649$. The odds ratio for a $k$-unit
+        change is $e^{k\beta_j}$, not $k e^{\beta_j}$.
+
+        **(c)** For the smoker, $\eta = -4.0 + 0.05(50) + 0.7 = -0.8$, so
+
+        $$\hat p = \frac{1}{1 + e^{0.8}} = \frac{1}{1 + 2.2255} \approx 0.310.$$
+
+        For the non-smoker, $\eta = -1.5$ and $\hat p = 1/(1 + e^{1.5}) \approx 0.182$.
+
+        The odds ratio of about $2$ doesn't double the probability: $0.310/0.182 \approx 1.70$.
+        An odds ratio multiplies odds, and the change in probability depends
+        on where on the logistic curve you start.
+
+    - title: "Poisson regression with an exposure offset, and a deviance test"
+      problem: |
+        A retailer counts customer complaints at five shops. Shops of type A
+        ($x_i = 0$) and type B ($x_i = 1$) are open for different numbers of
+        hours $t_i$ in the week:
+
+        | Shop | Type | Hours $t_i$ | Complaints $y_i$ |
+        |---|---|---|---|
+        | 1 | A | 8 | 5 |
+        | 2 | A | 10 | 7 |
+        | 3 | A | 12 | 9 |
+        | 4 | B | 6 | 9 |
+        | 5 | B | 9 | 12 |
+
+        Fit the Poisson model $\ln\mu_i = \ln t_i + \beta_0 + \beta_1 x_i$.
+
+        **(a)** Use the score equations to find $\hat\beta_0$ and $\hat\beta_1$
+        in closed form, and interpret $e^{\hat\beta_1}$.
+
+        **(b)** The Poisson deviance is $D = 2\sum_i [y_i\ln(y_i/\hat\mu_i) - (y_i - \hat\mu_i)]$.
+        Compute $D$ for this model and for the model without $x_i$, and test
+        $H_0: \beta_1 = 0$ at level $0.05$ with $\chi^2_{1,0.05} = 3.841$.
+      answer: |
+        (a) $\hat\beta_0 = \ln 0.7 \approx -0.357$ and $\hat\beta_1 = \ln 2 \approx 0.693$: type B shops draw complaints at twice the hourly rate. (b) $D_1 \approx 0.179$, $D_0 \approx 5.126$, and the difference $4.947 > 3.841$, so you reject $H_0$.
+      solution: |
+        **(a)** With the log link, the score is $X^\top(\mathbf{y} - \boldsymbol\mu)$,
+        and $\mu_i = t_i e^{\beta_0 + \beta_1 x_i}$. The intercept row gives
+        $\sum_i (y_i - \mu_i) = 0$. The $x$ row gives
+        $\sum_{i:\,x_i = 1}(y_i - \mu_i) = 0$. Subtracting, the type A shops
+        also satisfy $\sum_{i:\,x_i = 0}(y_i - \mu_i) = 0$.
+
+        For type A, $\sum y_i = 21$ and $\sum t_i = 30$, so $e^{\hat\beta_0}\cdot 30 = 21$
+        and $e^{\hat\beta_0} = 0.7$. For type B, $\sum y_i = 21$ and
+        $\sum t_i = 15$, so $e^{\hat\beta_0 + \hat\beta_1} = 1.4$. Then
+
+        $$\hat\beta_0 = \ln 0.7 \approx -0.3567, \qquad \hat\beta_1 = \ln\frac{1.4}{0.7} = \ln 2 \approx 0.6931.$$
+
+        The rate ratio $e^{\hat\beta_1} = 2$ says a type B shop receives twice
+        as many complaints per open hour as a type A shop.
+
+        **(b)** The fitted means $\hat\mu_i = t_i \times$ (group rate) are
+        $(5.6, 7, 8.4, 8.4, 12.6)$. Each group's residuals sum to zero, so the
+        $(y_i - \hat\mu_i)$ terms vanish. The terms $y_i\ln(y_i/\hat\mu_i)$ are
+        $-0.5666$, $0$, $0.6209$, $0.6209$, and $-0.5855$, which sum to
+        $0.0897$, so $D_1 = 0.179$.
+
+        Without $x_i$, the common rate is $42/45$ per hour, and
+        $\hat\mu_i = (7.4667, 9.3333, 11.2, 5.6, 8.4)$. The terms
+        $y_i\ln(y_i/\hat\mu_i)$ are $-2.0051$, $-2.0138$, $-1.9682$, $4.2701$,
+        and $4.2801$, which sum to $2.5632$, so $D_0 = 5.126$.
+
+        The deviance difference is $D_0 - D_1 = 4.947 > 3.841$, so you reject
+        $H_0: \beta_1 = 0$ at the 5% level (the p-value is about $0.026$).
+        Without the offset, the model compares complaints per shop, $7$
+        against $10.5$, a ratio of $1.5$ rather than $2$, because it ignores
+        that type B shops open for fewer hours.
+
+    - title: "One reweighted least squares step for Poisson regression"
+      problem: |
+        Three observations have $x = (0, 1, 2)$ and counts $y = (1, 2, 6)$.
+        You fit the Poisson model $\ln\mu_i = \beta_0 + \beta_1 x_i$ by
+        iteratively reweighted least squares, starting from the
+        intercept-only fit $\boldsymbol\beta^{(0)} = (\ln 3, 0)$.
+
+        **(a)** Find the weights $w_i$ and the working response $z_i$ at
+        $\boldsymbol\beta^{(0)}$.
+
+        **(b)** Compute $\boldsymbol\beta^{(1)} = (X^\top W X)^{-1}X^\top W\mathbf{z}$.
+      answer: |
+        (a) $w_i = 3$ for every $i$, and $\mathbf{z} = (\ln 3 - 2/3,\ \ln 3 - 1/3,\ \ln 3 + 1) \approx (0.432, 0.765, 2.099)$. (b) $\boldsymbol\beta^{(1)} = (\ln 3 - 5/6,\ 5/6) \approx (0.265, 0.833)$.
+      solution: |
+        **(a)** At $\boldsymbol\beta^{(0)}$, every $\eta_i = \ln 3$ and every
+        $\mu_i = 3$. For the log link, $\partial\mu_i/\partial\eta_i = \mu_i$
+        and $\operatorname{Var}(Y_i) = \mu_i$, so
+
+        $$w_i = \frac{1}{\mu_i}\mu_i^2 = \mu_i = 3, \qquad z_i = \eta_i + \frac{y_i - \mu_i}{\mu_i} = \ln 3 + \frac{y_i - 3}{3}.$$
+
+        This gives $\mathbf{z} = (\ln 3 - 2/3,\ \ln 3 - 1/3,\ \ln 3 + 1) \approx (0.4319, 0.7653, 2.0986)$.
+
+        **(b)** With every weight equal, $W = 3I$ cancels from
+        $(X^\top W X)^{-1}X^\top W\mathbf{z}$, and the step is ordinary least
+        squares of $\mathbf{z}$ on $x$. With $\bar x = 1$ and
+        $\sum(x_i - \bar x)^2 = 2$,
+
+        $$\beta_1^{(1)} = \frac{\sum (x_i - \bar x) z_i}{\sum (x_i - \bar x)^2} = \frac{-(\ln 3 - 2/3) + (\ln 3 + 1)}{2} = \frac{5/3}{2} = \frac{5}{6} \approx 0.833.$$
+
+        The mean of $\mathbf{z}$ is $\ln 3$, so
+        $\beta_0^{(1)} = \bar z - \beta_1^{(1)}\bar x = \ln 3 - 5/6 \approx 0.265$.
+
+        Repeating the step converges to $\hat{\boldsymbol\beta} \approx (-0.139, 0.955)$,
+        so one step from a sensible start already recovers most of the slope.
+        Starting at the intercept-only fit rather than at $\mathbf{0}$ is the
+        usual choice, because it makes the first weights match the data's
+        scale.
+
+  homework:
+    - title: "What a negative logistic coefficient does to the odds"
+      problem: |
+        In a logistic regression for whether a seedling survives, the
+        coefficient on fertiliser dose (in grams) is $\hat\beta = -0.4$, with
+        every other predictor held fixed. What happens when the dose rises by
+        $2$ grams?
+      choices:
+        - "The odds of survival are multiplied by $e^{-0.8} \\approx 0.449$."
+        - "The probability of survival falls by $0.8$."
+        - "The probability of survival is multiplied by $e^{-0.8} \\approx 0.449$."
+        - "The odds of survival fall by $0.8$."
+      hint: |
+        Write the log-odds at dose $d$ and at dose $d + 2$, and subtract.
+      answer: "A."
+      solution: |
+        The log-odds is linear in the dose, so raising the dose by $2$ changes
+        the log-odds by $2\hat\beta = -0.8$. Exponentiating, the odds are
+        multiplied by $e^{-0.8} \approx 0.449$, which is choice A.
+
+        Choices B and D confuse the log-odds scale with the probability or
+        odds scale. Choice C applies the odds ratio to a probability. To see
+        why C fails, suppose the odds are $1.5$ at some dose, so $p = 0.6$.
+        Two grams later, the odds are $1.5 \times 0.449 = 0.674$ and
+        $p = 0.674/1.674 \approx 0.403$, which is not $0.6 \times 0.449 = 0.269$.
+
+        A logistic coefficient has a constant effect on the log-odds and a
+        multiplicative effect on the odds, but no constant effect on the
+        probability.
+
+    - title: "Logistic regression on a two-by-two table"
+      problem: |
+        In a trial, 10 of 40 patients on a placebo recover, and 20 of 40 on a
+        drug recover. Let $x_i = 1$ for the drug group, and fit
+        $\ln(p_i/(1-p_i)) = \beta_0 + \beta_1 x_i$ to the 80 binary outcomes.
+
+        **(a)** Show that the score equations force each group's fitted
+        probability to equal its observed proportion, and find $\hat\beta_0$,
+        $\hat\beta_1$, and the odds ratio.
+
+        **(b)** Compute the deviance difference between this model and the
+        intercept-only model, and test $H_0: \beta_1 = 0$ at level $0.05$ with
+        $\chi^2_{1,0.05} = 3.841$.
+      hint: |
+        The two rows of $X^\top(\mathbf{y} - \mathbf{p}) = \mathbf{0}$ are a sum over everyone and a sum over the drug group.
+      answer: |
+        (a) $\hat\beta_0 = \ln(1/3) \approx -1.099$, $\hat\beta_1 = \ln 3 \approx 1.099$, and the odds ratio is $3$. (b) The deviance difference is $5.41 > 3.841$, so you reject $H_0$ (p-value about $0.020$).
+      solution: |
+        **(a)** The score is $X^\top(\mathbf{y} - \mathbf{p})$. Its $x$ row
+        says $\sum_{\text{drug}}(y_i - p_i) = 0$. Every drug patient shares
+        $p_1 = 1/(1 + e^{-\beta_0 - \beta_1})$, so $40 p_1 = 20$ and
+        $\hat p_1 = 0.5$. The intercept row minus the $x$ row gives the same
+        equation for the placebo group, so $\hat p_0 = 10/40 = 0.25$. Then
+
+        $$\hat\beta_0 = \ln\frac{0.25}{0.75} = \ln\tfrac13 \approx -1.0986, \qquad \hat\beta_1 = \ln\frac{0.5/0.5}{0.25/0.75} = \ln 3 \approx 1.0986.$$
+
+        The odds ratio $e^{\hat\beta_1} = 3$ is the sample odds ratio of the
+        table, $(20 \times 30)/(20 \times 10)$.
+
+        **(b)** For binary data, the saturated log-likelihood is $0$, so each
+        deviance is $-2\ell$ at the fit. At the fitted model,
+
+        $$\ell_1 = 10\ln 0.25 + 30\ln 0.75 + 40\ln 0.5 = -22.4934 - 27.7259 = -50.2193.$$
+
+        Under $H_0$, the common proportion is $30/80 = 0.375$ and
+        $\ell_0 = 30\ln 0.375 + 50\ln 0.625 = -52.9251$.
+
+        The deviance difference is $2(\ell_1 - \ell_0) = 5.412 > 3.841$, so
+        you reject $H_0$ at the 5% level. When the only predictor is a group
+        indicator, logistic regression reproduces the two-by-two table
+        exactly, and the deviance test is the likelihood ratio test for the
+        table.
+
+    - title: "What goes wrong under complete separation"
+      problem: |
+        You fit $\ln(p_i/(1-p_i)) = \beta_0 + \beta_1 x_i$ to six observations
+        with $x = (1, 2, 3, 4, 5, 6)$ and $y = (0, 0, 0, 1, 1, 1)$. Which
+        statement is correct?
+      choices:
+        - "Reweighted least squares converges to a finite slope with a small standard error, because the data fit a logistic curve perfectly."
+        - "$\\ell(\\boldsymbol\\beta) < 0$ for every finite $\\boldsymbol\\beta$, and $\\ell \\to 0$ along $\\boldsymbol\\beta = (-3.5c, c)$ as $c \\to \\infty$, so no finite maximum likelihood estimate exists."
+        - "The log-likelihood isn't concave for these data, so the algorithm stops at a local maximum."
+        - "The estimate of $\\beta_1$ is $0$, because the data hold three zeros and three ones."
+      hint: |
+        Look at the sign of $x_i - 3.5$ for each outcome.
+      answer: "B."
+      solution: |
+        Every term of $\ell(\boldsymbol\beta) = \sum_i[y_i\ln p_i + (1 - y_i)\ln(1 - p_i)]$
+        is negative for finite $\boldsymbol\beta$, because each $p_i$ lies
+        strictly between $0$ and $1$. So $\ell < 0$ everywhere.
+
+        Along $\boldsymbol\beta = (-3.5c, c)$, the linear predictor is
+        $\eta_i = c(x_i - 3.5)$. This is negative for the three zeros and
+        positive for the three ones. As $c \to \infty$, every fitted
+        probability tends to the observed $y_i$, and $\ell \to 0$. At $c = 1$,
+        $2$, $5$, and $10$, $\ell$ is about $-1.509$, $-0.737$, $-0.159$, and
+        $-0.013$. The supremum $0$ is never reached, so no finite maximiser
+        exists, which is choice B.
+
+        Choice A describes the opposite of what software reports: the slope
+        grows each iteration and its standard error explodes. Choice C is
+        false, because the logistic log-likelihood is concave for every
+        dataset. Choice D is false, because $\ell(0, 0) = 6\ln 0.5 \approx -4.16$
+        is lower than the values along the separating ray. A huge
+        coefficient with a huger standard error is a symptom of the data, not
+        a bug in the fitting routine.
+
+    - title: "The canonical link for a geometric count"
+      problem: |
+        The number of failed attempts $Y$ before a first success has
+        $P(Y = y) = \pi(1 - \pi)^y$ for $y = 0, 1, 2, \dots$, with mean
+        $\mu = (1 - \pi)/\pi$. Write $\ln P(Y = y)$ in the form
+        $y\theta - b(\theta)$. Which function of $\mu$ is the canonical link?
+      choices:
+        - "$\\ln\\mu$"
+        - "$\\ln\\{\\mu/(1 + \\mu)\\}$"
+        - "$\\ln\\{\\mu/(1 - \\mu)\\}$"
+        - "$-1/\\mu$"
+      hint: |
+        The canonical link sets $\eta$ equal to the natural parameter $\theta$, so express $\theta$ in terms of $\mu$.
+      answer: "B."
+      solution: |
+        Take logarithms: $\ln P(Y = y) = y\ln(1 - \pi) + \ln\pi$. The
+        coefficient of $y$ is the natural parameter,
+        $\theta = \ln(1 - \pi)$, which is negative. Then
+        $\pi = 1 - e^\theta$, so $b(\theta) = -\ln(1 - e^\theta)$.
+
+        As a check, $b'(\theta) = e^\theta/(1 - e^\theta) = (1 - \pi)/\pi = \mu$,
+        as it must be. From $\mu = (1 - \pi)/\pi$ you get
+        $1 - \pi = \mu/(1 + \mu)$, so
+
+        $$\theta = \ln\frac{\mu}{1 + \mu},$$
+
+        which is choice B. It differs from the log link in choice A by
+        $\ln(1 + \mu)$, so the two are close only when $\mu$ is small.
+        Choice C is the logit, the canonical link for a Bernoulli mean in
+        $(0, 1)$, and it isn't defined for $\mu \ge 1$. Choice D is the
+        canonical link for the gamma family.
+
+        The second derivative gives the variance,
+        $b''(\theta) = e^\theta/(1 - e^\theta)^2 = \mu(1 + \mu)$, which exceeds
+        the Poisson variance $\mu$ at the same mean.
+
+    - title: "Correcting a Poisson fit for overdispersion"
+      problem: |
+        A Poisson regression of weekly accident counts on 22 road segments
+        has two coefficients, so the residual degrees of freedom are $20$.
+        The Pearson statistic is
+        $X^2 = \sum_i (y_i - \hat\mu_i)^2/\hat\mu_i = 58.4$. The coefficient
+        on a road-width indicator is $0.30$ with a model-based standard error
+        of $0.12$.
+
+        Estimate the dispersion by $\hat\phi = X^2/(n - p)$, and use the
+        quasi-likelihood model $\operatorname{Var}(Y_i) = \phi\mu_i$.
+
+        **(a)** Find $\hat\phi$ and the corrected standard error.
+
+        **(b)** Compare the Wald statistic and the 95% interval before and
+        after the correction, using $z_{0.025} = 1.96$.
+      hint: |
+        Quasi-likelihood keeps the coefficient and multiplies its standard error by $\sqrt{\hat\phi}$.
+      answer: |
+        (a) $\hat\phi = 2.92$ and the corrected standard error is $0.12\sqrt{2.92} \approx 0.205$. (b) The Wald statistic falls from $2.5$ to about $1.46$, and the interval widens from $(0.065, 0.535)$ to about $(-0.102, 0.702)$, so the effect is no longer significant at the 5% level.
+      solution: |
+        **(a)** With $n - p = 22 - 2 = 20$, $\hat\phi = 58.4/20 = 2.92$. A value
+        this far above $1$ says the counts vary about three times as much as
+        the Poisson model allows. The quasi-likelihood estimating equations
+        are the Poisson score equations, so the coefficient stays at $0.30$.
+        Its variance is multiplied by $\hat\phi$, so the standard error is
+        multiplied by $\sqrt{2.92} \approx 1.709$, giving
+        $0.12 \times 1.709 \approx 0.205$.
+
+        **(b)** Before the correction, the Wald statistic is
+        $0.30/0.12 = 2.5$, and the interval is
+        $0.30 \pm 1.96(0.12) = (0.065, 0.535)$, which excludes $0$. After it,
+        the statistic is $0.30/0.205 \approx 1.46 < 1.96$, and the interval is
+        $0.30 \pm 1.96(0.205) \approx (-0.102, 0.702)$, which includes $0$.
+
+        Ignoring overdispersion leaves the estimate unchanged but understates
+        its uncertainty, and here that turns a non-significant effect into an
+        apparently significant one.
+
+postgrad:
+  classwork:
+    - title: "The gamma distribution as an exponential dispersion family"
+      problem: |
+        Let $Y$ have the gamma density with known shape $\nu > 0$ and mean
+        $\mu > 0$:
+
+        $$f(y \mid \mu) = \frac{1}{\Gamma(\nu)}\left(\frac{\nu}{\mu}\right)^{\nu} y^{\nu - 1} e^{-\nu y/\mu}, \qquad y > 0.$$
+
+        **(a)** Write $f$ in the form
+        $\exp\{[y\theta - b(\theta)]/a(\phi) + c(y, \phi)\}$, identifying
+        $\theta$, $b$, $a(\phi)$, and $c$.
+
+        **(b)** Derive $\mathbb{E}[Y]$ and $\operatorname{Var}(Y)$ from $b$,
+        and find the variance function $V(\mu)$.
+
+        **(c)** Find the canonical link, and explain why a gamma model is
+        usually fitted with a log link instead.
+      answer: |
+        $\theta = -1/\mu$, $b(\theta) = -\ln(-\theta)$, $a(\phi) = \phi = 1/\nu$, and $c(y, \phi) = (\nu - 1)\ln y + \nu\ln\nu - \ln\Gamma(\nu)$. Then $\mathbb{E}[Y] = \mu$, $\operatorname{Var}(Y) = \mu^2/\nu$, and $V(\mu) = \mu^2$. The canonical link is $g(\mu) = -1/\mu$, which forces $\eta < 0$.
+      solution: |
+        **(a)** Take logarithms:
+
+        $$\ln f = \nu\left(-\frac{y}{\mu} - \ln\mu\right) + (\nu - 1)\ln y + \nu\ln\nu - \ln\Gamma(\nu).$$
+
+        The term that multiplies $y$ is $-\nu/\mu$. Set $\theta = -1/\mu$,
+        which ranges over $(-\infty, 0)$. Then $-\ln\mu = \ln(-\theta)$, and
+        the first bracket is $y\theta + \ln(-\theta) = y\theta - b(\theta)$
+        with $b(\theta) = -\ln(-\theta)$. The factor $\nu$ in front is
+        $1/a(\phi)$, so $a(\phi) = \phi = 1/\nu$. The rest is
+        $c(y, \phi) = (\nu - 1)\ln y + \nu\ln\nu - \ln\Gamma(\nu)$, which
+        doesn't involve $\mu$.
+
+        **(b)** Differentiate: $b'(\theta) = -1/\theta = \mu$ and
+        $b''(\theta) = 1/\theta^2 = \mu^2$. So $\mathbb{E}[Y] = b'(\theta) = \mu$
+        and
+
+        $$\operatorname{Var}(Y) = a(\phi)\,b''(\theta) = \frac{\mu^2}{\nu}, \qquad V(\mu) = \mu^2.$$
+
+        The coefficient of variation, $1/\sqrt\nu$, is constant: the gamma
+        model suits positive responses whose spread grows in proportion to
+        their mean.
+
+        **(c)** The canonical link sets $\eta = \theta$, so
+        $g(\mu) = -1/\mu$, equivalent up to sign to the reciprocal link. The
+        natural parameter space is $\theta < 0$, but a linear predictor
+        $\mathbf{x}^\top\boldsymbol\beta$ can take any real value, so a fit
+        can wander into $\eta \ge 0$, where no gamma distribution exists. The
+        log link $\eta = \ln\mu$ keeps every $\mu$ positive for every
+        $\boldsymbol\beta$, and you trade away the canonical-link identity
+        between Newton's method and Fisher scoring to get it. Being canonical
+        makes a link algebraically convenient, not automatically sensible.
+
+    - title: "Newton's method and Fisher scoring part ways under an identity link"
+      problem: |
+        Let $Y_1, \dots, Y_n$ be independent with
+        $Y_i \sim \operatorname{Poisson}(\mu_i)$ and the identity link
+        $\mu_i = \beta x_i$, where every $x_i > 0$ is known and $\beta > 0$.
+
+        **(a)** Find the score $U(\beta)$, the observed information
+        $J(\beta) = -\ell''(\beta)$, and the expected information $I(\beta)$.
+        Show that $J(\beta) \ne I(\beta)$ in general.
+
+        **(b)** For $x = (1, 2, 3)$ and $y = (2, 3, 7)$, take one Newton step
+        and one Fisher scoring step from $\beta^{(0)} = 1.5$.
+
+        **(c)** Show that $J(\hat\beta) = I(\hat\beta)$ at the maximum
+        likelihood estimate in this one-parameter model, and explain why that
+        doesn't make the two algorithms the same.
+      answer: |
+        (a) $U = \sum y_i/\beta - \sum x_i$, $J = \sum y_i/\beta^2$, and $I = \sum x_i/\beta$. (b) Newton gives $1.875$ and Fisher scoring gives $2.0 = \hat\beta$. (c) $\hat\beta = \sum y_i/\sum x_i$ makes $J(\hat\beta) = I(\hat\beta)$, but the algorithms differ at every other $\beta$.
+      solution: |
+        **(a)** The log-likelihood is
+        $\ell(\beta) = \sum_i[y_i\ln(\beta x_i) - \beta x_i] + \text{const}$.
+        Differentiating,
+
+        $$U(\beta) = \frac{\sum_i y_i}{\beta} - \sum_i x_i, \qquad J(\beta) = -\ell''(\beta) = \frac{\sum_i y_i}{\beta^2}.$$
+
+        Since $\mathbb{E}[Y_i] = \beta x_i$,
+        $I(\beta) = \mathbb{E}[J(\beta)] = \sum_i x_i/\beta$. The two agree
+        only when $\sum y_i = \beta\sum x_i$. The observed information
+        depends on $\mathbf{y}$, because the identity link isn't canonical
+        for the Poisson family, where the canonical link is $\ln\mu$.
+
+        **(b)** Here $\sum y_i = 12$ and $\sum x_i = 6$. At $\beta = 1.5$:
+        $U = 12/1.5 - 6 = 2$, $J = 12/2.25 = 16/3$, and $I = 6/1.5 = 4$. Then
+
+        $$\beta_{\text{Newton}}^{(1)} = 1.5 + \frac{2}{16/3} = 1.875, \qquad \beta_{\text{Fisher}}^{(1)} = 1.5 + \frac{2}{4} = 2.0.$$
+
+        **(c)** Solving $U(\beta) = 0$ gives $\hat\beta = \sum y_i/\sum x_i = 2$.
+        Substituting, $J(\hat\beta) = \sum y_i/\hat\beta^2 = \sum x_i/\hat\beta = I(\hat\beta)$,
+        and both equal $3$. The Fisher step here is
+        $\beta + (\sum y_i/\beta - \sum x_i)\beta/\sum x_i = \sum y_i/\sum x_i$,
+        which lands on $\hat\beta$ from any start. Newton's step divides by
+        $J$ instead, so it reaches $1.875$ and then about $1.992$, converging
+        without landing exactly. Equality of the two informations at one
+        point is not equality of the two iterations, which needs the Hessian
+        to be free of $\mathbf{y}$ at every $\beta$, as it is under a
+        canonical link.
+
+    - title: "Complete, quasi-complete, and no separation in logistic regression"
+      problem: |
+        Consider logistic regression with an intercept and one predictor,
+        $\eta_i = \beta_0 + \beta_1 x_i$.
+
+        **(a)** For $x = (-2, -1, 1, 2)$ and $y = (0, 0, 1, 1)$, prove that
+        no maximum likelihood estimate exists.
+
+        **(b)** Add the observation $(x, y) = (1, 0)$. Prove that
+        $\ell(\boldsymbol\beta) < -2\ln 2$ for every $\boldsymbol\beta$ and that
+        $\sup\ell = -2\ln 2$, so the estimate still doesn't exist.
+
+        **(c)** Instead add $(x, y) = (2, 0)$ to the data in (a). Prove that a
+        finite maximum likelihood estimate exists.
+      answer: |
+        (a) and (b): the supremum of $\ell$ ($0$ and $-2\ln 2$) is approached along $\boldsymbol\beta = (0, c)$ and $(-c, c)$ as $c \to \infty$ and never attained. (c) No nonzero direction separates the data, so $\ell \to -\infty$ along every ray, and a maximiser exists; numerically $\hat{\boldsymbol\beta} \approx (-1.097, 0.943)$.
+      solution: |
+        Write $\ell(\boldsymbol\beta) = \sum_i[y_i\ln p_i + (1 - y_i)\ln(1 - p_i)]$,
+        each term negative for finite $\boldsymbol\beta$.
+
+        **(a)** Every term is negative, so $\ell < 0$. Along
+        $\boldsymbol\beta = (0, c)$, $\eta_i = c x_i$ is negative for both
+        zeros and positive for both ones, and
+
+        $$\ell(0, c) = -2\ln(1 + e^{-2c}) - 2\ln(1 + e^{-c}) \to 0 \quad (c \to \infty).$$
+
+        So $\sup\ell = 0$, and no finite $\boldsymbol\beta$ attains it. The
+        log-likelihood is concave, so a maximiser would be unique if it
+        existed, but concavity doesn't supply one.
+
+        **(b)** The observations $(1, 1)$ and $(1, 0)$ share the same
+        $p = 1/(1 + e^{-\beta_0 - \beta_1})$, and together they contribute
+        $\ln p + \ln(1 - p) \le \ln\tfrac14 = -2\ln 2$, with equality only at
+        $p = 1/2$. The other three terms are strictly negative, so
+        $\ell < -2\ln 2$ everywhere. Along $\boldsymbol\beta = (-c, c)$,
+        $\eta_i = c(x_i - 1)$: the two tied points sit at $p = 1/2$, and the
+        three others have fitted probabilities tending to their $y_i$. So
+        $\ell \to -2\ln 2$, which is the supremum, never attained. This is
+        quasi-complete separation: the line $x = 1$ separates the classes
+        with ties on it.
+
+        **(c)** Along a ray $t\mathbf{v}$ with $\mathbf{v} = (v_0, v_1) \ne \mathbf{0}$,
+        $\ell \to -\infty$ unless $v_0 + v_1 x_i \le 0$ for every $y_i = 0$
+        and $v_0 + v_1 x_i \ge 0$ for every $y_i = 1$. The pair $(2, 1)$ and
+        $(2, 0)$ forces $v_0 + 2v_1 = 0$. The zero at $x = -2$ then needs
+        $-4v_1 \le 0$, and the one at $x = 1$ needs $-v_1 \ge 0$, so $v_1 = 0$
+        and then $v_0 = 0$. Every nonzero direction therefore has a term
+        that tends to $-\infty$ linearly in $t$. A concave function that
+        tends to $-\infty$ along every ray has bounded upper level sets, so
+        it attains its maximum. Numerically, reweighted least squares
+        converges to $\hat{\boldsymbol\beta} \approx (-1.097, 0.943)$.
+
+        The existence of the estimate is a property of the pattern of the
+        data, and a single overlapping point is enough to restore it.
+
+  homework:
+    - title: "Deviance identities under a canonical link"
+      problem: |
+        **(a)** For Poisson regression with the log link and an intercept,
+        show that the deviance
+        $D = 2\sum_i[y_i\ln(y_i/\hat\mu_i) - (y_i - \hat\mu_i)]$ reduces to
+        $D = 2\sum_i y_i\ln(y_i/\hat\mu_i)$, with $0\ln 0 = 0$.
+
+        **(b)** For logistic regression on ungrouped binary data with the
+        logit link, show that the deviance equals $-2\ell(\hat{\boldsymbol\beta})$,
+        and that it depends on $\mathbf{y}$ only through the fitted values
+        $\hat p_i$. Explain what this implies for using $D$ to judge the fit.
+      hint: |
+        Use the score equations $X^\top\mathbf{y} = X^\top\hat{\boldsymbol\mu}$, and write $\sum_i y_i\hat\eta_i$ as $\mathbf{y}^\top X\hat{\boldsymbol\beta}$.
+      answer: |
+        (a) The intercept row of the score equations gives $\sum_i(y_i - \hat\mu_i) = 0$. (b) The saturated log-likelihood is $0$, and $\sum y_i\hat\eta_i = \sum\hat p_i\hat\eta_i$, so $D = -2\sum_i[\hat p_i\hat\eta_i - \ln(1 + e^{\hat\eta_i})]$, a function of the $\hat p_i$ alone; $D$ carries no information about fit for binary data.
+      solution: |
+        **(a)** The saturated model sets $\mu_i = y_i$, which maximises each
+        term $y_i\ln\mu_i - \mu_i$ separately. So
+        $D = 2\sum_i[y_i\ln y_i - y_i - y_i\ln\hat\mu_i + \hat\mu_i]$, which
+        is the stated form. The log link is canonical, so the score is
+        $X^\top(\mathbf{y} - \boldsymbol\mu)$. The first column of $X$ is all
+        ones, so at $\hat{\boldsymbol\beta}$ the first score equation reads
+        $\sum_i(y_i - \hat\mu_i) = 0$, and the second sum in $D$ vanishes.
+
+        **(b)** For a binary $y_i$, the saturated fit has $p_i = y_i$ and a
+        log-likelihood of $0$, using $0\ln 0 = 0$. So
+        $D = -2\ell(\hat{\boldsymbol\beta}) = -2\sum_i[y_i\hat\eta_i - \ln(1 + e^{\hat\eta_i})]$.
+        With $\hat{\boldsymbol\eta} = X\hat{\boldsymbol\beta}$,
+
+        $$\sum_i y_i\hat\eta_i = \mathbf{y}^\top X\hat{\boldsymbol\beta} = (X^\top\mathbf{y})^\top\hat{\boldsymbol\beta} = (X^\top\hat{\mathbf{p}})^\top\hat{\boldsymbol\beta} = \sum_i\hat p_i\hat\eta_i,$$
+
+        using the score equations $X^\top\mathbf{y} = X^\top\hat{\mathbf{p}}$.
+        Therefore $D = -2\sum_i[\hat p_i\hat\eta_i - \ln(1 + e^{\hat\eta_i})]$,
+        and $\hat\eta_i = \ln(\hat p_i/(1 - \hat p_i))$ is a function of
+        $\hat p_i$.
+
+        Two datasets with the same fitted probabilities have the same
+        deviance whatever their outcomes, so $D$ can't measure how well the
+        $\hat p_i$ match the $y_i$. For ungrouped binary data, compare
+        deviances between nested models, where the difference is a
+        likelihood ratio statistic, and don't compare one deviance against
+        $\chi^2_{n - p}$.
+
+    - title: "Properties of a canonical-link model"
+      problem: |
+        Consider a generalised linear model with a canonical link, known
+        $a(\phi) = 1$, and a design matrix $X$ of full column rank. Select
+        all that apply.
+      choices:
+        - "$X^\\top\\mathbf{Y}$ is a sufficient statistic for $\\boldsymbol\\beta$."
+        - "Newton's method and Fisher scoring produce identical iterates from any starting value."
+        - "The maximum likelihood estimate exists for every dataset, because the log-likelihood is strictly concave."
+        - "$\\hat{\\boldsymbol\\beta}$ is unbiased for $\\boldsymbol\\beta$ at every finite sample size."
+      hint: |
+        Write the joint density as a function of $\boldsymbol\beta$ and $\mathbf{y}$, and look at the Hessian.
+      answer: "A and B."
+      solution: |
+        **A is true.** Under the canonical link, $\theta_i = \mathbf{x}_i^\top\boldsymbol\beta$,
+        so the joint density is
+
+        $$\prod_i f(y_i) = \exp\left\{\boldsymbol\beta^\top X^\top\mathbf{y} - \sum_i b(\mathbf{x}_i^\top\boldsymbol\beta)\right\}\prod_i e^{c(y_i)}.$$
+
+        This is a $p$-parameter exponential family in $\boldsymbol\beta$, and
+        the factorisation theorem makes $X^\top\mathbf{Y}$ sufficient.
+
+        **B is true.** The Hessian is $-X^\top WX$ with
+        $W = \operatorname{diag}(b''(\mathbf{x}_i^\top\boldsymbol\beta))$. It
+        doesn't involve $\mathbf{y}$, so it equals its expectation at every
+        $\boldsymbol\beta$, and the two updates coincide.
+
+        **C is false.** Strict concavity gives uniqueness, not existence.
+        Under complete separation in logistic regression, the log-likelihood
+        increases towards $0$ along a ray and has no maximiser.
+
+        **D is false.** In logistic regression, separation occurs with
+        positive probability at every finite $n$, so $\hat{\boldsymbol\beta}$
+        is undefined with positive probability and has no expectation. Conditioning on the estimate
+        existing doesn't rescue it: a simulation with 25 observations at each
+        of $x = \pm 1$ and true slope $1$ gives an average slope estimate
+        about $5\%$ above the truth. The bias away from zero is what Firth's
+        correction removes.
+
+    - title: "Wald, score, and likelihood ratio tests for two Poisson rates"
+      problem: |
+        Two call centres each record hourly complaint counts over $m$ hours.
+        Model the counts as independent Poisson with
+        $\ln\mu_i = \beta_0 + \beta_1 x_i$, where $x_i$ indicates centre 1.
+        Let $S_0$ and $S_1$ be the two centres' totals.
+
+        **(a)** Show that $\hat\beta_1 = \ln(S_1/S_0)$ and that the inverse
+        Fisher information at the estimate gives
+        $\widehat{\operatorname{Var}}(\hat\beta_1) = 1/S_0 + 1/S_1$.
+
+        **(b)** For $H_0: \beta_1 = 0$, derive the Wald, score, and likelihood
+        ratio statistics in terms of $S_0$ and $S_1$ only.
+
+        **(c)** Evaluate all three for $S_0 = 20$ and $S_1 = 34$, and compare
+        each to $\chi^2_{1,0.05} = 3.841$.
+      hint: |
+        The score equations make each centre's fitted total equal its observed total, so $m$ cancels throughout.
+      answer: |
+        (b) $W = \ln(S_1/S_0)^2/(1/S_0 + 1/S_1)$, $S = (S_1 - S_0)^2/(S_0 + S_1)$, and $\mathrm{LR} = 2[S_0\ln(S_0/\bar S) + S_1\ln(S_1/\bar S)]$ with $\bar S = (S_0 + S_1)/2$. (c) $W \approx 3.546$, $S \approx 3.630$, and $\mathrm{LR} \approx 3.671$; none exceeds $3.841$, so no test rejects at the 5% level.
+      solution: |
+        **(a)** The score equations say each centre's fitted total equals its
+        observed total: $m e^{\hat\beta_0} = S_0$ and
+        $m e^{\hat\beta_0 + \hat\beta_1} = S_1$. Dividing,
+        $\hat\beta_1 = \ln(S_1/S_0)$. The information is
+        $X^\top\operatorname{diag}(\mu_i)X$, which at the estimate is
+
+        $$I(\hat{\boldsymbol\beta}) = \begin{bmatrix} S_0 + S_1 & S_1 \\ S_1 & S_1 \end{bmatrix}, \qquad [I^{-1}]_{22} = \frac{S_0 + S_1}{(S_0 + S_1)S_1 - S_1^2} = \frac{1}{S_0} + \frac{1}{S_1}.$$
+
+        **(b)** The Wald statistic is
+        $W = \hat\beta_1^2/[I^{-1}]_{22} = \ln(S_1/S_0)^2/(1/S_0 + 1/S_1)$.
+
+        Under $H_0$, both centres share the mean $\tilde\mu = (S_0 + S_1)/(2m)$,
+        so each centre's fitted total is $\bar S = (S_0 + S_1)/2$. The
+        score's intercept component is $0$, and its $\beta_1$ component is
+        $S_1 - \bar S = (S_1 - S_0)/2$. The information at the restricted
+        fit is $\begin{bmatrix} 2\bar S & \bar S \\ \bar S & \bar S\end{bmatrix}$,
+        whose inverse has $(2,2)$ entry $2/\bar S$. So the score statistic is
+
+        $$S = \frac{(S_1 - S_0)^2}{4}\cdot\frac{2}{\bar S} = \frac{(S_1 - S_0)^2}{S_0 + S_1}.$$
+
+        In the log-likelihood ratio, the $-\mu$ terms cancel because both fits
+        have total $S_0 + S_1$, and the $\ln m$ terms cancel, leaving
+        $\mathrm{LR} = 2[S_0\ln(S_0/\bar S) + S_1\ln(S_1/\bar S)]$.
+
+        **(c)** With $\bar S = 27$: $\hat\beta_1 = \ln 1.7 \approx 0.5306$
+        with standard error $\sqrt{1/20 + 1/34} \approx 0.2818$, so
+        $W \approx 3.546$. The score statistic is $14^2/54 = 98/27 \approx 3.630$.
+        The likelihood ratio is
+        $2[20\ln(20/27) + 34\ln(34/27)] \approx 3.671$. All three fall below
+        $3.841$, with p-values between $0.055$ and $0.060$.
+
+        The three statistics share a $\chi^2_1$ limit, and with 54 events they
+        differ by less than 4%. The score statistic is the
+        Pearson chi-square for the two totals, which never needed the
+        alternative fitted at all.
+
+    - title: "Fisher scoring as reweighted least squares for any link"
+      problem: |
+        Let $Y_i$ follow an exponential dispersion family with
+        $\mathbb{E}[Y_i] = \mu_i$ and $\operatorname{Var}(Y_i) = a(\phi)V(\mu_i)$,
+        and let $g(\mu_i) = \eta_i = \mathbf{x}_i^\top\boldsymbol\beta$ for a
+        smooth, strictly monotone link $g$, not necessarily canonical.
+
+        **(a)** Show that the score is
+        $U(\boldsymbol\beta) = \sum_i \dfrac{(y_i - \mu_i)}{a(\phi)V(\mu_i)}\dfrac{\partial\mu_i}{\partial\eta_i}\mathbf{x}_i$.
+
+        **(b)** Show that the expected information is $I(\boldsymbol\beta) = X^\top WX$
+        with $w_i = (\partial\mu_i/\partial\eta_i)^2/[a(\phi)V(\mu_i)]$.
+
+        **(c)** Deduce that the Fisher scoring update equals
+        $(X^\top WX)^{-1}X^\top W\mathbf{z}$ with
+        $z_i = \eta_i + (y_i - \mu_i)\,\partial\eta_i/\partial\mu_i$.
+      hint: |
+        Chain the derivatives $\partial\ell_i/\partial\theta_i$, $\partial\theta_i/\partial\mu_i = 1/V(\mu_i)$, and $\partial\mu_i/\partial\eta_i$.
+      answer: |
+        The chain rule gives (a); the expected outer product of the score gives (b), since $\mathbb{E}[(Y_i - \mu_i)^2] = a(\phi)V(\mu_i)$; and substituting $X\boldsymbol\beta = \boldsymbol\eta$ into $\boldsymbol\beta + I^{-1}U$ gives (c).
+      solution: |
+        **(a)** Each log-likelihood term is
+        $\ell_i = [y_i\theta_i - b(\theta_i)]/a(\phi) + c(y_i, \phi)$, so
+        $\partial\ell_i/\partial\theta_i = (y_i - \mu_i)/a(\phi)$. From
+        $\mu_i = b'(\theta_i)$, $\partial\mu_i/\partial\theta_i = b''(\theta_i) = V(\mu_i)$.
+        The chain rule through $\theta_i \to \mu_i \to \eta_i \to \boldsymbol\beta$ gives
+
+        $$\frac{\partial\ell_i}{\partial\boldsymbol\beta} = \frac{y_i - \mu_i}{a(\phi)}\cdot\frac{1}{V(\mu_i)}\cdot\frac{\partial\mu_i}{\partial\eta_i}\cdot\mathbf{x}_i.$$
+
+        Summing over $i$ gives $U(\boldsymbol\beta)$.
+
+        **(b)** Under regularity conditions, which hold for these families,
+        the information equals the variance of the score. The observations
+        are independent and $\operatorname{Var}(Y_i) = a(\phi)V(\mu_i)$, so
+
+        $$I(\boldsymbol\beta) = \sum_i \frac{a(\phi)V(\mu_i)}{a(\phi)^2V(\mu_i)^2}\left(\frac{\partial\mu_i}{\partial\eta_i}\right)^2\mathbf{x}_i\mathbf{x}_i^\top = X^\top WX.$$
+
+        **(c)** Write $U = X^\top W\mathbf{r}$ with
+        $r_i = (y_i - \mu_i)\,\partial\eta_i/\partial\mu_i$, because
+        $w_i r_i = (y_i - \mu_i)(\partial\mu_i/\partial\eta_i)/[a(\phi)V(\mu_i)]$.
+        Then
+
+        $$\boldsymbol\beta + (X^\top WX)^{-1}X^\top W\mathbf{r} = (X^\top WX)^{-1}X^\top W(X\boldsymbol\beta + \mathbf{r}) = (X^\top WX)^{-1}X^\top W\mathbf{z},$$
+
+        since $X\boldsymbol\beta = \boldsymbol\eta$ and $\mathbf{z} = \boldsymbol\eta + \mathbf{r}$.
+
+        The derivation never used a canonical link, so reweighted least
+        squares is Fisher scoring for every link. Only for a canonical link
+        is it also Newton's method, because only then does the observed
+        Hessian drop its $(y_i - \mu_i)$ term.
+
+    - title: "Variance function and canonical link of the inverse Gaussian"
+      problem: |
+        The inverse Gaussian density with mean $\mu > 0$ and shape
+        $\lambda > 0$ is
+
+        $$f(y \mid \mu, \lambda) = \sqrt{\frac{\lambda}{2\pi y^3}}\exp\left\{-\frac{\lambda(y - \mu)^2}{2\mu^2 y}\right\}, \qquad y > 0.$$
+
+        Treat $\lambda$ as known. Which pair gives the canonical link, up to
+        a constant factor, and the variance function $V(\mu)$?
+      choices:
+        - "$g(\\mu) = \\mu^{-2}$ and $V(\\mu) = \\mu^3$"
+        - "$g(\\mu) = \\mu^{-1}$ and $V(\\mu) = \\mu^2$"
+        - "$g(\\mu) = \\ln\\mu$ and $V(\\mu) = \\mu^3$"
+        - "$g(\\mu) = \\mu^{-2}$ and $V(\\mu) = \\mu^2$"
+      hint: |
+        Expand the square in the exponent and collect the term that multiplies $y$.
+      answer: "A."
+      solution: |
+        Expand the exponent:
+
+        $$-\frac{\lambda(y^2 - 2\mu y + \mu^2)}{2\mu^2 y} = \lambda\left(-\frac{y}{2\mu^2} + \frac{1}{\mu}\right) - \frac{\lambda}{2y}.$$
+
+        The coefficient of $y$ inside the bracket is the natural parameter,
+        $\theta = -1/(2\mu^2) < 0$, and $a(\phi) = 1/\lambda$. Then
+        $\mu = (-2\theta)^{-1/2}$, and the remaining term is
+        $1/\mu = \sqrt{-2\theta} = -b(\theta)$, so $b(\theta) = -\sqrt{-2\theta}$.
+        As a check, $b'(\theta) = (-2\theta)^{-1/2} = \mu$.
+
+        Differentiating again, $b''(\theta) = (-2\theta)^{-3/2} = \mu^3$, so
+        $V(\mu) = \mu^3$ and $\operatorname{Var}(Y) = \mu^3/\lambda$. The
+        canonical link is $\theta = -\tfrac12\mu^{-2}$, which is $\mu^{-2}$ up
+        to the factor $-\tfrac12$. That is choice A.
+
+        Choice B is the gamma family's pair. Choice C uses the log link,
+        which is a common practical choice but isn't canonical here. Choice
+        D mixes the inverse Gaussian's link with the gamma's variance
+        function. The variance powers $0$, $1$, $2$, and $3$ run through the
+        normal, Poisson, gamma, and inverse Gaussian families.

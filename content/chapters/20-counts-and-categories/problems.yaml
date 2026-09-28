@@ -1,0 +1,636 @@
+undergrad:
+  classwork:
+    - title: "Probabilities, covariance, and a conditional count in a multinomial"
+      problem: |
+        A help desk sorts each incoming ticket into one of three categories:
+        software with probability $0.40$, hardware with probability $0.35$, and
+        account access with probability $0.25$. Tickets arrive independently. For
+        a batch of $n = 8$ tickets, let $O_1, O_2, O_3$ be the software,
+        hardware, and account counts.
+
+        1. Find $P(O_1 = 3, O_2 = 3, O_3 = 2)$.
+        2. Find $\operatorname{Cov}(O_1, O_2)$ and the correlation between $O_1$ and $O_2$.
+        3. Find the conditional distribution of $O_1$ given $O_3 = 2$, and its mean.
+      answer: |
+        The probability is $2401/25000 = 0.09604$. $\operatorname{Cov}(O_1, O_2) = -1.12$ and the correlation is about $-0.599$. Given $O_3 = 2$, $O_1 \sim \text{Bin}(6, 8/15)$ with mean $3.2$.
+      solution: |
+        **Part 1.** The multinomial mass function gives
+
+        $$P(3,3,2) = \frac{8!}{3!\,3!\,2!}(0.40)^3(0.35)^3(0.25)^2$$
+
+        The coefficient is $40320/(6 \cdot 6 \cdot 2) = 560$. The powers are
+        $0.064$, $0.042875$, and $0.0625$, so the probability is
+        $560 \times 0.064 \times 0.042875 \times 0.0625 = 0.09604$, which is
+        $2401/25000$ exactly.
+
+        **Part 2.** For $i \ne j$, $\operatorname{Cov}(O_i, O_j) = -np_ip_j$, so
+
+        $$\operatorname{Cov}(O_1, O_2) = -8(0.40)(0.35) = -1.12$$
+
+        Each count is binomial, so $\operatorname{Var}(O_1) = 8(0.40)(0.60) = 1.92$
+        and $\operatorname{Var}(O_2) = 8(0.35)(0.65) = 1.82$. The correlation is
+
+        $$\rho = \frac{-1.12}{\sqrt{1.92 \times 1.82}} = \frac{-1.12}{1.8693} \approx -0.599$$
+
+        The $n$ cancels, so the correlation is
+        $-\sqrt{p_1p_2/((1-p_1)(1-p_2))}$ for every batch size.
+
+        **Part 3.** If two tickets are account tickets, the other six are each
+        software or hardware. Conditioning a single ticket on "not account"
+        gives software probability $0.40/0.75 = 8/15$, and the six tickets stay
+        independent. So $O_1 \mid O_3 = 2 \sim \text{Bin}(6, 8/15)$, with mean
+        $6 \times 8/15 = 3.2$.
+
+        The negative covariance is forced by the fixed total: a batch with more
+        software tickets has less room for hardware tickets, even though each
+        ticket is sorted independently.
+    - title: "Goodness of fit to a stated 9:3:3:1 ratio"
+      problem: |
+        A dihybrid cross predicts four phenotype classes in the ratio
+        $9:3:3:1$. Of $n = 320$ offspring, the four classes contain $190$, $52$,
+        $55$, and $23$ plants. Test at $\alpha = 0.05$ whether the counts are
+        consistent with the predicted ratio, using $\chi^2_{3,0.05} = 7.815$.
+        Report the Pearson residual for each class.
+      answer: |
+        $X^2 \approx 2.49$ on $3$ degrees of freedom, below $7.815$, so you do not reject the $9:3:3:1$ model ($p \approx 0.48$). The residuals are $0.75$, $-1.03$, $-0.65$, and $0.67$.
+      solution: |
+        The null hypothesis fixes every cell probability:
+        $p_0 = (9/16, 3/16, 3/16, 1/16)$. The expected counts are
+        $E_i = 320\,p_{0i}$, which gives $180$, $60$, $60$, and $20$.
+
+        The squared gaps are $(190-180)^2 = 100$, $(52-60)^2 = 64$,
+        $(55-60)^2 = 25$, and $(23-20)^2 = 9$. Pearson's statistic is
+
+        $$X^2 = \frac{100}{180} + \frac{64}{60} + \frac{25}{60} + \frac{9}{20} = 0.556 + 1.067 + 0.417 + 0.450 = 2.489$$
+
+        No parameter was estimated, so the degrees of freedom are $k - 1 = 3$.
+        Since $2.489 < 7.815$, you do not reject $H_0$. The exact tail
+        probability is $P(\chi^2_3 > 2.489) \approx 0.48$.
+
+        The Pearson residuals $(O_i - E_i)/\sqrt{E_i}$ are
+        $10/\sqrt{180} = 0.75$, $-8/\sqrt{60} = -1.03$, $-5/\sqrt{60} = -0.65$,
+        and $3/\sqrt{20} = 0.67$. None is near $2$ in absolute value, so no
+        single class stands out.
+
+        A large count gap is not the same as a large contribution: the first
+        class has the biggest raw gap, $10$, but its large expected count
+        shrinks its share of $X^2$.
+    - title: "A test of independence for commuting mode and satisfaction"
+      problem: |
+        A city surveys $200$ commuters, recording each one's usual mode and
+        whether they are satisfied with their commute. The counts are as
+        follows.
+
+        | Mode | Satisfied | Not satisfied |
+        |---|---|---|
+        | Walk | 36 | 14 |
+        | Bus | 30 | 40 |
+        | Car | 44 | 36 |
+
+        Test at $\alpha = 0.05$ whether mode and satisfaction are independent,
+        using $\chi^2_{2,0.05} = 5.991$. Give the p-value and say which cells
+        drive the result.
+      answer: |
+        $X^2 \approx 10.01$ on $2$ degrees of freedom, so you reject independence; $p = e^{-X^2/2} \approx 0.0067$. Walkers are more satisfied and bus riders less satisfied than independence predicts, while the car row matches it exactly.
+      solution: |
+        The row totals are $R = (50, 70, 80)$ and the column totals are
+        $C = (110, 90)$. Under independence, $E_{ij} = R_iC_j/n$:
+
+        $$E = \begin{bmatrix} 27.5 & 22.5 \\ 38.5 & 31.5 \\ 44 & 36 \end{bmatrix}$$
+
+        Every non-car cell is off by $8.5$ in absolute value, so the four
+        non-zero terms are $72.25/27.5 = 2.627$, $72.25/22.5 = 3.211$,
+        $72.25/38.5 = 1.877$, and $72.25/31.5 = 2.294$. The car cells
+        contribute $0$. The statistic is
+
+        $$X^2 = 2.627 + 3.211 + 1.877 + 2.294 = 10.009$$
+
+        The degrees of freedom are $(r-1)(c-1) = (3-1)(2-1) = 2$. Since
+        $10.009 > 5.991$, you reject independence. With $2$ degrees of freedom
+        the tail has the closed form $P(\chi^2_2 > x) = e^{-x/2}$, so
+        $p = e^{-5.004} \approx 0.0067$.
+
+        The Pearson residuals are $1.62$ and $-1.79$ for walkers, $-1.37$ and
+        $1.51$ for bus riders, and $0$ for drivers. Walkers are satisfied more
+        often than independence predicts and bus riders less often.
+
+        A significant $X^2$ says only that the table departs from independence;
+        the residuals are what locate the departure in two of the three rows.
+  homework:
+    - title: "The acceptance region for a chi-square test of a fair coin"
+      problem: |
+        You toss a coin $400$ times and observe $k$ heads. You test whether the
+        coin is fair with Pearson's chi-square goodness-of-fit test at the 5%
+        level, using $\chi^2_{1,0.05} = 3.84$. For which values of $k$ do you
+        fail to reject the hypothesis of a fair coin?
+      hint: "Write both cells of the table in terms of k and show that the two terms of the statistic are equal."
+      choices:
+        - "$184 \\le k \\le 216$"
+        - "$197 \\le k \\le 203$"
+        - "$181 \\le k \\le 219$"
+        - "$187 \\le k \\le 213$"
+      answer: |
+        C. You fail to reject exactly when $181 \le k \le 219$.
+      solution: |
+        The expected count in each cell is $200$. The observed counts are $k$
+        heads and $400 - k$ tails, and $(400 - k) - 200 = -(k - 200)$, so
+
+        $$X^2 = \frac{(k-200)^2}{200} + \frac{(k-200)^2}{200} = \frac{(k-200)^2}{100}$$
+
+        You fail to reject when $(k-200)^2 \le 384$, that is, when
+        $|k - 200| \le \sqrt{384} = 19.60$. Since $k$ is an integer, this is
+        $181 \le k \le 219$. Checking the edges: $k = 181$ gives
+        $X^2 = 3.61$, and $k = 180$ gives $X^2 = 4.00$.
+
+        The distractors come from common slips. Choice A uses the one-sided
+        normal value $1.645$ in place of $\sqrt{3.84} = 1.96$. Choice B compares
+        $|k - 200|$ with $3.84$ and forgets the square root. Choice D divides the
+        squared gap by $50$, double-counting the two equal terms.
+
+        For two categories, $X^2$ is the square of the usual $z$ statistic
+        $(k - 200)/10$, so this test is the two-sided $z$-test for a proportion.
+    - title: "Fitting a Poisson model with an estimated rate"
+      problem: |
+        A plant records the number of defective welds on each of $100$ days.
+        The counts are as follows.
+
+        | Defects per day | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Days | 30 | 38 | 20 | 9 | 3 |
+
+        No day had more than $4$ defects. Estimate the Poisson rate by
+        $\bar x$, compute expected counts, merge categories so that every
+        expected count is at least $5$, and test the Poisson model at
+        $\alpha = 0.05$. Use $\chi^2_{2,0.05} = 5.991$.
+      hint: "Count the categories after merging, then subtract one for the total and one for each estimated parameter."
+      answer: |
+        $\hat\lambda = 1.17$. With categories $0$, $1$, $2$, and $3$ or more, $X^2 \approx 0.22$ on $2$ degrees of freedom, far below $5.991$, so the Poisson model fits.
+      solution: |
+        The sample mean is
+
+        $$\bar x = \frac{0(30) + 1(38) + 2(20) + 3(9) + 4(3)}{100} = \frac{117}{100} = 1.17$$
+
+        With $\hat\lambda = 1.17$, the Poisson probabilities are
+        $P(0) = e^{-1.17} = 0.3104$, $P(1) = 0.3631$, $P(2) = 0.2124$,
+        $P(3) = 0.0828$, and $P(4 \text{ or more}) = 0.0312$. Multiplying by
+        $100$, the last category has expected count $3.12 < 5$, so merge $3$
+        and $4$-or-more into one category, "$3$ or more", with probability
+        $0.1141$, expected count $11.41$, and observed count $12$.
+
+        The four categories give the following terms:
+
+        $$X^2 = \frac{(30-31.04)^2}{31.04} + \frac{(38-36.31)^2}{36.31} + \frac{(20-21.24)^2}{21.24} + \frac{(12-11.41)^2}{11.41}$$
+
+        which is $0.035 + 0.078 + 0.073 + 0.031 = 0.217$.
+
+        There are $k = 4$ categories and $m = 1$ estimated parameter, so
+        $df = 4 - 1 - 1 = 2$. Since $0.217 < 5.991$, you do not reject the
+        Poisson model; the p-value is about $0.90$.
+
+        The rate here was estimated from the raw counts rather than from the
+        grouped table, so $\chi^2_2$ is an approximation that errs slightly
+        towards rejecting; with a statistic this small the conclusion does not
+        change, and the more common error is to forget the estimated parameter
+        and use $3$ degrees of freedom.
+    - title: "Degrees of freedom across four designs"
+      problem: |
+        Select all that apply. Which of the following statements about the
+        degrees of freedom of a Pearson chi-square test are correct?
+      hint: "For each design, start from the number of cells, subtract one for the fixed total, and subtract one for each estimated parameter or fixed margin."
+      choices:
+        - "A test of independence on a $4 \\times 5$ table has $12$ degrees of freedom."
+        - "A goodness-of-fit test of normality with $8$ bins, with $\\mu$ and $\\sigma^2$ estimated by maximum likelihood from the grouped counts, has $5$ degrees of freedom."
+        - "A goodness-of-fit test of a binomial model with $5$ trials and unknown success probability $p$, using the six categories $0$ to $5$ and estimating $p$, has $5$ degrees of freedom."
+        - "A test of homogeneity comparing $3$ populations across $4$ outcome categories has $11$ degrees of freedom, because the row totals are fixed by design."
+      answer: |
+        A and B.
+      solution: |
+        Check each statement with $df = k - 1 - m$ for goodness of fit and
+        $(r-1)(c-1)$ for a two-way table.
+
+        **A is correct.** $(4-1)(5-1) = 3 \times 4 = 12$.
+
+        **B is correct.** $k = 8$ bins and $m = 2$ estimated parameters give
+        $8 - 1 - 2 = 5$. The rule holds because the parameters are estimated
+        from the grouped counts.
+
+        **C is incorrect.** The number of trials, $5$, is known and is not
+        estimated. Only $p$ is estimated, so $m = 1$ and
+        $df = 6 - 1 - 1 = 4$, not $5$.
+
+        **D is incorrect.** A test of homogeneity uses the same arithmetic as a
+        test of independence: $(3-1)(4-1) = 6$. Fixing the row totals by design
+        removes one degree of freedom per row, which is exactly why the count
+        is $6$ and not $3 \times 4 - 1 = 11$.
+
+        The trap in C is counting a known constant of the model as an estimated
+        parameter; only quantities computed from the data cost a degree of
+        freedom.
+    - title: "How far from even a die's counts must be to fail a chi-square test"
+      problem: |
+        You roll a die $120$ times and record counts $O_1, \dots, O_6$. You
+        reject the hypothesis that the die is fair when Pearson's statistic
+        exceeds $\chi^2_{5,0.01} = 15.086$.
+
+        1. Write the rejection rule in terms of $D = \sum_{i=1}^{6}(O_i - 20)^2$.
+        2. Find the smallest value of $D$ that any set of counts can produce and still be rejected, and give counts that attain it.
+      hint: "Each O_i minus 20 is an integer, and the six differences sum to zero; think about the parity of D."
+      answer: |
+        You reject when $D > 301.72$. The smallest attainable $D$ in the rejection region is $302$, attained for example by the counts $8, 13, 21, 26, 26, 26$.
+      solution: |
+        **Part 1.** Each expected count is $120/6 = 20$, so
+
+        $$X^2 = \sum_{i=1}^{6}\frac{(O_i - 20)^2}{20} = \frac{D}{20}$$
+
+        You reject when $D/20 > 15.086$, that is, when $D > 301.72$.
+
+        **Part 2.** Write $d_i = O_i - 20$. Each $d_i$ is an integer, and
+        $\sum d_i = 120 - 120 = 0$. Since $d_i^2$ and $d_i$ have the same
+        parity, $D = \sum d_i^2$ has the same parity as $\sum d_i = 0$, so $D$
+        is even. The smallest even integer above $301.72$ is $302$.
+
+        To show $302$ is attained, take $d = (-12, -7, 1, 6, 6, 6)$. These sum
+        to $0$, and $144 + 49 + 1 + 36 + 36 + 36 = 302$. The counts are
+        $O = (8, 13, 21, 26, 26, 26)$, which sum to $120$. Their statistic is
+        $302/20 = 15.1 > 15.086$, so the test rejects.
+
+        The threshold on $D$ is a real number, but the statistic only takes the
+        values the data allow, which is why a discrete test rarely has size
+        exactly equal to its nominal level.
+    - title: "Fisher's exact test when expected counts are small"
+      problem: |
+        A clinic compares a trial wound dressing with the standard one. Of $8$
+        patients given the trial dressing, $7$ heal within two weeks. Of $6$
+        patients given the standard dressing, $2$ heal.
+
+        1. Show that the chi-square approximation is unreliable for this table.
+        2. Compute the one-sided p-value of Fisher's exact test for the alternative that the trial dressing heals more often.
+        3. The uncorrected chi-square test gives $X^2 = 4.38$ and a two-sided
+           p-value of $0.036$. Find its one-sided p-value for the same
+           alternative, compare it with the exact one, and state your conclusion
+           at $\alpha = 0.05$.
+      hint: "Fix both margins; the count of healed patients on the trial dressing is then hypergeometric."
+      answer: |
+        The smallest expected count is $2.14$. The exact one-sided p-value is $126/2002 = 9/143 \approx 0.063$, so you do not reject at the 5% level. The one-sided chi-square p-value is $0.018$, which would reject.
+      solution: |
+        **Part 1.** The table has rows $(7, 1)$ for the trial dressing and
+        $(2, 4)$ for the standard one. The margins are $R = (8, 6)$ and
+        $C = (9, 5)$, with $n = 14$. The expected counts $R_iC_j/n$ are
+        $5.14$, $2.86$, $3.86$, and $2.14$. Three of the four are below $5$, so
+        the chi-square approximation is not trustworthy.
+
+        **Part 2.** Given both margins, the healed count on the trial dressing,
+        $O_{11}$, is hypergeometric under $H_0$:
+
+        $$P(O_{11} = a) = \frac{\binom{8}{a}\binom{6}{9-a}}{\binom{14}{9}}, \qquad \binom{14}{9} = 2002$$
+
+        Tables at least as extreme in the direction of the alternative have
+        $O_{11} = 7$ or $O_{11} = 8$:
+
+        $$P(O_{11} = 7) = \frac{8 \times 15}{2002} = \frac{120}{2002}, \qquad P(O_{11} = 8) = \frac{1 \times 6}{2002}$$
+
+        The one-sided p-value is $126/2002 = 9/143 \approx 0.063$.
+
+        **Part 3.** On $1$ degree of freedom, $X^2 = Z^2$, where $Z$ is the
+        signed standardised difference in healing rates. The observed difference
+        lies in the direction of the alternative, so the one-sided p-value is half
+        the two-sided one: $0.036/2 = 0.018$, which would reject at 5%. The exact
+        one-sided test gives $0.063$, so you do not reject. Compare like with like:
+        the two-sided exact p-value is $0.091$, which also sits on the other side
+        of $0.05$ from its chi-square counterpart.
+
+        With counts this small, the chi-square p-value is not a slightly rough
+        version of the right answer; here it lands on the other side of the
+        decision.
+postgrad:
+  classwork:
+    - title: "Pearson's statistic is the score test for the multinomial"
+      problem: |
+        Let $O = (O_1, \dots, O_k)$ be multinomial with $n$ trials and cell
+        probabilities $p = (p_1, \dots, p_k)$, parametrised by
+        $(p_1, \dots, p_{k-1})$ with $p_k = 1 - \sum_{j<k} p_j$. Prove that the
+        score statistic $U(p_0)^\top I(p_0)^{-1} U(p_0)$ for $H_0: p = p_0$
+        equals Pearson's
+        $X^2 = \sum_{i=1}^{k} (O_i - np_{0i})^2/(np_{0i})$, where every
+        $p_{0i} > 0$.
+      answer: |
+        With $b_i = O_i/p_{0i} - n$, the score is $U_j = b_j - b_k$, $I^{-1} = \frac1n(\operatorname{diag}(p_0) - p_0p_0^\top)$ on the first $k-1$ coordinates, and $U^\top I^{-1} U = \frac1n\sum_{i=1}^{k} p_{0i}b_i^2 = X^2$.
+      solution: |
+        Write $p$ for $p_0$ throughout. The log-likelihood, up to a constant, is
+        $\ell = \sum_{j<k} O_j \ln p_j + O_k \ln\bigl(1 - \sum_{j<k} p_j\bigr)$.
+
+        **Score.** Differentiating,
+        $U_j = \partial\ell/\partial p_j = O_j/p_j - O_k/p_k$ for $j < k$.
+
+        **Information.** The second derivatives are
+        $\partial^2\ell/\partial p_j\partial p_l = -\delta_{jl}O_j/p_j^2 - O_k/p_k^2$.
+        Taking expectations with $\mathbb{E}[O_j] = np_j$ gives
+        $I = n\bigl(D^{-1} + p_k^{-1}\mathbf 1\mathbf 1^\top\bigr)$, where
+        $D = \operatorname{diag}(p_1, \dots, p_{k-1})$.
+
+        **Inverse.** By the Sherman-Morrison formula, with
+        $\mathbf 1^\top D\mathbf 1 = 1 - p_k$ and $D\mathbf 1 = \tilde p = (p_1, \dots, p_{k-1})^\top$,
+
+        $$\bigl(D^{-1} + p_k^{-1}\mathbf 1\mathbf 1^\top\bigr)^{-1} = D - \frac{p_k^{-1}\tilde p\tilde p^\top}{1 + p_k^{-1}(1 - p_k)} = D - \tilde p\tilde p^\top$$
+
+        so $I^{-1} = \frac1n(D - \tilde p\tilde p^\top)$.
+
+        **The quadratic form.** Define $b_i = O_i/p_i - n$ for all
+        $i = 1, \dots, k$. Then $U_j = b_j - b_k$, and
+        $\sum_{i=1}^{k} p_ib_i = \sum_i O_i - n = 0$. Expanding,
+
+        $$U^\top D U = \sum_{j<k} p_j(b_j - b_k)^2 = \sum_{j<k} p_jb_j^2 - 2b_k\sum_{j<k}p_jb_j + (1-p_k)b_k^2$$
+
+        Using $\sum_{j<k}p_jb_j = -p_kb_k$, this is
+        $\sum_{j<k}p_jb_j^2 + 2p_kb_k^2 + (1-p_k)b_k^2 = \sum_{i=1}^{k}p_ib_i^2 + b_k^2$.
+        Also $\tilde p^\top U = \sum_{j<k}p_jb_j - (1-p_k)b_k = -b_k$, so
+        $(\tilde p^\top U)^2 = b_k^2$. Therefore
+
+        $$U^\top I^{-1}U = \frac1n\Bigl(\sum_{i=1}^{k}p_ib_i^2 + b_k^2 - b_k^2\Bigr) = \frac1n\sum_{i=1}^{k}p_i\Bigl(\frac{O_i - np_i}{p_i}\Bigr)^2 = X^2$$
+
+        The identity is exact at every $n$, not only in the limit, so every
+        general property of score tests transfers to $X^2$ without a separate
+        argument.
+    - title: "Conditioning on the margins of a 2 by 2 table"
+      problem: |
+        Two independent groups of sizes $R_1$ and $R_2$ are observed, with
+        $O_{11} \sim \text{Bin}(R_1, \pi_1)$ successes in the first group and
+        $O_{21} \sim \text{Bin}(R_2, \pi_2)$ in the second. Let
+        $C_1 = O_{11} + O_{21}$ and let
+        $\psi = \pi_1(1-\pi_2)/\bigl(\pi_2(1-\pi_1)\bigr)$ be the odds ratio.
+
+        1. Show that the conditional distribution of $O_{11}$ given $C_1 = c$ depends on $(\pi_1, \pi_2)$ only through $\psi$, and find it.
+        2. Deduce that under $H_0: \pi_1 = \pi_2$ it is hypergeometric and free of the common success probability.
+      answer: |
+        $P(O_{11} = a \mid C_1 = c) = \binom{R_1}{a}\binom{R_2}{c-a}\psi^a \big/ \sum_u \binom{R_1}{u}\binom{R_2}{c-u}\psi^u$, over $\max(0, c-R_2) \le a \le \min(R_1, c)$. At $\psi = 1$ this is the hypergeometric mass function, with no unknown parameter left.
+      solution: |
+        **Part 1.** By independence,
+
+        $$P(O_{11} = a, O_{21} = c - a) = \binom{R_1}{a}\pi_1^a(1-\pi_1)^{R_1-a}\binom{R_2}{c-a}\pi_2^{c-a}(1-\pi_2)^{R_2-c+a}$$
+
+        Factor out everything that does not depend on $a$:
+
+        $$= (1-\pi_1)^{R_1}(1-\pi_2)^{R_2}\Bigl(\frac{\pi_2}{1-\pi_2}\Bigr)^{c}\binom{R_1}{a}\binom{R_2}{c-a}\Bigl(\frac{\pi_1(1-\pi_2)}{\pi_2(1-\pi_1)}\Bigr)^{a}$$
+
+        The last factor is $\psi^a$. The prefactor is the same for every $a$
+        with $C_1 = c$, so it cancels when you divide by
+        $P(C_1 = c) = \sum_u P(O_{11} = u, O_{21} = c-u)$:
+
+        $$P(O_{11} = a \mid C_1 = c) = \frac{\binom{R_1}{a}\binom{R_2}{c-a}\psi^a}{\sum_u \binom{R_1}{u}\binom{R_2}{c-u}\psi^u}$$
+
+        with $u$ and $a$ ranging over $\max(0, c - R_2)$ to $\min(R_1, c)$.
+        This is the noncentral hypergeometric distribution, and it depends on
+        the two probabilities only through $\psi$.
+
+        **Part 2.** Under $H_0$, $\psi = 1$. Vandermonde's identity gives
+        $\sum_u \binom{R_1}{u}\binom{R_2}{c-u} = \binom{R_1+R_2}{c}$, so
+
+        $$P(O_{11} = a \mid C_1 = c) = \frac{\binom{R_1}{a}\binom{R_2}{c-a}}{\binom{n}{c}}, \qquad n = R_1 + R_2$$
+
+        The common success probability has vanished, which is why Fisher's
+        test needs no estimate of it. The same conditional law arises when
+        only $n$ is fixed, because conditioning on the row totals as well
+        returns you to this two-binomial setting.
+
+        Conditioning on $C_1$ works because $C_1$ is sufficient for the
+        nuisance parameter under $H_0$; Part 1 shows that it also leaves a
+        one-parameter family in $\psi$, which is what makes the exact test
+        usable against alternatives as well.
+    - title: "Maximum likelihood under independence and its degrees of freedom"
+      problem: |
+        An $r \times c$ table of counts $O_{ij}$ is multinomial with $n$ trials
+        and cell probabilities $p_{ij}$. The independence hypothesis is
+        $H_0: p_{ij} = a_ib_j$ with $\sum_i a_i = \sum_j b_j = 1$ and all
+        $a_i, b_j > 0$.
+
+        1. Find the maximum likelihood estimators of $a_i$ and $b_j$ under $H_0$, and the fitted counts.
+        2. Use the dimension count in Wilks' theorem to show that the likelihood ratio statistic has $(r-1)(c-1)$ limiting degrees of freedom, and write the statistic.
+      answer: |
+        $\hat a_i = R_i/n$ and $\hat b_j = C_j/n$, so $\hat E_{ij} = R_iC_j/n$. The unrestricted model has $rc - 1$ free parameters and $H_0$ has $(r-1) + (c-1)$, so the difference is $(r-1)(c-1)$, and $G^2 = 2\sum_{i,j}O_{ij}\ln\bigl(nO_{ij}/(R_iC_j)\bigr)$.
+      solution: |
+        **Part 1.** Under $H_0$ the log-likelihood is, up to a constant,
+
+        $$\ell = \sum_{i,j}O_{ij}\ln(a_ib_j) = \sum_i R_i\ln a_i + \sum_j C_j\ln b_j$$
+
+        where $R_i = \sum_j O_{ij}$ and $C_j = \sum_i O_{ij}$. The two sums
+        separate, so maximise each subject to its own constraint. With a
+        Lagrange multiplier $\lambda$ for $\sum_i a_i = 1$, the stationarity
+        condition is $R_i/a_i = \lambda$, so $a_i = R_i/\lambda$. Summing,
+        $\lambda = \sum_i R_i = n$ and $\hat a_i = R_i/n$. In the same way
+        $\hat b_j = C_j/n$. Each function $R_i\ln a_i$ is concave, so this
+        stationary point is the maximum. The fitted counts are
+        $\hat E_{ij} = n\hat a_i\hat b_j = R_iC_j/n$.
+
+        **Part 2.** The unrestricted MLE is $\hat p_{ij} = O_{ij}/n$. The
+        likelihood ratio statistic is
+
+        $$G^2 = 2\sum_{i,j}O_{ij}\ln\frac{O_{ij}/n}{R_iC_j/n^2} = 2\sum_{i,j}O_{ij}\ln\frac{nO_{ij}}{R_iC_j}$$
+
+        Wilks' theorem gives a $\chi^2$ limit whose degrees of freedom are the
+        difference in the number of free parameters, provided the true
+        $p_{ij}$ are all positive. The unrestricted model has $rc$
+        probabilities summing to one, so $rc - 1$ free parameters. The null
+        model has $r - 1$ free $a_i$ and $c - 1$ free $b_j$. The difference is
+
+        $$rc - 1 - (r - 1) - (c - 1) = rc - r - c + 1 = (r-1)(c-1)$$
+
+        The count "cells minus one minus parameters estimated" from the
+        goodness-of-fit rule is the same idea: here the estimated parameters
+        are the $r + c - 2$ free marginal probabilities.
+  homework:
+    - title: "Independent Poisson counts conditioned on their total"
+      problem: |
+        Three counters record independent counts
+        $O_1 \sim \text{Poisson}(2)$, $O_2 \sim \text{Poisson}(3)$, and
+        $O_3 \sim \text{Poisson}(5)$. Let $N = O_1 + O_2 + O_3$. Prove that,
+        given $N = n$, the vector $(O_1, O_2, O_3)$ is multinomial, and find
+        $\operatorname{Cov}(O_1, O_2 \mid N = 10)$.
+      hint: "Divide the joint Poisson mass function by the Poisson mass function of the total."
+      choices:
+        - "$-0.6$"
+        - "$0$"
+        - "$-6$"
+        - "$-0.06$"
+      answer: |
+        A. Given $N = 10$, the counts are multinomial with probabilities $(0.2, 0.3, 0.5)$, so the conditional covariance is $-10(0.2)(0.3) = -0.6$.
+      solution: |
+        Let $\Lambda = \lambda_1 + \lambda_2 + \lambda_3 = 10$. A sum of
+        independent Poisson variables is Poisson, so
+        $N \sim \text{Poisson}(\Lambda)$. For $o_1 + o_2 + o_3 = n$,
+
+        $$P(O = o \mid N = n) = \frac{\prod_i e^{-\lambda_i}\lambda_i^{o_i}/o_i!}{e^{-\Lambda}\Lambda^{n}/n!} = \frac{n!}{o_1!\,o_2!\,o_3!}\prod_{i=1}^{3}\Bigl(\frac{\lambda_i}{\Lambda}\Bigr)^{o_i}$$
+
+        because the exponentials cancel and $\Lambda^n = \prod_i \Lambda^{o_i}$.
+        This is the multinomial mass function with $n$ trials and cell
+        probabilities $\lambda_i/\Lambda = (0.2, 0.3, 0.5)$.
+
+        The multinomial covariance formula then gives
+
+        $$\operatorname{Cov}(O_1, O_2 \mid N = 10) = -10(0.2)(0.3) = -0.6$$
+
+        Choice B is the unconditional covariance, which is $0$ because the
+        counts are independent. Choice C uses the rates, $\lambda_1\lambda_2 = 6$,
+        in place of the cell probabilities, and choice D drops the factor $n$.
+
+        This is the bridge to log-linear models: fitting independent Poisson
+        cells and conditioning on the total reproduces the multinomial
+        likelihood, so the two sampling models give the same inference about
+        the cell probabilities.
+    - title: "The likelihood ratio statistic is nonnegative and does not dominate Pearson"
+      problem: |
+        For a goodness-of-fit problem with expected counts $E_i > 0$ and
+        $\sum_i O_i = \sum_i E_i = n$, let
+        $G^2 = 2\sum_i O_i\ln(O_i/E_i)$, with $0\ln 0 = 0$.
+
+        1. Prove that $G^2 \ge 0$, with equality only when $O_i = E_i$ for every $i$.
+        2. Give a two-cell example with $G^2 > X^2$ and another with $G^2 < X^2$, so that neither statistic dominates the other.
+      hint: "Use the inequality ln x at most x minus 1, applied to x equal to E_i over O_i."
+      answer: |
+        By $\ln x \le x - 1$, $-G^2/2 \le \sum_{O_i > 0}E_i - n \le 0$. With $E = (5, 5)$ and $O = (9, 1)$, $G^2 = 7.36 > X^2 = 6.4$; with $E = (2, 8)$ and $O = (4, 6)$, $G^2 = 2.09 < X^2 = 2.5$.
+      solution: |
+        **Part 1.** Let $S = \{i : O_i > 0\}$. Terms with $O_i = 0$
+        contribute $0$ to $G^2$. For $i \in S$, apply $\ln x \le x - 1$ with
+        $x = E_i/O_i$:
+
+        $$-\frac{G^2}{2} = \sum_{i \in S}O_i\ln\frac{E_i}{O_i} \le \sum_{i \in S}O_i\Bigl(\frac{E_i}{O_i} - 1\Bigr) = \sum_{i \in S}E_i - n \le \sum_i E_i - n = 0$$
+
+        So $G^2 \ge 0$. Equality in $\ln x \le x - 1$ holds only at $x = 1$,
+        so equality overall needs $E_i = O_i$ for $i \in S$ and
+        $\sum_{i \notin S}E_i = 0$. Since every $E_i > 0$, the second condition
+        means $S$ is every cell, so $O = E$.
+
+        **Part 2.** Take $E = (5, 5)$ and $O = (9, 1)$. Then
+        $X^2 = 16/5 + 16/5 = 6.4$ and
+        $G^2 = 2(9\ln 1.8 + \ln 0.2) = 2(5.290 - 1.609) = 7.361$, so
+        $G^2 > X^2$.
+
+        Take $E = (2, 8)$ and $O = (4, 6)$. Then $X^2 = 4/2 + 4/8 = 2.5$ and
+        $G^2 = 2(4\ln 2 + 6\ln 0.75) = 2(2.773 - 1.726) = 2.093$, so
+        $G^2 < X^2$.
+
+        In the first case a cell is observed far below its expectation, which
+        $G^2$ punishes more; in the second a small expected count is exceeded,
+        which $X^2$ punishes more. The two statistics agree to first order and
+        split exactly where cells are small, which is where the choice between
+        them matters.
+    - title: "Estimating parameters from the raw data before grouping"
+      problem: |
+        You test whether data follow a family $F_\theta$ with $m$ unknown
+        parameters by grouping $n$ observations into $k$ fixed cells and
+        computing Pearson's $X^2$ with estimated cell probabilities. Assume the
+        usual regularity conditions and let $n \to \infty$ with $k$ fixed.
+        Select all that apply. Which of the following statements are correct?
+      hint: "Recall where the Chernoff-Lehmann limit sits relative to the chi-square distributions with k minus 1 minus m and k minus 1 degrees of freedom."
+      choices:
+        - "If $\\theta$ is estimated by maximum likelihood from the grouped counts, $X^2 \\xrightarrow{d} \\chi^2_{k-1-m}$."
+        - "If $\\theta$ is estimated by maximum likelihood from the ungrouped observations, the test that rejects when $X^2 > \\chi^2_{k-1-m,\\alpha}$ has asymptotic size at most $\\alpha$."
+        - "If $\\theta$ is estimated by maximum likelihood from the ungrouped observations, the test that rejects when $X^2 > \\chi^2_{k-1,\\alpha}$ has asymptotic size at most $\\alpha$."
+        - "If $\\theta$ is estimated by minimum chi-square, $X^2 \\xrightarrow{d} \\chi^2_{k-1-m}$."
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is correct.** This is the classical result behind
+        $df = k - 1 - m$: the grouped-data MLE is efficient for the
+        multinomial model the test uses, and it removes exactly $m$
+        dimensions.
+
+        **B is incorrect.** Chernoff and Lehmann showed that with the
+        ungrouped MLE the limit is
+        $\chi^2_{k-1-m} + \sum_{j=1}^{m}\lambda_jZ_j^2$, with independent
+        standard normal $Z_j$ and weights $0 \le \lambda_j < 1$. This is
+        stochastically larger than $\chi^2_{k-1-m}$, so the critical value
+        $\chi^2_{k-1-m,\alpha}$ is exceeded with probability at least
+        $\alpha$: the test is liberal. In a simulation with a normal fit,
+        $k = 6$ cells, $n = 400$, and $\alpha = 0.05$, the rejection rate was
+        about $0.059$.
+
+        **C is correct.** Because every $\lambda_j < 1$, the same limit is
+        stochastically smaller than $\chi^2_{k-1}$, so the critical value
+        $\chi^2_{k-1,\alpha}$ gives asymptotic size at most $\alpha$. The same
+        simulation gave a rejection rate of about $0.014$.
+
+        **D is correct.** The minimum chi-square estimator is asymptotically
+        equivalent to the grouped-data MLE, so it gives the same
+        $\chi^2_{k-1-m}$ limit.
+
+        The ungrouped MLE uses more information than the cells carry, so it
+        pulls the expected counts closer to the observed ones than the
+        grouped model accounts for, and the truth sits between the two
+        bracketing distributions.
+    - title: "The chi-square test of a 2 by 2 table is a squared z-test"
+      problem: |
+        A $2 \times 2$ table has first row $(a, b)$ and second row $(c, d)$,
+        with row totals $R_1, R_2$, column totals $C_1, C_2$, and grand total
+        $n$, all positive.
+
+        1. Prove that $X^2 = n(ad - bc)^2/(R_1R_2C_1C_2)$.
+        2. Prove that $X^2 = z^2$, where $z = (\hat p_1 - \hat p_2)/\sqrt{\bar p(1-\bar p)(1/R_1 + 1/R_2)}$, with $\hat p_1 = a/R_1$, $\hat p_2 = c/R_2$, and $\bar p = C_1/n$.
+      hint: "Show that every cell of the table differs from its expected count by the same amount in absolute value."
+      answer: |
+        Every cell satisfies $|O_{ij} - E_{ij}| = |ad - bc|/n$, which gives the shortcut formula, and $z^2$ reduces to the same expression, so the chi-square test and the pooled two-proportion $z$-test are the same test.
+      solution: |
+        **Part 1.** For the $(1,1)$ cell,
+
+        $$a - \frac{R_1C_1}{n} = \frac{a(a+b+c+d) - (a+b)(a+c)}{n} = \frac{ad - bc}{n}$$
+
+        The margins are fixed, so the other three gaps are $\pm(ad - bc)/n$.
+        Therefore
+
+        $$X^2 = \frac{(ad-bc)^2}{n^2}\sum_{i,j}\frac{n}{R_iC_j} = \frac{(ad-bc)^2}{n}\Bigl(\frac{1}{R_1} + \frac{1}{R_2}\Bigr)\Bigl(\frac{1}{C_1} + \frac{1}{C_2}\Bigr)$$
+
+        Since $1/R_1 + 1/R_2 = n/(R_1R_2)$ and $1/C_1 + 1/C_2 = n/(C_1C_2)$,
+        this is $n(ad - bc)^2/(R_1R_2C_1C_2)$.
+
+        **Part 2.** The numerator of $z$ is
+
+        $$\hat p_1 - \hat p_2 = \frac{aR_2 - cR_1}{R_1R_2} = \frac{a(c+d) - c(a+b)}{R_1R_2} = \frac{ad - bc}{R_1R_2}$$
+
+        The squared denominator is
+        $\bar p(1-\bar p)(1/R_1 + 1/R_2) = (C_1C_2/n^2)(n/(R_1R_2)) = C_1C_2/(nR_1R_2)$.
+        So
+
+        $$z^2 = \frac{(ad-bc)^2}{R_1^2R_2^2}\cdot\frac{nR_1R_2}{C_1C_2} = \frac{n(ad-bc)^2}{R_1R_2C_1C_2} = X^2$$
+
+        For the wound-dressing table with rows $(7, 1)$ and $(2, 4)$, both
+        sides equal $14 \times 26^2/(8 \times 6 \times 9 \times 5) = 4.38$.
+
+        The two-sided $z$-test at level $\alpha$ and the $\chi^2_1$ test at
+        level $\alpha$ are therefore one test, since $z_{\alpha/2}^2 = \chi^2_{1,\alpha}$.
+    - title: "The actual size of a nonrandomised Fisher test"
+      problem: |
+        A $2 \times 2$ table has both row totals and both column totals equal
+        to $5$, so $n = 10$. You run the one-sided Fisher exact test that
+        rejects for large $O_{11}$, at nominal level $\alpha = 0.05$, without
+        randomisation. What is the actual size of the test? Also find the
+        randomisation probability that would make the size exactly $0.05$.
+      hint: "List the hypergeometric probabilities of O_11 from 0 to 5."
+      choices:
+        - "$1/252$"
+        - "$13/126$"
+        - "$0.05$"
+        - "$25/252$"
+      answer: |
+        A. The test rejects only when $O_{11} = 5$, so its size is $1/252 \approx 0.004$. Rejecting at $O_{11} = 4$ with probability $0.464$ brings the size to $0.05$.
+      solution: |
+        Under $H_0$, $O_{11}$ given the margins is hypergeometric:
+        $P(O_{11} = a) = \binom{5}{a}\binom{5}{5-a}/\binom{10}{5}$, with
+        $\binom{10}{5} = 252$. The numerators for $a = 0, \dots, 5$ are
+        $1, 25, 100, 100, 25, 1$.
+
+        The possible rejection regions of the form $\{O_{11} \ge t\}$ have
+        sizes $P(O_{11} \ge 5) = 1/252 \approx 0.004$ and
+        $P(O_{11} \ge 4) = 26/252 = 13/126 \approx 0.103$. The second exceeds
+        $0.05$, so the level-$0.05$ nonrandomised test rejects only at
+        $O_{11} = 5$, and its size is $1/252$.
+
+        A randomised test also rejects at $O_{11} = 4$ with probability
+        $\gamma$, where
+
+        $$\frac{1}{252} + \gamma\cdot\frac{25}{252} = 0.05 \quad\Longrightarrow\quad \gamma = \frac{12.6 - 1}{25} = 0.464$$
+
+        Choice B is the size of the next region, which violates the level.
+        Choice C is the nominal level, which no nonrandomised region attains.
+
+        Exactness of Fisher's test means the size never exceeds $\alpha$, not
+        that it equals $\alpha$; for small tables the test can be far more
+        conservative than its nominal level suggests.

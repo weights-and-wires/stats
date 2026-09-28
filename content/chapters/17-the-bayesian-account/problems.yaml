@@ -1,0 +1,583 @@
+undergrad:
+  classwork:
+    - title: "Updating a beta prior for a click-through rate"
+      problem: |
+        A web team believes the click-through rate $\theta$ of a banner is
+        around 30% and encodes this as a $\text{Beta}(3, 7)$ prior. They show
+        the banner to $n = 25$ visitors and $x = 9$ click. Find the posterior
+        distribution, the posterior mean, and the posterior mode, and compare
+        them with the maximum likelihood estimate. Write the posterior mean as
+        a weighted average of the prior mean and $x/n$.
+      answer: |
+        The posterior is $\text{Beta}(12, 23)$, with mean $12/35 \approx 0.343$ and mode $1/3$. The MLE is $0.36$, and the posterior mean is $\frac{5}{7}(0.36) + \frac{2}{7}(0.30)$.
+      solution: |
+        The binomial likelihood is proportional to $\theta^9(1-\theta)^{16}$ and
+        the prior to $\theta^{2}(1-\theta)^{6}$. Their product is
+
+        $$\pi(\theta \mid x) \propto \theta^{11}(1-\theta)^{22}$$
+
+        which is the kernel of $\text{Beta}(12, 23)$, that is
+        $\text{Beta}(a + x, b + n - x)$.
+
+        A $\text{Beta}(A, B)$ density has mean $A/(A+B)$ and, for $A, B > 1$,
+        mode $(A-1)/(A+B-2)$. So the posterior mean is $12/35 = 0.3429$ and the
+        posterior mode is $11/33 = 1/3$. The maximum likelihood estimate is
+        $9/25 = 0.36$.
+
+        For the weights, write
+
+        $$\frac{a + x}{a + b + n} = \frac{a + b}{a + b + n}\cdot\frac{a}{a+b} + \frac{n}{a + b + n}\cdot\frac{x}{n}$$
+
+        With $a + b = 10$ and $n = 25$ the data weight is $25/35 = 5/7$, and
+        $\frac57(0.36) + \frac27(0.30) = 0.2571 + 0.0857 = 0.3429$.
+
+        The prior acts like ten earlier visitors, three of whom clicked, which
+        is why it pulls the estimate from $0.36$ towards $0.30$ but carries
+        less than a third of the weight.
+
+    - title: "A normal prior and a credible interval for mean fill volume"
+      problem: |
+        A quality engineer models the mean fill volume $\theta$ of a machine, in
+        millilitres, with the prior $\theta \sim N(50, 16)$. Individual fills
+        are $N(\theta, 100)$ with known variance. A sample of $n = 25$ fills
+        has $\bar x = 54$. Find the posterior distribution of $\theta$ and a 95%
+        equal-tailed credible interval, using $z_{0.025} = 1.96$. Compare it
+        with the 95% confidence interval $\bar x \pm 1.96\,\sigma/\sqrt n$.
+      answer: |
+        $\theta \mid \bar x \sim N(53.2,\ 3.2)$, so the credible interval is $53.2 \pm 3.51 = (49.69,\ 56.71)$. The confidence interval is $(50.08,\ 57.92)$.
+      solution: |
+        The prior precision is $1/\tau_0^2 = 1/16 = 0.0625$, and the data
+        precision is $n/\sigma^2 = 25/100 = 0.25$. The posterior precision is
+        their sum,
+
+        $$\frac{1}{\tau_n^2} = 0.0625 + 0.25 = 0.3125, \qquad \tau_n^2 = 3.2$$
+
+        The posterior mean is the precision-weighted average
+
+        $$\mu_n = \frac{0.0625 \times 50 + 0.25 \times 54}{0.3125} = \frac{3.125 + 13.5}{0.3125} = 53.2$$
+
+        so the data carry weight $0.25/0.3125 = 0.8$.
+
+        The posterior is normal, so the 95% credible interval is
+        $53.2 \pm 1.96\sqrt{3.2} = 53.2 \pm 3.506 = (49.69,\ 56.71)$.
+
+        The confidence interval is $54 \pm 1.96 \times 2 = (50.08,\ 57.92)$.
+        The credible interval is narrower, because the prior adds information,
+        and shifted towards 50, because the prior mean sits there. Its 95% is
+        a probability about $\theta$ given these data and this prior, while the
+        confidence interval's 95% describes repeated sampling.
+
+    - title: "Bayes estimate of a uniform endpoint under squared error"
+      problem: |
+        A delivery window closes at an unknown time $\theta$ hours after noon.
+        Your prior is $\theta \sim \text{Uniform}(0, 2)$. Given $\theta$, a
+        single parcel arrives at a time $X \sim \text{Uniform}(0, \theta)$, and
+        you observe $x = 0.5$. What is the Bayes estimate of $\theta$ under
+        squared error loss?
+      choices:
+        - "$1.082$"
+        - "$1.000$"
+        - "$1.250$"
+        - "$0.500$"
+      answer: |
+        A. The posterior mean is $\dfrac{1.5}{\ln 4} \approx 1.082$.
+      solution: |
+        The likelihood is $f(x \mid \theta) = 1/\theta$ for $\theta > x$ and 0
+        otherwise, and the prior density is $1/2$ on $(0, 2)$. With $x = 0.5$,
+
+        $$\pi(\theta \mid x) \propto \frac{1}{\theta}, \qquad 0.5 < \theta < 2$$
+
+        The normalising constant is $\int_{0.5}^{2} \theta^{-1}\,d\theta = \ln 4$,
+        so $\pi(\theta \mid x) = 1/(\theta \ln 4)$ on $(0.5, 2)$.
+
+        Under squared error the Bayes estimate is the posterior mean:
+
+        $$\mathbb{E}[\theta \mid x] = \int_{0.5}^{2} \frac{\theta}{\theta \ln 4}\,d\theta = \frac{2 - 0.5}{\ln 4} = \frac{1.5}{1.3863} = 1.0820$$
+
+        The distractors each answer a different question. The value $1.000$ is
+        the posterior median, $\sqrt{0.5 \times 2}$, which solves
+        $\ln(m/0.5)/\ln 4 = 1/2$ and is the Bayes estimate under absolute
+        error. The value $1.250$ is the midpoint of the posterior support, and
+        $0.500$ is the maximum likelihood estimate, which a proper posterior
+        mean never equals here because the posterior puts all its mass above
+        $0.5$.
+  homework:
+    - title: "A gamma prior for the rate of support tickets"
+      problem: |
+        Support tickets arrive at a help desk as Poisson counts with rate
+        $\theta$ per hour. Your prior is $\text{Gamma}(4, 2)$, with shape 4 and
+        rate 2. In five hours you see $3, 5, 2, 6, 4$ tickets. Find the
+        posterior distribution, the posterior mean and standard deviation, and
+        a 95% equal-tailed credible interval. Compare the posterior mean with
+        the prior mean and the maximum likelihood estimate.
+      hint: "Add the total count to the shape and the number of hours to the rate."
+      answer: |
+        $\text{Gamma}(24, 7)$, with mean $24/7 \approx 3.43$, standard deviation $0.70$, and 95% credible interval $(2.20,\ 4.93)$. The prior mean is 2 and the MLE is 4.
+      solution: |
+        With $s = \sum x_i = 20$ and $n = 5$, the posterior kernel is
+
+        $$\theta^{s} e^{-n\theta} \cdot \theta^{4-1} e^{-2\theta} = \theta^{24 - 1} e^{-7\theta}$$
+
+        which is $\text{Gamma}(a + s, b + n) = \text{Gamma}(24, 7)$.
+
+        A $\text{Gamma}(A, B)$ variable has mean $A/B$ and variance $A/B^2$, so
+        the posterior mean is $24/7 = 3.429$, the variance is $24/49 = 0.490$,
+        and the standard deviation is $0.700$. The $2.5\%$ and $97.5\%$
+        quantiles of $\text{Gamma}(24, 7)$, computed numerically, are $2.197$
+        and $4.930$.
+
+        The prior mean is $4/2 = 2$ and the MLE is $\bar x = 4$. The posterior
+        mean is the weighted average $\frac{2}{7}(2) + \frac{5}{7}(4) = 3.429$,
+        where the prior's rate of 2 acts as two hours of earlier observation.
+        The credible interval is not symmetric about $3.43$, because the gamma
+        posterior is right-skewed.
+
+    - title: "Mean, median, and mode of a posterior after four successes"
+      problem: |
+        A new vaccine vial design is tested for leaks. With a
+        $\text{Uniform}(0, 1)$ prior on the probability $\theta$ that a vial
+        seals, you test $n = 4$ vials and all four seal. Select all that apply.
+      choices:
+        - "The posterior mean of $\\theta$ is $5/6$."
+        - "The posterior median of $\\theta$ is $2^{-1/5} \\approx 0.871$."
+        - "The Bayes estimate of $\\theta$ under absolute error loss is $5/6$."
+        - "The maximum likelihood estimate equals the posterior mode."
+      hint: "The uniform prior is $\\text{Beta}(1, 1)$; write down the posterior and its distribution function."
+      answer: |
+        A, B, and D.
+      solution: |
+        The uniform prior is $\text{Beta}(1,1)$, so the posterior is
+        $\text{Beta}(1 + 4, 1 + 0) = \text{Beta}(5, 1)$, with density
+        $5\theta^4$ and distribution function $\theta^5$ on $(0, 1)$.
+
+        **A is correct.** The mean is $5/(5 + 1) = 5/6 \approx 0.833$.
+
+        **B is correct.** The median $m$ solves $m^5 = 1/2$, so
+        $m = 2^{-1/5} = 0.8706$.
+
+        **C is wrong.** Absolute error loss is minimised by the posterior
+        median, $0.8706$, not the mean.
+
+        **D is correct.** The density $5\theta^4$ increases on $(0, 1)$, so
+        the mode is at $\theta = 1$, and the MLE is $4/4 = 1$. With a flat
+        prior the posterior is proportional to the likelihood, so their maxima
+        coincide.
+
+        The three summaries differ because the posterior is skewed towards 1;
+        the choice between them is a choice of loss function.
+
+    - title: "A prior that rules out rates above one half"
+      problem: |
+        A machine's defect probability $\theta$ is known from its design to be
+        at most $1/2$, and your prior is uniform on $(0, 1/2)$. You inspect
+        $n = 3$ items and find $x = 2$ defective. Find the posterior density,
+        and the Bayes estimate of $\theta$ under squared error loss. Compare it
+        with the unrestricted maximum likelihood estimate $x/n$.
+      hint: "The posterior is proportional to $\\theta^2(1-\\theta)$ on $(0, 1/2)$; integrate polynomials over that range."
+      answer: |
+        $\pi(\theta \mid x) = \frac{192}{5}\theta^2(1-\theta)$ on $(0, 1/2)$, and the Bayes estimate is $9/25 = 0.36$, against $x/n = 2/3$.
+      solution: |
+        The likelihood is $\binom{3}{2}\theta^2(1-\theta)$, and the prior is
+        constant on $(0, 1/2)$, so the posterior is proportional to
+        $\theta^2(1-\theta)$ on $(0, 1/2)$ and 0 elsewhere.
+
+        The normalising integral is
+
+        $$\int_0^{1/2} (\theta^2 - \theta^3)\,d\theta = \frac{1}{24} - \frac{1}{64} = \frac{5}{192}$$
+
+        so $\pi(\theta \mid x) = \frac{192}{5}\theta^2(1-\theta)$.
+
+        The posterior mean is
+
+        $$\frac{192}{5}\int_0^{1/2} (\theta^3 - \theta^4)\,d\theta = \frac{192}{5}\left(\frac{1}{64} - \frac{1}{160}\right) = \frac{192}{5}\cdot\frac{3}{320} = \frac{9}{25} = 0.36$$
+
+        The unrestricted estimate $2/3$ lies outside the parameter space the
+        prior allows. The posterior can never put mass where the prior puts
+        none, so every Bayes estimate stays in $(0, 1/2)$. The posterior mode
+        is at the boundary $1/2$, because $\theta^2(1-\theta)$ increases up to
+        $\theta = 2/3$, and the posterior median is about $0.379$.
+
+    - title: "A Pareto prior for the upper limit of a uniform"
+      problem: |
+        Wind gusts at a site are modelled as $\text{Uniform}(0, \theta)$, in
+        metres per second above a baseline, with $\theta$ unknown. Your prior
+        is the Pareto density $\pi(\theta) = 2/\theta^3$ for $\theta \ge 1$.
+        Four gusts measure $1.8$, $0.6$, $2.5$, and $1.1$. Find the posterior
+        distribution, the Bayes estimate under squared error loss, and the
+        Bayes estimate under absolute error loss.
+      hint: "The likelihood is $\\theta^{-4}$ for $\\theta \\ge \\max x_i$ and 0 below it."
+      answer: |
+        The posterior is Pareto with density $6(2.5)^6/\theta^7$ for $\theta \ge 2.5$. The posterior mean is $3.0$, and the posterior median is $2.5 \cdot 2^{1/6} \approx 2.806$.
+      solution: |
+        The likelihood of four uniform observations is $\theta^{-4}$ when
+        $\theta \ge x_{(4)} = 2.5$ and 0 otherwise. Multiplying by the prior
+        gives
+
+        $$\pi(\theta \mid x) \propto \theta^{-7}, \qquad \theta \ge \max(1, 2.5) = 2.5$$
+
+        Normalising, $\int_{2.5}^\infty \theta^{-7}\,d\theta = 2.5^{-6}/6$, so
+        $\pi(\theta \mid x) = 6(2.5)^6\theta^{-7}$, a Pareto distribution with
+        shape 6 and scale $2.5$.
+
+        The posterior mean is
+
+        $$\int_{2.5}^\infty \theta \cdot 6(2.5)^6\theta^{-7}\,d\theta = 6(2.5)^6 \cdot \frac{2.5^{-5}}{5} = \frac{6 \times 2.5}{5} = 3.0$$
+
+        The posterior survival function is $(2.5/\theta)^6$ for
+        $\theta \ge 2.5$. Setting it to $1/2$ gives the median
+        $2.5 \cdot 2^{1/6} = 2.806$.
+
+        The Pareto family is conjugate for the uniform endpoint: the shape
+        grows by $n$ and the scale becomes $\max(b, x_{(n)})$. A frequent slip
+        is to integrate from the prior's lower limit 1, which ignores that the
+        data rule out every $\theta$ below $2.5$.
+
+    - title: "How many observations a normal prior is worth"
+      problem: |
+        A nutritionist's prior for mean resting heart rate $\theta$ is
+        $N(70, 4)$. Individual readings are $N(\theta, 36)$ with known variance.
+        A sample of $n$ patients gives $\bar x = 76$. For which $n$ is the
+        posterior mean exactly $73$?
+      choices:
+        - "$n = 9$"
+        - "$n = 4$"
+        - "$n = 6$"
+        - "$n = 36$"
+      hint: "The posterior mean is halfway between 70 and 76 exactly when the prior and data precisions are equal."
+      answer: |
+        A. The data precision $n/36$ equals the prior precision $1/4$ when $n = 9$.
+      solution: |
+        The posterior mean is
+
+        $$\mu_n = \frac{(1/4)\cdot 70 + (n/36)\cdot 76}{1/4 + n/36}$$
+
+        and $73$ is the midpoint of $70$ and $76$. The weights are equal when
+        $n/36 = 1/4$, that is $n = 9$. Substituting confirms it:
+        $(17.5 + 19)/(0.5) = 73$.
+
+        The other choices give $71.85$ for $n = 4$, $72.4$ for $n = 6$, and
+        $74.8$ for $n = 36$. In general a $N(\mu_0, \tau_0^2)$ prior carries
+        the weight of $\sigma^2/\tau_0^2$ observations, here $36/4 = 9$. Choice
+        D comes from confusing the data variance with the number of
+        observations the prior is worth.
+postgrad:
+  classwork:
+    - title: "The posterior median minimises expected absolute error"
+      problem: |
+        Let $\theta$ have a posterior distribution with continuous distribution
+        function $G$ and $\mathbb{E}[\,|\theta| \mid x\,] < \infty$. Prove that
+        $h(c) = \mathbb{E}[\,|\theta - c| \mid x\,]$ is convex and is minimised
+        at any $c$ with $G(c) = 1/2$. Then give a posterior for which the
+        minimiser is not unique, and find the whole set of minimisers.
+      answer: |
+        $h'(c) = 2G(c) - 1$, so $h$ is convex and minimised where $G(c) = 1/2$. A posterior uniform on $\{1, 2, 3, 4\}$ has every $c \in [2, 3]$ as a minimiser, with $h(c) = 1$.
+      solution: |
+        Write $|\theta - c| = (\theta - c)\mathbf 1\{\theta > c\} + (c - \theta)\mathbf 1\{\theta \le c\}$.
+        Using $\mathbb{E}[(\theta - c)^+] = \int_c^\infty (1 - G(t))\,dt$ and
+        $\mathbb{E}[(c - \theta)^+] = \int_{-\infty}^c G(t)\,dt$, both finite
+        under the moment condition,
+
+        $$h(c) = \int_c^\infty (1 - G(t))\,dt + \int_{-\infty}^c G(t)\,dt$$
+
+        Because $G$ is continuous, the fundamental theorem of calculus gives
+
+        $$h'(c) = -(1 - G(c)) + G(c) = 2G(c) - 1$$
+
+        which is non-decreasing in $c$, so $h$ is convex. The derivative is
+        negative where $G(c) < 1/2$ and positive where $G(c) > 1/2$, so $h$ is
+        minimised exactly on the set $\{c : G(c) = 1/2\}$, the posterior
+        medians.
+
+        **Non-uniqueness.** Let the posterior put mass $1/4$ on each of
+        $1, 2, 3, 4$. For $2 \le c \le 3$,
+
+        $$h(c) = \tfrac14\big[(c - 1) + (c - 2) + (3 - c) + (4 - c)\big] = 1$$
+
+        and $h(1.5) = h(3.5) = 1.25$. Every point of $[2, 3]$ is a Bayes
+        estimate under absolute loss. This is why the admissibility theorem
+        insists on a unique Bayes rule: here several rules tie on Bayes risk.
+
+    - title: "A weighted loss that makes the sample proportion minimax"
+      problem: |
+        Let $X \sim \text{Binomial}(n, \theta)$ with a $\text{Uniform}(0,1)$
+        prior on $\theta$, and use the loss
+        $L(\theta, a) = (\theta - a)^2/[\theta(1-\theta)]$.
+
+        1. Show that the Bayes estimator is $\delta(X) = X/n$ for every
+           $X \in \{0, 1, \dots, n\}$.
+        2. Show that $\delta$ has constant risk $1/n$.
+        3. Conclude that $X/n$ is minimax under this loss.
+      answer: |
+        The weighted posterior is $\text{Beta}(x, n - x)$, whose mean is $x/n$; at $x = 0$ or $n$ every other action has infinite posterior loss. The risk is $1/n$ for every $\theta$, and a Bayes rule with constant risk is minimax.
+      solution: |
+        **Part 1.** The posterior is $\text{Beta}(x+1, n-x+1)$. For a weighted
+        squared loss $w(\theta)(\theta - a)^2$ with $w > 0$, expanding the
+        square shows the posterior expected loss is minimised at
+        $a = \mathbb{E}[\theta w(\theta) \mid x]/\mathbb{E}[w(\theta) \mid x]$,
+        provided both are finite. With $w = 1/[\theta(1-\theta)]$,
+
+        $$w(\theta)\,\pi(\theta \mid x) \propto \theta^{x-1}(1-\theta)^{n-x-1}$$
+
+        For $1 \le x \le n-1$ this is a $\text{Beta}(x, n-x)$ kernel, so the
+        Bayes action is its mean, $x/n$.
+
+        At $x = 0$ the posterior is $(n+1)(1-\theta)^n$. For $a = 0$ the loss
+        is $\theta/(1-\theta)$, whose posterior expectation is finite. For any
+        $a > 0$ the loss contains $a^2/[\theta(1-\theta)]$, and
+        $\int_0^1 \theta^{-1}(1-\theta)^{n-1}\,d\theta$ diverges, so the
+        posterior loss is infinite. The Bayes action is $0 = x/n$. The case
+        $x = n$ is symmetric.
+
+        **Part 2.**
+        $R(\theta, \delta) = \mathbb{E}_\theta(X/n - \theta)^2/[\theta(1-\theta)] = \frac{\theta(1-\theta)/n}{\theta(1-\theta)} = \frac1n$.
+        A direct sum over the binomial pmf for $n = 10$ gives $0.1$ at
+        $\theta = 0.1, 0.3, 0.5, 0.9$.
+
+        **Part 3.** Suppose some $\delta'$ had $\sup_\theta R(\theta, \delta') < 1/n$.
+        Then its Bayes risk under the uniform prior would be below
+        $1/n = r(\pi, \delta)$, contradicting that $\delta$ is Bayes. So
+        $\delta$ is minimax.
+
+        The loss divides by the binomial variance, which makes the ordinary
+        proportion's risk flat. Under plain squared error the same argument
+        fails, because $X/n$ then has risk $\theta(1-\theta)/n$, which is not
+        constant.
+
+    - title: "Jeffreys' prior for a Poisson rate with no events observed"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $\text{Poisson}(\lambda)$ and let
+        $S = \sum X_i$.
+
+        1. Derive Jeffreys' prior for $\lambda$ and show it is improper.
+        2. Show the posterior is proper for every observed $s \ge 0$ and
+           identify it.
+        3. A rare-adverse-event study has $n = 10$ patient-years and $s = 0$
+           events. Compute the posterior mean and the 95% upper credible bound,
+           using $\chi^2_{1,0.05} = 3.841$. Compare the bound with the exact
+           frequentist 95% upper confidence bound $\lambda_U$ solving
+           $P_{\lambda_U}(S = 0) = 0.05$.
+      answer: |
+        $\pi_J(\lambda) \propto \lambda^{-1/2}$, and the posterior is $\text{Gamma}(s + 1/2, n)$. For $s = 0$, $n = 10$, the posterior mean is $0.05$, the upper credible bound is $3.841/20 \approx 0.192$, and $\lambda_U = (\ln 20)/10 \approx 0.300$.
+      solution: |
+        **Part 1.** For one observation, $\ell(\lambda) = x\log\lambda - \lambda + \text{const}$,
+        so $-\ell''(\lambda) = x/\lambda^2$ and $I(\lambda) = \mathbb{E}[X]/\lambda^2 = 1/\lambda$.
+        Jeffreys' prior is $\pi_J(\lambda) \propto \sqrt{I(\lambda)} = \lambda^{-1/2}$,
+        and $\int_0^\infty \lambda^{-1/2}\,d\lambda$ diverges at infinity.
+
+        **Part 2.** The posterior kernel is
+        $\lambda^{s}e^{-n\lambda}\lambda^{-1/2} = \lambda^{s + 1/2 - 1}e^{-n\lambda}$.
+        Because the shape $s + 1/2 > 0$ and the rate $n > 0$, this is
+        integrable for every $s \ge 0$, and the posterior is
+        $\text{Gamma}(s + 1/2, n)$.
+
+        **Part 3.** With $s = 0$ the posterior is $\text{Gamma}(1/2, 10)$, with
+        mean $0.5/10 = 0.05$. A $\chi^2_1$ variable is $\text{Gamma}(1/2, 1/2)$,
+        so $\lambda = Y/(2n)$ with $Y \sim \chi^2_1$. The 95% upper credible
+        bound is $\chi^2_{1,0.05}/20 = 3.841/20 = 0.1921$.
+
+        For the frequentist bound, $S \sim \text{Poisson}(n\lambda)$, so
+        $P_\lambda(S = 0) = e^{-10\lambda} = 0.05$ gives
+        $\lambda_U = (\ln 20)/10 = 0.2996$.
+
+        The Jeffreys bound is about a third lower than the exact bound. The
+        exact bound must cover for every $\lambda$, including values where a
+        zero count is likely, while the credible bound is a posterior
+        probability under a prior that still favours small rates. An improper
+        prior can give a proper posterior, but the propriety has to be checked
+        for the data, as it was here for $s = 0$.
+  homework:
+    - title: "An unbiased Bayes estimator has zero Bayes risk"
+      problem: |
+        Let $\pi$ be a proper prior with $\mathbb{E}_\pi[\theta^2] < \infty$,
+        and let $\delta(X) = \mathbb{E}[\theta \mid X]$ be the Bayes estimator
+        under squared error loss. Prove that if $\delta$ is also unbiased,
+        $\mathbb{E}_\theta[\delta(X)] = \theta$ for every $\theta$, then its
+        Bayes risk $\mathbb{E}[(\delta(X) - \theta)^2]$ is 0. Deduce that for
+        $X_1, \dots, X_n$ independent $N(\theta, \sigma^2)$ with $\sigma^2$
+        known, $\bar X$ is not the Bayes estimator under any proper prior with
+        a finite second moment.
+      hint: "Compute $\\mathbb{E}[\\delta(X)\\,\\theta]$ twice, once conditioning on $\\theta$ and once conditioning on $X$."
+      answer: |
+        Both conditionings give $\mathbb{E}[\delta\theta] = \mathbb{E}[\theta^2] = \mathbb{E}[\delta^2]$, so the Bayes risk $\mathbb{E}\delta^2 - 2\mathbb{E}[\delta\theta] + \mathbb{E}\theta^2$ is 0. $\bar X$ is unbiased with Bayes risk $\sigma^2/n > 0$, so it is not Bayes for any such prior.
+      solution: |
+        All expectations are over the joint distribution of $(\theta, X)$.
+        Since $\delta$ is a conditional expectation of a square-integrable
+        variable, $\mathbb{E}[\delta^2] \le \mathbb{E}[\theta^2] < \infty$, so
+        every term below is finite.
+
+        Conditioning on $\theta$ and using unbiasedness,
+
+        $$\mathbb{E}[\delta(X)\,\theta] = \mathbb{E}\big[\theta\,\mathbb{E}[\delta(X) \mid \theta]\big] = \mathbb{E}[\theta^2]$$
+
+        Conditioning on $X$ and using $\delta(X) = \mathbb{E}[\theta \mid X]$,
+
+        $$\mathbb{E}[\delta(X)\,\theta] = \mathbb{E}\big[\delta(X)\,\mathbb{E}[\theta \mid X]\big] = \mathbb{E}[\delta(X)^2]$$
+
+        Therefore
+
+        $$\mathbb{E}[(\delta - \theta)^2] = \mathbb{E}[\delta^2] - 2\mathbb{E}[\delta\theta] + \mathbb{E}[\theta^2] = \mathbb{E}[\delta^2] - \mathbb{E}[\delta^2] - \mathbb{E}[\theta^2] + \mathbb{E}[\theta^2] = 0$$
+
+        For the normal case, $\bar X$ is unbiased with risk $\sigma^2/n$ at
+        every $\theta$, so its Bayes risk under any proper prior is
+        $\sigma^2/n > 0$. If $\bar X$ were the Bayes estimator for some proper
+        prior with finite second moment, the result would force this risk to
+        be 0, a contradiction.
+
+        This is why $\bar X$ arises only as a limit of Bayes rules or as the
+        rule for the improper flat prior: unbiasedness and Bayes optimality
+        under a proper prior are incompatible except in degenerate problems.
+
+    - title: "The Bayes estimate of a zero-count probability"
+      problem: |
+        Daily counts of server crashes are $\text{Poisson}(\lambda)$. With the
+        prior density $\pi(\lambda) = 2e^{-2\lambda}$ for $\lambda > 0$ and
+        crash counts summing to $s = 7$ over $n = 5$ days, what is the Bayes
+        estimate, under squared error loss, of the probability $e^{-\lambda}$
+        that a day has no crash?
+      choices:
+        - "$(7/8)^8 \\approx 0.344$"
+        - "$e^{-8/7} \\approx 0.319$"
+        - "$(6/7)^7 \\approx 0.340$"
+        - "$(7/8)^7 \\approx 0.393$"
+      hint: "Use the moment generating function of the gamma posterior at $t = -1$."
+      answer: |
+        A. The posterior is $\text{Gamma}(8, 7)$ and $\mathbb{E}[e^{-\lambda} \mid x] = (7/8)^8 \approx 0.344$.
+      solution: |
+        The prior is $\text{Gamma}(1, 2)$. Conjugate updating gives the
+        posterior $\text{Gamma}(1 + s, 2 + n) = \text{Gamma}(8, 7)$.
+
+        Under squared error the Bayes estimate of $g(\lambda) = e^{-\lambda}$
+        is its posterior mean. For $\lambda \sim \text{Gamma}(A, B)$,
+        $\mathbb{E}[e^{t\lambda}] = (1 - t/B)^{-A}$ for $t < B$, so at $t = -1$,
+
+        $$\mathbb{E}[e^{-\lambda} \mid x] = \left(\frac{B}{B+1}\right)^{A} = \left(\frac78\right)^8 = 0.3436$$
+
+        A simulation from the posterior gives $0.3437$.
+
+        Choice B plugs the posterior mean $8/7$ into $e^{-\lambda}$. Jensen's
+        inequality makes $\mathbb{E}[e^{-\lambda}] > e^{-\mathbb{E}\lambda}$,
+        so the plug-in value is too small. Choices C and D mishandle the
+        posterior parameters. The Bayes estimate of a function of $\theta$ is
+        the posterior mean of that function, not the function of the posterior
+        mean.
+
+    - title: "A constant-risk Bayes rule for a binomial proportion"
+      problem: |
+        Let $X \sim \text{Binomial}(n, \theta)$ and use squared error loss.
+
+        1. Show that under the prior $\text{Beta}(\sqrt n/2, \sqrt n/2)$ the
+           Bayes estimator is $\delta^\ast(X) = (X + \sqrt n/2)/(n + \sqrt n)$.
+        2. Show that $\delta^\ast$ has constant risk $1/[4(1 + \sqrt n)^2]$,
+           and conclude that it is minimax.
+        3. For $n = 16$, compare this risk with the risk of $X/n$ at
+           $\theta = 0.5$ and at $\theta = 0.1$.
+      hint: "Write the risk as variance plus squared bias and collect powers of $\\theta$."
+      answer: |
+        $\delta^\ast = (X + 2)/20$ for $n = 16$, with constant risk $0.01$. The risk of $X/16$ is $0.0156$ at $\theta = 0.5$ and $0.0056$ at $\theta = 0.1$, so neither estimator dominates.
+      solution: |
+        **Part 1.** With a $\text{Beta}(a, a)$ prior the posterior is
+        $\text{Beta}(x + a, n - x + a)$, with mean $(x + a)/(n + 2a)$. Setting
+        $a = \sqrt n/2$ gives $2a = \sqrt n$ and the stated $\delta^\ast$.
+
+        **Part 2.** Let $c = n + \sqrt n$ and $a = \sqrt n/2$. The variance of
+        $\delta^\ast$ is $n\theta(1-\theta)/c^2$ and its bias is
+        $(n\theta + a)/c - \theta = (a - \sqrt n\,\theta)/c = \sqrt n(1/2 - \theta)/c$.
+        So
+
+        $$R(\theta, \delta^\ast) = \frac{n\theta(1-\theta) + n(1/2 - \theta)^2}{c^2} = \frac{n\left[\theta - \theta^2 + \tfrac14 - \theta + \theta^2\right]}{c^2} = \frac{n/4}{n(1 + \sqrt n)^2} = \frac{1}{4(1 + \sqrt n)^2}$$
+
+        which does not depend on $\theta$. A Bayes rule with constant risk
+        $r$ is minimax: any rule with smaller maximum risk would have Bayes
+        risk below $r$ under the same prior, contradicting that $\delta^\ast$
+        is Bayes.
+
+        **Part 3.** For $n = 16$, $\delta^\ast = (X + 2)/20$ and its risk is
+        $1/(4 \times 25) = 0.01$. The risk of $X/n$ is $\theta(1-\theta)/16$,
+        which is $0.015625$ at $\theta = 0.5$ and $0.005625$ at $\theta = 0.1$.
+        Summing over the binomial pmf reproduces all three values.
+
+        Minimax buys a better worst case at the price of worse performance
+        near the edges, where $X/n$ is more accurate. Neither estimator
+        dominates the other, so the choice depends on which values of $\theta$
+        you expect.
+
+    - title: "Frequentist coverage of a normal-normal credible interval"
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\theta, \sigma^2)$ with
+        $\sigma^2$ known, and use the prior $\theta \sim N(\mu_0, \tau_0^2)$.
+        Let $C = \mu_n \pm 1.96\,\tau_n$ be the 95% credible interval.
+
+        1. Derive the frequentist coverage $P_\theta(\theta \in C)$ as a
+           function of the true $\theta$.
+        2. With $\mu_0 = 0$, $\tau_0^2 = \sigma^2 = 1$, and $n = 4$, evaluate it
+           at $\theta = 0$ and $\theta = 2$.
+        3. Show that for each fixed $\theta$ the coverage tends to $0.95$ as
+           $n \to \infty$.
+      hint: "Write $\\mu_n - \\theta$ as $w(\\bar X - \\theta) + (1 - w)(\\mu_0 - \\theta)$ with $w$ the data weight."
+      answer: |
+        With $w = (n/\sigma^2)\tau_n^2$, $\mu_n - \theta \sim N\big((1-w)(\mu_0 - \theta),\ w^2\sigma^2/n\big)$. The coverage is $0.972$ at $\theta = 0$ and $0.883$ at $\theta = 2$, and it tends to $0.95$.
+      solution: |
+        **Part 1.** Let $w = (n/\sigma^2)/(1/\tau_0^2 + n/\sigma^2)$, so
+        $\mu_n = w\bar X + (1-w)\mu_0$ and
+
+        $$\mu_n - \theta = w(\bar X - \theta) + (1 - w)(\mu_0 - \theta)$$
+
+        Under $P_\theta$, $\bar X - \theta \sim N(0, \sigma^2/n)$, so
+        $\mu_n - \theta$ is normal with mean $m = (1-w)(\mu_0 - \theta)$ and
+        standard deviation $d = w\sigma/\sqrt n$. With $h = 1.96\,\tau_n$,
+
+        $$P_\theta(\theta \in C) = P(|\mu_n - \theta| \le h) = \Phi\!\left(\frac{h - m}{d}\right) - \Phi\!\left(\frac{-h - m}{d}\right)$$
+
+        **Part 2.** Here $\tau_n^2 = 1/5$, $w = 4/5$, $d = 0.8 \times 0.5 = 0.4$,
+        and $h = 1.96\sqrt{0.2} = 0.8765$. At $\theta = 0$, $m = 0$ and the
+        coverage is $2\Phi(0.8765/0.4) - 1 = 2\Phi(2.191) - 1 = 0.972$. At
+        $\theta = 2$, $m = -0.4$ and the coverage is
+        $\Phi(3.191) - \Phi(-1.191) = 0.9993 - 0.1168 = 0.883$. A simulation
+        of $10^6$ samples at $\theta = 2$ gives $0.883$.
+
+        **Part 3.** As $n \to \infty$, $1 - w = O(1/n)$, so $m = O(1/n)$,
+        while $d \sim \sigma/\sqrt n$ and $h \sim 1.96\,\sigma/\sqrt n$. Hence
+        $m/d \to 0$ and $h/d \to 1.96$, and the coverage tends to
+        $2\Phi(1.96) - 1 = 0.95$. At $\theta = 2$ it is $0.947$ for $n = 100$.
+
+        The credible interval over-covers near the prior mean and under-covers
+        far from it. That is the finite-sample face of Bernstein-von Mises: the
+        agreement with a confidence interval is only asymptotic.
+
+    - title: "Properties of objective and improper priors"
+      problem: |
+        Consider Bernoulli, binomial, and normal models with the usual
+        parameterisations. Select all that apply.
+      choices:
+        - "Jeffreys' prior for a Bernoulli success probability $\\theta$ is $\\text{Beta}(1/2, 1/2)$."
+        - "For independent $N(\\theta, \\sigma^2)$ data with $\\sigma^2$ known, the flat prior $\\pi(\\theta) \\propto 1$ gives the posterior $N(\\bar x, \\sigma^2/n)$."
+        - "The prior $\\pi(\\theta) \\propto 1/[\\theta(1-\\theta)]$ gives a proper posterior for every outcome of a $\\text{Binomial}(n, \\theta)$ experiment."
+        - "If $g$ is strictly increasing and the posterior of $\\theta$ is continuous, the posterior median of $g(\\theta)$ is $g$ of the posterior median of $\\theta$, while the same fails in general for the posterior mean."
+      answer: |
+        A, B, and D.
+      solution: |
+        **A is correct.** For one Bernoulli observation,
+        $-\partial^2\ell/\partial\theta^2 = x/\theta^2 + (1-x)/(1-\theta)^2$,
+        whose expectation is $1/[\theta(1-\theta)]$. So
+        $\pi_J \propto \theta^{-1/2}(1-\theta)^{-1/2}$, the
+        $\text{Beta}(1/2, 1/2)$ kernel, and this prior is proper.
+
+        **B is correct.** The posterior is proportional to the likelihood,
+        $\exp\{-n(\theta - \bar x)^2/(2\sigma^2)\}$, which is the
+        $N(\bar x, \sigma^2/n)$ kernel.
+
+        **C is wrong.** With $x = 0$ the posterior kernel is
+        $\theta^{-1}(1-\theta)^{n-1}$, and $\int_0^1 \theta^{-1}(1-\theta)^{n-1}\,d\theta$
+        diverges at 0. The case $x = n$ fails at 1. This Haldane prior gives a
+        proper posterior only when $1 \le x \le n-1$.
+
+        **D is correct.** If $m$ is the median of $\theta$, then
+        $P(g(\theta) \le g(m)) = P(\theta \le m) = 1/2$. For the mean, Jensen's
+        inequality breaks the correspondence. For a $\text{Beta}(3, 5)$
+        posterior and $g$ the log-odds, simulation gives a median of $g$ equal
+        to $g(\text{median}) = -0.558$, but a mean of $-0.583$ against
+        $g(\text{mean}) = -0.511$.
+
+        Improper priors are a legitimate tool only after you check that the
+        posterior integrates, and C shows that the check can fail at the
+        boundary of the sample space.

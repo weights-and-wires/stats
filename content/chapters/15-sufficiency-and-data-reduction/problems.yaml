@@ -1,0 +1,648 @@
+undergrad:
+  classwork:
+    - title: "Find the sufficient statistics for a Pareto claim-size model"
+      problem: |
+        Insurance claims above a threshold of 3 (thousand pounds) are modelled
+        as a random sample $X_1,\dots,X_n$ from the Pareto density
+
+        $$f(x;\theta) = \theta\,3^\theta x^{-(\theta+1)}, \qquad x > 3,\ \theta > 0$$
+
+        Which of the following statistics are sufficient for $\theta$? Select
+        all that apply.
+      choices:
+        - '$\prod_{i=1}^n X_i$'
+        - '$\sum_{i=1}^n \ln X_i$'
+        - '$\sum_{i=1}^n X_i$'
+        - '$\left(X_1,\ \sum_{i=2}^n \ln X_i\right)$'
+      answer: "A, B, and D. The sum in C is not sufficient."
+      solution: |
+        The joint density is
+
+        $$f(x;\theta) = \underbrace{\theta^n 3^{n\theta}\Big(\prod_i x_i\Big)^{-(\theta+1)}}_{g(T(x),\,\theta)} \times \underbrace{\mathbf{1}\{\min_i x_i > 3\}}_{h(x)}$$
+
+        so the factorisation theorem applies with $T = \prod_i X_i$. Check each
+        choice against this factorisation:
+
+        - **A.** Sufficient: this is $T$ itself.
+        - **B.** Sufficient: $\sum_i \ln X_i = \ln T$, and $T = e^{\sum_i \ln X_i}$, so $g$ can be written as a function of this statistic.
+        - **D.** Sufficient: from the pair you can compute $\sum_i \ln X_i = \ln X_1 + \sum_{i \ge 2}\ln X_i$, so $g$ is again a function of the pair. A statistic from which a sufficient statistic can be computed is itself sufficient.
+        - **C.** Not sufficient. Take $n = 2$ and the samples $(4, 8)$ and $(6, 6)$, which share the sum 12. Their likelihood ratio is $(36/32)^{\theta+1} = (9/8)^{\theta+1}$, which changes with $\theta$. If the sum were sufficient, the ratio would be $g(12,\theta)h(x)/[g(12,\theta)h(y)] = h(x)/h(y)$, free of $\theta$.
+
+        The shape of the density decides the statistic: here $\theta$ multiplies
+        $\ln x$, so the data enter through their logarithms, not their sum.
+    - title: "Show from the definition that a weighted Poisson sum is not sufficient"
+      problem: |
+        Let $X_1$ and $X_2$ be independent Poisson($\lambda$) counts, and let
+        $T = X_1 + 3X_2$.
+
+        (a) List the pairs $(x_1, x_2)$ with $T = 3$.
+
+        (b) Compute $P(X_1 = 0, X_2 = 1 \mid T = 3)$.
+
+        (c) Decide whether $T$ is sufficient for $\lambda$.
+
+        (d) Contrast with $S = X_1 + X_2$.
+      answer: |
+        The pairs are $(3, 0)$ and $(0, 1)$, and $P(X_1 = 0, X_2 = 1 \mid T = 3) = 6/(6 + \lambda^2)$, which is $6/7$ at $\lambda = 1$ and $3/5$ at $\lambda = 2$. The conditional distribution depends on $\lambda$, so $T$ is not sufficient. Given $S = s$, $X_1$ is Binomial$(s, 1/2)$ for every $\lambda$, so $S$ is sufficient.
+      solution: |
+        **(a)** $x_1 + 3x_2 = 3$ with non-negative integers gives $(3, 0)$ and
+        $(0, 1)$.
+
+        **(b)** By independence,
+
+        $$P(3, 0) = \frac{e^{-\lambda}\lambda^3}{3!} \cdot e^{-\lambda} = \frac{e^{-2\lambda}\lambda^3}{6}, \qquad P(0, 1) = e^{-\lambda} \cdot e^{-\lambda}\lambda = e^{-2\lambda}\lambda$$
+
+        So
+
+        $$P(X_1 = 0, X_2 = 1 \mid T = 3) = \frac{\lambda}{\lambda + \lambda^3/6} = \frac{6}{6 + \lambda^2}$$
+
+        **(c)** At $\lambda = 1$ the value is $6/7 = 0.857$; at $\lambda = 2$ it
+        is $6/10 = 0.6$. The conditional distribution of the sample given $T$
+        depends on $\lambda$, so by the definition $T$ is not sufficient.
+
+        **(d)** For $S = X_1 + X_2 \sim \text{Poisson}(2\lambda)$,
+
+        $$P(X_1 = a \mid S = s) = \frac{e^{-\lambda}\lambda^a/a! \cdot e^{-\lambda}\lambda^{s-a}/(s-a)!}{e^{-2\lambda}(2\lambda)^s/s!} = \binom{s}{a}\left(\frac12\right)^s$$
+
+        which does not involve $\lambda$, so $S$ is sufficient.
+
+        Weighting the counts differently breaks sufficiency because the two
+        observations carry the same information about $\lambda$, and a
+        statistic that treats them unequally leaves some of it behind.
+    - title: "Rao-Blackwellize an indicator to estimate a Poisson zero probability"
+      problem: |
+        Calls to a help desk in each minute are Poisson($\lambda$). Over
+        $n = 5$ minutes, the desk receives $t = 8$ calls in total. You want
+        $e^{-\lambda}$, the probability of a minute with no calls. Let
+        $W = \mathbf{1}\{X_1 = 0\}$ and $T = \sum_{i=1}^5 X_i$.
+
+        (a) Show that $W$ is unbiased for $e^{-\lambda}$.
+
+        (b) Show that $\mathbb{E}[W \mid T = t] = (1 - 1/n)^t$.
+
+        (c) Compute this estimate for the data, and compare it with the
+        plug-in value $e^{-\bar x}$.
+
+        (d) At $\lambda = 1.6$, compute $\operatorname{Var}(W)$ and
+        $\operatorname{Var}\big((4/5)^T\big)$. Use the probability generating
+        function $\mathbb{E}[s^T] = e^{n\lambda(s-1)}$.
+      answer: |
+        The Rao-Blackwell estimate is $(4/5)^8 = 0.168$, against a plug-in value of $e^{-1.6} = 0.202$. At $\lambda = 1.6$, $\operatorname{Var}(W) = 0.161$ and $\operatorname{Var}\big((4/5)^T\big) = e^{-9\lambda/5} - e^{-2\lambda} = 0.0154$, about a tenth as large.
+      solution: |
+        **(a)** $\mathbb{E}[W] = P(X_1 = 0) = e^{-\lambda}$.
+
+        **(b)** $T \sim \text{Poisson}(n\lambda)$ and
+        $\sum_{i \ge 2} X_i \sim \text{Poisson}((n-1)\lambda)$, independent of
+        $X_1$. So
+
+        $$P(X_1 = x \mid T = t) = \frac{\frac{e^{-\lambda}\lambda^x}{x!} \cdot \frac{e^{-(n-1)\lambda}[(n-1)\lambda]^{t-x}}{(t-x)!}}{\frac{e^{-n\lambda}(n\lambda)^t}{t!}} = \binom{t}{x}\left(\frac1n\right)^x\left(1 - \frac1n\right)^{t-x}$$
+
+        Given $T = t$, $X_1$ is Binomial$(t, 1/n)$, free of $\lambda$ as
+        sufficiency promises, and $P(X_1 = 0 \mid T = t) = (1 - 1/n)^t$.
+
+        **(c)** With $n = 5$ and $t = 8$: $(0.8)^8 = 0.168$. The sample mean is
+        $1.6$, so the plug-in value is $e^{-1.6} = 0.202$.
+
+        **(d)** $\operatorname{Var}(W) = e^{-\lambda}(1 - e^{-\lambda}) = 0.2019 \times 0.7981 = 0.161$.
+        By the generating function with $s = 16/25$,
+
+        $$\mathbb{E}\big[(4/5)^{2T}\big] = e^{5\lambda(16/25 - 1)} = e^{-9\lambda/5}$$
+
+        so $\operatorname{Var}\big((4/5)^T\big) = e^{-9\lambda/5} - e^{-2\lambda} = e^{-2.88} - e^{-3.2} = 0.0154$.
+        The same generating function with $s = 4/5$ confirms
+        $\mathbb{E}[(4/5)^T] = e^{-\lambda}$.
+
+        Conditioning on the total turns a crude yes-or-no guess from one minute
+        into an unbiased estimator with a tenth of the variance, while the
+        tempting plug-in $e^{-\bar X}$ is biased.
+  homework:
+    - title: "Find a sufficient statistic when the parameter sets both ends of the support"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
+        $(\theta, 2\theta)$, with $\theta > 0$. Which of the following is
+        sufficient for $\theta$?
+      choices:
+        - '$X_{(n)}$'
+        - '$X_{(1)}$'
+        - '$(X_{(1)}, X_{(n)})$'
+        - '$\bar X$'
+      hint: "Write the joint density with indicator functions and see which order statistics the indicators need."
+      answer: "C. The likelihood depends on both the smallest and the largest observation."
+      solution: |
+        The joint density is
+
+        $$f(x;\theta) = \theta^{-n}\,\mathbf{1}\{\theta \le x_{(1)}\}\,\mathbf{1}\{x_{(n)} \le 2\theta\} = \theta^{-n}\,\mathbf{1}\{x_{(n)}/2 \le \theta \le x_{(1)}\}$$
+
+        This is $g\big((x_{(1)}, x_{(n)}), \theta\big)$ with $h(x) = 1$, so the
+        pair is sufficient.
+
+        Neither order statistic alone is sufficient. Take $n = 3$ and the
+        samples $(2.2, 3.0, 3.9)$ and $(3.6, 3.7, 3.9)$, which share the
+        maximum 3.9. The first likelihood is positive only for
+        $\theta \in [1.95, 2.2]$, the second for $\theta \in [1.95, 3.6]$. At
+        $\theta = 3$ the first is 0 and the second is $3^{-3}$, so their ratio
+        depends on $\theta$, which a sufficient $X_{(n)}$ would forbid. Swapping
+        the roles of the ends shows that $X_{(1)}$ alone fails too, and $\bar X$
+        carries neither endpoint.
+
+        A one-dimensional parameter can need a two-dimensional sufficient
+        statistic, because the count of numbers you keep follows the shape of
+        the likelihood, not the count of parameters.
+    - title: "Rao-Blackwellize a product of indicators to estimate a squared proportion"
+      problem: |
+        An inspector checks $n = 10$ items, and $X_i = 1$ if item $i$ is
+        defective, independently with probability $p$. You want $p^2$, the
+        chance that two items are both defective. Let $W = X_1X_2$ and
+        $T = \sum_{i=1}^{10} X_i$.
+
+        (a) Show that $W$ is unbiased for $p^2$.
+
+        (b) Show that $\mathbb{E}[W \mid T = t] = t(t-1)/(n(n-1))$.
+
+        (c) With $t = 4$, compute this estimate and the plug-in $(t/n)^2$.
+
+        (d) Find the bias of the plug-in estimator $(T/n)^2$.
+      hint: "Given $T = t$, every set of $t$ positions for the defectives is equally likely."
+      answer: |
+        $\mathbb{E}[W \mid T = t] = t(t-1)/90$, which is $12/90 = 0.133$ at $t = 4$, against a plug-in value of 0.16. The plug-in has bias $p(1-p)/10$.
+      solution: |
+        **(a)** By independence, $\mathbb{E}[X_1X_2] = p \cdot p = p^2$.
+
+        **(b)** Given $T = t$, the $t$ defectives occupy a uniformly random
+        subset of the 10 positions, a distribution free of $p$. The chance
+        that positions 1 and 2 are both in the subset is
+
+        $$\frac{\binom{n-2}{t-2}}{\binom{n}{t}} = \frac{t(t-1)}{n(n-1)}$$
+
+        **(c)** With $n = 10$ and $t = 4$: $4 \times 3/90 = 2/15 = 0.133$. The
+        plug-in is $0.4^2 = 0.16$.
+
+        **(d)** $\mathbb{E}[(T/n)^2] = \operatorname{Var}(T/n) + p^2 = p^2 + p(1-p)/10$.
+        The Rao-Blackwell estimator is unbiased by the tower property:
+        $\mathbb{E}[T(T-1)] = n(n-1)p^2$.
+
+        The plug-in overshoots because squaring an unbiased estimate adds its
+        variance, and conditioning on $T$ removes exactly that excess.
+    - title: "Factorise the two-parameter exponential density"
+      problem: |
+        A battery's lifetime, in hundreds of hours, is guaranteed to exceed an
+        unknown $\mu$ and then decays exponentially:
+
+        $$f(x;\mu,\sigma) = \frac1\sigma e^{-(x-\mu)/\sigma}, \qquad x \ge \mu,\ \sigma > 0$$
+
+        Six batteries last 5.3, 7.1, 4.8, 6.0, 9.2, and 5.5.
+
+        (a) Show that $(X_{(1)}, \sum_i X_i)$ is sufficient for $(\mu, \sigma)$,
+        and compute its value.
+
+        (b) With $\sigma$ known, show that $X_{(1)}$ alone is sufficient for
+        $\mu$.
+
+        (c) With $\mu$ known, show that $\sum_i X_i$ alone is sufficient for
+        $\sigma$.
+
+        (d) Explain why $\bar X$ alone is not sufficient for $(\mu, \sigma)$.
+      hint: "Write the support condition for all six observations as a single indicator on the minimum."
+      answer: |
+        The joint density is $\sigma^{-n}e^{-(\sum_i x_i - n\mu)/\sigma}\mathbf{1}\{x_{(1)} \ge \mu\}$, so $(X_{(1)}, \sum_i X_i)$ is sufficient, with value $(4.8, 37.9)$ here. The minimum alone suffices for known $\sigma$, and the sum alone for known $\mu$. $\bar X$ cannot see where the support starts.
+      solution: |
+        **(a)** Every $x_i \ge \mu$ exactly when $x_{(1)} \ge \mu$, so
+
+        $$f(x;\mu,\sigma) = \sigma^{-n}\exp\!\left(-\frac{\sum_i x_i - n\mu}{\sigma}\right)\mathbf{1}\{x_{(1)} \ge \mu\}$$
+
+        This depends on the data only through $(x_{(1)}, \sum_i x_i)$, with
+        $h(x) = 1$. Here $x_{(1)} = 4.8$ and $\sum_i x_i = 37.9$.
+
+        **(b)** With $\sigma$ known, write the density as
+        $\big[\sigma^{-n}e^{n\mu/\sigma}\mathbf{1}\{x_{(1)} \ge \mu\}\big] \times \big[e^{-\sum_i x_i/\sigma}\big]$.
+        The second factor does not involve $\mu$, so it is $h(x)$, and the
+        first depends on the data only through $x_{(1)}$.
+
+        **(c)** With $\mu$ known, the indicator does not involve $\sigma$, so
+        it is $h(x)$, and the rest depends on the data only through
+        $\sum_i x_i$.
+
+        **(d)** Two samples with the same mean can have different minima, and
+        then their likelihoods are zero on different ranges of $\mu$, so the
+        ratio of likelihoods depends on $\mu$. The mean does not record the
+        smallest observation, which is where the information about $\mu$ sits.
+
+        Which statistic is sufficient depends on which parameters are unknown:
+        a known parameter lets you move its factor into $h(x)$.
+    - title: "Condition twice the first observation on the uniform maximum"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
+        and let $T = X_{(n)}$, which is sufficient for $\theta$. The estimator
+        $W = 2X_1$ is unbiased for $\theta$. What is $\mathbb{E}[W \mid T = t]$?
+      choices:
+        - '$2t$'
+        - '$\dfrac{n+1}{n}\,t$'
+        - '$t$'
+        - '$\dfrac{n+1}{2n}\,t$'
+      hint: "Given $X_{(n)} = t$, the first observation is the maximum with probability $1/n$; otherwise it is uniform on $(0, t)$."
+      answer: "B. Rao-Blackwellizing $2X_1$ gives $\\frac{n+1}{n}X_{(n)}$."
+      solution: |
+        By symmetry, each of the $n$ observations is equally likely to be the
+        maximum. Given $X_{(n)} = t$, the first observation equals $t$ with
+        probability $1/n$. Otherwise it is one of the $n - 1$ others, which,
+        given the maximum, are independent and uniform on $(0, t)$. So
+
+        $$\mathbb{E}[X_1 \mid T = t] = \frac1n\,t + \frac{n-1}{n}\cdot\frac t2 = \frac{(n+1)t}{2n}$$
+
+        and $\mathbb{E}[2X_1 \mid T = t] = (n+1)t/n$, choice B.
+
+        Choice A assumes $X_1$ is always the maximum, choice C forgets the
+        conditioning altogether, and choice D is $\mathbb{E}[X_1 \mid T]$
+        without the factor 2. The result is unbiased by the tower property, and
+        its variance is $\theta^2/(n(n+2))$, against $\theta^2/3$ for $2X_1$:
+        at $n = 5$, that is $0.029\theta^2$ against $0.333\theta^2$.
+
+        Rao-Blackwellization turns the crudest unbiased guess into the
+        estimator that uses the one number the data can offer about $\theta$.
+    - title: "Estimate an exponential survival probability by conditioning on the total"
+      problem: |
+        Bulb lifetimes, in thousands of hours, are exponential with mean
+        $\theta$. Six bulbs last a total of $t = 30$. You want the survival
+        probability $P(X > 2) = e^{-2/\theta}$. Let
+        $W = \mathbf{1}\{X_1 > 2\}$ and $T = \sum_{i=1}^6 X_i$. Given $T = t$,
+        the ratio $X_1/t$ has density $(n-1)(1-u)^{n-2}$ on $(0,1)$.
+
+        (a) Show that $\mathbb{E}[W \mid T = t] = (1 - 2/t)^{n-1}$ for $t > 2$,
+        and 0 for $t \le 2$.
+
+        (b) Compute this estimate, and compare it with the plug-in value
+        $e^{-2/\bar x}$.
+
+        (c) Explain why the conditioned estimator is unbiased, and whether the
+        plug-in is.
+      hint: "$P(X_1 > 2 \\mid T = t) = P(X_1/t > 2/t \\mid T = t)$."
+      answer: |
+        The Rao-Blackwell estimate is $(1 - 2/30)^5 = (14/15)^5 = 0.708$. The plug-in value is $e^{-2/5} = 0.670$. The first is unbiased by the tower property; the second is a nonlinear function of $\bar X$ and has no such guarantee.
+      solution: |
+        **(a)** For $t > 2$,
+
+        $$P(X_1 > 2 \mid T = t) = \int_{2/t}^1 (n-1)(1-u)^{n-2}\,du = \big[-(1-u)^{n-1}\big]_{2/t}^1 = \left(1 - \frac2t\right)^{n-1}$$
+
+        For $t \le 2$, $X_1 \le T \le 2$, so the probability is 0.
+
+        **(b)** With $n = 6$ and $t = 30$: $(28/30)^5 = (14/15)^5 = 0.708$.
+        The sample mean is 5, so the plug-in is $e^{-0.4} = 0.670$.
+
+        **(c)** $\mathbb{E}\big[\mathbb{E}[W \mid T]\big] = \mathbb{E}[W] = e^{-2/\theta}$,
+        so the conditioned estimator is unbiased. At $\theta = 3$, integrating
+        $(1 - 2/T)^5$ against the gamma density of $T$ returns $e^{-2/3} = 0.513$
+        exactly. The plug-in $e^{-2/\bar X}$ is a nonlinear function of an
+        unbiased estimator, and $\mathbb{E}[g(\bar X)] \ne g(\mathbb{E}[\bar X])$
+        in general.
+
+        The conditioned estimator never needs a model for how $e^{-2/\theta}$
+        responds to changes in $\theta$; it averages the crude indicator over
+        every sample that shares your total.
+postgrad:
+  classwork:
+    - title: "Prove completeness of the uniform maximum and build unbiased estimators from it"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
+        with $\theta > 0$, and let $T = X_{(n)}$, which has density
+        $nt^{n-1}/\theta^n$ on $(0, \theta)$.
+
+        (a) Prove that $T$ is complete.
+
+        (b) Let $g$ be differentiable on $(0, \infty)$ with $t^n g(t) \to 0$ as
+        $t \to 0$. Show that $g(T) + Tg'(T)/n$ is the unique minimum-variance
+        unbiased estimator of $g(\theta)$, provided its variance is finite.
+
+        (c) Apply (b) to $g(\theta) = \theta^2$, and evaluate the estimator at
+        $n = 5$, $T = 8.4$.
+      answer: |
+        $T$ is complete because $\int_0^\theta h(t)t^{n-1}\,dt = 0$ for all $\theta$ forces $h = 0$ almost everywhere. The unbiased function of $T$ is $g(T) + Tg'(T)/n$, which Lehmann-Scheffé makes the unique best. For $\theta^2$ it is $\frac{n+2}{n}T^2$, which is $\tfrac75 \times 8.4^2 = 98.78$ here.
+      solution: |
+        **(a)** Suppose $\mathbb{E}_\theta[h(T)] = 0$ for every $\theta > 0$,
+        with $h$ integrable. Then
+
+        $$\frac{n}{\theta^n}\int_0^\theta h(t)t^{n-1}\,dt = 0 \quad\text{for every } \theta > 0$$
+
+        so $H(\theta) = \int_0^\theta h(t)t^{n-1}\,dt$ is identically 0. Its
+        derivative, which equals $h(\theta)\theta^{n-1}$ for almost every
+        $\theta$ by the Lebesgue differentiation theorem, is then 0 almost
+        everywhere. So $h = 0$ almost everywhere on $(0, \infty)$, and
+        $P_\theta(h(T) = 0) = 1$ for every $\theta$.
+
+        **(b)** Compute the expectation directly:
+
+        $$\mathbb{E}_\theta\!\left[g(T) + \frac{Tg'(T)}{n}\right] = \frac{1}{\theta^n}\int_0^\theta \big(nt^{n-1}g(t) + t^n g'(t)\big)\,dt = \frac{1}{\theta^n}\big[t^n g(t)\big]_0^\theta = g(\theta)$$
+
+        using the product rule and $t^n g(t) \to 0$ at 0. $T$ is sufficient by
+        the factorisation $\theta^{-n}\mathbf{1}\{x_{(n)} \le \theta\}$ and
+        complete by (a), so Lehmann-Scheffé makes this unbiased function of $T$
+        the unique minimum-variance unbiased estimator.
+
+        **(c)** With $g(\theta) = \theta^2$, $g(T) + T \cdot 2T/n = (n+2)T^2/n$.
+        As a check, $\mathbb{E}[T^2] = n\theta^2/(n+2)$. At $n = 5$ and
+        $T = 8.4$: $1.4 \times 70.56 = 98.78$.
+
+        The model is irregular, so no Cramér-Rao bound applies, yet completeness
+        still delivers the best unbiased estimator of every smooth function of
+        $\theta$ through one formula.
+    - title: "Show that a UMVUE need not attain the Cramér-Rao bound"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the geometric distribution
+        $P(X = x) = p(1-p)^x$ for $x = 0, 1, 2, \dots$, with $0 < p < 1$.
+
+        (a) Compute the Fisher information $I(p)$ of one observation.
+
+        (b) Show that $\bar X$ is unbiased for $\tau(p) = (1-p)/p$ and attains
+        the Cramér-Rao lower bound.
+
+        (c) Take $n = 1$. Show that $\mathbf{1}\{X = 0\}$ is the only unbiased
+        estimator of $p$, and compare its variance with the Cramér-Rao bound
+        for $p$.
+
+        (d) Explain why the estimator in (c) cannot attain the bound.
+      answer: |
+        $I(p) = 1/(p^2(1-p))$. $\bar X$ has variance $(1-p)/(np^2)$, equal to the bound for $(1-p)/p$. With $n = 1$, the only unbiased estimator of $p$ is $\mathbf{1}\{X = 0\}$, with variance $p(1-p)$, which is $1/p$ times the bound $p^2(1-p)$. It is the UMVUE because it is the only unbiased estimator, and it misses the bound because it is not affine in the score.
+      solution: |
+        **(a)** $\ln f = \ln p + x\ln(1-p)$, so
+        $\ell' = 1/p - x/(1-p)$ and $\ell'' = -1/p^2 - x/(1-p)^2$. With
+        $\mathbb{E}[X] = (1-p)/p$,
+
+        $$I(p) = \frac{1}{p^2} + \frac{1-p}{p(1-p)^2} = \frac{1}{p^2} + \frac{1}{p(1-p)} = \frac{1}{p^2(1-p)}$$
+
+        The support $\{0, 1, 2, \dots\}$ does not depend on $p$, so the bound
+        applies.
+
+        **(b)** $\mathbb{E}[\bar X] = (1-p)/p$. With $\tau'(p) = -1/p^2$,
+
+        $$\frac{\tau'(p)^2}{nI(p)} = \frac{p^2(1-p)}{np^4} = \frac{1-p}{np^2} = \frac{\operatorname{Var}(X)}{n} = \operatorname{Var}(\bar X)$$
+
+        **(c)** Write $q = 1 - p$. An estimator $\delta$ is unbiased for $p$
+        when $\sum_{x \ge 0}\delta(x)\,p\,q^x = p$, that is
+        $\sum_{x \ge 0}\delta(x)q^x = 1$ for every $q \in (0,1)$. A power series
+        that equals 1 on an interval has constant term 1 and all other
+        coefficients 0, so $\delta(0) = 1$ and $\delta(x) = 0$ for $x \ge 1$.
+        Its variance is $p(1-p)$. The bound for $p$ at $n = 1$ is
+        $1/I(p) = p^2(1-p)$, and the ratio is $1/p > 1$.
+
+        **(d)** The Cauchy-Schwarz step is an equality only when the estimator
+        is an affine function of the score
+        $\ell' = -\frac{1}{1-p}\big(x - \frac{1-p}{p}\big)$, that is, affine in
+        $x$. Only affine functions of $\bar X$ attain the bound, and they
+        estimate affine functions of $(1-p)/p$, never $p$ itself.
+
+        The estimator in (c) is the UMVUE, since no rival exists, and it still
+        misses the bound: the Cramér-Rao bound is a floor, not a promise that
+        some estimator reaches it.
+    - title: "Use Basu's theorem to compute a moment without integrating"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the exponential
+        distribution with mean $\theta$, and let $T = \sum_{i=1}^n X_i$.
+
+        (a) Show that $X_1/T$ is ancillary for $\theta$.
+
+        (b) Show that $T$ is complete and sufficient.
+
+        (c) Use Basu's theorem to find $\mathbb{E}[(X_1/T)^2]$ from
+        $\mathbb{E}[X_1^2]$ and $\mathbb{E}[T^2]$.
+
+        (d) Evaluate at $n = 5$, and check against the Beta$(1, n-1)$
+        distribution of $X_1/T$.
+      answer: |
+        $X_1/T$ is ancillary, $T$ is complete and sufficient, and Basu gives independence, so $\mathbb{E}[(X_1/T)^2] = \mathbb{E}[X_1^2]/\mathbb{E}[T^2] = 2\theta^2/(n(n+1)\theta^2) = 2/(n(n+1))$, which is $1/15$ at $n = 5$.
+      solution: |
+        **(a)** Write $X_i = \theta E_i$ with $E_i$ standard exponential. Then
+        $X_1/T = E_1/\sum_j E_j$, whose distribution does not involve $\theta$.
+
+        **(b)** The joint density is $\theta^{-n}e^{-t/\theta}$ on the positive
+        orthant, a one-parameter exponential family in $T$ with natural
+        parameter $-1/\theta$. That parameter ranges over $(-\infty, 0)$, which
+        contains an open interval, so $T$ is complete, and sufficient by
+        factorisation.
+
+        **(c)** Basu's theorem makes $X_1/T$ independent of $T$. Since
+        $X_1 = (X_1/T) \cdot T$,
+
+        $$\mathbb{E}[X_1^2] = \mathbb{E}\big[(X_1/T)^2\big]\,\mathbb{E}[T^2]$$
+
+        With $\mathbb{E}[X_1^2] = 2\theta^2$ and $T \sim$ Gamma$(n, \theta)$,
+        $\mathbb{E}[T^2] = n(n+1)\theta^2$, so
+        $\mathbb{E}[(X_1/T)^2] = 2/(n(n+1))$.
+
+        **(d)** At $n = 5$ the value is $2/30 = 1/15 = 0.0667$. For
+        Beta$(a, b)$, $\mathbb{E}[U^2] = a(a+1)/((a+b)(a+b+1))$, which with
+        $a = 1$ and $b = n - 1$ gives $2/(n(n+1))$, the same answer. A
+        simulation gives 0.0666.
+
+        Independence from a complete sufficient statistic turns the moment of a
+        ratio, an awkward integral, into a ratio of moments.
+  homework:
+    - title: "Decide which statistics are complete"
+      problem: |
+        Which of the following statistics are complete for the stated family?
+        Select all that apply.
+      choices:
+        - '$X_{(n)}$, for a sample from the discrete uniform distribution on $\{1, \dots, N\}$ with $N \in \{1, 2, 3, \dots\}$'
+        - '$(X_{(1)}, X_{(n)})$, for a sample from $\text{Uniform}(\theta, \theta + 1)$ with $\theta \in \mathbb{R}$'
+        - '$\left(\sum_i X_i, \sum_i X_i^2\right)$, for a sample from $N(\theta, \theta^2)$ with $\theta > 0$'
+        - '$\sum_i X_i$, for a sample from Poisson$(\lambda)$ with $\lambda > 0$'
+      hint: "To show a statistic is not complete, build a non-zero function of it whose mean is 0 for every parameter value."
+      answer: "A and D."
+      solution: |
+        **A. Complete.** $P_N(T = t) = [t^n - (t-1)^n]/N^n$ for
+        $t = 1, \dots, N$. Suppose $\mathbb{E}_N[g(T)] = 0$ for every $N$. At
+        $N = 1$, $T = 1$, so $g(1) = 0$. If $g(1) = \dots = g(N-1) = 0$, then
+        $0 = \mathbb{E}_N[g(T)] = g(N)P_N(T = N)$ with $P_N(T = N) > 0$, so
+        $g(N) = 0$. By induction $g \equiv 0$.
+
+        **B. Not complete.** The range $R = X_{(n)} - X_{(1)}$ has a
+        distribution free of $\theta$ in a location family, with
+        $\mathbb{E}[R] = (n-1)/(n+1)$. The function $R - (n-1)/(n+1)$ of the
+        pair is not identically 0, and its mean is 0 for every $\theta$.
+
+        **C. Not complete.** $\mathbb{E}[\bar X^2] = \theta^2 + \theta^2/n = (n+1)\theta^2/n$
+        and $\mathbb{E}[S^2] = \theta^2$, so
+        $\frac{n}{n+1}\bar X^2 - S^2$ has mean 0 for every $\theta$. It is a
+        function of the pair and is not identically 0. This is a curved
+        exponential family: the natural parameter lies on a curve, not an
+        open set.
+
+        **D. Complete.** $T \sim$ Poisson$(n\lambda)$, and
+        $\mathbb{E}[g(T)] = e^{-n\lambda}\sum_t g(t)(n\lambda)^t/t! = 0$ for all
+        $\lambda > 0$ makes a power series in $\lambda$ vanish on an interval,
+        so every coefficient $g(t)n^t/t!$ is 0.
+
+        Completeness fails whenever a statistic carries a piece whose
+        distribution does not depend on the parameter, which is what the range
+        in B and the curvature in C both supply.
+    - title: "Break completeness by shrinking the parameter space"
+      problem: |
+        Let $X$ be a single Poisson($\lambda$) observation, with the parameter
+        space restricted to $\Theta = \{1, 2\}$.
+
+        (a) Find a function $g$, non-zero only at $x = 0, 1, 2$, with
+        $g(2) = 2$ and $\mathbb{E}_\lambda[g(X)] = 0$ for $\lambda = 1$ and
+        $\lambda = 2$.
+
+        (b) Conclude that $X$ is not complete for this family, and explain why
+        it is complete when $\Theta = (0, \infty)$.
+
+        (c) Show that $X + g(X)/15$ is unbiased for $\lambda$, and compare its
+        variance with that of $X$ at $\lambda = 1$ and at $\lambda = 2$.
+      hint: "Fix $g(2)$ and solve two linear equations for $g(0)$ and $g(1)$."
+      answer: |
+        $g(0) = 2$, $g(1) = -3$, $g(2) = 2$ works, so $X$ is not complete on $\{1, 2\}$. $X + g(X)/15$ is unbiased, with variance $1 - e^{-1}/15 = 0.975$ at $\lambda = 1$, below 1, and $2 + 0.4e^{-2} = 2.054$ at $\lambda = 2$, above 2. No unbiased estimator of $\lambda$ has uniformly smallest variance in this family.
+      solution: |
+        **(a)** With $g(0) = a$, $g(1) = b$, $g(2) = c$, the conditions
+        $e^{-\lambda}(a + b\lambda + c\lambda^2/2) = 0$ at $\lambda = 1, 2$ are
+
+        $$a + b + \tfrac{c}{2} = 0, \qquad a + 2b + 2c = 0$$
+
+        Taking $c = 2$ gives $a + b = -1$ and $a + 2b = -4$, so $b = -3$ and
+        $a = 2$. Check: $2 - 3 + 1 = 0$ and $2 - 6 + 4 = 0$.
+
+        **(b)** $g(X)$ has mean 0 under both parameter values but is not 0
+        with probability 1, so $X$ is not complete. When $\Theta = (0,\infty)$,
+        $\mathbb{E}_\lambda[g(X)] = e^{-\lambda}\sum_x g(x)\lambda^x/x!$
+        vanishing on an interval forces every coefficient to be 0.
+        Completeness is a property of the family, and two constraints cannot
+        pin down a whole sequence $g(0), g(1), \dots$.
+
+        **(c)** Unbiasedness follows from $\mathbb{E}[g(X)] = 0$. Since
+        $\mathbb{E}[g] = 0$, $\operatorname{Cov}(X, g) = \mathbb{E}[Xg]$:
+
+        - At $\lambda = 1$: $\mathbb{E}[Xg] = -3e^{-1} + 2e^{-1} = -e^{-1}$ and $\mathbb{E}[g^2] = (4 + 9 + 2)e^{-1} = 15e^{-1}$.
+        - At $\lambda = 2$: $\mathbb{E}[Xg] = -6e^{-2} + 8e^{-2} = 2e^{-2}$ and $\mathbb{E}[g^2] = (4 + 18 + 8)e^{-2} = 30e^{-2}$.
+
+        With $c = 1/15$, $\operatorname{Var}(X + cg) = \operatorname{Var}(X) + 2c\operatorname{Cov}(X,g) + c^2\mathbb{E}[g^2]$.
+        At $\lambda = 1$ this is $1 - 2e^{-1}/15 + e^{-1}/15 = 1 - e^{-1}/15 = 0.975$.
+        At $\lambda = 2$ it is $2 + 4e^{-2}/15 + 2e^{-2}/15 = 2 + 0.4e^{-2} = 2.054$.
+
+        Without completeness, an unbiased estimator of zero lets you trade
+        variance at one parameter value for variance at another, which is
+        exactly what Lehmann-Scheffé rules out when completeness holds.
+    - title: "Find the UMVUE of a Poisson probability and compare it with the bound"
+      problem: |
+        Defects per metre of cable are Poisson($\lambda$). Over $n = 4$ metres
+        you count $t = 6$ defects in total. You want
+        $\tau(\lambda) = P(X = 1) = \lambda e^{-\lambda}$.
+
+        (a) Rao-Blackwellize $W = \mathbf{1}\{X_1 = 1\}$ against
+        $T = \sum_i X_i$.
+
+        (b) Argue that the result is the unique minimum-variance unbiased
+        estimator, and evaluate it for the data.
+
+        (c) Find the Cramér-Rao bound for $\tau(\lambda)$, and show that at
+        $\lambda = 1$ it is 0 while the estimator's variance is positive.
+      hint: "Given $T = t$, $X_1$ is Binomial$(t, 1/n)$."
+      answer: |
+        The estimator is $\frac{T}{n}\left(1 - \frac1n\right)^{T-1}$, which is $1.5 \times 0.75^5 = 0.356$ for the data. The bound is $\lambda e^{-2\lambda}(1-\lambda)^2/n$, which is 0 at $\lambda = 1$, while the estimator's variance there is 0.00586 at $n = 4$.
+      solution: |
+        **(a)** Given $T = t$, $X_1 \sim$ Binomial$(t, 1/n)$, as in the
+        undergraduate tier's Poisson example. So
+
+        $$\mathbb{E}[W \mid T = t] = P(X_1 = 1 \mid T = t) = t \cdot \frac1n\left(1 - \frac1n\right)^{t-1}$$
+
+        **(b)** $T$ is sufficient, and complete because the Poisson family with
+        $\lambda > 0$ is a full-rank exponential family. The estimator is an
+        unbiased function of $T$, so Lehmann-Scheffé makes it the unique
+        minimum-variance unbiased estimator. With $n = 4$ and $t = 6$:
+        $\tfrac64 \times 0.75^5 = 1.5 \times 0.2373 = 0.356$.
+
+        **(c)** One observation has $I(\lambda) = 1/\lambda$, and
+        $\tau'(\lambda) = e^{-\lambda}(1 - \lambda)$, so the bound is
+
+        $$\frac{\tau'(\lambda)^2}{nI(\lambda)} = \frac{\lambda e^{-2\lambda}(1-\lambda)^2}{n}$$
+
+        At $\lambda = 1$ this is 0, because $\tau$ has its maximum there. The
+        estimator takes different values for different $t$ (for example 0 at
+        $t = 0$ and $0.25$ at $t = 1$), so its variance is positive. Summing
+        over the Poisson(4) distribution of $T$ gives a mean of $e^{-1} = 0.368$,
+        as unbiasedness requires, and a variance of 0.00586.
+
+        The bound is attainable only by affine functions of $T$, and $\tau$ is
+        not affine in the mean, so the best unbiased estimator sits strictly
+        above the bound, and at a stationary point of $\tau$ the bound says
+        nothing at all.
+    - title: "Judge four claims about the Cramér-Rao bound for a gamma scale"
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the gamma density
+        $f(x;\theta) = x\,\theta^{-2}e^{-x/\theta}$ for $x > 0$, with shape 2
+        and scale $\theta > 0$. Let $T = \sum_i X_i$. Which of the following
+        statements are true? Select all that apply.
+      choices:
+        - 'The Cramér-Rao lower bound for unbiased estimators of $\theta$ is $\theta^2/n$.'
+        - '$\bar X/2$ is unbiased for $\theta$, and its variance equals the Cramér-Rao lower bound.'
+        - 'The Cramér-Rao lower bound for unbiased estimators of $\theta^2$ is $2\theta^4/n$.'
+        - 'The minimum-variance unbiased estimator of $\theta^2$, $T^2/(2n(2n+1))$, attains the Cramér-Rao lower bound for $\theta^2$.'
+      hint: "$T$ is gamma with shape $2n$ and scale $\\theta$, so $\\mathbb{E}[T^k] = \\theta^k\\,\\Gamma(2n+k)/\\Gamma(2n)$."
+      answer: "B and C."
+      solution: |
+        $\ln f = \ln x - 2\ln\theta - x/\theta$, so $\ell' = -2/\theta + x/\theta^2$
+        and $\ell'' = 2/\theta^2 - 2x/\theta^3$. With $\mathbb{E}[X] = 2\theta$,
+        $I(\theta) = -2/\theta^2 + 4/\theta^2 = 2/\theta^2$. The support does
+        not depend on $\theta$.
+
+        **A. False.** The bound for $\theta$ is $1/(nI(\theta)) = \theta^2/(2n)$.
+
+        **B. True.** $\mathbb{E}[\bar X/2] = \theta$ and
+        $\operatorname{Var}(\bar X/2) = \operatorname{Var}(X)/(4n) = 2\theta^2/(4n) = \theta^2/(2n)$.
+
+        **C. True.** With $\tau(\theta) = \theta^2$, $\tau' = 2\theta$, and the
+        bound is $4\theta^2 \cdot \theta^2/(2n) = 2\theta^4/n$.
+
+        **D. False.** $\mathbb{E}[T^2] = 2n(2n+1)\theta^2$, so the estimator is
+        unbiased, and it is the minimum-variance unbiased estimator because $T$
+        is complete and sufficient. With
+        $\mathbb{E}[T^4] = 2n(2n+1)(2n+2)(2n+3)\theta^4$,
+
+        $$\operatorname{Var}\!\left(\frac{T^2}{2n(2n+1)}\right) = \theta^4\left[\frac{(2n+2)(2n+3)}{2n(2n+1)} - 1\right] = \frac{(4n+3)\,\theta^4}{n(2n+1)}$$
+
+        This exceeds $2\theta^4/n$ because $4n + 3 > 2(2n+1)$. At $n = 10$ the
+        values are $0.2048\theta^4$ and $0.2\theta^4$.
+
+        The bound is attained for $\theta$, whose unbiased estimator is linear
+        in $T$, and missed for $\theta^2$, whose best unbiased estimator is
+        quadratic, though the gap shrinks as $n$ grows.
+    - title: "Show that a p-value depends on the stopping rule while the likelihood does not"
+      problem: |
+        Two experimenters study a coin with heads probability $p$. Both end
+        with 3 heads in 12 tosses. The first had fixed $n = 12$ in advance. The
+        second tossed until the third head, which arrived on toss 12.
+
+        (a) Write both likelihoods, show they are proportional, and give the
+        maximum likelihood estimate.
+
+        (b) For $H_0: p = 1/2$ against $H_1: p < 1/2$, compute the exact
+        one-sided p-value under each design.
+
+        (c) Compare the conclusions at $\alpha = 0.05$, and say which principle
+        this conflicts with.
+      hint: "In the second design, a result at least as extreme means needing 12 or more tosses to reach the third head."
+      answer: |
+        The likelihoods are $220p^3(1-p)^9$ and $55p^3(1-p)^9$, proportional with $\hat p = 1/4$ in both. The p-values are $299/4096 = 0.0730$ for fixed $n$ and $67/2048 = 0.0327$ for the stopping rule, so only the second rejects at 5%. The conflict is with the likelihood principle.
+      solution: |
+        **(a)** Under fixed $n$, $X \sim$ Binomial(12, $p$), and
+        $L_1(p) = \binom{12}{3}p^3(1-p)^9 = 220p^3(1-p)^9$. Under the stopping
+        rule, the number of tosses $N$ has
+        $P(N = 12) = \binom{11}{2}p^3(1-p)^9 = 55p^3(1-p)^9$, since the first
+        11 tosses hold exactly 2 heads and toss 12 is a head. The ratio
+        $L_1/L_2 = 4$ is free of $p$. Both are maximised at $\hat p = 3/12 = 1/4$.
+
+        **(b)** Under fixed $n$, small $X$ is extreme:
+
+        $$P(X \le 3) = \frac{1 + 12 + 66 + 220}{4096} = \frac{299}{4096} = 0.0730$$
+
+        Under the stopping rule, large $N$ is extreme, and $N \ge 12$ means at
+        most 2 heads in the first 11 tosses:
+
+        $$P(N \ge 12) = \frac{1 + 11 + 55}{2048} = \frac{67}{2048} = 0.0327$$
+
+        **(c)** At $\alpha = 0.05$ the second experimenter rejects $H_0$ and
+        the first does not. The likelihood principle says that proportional
+        likelihoods carry the same evidence about $p$, so both should reach the
+        same conclusion. A p-value sums probabilities over outcomes that did
+        not occur, and the set of those outcomes depends on the stopping rule.
+
+        Any inference that uses only the likelihood, such as the maximum
+        likelihood estimate or a Bayesian posterior, agrees across the two
+        designs, while the p-value does not.

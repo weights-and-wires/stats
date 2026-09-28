@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import Markdown from "../components/Markdown";
 import Mark from "../components/Mark";
 import { PrintedFigure } from "../demos/kit";
-import { TIERS, type Question, type Tier, type TierBody, type TierInfo } from "../lib/api";
+import { TIERS, type Problem, type Question, type Tier, type TierBody, type TierInfo } from "../lib/api";
 import { sections, sectionId } from "../lib/outline";
 import { splitPart } from "../lib/parts";
 
@@ -445,6 +445,11 @@ function About({
           straight after, so cover them and answer each question in your head first.
         </p>
         <p>
+          <strong className="runin">Classwork and homework.</strong> The undergraduate and postgraduate levels then
+          set problems to work on paper. Classwork is solved in full straight after each problem. Homework lists the
+          problems first, and the answers and the working follow them.
+        </p>
+        <p>
           <strong className="runin">Figures.</strong> The site has interactive demos that you can push on. Here they
           are still figures, drawn from the same seeded simulations, and each one names the page where you can use it.
         </p>
@@ -625,6 +630,8 @@ function Level({
       </div>
 
       <CheckYourself questions={body.questions} where={`${slug} ${tier} questions`} />
+      <Classwork problems={body.problems.classwork} where={`${slug} ${tier} classwork`} />
+      <Homework problems={body.problems.homework} where={`${slug} ${tier} homework`} />
       {children}
     </section>
   );
@@ -647,6 +654,88 @@ function CheckYourself({ questions, where }: { questions: Question[]; where: str
         {questions.map((question, index) => (
           <li key={index}>
             <Markdown variant="plain">{question.a}</Markdown>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+const LETTERS = "ABCDE";
+
+function ProblemText({ problem }: { problem: Problem }) {
+  return (
+    <>
+      <p className="problem-title">
+        <Markdown variant="inline">{problem.title}</Markdown>
+      </p>
+      <Markdown variant="plain">{problem.problem}</Markdown>
+      {problem.choices.length > 0 && (
+        <ol className="problem-choices">
+          {problem.choices.map((choice, index) => (
+            <li key={index}>
+              <span className="problem-letter">{LETTERS[index]}.</span>
+              <Markdown variant="inline">{choice}</Markdown>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+function Working({ problem }: { problem: Problem }) {
+  return (
+    <div className="problem-working">
+      <p className="problem-label">Answer</p>
+      <Markdown variant="plain">{problem.answer}</Markdown>
+      <p className="problem-label">Solution</p>
+      <Markdown variant="plain">{problem.solution}</Markdown>
+    </div>
+  );
+}
+
+/** Classwork prints each solution straight after its problem. */
+function Classwork({ problems, where }: { problems: Problem[]; where: string }) {
+  if (problems.length === 0) return null;
+  return (
+    <section className="check problems" data-where={where}>
+      <h3 className="check-title">Classwork</h3>
+      <ol className="check-list problem-list">
+        {problems.map((problem, index) => (
+          <li key={index}>
+            <ProblemText problem={problem} />
+            <Working problem={problem} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Homework prints every problem first, so the working can be covered. */
+function Homework({ problems, where }: { problems: Problem[]; where: string }) {
+  if (problems.length === 0) return null;
+  return (
+    <section className="check problems" data-where={where}>
+      <h3 className="check-title">Homework</h3>
+      <ol className="check-list problem-list">
+        {problems.map((problem, index) => (
+          <li key={index}>
+            <ProblemText problem={problem} />
+            {problem.hint && (
+              <p className="problem-hint">
+                <span className="problem-label">Hint.</span> <Markdown variant="inline">{problem.hint}</Markdown>
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <h4 className="check-answers-title">Answers and solutions</h4>
+      <ol className="check-list check-answers problem-list">
+        {problems.map((problem, index) => (
+          <li key={index}>
+            <Working problem={problem} />
           </li>
         ))}
       </ol>
