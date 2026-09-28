@@ -1,13 +1,23 @@
 """Application settings, read from the environment or a `.env` file.
 
-The site is stateless. There is no database, no session, and no per-reader
-state on the server: a reader's tier and their place in the book live in their
-own browser. That leaves settings holding paths and the deployed commit.
+Reading the book needs no state on the server: a reader's tier and their place
+in the book live in their own browser. Teaching does need state, because a
+class, its lessons, and who has finished what belong to more than one person.
+That state lives in one SQLite file under `data_dir`, and signing in goes
+through an OpenID Connect provider, so settings also hold where the provider
+is and how this site introduces itself to it.
+
+Every variable is prefixed `STATS_`, except `GIT_SHA`, which the deploy
+script and the image already set under that name. The fields that existed
+before the prefix still read their old unprefixed names too.
 """
+
+from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -15,17 +25,74 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_prefix="STATS_",
+        extra="ignore",
+        populate_by_name=True,
     )
 
-    content_dir: Path = REPO_ROOT / "content"
-    frontend_dist: Path = REPO_ROOT / "frontend" / "dist"
+    content_dir: Path = Field(
+        default=REPO_ROOT / "content",
+        validation_alias=AliasChoices("STATS_CONTENT_DIR", "CONTENT_DIR"),
+    )
+    frontend_dist: Path = Field(
+        default=REPO_ROOT / "frontend" / "dist",
+        validation_alias=AliasChoices("STATS_FRONTEND_DIST", "FRONTEND_DIST"),
+    )
     # The PDF editions and their manifest, written by
     # frontend/scripts/build-book.mjs and mounted into the container.
-    book_dir: Path = REPO_ROOT / "book"
+    book_dir: Path = Field(
+        default=REPO_ROOT / "book",
+        validation_alias=AliasChoices("STATS_BOOK_DIR", "BOOK_DIR"),
+    )
 
     # Reported by /api/health, so a deploy can wait for the commit it shipped.
-    git_sha: str = "unknown"
+    git_sha: str = Field(
+        default="unknown", validation_alias=AliasChoices("GIT_SHA", "STATS_GIT_SHA")
+    )
+
+    # The SQLite database lives at `data_dir / "stats.db"`.
+    data_dir: Path = REPO_ROOT / "data"
+
+    # The address readers type, with no trailing slash. The OIDC redirect URI
+    # is built from it, a write's `Origin` header must match it, and the
+    # session cookie is marked `Secure` when it is HTTPS.
+    public_url: str = "http://localhost:5173"
+
+    # Sign-in is configured only when both the issuer and the secret are set.
+    oidc_issuer: str = ""
+    oidc_client_id: str = "stats"
+    oidc_client_secret: str = ""
+
+    # Comma-separated group names from the provider's `groups` claim.
+    teacher_groups: str = "teachers,admins"
+    admin_groups: str = "admins"
+
+    # A sign-in form that trusts whatever name and role it is given. Only for
+    # a laptop: anyone who can reach a server with this on can become admin,
+    # so it stays off whenever the site is served over HTTPS.
+    dev_login: bool = False
+
+    session_days: int = 14
+
+    @model_validator(mode="after")
+    def _no_dev_login_in_production(self) -> Settings:
+        if self.dev_login and self.base_url.startswith("https://"):
+            self.dev_login = False
+        return self
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "stats.db"
+
+    @property
+    def base_url(self) -> str:
+        return self.public_url.rstrip("/")
+
+    @property
+    def oidc_configured(self) -> bool:
+        return bool(self.oidc_issuer.strip() and self.oidc_client_secret)
 
 
 @lru_cache

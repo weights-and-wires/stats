@@ -31,7 +31,9 @@ ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA
 
 RUN useradd --create-home --uid 10001 app
-RUN chown -R app:app /app
+# /app/data holds the SQLite database. Compose mounts ./data over it, and a
+# plain `docker run` still gets a writable directory.
+RUN mkdir -p /app/data && chown -R app:app /app
 USER app
 
 EXPOSE 8000

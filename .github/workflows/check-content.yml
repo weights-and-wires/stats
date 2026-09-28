@@ -20,6 +20,23 @@ jobs:
       - name: Validate every chapter
         run: python scripts/check_content.py
 
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the backend and its test dependencies
+        run: pip install -r backend/requirements-dev.txt
+
+      # Sign-in, classes, lessons, and slides, against a throwaway database
+      # and a stand-in identity provider.
+      - name: Run the backend tests
+        run: python -m pytest backend/tests -q
+
   frontend:
     runs-on: ubuntu-latest
     steps:

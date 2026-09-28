@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+
+import Markdown from "../components/Markdown";
+import { TIER_LABEL, TierDot } from "../components/TierSwitch";
+import { Failure, Loading, useLoad } from "../components/teach/kit";
+import { api, TIERS, type Deck, type Slide, type Tier } from "../lib/api";
+import { useAuth } from "../lib/auth";
+
+type Source = "chapter" | "teacher" | "student";
+
+/** True when a key press belongs to a field rather than to the deck. */
+function typing(target: EventTarget | null): boolean {
+  const node = target as HTMLElement | null;
+  return !!node && (node.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(node.tagName));
+}
+
+/** The slide number in the address, counted from 1, so a reload stays put. */
+function slideFromHash(): number {
+  const n = Number(window.location.hash.slice(1));
+  return Number.isInteger(n) && n > 0 ? n - 1 : 0;
+}
+
+/**
+ * A deck on a full-window stage.
+ *
+ * The same presenter plays a chapter's derived deck at one level, a lesson's
+ * deck for the teacher who planned it, and the same lesson's deck for a
+ * student. The server decides which slides each of them gets; this only plays
+ * them.
+ */
+export default function Presenter({ source }: { source: Source }) {
+  const { user, loading } = useAuth();
+  const { id = "" } = useParams();
+  // The server would serve a student their own deck on the teacher's route
+  // too, so send them to the route that is theirs.
+  if (source === "teacher" && !loading && user?.role === "student") {
+    return <Navigate to={`/learn/lessons/${id}/slides`} replace />;
+  }
+  return <Loader source={source} />;
+}
+
+function Loader({ source }: { source: Source }) {
+  const { slug = "", tier: tierParam = "", id = "" } = useParams();
+  const navigate = useNavigate();
+  const tier = (TIERS as readonly string[]).includes(tierParam) ? (tierParam as Tier) : "undergrad";
+
+  const deck = useLoad<Deck>(
+    () => (source === "chapter" ? api.slides(slug, tier) : api.lessonSlides(id)),
+    [source, slug, tier, id],
+  );
+
+  const exitTo = source === "chapter" ? `/chapters/${slug}` : source === "teacher" ? `/teach/lessons/${id}` : `/learn/lessons/${id}`;
+
+  const exit = useCallback(() => {
+    // Go back if the deck was opened from inside the site, so the teacher
+    // lands on the row they came from. React Router counts its own entries.
+    const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (index > 0) navigate(-1);
+    else navigate(exitTo);
+  }, [navigate, exitTo]);
+
+  if (deck.error && !deck.data) {
+    return (
+      <div className="flex h-full flex-col bg-canvas">
+        <Failure error={deck.error} onRetry={deck.reload} />
+      </div>
+    );
+  }
+  if (!deck.data) {
+    return (
+      <div className="flex h-full flex-col bg-canvas">
+        <Loading label="Loading the slides…" />
+      </div>
+    );
+  }
+  // Speaker notes carry the answers and a teacher's own notes, so a student
+  // watching the deck on their own doesn't get them.
+  return <Stage deck={deck.data} onExit={exit} withNotes={source !== "student"} />;
+}
+
+function Stage({ deck, onExit, withNotes }: { deck: Deck; onExit: () => void; withNotes: boolean }) {
+  const slides = deck.slides;
+  const [index, setIndex] = useState(() => Math.min(slideFromHash(), Math.max(0, slides.length - 1)));
+  const [notes, setNotes] = useState(false);
+  const [full, setFull] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+
+  const last = slides.length - 1;
+  const go = useCallback((to: number) => setIndex(Math.max(0, Math.min(last, to))), [last]);
+
+  useEffect(() => {
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${index + 1}`);
+    frame.current?.scrollTo({ top: 0 });
+  }, [index]);
+
+  useEffect(() => {
+    const onChange = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFull = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void root.current?.requestFullscreen?.().catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      switch (event.key) {
+        case "ArrowRight":
+        case "ArrowDown":
+        case "PageDown":
+        case " ":
+          event.preventDefault();
+          go(index + (event.shiftKey && event.key === " " ? -1 : 1));
+          break;
+        case "ArrowLeft":
+        case "ArrowUp":
+        case "PageUp":
+        case "Backspace":
+          event.preventDefault();
+          go(index - 1);
+          break;
+        case "Home":
+          event.preventDefault();
+          go(0);
+          break;
+        case "End":
+          event.preventDefault();
+          go(last);
+          break;
+        case "n":
+        case "N":
+          if (withNotes) setNotes((v) => !v);
+          break;
+        case "f":
+        case "F":
+          toggleFull();
+          break;
+        case "Escape":
+          // In full screen the browser takes Escape to leave it; out of it,
+          // Escape leaves the deck.
+          if (!document.fullscreenElement) onExit();
+          break;
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, index, last, onExit, toggleFull, withNotes]);
+
+  // A click on the slide moves on, and a click on its left quarter goes back,
+  // unless the click was meant for a link, a control, or a demo, or ended a
+  // text selection.
+  function onStageClick(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button, input, select, textarea, label, summary, figure.demo, .codeblock")) return;
+    if (window.getSelection()?.toString()) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    go(event.clientX < box.left + box.width / 4 ? index - 1 : index + 1);
+  }
+
+  const slide: Slide | undefined = slides[index];
+  const next = slides[index + 1];
+  const progress = slides.length > 1 ? index / last : 1;
+
+  return (
+    <div ref={root} className="presenter flex h-full flex-col bg-canvas" data-tier={deck.tier}>
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
+        <button type="button" onClick={onExit} className="icon-btn" aria-label="Exit the slides" title="Exit (Esc)">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+            <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </button>
+        <p className="ml-1 min-w-0 flex-1 truncate text-[13px] font-medium text-ink-2">
+          {deck.lesson_title || deck.title}
+          {deck.lesson_title && deck.lesson_title !== deck.title && (
+            <span className="hidden font-normal text-ink-3 sm:inline"> · {deck.title}</span>
+          )}
+        </p>
+        <span className="mr-2 hidden items-center gap-1.5 text-[12.5px] text-ink-3 sm:flex">
+          <TierDot tier={deck.tier} />
+          {TIER_LABEL[deck.tier] ?? deck.tier}
+        </span>
+        {withNotes && (
+          <button
+            type="button"
+            onClick={() => setNotes((v) => !v)}
+            aria-pressed={notes}
+            title="Speaker notes (N)"
+            className="btn btn-ghost min-h-8! px-2!"
+          >
+            Notes
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={toggleFull}
+          aria-pressed={full}
+          aria-label={full ? "Leave full screen" : "Full screen"}
+          title="Full screen (F)"
+          className="icon-btn"
+        >
+          <FullIcon full={full} />
+        </button>
+      </header>
+      <div className="h-0.5 shrink-0" aria-hidden>
+        <div className="h-full origin-left bg-tier transition-transform duration-150 ease-out" style={{ transform: `scaleX(${progress})` }} />
+      </div>
+
+      <div className={`flex min-h-0 flex-1 ${notes ? "flex-col lg:flex-row" : "flex-col"}`}>
+        <div className="presenter-well min-h-0 flex-1 p-3 sm:p-6">
+          {slides.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-center text-[14px] text-ink-3">
+              This deck has no slides.
+            </div>
+          ) : (
+            <div
+              className="slide-stage cursor-pointer select-text"
+              onClick={onStageClick}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`Slide ${index + 1} of ${slides.length}`}
+            >
+              {slide && <SlideView key={slide.id} slide={slide} frame={frame} />}
+            </div>
+          )}
+        </div>
+
+        {notes && (
+          <aside
+            aria-label="Speaker notes"
+            className="max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-rule bg-chrome px-5 py-4 lg:max-h-none lg:w-[26rem] lg:border-l lg:border-t-0"
+          >
+            <p className="text-[12px] font-semibold text-ink-3">Speaker notes</p>
+            <div className="slide-notes mt-2 text-[14.5px] leading-relaxed text-ink-2">
+              {slide?.notes?.trim() ? (
+                <Markdown variant="plain">{slide.notes}</Markdown>
+              ) : (
+                <p className="text-[13px] text-ink-4">No notes for this slide.</p>
+              )}
+            </div>
+            {next && (
+              <p className="mt-4 border-t border-rule pt-3 text-[12.5px] text-ink-3">
+                Next:{" "}
+                <span className="text-ink-2">
+                  <Markdown variant="inline">{next.title}</Markdown>
+                </span>
+              </p>
+            )}
+          </aside>
+        )}
+      </div>
+
+      <footer className="flex h-12 shrink-0 items-center gap-2 border-t border-rule bg-chrome px-2 lg:h-11">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-ghost">
+          <span aria-hidden>←</span> Previous
+        </button>
+        <p className="flex-1 text-center text-[12.5px] tabular-nums text-ink-3" aria-live="polite">
+          {slides.length ? `${index + 1} / ${slides.length}` : "0 / 0"}
+        </p>
+        <span className="hidden text-[11.5px] text-ink-4 lg:inline">
+          <span className="kbd">←</span> <span className="kbd">→</span> move ·{" "}
+          {withNotes && (
+            <>
+              <span className="kbd">N</span> notes ·{" "}
+            </>
+          )}
+          <span className="kbd">F</span> full screen
+        </span>
+        <button type="button" onClick={() => go(index + 1)} disabled={index >= last} className="btn btn-ghost">
+          Next <span aria-hidden>→</span>
+        </button>
+      </footer>
+    </div>
+  );
+}
+
+function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTMLDivElement | null> }) {
+  return (
+    <div ref={frame} className="slide-frame fade-in" data-kind={slide.kind}>
+      {slide.title && (
+        <h2 className="slide-title">
+          <Markdown variant="inline">{slide.title}</Markdown>
+        </h2>
+      )}
+      {slide.body?.trim() && (
+        <div className="slide-body">
+          <Markdown>{slide.body}</Markdown>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FullIcon({ full }: { full: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+      {full ? (
+        <path d="M5 1.5v3.5H1.5M9 1.5v3.5h3.5M12.5 9H9v3.5M1.5 9H5v3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M1.5 4.5v-3h3M9.5 1.5h3v3M12.5 9.5v3h-3M4.5 12.5h-3v-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+    </svg>
+  );
+}

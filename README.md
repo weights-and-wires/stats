@@ -36,7 +36,8 @@ answer, and its working hidden until you ask for each one.
 | Path | Contents |
 |---|---|
 | `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork and homework. |
-| `backend/` | FastAPI: the contents, one chapter, and search. No database, no session. |
+| `backend/` | FastAPI: the contents, one chapter, search, slides, and the teaching API. Sign-in and lesson plans live in one SQLite file. |
+| `backend/tests/` | The backend's tests, run with `pytest`. |
 | `frontend/` | React and Vite: the reader, the tier switch, and thirteen interactive demos. |
 | `frontend/src/demos/` | The demos, the shared plotting kit, and the numerics behind them. |
 | `docs/` | The content contract, the curriculum, the narrative thread, the chapter briefs, and the research notes. |
@@ -96,9 +97,27 @@ You need Python 3.12 or later and Node 20 or later.
    ```
 
 Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
-backend. There is no sign-in: the site is public, the server holds no
-per-reader state, and your tier and your place in the book live in your own
-browser's local storage.
+backend. Reading needs no sign-in: the book is public, and a reader's tier and
+place in the book live in their own browser's local storage.
+
+To try the teacher and student views without an identity provider, start the
+backend with dev login on:
+
+```bash
+STATS_DEV_LOGIN=1 .venv/bin/uvicorn backend.app.main:app --reload --port 8000
+```
+
+**Sign in** then asks for any username and a role. Dev login stays off when
+`STATS_PUBLIC_URL` is HTTPS, so it can't be left on in production. For more
+information about roles, classes, and slides, see
+[docs/TEACHING.md](docs/TEACHING.md).
+
+To run the backend's tests, run the following commands:
+
+```bash
+.venv/bin/pip install -r backend/requirements-dev.txt
+.venv/bin/python -m pytest backend/tests
+```
 
 The backend caches the chapters after the first read, so restart it when you
 add one.
@@ -217,8 +236,15 @@ reached. This bundle never publishes 80 or 443 itself.
 
 The VM authenticates to GitHub with its own key, so a deploy is a push here, a
 fast-forward pull there, and a rebuild. The script waits until `/api/health`
-reports the commit it pushed. The site is stateless, so a deploy has nothing to
-preserve.
+reports the commit it pushed.
+
+The one piece of state is `~/docs/deployments/stats/data` on the VM: the
+SQLite database of accounts, sessions, classes, and lesson plans. Git ignores
+it, so a deploy leaves it alone, and the deploy script hands it to the
+container's user, uid 10001. Sign-in settings live in `.env` beside
+`compose.yaml`, mode 600. Without that file the site runs with sign-in off. For
+the variables and the identity provider's side, see
+[Sign-in](docs/TEACHING.md#sign-in).
 
 The PDF editions are built on the deploying machine, because printing them
 needs Chrome and the VM doesn't have the disk or memory to spare. The deploy

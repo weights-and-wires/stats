@@ -784,6 +784,115 @@
   }
 
   /* ----------------------------------------------------------------------
+     Slides. The presenter and the custom-slide preview share these, so the
+     preview a teacher sees is the slide the class sees. Sizes are in
+     container units, so a slide scales with its stage and not the window.
+     ---------------------------------------------------------------------- */
+
+  /* The notes column is narrow, so a wide display formula scrolls sideways
+     instead of being cut off at the edge. */
+  .slide-notes .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .slide-stage {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1px var(--rule), var(--shadow);
+  }
+  .slide-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 5cqw 6.5cqw 4cqw;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: max(10px, 2.1cqw);
+  }
+  .slide-title {
+    font-family: var(--font-serif);
+    font-size: 1.9em;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .slide-title::before {
+    content: "";
+    display: block;
+    width: 2.2em;
+    height: 3px;
+    margin-bottom: 0.55em;
+    border-radius: 2px;
+    background: var(--tier);
+  }
+  .slide-body {
+    margin-top: 1em;
+  }
+  .slide-body .lesson {
+    font-size: 1em;
+    line-height: 1.5;
+  }
+  .slide-body .lesson .katex-display {
+    margin: 0.6em 0;
+  }
+  .slide-body .lesson table {
+    font-size: 0.8em;
+  }
+  /* The opening slide sits in the middle of the stage, a size up. */
+  .slide-frame[data-kind="title"] {
+    justify-content: center;
+  }
+  .slide-frame[data-kind="title"] .slide-title {
+    font-size: 2.6em;
+  }
+  .slide-frame[data-kind="title"] .slide-body .lesson {
+    font-size: 1.15em;
+    color: var(--ink-3);
+  }
+  /* The level's name is bold on the opening slide, which the chapter
+     pipeline reads as a defined term. It is a label here, not a term. */
+  .slide-frame[data-kind="title"] strong.term {
+    background: none;
+    padding: 0;
+  }
+
+  /* The presenter fits the largest 16:9 stage the window has room for. */
+  .presenter-well {
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .presenter .slide-stage {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+  }
+  /* A phone held upright has no room for 16:9, so the slide fills the height
+     and scrolls instead. */
+  @media (max-aspect-ratio: 4 / 5) {
+    .presenter .slide-stage {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .presenter .slide-frame {
+      font-size: max(15px, 4.2cqw);
+      padding: 6cqw 6cqw 5cqw;
+    }
+  }
+  :fullscreen.presenter .slide-stage {
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+
+  /* ----------------------------------------------------------------------
      Syntax colours for chapter code, from the theme tokens above.
      ---------------------------------------------------------------------- */
 

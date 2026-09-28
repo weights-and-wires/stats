@@ -6,11 +6,21 @@
 #
 #   docker compose up -d --build
 #
-# The site holds no state: every chapter is baked into the image and every
-# reader's place in the book lives in their own browser. A deploy is a pull and
-# a rebuild, and there is no volume to preserve. The PDF editions in ./book are
-# built on the deploying machine by scripts/deploy.sh and mounted read-only;
-# without them the site runs as before, with no download button.
+# Every chapter is baked into the image, and a signed-out reader's place in the
+# book lives in their own browser. The one piece of state is ./data, which holds
+# the SQLite database of accounts, sessions, classes, and lesson plans. A deploy
+# is a pull and a rebuild, and ./data survives it. The PDF editions in ./book
+# are built on the deploying machine by scripts/deploy.sh and mounted
+# read-only; without them the site runs as before, with no download button.
+#
+# Sign-in settings come from ./.env, which is mode 600 and not in git:
+#
+#   STATS_PUBLIC_URL=https://stats.dotslasha.me
+#   STATS_OIDC_ISSUER=https://auth.ifkash.dev
+#   STATS_OIDC_CLIENT_ID=stats
+#   STATS_OIDC_CLIENT_SECRET=<the client secret registered with Authelia>
+#
+# Without it the site runs with sign-in off, exactly as a public reader sees it.
 
 services:
   stats:
@@ -27,8 +37,13 @@ services:
       - "8000"
     environment:
       GIT_SHA: ${GIT_SHA:-unknown}
+    env_file:
+      - path: .env
+        required: false
     volumes:
       - ./book:/app/book:ro
+      # Owned by the container's uid 10001; scripts/deploy.sh creates it.
+      - ./data:/app/data
     networks:
       - web_network
     # Nothing here runs a reader's code, so the limits only stop a runaway

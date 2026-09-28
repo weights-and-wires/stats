@@ -7,9 +7,11 @@
 # GitHub with its own key, so a deploy is a push here, a fast-forward pull
 # there, and a rebuild. Nothing is copied over the SSH connection.
 #
-# The site is stateless, so a deploy has nothing to preserve: every chapter is
-# baked into the image and every reader's place in the book lives in their own
-# browser.
+# Every chapter is baked into the image. The one piece of state is ./data on
+# the VM, the SQLite database of accounts and lesson plans, which is ignored by
+# git, so the reset below leaves it alone. The container runs as uid 10001, so
+# the script hands the directory to that uid before the new container starts.
+# Sign-in settings live in ./.env on the VM; see compose.yaml.
 #
 # The PDF editions are the one thing built here rather than on the VM, because
 # printing them needs Chrome and the VM has neither the disk nor the memory to
@@ -52,7 +54,14 @@ if [ "${STATS_SKIP_BOOK:-0}" != "1" ]; then
   rsync -az --delete --exclude .build -e "ssh -i $KEY" "$ROOT/book/" "$HOST:$REMOTE_DIR/book/"
 fi
 
-ssh -i "$KEY" "$HOST" "cd ~/$REMOTE_DIR && GIT_SHA=$SHA docker compose up -d --build" 2>&1 | tail -20
+ssh -i "$KEY" "$HOST" "
+  set -e
+  cd ~/$REMOTE_DIR
+  GIT_SHA=$SHA docker compose build
+  mkdir -p data
+  docker compose run --rm --no-deps --user root --entrypoint chown stats -R 10001:10001 /app/data
+  GIT_SHA=$SHA docker compose up -d
+" 2>&1 | tail -20
 
 # The VM's disk runs close to full, and each rebuild leaves a couple of
 # gigabytes of build cache behind. Keep the recent layers and drop the rest.
