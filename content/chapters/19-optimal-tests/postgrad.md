@@ -7,7 +7,7 @@ sources:
 questions:
   - q: "State the Karlin-Rubin theorem, and explain what role the monotone likelihood ratio condition plays in the proof."
     a: "If a family has a monotone likelihood ratio in a statistic $T(X)$, then for testing $H_0: \\theta \\le \\theta_0$ against $H_1: \\theta > \\theta_0$, the test that rejects for large $T(X)$, with its cutoff fixed by size at $\\theta_0$, is uniformly most powerful. The monotone likelihood ratio condition guarantees that the Neyman-Pearson most powerful test for the simple pair $(\\theta_0, \\theta_1)$ has the same rejection region, $T(X) > c$, whatever $\\theta_1 > \\theta_0$ you choose, so a single test is simultaneously optimal against every alternative in $H_1$. Without the monotone likelihood ratio, the Neyman-Pearson-optimal region could change shape from one $\\theta_1$ to the next, and no single test could be optimal against all of them at once."
-  - q: "Why can no test be uniformly most powerful for a two-sided alternative $H_1: \\theta \\neq \\theta_0$, even inside a family with a monotone likelihood ratio?"
+  - q: "Why can no test be uniformly most powerful for a two-sided alternative $H_1: \\theta \\neq \\theta_0$ in a one-parameter exponential family, even though its likelihood ratio is monotone?"
     a: "A test that is most powerful against alternatives with $\\theta > \\theta_0$ must reject for large values of $T(X)$, and such a test has power at or below $\\alpha$ against alternatives with $\\theta < \\theta_0$, since it almost never rejects there. A test built to be most powerful against $\\theta < \\theta_0$ has the mirrored problem on the other side. No single rejection region can simultaneously be the one that maximises power on both sides, so the class of level-$\\alpha$ tests has no uniformly most powerful member once the alternative runs in both directions. Restricting to unbiased tests, which cannot have power below $\\alpha$ anywhere in $H_1$, removes these lopsided competitors and restores a uniformly most powerful choice within the smaller class."
   - q: "Why is the Wald statistic not invariant to reparameterisation, while the likelihood ratio statistic is?"
     a: "The likelihood ratio statistic compares $\\sup_{\\Theta_0} L(\\theta)$ to $\\sup_\\Theta L(\\theta)$, and both suprema are values of the same likelihood function, unchanged by relabelling $\\theta$ with any one-to-one smooth reparameterisation. The Wald statistic instead measures a distance, $(\\hat\\theta - \\theta_0)^2 I(\\hat\\theta)$, in the specific coordinates $\\theta$ is written in, and a nonlinear reparameterisation $\\eta = g(\\theta)$ distorts that distance by the derivative $g'(\\theta)$ through the delta method, changing the numerical value of the statistic even though the hypothesis being tested is mathematically the same. Testing $\\theta = \\theta_0$ and testing $\\theta^3 = \\theta_0^3$ are the same hypothesis, but they generally give different Wald statistics."
@@ -103,7 +103,12 @@ on that side. A test built for $\theta < \theta_0$ has the mirrored defect.
 Since the two candidate tests disagree in shape and each performs poorly on
 the side the other favours, no single level-$\alpha$ test maximises power
 simultaneously at every $\theta \neq \theta_0$, and a uniformly most powerful
-test does not exist for the unrestricted class of level-$\alpha$ tests.
+test does not exist for the unrestricted class of level-$\alpha$ tests. The
+argument needs the two one-sided tests to differ, which they do in every
+one-parameter exponential family. Outside that family they can coincide:
+for a uniform$(0,\theta)$ sample, rejecting when $X_{(n)} > \theta_0$ or
+$X_{(n)} \le \theta_0\alpha^{1/n}$ is uniformly most powerful against
+$\theta \neq \theta_0$.
 
 The standard repair narrows the competition instead of abandoning
 optimality. A test is **unbiased** at level $\alpha$ when

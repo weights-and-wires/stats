@@ -124,7 +124,7 @@ central limit theorem is the special case $X_{n,i} = (X_i - \mu)/\sigma$ for
 every $n$, where the Lindeberg condition follows from finite variance alone
 via dominated convergence, with no need for a moment-generating function.
 The proof of the general theorem goes through characteristic functions,
-which exist for every distribution with a finite mean, sidestepping the
+which exist for every distribution with no moment condition at all, sidestepping the
 undergraduate proof's dependence on an object that not every distribution
 has.
 
@@ -180,11 +180,15 @@ $n$.
 ## Where the conditions bite
 
 **A single dominant term breaks the Lindeberg-Feller theorem.** Take
-$X_{n,1} \sim N(0, n-1)$ and $X_{n,2}, \dots, X_{n,n}$ i.i.d. with variance 1
-each, all independent. Then $s_n^2 = 2(n-1)$, but $X_{n,1}$'s variance is
-$n - 1$, a fixed fraction of $s_n^2$ that never vanishes: the Lindeberg
-condition fails, and the standardised sum's distribution is dominated by
-$X_{n,1}$'s own shape, not pushed toward normal by averaging.
+$X_{n,1} = \sqrt{n-1}\,R$, where $R$ is $\pm 1$ with probability $1/2$ each,
+and $X_{n,2}, \dots, X_{n,n}$ i.i.d. with mean 0 and variance 1, all
+independent. Then $s_n^2 = 2(n-1)$, but $X_{n,1}$'s variance is $n - 1$, a
+fixed half of $s_n^2$ that never vanishes: the Lindeberg condition fails. The
+standardised sum converges to $(R + Z)/\sqrt 2$ with $Z \sim N(0,1)$, a
+two-humped mixture rather than a normal, because $X_{n,1}$'s own shape
+survives the averaging. Had $X_{n,1}$ been normal, the limit would still be
+normal: Lindeberg is sufficient, and only necessary once every term is
+negligible.
 
 **Infinite variance replaces the normal limit with a stable law.** If
 $\sigma^2 = \infty$ but the tail of $X$ decays like $|x|^{-\alpha}$ for

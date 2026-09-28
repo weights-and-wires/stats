@@ -179,10 +179,11 @@ characteristic-function definition is the only one that still describes the
 distribution correctly.
 
 **Normality is what makes $\bar X$ and $S^2$ independent.** For a non-normal
-population with finite fourth moment, $\bar X$ and $S^2$ are still
-uncorrelated but generally dependent, and the exact $t$ and $\chi^2$ sampling
-distributions the next chapter derives from this independence do not hold
-exactly outside the normal family.
+population with finite fourth moment, $\operatorname{Cov}(\bar X, S^2) =
+\mu_3/n$, where $\mu_3$ is the third central moment. So the two are
+uncorrelated only when $\mu_3 = 0$, and even then generally dependent. The
+exact $t$ and $\chi^2$ sampling distributions the next chapter derives from
+this independence do not hold exactly outside the normal family.
 
 ## Stepping up
 

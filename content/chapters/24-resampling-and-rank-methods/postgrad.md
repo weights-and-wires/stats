@@ -12,7 +12,7 @@ questions:
   - q: "Give the theorem that makes a randomisation test's level exact, and identify the object it conditions on."
     a: "Under the sharp null of no unit-level effect, the vector of observed values is exchangeable under the group of relabellings of the treatment assignment, and conditional on the multiset of observed values, each of the $n!/(n_1! n_2!)$ assignments consistent with that multiset is equally likely. The p-value computed as the proportion of assignments giving a statistic at least as extreme as the one observed therefore satisfies $P_{H_0}(p \\le \\alpha) \\le \\alpha$ exactly, for every finite $n$, with no appeal to a limit. The conditioning is on the unordered set of values actually observed, which is sufficient for the null model of pure exchangeability."
   - q: "State the Hodges-Lehmann result on the asymptotic relative efficiency of the Wilcoxon rank-sum test, and say what happens away from its worst case."
-    a: "Under normality, the ARE of the Wilcoxon rank-sum test relative to the two-sample $t$ test is $3/\\pi \\approx 0.955$. Hodges and Lehmann showed that across every continuous distribution with a density, this ARE is bounded below by 0.864, with the bound attained at the uniform distribution, so the rank test can never lose more than 13.6% of the $t$ test's efficiency. Away from that worst case, the ARE can grow without bound as the tails of the distribution get heavier, since a single extreme observation can move the $t$ test's statistic arbitrarily far while it moves a rank by at most one place."
+    a: "Under normality, the ARE of the Wilcoxon rank-sum test relative to the two-sample $t$ test is $3/\\pi \\approx 0.955$. Hodges and Lehmann showed that across every continuous distribution with a density, this ARE is bounded below by $108/125 = 0.864$, with the bound attained by a parabolic density, $f(x) \\propto 1 - x^2$ on $[-1, 1]$; at the uniform distribution the ARE is exactly 1. So the rank test can never lose more than 13.6% of the $t$ test's efficiency. Away from that worst case, the ARE can grow without bound as the tails of the distribution get heavier, since a single extreme observation can move the $t$ test's statistic arbitrarily far while it moves a rank by at most one place."
 ---
 
 The undergraduate tier used the plug-in principle, exact permutation levels,
@@ -130,7 +130,8 @@ to the two-sample $t$ test is $3/\pi \approx 0.955$: the rank test costs
 under 5% in efficiency when the data really is normal, the case built for
 the $t$ test. The Hodges-Lehmann theorem extends this across every
 continuous distribution with a density: the ARE of Wilcoxon relative to $t$
-is bounded below by 0.864, with equality at the uniform distribution, and is
+is bounded below by $108/125 = 0.864$, with equality at a parabolic density
+rather than at the uniform, where the ARE is exactly 1, and it is
 unbounded above as the population's tails grow heavier. A rank test can
 lose at most 13.6% of the $t$ test's efficiency and has no upper limit on
 how much it can gain.

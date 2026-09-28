@@ -9,7 +9,7 @@ questions:
     a: "The data must be exchangeable under the null: the joint distribution of the observations is unchanged by any permutation of the group labels. Under that condition, every one of the $n!/(n_1!n_2!)$ relabellings is equally likely, so the rank of the observed test statistic among all relabelled versions is uniformly distributed. Comparing the observed statistic to that exact, finite list of equally likely values gives a p-value with exact level $\\alpha$, with no appeal to a large-sample approximation."
   - q: "Two samples of size 12 are compared with a Wilcoxon rank-sum test instead of a two-sample $t$ test. What does the rank-sum test actually test, and what do you give up by ranking the data first?"
     a: "The Wilcoxon rank-sum test is a test of whether one population tends to produce larger values than the other, formalised as $P(X > Y) = 1/2$ against $P(X > Y) \\neq 1/2$, rather than a test of equal means specifically. Replacing each value with its rank throws away the magnitudes, so two datasets with very different gaps between values but the same ordering give the identical test statistic. You trade that lost information for a test whose null distribution does not depend on the shape of the data at all."
-  - q: "Why is the sample median a case where the ordinary nonparametric bootstrap can fail, in a way the sample mean does not?"
+  - q: "Why is the sample maximum a case where the ordinary nonparametric bootstrap can fail, in a way the sample mean does not?"
     a: "The sample maximum of a uniform sample is the standard example: the bootstrap distribution of $n(\\theta - X_{(n)})$ puts positive probability on the resample maximum equalling the original maximum, an event with probability $1 - (1-1/n)^n$, which does not vanish as $n$ grows. That atom means the bootstrap distribution does not converge to the true limiting distribution of the statistic. The sample mean has no such atom, because averaging is a smooth function of the data and small perturbations in the resample produce small, continuously varying changes in the average."
   - q: "You run a bootstrap with $B = 200$ resamples and get a 95% percentile interval. A colleague reruns it with a different random seed and gets a visibly different interval. What is the fix, and why does it not require more data?"
     a: "The fix is to increase $B$, the number of resamples, not $n$, the size of the original sample. With $B = 200$, the Monte Carlo error in the estimated percentiles is large enough that two runs disagree noticeably; the fix is purely computational, since $B$ can be raised to 10,000 or more using the same original sample at the cost of more computer time. The underlying bootstrap distribution being approximated does not change with $B$, only how precisely you have measured it."
@@ -203,8 +203,11 @@ print(se_boot, ci_lower, ci_upper)
 ```
 
 Running this gives a bootstrap standard error of roughly 0.05 seconds and a
-95% percentile interval of roughly (0.39, 0.51). With only five
-measurements the interval is wide, which is a correct reflection of how
+95% percentile interval of (0.39, 0.58), the smallest and largest
+observations. A median of five resampled values can only be one of the
+five data points, and each extreme one turns up as the median in about 6% of
+resamples, more than the 2.5% in each tail, so the interval runs from end to
+end. With only five measurements that width is a correct reflection of how
 little the data pin down the median, not a flaw in the method.
 
 ## Stepping up
