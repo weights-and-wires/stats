@@ -25,7 +25,7 @@ type Auth = {
   refresh: () => Promise<User | null>;
 };
 
-const SIGNED_OUT: AuthState = { user: null, auth: { configured: false, dev_login: false } };
+const SIGNED_OUT: AuthState = { user: null, auth: { configured: false, dev_login: false, registration: "off" } };
 
 const AuthContext = createContext<Auth | null>(null);
 

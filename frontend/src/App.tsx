@@ -22,6 +22,15 @@ const ClassPlanner = lazy(() => import("./pages/teach/ClassPlanner"));
 const LessonEditor = lazy(() => import("./pages/teach/LessonEditor"));
 const LearnHome = lazy(() => import("./pages/learn/LearnHome"));
 const LearnLesson = lazy(() => import("./pages/learn/LearnLesson"));
+const NewLesson = lazy(() => import("./pages/teach/NewLesson"));
+const Students = lazy(() => import("./pages/teach/Students"));
+const StudentDetail = lazy(() => import("./pages/teach/StudentDetail"));
+const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
+const SignIn = lazy(() => import("./pages/auth/SignIn"));
+const Register = lazy(() => import("./pages/auth/Register"));
+const Join = lazy(() => import("./pages/auth/Join"));
+const AccountPage = lazy(() => import("./pages/AccountPage"));
+const SlidesIndex = lazy(() => import("./pages/SlidesIndex"));
 
 function rememberedCollapse(): boolean {
   try {
@@ -118,7 +127,7 @@ export default function App() {
   const onChapter = location.pathname.startsWith("/chapters/");
   // A teacher's or a student's own pages are not part of the book, so they
   // go without the contents and the reading-level switch.
-  const workspace = /^\/(teach|learn)(\/|$)/.test(location.pathname);
+  const workspace = /^\/(teach|learn|dashboard|signin|register|join|account|slides)(\/|$)/.test(location.pathname);
 
   return (
     <div className="flex h-full flex-col bg-canvas">
@@ -242,9 +251,18 @@ export default function App() {
                   />
                 }
               />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/signin" element={<SignIn />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/join/:code" element={<Join />} />
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/slides" element={<SlidesIndex parts={parts} />} />
               <Route path="/teach" element={<TeachHome />} />
+              <Route path="/teach/lessons/new" element={<NewLesson />} />
               <Route path="/teach/classes/:id" element={<ClassPlanner parts={parts} />} />
               <Route path="/teach/lessons/:id" element={<LessonEditor />} />
+              <Route path="/teach/students" element={<Students />} />
+              <Route path="/teach/students/:id" element={<StudentDetail />} />
               <Route path="/learn" element={<LearnHome />} />
               <Route path="/learn/lessons/:id" element={<LearnLesson />} />
               <Route path="*" element={<Navigate to="/" replace />} />
