@@ -378,6 +378,24 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
 
             <Problems problems={body.problems} />
 
+            <section className="mt-10 overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--accent)_35%,var(--rule))] bg-[color-mix(in_oklab,var(--accent)_7%,var(--raise))] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">Put this chapter to work</p>
+                <h2 className="mt-1 font-serif text-xl font-semibold tracking-tight text-ink">Solve two focused problems on StatGrind</h2>
+                <p className="mt-1.5 max-w-2xl text-[14px] leading-snug text-ink-3">
+                  The practice set opens already filtered to {chapter.title.toLowerCase()}, with executable Python tests and an interactive concept view.
+                </p>
+              </div>
+              <a
+                href={`https://stat-grind.vercel.app/problems?chapter=${encodeURIComponent(chapter.slug)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary mt-4 shrink-0 sm:mt-0"
+              >
+                Practice this topic ↗
+              </a>
+            </section>
+
             <section className="mt-12 flex flex-col gap-4 rounded-xl border border-rule-strong bg-raise p-5 sm:flex-row sm:items-center sm:gap-6">
               <div className="min-w-0 flex-1">
                 <p className={`text-[12.5px] font-semibold ${readAt ? "text-good" : "text-ink-3"}`}>

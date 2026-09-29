@@ -192,6 +192,15 @@ export default function App() {
           </div>
         )}
 
+        <a
+          href="https://stat-grind.vercel.app/problems"
+          target="_blank"
+          rel="noreferrer"
+          className="mr-1 hidden min-h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-accent shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise sm:flex"
+        >
+          Practice
+        </a>
+
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
