@@ -7,7 +7,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 
-import { ApiError, TIERS, api, type Chapter, type LessonStatus, type Role, type Tier } from "../../lib/api";
+import {
+  ApiError,
+  TIERS,
+  api,
+  type Chapter,
+  type LessonStatus,
+  type ProgressState,
+  type Role,
+  type Tier,
+} from "../../lib/api";
 import { homeFor, useAuth } from "../../lib/auth";
 import { TIER_LABEL, TierDot } from "../TierSwitch";
 
@@ -470,6 +479,82 @@ export function formatDate(iso: string | null): string {
 
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** A UTC timestamp from the server as "just now", "5 min ago", "3 days ago", or a date. */
+export function relativeTime(iso: string | null): string {
+  if (!iso) return "never";
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return iso;
+  const seconds = Math.max(0, (Date.now() - then) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  if (seconds < 86400) return plural(Math.floor(seconds / 3600), "hour") + " ago";
+  if (seconds < 86400 * 14) return plural(Math.floor(seconds / 86400), "day") + " ago";
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+/* ------------------------------------------------------------------------
+   Progress.
+   ------------------------------------------------------------------------ */
+
+const STATE_LABEL: Record<ProgressState, string> = {
+  not_started: "Not started",
+  in_progress: "In progress",
+  completed: "Done",
+};
+const STATE_COLOUR: Record<ProgressState, string> = {
+  not_started: "var(--ink-4)",
+  in_progress: "var(--accent)",
+  completed: "var(--good)",
+};
+
+/** A thin bar for a percentage, with the number beside it unless `bare`. */
+export function ProgressBar({
+  percent,
+  state,
+  bare = false,
+  className = "",
+}: {
+  percent: number;
+  state?: ProgressState;
+  bare?: boolean;
+  className?: string;
+}) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  const colour = STATE_COLOUR[state ?? (value >= 100 ? "completed" : value > 0 ? "in_progress" : "not_started")];
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
+        aria-label={`${value}% done`}
+        className="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full bg-sunk shadow-[inset_0_0_0_1px_var(--rule)]"
+      >
+        <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${value}%`, background: colour }} />
+      </div>
+      {!bare && <span className="w-9 shrink-0 text-right text-[12px] tabular-nums text-ink-3">{value}%</span>}
+    </div>
+  );
+}
+
+/** Not started, in progress, or done, with a flag when the student asked for help. */
+export function ProgressChip({ state, needsHelp = false }: { state: ProgressState; needsHelp?: boolean }) {
+  const colour = needsHelp ? "var(--bad)" : STATE_COLOUR[state];
+  return (
+    <span
+      className="inline-flex h-5 items-center rounded-full px-2 text-[11.5px] font-medium whitespace-nowrap"
+      style={{
+        color: colour,
+        background: `color-mix(in oklab, ${colour} 10%, transparent)`,
+        boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${colour} 30%, transparent)`,
+      }}
+    >
+      {needsHelp ? "Needs help" : STATE_LABEL[state]}
+    </span>
+  );
 }
 
 /* ------------------------------------------------------------------------
