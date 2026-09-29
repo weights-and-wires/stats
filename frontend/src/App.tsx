@@ -10,6 +10,7 @@ import TierSwitch from "./components/TierSwitch";
 import ChapterPage from "./pages/ChapterPage";
 import Contents from "./pages/Contents";
 import { api, type Part, type Tier, type TierInfo } from "./lib/api";
+import { useAuth } from "./lib/auth";
 import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/progress";
 import { useTheme, type ThemeMode } from "./lib/theme";
 
@@ -52,6 +53,7 @@ export default function App() {
   // chapter.
   const [collapsed, setCollapsed] = useState(rememberedCollapse);
   const location = useLocation();
+  const { user } = useAuth();
 
   useEffect(() => {
     api
@@ -163,7 +165,10 @@ export default function App() {
           aria-label="Statistics, book contents"
         >
           <Mark size={20} />
-          <span className="font-serif text-[15.5px] font-semibold tracking-tight text-ink">
+          {/* A signed-in phone needs the room for the Dashboard link. */}
+          <span
+            className={`font-serif text-[15.5px] font-semibold tracking-tight text-ink ${user ? "hidden min-[420px]:inline" : ""}`}
+          >
             Statistics
           </span>
         </Link>
@@ -171,11 +176,13 @@ export default function App() {
         {(onChapter || workspace) && (
           <Link
             to="/"
-            className="ml-1 hidden rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:text-ink sm:block"
+            className={`ml-1 hidden rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:text-ink sm:block ${user ? "lg:hidden" : ""}`}
           >
             Contents
           </Link>
         )}
+
+        {user && <SignedInNav pathname={location.pathname} wide={!onChapter && !workspace ? "xl" : "lg"} />}
 
         <div className="flex-1" />
 
@@ -281,6 +288,49 @@ export default function App() {
 
       <SigninNotice />
     </div>
+  );
+}
+
+/**
+ * The signed-in visitor's way around: a Dashboard link that's always in the
+ * header, and on a wide screen, Dashboard, Book, and Slides side by side.
+ * `wide` is the breakpoint where the full links fit next to the rest of the
+ * header, which is later on the contents page because it has the level switch.
+ */
+function SignedInNav({ pathname, wide }: { pathname: string; wide: "lg" | "xl" }) {
+  const links = [
+    { to: "/dashboard", label: "Dashboard", current: pathname === "/dashboard" },
+    { to: "/", label: "Book", current: pathname === "/" || pathname.startsWith("/chapters/") },
+    { to: "/slides", label: "Slides", current: pathname === "/slides" },
+  ];
+  const compact = wide === "xl" ? "md:hidden" : "lg:hidden";
+  const full = wide === "xl" ? "hidden xl:flex" : "hidden lg:flex";
+  return (
+    <>
+      <Link
+        to="/dashboard"
+        aria-current={pathname === "/dashboard" ? "page" : undefined}
+        className={`ml-1 flex min-h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise aria-[current=page]:bg-raise ${compact}`}
+      >
+        Dashboard
+      </Link>
+      <nav aria-label="Your pages" className={`ml-1 items-center gap-0.5 ${full}`}>
+        {links.map((link) => (
+          <Link
+            key={link.to}
+            to={link.to}
+            aria-current={link.current ? "page" : undefined}
+            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors ${
+              link.current
+                ? "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink"
+                : "text-ink-3 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
+            }`}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }
 

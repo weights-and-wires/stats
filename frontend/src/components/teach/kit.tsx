@@ -17,7 +17,7 @@ import {
   type Role,
   type Tier,
 } from "../../lib/api";
-import { homeFor, useAuth } from "../../lib/auth";
+import { homeFor, signInPath, useAuth } from "../../lib/auth";
 import { TIER_LABEL, TierDot } from "../TierSwitch";
 
 /* ------------------------------------------------------------------------
@@ -129,19 +129,17 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 
 /** A failed load, with the one action that might fix it. */
 export function Failure({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { signIn, configured } = useAuth();
-  // Without the identity provider there is no sign-in page to send them to;
-  // the header's own Sign in covers local development.
-  const signedOut = configured && error instanceof ApiError && error.status === 401;
+  const location = useLocation();
+  const signedOut = error instanceof ApiError && error.status === 401;
   return (
     <div className="flex flex-1 items-center justify-center p-8 text-center">
       <div className="max-w-sm">
         <p className="font-serif text-lg text-ink">{errorMessage(error)}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {signedOut ? (
-            <button type="button" className="btn btn-primary" onClick={() => signIn()}>
+            <Link to={signInPath(`${location.pathname}${location.search}`)} className="btn btn-primary">
               Sign in
-            </button>
+            </Link>
           ) : (
             onRetry && (
               <button type="button" className="btn btn-secondary" onClick={onRetry}>
@@ -180,44 +178,17 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 /**
  * Lets a page through only for the role it was built for. A signed-out visitor
- * is asked to sign in and comes back here after; a signed-in user with the
- * other role goes to their own home.
+ * goes to the sign-in page and comes back here after; a signed-in user with
+ * the other role goes to their own dashboard.
  */
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
-  const { user, loading, configured, devLogin, signIn } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) return <Loading />;
   if (user && user.role !== role) return <Navigate to={homeFor(user)} replace />;
   if (user) return <>{children}</>;
-
-  const here = `${location.pathname}${location.search}`;
-  return (
-    <div className="flex flex-1 items-center justify-center p-8 text-center">
-      <div className="max-w-sm">
-        <p className="font-serif text-xl font-semibold text-ink">
-          {role === "teacher" ? "Sign in to plan your classes" : "Sign in to see your lessons"}
-        </p>
-        <p className="mt-2 text-[14px] leading-snug text-ink-3">
-          {configured
-            ? "The book stays open to everyone. Classes and lessons need an account."
-            : devLogin
-              ? "Use Sign in at the top of the page to pick a local test account."
-              : "Sign-in isn't set up on this server, so classes and lessons aren't available here."}
-        </p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {configured && (
-            <button type="button" className="btn btn-primary" onClick={() => signIn(here)}>
-              Sign in
-            </button>
-          )}
-          <Link to="/" className="btn btn-ghost">
-            Back to the book
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <Navigate to={signInPath(`${location.pathname}${location.search}`)} replace />;
 }
 
 /* ------------------------------------------------------------------------

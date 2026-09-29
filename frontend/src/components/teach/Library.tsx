@@ -3,20 +3,9 @@ import { Link } from "react-router-dom";
 
 import TierSwitch, { TIER_LABEL } from "../TierSwitch";
 import Markdown from "../Markdown";
-import { api, type ChapterOverview, type ClassSummary, type Tier, type TierOverview } from "../../lib/api";
+import { api, type ChapterOverview, type Tier, type TierOverview } from "../../lib/api";
 import { splitPart } from "../../lib/parts";
-import {
-  Chevron,
-  ErrorLine,
-  Failure,
-  Loading,
-  TierSelect,
-  formatDate,
-  loadChapter,
-  plural,
-  useLoad,
-  usePopover,
-} from "./kit";
+import { Chevron, Failure, Loading, formatDate, loadChapter, plural, useLoad } from "./kit";
 
 /** The counts a row shows, in the order the columns run. */
 const COUNTS = [
@@ -40,10 +29,10 @@ function count(info: TierOverview, key: CountKey | "minutes"): number {
 /**
  * Everything the book can teach, one row per chapter at one level: how long it
  * takes, and how many sections, demos, questions, problems, and slides it has.
- * A row opens onto its sections and problems, and onto the buttons that turn
- * it into a lesson.
+ * A row opens onto its sections and problems, and onto a button that starts
+ * the lesson wizard with the chapter and level already picked.
  */
-export default function Library({ classes, onNeedClass }: { classes: ClassSummary[]; onNeedClass: () => void }) {
+export default function Library() {
   const overview = useLoad(() => api.overview(), []);
   const [tier, setTier] = useState<Tier>("undergrad");
   const [part, setPart] = useState("");
@@ -189,9 +178,6 @@ export default function Library({ classes, onNeedClass }: { classes: ClassSummar
                     tier={tier}
                     open={open === chapter.slug}
                     onToggle={() => setOpen((current) => (current === chapter.slug ? null : chapter.slug))}
-                    classes={classes}
-                    onNeedClass={onNeedClass}
-                    onAdded={() => overview.reload()}
                   />
                 ))}
               </tbody>
@@ -208,17 +194,11 @@ function Row({
   tier,
   open,
   onToggle,
-  classes,
-  onNeedClass,
-  onAdded,
 }: {
   chapter: ChapterOverview;
   tier: Tier;
   open: boolean;
   onToggle: () => void;
-  classes: ClassSummary[];
-  onNeedClass: () => void;
-  onAdded: () => void;
 }) {
   const info = chapter.tiers[tier];
   const planned = chapter.used_in.length;
@@ -272,7 +252,7 @@ function Row({
       {open && (
         <tr className="border-b border-rule bg-chrome">
           <td colSpan={10} className="px-2 pb-5 pt-1 sm:px-10">
-            <Details chapter={chapter} tier={tier} classes={classes} onNeedClass={onNeedClass} onAdded={onAdded} />
+            <Details chapter={chapter} tier={tier} />
           </td>
         </tr>
       )}
@@ -280,19 +260,7 @@ function Row({
   );
 }
 
-function Details({
-  chapter,
-  tier,
-  classes,
-  onNeedClass,
-  onAdded,
-}: {
-  chapter: ChapterOverview;
-  tier: Tier;
-  classes: ClassSummary[];
-  onNeedClass: () => void;
-  onAdded: () => void;
-}) {
+function Details({ chapter, tier }: { chapter: ChapterOverview; tier: Tier }) {
   const info = chapter.tiers[tier];
   const body = useLoad(() => loadChapter(chapter.slug), [chapter.slug]);
   const problems = body.data?.tiers[tier]?.problems;
@@ -369,7 +337,7 @@ function Details({
             {chapter.used_in.map((use) => (
               <li key={use.lesson_id} className="text-ink-2">
                 <Link to={`/teach/lessons/${use.lesson_id}`} className="text-accent underline decoration-1 underline-offset-[3px]">
-                  {use.class_name}
+                  {use.class_name || "Lesson without a class"}
                 </Link>
                 <span className="text-ink-3">
                   {" "}
@@ -391,146 +359,13 @@ function Details({
         <Link to={`/chapters/${chapter.slug}`} className="btn btn-secondary">
           Read
         </Link>
-        <AddToClass
-          slug={chapter.slug}
-          tier={info ? tier : available[0]}
-          available={available}
-          classes={classes}
-          onNeedClass={onNeedClass}
-          onAdded={onAdded}
-        />
-      </div>
-    </div>
-  );
-}
-
-/** Picks a class and a level, and adds the chapter to the end of that class's plan. */
-export function AddToClass({
-  slug,
-  tier,
-  available,
-  classes,
-  onNeedClass,
-  onAdded,
-}: {
-  slug: string;
-  tier: Tier;
-  available: Tier[];
-  classes: ClassSummary[];
-  onNeedClass: () => void;
-  onAdded: () => void;
-}) {
-  const { open, setOpen, box } = usePopover();
-  const [classId, setClassId] = useState<number | null>(classes[0]?.id ?? null);
-  const [level, setLevel] = useState<Tier>(tier);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [added, setAdded] = useState<{ classId: number; lessonId: number; name: string } | null>(null);
-
-  const chosen = classId ?? classes[0]?.id ?? null;
-
-  async function add() {
-    if (chosen === null) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const lesson = await api.addLesson(chosen, { chapter_slug: slug, tier: level });
-      setAdded({ classId: chosen, lessonId: lesson.id, name: classes.find((c) => c.id === chosen)?.name ?? "" });
-      onAdded();
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div ref={box} className="relative">
-      <button
-        type="button"
-        className="btn btn-primary"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setLevel(tier);
-          setAdded(null);
-          setError(null);
-          setOpen((v) => !v);
-        }}
-      >
-        Add to class…
-      </button>
-      {open && (
-        <div
-          role="dialog"
-          aria-label="Add to a class"
-          className="menu fade-in absolute bottom-[calc(100%+6px)] left-0 z-30 w-72 max-w-[calc(100vw-2rem)] p-3! sm:bottom-auto sm:top-[calc(100%+6px)]"
+        <Link
+          to={`/teach/lessons/new?chapter=${encodeURIComponent(chapter.slug)}&tier=${info ? tier : available[0]}`}
+          className="btn btn-primary"
         >
-          {classes.length === 0 ? (
-            <>
-              <p className="text-[13px] text-ink-2">You need a class before you can add lessons.</p>
-              <button
-                type="button"
-                className="btn btn-secondary mt-3"
-                onClick={() => {
-                  setOpen(false);
-                  onNeedClass();
-                }}
-              >
-                New class
-              </button>
-            </>
-          ) : added ? (
-            <>
-              <p className="text-[13px] text-ink-2">
-                Added to <span className="font-semibold text-ink">{added.name}</span>.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Link to={`/teach/lessons/${added.lessonId}`} className="btn btn-secondary">
-                  Edit lesson
-                </Link>
-                <Link to={`/teach/classes/${added.classId}`} className="btn btn-ghost">
-                  Open class
-                </Link>
-              </div>
-            </>
-          ) : (
-            <>
-              <label htmlFor={`add-${slug}-class`} className="block text-[12px] font-medium text-ink-3">
-                Class
-              </label>
-              <select
-                id={`add-${slug}-class`}
-                value={chosen ?? ""}
-                onChange={(event) => setClassId(Number(event.target.value))}
-                className="field mt-1 py-1.5!"
-              >
-                {classes.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-              <label htmlFor={`add-${slug}-tier`} className="mt-3 block text-[12px] font-medium text-ink-3">
-                Level
-              </label>
-              <TierSelect
-                id={`add-${slug}-tier`}
-                value={level}
-                onChange={(value) => value && setLevel(value)}
-                available={available}
-                className="mt-1"
-              />
-              <div className="mt-2">
-                <ErrorLine error={error} />
-              </div>
-              <button type="button" className="btn btn-primary mt-3 w-full" disabled={busy} onClick={add}>
-                {busy ? "Adding…" : "Add lesson"}
-              </button>
-            </>
-          )}
-        </div>
-      )}
+          Create lesson from this
+        </Link>
+      </div>
     </div>
   );
 }

@@ -269,6 +269,18 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           </div>
           <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
 
+          {body && (
+            <Link
+              to={`/slides/${chapter.slug}/${tier}`}
+              aria-label={`Slides at the ${levelLabel.toLowerCase()} level`}
+              title={`Slides at the ${levelLabel.toLowerCase()} level`}
+              className="btn btn-ghost h-8 min-h-0! px-2!"
+            >
+              <SlidesIcon />
+              <span className="hidden sm:inline">Slides</span>
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={() => setFocus((v) => !v)}
@@ -307,6 +319,19 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
 
         {chapter.question && (
           <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
+        )}
+
+        {body && (
+          <div className="mt-5">
+            <Link to={`/slides/${chapter.slug}/${tier}`} className="btn btn-secondary">
+              <SlidesIcon />
+              View the slides
+              <span className="flex items-center gap-1.5 font-normal text-ink-3">
+                <TierDot tier={tier} />
+                {levelLabel}
+              </span>
+            </Link>
+          </div>
         )}
 
         {chapter.builds_on && (
@@ -534,6 +559,16 @@ function Tick() {
   return (
     <svg width="11" height="11" viewBox="0 0 10 10" aria-label="Read">
       <path d="M2 5.2 4.1 7.3 8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A projector screen, the mark for slides across the site. */
+function SlidesIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <rect x="1.75" y="2.25" width="12.5" height="8.5" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M8 10.75v2.5M5.5 13.75h5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   );
 }
