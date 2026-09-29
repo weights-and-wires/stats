@@ -1,11 +1,14 @@
 """Classes, lessons, tailoring, and progress.
 
-A teacher owns classes. A class holds an ordered list of lessons, and each
-lesson is one tier of one chapter, narrowed to some of its sections and
-problems if the teacher wants, with notes, a date, and a status. Students
-join a class with its code, and the teacher can tailor any lesson to any one
-of them: a different tier, a private note, extra problems, or leaving the
-lesson out for them altogether.
+A teacher owns classes and lessons. A class holds an ordered list of lessons,
+and a lesson with no class is a standalone lesson, typically one made for a
+single student. Each lesson is one tier of one chapter, narrowed to some of
+its sections and problems if the teacher wants, with notes, a date, and a
+status. Students join a class with its code, or a lesson with its share code,
+and the teacher can tailor any lesson to any one of them: a different tier, a
+private note, extra problems, or leaving the lesson out for them altogether.
+`access` has the rule for who sees which lesson, and `progress` works out how
+far each student has got.
 
 Everything a lesson points at is checked against the content when it is
 saved: the chapter exists, the tier is available for it, and every section id
@@ -27,13 +30,18 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from . import curriculum, db, slides
+from . import access, curriculum, db, progress, slides
 from .auth import User, require_teacher, require_user
+from .config import get_settings
+from .progress import effective_tier
+
+__all__ = ["effective_tier", "router"]
 
 router = APIRouter(prefix="/api")
 
 Tier = Literal["school", "undergrad", "postgrad", "research"]
 Status = Literal["draft", "planned", "taught"]
+Audience = Literal["class", "selected"]
 
 
 def _iso_date(value: str | None) -> str | None:
@@ -107,7 +115,9 @@ class LessonIn(LessonFields):
 
 class LessonPatch(LessonFields):
     chapter_slug: str | None = Field(default=None, min_length=1, max_length=120)
+    # Null makes the lesson standalone.
     class_id: int | None = None
+    audience: Audience | None = None
 
 
 class Reorder(Body):
@@ -169,7 +179,7 @@ def _default_tier(chapter: dict[str, Any], preferred: str | None) -> str:
 
 
 def _section_ids(chapter: dict[str, Any], tier: str) -> list[str]:
-    return [s["id"] for s in slides.sections(chapter["tiers"][tier]["body"])]
+    return progress.section_ids(chapter, tier)
 
 
 def _check_sections(chapter: dict[str, Any], tier: str, ids: list[str]) -> list[str]:
@@ -203,24 +213,6 @@ def _check_extra(extra: list[ExtraSlide]) -> list[dict[str, Any]]:
             {"id": sid, "title": slide.title, "body": slide.body, "notes": slide.notes, "after": slide.after}
         )
     return out
-
-
-def effective_tier(
-    chapter: dict[str, Any] | None,
-    lesson_tier: str,
-    enrollment_tier: str | None,
-    tailoring_tier: str | None,
-) -> str:
-    """The tier one student reads a lesson at.
-
-    The lesson's own tailoring wins, then the student's default for the
-    class, then the lesson's tier. A choice the chapter does not have falls
-    back to the lesson's tier.
-    """
-    choice = tailoring_tier or enrollment_tier or lesson_tier
-    if chapter is not None and choice not in chapter["tiers"]:
-        return lesson_tier
-    return choice
 
 
 # Shaping rows --------------------------------------------------------------
@@ -279,11 +271,27 @@ def _summary(
     return out
 
 
+def share_url(code: str) -> str:
+    return f"{get_settings().base_url}/join/{code}"
+
+
 def _lessons(conn: sqlite3.Connection, where: str, params: tuple[Any, ...]) -> list[dict[str, Any]]:
-    """Lessons as a teacher sees them, with their tailoring and done counts."""
+    """Lessons as a teacher sees them, with tailoring, members, and progress.
+
+    `where` names the lesson as `l`.
+    """
     rows = conn.execute(
-        f"SELECT * FROM lessons WHERE {where} ORDER BY class_id, position, id", params
+        f"""
+        SELECT l.*, c.name AS class_name FROM lessons l LEFT JOIN classes c ON c.id = l.class_id
+        WHERE {where} ORDER BY l.class_id IS NULL, l.class_id, l.position, l.id
+        """,
+        params,
     ).fetchall()
+    return lessons_out(conn, rows)
+
+
+def lessons_out(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    """Shape lesson rows, each with a `class_name` column, as `Lesson`s."""
     if not rows:
         return []
     ids = [row["id"] for row in rows]
@@ -293,30 +301,37 @@ def _lessons(conn: sqlite3.Connection, where: str, params: tuple[Any, ...]) -> l
         f"SELECT * FROM tailoring WHERE lesson_id IN ({marks}) ORDER BY user_id", ids
     ).fetchall():
         tailoring.setdefault(t["lesson_id"], []).append(_tailoring_out(t))
-    done = dict(
-        conn.execute(
-            f"""
-            SELECT p.lesson_id, COUNT(*) FROM progress p
-            JOIN lessons l ON l.id = p.lesson_id
-            JOIN enrollments e ON e.class_id = l.class_id AND e.user_id = p.user_id
-            WHERE p.lesson_id IN ({marks}) GROUP BY p.lesson_id
-            """,
-            ids,
-        ).fetchall()
-    )
+    seats = progress.roster(conn, rows)
+    members = access.members(conn, ids)
     chapters = _chapters()
     return [
-        _lesson_out(row, chapters.get(row["chapter_slug"]), tailoring.get(row["id"], []), done.get(row["id"], 0))
+        _lesson_out(
+            row,
+            chapters.get(row["chapter_slug"]),
+            tailoring.get(row["id"], []),
+            members[row["id"]],
+            progress.summarize(seat.progress for seat in seats[row["id"]]),
+        )
         for row in rows
     ]
 
 
 def _lesson_out(
-    row: sqlite3.Row, chapter: dict[str, Any] | None, tailoring: list[dict[str, Any]], done: int
+    row: sqlite3.Row,
+    chapter: dict[str, Any] | None,
+    tailoring: list[dict[str, Any]],
+    members: list[dict[str, Any]],
+    summary: dict[str, Any],
 ) -> dict[str, Any]:
     return {
         "id": row["id"],
         "class_id": row["class_id"],
+        "class_name": row["class_name"],
+        "share_code": row["share_code"],
+        "share_url": share_url(row["share_code"]),
+        "audience": row["audience"],
+        "members": members,
+        "progress_summary": summary,
         "position": row["position"],
         "title": row["title"],
         "chapter_slug": row["chapter_slug"],
@@ -333,7 +348,7 @@ def _lesson_out(
         "hidden_slides": db.loads(row["hidden_slides"], []),
         "extra_slides": db.loads(row["extra_slides"], []),
         "tailoring": tailoring,
-        "done": done,
+        "done": summary["completed"],
     }
 
 
@@ -348,55 +363,53 @@ def _tailoring_out(row: sqlite3.Row) -> dict[str, Any]:
 
 
 def _one_lesson(conn: sqlite3.Connection, lesson_id: int) -> dict[str, Any]:
-    return _lessons(conn, "id = ?", (lesson_id,))[0]
+    return _lessons(conn, "l.id = ?", (lesson_id,))[0]
 
 
 # A lesson as one student sees it. The query joins everything that shapes it:
-# their enrollment, their tailoring, and whether they have finished it. Draft
-# lessons and lessons tailored away from them are left out here, once.
+# their membership, their enrollment, their tailoring, and whether they have
+# finished it. `access.VISIBLE` leaves out what they can't see, once.
 _STUDENT_LESSONS = """
     SELECT l.*, c.name AS class_name, e.tier AS enrollment_tier,
            t.tier AS t_tier, t.note AS t_note, t.extra_problems AS t_extra,
-           p.done_at AS done_at
+           p.done_at AS done_at, COALESCE(NULLIF(u.name, ''), u.username, '') AS teacher_name
     FROM lessons l
-    JOIN classes c ON c.id = l.class_id
-    JOIN enrollments e ON e.class_id = l.class_id AND e.user_id = ?
-    LEFT JOIN tailoring t ON t.lesson_id = l.id AND t.user_id = e.user_id
-    LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = e.user_id
-    WHERE l.status != 'draft' AND COALESCE(t.skip, 0) = 0 {where}
-    ORDER BY c.name, c.id, l.position, l.id
+    LEFT JOIN classes c ON c.id = l.class_id
+    LEFT JOIN enrollments e ON e.class_id = l.class_id AND e.user_id = :user
+    LEFT JOIN lesson_members m ON m.lesson_id = l.id AND m.user_id = :user
+    LEFT JOIN tailoring t ON t.lesson_id = l.id AND t.user_id = :user
+    LEFT JOIN progress p ON p.lesson_id = l.id AND p.user_id = :user
+    LEFT JOIN users u ON u.id = l.teacher_id
+    WHERE {visible} {where}
+    ORDER BY l.class_id IS NULL, c.name, c.id, l.position, l.id
 """
 
 
-def _student_lessons(
-    conn: sqlite3.Connection, user_id: int, where: str = "", params: tuple[Any, ...] = ()
+def student_lessons(
+    conn: sqlite3.Connection, user_id: int, where: str = "", params: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
-    rows = conn.execute(_STUDENT_LESSONS.format(where=where), (user_id, *params)).fetchall()
+    """The lessons a student sees, as `StudentLesson`s. `where` names the lesson as `l`."""
+    rows = conn.execute(
+        _STUDENT_LESSONS.format(visible=access.VISIBLE, where=where), {"user": user_id, **(params or {})}
+    ).fetchall()
+    records = progress.load(conn, [row["id"] for row in rows], [user_id])
     chapters = _chapters()
-    return [_student_lesson_out(row, chapters.get(row["chapter_slug"])) for row in rows]
+    return [_student_lesson_out(row, chapters.get(row["chapter_slug"]), records, user_id) for row in rows]
 
 
-def _student_lesson_out(row: sqlite3.Row, chapter: dict[str, Any] | None) -> dict[str, Any]:
-    tier = effective_tier(chapter, row["tier"], row["enrollment_tier"], row["t_tier"])
-
-    # Section ids are per tier. At another tier, keep the ones it shares, and
-    # fall back to the whole tier when it shares none.
-    sections = db.loads(row["sections"])
-    if sections is not None and chapter is not None and tier != row["tier"]:
-        known = set(_section_ids(chapter, tier))
-        sections = [s for s in sections if s in known] or None
-
-    # Null means every problem the tier has. Extra problems make it a list.
-    problems = db.loads(row["problems"])
-    extra = db.loads(row["t_extra"], [])
-    if extra:
-        base = problems if problems is not None else (slides.problem_refs(chapter, tier) if chapter else [])
-        problems = list(dict.fromkeys([*base, *extra]))
-
+def _student_lesson_out(
+    row: sqlite3.Row, chapter: dict[str, Any] | None, records: progress.Records, user_id: int
+) -> dict[str, Any]:
+    tier, sections, problems = progress.student_view(
+        chapter, row, row["enrollment_tier"], row["t_tier"], row["t_extra"]
+    )
     return {
         "id": row["id"],
         "class_id": row["class_id"],
         "class_name": row["class_name"],
+        "teacher_name": row["teacher_name"],
+        "slides_url": f"/learn/lessons/{row['id']}/slides",
+        "progress": progress.compute(records, row, user_id, chapter, tier, sections, problems),
         "position": row["position"],
         "title": row["title"],
         "chapter_slug": row["chapter_slug"],
@@ -444,7 +457,7 @@ _STUDENTS = """
 
 
 def _teacher_detail(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
-    lessons = _lessons(conn, "class_id = ?", (row["id"],))
+    lessons = _lessons(conn, "l.class_id = ?", (row["id"],))
     out = _summary(conn, row, lessons, teacher_view=True)
     out["students"] = [
         _student_out(conn, row["id"], s)
@@ -455,7 +468,7 @@ def _teacher_detail(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any
 
 
 def _student_detail(conn: sqlite3.Connection, row: sqlite3.Row, user: User) -> dict[str, Any]:
-    lessons = _student_lessons(conn, user.id, "AND l.class_id = ?", (row["id"],))
+    lessons = student_lessons(conn, user.id, "AND l.class_id = :class", {"class": row["id"]})
     out = _summary(conn, row, lessons, teacher_view=False)
     out["lessons"] = lessons
     return out
@@ -471,24 +484,21 @@ def _teacher_class(conn: sqlite3.Connection, user: User, class_id: int) -> sqlit
     return row
 
 
-def _teacher_lesson(conn: sqlite3.Connection, user: User, lesson_id: int) -> sqlite3.Row:
-    row = conn.execute(
-        """
-        SELECT lessons.*, classes.teacher_id FROM lessons
-        JOIN classes ON classes.id = lessons.class_id WHERE lessons.id = ?
-        """,
-        (lesson_id,),
-    ).fetchone()
+def teacher_lesson(conn: sqlite3.Connection, user: User, lesson_id: int) -> sqlite3.Row:
+    """A lesson the teacher owns, or any lesson for an admin. Anything else is 404."""
+    row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
     if row is None or not (user.is_admin or row["teacher_id"] == user.id):
         raise _not_found("lesson")
     return row
 
 
-def _student_lesson(conn: sqlite3.Connection, user: User, lesson_id: int) -> dict[str, Any]:
-    found = _student_lessons(conn, user.id, "AND l.id = ?", (lesson_id,))
+def student_lesson(conn: sqlite3.Connection, user: User, lesson_id: int) -> dict[str, Any]:
+    """A lesson the student sees, as a `StudentLesson`. Anything else is 404."""
+    found = student_lessons(conn, user.id, "AND l.id = :lesson", {"lesson": lesson_id})
     if not found:
         raise _not_found("lesson")
     return found[0]
+
 
 
 def _enrolled(conn: sqlite3.Connection, class_id: int, user_id: int) -> sqlite3.Row:
@@ -508,7 +518,10 @@ def _write_order(conn: sqlite3.Connection, ids: list[int]) -> None:
         conn.execute("UPDATE lessons SET position = ? WHERE id = ?", (position, lesson_id))
 
 
-def _order(conn: sqlite3.Connection, class_id: int) -> list[int]:
+def _order(conn: sqlite3.Connection, class_id: int | None) -> list[int]:
+    # A standalone lesson has no order to keep.
+    if class_id is None:
+        return []
     return [
         r[0]
         for r in conn.execute(
@@ -517,13 +530,16 @@ def _order(conn: sqlite3.Connection, class_id: int) -> list[int]:
     ]
 
 
-def _compact(conn: sqlite3.Connection, class_id: int) -> None:
+def _compact(conn: sqlite3.Connection, class_id: int | None) -> None:
     """Renumber a class's lessons 0 to n-1, keeping their order."""
     _write_order(conn, _order(conn, class_id))
 
 
-def _place(conn: sqlite3.Connection, class_id: int, lesson_id: int, position: int | None) -> None:
+def _place(conn: sqlite3.Connection, class_id: int | None, lesson_id: int, position: int | None) -> None:
     """Put a lesson at `position` in its class, or at the end, and renumber."""
+    if class_id is None:
+        conn.execute("UPDATE lessons SET position = 0 WHERE id = ?", (lesson_id,))
+        return
     ids = [i for i in _order(conn, class_id) if i != lesson_id]
     at = len(ids) if position is None else min(position, len(ids))
     ids.insert(at, lesson_id)
@@ -542,7 +558,7 @@ def list_classes(
             "SELECT * FROM classes WHERE ? OR teacher_id = ? ORDER BY name COLLATE NOCASE, id",
             (int(user.is_admin), user.id),
         ).fetchall()
-        return [_summary(conn, r, _lessons(conn, "class_id = ?", (r["id"],)), True) for r in rows]
+        return [class_summary(conn, r) for r in rows]
     rows = conn.execute(
         """
         SELECT classes.* FROM classes JOIN enrollments ON enrollments.class_id = classes.id
@@ -551,9 +567,23 @@ def list_classes(
         (user.id,),
     ).fetchall()
     return [
-        _summary(conn, r, _student_lessons(conn, user.id, "AND l.class_id = ?", (r["id"],)), False)
+        _summary(conn, r, student_lessons(conn, user.id, "AND l.class_id = :class", {"class": r["id"]}), False)
         for r in rows
     ]
+
+
+def class_summary(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+    """A class in brief, as its teacher sees it."""
+    lessons = conn.execute(
+        "SELECT id, title, status, scheduled_on, position FROM lessons WHERE class_id = ?", (row["id"],)
+    ).fetchall()
+    return _summary(conn, row, [dict(lesson) for lesson in lessons], True)
+
+
+def student_class_summary(conn: sqlite3.Connection, row: sqlite3.Row, user_id: int) -> dict[str, Any]:
+    """A class in brief, as one of its students sees it."""
+    lessons = student_lessons(conn, user_id, "AND l.class_id = :class", {"class": row["id"]})
+    return _summary(conn, row, lessons, False)
 
 
 @router.post("/classes", status_code=201)
@@ -581,16 +611,20 @@ def join_class(
 ) -> dict[str, Any]:
     if user.is_teacher:
         raise HTTPException(status_code=400, detail="Teachers cannot join a class")
-    code = "".join(c for c in body.code.upper() if c.isalnum())
+    code = db.normalize_code(body.code)
     row = conn.execute("SELECT * FROM classes WHERE join_code = ?", (code,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="No class has that code")
+    enroll(conn, row["id"], user.id)
+    return student_class_summary(conn, row, user.id)
+
+
+def enroll(conn: sqlite3.Connection, class_id: int, user_id: int) -> None:
+    """Put a student in a class. Joining twice keeps the first join."""
     conn.execute(
         "INSERT OR IGNORE INTO enrollments (class_id, user_id, joined_at) VALUES (?, ?, ?)",
-        (row["id"], user.id, db.now()),
+        (class_id, user_id, db.now()),
     )
-    lessons = _student_lessons(conn, user.id, "AND l.class_id = ?", (row["id"],))
-    return _summary(conn, row, lessons, teacher_view=False)
 
 
 @router.get("/classes/{class_id}")
@@ -693,13 +727,23 @@ def remove_student(
     user: User = Depends(require_teacher),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
-    """Take a student out of a class, with their tailoring and progress in it."""
+    """Take a student out of a class, with their tailoring and progress in it.
+
+    A lesson in the class that the student is a member of still reaches them,
+    so they keep what they have in that one.
+    """
     _teacher_class(conn, user, class_id)
     _enrolled(conn, class_id, user_id)
-    lessons = "SELECT id FROM lessons WHERE class_id = ?"
+    lessons = """
+        SELECT id FROM lessons WHERE class_id = ?
+        AND id NOT IN (SELECT lesson_id FROM lesson_members WHERE user_id = ?)
+    """
     with db.transaction(conn):
-        conn.execute(f"DELETE FROM tailoring WHERE user_id = ? AND lesson_id IN ({lessons})", (user_id, class_id))
-        conn.execute(f"DELETE FROM progress WHERE user_id = ? AND lesson_id IN ({lessons})", (user_id, class_id))
+        for table in LEARNER_TABLES:
+            conn.execute(
+                f"DELETE FROM {table} WHERE user_id = ? AND lesson_id IN ({lessons})",
+                (user_id, class_id, user_id),
+            )
         conn.execute("DELETE FROM enrollments WHERE class_id = ? AND user_id = ?", (class_id, user_id))
     return Response(status_code=204)
 
@@ -732,6 +776,9 @@ def class_progress(
 
 
 # Lessons -------------------------------------------------------------------
+
+# Everything stored about one student in one lesson.
+LEARNER_TABLES = ("tailoring", "progress", "item_progress", "lesson_activity")
 
 
 def _apply_fields(
@@ -792,6 +839,8 @@ def create_lesson(
     stamp = db.now()
     columns: dict[str, Any] = {
         "class_id": class_id,
+        "teacher_id": cls["teacher_id"],
+        "audience": "class",
         "position": 1_000_000,
         "title": chapter["title"],
         "chapter_slug": chapter["slug"],
@@ -803,6 +852,7 @@ def create_lesson(
         **fields,
     }
     with db.transaction(conn):
+        columns["share_code"] = db.new_join_code(conn)
         lesson_id = conn.execute(
             f"INSERT INTO lessons ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
             tuple(columns.values()),
@@ -816,9 +866,9 @@ def get_lesson(
     lesson_id: int, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> dict[str, Any]:
     if user.is_teacher:
-        _teacher_lesson(conn, user, lesson_id)
+        teacher_lesson(conn, user, lesson_id)
         return _one_lesson(conn, lesson_id)
-    return _student_lesson(conn, user, lesson_id)
+    return student_lesson(conn, user, lesson_id)
 
 
 @router.patch("/lessons/{lesson_id}")
@@ -828,7 +878,7 @@ def update_lesson(
     user: User = Depends(require_teacher),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    row = _teacher_lesson(conn, user, lesson_id)
+    row = teacher_lesson(conn, user, lesson_id)
     given = body.model_fields_set
     current = {
         "tier": row["tier"],
@@ -864,8 +914,22 @@ def update_lesson(
     changes.update(_apply_fields(body, chapter, tier, current))
 
     target = row["class_id"]
-    if "class_id" in given and body.class_id is not None and body.class_id != row["class_id"]:
-        target = _teacher_class(conn, user, body.class_id)["id"]
+    target_teacher = row["teacher_id"]
+    if "class_id" in given and body.class_id != row["class_id"]:
+        if body.class_id is None:
+            target = None
+        else:
+            moved_to = _teacher_class(conn, user, body.class_id)
+            target, target_teacher = moved_to["id"], moved_to["teacher_id"]
+
+    # A standalone lesson reaches its members alone.
+    audience = body.audience if "audience" in given and body.audience else row["audience"]
+    if target is None:
+        if "audience" in given and body.audience == "class":
+            raise _invalid("A lesson with no class goes to selected students only")
+        audience = "selected"
+    if audience != row["audience"]:
+        changes["audience"] = audience
 
     with db.transaction(conn):
         if changes:
@@ -874,17 +938,22 @@ def update_lesson(
             conn.execute(f"UPDATE lessons SET {assignments} WHERE id = ?", (*changes.values(), lesson_id))
         if new_chapter:
             conn.execute("UPDATE tailoring SET extra_problems = '[]' WHERE lesson_id = ?", (lesson_id,))
+            conn.execute("DELETE FROM item_progress WHERE lesson_id = ?", (lesson_id,))
         if target != row["class_id"]:
-            # Tailoring and progress belong to students of the old class.
-            # Whoever is also in the new class keeps theirs.
-            conn.execute("UPDATE lessons SET class_id = ? WHERE id = ?", (target, lesson_id))
-            for table in ("tailoring", "progress"):
+            # What students have in a lesson belongs to the students it
+            # reached. Members, and whoever is also in the new class, keep it.
+            conn.execute(
+                "UPDATE lessons SET class_id = ?, teacher_id = ? WHERE id = ?",
+                (target, target_teacher, lesson_id),
+            )
+            for table in LEARNER_TABLES:
                 conn.execute(
                     f"""
                     DELETE FROM {table} WHERE lesson_id = ?
-                    AND user_id NOT IN (SELECT user_id FROM enrollments WHERE class_id = ?)
+                    AND user_id NOT IN (SELECT user_id FROM enrollments WHERE class_id IS ?)
+                    AND user_id NOT IN (SELECT user_id FROM lesson_members WHERE lesson_id = ?)
                     """,
-                    (lesson_id, target),
+                    (lesson_id, target, lesson_id),
                 )
             _compact(conn, row["class_id"])
             _place(conn, target, lesson_id, body.position)
@@ -897,7 +966,7 @@ def update_lesson(
 def delete_lesson(
     lesson_id: int, user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> Response:
-    row = _teacher_lesson(conn, user, lesson_id)
+    row = teacher_lesson(conn, user, lesson_id)
     with db.transaction(conn):
         conn.execute("DELETE FROM lessons WHERE id = ?", (lesson_id,))
         _compact(conn, row["class_id"])
@@ -917,7 +986,7 @@ def reorder_lessons(
         if len(body.order) != len(existing) or set(body.order) != set(existing):
             raise _invalid("The order must list every lesson in the class once")
         _write_order(conn, body.order)
-    return _lessons(conn, "class_id = ?", (class_id,))
+    return _lessons(conn, "l.class_id = ?", (class_id,))
 
 
 @router.post("/lessons/{lesson_id}/duplicate", status_code=201)
@@ -929,13 +998,15 @@ def duplicate_lesson(
 ) -> dict[str, Any]:
     """Copy a lesson, as a draft at the end of this class or another.
 
-    The copy leaves tailoring and progress behind: both belong to the
-    students of the lesson it was copied from.
+    The copy gets its own share code and leaves members, tailoring, and
+    progress behind: they all belong to the students of the lesson it was
+    copied from.
     """
-    row = _teacher_lesson(conn, user, lesson_id)
-    target = row["class_id"]
+    row = teacher_lesson(conn, user, lesson_id)
+    target, teacher_id = row["class_id"], row["teacher_id"]
     if body is not None and body.class_id is not None:
-        target = _teacher_class(conn, user, body.class_id)["id"]
+        cls = _teacher_class(conn, user, body.class_id)
+        target, teacher_id = cls["id"], cls["teacher_id"]
     copied = (
         "title", "chapter_slug", "tier", "scheduled_on", "duration_minutes", "objectives",
         "teacher_notes", "student_notes", "sections", "problems", "hidden_slides", "extra_slides",
@@ -944,12 +1015,15 @@ def duplicate_lesson(
     columns: dict[str, Any] = {
         **{column: row[column] for column in copied},
         "class_id": target,
+        "teacher_id": teacher_id,
+        "audience": row["audience"] if target is not None else "selected",
         "position": 1_000_000,
         "status": "draft",
         "created_at": stamp,
         "updated_at": stamp,
     }
     with db.transaction(conn):
+        columns["share_code"] = db.new_join_code(conn)
         new_id = conn.execute(
             f"INSERT INTO lessons ({', '.join(columns)}) VALUES ({', '.join('?' * len(columns))})",
             tuple(columns.values()),
@@ -967,8 +1041,9 @@ def tailor_lesson(
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """Set how one lesson reaches one student. Fields left out keep their value."""
-    row = _teacher_lesson(conn, user, lesson_id)
-    _enrolled(conn, row["class_id"], user_id)
+    row = teacher_lesson(conn, user, lesson_id)
+    if not access.reaches(conn, row, user_id):
+        raise _not_found("student")
     chapter = _chapters().get(row["chapter_slug"])
     given = body.model_fields_set
     existing = conn.execute(
@@ -1016,7 +1091,7 @@ def untailor_lesson(
     user: User = Depends(require_teacher),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
-    _teacher_lesson(conn, user, lesson_id)
+    teacher_lesson(conn, user, lesson_id)
     conn.execute("DELETE FROM tailoring WHERE lesson_id = ? AND user_id = ?", (lesson_id, user_id))
     return Response(status_code=204)
 
@@ -1027,10 +1102,10 @@ def lesson_slides(
 ) -> dict[str, Any]:
     """The deck a lesson is taught from, at the tier the viewer reads it at."""
     if user.is_teacher:
-        row = _teacher_lesson(conn, user, lesson_id)
+        row = teacher_lesson(conn, user, lesson_id)
         tier = row["tier"]
     else:
-        tier = _student_lesson(conn, user, lesson_id)["tier"]
+        tier = student_lesson(conn, user, lesson_id)["tier"]
         row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
     chapter = _chapters().get(row["chapter_slug"])
     if chapter is None or tier not in chapter["tiers"]:
@@ -1055,7 +1130,7 @@ def lesson_slides(
 def my_lessons(
     user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> list[dict[str, Any]]:
-    return _student_lessons(conn, user.id)
+    return student_lessons(conn, user.id)
 
 
 @router.put("/lessons/{lesson_id}/progress")
@@ -1065,7 +1140,7 @@ def mark_progress(
     user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    _student_lesson(conn, user, lesson_id)
+    student_lesson(conn, user, lesson_id)
     if body.done:
         conn.execute(
             "INSERT OR IGNORE INTO progress (lesson_id, user_id, done_at) VALUES (?, ?, ?)",
@@ -1073,4 +1148,4 @@ def mark_progress(
         )
     else:
         conn.execute("DELETE FROM progress WHERE lesson_id = ? AND user_id = ?", (lesson_id, user.id))
-    return _student_lesson(conn, user, lesson_id)
+    return student_lesson(conn, user, lesson_id)

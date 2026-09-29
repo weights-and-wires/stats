@@ -36,7 +36,7 @@ def test_reading_stays_public() -> None:
     assert client.get("/api/search", params={"q": "correlation"}).json()["hits"]
     assert client.get("/api/book").status_code == 200
     me = client.get("/api/auth/me").json()
-    assert me == {"user": None, "auth": {"configured": False, "dev_login": True}}
+    assert me == {"user": None, "auth": {"configured": False, "dev_login": True, "registration": "open"}}
     health = client.get("/api/health").json()
     assert health["auth"] == "dev" and health["db"] is True
 

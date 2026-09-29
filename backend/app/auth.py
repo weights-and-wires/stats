@@ -1,4 +1,4 @@
-"""Signing in, through an OpenID Connect provider, and the session that follows.
+"""Signing in through an OpenID Connect provider, and the session that follows.
 
 The provider is the owner's Authelia instance. This site is a confidential
 client using the authorization code flow with PKCE. The provider sits on a
@@ -10,7 +10,17 @@ token's SHA-256, so a copy of the database cannot be replayed as a login.
 Authelia 4.39 can leave `groups` and `email` out of the ID token, so both are
 read from the userinfo endpoint. The role follows from the groups and is
 worked out again on every sign-in, so a change of group takes effect the next
-time someone signs in.
+time someone signs in. Students can instead have an account on this site,
+with a password. `accounts` has those, and they start the same kind of session.
+
+Sign-in has to survive a browser that does something unexpected. A pending
+sign-in lasts 30 minutes, so a slow provider page doesn't expire it. A
+callback that arrives twice, from a double click, the back button, or a
+second tab, finds its state already used. When the browser already holds a
+session by then, the callback sends it to the dashboard rather than to an
+error. Signing out ends this site's session only: the provider's own sign-out
+page can't send the browser back here, and it would sign the person out of
+every other site that uses the provider.
 
 Every write under `/api` must carry `X-Requested-With: stats`. A form on
 another site cannot set that header, and a script on another site cannot set
@@ -48,7 +58,7 @@ router = APIRouter(prefix="/api/auth")
 COOKIE = "stats_session"
 CSRF_HEADER = "x-requested-with"
 CSRF_VALUE = "stats"
-AUTH_REQUEST_TTL_MINUTES = 10
+AUTH_REQUEST_TTL_MINUTES = 30
 DISCOVERY_TTL_SECONDS = 3600
 
 
@@ -246,16 +256,26 @@ def http_client() -> httpx.Client:
     return httpx.Client(timeout=10.0, follow_redirects=False)
 
 
+def _get_once_more(url: str) -> httpx.Response:
+    """GET `url`, trying a second time when the first attempt can't connect."""
+    try:
+        with http_client() as client:
+            return client.get(url)
+    except httpx.TransportError as error:
+        log.info("Request to the provider failed (%s), trying once more", type(error).__name__)
+    with http_client() as client:
+        return client.get(url)
+
+
 def discovery(settings: Settings) -> dict[str, Any]:
     """The provider's OpenID configuration, fetched once an hour."""
     issuer = settings.oidc_issuer.strip().rstrip("/")
     cached = _discovery.get(issuer)
     if cached and cached[0] > time.monotonic():
         return cached[1]
-    with http_client() as client:
-        response = client.get(f"{issuer}/.well-known/openid-configuration")
-        response.raise_for_status()
-        config = response.json()
+    response = _get_once_more(f"{issuer}/.well-known/openid-configuration")
+    response.raise_for_status()
+    config = response.json()
     if not isinstance(config, dict) or str(config.get("issuer", "")).rstrip("/") != issuer:
         raise ValueError("discovery document names a different issuer")
     # An HTTPS issuer must not send tokens or codes anywhere over plain HTTP.
@@ -301,12 +321,22 @@ def safe_next(value: str | None) -> str:
 
 
 def _failed(code: str) -> RedirectResponse:
-    return RedirectResponse(f"/?signin_error={code}", status_code=302)
+    """Send the browser to the sign-in page, which explains `code` and offers a retry."""
+    return RedirectResponse(f"/signin?error={code}", status_code=302)
+
+
+def _signing_key(jwks_uri: str, id_token: str) -> Any:
+    """The key that signed `id_token`, trying the JWKS fetch twice if it can't connect."""
+    try:
+        return _jwk_client(jwks_uri).get_signing_key_from_jwt(id_token)
+    except jwt.PyJWKClientConnectionError:
+        log.info("JWKS fetch failed, trying once more")
+    return _jwk_client(jwks_uri).get_signing_key_from_jwt(id_token)
 
 
 def _claims(id_token: str, config: dict[str, Any], settings: Settings, nonce: str) -> dict[str, Any]:
     """The ID token's claims, once its signature, issuer, audience, expiry, and nonce check out."""
-    key = _jwk_client(config["jwks_uri"]).get_signing_key_from_jwt(id_token)
+    key = _signing_key(config["jwks_uri"], id_token)
     claims = jwt.decode(
         id_token,
         key.key,
@@ -357,7 +387,11 @@ class DevLogin(BaseModel):
 def auth_state(user: User | None, settings: Settings) -> dict[str, Any]:
     return {
         "user": user.public() if user else None,
-        "auth": {"configured": settings.oidc_configured, "dev_login": settings.dev_login},
+        "auth": {
+            "configured": settings.oidc_configured,
+            "dev_login": settings.dev_login,
+            "registration": settings.registration,
+        },
     }
 
 
@@ -370,7 +404,7 @@ def me(
 
 @router.get("/login")
 def login(
-    next: str = Query(default="/", max_length=512),
+    next: str = Query(default="/dashboard", max_length=512),
     settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
@@ -422,10 +456,12 @@ def callback(
 ) -> Response:
     """Finish a sign-in: check what the provider sent, then start a session.
 
-    Every failure sends the reader home with a short code. The reason goes to
-    the log, never to the browser, and no token is ever logged.
+    Every failure sends the browser to the sign-in page with a short code.
+    The reason goes to the log, never to the browser, and no token is ever
+    logged.
     """
     if not settings.oidc_configured:
+        log.info("Callback while sign-in is not configured")
         return _failed("not_configured")
 
     pending = None
@@ -443,6 +479,10 @@ def callback(
         log.info("Callback without a code or a state")
         return _failed("invalid_request")
     if pending is None or pending["created_at"] < db.later(minutes=-AUTH_REQUEST_TTL_MINUTES):
+        # A second arrival of a callback that already signed this browser in.
+        if current_user(request, conn) is not None:
+            log.info("Callback with an unknown or expired state, from a browser already signed in")
+            return RedirectResponse("/dashboard", status_code=302)
         log.info("Callback with an unknown or expired state")
         return _failed("expired")
 
@@ -508,7 +548,10 @@ def callback(
     groups = _group_list(pick("groups"))
     role, is_admin = role_for(groups, settings)
     sub = _text(claims["sub"], 255)
-    if not sub:
+    # A subject in the `local:` or `dev:` form would take over an account
+    # that belongs to this site.
+    if not sub or sub.startswith(("local:", "dev:")):
+        log.warning("ID token has an empty or reserved subject")
         return _failed("id_token")
     username = _text(pick("preferred_username"), 100)
     user_id = upsert_user(
@@ -534,12 +577,12 @@ def logout(
     settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
+    """End this site's session. The provider's session is left alone."""
     token = request.cookies.get(COOKIE)
     if token:
         conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
     _clear_cookie(response, settings)
-    issuer = settings.oidc_issuer.strip().rstrip("/")
-    return {"logout_url": f"{issuer}/logout" if settings.oidc_configured else None}
+    return {"logout_url": None}
 
 
 @router.post("/dev-login")
