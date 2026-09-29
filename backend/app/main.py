@@ -1,13 +1,22 @@
-"""The HTTP surface: the contents, one chapter, and search.
+"""The HTTP surface: the contents, one chapter, search, and teaching.
 
-Everything is public and everything is a read. The single-page app is served
-from `frontend/dist` with a catch-all, so a client-side route survives a
-reload.
+Reading is public and every reading route is a read. Teaching adds sign-in,
+classes, lessons, and slides, which live in their own modules: `auth`,
+`classes`, and `teaching`. Every write under `/api` passes the forgery check
+in `auth.csrf_middleware` first.
+
+The single-page app is served from `frontend/dist` with a catch-all, so a
+client-side route survives a reload. The catch-all never answers under
+`/api`, so a mistyped API path is a JSON 404 rather than the app's HTML.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+import sqlite3
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -15,10 +24,45 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import curriculum
+from . import auth, classes, curriculum, db, teaching
 from .config import Settings, get_settings
 
-app = FastAPI(title="Chance and evidence — statistics", docs_url=None, redoc_url=None)
+log = logging.getLogger("stats")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    # Create the schema now, so a bad data directory fails the start rather
+    # than the first sign-in.
+    db.ensure_schema(settings)
+    if settings.dev_login:
+        log.warning("STATS_DEV_LOGIN is on: anyone who can reach this server can sign in as anyone")
+    yield
+
+
+app = FastAPI(
+    title="Chance and evidence — statistics", docs_url=None, redoc_url=None, lifespan=lifespan
+)
+app.middleware("http")(auth.csrf_middleware)
+app.include_router(auth.router)
+app.include_router(teaching.router)
+app.include_router(classes.router)
+
+
+def _auth_mode(settings: Settings) -> str:
+    if settings.oidc_configured:
+        return "oidc"
+    return "dev" if settings.dev_login else "off"
+
+
+def _db_ok(settings: Settings) -> bool:
+    try:
+        with db.connect(settings) as conn:
+            conn.execute("SELECT 1").fetchone()
+    except (OSError, sqlite3.Error):
+        return False
+    return True
 
 
 @app.get("/api/health")
@@ -30,6 +74,8 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
         "chapters": len(chapters),
         "tiers": list(curriculum.TIERS),
         "book": len(book_editions(settings)),
+        "auth": _auth_mode(settings),
+        "db": _db_ok(settings),
     }
 
 
@@ -111,6 +157,14 @@ def search(q: str = Query(default="", max_length=200)) -> dict[str, Any]:
     return {"query": q, "hits": curriculum.search(q)}
 
 
+# Registered after every API route, so it only catches what none of them do.
+@app.api_route(
+    "/api/{path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False
+)
+def api_not_found(path: str) -> None:
+    raise HTTPException(status_code=404, detail="Not found")
+
+
 # The single-page app -----------------------------------------------------
 
 
@@ -127,6 +181,8 @@ def _mount_frontend() -> None:
 
     @app.get("/{path:path}")
     def spa(path: str) -> FileResponse:
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
         candidate = dist / path
         if path and candidate.is_file() and candidate.resolve().is_relative_to(dist):
             return FileResponse(candidate)

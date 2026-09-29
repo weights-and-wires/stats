@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
+import Account, { SigninNotice } from "./components/Account";
 import DownloadBook from "./components/DownloadBook";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
@@ -13,6 +14,14 @@ import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/prog
 import { useTheme, type ThemeMode } from "./lib/theme";
 
 const COLLAPSED_KEY = "stats.sidebar.collapsed";
+
+// The teaching pages load only when someone opens them, so a reader who never
+// signs in downloads none of their code.
+const TeachHome = lazy(() => import("./pages/teach/TeachHome"));
+const ClassPlanner = lazy(() => import("./pages/teach/ClassPlanner"));
+const LessonEditor = lazy(() => import("./pages/teach/LessonEditor"));
+const LearnHome = lazy(() => import("./pages/learn/LearnHome"));
+const LearnLesson = lazy(() => import("./pages/learn/LearnLesson"));
 
 function rememberedCollapse(): boolean {
   try {
@@ -107,30 +116,37 @@ export default function App() {
   const isRead = useCallback((slug: string) => read[slug], [read]);
 
   const onChapter = location.pathname.startsWith("/chapters/");
+  // A teacher's or a student's own pages are not part of the book, so they
+  // go without the contents and the reading-level switch.
+  const workspace = /^\/(teach|learn)(\/|$)/.test(location.pathname);
 
   return (
     <div className="flex h-full flex-col bg-canvas">
       <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
-        <button
-          type="button"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label={menuOpen ? "Hide the contents" : "Show the contents"}
-          aria-expanded={menuOpen}
-          className="icon-btn lg:hidden"
-        >
-          <MenuIcon />
-        </button>
+        {!workspace && (
+          <>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Hide the contents" : "Show the contents"}
+              aria-expanded={menuOpen}
+              className="icon-btn lg:hidden"
+            >
+              <MenuIcon />
+            </button>
 
-        <button
-          type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          aria-label={collapsed ? "Show the contents" : "Hide the contents"}
-          aria-expanded={!collapsed}
-          title={`${collapsed ? "Show" : "Hide"} the contents (Cmd or Ctrl with B)`}
-          className="icon-btn hidden lg:inline-flex"
-        >
-          <PanelIcon open={!collapsed} />
-        </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label={collapsed ? "Show the contents" : "Hide the contents"}
+              aria-expanded={!collapsed}
+              title={`${collapsed ? "Show" : "Hide"} the contents (Cmd or Ctrl with B)`}
+              className="icon-btn hidden lg:inline-flex"
+            >
+              <PanelIcon open={!collapsed} />
+            </button>
+          </>
+        )}
 
         <Link
           to="/"
@@ -143,7 +159,7 @@ export default function App() {
           </span>
         </Link>
 
-        {onChapter && (
+        {(onChapter || workspace) && (
           <Link
             to="/"
             className="ml-1 hidden rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:text-ink sm:block"
@@ -154,7 +170,7 @@ export default function App() {
 
         <div className="flex-1" />
 
-        {!onChapter && (
+        {!onChapter && !workspace && (
           <div className="mr-1.5 hidden md:block">
             <TierSwitch tier={tier} onChange={setTier} info={tierInfo} />
           </div>
@@ -177,47 +193,63 @@ export default function App() {
 
         <DownloadBook tier={tier} />
         <AppearanceMenu />
+        <Account />
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <Sidebar
-          parts={parts}
-          read={read}
-          tier={tier}
-          open={menuOpen}
-          collapsed={collapsed}
-          onClose={() => setMenuOpen(false)}
-          onCollapse={() => setCollapsed(true)}
-        />
+        {!workspace && (
+          <Sidebar
+            parts={parts}
+            read={read}
+            tier={tier}
+            open={menuOpen}
+            collapsed={collapsed}
+            onClose={() => setMenuOpen(false)}
+            onCollapse={() => setCollapsed(true)}
+          />
+        )}
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <Contents
-                  parts={parts}
-                  tier={tier}
-                  onTier={setTier}
-                  tierInfo={tierInfo}
-                  read={read}
-                />
-              }
-            />
-            <Route
-              path="/chapters/:slug"
-              element={
-                <ChapterPage
-                  tier={tier}
-                  onTier={setTier}
-                  tierInfo={tierInfo}
-                  isRead={isRead}
-                  onRead={markRead}
-                />
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center text-[13px] text-ink-4" aria-busy="true">
+                Loading…
+              </div>
+            }
+          >
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <Contents
+                    parts={parts}
+                    tier={tier}
+                    onTier={setTier}
+                    tierInfo={tierInfo}
+                    read={read}
+                  />
+                }
+              />
+              <Route
+                path="/chapters/:slug"
+                element={
+                  <ChapterPage
+                    tier={tier}
+                    onTier={setTier}
+                    tierInfo={tierInfo}
+                    isRead={isRead}
+                    onRead={markRead}
+                  />
+                }
+              />
+              <Route path="/teach" element={<TeachHome />} />
+              <Route path="/teach/classes/:id" element={<ClassPlanner parts={parts} />} />
+              <Route path="/teach/lessons/:id" element={<LessonEditor />} />
+              <Route path="/learn" element={<LearnHome />} />
+              <Route path="/learn/lessons/:id" element={<LearnLesson />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
 
@@ -228,6 +260,8 @@ export default function App() {
           if (pickedTier) setTier(pickedTier);
         }}
       />
+
+      <SigninNotice />
     </div>
   );
 }
