@@ -43,12 +43,14 @@ def overview(
     user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> dict[str, Any]:
     # An admin sees every class, so an admin's `used_in` covers every class.
+    # `used_in` names a class, so it lists the lessons in one and leaves
+    # standalone lessons out.
     rows = conn.execute(
         """
         SELECT lessons.id AS lesson_id, lessons.chapter_slug, lessons.tier, lessons.scheduled_on,
                classes.id AS class_id, classes.name AS class_name
         FROM lessons JOIN classes ON classes.id = lessons.class_id
-        WHERE ? OR classes.teacher_id = ?
+        WHERE ? OR lessons.teacher_id = ?
         ORDER BY classes.name, classes.id, lessons.position
         """,
         (int(user.is_admin), user.id),

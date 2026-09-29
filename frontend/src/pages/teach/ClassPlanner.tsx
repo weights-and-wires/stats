@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import TeachNav from "../../components/teach/TeachNav";
+import { SummaryBar } from "../../components/teach/progress";
+import { CopyAction, ShareCard, classJoinUrl } from "../../components/teach/share";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
   ConfirmButton,
-  CopyButton,
   Empty,
   ErrorLine,
   Failure,
@@ -14,6 +17,7 @@ import {
   Loading,
   MoreIcon,
   Page,
+  ProgressBar,
   RequireRole,
   StatusChip,
   Tabs,
@@ -22,26 +26,40 @@ import {
   TierTag,
   formatDate,
   plural,
+  relativeTime,
   useLoad,
   usePopover,
 } from "../../components/teach/kit";
-import { api, type ClassSummary, type Lesson, type Part, type Student, type TeacherClass, type Tier } from "../../lib/api";
-import { splitPart } from "../../lib/parts";
+import {
+  api,
+  type ClassSummary,
+  type Lesson,
+  type Part,
+  type Student,
+  type StudentSummary,
+  type TeacherClass,
+  type Tier,
+} from "../../lib/api";
 
 type Tab = "lessons" | "roster" | "progress";
 
 /**
- * One class: its lesson plan, its students, and who has done what.
+ * One class: its lessons in teaching order, its students with how far each
+ * has got, and who has done which lesson. New lessons go through the lesson
+ * wizard with the class already picked, so there is one way to make a lesson.
+ *
+ * App passes the book's contents for the wizard this page used to hold; the
+ * page no longer needs them.
  */
-export default function ClassPlanner({ parts }: { parts: Part[] }) {
+export default function ClassPlanner(_props: { parts: Part[] }) {
   return (
     <RequireRole role="teacher">
-      <Planner parts={parts} />
+      <Planner />
     </RequireRole>
   );
 }
 
-function Planner({ parts }: { parts: Part[] }) {
+function Planner() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const raw = params.get("tab");
@@ -55,9 +73,10 @@ function Planner({ parts }: { parts: Part[] }) {
 
   return (
     <Page wide>
+      <TeachNav />
       <nav aria-label="Breadcrumb" className="text-[13px] text-ink-3">
-        <Link to="/teach" className="hover:text-ink">
-          Teach
+        <Link to="/teach?tab=classes" className="hover:text-ink">
+          Classes
         </Link>
         <span className="mx-1.5 text-ink-4">/</span>
         <span className="text-ink-2">{data.name}</span>
@@ -67,7 +86,7 @@ function Planner({ parts }: { parts: Part[] }) {
         <EditClass cls={data} onDone={() => setEditing(false)} onSaved={(next) => cls.setData(next)} />
       ) : (
         <header className="mt-2 flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_16rem]">
             <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-ink">{data.name}</h1>
             {data.description && <p className="mt-1 text-[14.5px] leading-snug text-ink-3">{data.description}</p>}
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
@@ -84,15 +103,23 @@ function Planner({ parts }: { parts: Part[] }) {
                 <>
                   <span className="text-ink-4">·</span>
                   <span>
-                    Join code <span className="font-mono font-semibold tracking-[0.12em] text-ink">{data.join_code}</span>
+                    Code <span className="font-mono font-semibold tracking-[0.12em] text-ink">{data.join_code}</span>
                   </span>
                 </>
               )}
             </p>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
-            Edit class
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/teach/lessons/new?class=${data.id}`} className="btn btn-primary">
+              Add lesson
+            </Link>
+            {data.join_code && (
+              <CopyAction value={classJoinUrl(data.join_code)} label="Copy invite link" className="btn btn-secondary" />
+            )}
+            <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}>
+              Edit class
+            </button>
+          </div>
         </header>
       )}
 
@@ -110,7 +137,7 @@ function Planner({ parts }: { parts: Part[] }) {
       </div>
 
       <div className="mt-5">
-        {tab === "lessons" && <Lessons cls={data} parts={parts} onChange={cls.setData} reload={cls.reload} />}
+        {tab === "lessons" && <Lessons cls={data} onChange={cls.setData} reload={cls.reload} />}
         {tab === "roster" && <Roster cls={data} onChange={cls.setData} />}
         {tab === "progress" && <Progress cls={data} />}
       </div>
@@ -217,12 +244,10 @@ type DropAt = { index: number; after: boolean };
 
 function Lessons({
   cls,
-  parts,
   onChange,
   reload,
 }: {
   cls: TeacherClass;
-  parts: Part[];
   onChange: (update: TeacherClass | ((current: TeacherClass) => TeacherClass)) => void;
   reload: () => void;
 }) {
@@ -304,9 +329,7 @@ function Lessons({
 
   return (
     <div>
-      <AddLesson cls={cls} parts={parts} onAdded={(lesson) => onChange((c) => ({ ...c, lessons: [...c.lessons, lesson] }))} />
-
-      <div className="mt-2 min-h-5">
+      <div className="min-h-5">
         <ErrorLine error={error} />
       </div>
       <p className="sr-only" aria-live="polite">
@@ -315,11 +338,12 @@ function Lessons({
 
       {lessons.length === 0 ? (
         <Empty title="No lessons in this class yet">
-          Add one above, or open the{" "}
-          <Link to="/teach?tab=library" className="text-accent underline decoration-1 underline-offset-[3px]">
-            library
-          </Link>{" "}
-          and add chapters from there.
+          Add a lesson, and everyone in the class sees it once it's published.
+          <div className="mt-3">
+            <Link to={`/teach/lessons/new?class=${cls.id}`} className="btn btn-primary">
+              Add lesson
+            </Link>
+          </div>
         </Empty>
       ) : (
         <>
@@ -335,7 +359,6 @@ function Lessons({
                 lesson={lesson}
                 index={index}
                 count={lessons.length}
-                students={cls.students.length}
                 classes={(others.data ?? []).filter((entry) => entry.id !== cls.id)}
                 dragging={dragging === lesson.id}
                 dropLine={dropAt?.index === index ? (dropAt.after ? "after" : "before") : null}
@@ -364,7 +387,6 @@ function LessonRow({
   lesson,
   index,
   count,
-  students,
   classes,
   dragging,
   dropLine,
@@ -378,7 +400,6 @@ function LessonRow({
   lesson: Lesson;
   index: number;
   count: number;
-  students: number;
   classes: ClassSummary[];
   dragging: boolean;
   dropLine: "before" | "after" | null;
@@ -430,9 +451,10 @@ function LessonRow({
 
         <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5 sm:flex-row sm:items-center sm:gap-3">
           <StatusChip status={lesson.status} />
-          {students > 0 && (
-            <span className="text-[12px] tabular-nums text-ink-3" title="Students who have marked it done">
-              {lesson.done}/{students} done
+          <SummaryBar summary={lesson.progress_summary} className="hidden w-44 sm:block" />
+          {lesson.progress_summary.students > 0 && (
+            <span className="text-[12px] tabular-nums text-ink-3 sm:hidden">
+              {lesson.progress_summary.completed}/{lesson.progress_summary.students} done
             </span>
           )}
         </div>
@@ -594,99 +616,6 @@ function RowMenu({ lesson, classes, onChanged }: { lesson: Lesson; classes: Clas
   );
 }
 
-/** A chapter and a level, added to the end of the plan. */
-function AddLesson({ cls, parts, onAdded }: { cls: TeacherClass; parts: Part[]; onAdded: (lesson: Lesson) => void }) {
-  // App loads the contents once for the reader; fetch them here only if that
-  // has not finished, such as on a direct visit to this page.
-  const contents = useLoad(() => (parts.length ? Promise.resolve(parts) : api.chapters().then((body) => body.parts)), [parts]);
-  const all = contents.data ?? [];
-  const [slug, setSlug] = useState("");
-  const [tier, setTier] = useState<Tier | null>(null);
-  const [date, setDate] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const chapter = all.flatMap((part) => part.chapters).find((entry) => entry.slug === slug);
-  const available = chapter?.available ?? [];
-  const fallback: Tier | null =
-    cls.default_tier && available.includes(cls.default_tier) ? cls.default_tier : (available[0] ?? null);
-  const chosenTier = tier && available.includes(tier) ? tier : fallback;
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!chapter || !chosenTier) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const lesson = await api.addLesson(cls.id, {
-        chapter_slug: chapter.slug,
-        tier: chosenTier,
-        ...(date ? { scheduled_on: date } : {}),
-      });
-      onAdded(lesson);
-      setSlug("");
-      setTier(null);
-      setDate("");
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="rounded-xl bg-chrome p-3 shadow-[inset_0_0_0_1px_var(--rule)] sm:p-4">
-      <p className="text-[13px] font-semibold text-ink">Add lesson</p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_9.5rem_10rem_auto] sm:items-end">
-        <Field label="Chapter" htmlFor="add-chapter">
-          <select
-            id="add-chapter"
-            value={slug}
-            onChange={(event) => setSlug(event.target.value)}
-            className="field py-1.5!"
-            disabled={!contents.data}
-          >
-            <option value="">{contents.data ? "Choose a chapter" : "Loading the chapters…"}</option>
-            {all.map((part) => {
-              const split = splitPart(part.part);
-              return (
-                <optgroup key={part.part} label={split.number ? `Part ${split.number}: ${split.name}` : split.name}>
-                  {part.chapters.map((entry) => (
-                    <option key={entry.slug} value={entry.slug}>
-                      {Number(entry.slug.slice(0, 2)) || ""} {entry.title}
-                    </option>
-                  ))}
-                </optgroup>
-              );
-            })}
-          </select>
-        </Field>
-        <Field label="Level" htmlFor="add-tier">
-          <TierSelect
-            id="add-tier"
-            value={chosenTier}
-            onChange={(value) => setTier(value)}
-            available={chapter ? available : undefined}
-            none={chapter ? undefined : "Pick a chapter"}
-            disabled={!chapter}
-          />
-        </Field>
-        <Field label="Date" htmlFor="add-date">
-          <input id="add-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="field py-1.5!" />
-        </Field>
-        <button type="submit" className="btn btn-primary" disabled={busy || !chapter || !chosenTier}>
-          {busy ? "Adding…" : "Add lesson"}
-        </button>
-      </div>
-      {error ? (
-        <div className="mt-2">
-          <ErrorLine error={error} />
-        </div>
-      ) : null}
-    </form>
-  );
-}
-
 /* ------------------------------------------------------------------------
    Roster.
    ------------------------------------------------------------------------ */
@@ -700,6 +629,10 @@ function Roster({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  // The roster's own rows carry only the class's settings; how far each
+  // student has got comes from the students list.
+  const summaries = useLoad(() => api.students().catch(() => [] as StudentSummary[]), [cls.id]);
+  const progressOf = new Map((summaries.data ?? []).map((entry) => [entry.id, entry]));
 
   async function rotate() {
     setBusy(true);
@@ -715,34 +648,23 @@ function Roster({
 
   return (
     <div>
-      <section className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-rule bg-raise p-4 sm:p-5">
-        <div className="min-w-0 flex-1">
-          <p className="text-[12.5px] font-medium text-ink-3">Join code</p>
-          <p className="mt-0.5 font-mono text-[1.6rem] font-semibold tracking-[0.2em] text-ink">{cls.join_code ?? "—"}</p>
-          <p className="mt-1 text-[12.5px] leading-snug text-ink-3">
-            Students sign in, open My lessons, and enter this code to join.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {cls.join_code && <CopyButton value={cls.join_code} label="Copy code" />}
-          <ConfirmButton
-            label="New code"
-            confirm="Replace the code? The old one stops working."
-            onConfirm={rotate}
-            busy={busy}
-            className="btn btn-ghost"
-          />
-        </div>
-        {error ? (
-          <div className="w-full">
-            <ErrorLine error={error} />
-          </div>
-        ) : null}
-      </section>
+      {cls.join_code ? (
+        <ShareCard
+          url={classJoinUrl(cls.join_code)}
+          code={cls.join_code}
+          title={cls.name}
+          onRotate={rotate}
+          rotating={busy}
+          error={error}
+          hint="Students who open this link join the class, and every lesson you give the class appears on their dashboard."
+        />
+      ) : (
+        <ErrorLine error={error} />
+      )}
 
       <div className="mt-6">
         {cls.students.length === 0 ? (
-          <Empty title="No students yet">Share the join code above. Students appear here as they join.</Empty>
+          <Empty title="No students yet">Send the invite link. Students appear here as they join.</Empty>
         ) : (
           <ul className="border-t border-rule">
             {cls.students.map((student) => (
@@ -750,6 +672,7 @@ function Roster({
                 key={student.id}
                 cls={cls}
                 student={student}
+                summary={progressOf.get(student.id) ?? null}
                 onSaved={(next) =>
                   onChange((current) => ({
                     ...current,
@@ -771,11 +694,13 @@ function Roster({
 function StudentRow({
   cls,
   student,
+  summary,
   onSaved,
   onRemoved,
 }: {
   cls: TeacherClass;
   student: Student;
+  summary: StudentSummary | null;
   onSaved: (next: Partial<Student> & { id: number }) => void;
   onRemoved: () => void;
 }) {
@@ -812,14 +737,27 @@ function StudentRow({
     <li className="border-b border-rule py-3">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="min-w-[10rem] flex-1">
-          <p className="text-[14px] font-medium text-ink">{student.name || student.username}</p>
+          <Link to={`/teach/students/${student.id}`} className="text-[14px] font-medium text-ink hover:text-accent">
+            {student.name || student.username}
+          </Link>
           <p className="text-[12.5px] text-ink-3">
             {[student.username, student.email].filter(Boolean).join(" · ")}
           </p>
-          <p className="mt-0.5 text-[12px] text-ink-4">
-            {plural(student.done, "lesson")} done
-            {student.joined_at ? ` · joined ${formatDate(student.joined_at.slice(0, 10))}` : ""}
-          </p>
+          {summary ? (
+            <div className="mt-1.5 max-w-64">
+              <ProgressBar percent={summary.average_percent} />
+              <p className="mt-0.5 text-[12px] text-ink-4">
+                {summary.lessons_completed} of {plural(summary.lessons_assigned, "lesson")} done · active{" "}
+                {relativeTime(summary.last_activity_at)}
+                {summary.needs_help > 0 && <span className="font-medium text-bad"> · needs help</span>}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-0.5 text-[12px] text-ink-4">
+              {plural(student.done, "lesson")} done
+              {student.joined_at ? ` · joined ${formatDate(student.joined_at.slice(0, 10))}` : ""}
+            </p>
+          )}
         </div>
         <div className="w-40">
           <TierSelect

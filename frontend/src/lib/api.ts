@@ -148,10 +148,16 @@ export type User = {
   is_admin: boolean;
 };
 
+export type Registration = "open" | "invite" | "off";
+
 export type AuthState = {
   user: User | null;
-  /** `configured` is sign-in through the identity provider; `dev_login` is the local stand-in. */
-  auth: { configured: boolean; dev_login: boolean };
+  /**
+   * `configured` is the teacher's sign-in through the identity provider,
+   * `dev_login` is the local stand-in, and `registration` says who may
+   * create an account on this site.
+   */
+  auth: { configured: boolean; dev_login: boolean; registration: Registration };
 };
 
 export type LessonStatus = "draft" | "planned" | "taught";
@@ -245,7 +251,15 @@ export type Tailoring = {
 
 export type Lesson = {
   id: number;
-  class_id: number;
+  /** Null for a standalone lesson, which only its members see. */
+  class_id: number | null;
+  class_name: string | null;
+  share_code: string;
+  /** The link a student opens to join this lesson: `{site}/join/{share_code}`. */
+  share_url: string;
+  audience: Audience;
+  members: MemberRef[];
+  progress_summary: ProgressSummary;
   position: number;
   title: string;
   chapter_slug: string;
@@ -270,8 +284,12 @@ export type Lesson = {
 /** A lesson as one student sees it, with their tailoring already applied. */
 export type StudentLesson = {
   id: number;
-  class_id: number;
-  class_name: string;
+  class_id: number | null;
+  class_name: string | null;
+  teacher_name: string;
+  /** `/learn/lessons/{id}/slides`. */
+  slides_url: string;
+  progress: LessonProgress;
   position: number;
   title: string;
   chapter_slug: string;
@@ -316,6 +334,7 @@ export type LessonEdit = Partial<
     | "hidden_slides"
     | "extra_slides"
     | "class_id"
+    | "audience"
   >
 >;
 
@@ -330,6 +349,183 @@ export type NewLesson = {
 };
 
 export type ClassEdit = { name?: string; description?: string; default_tier?: Tier | null };
+
+/* ------------------------------------------------------------------------
+   Teaching v2: accounts, sharing, progress, and the dashboards.
+   ------------------------------------------------------------------------ */
+
+/** `class`: every student in the lesson's class. `selected`: only its members. */
+export type Audience = "class" | "selected";
+
+export type MemberRef = { id: number; name: string; username: string };
+
+export type StudentRef = MemberRef;
+
+export type ProblemStatus = "attempted" | "solved" | "stuck";
+
+export type ProgressState = "not_started" | "in_progress" | "completed";
+
+/** How far one student has got with one lesson. */
+export type LessonProgress = {
+  percent: number;
+  state: ProgressState;
+  needs_help: boolean;
+  sections_total: number;
+  problems_total: number;
+  /** Ids of the sections the student has marked read. */
+  sections_done: string[];
+  /** Problem ref to the student's own status for it. Unmarked problems are absent. */
+  problems: Record<ProblemRef, ProblemStatus>;
+  slides_seen: number;
+  slides_total: number;
+  first_opened_at: string | null;
+  last_opened_at: string | null;
+  completed_at: string | null;
+  /** The latest of any of the above. */
+  last_activity_at: string | null;
+};
+
+export type ProgressSummary = {
+  students: number;
+  not_started: number;
+  in_progress: number;
+  completed: number;
+  needs_help: number;
+  average_percent: number;
+};
+
+export type LessonListItem = {
+  id: number;
+  title: string;
+  chapter_slug: string;
+  chapter_title: string;
+  tier: Tier;
+  status: LessonStatus;
+  scheduled_on: string | null;
+  class_id: number | null;
+  class_name: string | null;
+  audience: Audience;
+  share_code: string;
+  share_url: string;
+  members: MemberRef[];
+  progress_summary: ProgressSummary;
+  created_at: string;
+  updated_at: string;
+};
+
+export type NewLessonV2 = {
+  chapter_slug: string;
+  tier?: Tier;
+  title?: string;
+  class_id?: number | null;
+  audience?: Audience;
+  member_ids?: number[];
+  status?: LessonStatus;
+  scheduled_on?: string | null;
+  duration_minutes?: number | null;
+  objectives?: string;
+  student_notes?: string;
+  sections?: string[] | null;
+  problems?: ProblemRef[] | null;
+};
+
+export type LessonProgressReport = {
+  lesson_id: number;
+  items: { sections: { id: string; title: string }[]; problems: { ref: ProblemRef; title: string }[] };
+  students: { student: StudentRef; progress: LessonProgress }[];
+};
+
+export type StudentSummary = StudentRef & {
+  email: string;
+  /** Whether the student signed up on this site, so a teacher can reset their password. */
+  local_account: boolean;
+  classes: { id: number; name: string }[];
+  lessons_assigned: number;
+  lessons_completed: number;
+  lessons_in_progress: number;
+  average_percent: number;
+  needs_help: number;
+  last_activity_at: string | null;
+  joined_at: string;
+};
+
+export type StudentDetail = StudentSummary & {
+  lessons: {
+    lesson: Pick<LessonListItem, "id" | "title" | "chapter_title" | "status" | "scheduled_on" | "class_id" | "class_name">;
+    tier: Tier;
+    progress: LessonProgress;
+    /** Titles for the items in `progress`, so the teacher sees names rather than ids. */
+    items: { sections: { id: string; title: string }[]; problems: { ref: ProblemRef; title: string }[] };
+  }[];
+  activity: ActivityItem[];
+};
+
+export type ActivityKind = "joined" | "opened" | "section" | "solved" | "attempted" | "stuck" | "completed";
+
+export type ActivityItem = {
+  at: string;
+  kind: ActivityKind;
+  student: StudentRef;
+  lesson: { id: number; title: string } | null;
+  class: { id: number; name: string } | null;
+  /** The section or problem title, when the kind names one. */
+  detail: string | null;
+};
+
+export type AttentionItem = {
+  kind: "stuck" | "inactive" | "not_started";
+  student: StudentRef;
+  lesson: { id: number; title: string } | null;
+  detail: string;
+  since: string | null;
+};
+
+export type TeacherDashboard = {
+  role: "teacher";
+  counts: {
+    students: number;
+    classes: number;
+    lessons_live: number;
+    lessons_draft: number;
+    needs_help: number;
+    average_percent: number;
+  };
+  needs_attention: AttentionItem[];
+  /** Live lessons that aren't taught yet, soonest first, undated last. */
+  upcoming: LessonListItem[];
+  /** Newest first, at most 30. */
+  activity: ActivityItem[];
+  classes: ClassSummary[];
+};
+
+export type StudentDashboard = {
+  role: "student";
+  /** The lesson to pick up next: the most recently opened unfinished one, else the next due. */
+  continue: StudentLesson | null;
+  lessons: StudentLesson[];
+  classes: { id: number; name: string; teacher_name: string }[];
+  stats: { assigned: number; completed: number; in_progress: number; average_percent: number };
+};
+
+export type Dashboard = TeacherDashboard | StudentDashboard;
+
+export type JoinPreview = {
+  kind: "class" | "lesson";
+  code: string;
+  title: string;
+  teacher_name: string;
+  chapter_title: string | null;
+  tier: Tier | null;
+  class_name: string | null;
+};
+
+export type JoinResult = {
+  kind: "class" | "lesson";
+  /** The lesson is still a draft, so it appears once the teacher publishes it. */
+  pending: boolean;
+  class: ClassSummary | null;
+  lesson: StudentLesson | null;
+};
 
 export const api = {
   chapters: () => request<{ parts: Part[]; tiers: TierInfo[] }>("/api/chapters"),
@@ -385,4 +581,34 @@ export const api = {
 
   myLessons: () => request<StudentLesson[]>("/api/me/lessons"),
   markDone: (id: number, done: boolean) => send<StudentLesson>("PUT", `/api/lessons/${id}/progress`, { done }),
+
+  // Accounts on this site.
+  register: (body: { username: string; name: string; password: string; code?: string }) =>
+    send<AuthState & { joined: JoinResult | null }>("POST", "/api/auth/register", body),
+  signInLocal: (body: { username: string; password: string }) => send<AuthState>("POST", "/api/auth/signin", body),
+  changePassword: (body: { current: string; new: string }) => send<void>("POST", "/api/auth/password", body),
+
+  // Share codes and links.
+  joinPreview: (code: string) => request<JoinPreview>(`/api/join/${encodeURIComponent(code)}`),
+  join: (code: string) => send<JoinResult>("POST", "/api/join", { code }),
+
+  // The teacher's lessons, standalone ones included.
+  allLessons: () => request<LessonListItem[]>("/api/lessons"),
+  createLesson: (body: NewLessonV2) => send<Lesson>("POST", "/api/lessons", body),
+  setMembers: (id: number, userIds: number[]) => send<Lesson>("PUT", `/api/lessons/${id}/members`, { user_ids: userIds }),
+  rotateShareCode: (id: number) => send<Lesson>("POST", `/api/lessons/${id}/share-code`),
+  lessonProgress: (id: number | string) => request<LessonProgressReport>(`/api/lessons/${id}/progress`),
+
+  // The teacher's students.
+  students: () => request<StudentSummary[]>("/api/students"),
+  student: (id: number | string) => request<StudentDetail>(`/api/students/${id}`),
+  resetPassword: (id: number) => send<{ password: string }>("POST", `/api/students/${id}/reset-password`),
+
+  // A student's own progress through a lesson.
+  openedLesson: (id: number) => send<LessonProgress>("POST", `/api/lessons/${id}/opened`),
+  markItem: (id: number, body: { kind: "section" | "problem"; item: string; status: "done" | ProblemStatus | null }) =>
+    send<LessonProgress>("PUT", `/api/lessons/${id}/items`, body),
+  slidesSeen: (id: number, seen: number) => send<LessonProgress>("PUT", `/api/lessons/${id}/slides`, { seen }),
+
+  dashboard: () => request<Dashboard>("/api/dashboard"),
 };

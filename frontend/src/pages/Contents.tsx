@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ReadMark from "../components/ReadMark";
 import { TierDot } from "../components/TierSwitch";
 import { TIERS, type Part, type Tier, type TierInfo } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
 import type { ReadMap } from "../lib/progress";
 
@@ -24,10 +25,35 @@ export default function Contents({
   const done = chapters.filter((chapter) => read[chapter.slug]).length;
   const nextNumber = next ? chapters.indexOf(next) + 1 : 0;
   const tierLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? tier;
+  const { user } = useAuth();
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
+        {user && (
+          <Link
+            to="/dashboard"
+            className="group mb-8 flex items-center gap-3 rounded-lg bg-chrome px-4 py-3 shadow-[inset_0_0_0_1px_var(--rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold text-ink">
+                Welcome back, {(user.name || user.username).trim().split(/\s+/)[0]}
+              </span>
+              <span className="block text-[13px] leading-snug text-ink-3">
+                {user.role === "teacher"
+                  ? "Your lessons, your students, and who needs help are on your dashboard."
+                  : "Your lessons, your progress, and your slides are on your dashboard."}
+              </span>
+            </span>
+            <span className="btn btn-primary shrink-0">
+              Dashboard
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </span>
+          </Link>
+        )}
+
         <header>
           <h1 className="font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink sm:text-[2.5rem]">
             Statistics, four times over

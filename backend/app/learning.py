@@ -1,0 +1,131 @@
+"""A student's progress through a lesson, and the teacher's report on it.
+
+A student records their own progress: opening a lesson, marking a section
+read, marking a problem attempted, solved, or one they're stuck on, and how
+far through the slides they got. Each write answers with the lesson's
+`LessonProgress`, so the page shows the new percent without another request.
+
+A student can only mark what they see. A lesson they can't see answers 404,
+and an item outside their tier and the teacher's selection answers 422.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import Field
+
+from . import classes, db, progress
+from .auth import User, require_teacher, require_user
+
+router = APIRouter(prefix="/api")
+
+
+class ItemMark(classes.Body):
+    kind: Literal["section", "problem"]
+    item: str = Field(min_length=1, max_length=200)
+    status: Literal["done", "attempted", "solved", "stuck"] | None = None
+
+
+class SlidesSeen(classes.Body):
+    seen: int = Field(ge=0, le=10_000)
+
+
+def _touch(conn: sqlite3.Connection, lesson_id: int, user_id: int, seen: int = 0) -> None:
+    """Record that a student has the lesson open, and the furthest slide they reached."""
+    stamp = db.now()
+    conn.execute(
+        """
+        INSERT INTO lesson_activity (lesson_id, user_id, first_opened_at, last_opened_at, slides_seen)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (lesson_id, user_id) DO UPDATE SET
+            first_opened_at = COALESCE(first_opened_at, excluded.first_opened_at),
+            last_opened_at = excluded.last_opened_at,
+            slides_seen = MAX(slides_seen, excluded.slides_seen)
+        """,
+        (lesson_id, user_id, stamp, stamp, seen),
+    )
+
+
+@router.post("/lessons/{lesson_id}/opened")
+def opened(
+    lesson_id: int, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
+) -> dict[str, Any]:
+    classes.student_lesson(conn, user, lesson_id)
+    _touch(conn, lesson_id, user.id)
+    return classes.student_lesson(conn, user, lesson_id)["progress"]
+
+
+@router.put("/lessons/{lesson_id}/items")
+def mark_item(
+    lesson_id: int,
+    body: ItemMark,
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Mark one section or problem, or clear its mark with a null status."""
+    lesson = classes.student_lesson(conn, user, lesson_id)
+    chapter = classes._chapters().get(lesson["chapter_slug"])
+    sections, problems = progress.item_lists(chapter, lesson["tier"], lesson["sections"], lesson["problems"])
+    if body.item not in (sections if body.kind == "section" else problems):
+        raise HTTPException(status_code=422, detail=f"This lesson has no {body.kind} {body.item} for you")
+    allowed = progress.SECTION_STATUSES if body.kind == "section" else progress.PROBLEM_STATUSES
+    if body.status is not None and body.status not in allowed:
+        raise HTTPException(status_code=422, detail=f"A {body.kind} can be marked {' or '.join(allowed)}")
+    if body.status is None:
+        conn.execute(
+            "DELETE FROM item_progress WHERE lesson_id = ? AND user_id = ? AND kind = ? AND item = ?",
+            (lesson_id, user.id, body.kind, body.item),
+        )
+    else:
+        conn.execute(
+            """
+            INSERT INTO item_progress (lesson_id, user_id, kind, item, status, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (lesson_id, user_id, kind, item) DO UPDATE SET
+                status = excluded.status, updated_at = excluded.updated_at
+            """,
+            (lesson_id, user.id, body.kind, body.item, body.status, db.now()),
+        )
+    return classes.student_lesson(conn, user, lesson_id)["progress"]
+
+
+@router.put("/lessons/{lesson_id}/slides")
+def slides_seen(
+    lesson_id: int,
+    body: SlidesSeen,
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Record the furthest slide reached, counting from 1. A lower number keeps the furthest."""
+    lesson = classes.student_lesson(conn, user, lesson_id)
+    seen = min(body.seen, lesson["progress"]["slides_total"])
+    _touch(conn, lesson_id, user.id, seen)
+    return classes.student_lesson(conn, user, lesson_id)["progress"]
+
+
+@router.get("/lessons/{lesson_id}/progress")
+def lesson_progress(
+    lesson_id: int, user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
+) -> dict[str, Any]:
+    """Every student a lesson reaches, with their progress through it.
+
+    `items` covers the lesson at its own tier, then anything a student sees
+    at another tier or as an extra problem, so each column has a title.
+    """
+    row = classes.teacher_lesson(conn, user, lesson_id)
+    chapter = classes._chapters().get(row["chapter_slug"])
+    seats = progress.roster(conn, [row])[lesson_id]
+    sections, problems = progress.item_lists(
+        chapter, row["tier"], db.loads(row["sections"]), db.loads(row["problems"])
+    )
+    for seat in seats:
+        sections += [s for s in seat.sections if s not in sections]
+        problems += [p for p in seat.problems if p not in problems]
+    return {
+        "lesson_id": lesson_id,
+        "items": progress.item_titles(chapter, row["tier"], sections, problems),
+        "students": [{"student": seat.student, "progress": seat.progress} for seat in seats],
+    }

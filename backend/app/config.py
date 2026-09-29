@@ -16,8 +16,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import AliasChoices, Field, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -75,6 +76,16 @@ class Settings(BaseSettings):
     dev_login: bool = False
 
     session_days: int = 14
+
+    # Who may create an account on this site: anyone (`open`), only someone
+    # with a class or lesson code (`invite`), or no one (`off`). Teachers sign
+    # in through the provider whatever this says.
+    registration: Literal["open", "invite", "off"] = "open"
+
+    @field_validator("registration", mode="before")
+    @classmethod
+    def _registration_case(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
 
     @model_validator(mode="after")
     def _no_dev_login_in_production(self) -> Settings:

@@ -108,8 +108,11 @@ STATS_DEV_LOGIN=1 .venv/bin/uvicorn backend.app.main:app --reload --port 8000
 ```
 
 **Sign in** then asks for any username and a role. Dev login stays off when
-`STATS_PUBLIC_URL` is HTTPS, so it can't be left on in production. For more
-information about roles, classes, and slides, see
+`STATS_PUBLIC_URL` is HTTPS, so it can't be left on in production. Students
+can also register an account on this site at `/register`, with or without dev
+login. `STATS_REGISTRATION` controls who can register: `open` (the default) lets
+anyone, `invite` needs a class or lesson code, and `off` lets no one. For more
+information about roles, accounts, sharing, progress, and slides, see
 [docs/TEACHING.md](docs/TEACHING.md).
 
 To run the backend's tests, run the following commands:
@@ -239,12 +242,14 @@ fast-forward pull there, and a rebuild. The script waits until `/api/health`
 reports the commit it pushed.
 
 The one piece of state is `~/docs/deployments/stats/data` on the VM: the
-SQLite database of accounts, sessions, classes, and lesson plans. Git ignores
-it, so a deploy leaves it alone, and the deploy script hands it to the
-container's user, uid 10001. Sign-in settings live in `.env` beside
-`compose.yaml`, mode 600. Without that file the site runs with sign-in off. For
-the variables and the identity provider's side, see
-[Sign-in](docs/TEACHING.md#sign-in).
+SQLite database of accounts, sessions, classes, lessons, and progress. Git
+ignores it, so a deploy leaves it alone, and the deploy script hands it to the
+container's user, uid 10001. The schema migrates itself when the container
+starts, so copy `data` before you deploy a release that changes it. Sign-in
+settings live in `.env` beside `compose.yaml`, mode 600. Without that file,
+teachers can't sign in, and students can still register unless
+`STATS_REGISTRATION` is `off`. For the variables and the identity provider's
+side, see [Sign-in](docs/TEACHING.md#sign-in).
 
 The PDF editions are built on the deploying machine, because printing them
 needs Chrome and the VM doesn't have the disk or memory to spare. The deploy

@@ -19,7 +19,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
-from backend.app import auth
+from backend.app import auth, db
 from backend.app.config import get_settings
 from backend.app.main import app
 
@@ -140,7 +140,9 @@ def test_callback_maps_groups_to_roles(provider: Provider, groups: list[str], ro
     user = client.get("/api/auth/me").json()["user"]
     assert user["role"] == role and user["is_admin"] is is_admin
     assert user["email"] == "priya@example.test" and user["username"] == "priya"
-    assert client.post("/api/auth/logout").json() == {"logout_url": f"{ISSUER}/logout"}
+    # Signing out is local: the provider's session is left alone.
+    assert client.post("/api/auth/logout").json() == {"logout_url": None}
+    assert client.get("/api/auth/me").json()["user"] is None
 
 
 def test_role_is_recomputed_on_every_sign_in(provider: Provider) -> None:
@@ -154,25 +156,90 @@ def test_role_is_recomputed_on_every_sign_in(provider: Provider) -> None:
 def test_callback_rejects_a_wrong_nonce(provider: Provider) -> None:
     provider.forged_nonce = "not-the-nonce"
     client, callback = sign_in(provider)
-    assert callback.headers["location"] == "/?signin_error=id_token"
+    assert callback.headers["location"] == "/signin?error=id_token"
     assert client.get("/api/auth/me").json()["user"] is None
 
 
 def test_callback_rejects_a_wrong_audience(provider: Provider) -> None:
     provider.claims = {"aud": "someone-else"}
     _, callback = sign_in(provider)
-    assert callback.headers["location"] == "/?signin_error=id_token"
+    assert callback.headers["location"] == "/signin?error=id_token"
 
 
-def test_callback_rejects_a_replayed_state(provider: Provider) -> None:
-    client = TestClient(app, base_url="https://testserver")
+def start_login(client: TestClient, provider: Provider) -> str:
+    """Begin a sign-in without a `next`, and return its state."""
     login = client.get("/api/auth/login", follow_redirects=False)
     query = {k: v[0] for k, v in parse_qs(urlsplit(login.headers["location"]).query).items()}
     provider.challenge, provider.nonce = query["code_challenge"], query["nonce"]
-    first = client.get("/api/auth/callback", params={"code": "c", "state": query["state"]}, follow_redirects=False)
-    assert first.headers["location"] == "/"
-    again = client.get("/api/auth/callback", params={"code": "c", "state": query["state"]}, follow_redirects=False)
-    assert again.headers["location"] == "/?signin_error=expired"
+    return query["state"]
+
+
+def test_replayed_callback_with_a_session_goes_to_the_dashboard(provider: Provider) -> None:
+    client = TestClient(app, base_url="https://testserver")
+    state = start_login(client, provider)
+    first = client.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    # With no `next`, sign-in lands on the dashboard.
+    assert first.headers["location"] == "/dashboard"
+    again = client.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert again.headers["location"] == "/dashboard"
+    assert client.get("/api/auth/me").json()["user"]["username"] == "priya"
+
+
+def test_replayed_callback_without_a_session_fails(provider: Provider) -> None:
+    client = TestClient(app, base_url="https://testserver")
+    state = start_login(client, provider)
+    client.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    stranger = TestClient(app, base_url="https://testserver")
+    again = stranger.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert again.headers["location"] == "/signin?error=expired"
+
+
+def test_pending_sign_in_lasts_thirty_minutes(provider: Provider) -> None:
+    client = TestClient(app, base_url="https://testserver")
+    state = start_login(client, provider)
+    with db.connect(get_settings()) as conn:
+        conn.execute("UPDATE auth_requests SET created_at = ?", (db.later(minutes=-29),))
+    ok = client.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert ok.headers["location"] == "/dashboard"
+
+    late = TestClient(app, base_url="https://testserver")
+    state = start_login(late, provider)
+    with db.connect(get_settings()) as conn:
+        conn.execute("UPDATE auth_requests SET created_at = ?", (db.later(minutes=-31),))
+    expired = late.get("/api/auth/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert expired.headers["location"] == "/signin?error=expired"
+
+
+def test_discovery_and_jwks_retry_once(provider: Provider, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"discovery": 0, "jwks": 0}
+
+    def flaky(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/.well-known/openid-configuration":
+            calls["discovery"] += 1
+            if calls["discovery"] == 1:
+                raise httpx.ConnectError("refused", request=request)
+        return provider.handle(request)
+
+    def flaky_jwks(self: jwt.PyJWKClient) -> dict:
+        calls["jwks"] += 1
+        if calls["jwks"] == 1:
+            raise jwt.PyJWKClientConnectionError("refused")
+        return provider.jwks
+
+    monkeypatch.setattr(auth, "http_client", lambda: httpx.Client(transport=httpx.MockTransport(flaky)))
+    monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", flaky_jwks)
+    _, callback = sign_in(provider)
+    assert callback.headers["location"] == "/teach"
+    assert calls == {"discovery": 2, "jwks": 2}
+
+
+def test_discovery_gives_up_after_two_failures(provider: Provider, monkeypatch: pytest.MonkeyPatch) -> None:
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    monkeypatch.setattr(auth, "http_client", lambda: httpx.Client(transport=httpx.MockTransport(down)))
+    response = TestClient(app).get("/api/auth/login", follow_redirects=False)
+    assert response.headers["location"] == "/signin?error=provider"
 
 
 def test_provider_errors_are_not_echoed(provider: Provider) -> None:
@@ -182,7 +249,7 @@ def test_provider_errors_are_not_echoed(provider: Provider) -> None:
         params={"error": "access_denied", "error_description": "<script>"},
         follow_redirects=False,
     )
-    assert response.headers["location"] == "/?signin_error=denied"
+    assert response.headers["location"] == "/signin?error=denied"
 
 
 @pytest.mark.parametrize("target", ["//evil.example/x", "/\\evil.example", "https://evil.example", "/ok path"])

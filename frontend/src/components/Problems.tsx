@@ -7,6 +7,9 @@ const LETTERS = "ABCDE";
 
 type Part = "hint" | "answer" | "solution";
 
+/** Extra controls for one problem's card, such as a student's own status for it. */
+export type ProblemFooter = (kind: "classwork" | "homework", index: number) => ReactNode;
+
 /**
  * The classwork and homework at the end of a tier.
  *
@@ -15,7 +18,7 @@ type Part = "hint" | "answer" | "solution";
  * reader's to attempt first, so the hint, the answer, and the working open
  * one at a time: a reader can check a number without reading how to get it.
  */
-export default function Problems({ problems }: { problems: TierProblems }) {
+export default function Problems({ problems, footer }: { problems: TierProblems; footer?: ProblemFooter }) {
   return (
     <>
       <ProblemSet
@@ -24,6 +27,7 @@ export default function Problems({ problems }: { problems: TierProblems }) {
         lead="Worked in full. Try each one on paper before you open the solution."
         problems={problems.classwork}
         parts={["solution"]}
+        footer={footer && ((index) => footer("classwork", index))}
       />
       <ProblemSet
         id="homework"
@@ -31,6 +35,7 @@ export default function Problems({ problems }: { problems: TierProblems }) {
         lead="Attempt each one on paper first. Check your answer, and read the working only if you need it."
         problems={problems.homework}
         parts={["hint", "answer", "solution"]}
+        footer={footer && ((index) => footer("homework", index))}
       />
     </>
   );
@@ -42,12 +47,14 @@ function ProblemSet({
   lead,
   problems,
   parts,
+  footer,
 }: {
   id: string;
   title: string;
   lead: string;
   problems: Problem[];
   parts: Part[];
+  footer?: (index: number) => ReactNode;
 }) {
   if (problems.length === 0) return null;
   return (
@@ -63,14 +70,14 @@ function ProblemSet({
       <p className="mb-5 text-[14px] text-ink-3">{lead}</p>
       <ol className="space-y-4">
         {problems.map((problem, index) => (
-          <ProblemCard key={index} n={index + 1} problem={problem} parts={parts} />
+          <ProblemCard key={index} n={index + 1} problem={problem} parts={parts} footer={footer?.(index)} />
         ))}
       </ol>
     </section>
   );
 }
 
-function ProblemCard({ n, problem, parts }: { n: number; problem: Problem; parts: Part[] }) {
+function ProblemCard({ n, problem, parts, footer }: { n: number; problem: Problem; parts: Part[]; footer?: ReactNode }) {
   const [open, setOpen] = useState<Set<Part>>(new Set());
   const offered = parts.filter((part) => part !== "hint" || problem.hint);
 
@@ -142,6 +149,7 @@ function ProblemCard({ n, problem, parts }: { n: number; problem: Problem; parts
           <Markdown variant="plain">{problem.solution}</Markdown>
         </Reveal>
       )}
+      {footer && <div className="mt-3 border-t border-rule pt-3 sm:pl-8">{footer}</div>}
     </li>
   );
 }

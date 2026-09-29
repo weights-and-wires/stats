@@ -1,8 +1,8 @@
 """Shared fixtures: a fresh data directory and dev sign-in for every test.
 
-Settings are cached with `lru_cache`, and the schema is brought up once per
-path, so both caches are cleared around each test. Otherwise one test's data
-directory would leak into the next.
+Settings are cached with `lru_cache`, the schema is brought up once per path,
+and failed sign-ins are counted in memory, so all three are cleared around
+each test. Otherwise one test's state would leak into the next.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import auth, db
+from backend.app import accounts, auth, db
 from backend.app.config import get_settings
 from backend.app.main import app
 
@@ -24,6 +24,7 @@ def _reset() -> None:
     get_settings.cache_clear()
     db.reset_ready()
     auth.reset_provider_cache()
+    accounts.reset_rate_limits()
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +32,7 @@ def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pat
     data = tmp_path / "data"
     monkeypatch.setenv("STATS_DATA_DIR", str(data))
     monkeypatch.setenv("STATS_DEV_LOGIN", "1")
-    for name in ("STATS_OIDC_ISSUER", "STATS_OIDC_CLIENT_SECRET", "STATS_PUBLIC_URL"):
+    for name in ("STATS_OIDC_ISSUER", "STATS_OIDC_CLIENT_SECRET", "STATS_PUBLIC_URL", "STATS_REGISTRATION"):
         monkeypatch.delenv(name, raising=False)
     _reset()
     yield data

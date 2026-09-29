@@ -2,7 +2,10 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Markdown from "../../components/Markdown";
+import Problems from "../../components/Problems";
 import { TIER_LABEL } from "../../components/TierSwitch";
+import MemberPicker from "../../components/teach/MemberPicker";
+import TeachNav from "../../components/teach/TeachNav";
 import {
   ConfirmButton,
   Empty,
@@ -11,36 +14,47 @@ import {
   Field,
   Loading,
   Page,
+  ProgressBar,
+  ProgressChip,
   RequireRole,
   STATUSES,
   StatusChip,
   Tabs,
   TierSelect,
   TierTag,
+  formatDate,
   loadChapter,
   plural,
+  relativeTime,
   statusLabel,
   useLoad,
 } from "../../components/teach/kit";
+import { ProblemMark, needHelp } from "../../components/teach/progress";
+import { ShareCard, audienceText } from "../../components/teach/share";
 import {
   api,
   TIERS,
   type Chapter,
+  type ClassSummary,
   type ExtraSlide,
   type Lesson,
   type LessonEdit,
+  type MemberRef,
   type Slide,
-  type Student,
+  type StudentSummary,
   type Tailoring,
   type Tier,
 } from "../../lib/api";
-import { deckOrder, problemRef, type ProblemKind } from "../../lib/lessons";
+import { deckOrder, pickSections, problemRef, problemsFor, type ProblemKind } from "../../lib/lessons";
 import { KIND_LABEL, sections as readSections } from "../../lib/outline";
 
-type Tab = "details" | "content" | "slides" | "tailoring";
+type Tab = "progress" | "plan" | "slides" | "students";
 
-/** The parts of a lesson this page edits and saves together. */
-type Draft = Required<Omit<LessonEdit, "class_id">>;
+/**
+ * The parts of a lesson this page edits and saves together. Who the lesson is
+ * for saves as soon as it changes, the way tailoring does, so it isn't here.
+ */
+type Draft = Required<Omit<LessonEdit, "class_id" | "audience">>;
 
 function draftOf(lesson: Lesson): Draft {
   return {
@@ -69,8 +83,10 @@ function changes(base: Draft, draft: Draft): LessonEdit {
 }
 
 /**
- * One lesson, edited: when and at what level, what it teaches, the problems
- * it sets, its slides, and how it differs for particular students.
+ * One lesson. The top of the page is what a teacher does most: share the
+ * link, publish a draft, and present. Below it, four tabs: how each student
+ * is doing, what the lesson teaches, its slides, and who it's for, including
+ * how it differs for particular students.
  */
 export default function LessonEditor() {
   return (
@@ -98,16 +114,18 @@ function EditorBody({
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const raw = params.get("tab");
-  const tab: Tab = raw === "content" || raw === "slides" || raw === "tailoring" ? raw : "details";
+  const tab: Tab = raw === "plan" || raw === "slides" || raw === "students" ? raw : "progress";
+  const previewing = params.get("view") === "preview";
 
   const [base, setBase] = useState<Draft>(() => draftOf(lesson));
   const [draft, setDraft] = useState<Draft>(base);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [savedAt, setSavedAt] = useState(0);
+  const [sharing, setSharing] = useState<"rotate" | "publish" | null>(null);
+  const [shareError, setShareError] = useState<unknown>(null);
 
   const chapter = useLoad(() => loadChapter(lesson.chapter_slug), [lesson.chapter_slug]);
-  const cls = useLoad(() => api.teacherClass(lesson.class_id), [lesson.class_id]);
   const deck = useLoad(() => api.slides(lesson.chapter_slug, draft.tier), [lesson.chapter_slug, draft.tier]);
 
   const edit = changes(base, draft);
@@ -127,6 +145,13 @@ function EditorBody({
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
+  function show(next: Tab, view?: "preview") {
+    const out: Record<string, string> = {};
+    if (next !== "progress") out.tab = next;
+    if (view) out.view = view;
+    setParams(out, { replace: true });
+  }
+
   async function save() {
     setSaving(true);
     setError(null);
@@ -144,10 +169,38 @@ function EditorBody({
     }
   }
 
+  /** Publishing saves the status alone and leaves any other unsaved edit as it is. */
+  async function publish() {
+    setSharing("publish");
+    setShareError(null);
+    try {
+      const saved = await api.updateLesson(lesson.id, { status: "planned" });
+      setLesson(saved);
+      setBase((current) => ({ ...current, status: saved.status }));
+      setDraft((current) => ({ ...current, status: saved.status }));
+    } catch (caught) {
+      setShareError(caught);
+    } finally {
+      setSharing(null);
+    }
+  }
+
+  async function rotate() {
+    setSharing("rotate");
+    setShareError(null);
+    try {
+      setLesson(await api.rotateShareCode(lesson.id));
+    } catch (caught) {
+      setShareError(caught);
+    } finally {
+      setSharing(null);
+    }
+  }
+
   async function remove() {
     try {
       await api.deleteLesson(lesson.id);
-      navigate(`/teach/classes/${lesson.class_id}`, { replace: true });
+      navigate(lesson.class_id === null ? "/teach" : `/teach/classes/${lesson.class_id}`, { replace: true });
     } catch (caught) {
       setError(caught);
     }
@@ -155,107 +208,143 @@ function EditorBody({
 
   const available = chapter.data?.available ?? [lesson.tier];
   const body = chapter.data?.tiers[draft.tier];
+  const isDraft = lesson.status === "draft";
 
   return (
     <Page wide>
+      <TeachNav />
       <nav aria-label="Breadcrumb" className="flex flex-wrap text-[13px] text-ink-3">
         <Link to="/teach" className="hover:text-ink">
-          Teach
+          Lessons
         </Link>
-        <span className="mx-1.5 text-ink-4">/</span>
-        <Link to={`/teach/classes/${lesson.class_id}`} className="hover:text-ink">
-          {cls.data?.name ?? "Class"}
-        </Link>
-        <span className="mx-1.5 text-ink-4">/</span>
-        <span className="text-ink-2">Lesson {lesson.position + 1}</span>
+        {lesson.class_id !== null && (
+          <>
+            <span className="mx-1.5 text-ink-4">/</span>
+            <Link to={`/teach/classes/${lesson.class_id}`} className="hover:text-ink">
+              {lesson.class_name ?? "Class"}
+            </Link>
+          </>
+        )}
       </nav>
 
       <header className="mt-2 flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="font-serif text-[1.8rem] font-semibold leading-tight tracking-[-0.015em] text-ink">
             {draft.title || lesson.chapter_title}
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
+            <StatusChip status={lesson.status} />
             <Link to={`/chapters/${lesson.chapter_slug}`} className="hover:text-ink">
               {lesson.chapter_title}
             </Link>
             <span className="text-ink-4">·</span>
             <TierTag tier={draft.tier} />
             <span className="text-ink-4">·</span>
-            <StatusChip status={draft.status} />
+            <span>{audienceText(lesson)}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/teach/lessons/${lesson.id}/present`}
-            className="btn btn-primary"
+            className="btn btn-secondary"
             title={dirty ? "Presents the saved lesson. Save first to include your changes." : undefined}
           >
             Present
           </Link>
-          <ConfirmButton label="Delete" confirm="Delete this lesson?" onConfirm={remove} />
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-pressed={previewing}
+            onClick={() => show(tab, previewing ? undefined : "preview")}
+          >
+            {previewing ? "Back to editing" : "Preview as student"}
+          </button>
         </div>
       </header>
 
-      <div className="mt-6">
-        <Tabs
-          label="Lesson"
-          value={tab}
-          onChange={(next) => setParams(next === "details" ? {} : { tab: next }, { replace: true })}
-          tabs={[
-            { id: "details", label: "Details" },
-            { id: "content", label: "Content" },
-            { id: "slides", label: "Slides" },
-            { id: "tailoring", label: "Tailoring", count: lesson.tailoring.length || undefined },
-          ]}
+      {isDraft && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-[color-mix(in_oklab,var(--warn)_9%,var(--raise))] px-4 py-3 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--warn)_30%,transparent)]">
+          <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink-2">
+            <span className="font-medium text-ink">This lesson is a draft.</span> Students who open the link join it, but
+            they see it only after you publish it.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={publish} disabled={sharing !== null}>
+            {sharing === "publish" ? "Publishing…" : "Publish"}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-4">
+        <ShareCard
+          url={lesson.share_url}
+          code={lesson.share_code}
+          title={lesson.title}
+          onRotate={rotate}
+          rotating={sharing === "rotate"}
+          error={shareError}
         />
       </div>
 
-      <div className="mt-5 pb-20">
-        {tab === "details" && (
-          <Details
-            draft={draft}
-            set={set}
-            setDraft={setDraft}
-            available={available}
-            lesson={lesson}
-            chapter={chapter.data}
-          />
-        )}
-        {tab === "content" &&
-          (chapter.error && !chapter.data ? (
-            <Failure error={chapter.error} onRetry={chapter.reload} />
-          ) : !chapter.data ? (
-            <Loading label="Loading the chapter…" />
-          ) : !body ? (
-            <Empty title={`This chapter isn't written at the ${TIER_LABEL[draft.tier].toLowerCase()} level`}>
-              Pick another level on the Details tab.
-            </Empty>
-          ) : (
-            <Content chapter={chapter.data} tier={draft.tier} draft={draft} set={set} />
-          ))}
-        {tab === "slides" &&
-          (deck.error && !deck.data ? (
-            <Failure error={deck.error} onRetry={deck.reload} />
-          ) : !deck.data ? (
-            <Loading label="Loading the slides…" />
-          ) : (
-            <Slides derived={deck.data.slides} draft={draft} set={set} lessonId={lesson.id} dirty={dirty} />
-          ))}
-        {tab === "tailoring" &&
-          (cls.error && !cls.data ? (
-            <Failure error={cls.error} onRetry={cls.reload} />
-          ) : !cls.data ? (
-            <Loading label="Loading the students…" />
-          ) : (
-            <TailoringList
-              lesson={lesson}
-              students={cls.data.students}
-              chapter={chapter.data}
-              onChange={(tailoring) => setLesson((current) => ({ ...current, tailoring }))}
+      {previewing ? (
+        <div className="mt-6 pb-20">
+          <Preview lesson={lesson} draft={draft} chapter={chapter.data} dirty={dirty} />
+        </div>
+      ) : (
+        <>
+          <div className="mt-6">
+            <Tabs
+              label="Lesson"
+              value={tab}
+              onChange={(next) => show(next)}
+              tabs={[
+                { id: "progress", label: "Progress", count: lesson.progress_summary.students || undefined },
+                { id: "plan", label: "Plan" },
+                { id: "slides", label: "Slides" },
+                { id: "students", label: "Who it's for" },
+              ]}
             />
-          ))}
-      </div>
+          </div>
+
+          <div className="mt-5 pb-20">
+            {tab === "progress" && <ProgressTab lesson={lesson} onShowStudents={() => show("students")} />}
+            {tab === "plan" && (
+              <div className="space-y-10">
+                <Details
+                  draft={draft}
+                  set={set}
+                  setDraft={setDraft}
+                  available={available}
+                  lesson={lesson}
+                  chapter={chapter.data}
+                />
+                {chapter.error && !chapter.data ? (
+                  <Failure error={chapter.error} onRetry={chapter.reload} />
+                ) : !chapter.data ? (
+                  <Loading label="Loading the chapter…" />
+                ) : !body ? (
+                  <Empty title={`This chapter isn't written at the ${TIER_LABEL[draft.tier].toLowerCase()} level`}>
+                    Pick another level.
+                  </Empty>
+                ) : (
+                  <Content chapter={chapter.data} tier={draft.tier} draft={draft} set={set} />
+                )}
+                <div className="border-t border-rule pt-5">
+                  <ConfirmButton label="Delete lesson" confirm="Delete it, with all its progress?" onConfirm={remove} />
+                </div>
+              </div>
+            )}
+            {tab === "slides" &&
+              (deck.error && !deck.data ? (
+                <Failure error={deck.error} onRetry={deck.reload} />
+              ) : !deck.data ? (
+                <Loading label="Loading the slides…" />
+              ) : (
+                <Slides derived={deck.data.slides} draft={draft} set={set} lessonId={lesson.id} dirty={dirty} />
+              ))}
+            {tab === "students" && <Audience lesson={lesson} chapter={chapter.data} setLesson={setLesson} />}
+          </div>
+        </>
+      )}
 
       {/* The save bar covers the page's bottom edge only while there is something to save. */}
       {(dirty || error || savedAt > 0) && (
@@ -317,6 +406,482 @@ function SaveBar({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------
+   Progress.
+   ------------------------------------------------------------------------ */
+
+/**
+ * Every student against every section and problem. On a phone the table
+ * scrolls sideways with the names pinned, rather than squeezing the columns.
+ */
+function ProgressTab({ lesson, onShowStudents }: { lesson: Lesson; onShowStudents: () => void }) {
+  const report = useLoad(() => api.lessonProgress(lesson.id), [lesson.id]);
+
+  if (report.error && !report.data) return <Failure error={report.error} onRetry={report.reload} />;
+  if (!report.data) return <Loading label="Loading progress…" />;
+  const { items, students } = report.data;
+
+  if (students.length === 0) {
+    return (
+      <Empty title="No one has joined yet">
+        Send the share link. Students appear here as soon as they open it.
+        {lesson.class_id === null && (
+          <div className="mt-3">
+            <button type="button" className="btn btn-secondary" onClick={onShowStudents}>
+              Add students by name
+            </button>
+          </div>
+        )}
+      </Empty>
+    );
+  }
+
+  const rows = [...students].sort(
+    (a, b) =>
+      Number(b.progress.needs_help) - Number(a.progress.needs_help) ||
+      (a.student.name || a.student.username).localeCompare(b.student.name || b.student.username),
+  );
+  const count = (state: string) => students.filter((row) => row.progress.state === state).length;
+  const help = students.filter((row) => row.progress.needs_help).length;
+  const average = Math.round(students.reduce((sum, row) => sum + row.progress.percent, 0) / students.length);
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-3">
+        <span>
+          <span className="font-medium text-ink">{count("completed")}</span> of {plural(students.length, "student")} done
+        </span>
+        <span>{count("in_progress")} in progress</span>
+        <span>{count("not_started")} not started</span>
+        {help > 0 && <span className="font-medium text-bad">{needHelp(help)}</span>}
+        <span>Average {average}%</span>
+        <span className="flex-1" />
+        <button type="button" className="btn btn-ghost" onClick={report.reload} disabled={report.loading}>
+          {report.loading ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+
+      <div className="mt-3 overflow-x-auto overscroll-x-contain rounded-lg shadow-[inset_0_0_0_1px_var(--rule)]">
+        <table className="w-full border-collapse text-[12.5px]">
+          <thead>
+            <tr className="border-b border-rule-strong align-bottom">
+              <th scope="col" className="sticky left-0 z-10 min-w-36 bg-raise px-3 py-2 text-left font-medium text-ink-3">
+                Student
+              </th>
+              <th scope="col" className="min-w-32 px-2 py-2 text-left font-medium text-ink-3">
+                Progress
+              </th>
+              <th scope="col" className="px-2 py-2 text-left font-medium text-ink-3">
+                Last active
+              </th>
+              {items.sections.map((section, index) => (
+                <th
+                  key={section.id}
+                  scope="col"
+                  title={section.title}
+                  className={`w-16 min-w-16 px-1.5 py-2 text-left font-medium text-ink-3 ${index === 0 ? "border-l border-rule" : ""}`}
+                >
+                  <span className="block tabular-nums text-ink-4">§{index + 1}</span>
+                  <span className="line-clamp-2 text-[11px] font-normal leading-snug">
+                    <Markdown variant="inline">{section.title}</Markdown>
+                  </span>
+                </th>
+              ))}
+              {items.problems.map((problem, index) => (
+                <th
+                  key={problem.ref}
+                  scope="col"
+                  title={problem.title}
+                  className={`w-16 min-w-16 px-1.5 py-2 text-left font-medium text-ink-3 ${index === 0 ? "border-l border-rule" : ""}`}
+                >
+                  <span className="block tabular-nums text-ink-4">P{index + 1}</span>
+                  <span className="line-clamp-2 text-[11px] font-normal leading-snug">
+                    <Markdown variant="inline">{problem.title}</Markdown>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ student, progress }) => {
+              const read = new Set(progress.sections_done);
+              return (
+                <tr
+                  key={student.id}
+                  className={`border-b border-rule ${progress.needs_help ? "bg-[color-mix(in_oklab,var(--bad)_5%,transparent)]" : ""}`}
+                >
+                  <th scope="row" className="sticky left-0 z-10 max-w-48 bg-raise px-3 py-2 text-left font-medium">
+                    <Link to={`/teach/students/${student.id}`} className="block truncate text-ink hover:text-accent">
+                      {student.name || student.username}
+                    </Link>
+                    <span className="mt-0.5 block">
+                      <ProgressChip state={progress.state} needsHelp={progress.needs_help} />
+                    </span>
+                  </th>
+                  <td className="px-2 py-2">
+                    <ProgressBar percent={progress.percent} state={progress.state} />
+                    {progress.slides_total > 0 && (
+                      <span className="mt-0.5 block text-[11px] text-ink-4">
+                        Slide {progress.slides_seen} of {progress.slides_total}
+                      </span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-2 py-2 text-ink-3">{relativeTime(progress.last_activity_at)}</td>
+                  {items.sections.map((section, index) => (
+                    <td key={section.id} className={`px-1.5 py-2 ${index === 0 ? "border-l border-rule" : ""}`}>
+                      {read.has(section.id) ? (
+                        <span
+                          title={`${section.title}: read`}
+                          className="inline-flex size-5 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--good)_16%,transparent)] text-[11px] font-bold text-good"
+                        >
+                          <span aria-hidden>✓</span>
+                          <span className="sr-only">Read</span>
+                        </span>
+                      ) : (
+                        <ProblemMark status={null} title={`${section.title}: not read`} />
+                      )}
+                    </td>
+                  ))}
+                  {items.problems.map((problem, index) => (
+                    <td key={problem.ref} className={`px-1.5 py-2 ${index === 0 ? "border-l border-rule" : ""}`}>
+                      <ProblemMark status={progress.problems[problem.ref]} title={problem.title} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-4">
+        <span className="inline-flex items-center gap-1">
+          <ProblemMark status="solved" /> Solved or read
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <ProblemMark status="attempted" /> Attempted
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <ProblemMark status="stuck" /> Needs help
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <ProblemMark status={null} /> Not yet
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------
+   Preview.
+   ------------------------------------------------------------------------ */
+
+/** The lesson as a student at the lesson's own level sees it, unsaved edits included. */
+function Preview({
+  lesson,
+  draft,
+  chapter,
+  dirty,
+}: {
+  lesson: Lesson;
+  draft: Draft;
+  chapter: Chapter | null;
+  dirty: boolean;
+}) {
+  const body = chapter?.tiers[draft.tier];
+  const text = useMemo(() => (body ? pickSections(body.body, draft.sections) : ""), [body, draft.sections]);
+  const problems = useMemo(
+    () => (chapter ? problemsFor(chapter, draft.tier, draft.problems) : null),
+    [chapter, draft.tier, draft.problems],
+  );
+
+  if (!chapter) return <Loading label="Loading the chapter…" />;
+
+  return (
+    <div>
+      <p className="rounded-lg bg-chrome px-3.5 py-2.5 text-[13px] leading-snug text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]">
+        This is what a student sees at the {TIER_LABEL[draft.tier].toLowerCase()} level
+        {dirty ? ", with your unsaved changes" : ""}. A student you tailored the lesson for sees their own level and
+        note, and their slides leave out your speaker notes.
+      </p>
+
+      <article className="mx-auto mt-6 max-w-[42rem]">
+        <p className="text-[12.5px] text-ink-3">
+          {lesson.class_name ?? "Your lesson"}
+          {draft.scheduled_on ? ` · ${formatDate(draft.scheduled_on)}` : ""}
+        </p>
+        <h2 className="mt-1 font-serif text-[1.9rem] font-semibold leading-tight text-ink">
+          {draft.title || lesson.chapter_title}
+        </h2>
+        {draft.objectives.trim() && (
+          <div className="mt-4">
+            <p className="text-[12.5px] font-semibold text-ink-3">Objectives</p>
+            <Markdown variant="plain">{draft.objectives}</Markdown>
+          </div>
+        )}
+        {draft.student_notes.trim() && (
+          <div className="mt-4 rounded-lg bg-chrome px-4 py-3 shadow-[inset_0_0_0_1px_var(--rule)]">
+            <p className="text-[12.5px] font-semibold text-ink-3">From your teacher</p>
+            <Markdown variant="plain">{draft.student_notes}</Markdown>
+          </div>
+        )}
+        {!body ? (
+          <p className="mt-6 text-[14px] text-ink-3">This chapter isn't written at this level.</p>
+        ) : (
+          <div className="mt-6">
+            {draft.sections === null && chapter.opening && <Markdown variant="opening">{chapter.opening}</Markdown>}
+            <Markdown>{text}</Markdown>
+            {problems && (problems.classwork.length > 0 || problems.homework.length > 0) && <Problems problems={problems} />}
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------
+   Who it's for: the class, the members, and tailoring.
+   ------------------------------------------------------------------------ */
+
+/** A student the lesson reaches, with the default level their class gives them, if any. */
+type Target = { id: number; name: string; username: string; tier: Tier | null; member: boolean };
+
+function Audience({
+  lesson,
+  chapter,
+  setLesson,
+}: {
+  lesson: Lesson;
+  chapter: Chapter | null;
+  setLesson: (update: Lesson | ((current: Lesson) => Lesson)) => void;
+}) {
+  const classes = useLoad(() => api.classes().catch(() => [] as ClassSummary[]), []);
+  const students = useLoad(() => api.students().catch(() => [] as StudentSummary[]), []);
+  const cls = useLoad(
+    () => (lesson.class_id === null ? Promise.resolve(null) : api.teacherClass(lesson.class_id)),
+    [lesson.class_id],
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [adding, setAdding] = useState(false);
+
+  async function run(action: () => Promise<Lesson>) {
+    setBusy(true);
+    setError(null);
+    try {
+      setLesson(await action());
+    } catch (caught) {
+      setError(caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const candidates = useMemo(() => {
+    const byId = new Map<number, MemberRef & { classes?: { id: number; name: string }[] }>();
+    for (const student of students.data ?? []) byId.set(student.id, student);
+    for (const member of lesson.members) if (!byId.has(member.id)) byId.set(member.id, member);
+    return [...byId.values()].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username));
+  }, [students.data, lesson.members]);
+
+  const memberIds = lesson.members.map((member) => member.id);
+  const classStudents = lesson.audience === "class" ? (cls.data?.students ?? []) : [];
+  const targets: Target[] = [];
+  for (const student of classStudents) {
+    targets.push({
+      id: student.id,
+      name: student.name,
+      username: student.username,
+      tier: student.tier,
+      member: memberIds.includes(student.id),
+    });
+  }
+  for (const member of lesson.members) {
+    if (!targets.some((target) => target.id === member.id)) {
+      const inClass = cls.data?.students.find((student) => student.id === member.id);
+      targets.push({ ...member, tier: inClass?.tier ?? null, member: true });
+    }
+  }
+
+  return (
+    <div className="space-y-10">
+      <section aria-labelledby="audience-title">
+        <h2 id="audience-title" className="font-serif text-[1.2rem] font-semibold text-ink">
+          Who sees it
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] sm:items-start">
+          <Field label="Class" htmlFor="lesson-class" hint="A lesson without a class reaches only the students you add.">
+            <select
+              id="lesson-class"
+              value={lesson.class_id ?? ""}
+              disabled={busy || !classes.data}
+              onChange={(event) => {
+                const next = event.target.value ? Number(event.target.value) : null;
+                void run(() =>
+                  api.updateLesson(lesson.id, next === null ? { class_id: null, audience: "selected" } : { class_id: next }),
+                );
+              }}
+              className="field py-1.5!"
+            >
+              <option value="">No class</option>
+              {(classes.data ?? []).map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {lesson.class_id !== null && (
+            <fieldset>
+              <legend className="text-[12.5px] font-medium text-ink-3">In the class</legend>
+              <div className="mt-1 space-y-1.5">
+                {(
+                  [
+                    ["class", `Everyone in ${lesson.class_name ?? "the class"}`],
+                    ["selected", "Only the students listed below"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label key={value} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[14px] text-ink-2">
+                    <input
+                      type="radio"
+                      name="audience"
+                      checked={lesson.audience === value}
+                      disabled={busy}
+                      onChange={() => void run(() => api.updateLesson(lesson.id, { audience: value }))}
+                      className="size-4 accent-[var(--accent)]"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="members-title">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="members-title" className="font-serif text-[1.2rem] font-semibold text-ink">
+            {lesson.audience === "class" ? "Also shared with" : "Students"}
+          </h2>
+          <span className="text-[12.5px] tabular-nums text-ink-4">{lesson.members.length}</span>
+          <span className="flex-1" />
+          {candidates.length > 0 && (
+            <button type="button" className="btn btn-secondary" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
+              {adding ? "Done" : "Add or remove students"}
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-[12.5px] leading-snug text-ink-3">
+          Anyone who opens the share link is added here. They see the lesson even if they aren't in its class.
+        </p>
+        {adding ? (
+          <div className="mt-3">
+            <MemberPicker
+              students={candidates}
+              selected={memberIds}
+              disabled={busy}
+              onChange={(ids) => void run(() => api.setMembers(lesson.id, ids))}
+            />
+          </div>
+        ) : lesson.members.length === 0 ? (
+          <p className="mt-3 text-[13.5px] text-ink-3">
+            {candidates.length === 0 ? "No one yet. Send the share link to get started." : "No one yet."}
+          </p>
+        ) : (
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {lesson.members.map((member) => (
+              <li
+                key={member.id}
+                className="inline-flex items-center gap-1 rounded-full bg-chrome py-0.5 pl-3 pr-1 text-[13px] text-ink-2 shadow-[inset_0_0_0_1px_var(--rule)]"
+              >
+                <Link to={`/teach/students/${member.id}`} className="hover:text-accent">
+                  {member.name || member.username}
+                </Link>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={`Remove ${member.name || member.username}`}
+                  title="Remove"
+                  onClick={() => void run(() => api.setMembers(lesson.id, memberIds.filter((id) => id !== member.id)))}
+                  className="inline-flex size-6 items-center justify-center rounded-full text-ink-4 hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink"
+                >
+                  <span aria-hidden>×</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {error ? (
+          <div className="mt-2">
+            <ErrorLine error={error} />
+          </div>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="tailoring-title">
+        <h2 id="tailoring-title" className="font-serif text-[1.2rem] font-semibold text-ink">
+          Tailoring
+        </h2>
+        {cls.error && !cls.data ? (
+          <Failure error={cls.error} onRetry={cls.reload} />
+        ) : lesson.class_id !== null && !cls.data ? (
+          <Loading label="Loading the students…" />
+        ) : (
+          <TailoringList
+            lesson={lesson}
+            students={targets}
+            chapter={chapter}
+            onChange={(tailoring) => setLesson((current) => ({ ...current, tailoring }))}
+          />
+        )}
+      </section>
+    </div>
+  );
+}
+
+function TailoringList({
+  lesson,
+  students,
+  chapter,
+  onChange,
+}: {
+  lesson: Lesson;
+  students: Target[];
+  chapter: Chapter | null;
+  onChange: (tailoring: Tailoring[]) => void;
+}) {
+  if (students.length === 0) {
+    return (
+      <p className="mt-2 text-[13.5px] leading-snug text-ink-3">
+        Once students join, you can give any of them a different level, a note, or extra problems.
+      </p>
+    );
+  }
+  return (
+    <div>
+      <p className="mt-1 text-[12.5px] leading-snug text-ink-3">
+        Give a student a different level, a note of their own, extra problems, or leave the lesson out for them.
+        Changes here save as you make them.
+      </p>
+      <ul className="mt-3 border-t border-rule">
+        {students.map((student) => (
+          <TailoringRow
+            key={student.id}
+            lesson={lesson}
+            student={student}
+            chapter={chapter}
+            current={lesson.tailoring.find((entry) => entry.user_id === student.id) ?? null}
+            onSaved={(next) => {
+              const rest = lesson.tailoring.filter((entry) => entry.user_id !== student.id);
+              onChange(next ? [...rest, next] : rest);
+            }}
+          />
+        ))}
+      </ul>
     </div>
   );
 }
@@ -861,49 +1426,6 @@ function CustomSlideForm({
   );
 }
 
-/* ------------------------------------------------------------------------
-   Tailoring.
-   ------------------------------------------------------------------------ */
-
-function TailoringList({
-  lesson,
-  students,
-  chapter,
-  onChange,
-}: {
-  lesson: Lesson;
-  students: Student[];
-  chapter: Chapter | null;
-  onChange: (tailoring: Tailoring[]) => void;
-}) {
-  if (students.length === 0) {
-    return <Empty title="No students in this class yet">Once students join, you can change this lesson for any of them.</Empty>;
-  }
-  return (
-    <div>
-      <p className="text-[13px] leading-snug text-ink-3">
-        Give a student a different level, a note of their own, extra problems, or leave the lesson out for them.
-        Changes here save as you make them.
-      </p>
-      <ul className="mt-4 border-t border-rule">
-        {students.map((student) => (
-          <TailoringRow
-            key={student.id}
-            lesson={lesson}
-            student={student}
-            chapter={chapter}
-            current={lesson.tailoring.find((entry) => entry.user_id === student.id) ?? null}
-            onSaved={(next) => {
-              const rest = lesson.tailoring.filter((entry) => entry.user_id !== student.id);
-              onChange(next ? [...rest, next] : rest);
-            }}
-          />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function TailoringRow({
   lesson,
   student,
@@ -912,7 +1434,7 @@ function TailoringRow({
   onSaved,
 }: {
   lesson: Lesson;
-  student: Student;
+  student: Target;
   chapter: Chapter | null;
   current: Tailoring | null;
   onSaved: (next: Tailoring | null) => void;

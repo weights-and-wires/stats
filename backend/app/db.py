@@ -10,8 +10,16 @@ goes through `transaction`, so it commits before the handler returns rather
 than whenever FastAPI gets round to closing the dependency.
 
 The schema is versioned with `PRAGMA user_version`. `MIGRATIONS` is a list of
-steps applied in order, and each step is a list of statements. To change the
-schema, append a step. Never edit one that has shipped.
+steps applied in order, each in its own transaction. A step is a list of SQL
+statements, or a `Step` when it also needs Python, such as to generate codes,
+or needs foreign keys off, such as to rebuild a table. To change the schema,
+append a step. Never edit one that has shipped.
+
+Rebuilding a table means creating a copy, moving the rows, and dropping the
+original. With foreign keys on, that drop cascades and deletes every row that
+points at the table, so a rebuild runs with them off and checks them before
+it commits. SQLite ignores `PRAGMA foreign_keys` inside a transaction, which is
+why the runner sets it before `BEGIN`.
 """
 
 from __future__ import annotations
@@ -20,8 +28,9 @@ import json
 import secrets
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -30,7 +39,44 @@ from fastapi import Depends
 
 from .config import Settings, get_settings
 
-MIGRATIONS: list[list[str]] = [
+Statement = str | Callable[[sqlite3.Connection], None]
+
+
+@dataclass(frozen=True)
+class Step:
+    """A migration step that runs Python, or runs with foreign keys off.
+
+    `statements` run in order, and a callable runs with the connection. When
+    `foreign_keys` is false, enforcement is off for the step, and the step
+    fails unless `PRAGMA foreign_key_check` finds nothing before it commits.
+    """
+
+    statements: tuple[Statement, ...]
+    foreign_keys: bool = True
+
+
+# Join codes leave out 0, O, 1, I, and L, which read alike on a whiteboard.
+JOIN_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+JOIN_LENGTH = 6
+
+
+def _backfill_share_codes(conn: sqlite3.Connection) -> None:
+    """Give every lesson a share code that no class or other lesson holds.
+
+    Part of step 2, so it must not change once shipped. It reads only the
+    columns step 2 creates.
+    """
+    taken = {row[0] for row in conn.execute("SELECT join_code FROM classes")}
+    for (lesson_id,) in conn.execute("SELECT id FROM lessons_v2 ORDER BY id").fetchall():
+        while True:
+            code = "".join(secrets.choice(JOIN_ALPHABET) for _ in range(JOIN_LENGTH))
+            if code not in taken:
+                break
+        taken.add(code)
+        conn.execute("UPDATE lessons_v2 SET share_code = ? WHERE id = ?", (code, lesson_id))
+
+
+MIGRATIONS: list[list[str] | Step] = [
     [
         """
         CREATE TABLE users (
@@ -134,6 +180,104 @@ MIGRATIONS: list[list[str]] = [
         """,
         "CREATE INDEX progress_user ON progress (user_id)",
     ],
+    # Step 2: accounts on this site, standalone and shared lessons, and
+    # progress item by item.
+    Step(
+        foreign_keys=False,
+        statements=(
+            "ALTER TABLE users ADD COLUMN password_hash TEXT",
+            """
+            CREATE UNIQUE INDEX users_local_username ON users (lower(username))
+            WHERE sub LIKE 'local:%'
+            """,
+            # A lesson whose class is gone has no teacher to copy across, and
+            # nobody could reach it anyway, so it goes along with what hangs
+            # off it. Such rows exist only if a class was deleted by hand.
+            "DELETE FROM tailoring WHERE lesson_id IN (SELECT id FROM lessons WHERE class_id NOT IN (SELECT id FROM classes))",
+            "DELETE FROM progress WHERE lesson_id IN (SELECT id FROM lessons WHERE class_id NOT IN (SELECT id FROM classes))",
+            "DELETE FROM lessons WHERE class_id NOT IN (SELECT id FROM classes)",
+            """
+            CREATE TABLE lessons_v2 (
+                id INTEGER PRIMARY KEY,
+                teacher_id INTEGER NOT NULL REFERENCES users (id),
+                class_id INTEGER REFERENCES classes (id) ON DELETE CASCADE,
+                share_code TEXT UNIQUE NOT NULL,
+                audience TEXT NOT NULL DEFAULT 'class'
+                    CHECK (audience IN ('class', 'selected')),
+                position INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                chapter_slug TEXT NOT NULL,
+                tier TEXT NOT NULL,
+                scheduled_on TEXT,
+                duration_minutes INTEGER,
+                status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK (status IN ('draft', 'planned', 'taught')),
+                objectives TEXT NOT NULL DEFAULT '',
+                teacher_notes TEXT NOT NULL DEFAULT '',
+                student_notes TEXT NOT NULL DEFAULT '',
+                sections TEXT,
+                problems TEXT,
+                hidden_slides TEXT NOT NULL DEFAULT '[]',
+                extra_slides TEXT NOT NULL DEFAULT '[]',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+            # The placeholder share code is unique per row, and the Python
+            # step that follows replaces it.
+            """
+            INSERT INTO lessons_v2 (
+                id, teacher_id, class_id, share_code, audience, position, title,
+                chapter_slug, tier, scheduled_on, duration_minutes, status, objectives,
+                teacher_notes, student_notes, sections, problems, hidden_slides,
+                extra_slides, created_at, updated_at
+            )
+            SELECT l.id, c.teacher_id, l.class_id, 'pending-' || l.id, 'class', l.position,
+                   l.title, l.chapter_slug, l.tier, l.scheduled_on, l.duration_minutes,
+                   l.status, l.objectives, l.teacher_notes, l.student_notes, l.sections,
+                   l.problems, l.hidden_slides, l.extra_slides, l.created_at, l.updated_at
+            FROM lessons l JOIN classes c ON c.id = l.class_id
+            """,
+            _backfill_share_codes,
+            "DROP TABLE lessons",
+            "ALTER TABLE lessons_v2 RENAME TO lessons",
+            "CREATE INDEX lessons_class ON lessons (class_id, position)",
+            "CREATE INDEX lessons_teacher ON lessons (teacher_id)",
+            """
+            CREATE TABLE lesson_members (
+                lesson_id INTEGER NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+                added_at TEXT NOT NULL,
+                added_by TEXT NOT NULL CHECK (added_by IN ('teacher', 'link')),
+                PRIMARY KEY (lesson_id, user_id)
+            )
+            """,
+            "CREATE INDEX lesson_members_user ON lesson_members (user_id)",
+            """
+            CREATE TABLE item_progress (
+                lesson_id INTEGER NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+                kind TEXT NOT NULL CHECK (kind IN ('section', 'problem')),
+                item TEXT NOT NULL,
+                status TEXT NOT NULL CHECK (status IN ('done', 'attempted', 'solved', 'stuck')),
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (lesson_id, user_id, kind, item)
+            )
+            """,
+            "CREATE INDEX item_progress_user ON item_progress (user_id)",
+            """
+            CREATE TABLE lesson_activity (
+                lesson_id INTEGER NOT NULL REFERENCES lessons (id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+                first_opened_at TEXT,
+                last_opened_at TEXT,
+                slides_seen INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (lesson_id, user_id)
+            )
+            """,
+            "CREATE INDEX lesson_activity_user ON lesson_activity (user_id)",
+        ),
+    ),
 ]
 
 # Paths whose schema this process has already brought up to date.
@@ -161,20 +305,54 @@ def _open(path: Path) -> sqlite3.Connection:
     return conn
 
 
+def _broken_keys(conn: sqlite3.Connection) -> set[tuple[Any, ...]]:
+    """Every foreign key that points at nothing, as (table, rowid, parent, key)."""
+    return {tuple(row) for row in conn.execute("PRAGMA foreign_key_check").fetchall()}
+
+
+def _run(conn: sqlite3.Connection, step: list[str] | Step) -> None:
+    for statement in step.statements if isinstance(step, Step) else step:
+        if callable(statement):
+            statement(conn)
+        else:
+            conn.execute(statement)
+
+
 def migrate(conn: sqlite3.Connection) -> None:
     """Apply every step the database has not seen, each in its own transaction."""
     conn.execute("PRAGMA journal_mode = WAL")
-    conn.execute("BEGIN IMMEDIATE")
-    try:
+    while True:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
-        for number, step in enumerate(MIGRATIONS[version:], start=version + 1):
-            for statement in step:
-                conn.execute(statement)
-            conn.execute(f"PRAGMA user_version = {number:d}")
-        conn.execute("COMMIT")
-    except BaseException:
-        conn.execute("ROLLBACK")
-        raise
+        if version >= len(MIGRATIONS):
+            return
+        step = MIGRATIONS[version]
+        keys_off = isinstance(step, Step) and not step.foreign_keys
+        if keys_off:
+            conn.execute("PRAGMA foreign_keys = OFF")
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                # Another process may have migrated while this one waited.
+                if conn.execute("PRAGMA user_version").fetchone()[0] == version:
+                    # A break that was already there, say from a row deleted by
+                    # hand with foreign keys off, isn't this step's to answer for.
+                    # Only a break the step itself makes stops it.
+                    already = _broken_keys(conn) if keys_off else set()
+                    _run(conn, step)
+                    if keys_off:
+                        broken = _broken_keys(conn) - already
+                        if broken:
+                            raise sqlite3.IntegrityError(
+                                f"Migration step {version + 1} breaks {len(broken)} foreign keys"
+                            )
+                    conn.execute(f"PRAGMA user_version = {version + 1:d}")
+                conn.execute("COMMIT")
+            except BaseException:
+                conn.execute("ROLLBACK")
+                raise
+        finally:
+            if keys_off:
+                conn.execute("PRAGMA foreign_keys = ON")
 
 
 def ensure_schema(settings: Settings) -> Path:
@@ -241,14 +419,25 @@ def loads(value: str | None, default: Any = None) -> Any:
         return default
 
 
-# Join codes leave out 0, O, 1, I, and L, which read alike on a whiteboard.
-JOIN_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
-JOIN_LENGTH = 6
-
-
 def new_join_code(conn: sqlite3.Connection) -> str:
-    """A join code no class holds yet."""
+    """A code that no class and no lesson holds yet.
+
+    Class join codes and lesson share codes share one namespace, so one code
+    box can take either.
+    """
     while True:
         code = "".join(secrets.choice(JOIN_ALPHABET) for _ in range(JOIN_LENGTH))
-        if conn.execute("SELECT 1 FROM classes WHERE join_code = ?", (code,)).fetchone() is None:
+        taken = conn.execute(
+            """
+            SELECT 1 FROM classes WHERE join_code = ?
+            UNION ALL SELECT 1 FROM lessons WHERE share_code = ?
+            """,
+            (code, code),
+        ).fetchone()
+        if taken is None:
             return code
+
+
+def normalize_code(value: str) -> str:
+    """A code as typed, with letter case, spaces, and dashes ignored."""
+    return "".join(c for c in value.upper() if c.isascii() and c.isalnum())

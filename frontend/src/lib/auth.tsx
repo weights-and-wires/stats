@@ -2,72 +2,138 @@
  * Who is signed in, if anyone.
  *
  * Reading the book never needs an account, so a failed or missing
- * `/api/auth/me` leaves the reader exactly where they were: signed out, with
- * no sign-in button. The session itself is an HttpOnly cookie the server sets;
- * this only mirrors what the server says about it.
+ * `/api/auth/me` leaves the reader exactly where they were: signed out. The
+ * session itself is an HttpOnly cookie the server sets; this only mirrors what
+ * the server says about it.
+ *
+ * There are two ways in. Students, and anyone else, use an account on this
+ * site with a username and password. The teacher signs in through the
+ * identity provider, which leaves the page and comes back through
+ * `/api/auth/callback`.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { api, type AuthState, type Role, type User } from "./api";
+import { api, type AuthState, type JoinResult, type Registration, type Role, type User } from "./api";
 
 type Auth = {
   user: User | null;
   loading: boolean;
+  /** The server answered `/api/auth/me`, so it has accounts at all. */
+  available: boolean;
   /** Sign-in through the identity provider is set up on this server. */
   configured: boolean;
   /** The local stand-in for the identity provider is switched on. */
   devLogin: boolean;
-  /** Leaves the page for the identity provider, which sends the user back to `next`. */
+  /** Who may create an account on this site. */
+  registration: Registration;
+  /** Opens the sign-in page, which sends the user back to `next` afterwards. */
   signIn: (next?: string) => void;
+  /** Leaves the page for the identity provider, which sends the user back to `next`. */
+  signInWithProvider: (next?: string) => void;
+  signInLocal: (body: { username: string; password: string }) => Promise<User | null>;
+  register: (body: {
+    username: string;
+    name: string;
+    password: string;
+    code?: string;
+  }) => Promise<{ user: User | null; joined: JoinResult | null }>;
   signOut: () => Promise<void>;
   signInAsDev: (body: { username: string; role: Role; name?: string; is_admin?: boolean }) => Promise<User | null>;
   refresh: () => Promise<User | null>;
 };
 
-const SIGNED_OUT: AuthState = { user: null, auth: { configured: false, dev_login: false } };
+const SIGNED_OUT: AuthState = { user: null, auth: { configured: false, dev_login: false, registration: "off" } };
 
 const AuthContext = createContext<Auth | null>(null);
 
+/**
+ * A `next` from the address bar, kept only when it's a path on this site. The
+ * auth pages themselves are never a destination, so signing in can't loop.
+ */
+export function safeNext(raw: string | null | undefined, fallback = "/dashboard"): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
+  if (/^\/(signin|register)(\/|\?|#|$)/.test(raw)) return fallback;
+  return raw;
+}
+
+/** The current address, as a `next` for the sign-in page. */
+function here(): string {
+  return `${window.location.pathname}${window.location.search}`;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(SIGNED_OUT);
+  const [available, setAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+
+  const accept = useCallback((body: AuthState) => {
+    // A server from before local accounts sends no `registration`.
+    setState({ user: body.user, auth: { ...body.auth, registration: body.auth?.registration ?? "off" } });
+    setAvailable(true);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
       const body = await api.me();
-      setState(body);
+      accept(body);
       return body.user;
     } catch {
       // An older server without sign-in, or none at all: carry on signed out.
       setState(SIGNED_OUT);
+      setAvailable(false);
       return null;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [accept]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const signIn = useCallback((next?: string) => {
-    const back = next ?? `${window.location.pathname}${window.location.search}`;
-    window.location.assign(`/api/auth/login?next=${encodeURIComponent(back)}`);
+  const signIn = useCallback(
+    (next?: string) => {
+      navigate(`/signin?next=${encodeURIComponent(safeNext(next ?? here(), "/dashboard"))}`);
+    },
+    [navigate],
+  );
+
+  const signInWithProvider = useCallback((next?: string) => {
+    window.location.assign(`/api/auth/login?next=${encodeURIComponent(safeNext(next, "/dashboard"))}`);
   }, []);
 
+  const signInLocal = useCallback(
+    async (body: { username: string; password: string }) => {
+      const result = await api.signInLocal(body);
+      accept(result);
+      return result.user;
+    },
+    [accept],
+  );
+
+  const register = useCallback(
+    async (body: { username: string; name: string; password: string; code?: string }) => {
+      const { joined, ...result } = await api.register(body);
+      accept(result);
+      return { user: result.user, joined: joined ?? null };
+    },
+    [accept],
+  );
+
   const signOut = useCallback(async () => {
-    let logoutUrl: string | null = null;
     try {
-      logoutUrl = (await api.logout()).logout_url;
+      await api.logout();
     } catch {
       // The session may already have gone. Either way the user is signed out here.
     }
+    // Sign-out is local only: the identity provider's portal can't send the
+    // browser back here, so leaving for it would strand the teacher there.
     setState((current) => ({ ...current, user: null }));
-    // The identity provider keeps its own session, so signing out of this site
-    // alone would sign straight back in on the next visit.
-    window.location.assign(logoutUrl ?? "/");
-  }, []);
+    navigate("/", { replace: true });
+  }, [navigate]);
 
   const signInAsDev = useCallback(
     async (body: { username: string; role: Role; name?: string; is_admin?: boolean }) => {
@@ -81,14 +147,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: state.user,
       loading,
+      available,
       configured: state.auth.configured,
       devLogin: state.auth.dev_login,
+      registration: state.auth.registration,
       signIn,
+      signInWithProvider,
+      signInLocal,
+      register,
       signOut,
       signInAsDev,
       refresh,
     }),
-    [state, loading, signIn, signOut, signInAsDev, refresh],
+    [state, loading, available, signIn, signInWithProvider, signInLocal, register, signOut, signInAsDev, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -106,7 +177,12 @@ export function roleLabel(user: User): string {
   return "Student";
 }
 
-/** Where a user's own work lives. */
-export function homeFor(user: User): string {
-  return user.role === "teacher" ? "/teach" : "/learn";
+/** Where a user's own work starts: the dashboard, for teachers and students alike. */
+export function homeFor(_user: User): string {
+  return "/dashboard";
+}
+
+/** The sign-in page's address, coming back to `next` afterwards. */
+export function signInPath(next?: string): string {
+  return `/signin?next=${encodeURIComponent(safeNext(next, "/dashboard"))}`;
 }

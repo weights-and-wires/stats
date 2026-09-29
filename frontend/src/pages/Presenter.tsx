@@ -50,6 +50,8 @@ function Loader({ source }: { source: Source }) {
     [source, slug, tier, id],
   );
 
+  const report = useSeenReporter(source === "student" ? Number(id) : null);
+
   const exitTo = source === "chapter" ? `/chapters/${slug}` : source === "teacher" ? `/teach/lessons/${id}` : `/learn/lessons/${id}`;
 
   const exit = useCallback(() => {
@@ -76,10 +78,64 @@ function Loader({ source }: { source: Source }) {
   }
   // Speaker notes carry the answers and a teacher's own notes, so a student
   // watching the deck on their own doesn't get them.
-  return <Stage deck={deck.data} onExit={exit} withNotes={source !== "student"} />;
+  return <Stage deck={deck.data} onExit={exit} withNotes={source !== "student"} onSeen={report} />;
 }
 
-function Stage({ deck, onExit, withNotes }: { deck: Deck; onExit: () => void; withNotes: boolean }) {
+/**
+ * Tells the server the furthest slide a student has reached in their lesson,
+ * so the teacher sees how far through the deck they got. It sends only a new
+ * furthest slide, and waits a moment so a run of key presses sends one call.
+ */
+function useSeenReporter(lessonId: number | null): ((seen: number) => void) | undefined {
+  const furthest = useRef(0);
+  const pending = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    furthest.current = 0;
+    pending.current = 0;
+    return () => {
+      window.clearTimeout(timer.current);
+      // Send what's left when the student leaves the deck mid-wait.
+      if (lessonId && pending.current > furthest.current) {
+        void api.slidesSeen(lessonId, pending.current).catch(() => undefined);
+      }
+    };
+  }, [lessonId]);
+
+  const report = useCallback(
+    (seen: number) => {
+      if (!lessonId || !Number.isInteger(lessonId) || seen <= Math.max(furthest.current, pending.current)) return;
+      pending.current = seen;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        const value = pending.current;
+        if (value <= furthest.current) return;
+        furthest.current = value;
+        void api.slidesSeen(lessonId, value).catch(() => {
+          // Let the next slide try again.
+          if (furthest.current === value) furthest.current = value - 1;
+        });
+      }, 800);
+    },
+    [lessonId],
+  );
+
+  return lessonId ? report : undefined;
+}
+
+function Stage({
+  deck,
+  onExit,
+  withNotes,
+  onSeen,
+}: {
+  deck: Deck;
+  onExit: () => void;
+  withNotes: boolean;
+  /** Called with the 1-based number of each slide shown. */
+  onSeen?: (seen: number) => void;
+}) {
   const slides = deck.slides;
   const [index, setIndex] = useState(() => Math.min(slideFromHash(), Math.max(0, slides.length - 1)));
   const [notes, setNotes] = useState(false);
@@ -94,6 +150,10 @@ function Stage({ deck, onExit, withNotes }: { deck: Deck; onExit: () => void; wi
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${index + 1}`);
     frame.current?.scrollTo({ top: 0 });
   }, [index]);
+
+  useEffect(() => {
+    if (slides.length > 0) onSeen?.(index + 1);
+  }, [index, slides.length, onSeen]);
 
   useEffect(() => {
     const onChange = () => setFull(!!document.fullscreenElement);
