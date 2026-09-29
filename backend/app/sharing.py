@@ -22,13 +22,31 @@ import sqlite3
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
 from . import access, classes, db, slides
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
+
+# Guessing codes is how someone would find a class or lesson they weren't
+# given, so an address that tries too many unknown ones is turned away. A
+# known code never counts, so a class on one school network isn't.
+UNKNOWN_CODE_LIMIT = 30
+
+
+def _check_guessing(request: Request) -> None:
+    from .accounts import check_rate
+
+    check_rate(request, None, scope="join", limit=UNKNOWN_CODE_LIMIT)
+
+
+def _unknown_code(request: Request) -> HTTPException:
+    from .accounts import record_failure
+
+    record_failure(request, None, scope="join")
+    return HTTPException(status_code=404, detail="No class or lesson has that code")
 
 LIST_FIELDS = (
     "id", "title", "chapter_slug", "chapter_title", "tier", "status", "scheduled_on", "class_id",
@@ -96,12 +114,13 @@ def join_target(conn: sqlite3.Connection, user: User, target: Target) -> dict[st
 
 
 @router.get("/join/{code}")
-def join_preview(code: str, conn: sqlite3.Connection = Depends(db.get_db)) -> dict[str, Any]:
+def join_preview(code: str, request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> dict[str, Any]:
     """What a code leads to, for anyone, signed in or not."""
+    _check_guessing(request)
     normalized = db.normalize_code(code[:64])
     target = find_code(conn, normalized)
     if target is None:
-        raise HTTPException(status_code=404, detail="No class or lesson has that code")
+        raise _unknown_code(request)
     row = target.row
     if target.kind == "class":
         return {
@@ -132,14 +151,18 @@ def join_preview(code: str, conn: sqlite3.Connection = Depends(db.get_db)) -> di
 
 @router.post("/join")
 def join(
-    body: classes.JoinIn, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
+    body: classes.JoinIn,
+    request: Request,
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """Join a class or a lesson by its code."""
     if user.is_teacher:
         raise HTTPException(status_code=403, detail="Teachers can't join a class or lesson")
+    _check_guessing(request)
     target = find_code(conn, db.normalize_code(body.code))
     if target is None:
-        raise HTTPException(status_code=404, detail="No class or lesson has that code")
+        raise _unknown_code(request)
     return join_target(conn, user, target)
 
 

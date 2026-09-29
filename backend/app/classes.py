@@ -27,7 +27,7 @@ import sqlite3
 from datetime import date, datetime, timezone
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from . import access, curriculum, db, progress, slides
@@ -607,14 +607,21 @@ def create_class(
 
 @router.post("/classes/join")
 def join_class(
-    body: JoinIn, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
+    body: JoinIn,
+    request: Request,
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
+    # Imported here because sharing imports this module.
+    from .sharing import _check_guessing, _unknown_code
+
     if user.is_teacher:
         raise HTTPException(status_code=400, detail="Teachers cannot join a class")
+    _check_guessing(request)
     code = db.normalize_code(body.code)
     row = conn.execute("SELECT * FROM classes WHERE join_code = ?", (code,)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="No class has that code")
+        raise _unknown_code(request)
     enroll(conn, row["id"], user.id)
     return student_class_summary(conn, row, user.id)
 

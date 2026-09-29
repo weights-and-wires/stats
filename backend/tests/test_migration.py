@@ -164,3 +164,23 @@ def test_a_step_that_breaks_foreign_keys_rolls_back(tmp_path: Path, monkeypatch:
     assert conn.execute("SELECT COUNT(*) FROM child").fetchone()[0] == 0
     assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     conn.close()
+
+
+def test_a_break_that_was_already_there_doesnt_stop_step_two(environment: Path) -> None:
+    settings = get_settings()
+    build_v1(settings.db_path)
+    # Deleting a class by hand, with foreign keys off, leaves its lesson, the
+    # lesson's progress, and the class's enrollments pointing at nothing.
+    conn = sqlite3.connect(settings.db_path, isolation_level=None)
+    conn.execute("DELETE FROM classes WHERE id = 11")
+    conn.close()
+
+    db.ensure_schema(settings)
+
+    with db.connect(settings) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
+        assert [row["id"] for row in conn.execute("SELECT id FROM lessons ORDER BY id")] == [100, 101]
+        assert conn.execute("SELECT COUNT(*) FROM progress WHERE lesson_id = 102").fetchone()[0] == 0
+        # The orphaned enrollment was there before and is still there: the
+        # migration leaves alone what it doesn't need to touch.
+        assert {row[0] for row in conn.execute("PRAGMA foreign_key_check")} == {"enrollments"}

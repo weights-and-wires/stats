@@ -115,11 +115,11 @@ _failures: dict[str, deque[float]] = {}
 _failures_lock = threading.Lock()
 
 
-def _keys(request: Request, username: str | None) -> list[str]:
+def _keys(request: Request, username: str | None, scope: str = "auth") -> list[str]:
     host = request.client.host if request.client else "unknown"
-    keys = [f"ip:{host}"]
+    keys = [f"{scope}:ip:{host}"]
     if username:
-        keys.append(f"user:{username.lower()}")
+        keys.append(f"{scope}:user:{username.lower()}")
     return keys
 
 
@@ -134,23 +134,56 @@ def _recent(key: str, cutoff: float) -> deque[float]:
     return times
 
 
-def check_rate(request: Request, username: str | None) -> None:
+def check_rate(request: Request, username: str | None, *, scope: str = "auth", limit: int = RATE_LIMIT) -> None:
     """Refuse with 429 when this address or username has failed too often."""
     cutoff = time.monotonic() - RATE_WINDOW_SECONDS
     with _failures_lock:
-        if any(len(_recent(key, cutoff)) >= RATE_LIMIT for key in _keys(request, username)):
+        if any(len(_recent(key, cutoff)) >= limit for key in _keys(request, username, scope)):
             raise HTTPException(status_code=429, detail=TOO_MANY)
 
 
-def record_failure(request: Request, username: str | None) -> None:
+def record_failure(request: Request, username: str | None, *, scope: str = "auth") -> None:
     now = time.monotonic()
     with _failures_lock:
         # Keep memory bounded when many addresses fail once each.
         if len(_failures) > 10_000:
             for key in list(_failures):
                 _recent(key, now - RATE_WINDOW_SECONDS)
-        for key in _keys(request, username):
+        for key in _keys(request, username, scope):
             _failures.setdefault(key, deque()).append(now)
+
+
+def claim_attempt(request: Request, username: str | None) -> float:
+    """Check the limit and count this attempt as a failure, in one step.
+
+    Counting before the slow password check, rather than after it, stops a
+    burst of parallel guesses from all passing the check at once. A caller
+    whose attempt succeeds hands the stamp back to `forgive`.
+    """
+    now = time.monotonic()
+    keys = _keys(request, username)
+    with _failures_lock:
+        if any(len(_recent(key, now - RATE_WINDOW_SECONDS)) >= RATE_LIMIT for key in keys):
+            raise HTTPException(status_code=429, detail=TOO_MANY)
+        for key in keys:
+            _failures.setdefault(key, deque()).append(now)
+    return now
+
+
+def forgive(request: Request, username: str | None, stamp: float) -> None:
+    """Take back an attempt `claim_attempt` counted, because it succeeded."""
+    with _failures_lock:
+        for key in _keys(request, username):
+            times = _failures.get(key)
+            if times is not None and stamp in times:
+                times.remove(stamp)
+
+
+def reset_rate_limits_for_ip(host: str) -> None:
+    """Forget one address's failures, leaving each username's. Tests use it."""
+    with _failures_lock:
+        for key in [k for k in _failures if k.endswith(f":ip:{host}")]:
+            del _failures[key]
 
 
 def reset_rate_limits() -> None:
@@ -210,18 +243,20 @@ def register(
     """Create a student account, sign it in, and join the code it came with."""
     if settings.registration == "off":
         raise HTTPException(status_code=403, detail="Registration is closed. Ask your teacher for an account.")
-    check_rate(request, body.username)
+    # Failures here count against the address only. Counting them against the
+    # username would let anyone lock a student out by registering their name.
+    check_rate(request, None)
     code = db.normalize_code(body.code or "")
     target = sharing.find_code(conn, code) if code else None
     if target is None and (code or settings.registration == "invite"):
-        record_failure(request, body.username)
+        record_failure(request, None)
         if settings.registration == "invite":
             raise HTTPException(status_code=403, detail="You need a valid class or lesson code to register.")
         raise HTTPException(status_code=404, detail="No class or lesson has that code.")
 
     sub = local_sub(body.username)
     if conn.execute("SELECT 1 FROM users WHERE sub = ?", (sub,)).fetchone() is not None:
-        record_failure(request, body.username)
+        record_failure(request, None)
         raise HTTPException(status_code=409, detail="That username is taken. Try another.")
     password_hash = hash_password(body.password)
     stamp = db.now()
@@ -253,14 +288,14 @@ def sign_in(
 ) -> dict[str, Any]:
     """Sign in to an account on this site."""
     username = body.username.strip()
-    check_rate(request, username)
+    stamp = claim_attempt(request, username)
     row = conn.execute("SELECT * FROM users WHERE sub = ?", (local_sub(username),)).fetchone()
     stored = row["password_hash"] if row is not None else None
     # An unknown user still costs one scrypt, so timing can't tell the two apart.
     matched = verify_password(body.password, stored or _decoy_hash()) and stored is not None
     if not matched or row is None:
-        record_failure(request, username)
         raise HTTPException(status_code=401, detail=WRONG)
+    forgive(request, username, stamp)
     conn.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (db.now(), row["id"]))
     start_session(conn, response, row["id"], settings, request)
     return auth_state(User.from_row(row), settings)
@@ -277,11 +312,11 @@ def change_password(
     row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user.id,)).fetchone()
     if not user.sub.startswith(LOCAL_PREFIX) or not row["password_hash"]:
         raise HTTPException(status_code=400, detail="Your account signs in elsewhere, so it has no password here.")
-    check_rate(request, user.username)
+    stamp = claim_attempt(request, user.username)
     if not verify_password(body.current, row["password_hash"]):
-        record_failure(request, user.username)
         # 403, not 401: the session is fine, only the password is wrong.
         raise HTTPException(status_code=403, detail="Your current password is wrong.")
+    forgive(request, user.username, stamp)
     token = request.cookies.get(COOKIE, "")
     with db.transaction(conn):
         conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(body.new), user.id))

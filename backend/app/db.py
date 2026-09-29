@@ -190,6 +190,12 @@ MIGRATIONS: list[list[str] | Step] = [
             CREATE UNIQUE INDEX users_local_username ON users (lower(username))
             WHERE sub LIKE 'local:%'
             """,
+            # A lesson whose class is gone has no teacher to copy across, and
+            # nobody could reach it anyway, so it goes along with what hangs
+            # off it. Such rows exist only if a class was deleted by hand.
+            "DELETE FROM tailoring WHERE lesson_id IN (SELECT id FROM lessons WHERE class_id NOT IN (SELECT id FROM classes))",
+            "DELETE FROM progress WHERE lesson_id IN (SELECT id FROM lessons WHERE class_id NOT IN (SELECT id FROM classes))",
+            "DELETE FROM lessons WHERE class_id NOT IN (SELECT id FROM classes)",
             """
             CREATE TABLE lessons_v2 (
                 id INTEGER PRIMARY KEY,
@@ -299,6 +305,11 @@ def _open(path: Path) -> sqlite3.Connection:
     return conn
 
 
+def _broken_keys(conn: sqlite3.Connection) -> set[tuple[Any, ...]]:
+    """Every foreign key that points at nothing, as (table, rowid, parent, key)."""
+    return {tuple(row) for row in conn.execute("PRAGMA foreign_key_check").fetchall()}
+
+
 def _run(conn: sqlite3.Connection, step: list[str] | Step) -> None:
     for statement in step.statements if isinstance(step, Step) else step:
         if callable(statement):
@@ -323,9 +334,13 @@ def migrate(conn: sqlite3.Connection) -> None:
             try:
                 # Another process may have migrated while this one waited.
                 if conn.execute("PRAGMA user_version").fetchone()[0] == version:
+                    # A break that was already there, say from a row deleted by
+                    # hand with foreign keys off, isn't this step's to answer for.
+                    # Only a break the step itself makes stops it.
+                    already = _broken_keys(conn) if keys_off else set()
                     _run(conn, step)
                     if keys_off:
-                        broken = conn.execute("PRAGMA foreign_key_check").fetchall()
+                        broken = _broken_keys(conn) - already
                         if broken:
                             raise sqlite3.IntegrityError(
                                 f"Migration step {version + 1} breaks {len(broken)} foreign keys"

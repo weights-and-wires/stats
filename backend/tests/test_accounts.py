@@ -244,3 +244,30 @@ def test_reset_password_for_a_lesson_member(teacher: TestClient) -> None:
     rosa = register(anonymous(), "Rosa")
     rosa.post("/api/join", json={"code": lesson["share_code"]})
     assert teacher.post(f"/api/students/{user_id(rosa)}/reset-password").status_code == 200
+
+
+def test_registering_a_taken_name_doesnt_lock_its_owner_out() -> None:
+    register(anonymous(), "victim")
+    for _ in range(accounts.RATE_LIMIT + 2):
+        response = anonymous().post(
+            "/api/auth/register", json={"username": "victim", "name": "Not them", "password": PASSWORD}
+        )
+        assert response.status_code in (409, 429)
+    accounts.reset_rate_limits_for_ip("testclient")
+    response = anonymous().post("/api/auth/signin", json={"username": "victim", "password": PASSWORD})
+    assert response.status_code == 200, response.text
+
+
+def test_a_successful_sign_in_doesnt_count_against_the_limit() -> None:
+    register(anonymous(), "steady")
+    for _ in range(accounts.RATE_LIMIT + 5):
+        response = anonymous().post("/api/auth/signin", json={"username": "steady", "password": PASSWORD})
+        assert response.status_code == 200
+
+
+def test_guessing_codes_is_turned_away(student: TestClient) -> None:
+    for _ in range(30):
+        assert anonymous().get("/api/join/ZZZZZZ").status_code == 404
+    assert anonymous().get("/api/join/ZZZZZZ").status_code == 429
+    assert student.post("/api/join", json={"code": "ZZZZZZ"}).status_code == 429
+    assert student.post("/api/classes/join", json={"code": "ZZZZZZ"}).status_code == 429
