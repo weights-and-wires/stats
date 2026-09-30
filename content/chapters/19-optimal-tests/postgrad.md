@@ -186,15 +186,17 @@ this setting rejects less often than its nominal $\alpha$ promises.
 
 Karlin-Rubin needs a genuine monotone likelihood ratio, and not every family
 has one: a Cauchy location family does not, and no uniformly most powerful
-test exists there for a one-sided alternative either, no matter how the class
-of tests is restricted, because the Neyman-Pearson-optimal region against
-different alternatives changes shape rather than staying fixed. The Wald
+test exists there even for a one-sided alternative, because the
+Neyman-Pearson-optimal region against different alternatives changes shape
+rather than staying fixed. The usual fallback is the locally most powerful
+test, which maximises the slope of the power function at $\theta_0$. The Wald
 statistic carries its own regularity trap even inside a well-behaved model:
 the **Hauck-Donner effect**, first documented by Hauck and Donner (1977) for
 logistic regression, is the failure of the Wald test's power to keep
 increasing as the true parameter moves further from the null, because the
-estimated information $I(\hat\theta)$ inflates alongside a diverging
-$\hat\theta$ and can drag the Wald statistic back down even as the evidence
+estimated information $I(\hat\theta)$ shrinks towards zero as $\hat\theta$
+diverges, faster than $(\hat\theta-\theta_0)^2$ grows, and can drag the Wald
+statistic back down even as the evidence
 against $H_0$ genuinely grows.
 
 ## Stepping up

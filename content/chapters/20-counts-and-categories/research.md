@@ -120,10 +120,11 @@ comparison to classical testing explicit.
 **A confusion matrix is a contingency table, and comparing two of them needs
 the paired test, not the two-sample one.**
 [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197)
-(Dietterich, 1998) shows that the ordinary chi-square test for two
-independent proportions badly overstates significance when applied to two
-classifiers scored on the same test set, because their errors on shared
-items are correlated rather than independent.
+(Dietterich, 1998) shows that the ordinary test for two independent
+proportions, applied to two classifiers scored on the same test set, ignores
+the pairing: it can reject a true null far too often when the classifiers err
+on different items, and it is conservative when their errors are positively
+correlated, as they usually are.
 [Note on the sampling error of the difference between correlated proportions or percentages](https://doi.org/10.1007/BF02295996)
 (McNemar, 1947) supplies the correct paired test, conditioning on the
 discordant pairs exactly the way Fisher's exact test conditions on a table's
@@ -167,8 +168,8 @@ each application.
   (1947). The paired test that conditioning on a table's structure produces,
   seventy years before machine learning needed it to compare classifiers.
 - Dietterich, [Approximate statistical tests for comparing supervised classification learning algorithms](https://doi.org/10.1162/089976698300017197)
-  (1998). Why the naive chi-square comparison of two confusion matrices
-  overstates significance, and which paired tests fix it.
+  (1998). Why an unpaired comparison of two classifiers on one test set
+  gives the wrong answer, and which paired tests fix it.
 - Guo, Pleiss, Sun, and Weinberger, [On calibration of modern neural networks](https://arxiv.org/abs/1706.04599)
   (2017). The reliability diagram as a binned goodness-of-fit table, and the
   empirical case that modern networks fail it.

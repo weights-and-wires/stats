@@ -92,7 +92,7 @@ a full-rank $(k-1)$-parameter exponential family with sufficient statistic
 $(O_1,\dots,O_{k-1})$. The parameter space is the open simplex in
 $\mathbb{R}^{k-1}$. The square-root map $p \mapsto (\sqrt{p_1},\dots,
 \sqrt{p_k})$ carries this simplex onto a patch of the unit sphere in
-$\mathbb{R}^k$, and to leading order Pearson's statistic is $n$ times the
+$\mathbb{R}^k$, and to leading order Pearson's statistic is $4n$ times the
 squared Euclidean distance between the observed and hypothesised points
 under that map. The exponential-family structure is also what makes fitting
 a Poisson log-linear model to a table reproduce the same test: the deviance

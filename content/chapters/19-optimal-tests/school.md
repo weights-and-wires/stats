@@ -77,9 +77,9 @@ when $Z$ exceeds the critical value $z_\alpha$ for the chosen false-alarm rate
 $\alpha$. For $\alpha = 0.05$, $z_\alpha = 1.645$.
 
 A **two-sided** rule rejects the null when $Z$ is far from zero in either
-direction, using the smaller critical value $z_{\alpha/2}$. For
-$\alpha = 0.05$, $z_{\alpha/2} = 1.96$, which is larger than $z_\alpha$ and so
-harder to exceed.
+direction, using the critical value $z_{\alpha/2}$, which puts a smaller tail
+probability on each side. For $\alpha = 0.05$, $z_{\alpha/2} = 1.96$, which is
+larger than $z_\alpha$ and so harder to exceed.
 
 **Power** against a specific alternative mean $\mu_1$ is the chance the rule
 rejects the null when $\mu_1$, not $\mu_0$, is the truth:
