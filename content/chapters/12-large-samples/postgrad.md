@@ -10,7 +10,7 @@ questions:
   - q: "Explain the Lindeberg condition and why it rules out one term dominating a sum."
     a: "For independent, mean-zero $X_{n,1}, \\dots, X_{n,n}$ with variances $\\sigma_{n,i}^2$ summing to $s_n^2$, the Lindeberg condition requires $s_n^{-2}\\sum_i \\mathbb{E}[X_{n,i}^2 \\mathbb{1}\\{|X_{n,i}| > \\varepsilon s_n\\}] \\to 0$ for every $\\varepsilon > 0$. This is a statement that each term's contribution to the total variance, restricted to the event that the term is large relative to the whole sum's scale, becomes negligible. If a single $X_{n,1}$ carried, say, 90% of $s_n^2$ on its own, that term's contribution to the Lindeberg sum would not vanish, because a fixed fraction of its variance sits on values comparable to $s_n$. The condition is exactly what is needed to guarantee no individual term can single-handedly determine the limiting shape."
   - q: "State the Berry-Esseen bound and explain what it adds beyond the central limit theorem's statement."
-    a: "For i.i.d. $X_1, \\dots, X_n$ with $\\mathbb{E}|X_1|^3 = \\rho < \\infty$, $\\sup_x |P(\\sqrt n(\\bar X_n - \\mu)/\\sigma \\le x) - \\Phi(x)| \\le C\\rho/(\\sigma^3\\sqrt n)$ for a universal constant $C$. The central limit theorem only says this supremum goes to 0; Berry-Esseen gives an explicit, non-asymptotic rate, $O(n^{-1/2})$, with a constant that grows with the population's third absolute moment. It turns the undergraduate tier's informal caveat, that skewed populations need larger $n$, into an actual number: $\\rho$ measures the skewness, and it appears directly in the bound."
+    a: "For i.i.d. $X_1, \\dots, X_n$ with $\\mathbb{E}|X_1-\\mu|^3 = \\rho < \\infty$, $\\sup_x |P(\\sqrt n(\\bar X_n - \\mu)/\\sigma \\le x) - \\Phi(x)| \\le C\\rho/(\\sigma^3\\sqrt n)$ for a universal constant $C$. The central limit theorem only says this supremum goes to 0; Berry-Esseen gives an explicit, non-asymptotic rate, $O(n^{-1/2})$, with a constant that grows with the population's third absolute moment. It turns the undergraduate tier's informal caveat, that skewed populations need larger $n$, into an actual number: $\\rho$ measures the skewness, and it appears directly in the bound."
   - q: "Why is a nonparametric restriction, such as requiring finite variance, still a real assumption rather than an assumption-free default?"
     a: "Restricting the model to distributions with $\\sigma^2 < \\infty$ excludes anything with tails behaving like a power law with exponent at most 2, such as a Cauchy or certain Pareto distributions. That restriction can fail in practice, for instance with some financial return series or heavy-tailed network traffic measurements, and when it fails the weak law's and central limit theorem's conclusions do not merely weaken, they become false, since the properly normalised limit is a stable law rather than a normal one. Calling a model nonparametric describes the dimension of $\\Theta$, not the absence of conditions on it."
 ---
@@ -156,16 +156,17 @@ $n(\hat\theta_n - \theta)^2 \xrightarrow{d} \sigma^2 \chi^2_1$, so
 
 $$n\bigl(g(\hat\theta_n) - g(\theta)\bigr) \xrightarrow{d} \frac{g''(\theta)\sigma^2}{2}\chi^2_1$$
 
-Note the change of rate: the degenerate case converges at rate $n$, not
-$\sqrt n$, and the limit is a scaled chi-square rather than a normal, which
-is skewed rather than symmetric. Applying the first-order formula here
-would silently report a standard error of 0 for a quantity that in fact
-converges more slowly and asymmetrically.
+The change of normalising sequence is the point: $n\bigl(g(\hat\theta_n)-g(\theta)\bigr)$
+has a non-degenerate limit, so $g(\hat\theta_n)-g(\theta)$ is $O_p(n^{-1})$.
+That error shrinks faster than the usual $O_p(n^{-1/2})$, and the limit is a
+scaled chi-square rather than a normal, hence skewed rather than symmetric.
+Applying the first-order formula here would silently report a standard error
+of 0 for a quantity that is not known with infinite precision; the right
+normaliser is $n$, not $\sqrt n$.
 
 ## Berry-Esseen: a rate for the central limit theorem
 
-**Theorem.** For i.i.d. $X_1, \dots, X_n$ with $\mathbb{E}|X_1|^3 = \rho <
-\infty$,
+**Theorem.** For i.i.d. $X_1, \dots, X_n$ with $\mathbb{E}|X_1-\mu|^3 = \rho < \infty$,
 
 $$\sup_{x \in \mathbb{R}} \left| P\!\left(\frac{\sqrt n(\bar X_n - \mu)}{\sigma} \le x\right) - \Phi(x) \right| \le \frac{C\rho}{\sigma^3\sqrt n}$$
 
@@ -200,10 +201,10 @@ special case with finite variance. The Cauchy distribution
 helps at all" looks like, matching the undergraduate tier's example.
 
 **A vanishing derivative silently invalidates the first-order delta
-method.** Reporting the ordinary delta-method variance when $g'(\theta) =
-0$ gives a standard error of 0, which reads as certainty about a quantity
-that in fact converges at the slower rate $n^{-1}$ with a skewed limiting
-distribution.
+method.** Reporting the ordinary delta-method variance when $g'(\theta) = 0$
+gives a standard error of 0, which reads as certainty about a quantity whose
+error is $O_p(n^{-1})$: faster than $O_p(n^{-1/2})$, with a skewed limiting
+distribution after scaling by $n$.
 
 ## Stepping up
 

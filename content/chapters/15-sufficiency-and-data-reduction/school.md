@@ -8,7 +8,7 @@ questions:
   - q: "You toss a coin 12 times and get 8 heads. A friend tosses the same coin 12 times, gets a different sequence, but also gets 8 heads. Do the two sequences give different evidence about the coin's chance of heads?"
     a: "No. The probability of any particular sequence of 12 tosses with 8 heads and 4 tails works out to $p^8(1-p)^4$ for a coin with heads-chance $p$, and multiplication does not care about the order of the factors. Any sequence with 8 heads out of 12 gives the same value of $p^8(1-p)^4$. The count of heads carries all the evidence; the order carries none."
   - q: "A shop counts customers arriving in five separate hours: 4, 6, 3, 5, and 2. What single number could you keep instead of all five, if all you want is to estimate the average arrival rate?"
-    a: "The total, 20 customers. The chance of seeing counts 4, 6, 3, 5, and 2 in that order, for a hidden average rate, works out to an expression that depends on the five counts only through their sum. Any other five hourly counts that add up to 20 would give the same expression, so the sum is a sufficient statistic for the rate and the hour-by-hour pattern adds nothing to that estimate."
+    a: "The total, 20 customers. The chance of seeing counts 4, 6, 3, 5, and 2 in that order, for a hidden average rate, works out to an expression that depends on the five counts only through their sum. Any other five hourly counts that add up to 20 share that same dependence on the rate through the total; they differ only by a factorial factor with no $\\lambda$ in it. So the sum is a sufficient statistic for the rate and the hour-by-hour pattern adds nothing to that estimate."
   - q: "Why is 'a sufficient statistic' not the same idea as 'a large enough sample size'?"
     a: "They answer different questions. A sample size is large enough when it makes your standard error acceptably small. A statistic is sufficient when it keeps every piece of evidence a sample of that size has to offer about a specific parameter, however large or small the sample is. You can have a sufficient statistic from a tiny sample, and an insufficient one, such as only the first observation, from a huge sample."
   - q: "A café owner keeps only the total number of customers over a week and throws away the daily counts. Has she definitely lost no information worth having?"
@@ -61,9 +61,11 @@ to estimate a hidden average arrival rate. As with the coin, if you multiply
 out the chance of seeing counts 3, 5, 2, and 4 in that hour-by-hour order,
 the arithmetic collapses to an expression that depends on the four counts
 only through their sum, 14. Two different four-hour patterns that add up to
-14 customers give that same expression. The total number of customers is a
-sufficient statistic for the arrival rate; the hour-by-hour breakdown is not
-needed to estimate it.
+14 customers share that same dependence on the rate $\lambda$ through the
+total, and differ only by the factorial $1/(x_1!\cdots x_4!)$, which does
+not involve $\lambda$. The total number of customers is a sufficient
+statistic for the arrival rate; the hour-by-hour breakdown is not needed to
+estimate it.
 
 ## The formulas you need
 

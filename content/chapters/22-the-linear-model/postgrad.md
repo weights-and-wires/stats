@@ -79,20 +79,25 @@ normal vectors gives
 
 $$\frac{\operatorname{RSS}}{\sigma^2} \sim \chi^2_{n-p}$$
 
-**Cochran's theorem** is the reason $\hat{\boldsymbol\beta}$ (built from $H$)
-and $\operatorname{RSS}$ (built from $I-H$) are independent, not merely
-uncorrelated. The theorem states: if $\mathbf z$ is standard multivariate
-normal and $I = P_1 + \dots + P_m$ decomposes the identity into symmetric
-idempotent matrices with $P_i P_j = 0$ for $i \ne j$, then the quadratic forms
-$\mathbf z^\top P_i \mathbf z$ are mutually independent chi-square variables
-with degrees of freedom $\operatorname{rank}(P_i)$. The one step that carries
-the proof is that complementary symmetric idempotent matrices are
-simultaneously diagonalisable, so in a suitable orthonormal basis each
-$\mathbf z^\top P_i \mathbf z$ is a sum of squares of standard normals over a
-disjoint block of coordinates, and independent blocks of an independent
-vector are independent. Applying this with $P_1 = H$ and $P_2 = I - H$ gives
-the independence that makes the $t$ and $F$ statistics below exact at every
-sample size, not only in the limit. See Casella and Berger for the full proof.
+**Cochran's theorem** supplies the chi-square laws for the quadratic forms
+built from $H$ and $I-H$. The theorem states: if $\mathbf z$ is standard
+multivariate normal and $I = P_1 + \dots + P_m$ decomposes the identity into
+symmetric idempotent matrices with $P_i P_j = 0$ for $i \ne j$, then the
+quadratic forms $\mathbf z^\top P_i \mathbf z$ are mutually independent
+chi-square variables with degrees of freedom $\operatorname{rank}(P_i)$. The
+one step that carries the proof is that complementary symmetric idempotent
+matrices are simultaneously diagonalisable, so in a suitable orthonormal
+basis each $\mathbf z^\top P_i \mathbf z$ is a sum of squares of standard
+normals over a disjoint block of coordinates, and independent blocks of an
+independent vector are independent. Applying this with $P_1 = H$ and
+$P_2 = I - H$ yields $\operatorname{RSS}/\sigma^2 \sim \chi^2_{n-p}$. The
+independence of $\hat{\boldsymbol\beta}$ and $\operatorname{RSS}$ comes from
+the same orthogonal split of the data: $H\mathbf y$ and $(I-H)\mathbf y$ are
+jointly normal with cross-covariance $\sigma^2 H(I-H) = 0$, so they are
+independent, and $\hat{\boldsymbol\beta}$ is a function of the first while
+$\operatorname{RSS}$ is a function of the second. That independence is what
+makes the $t$ and $F$ statistics below exact at every sample size, not only
+in the limit. See Casella and Berger for the full proof.
 
 ## The general linear hypothesis
 

@@ -108,9 +108,12 @@ Bernoulli.
 The consequence is structural. An i.i.d. model with a prior is not an extra
 assumption layered on top of exchangeability; it is what exchangeability
 *means* for an infinite sequence. Hewitt and Savage extend this beyond the
-binary case. The finiteness matters: a finite exchangeable sequence need not
-admit such a representation, and the approximation error is $O(n/N)$ for a
-sequence extendible to length $N$.
+binary case. The finiteness matters: a finite exchangeable sequence need not admit such a
+representation. If a binary exchangeable sequence of length $n$ extends to
+length $N$, the total-variation distance between the law of
+$(X_1,\dots,X_n)$ and some mixture of i.i.d. Bernoulli laws is $O(n/N)$; that
+linear rate needs a finite alphabet, while a general state space needs a
+bound of order $n^2/N$.
 
 ## Two views of a finite population
 

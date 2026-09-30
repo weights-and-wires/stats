@@ -29,8 +29,7 @@ tier replaces the working picture with the formal one.
 - A series is weakly stationary when its mean is constant, its variance is
   finite and constant, and $\operatorname{Cov}(X_t, X_{t+k}) = \gamma_k$
   depends only on $k$.
-- An AR(1) process is stationary exactly when $|\phi| < 1$, with $\rho_k =
-  \phi^k$ and $\operatorname{Var}(X_t) = \sigma_\varepsilon^2/(1-\phi^2)$.
+- An AR(1) process is stationary exactly when $|\phi| < 1$, with $\rho_k = \phi^k$ and $\operatorname{Var}(X_t) = \sigma_\varepsilon^2/(1-\phi^2)$.
 - $\operatorname{Var}(\bar X) = (\sigma^2/n)[1 + 2\sum_{k=1}^{n-1}(1-k/n)\rho_k]$,
   which exceeds $\sigma^2/n$ under positive autocorrelation.
 - Regressing one independent random walk on another produces a misleadingly
@@ -41,10 +40,8 @@ tier replaces the working picture with the formal one.
 ## Stationary processes in $L^2$, the spectral representation, and the Wold decomposition
 
 Work in the Hilbert space $L^2(\Omega, \mathcal F, P)$ of random variables
-with finite second moment, with inner product $\langle X, Y \rangle =
-\mathbb{E}[XY]$. A process $\{X_t\}$ is weakly stationary exactly when it is
-a curve in this space whose autocovariance $\gamma_k = \langle X_t - \mu,
-X_{t+k} - \mu\rangle$ depends only on $k$; the Hilbert space structure is
+with finite second moment, with inner product $\langle X, Y \rangle = \mathbb{E}[XY]$. A process $\{X_t\}$ is weakly stationary exactly when it is
+a curve in this space whose autocovariance $\gamma_k = \langle X_t - \mu, X_{t+k} - \mu\rangle$ depends only on $k$; the Hilbert space structure is
 what makes projection, and hence prediction, a geometric operation rather
 than an ad hoc calculation.
 
@@ -58,8 +55,7 @@ for a unique, non-decreasing, bounded function $F$ on $[-\pi, \pi]$, the
 **spectral density** decomposes the process's variance across frequencies:
 $\gamma_0 = \operatorname{Var}(X_t) = \int_{-\pi}^{\pi} f(\lambda)\, d\lambda$,
 and a peak near a frequency $\lambda_0$ says the series has a strong periodic
-component there. The AR(1) process has spectral density $f(\lambda) =
-\sigma_\varepsilon^2 / (2\pi |1 - \phi e^{i\lambda}|^2)$, concentrated near
+component there. The AR(1) process has spectral density $f(\lambda) = \sigma_\varepsilon^2 / (2\pi |1 - \phi e^{i\lambda}|^2)$, concentrated near
 $\lambda = 0$ when $\phi$ is close to 1: the frequency-domain statement of "a
 persistent AR(1) looks like a slow trend."
 
@@ -82,16 +78,14 @@ not an arbitrary modelling choice.
 
 ## Ergodic theorems replacing the law of large numbers
 
-Independence is what let the ordinary law of large numbers say $\bar X_n \to
-\mu$ almost surely. A stationary but dependent process needs a different
+Independence is what let the ordinary law of large numbers say $\bar X_n \to \mu$ almost surely. A stationary but dependent process needs a different
 argument, because a single realisation might never explore the full range of
 behaviour the process is capable of.
 
 A stationary process is **ergodic** when every event that is invariant under
 the time shift has probability 0 or 1: there is no non-trivial way to split
 the sample paths into distinct long-run behaviours. **Birkhoff's ergodic
-theorem** states that for a stationary ergodic process with $\mathbb{E}|X_t|
-< \infty$,
+theorem** states that for a stationary ergodic process with $\mathbb{E}|X_t| < \infty$,
 
 $$\bar X_n \xrightarrow{a.s.} \mathbb{E}[X_0]$$
 
@@ -155,14 +149,12 @@ become a feature rather than an artefact.
 Every test considered so far, including the school tier's control chart
 rule, fixes a sample size or a subgroup schedule in advance. **Wald's
 sequential probability ratio test** (SPRT) does not: to test a simple null
-$H_0: \theta = \theta_0$ against a simple alternative $H_1: \theta =
-\theta_1$, compute the likelihood ratio after each new observation,
+$H_0: \theta = \theta_0$ against a simple alternative $H_1: \theta = \theta_1$, compute the likelihood ratio after each new observation,
 
 $$\Lambda_n = \prod_{i=1}^{n} \frac{f(x_i \mid \theta_1)}{f(x_i \mid \theta_0)}$$
 
 and continue sampling while $B < \Lambda_n < A$, stopping to reject $H_0$
-when $\Lambda_n \ge A$ and to accept it when $\Lambda_n \le B$, where $A
-\approx (1-\beta)/\alpha$ and $B \approx \beta/(1-\alpha)$ for target error
+when $\Lambda_n \ge A$ and to accept it when $\Lambda_n \le B$, where $A \approx (1-\beta)/\alpha$ and $B \approx \beta/(1-\alpha)$ for target error
 rates $\alpha, \beta$. The **Wald-Wolfowitz theorem** states that among every
 test, sequential or fixed-sample, that achieves error rates no worse than
 $\alpha$ and $\beta$, the SPRT minimises the expected sample size under both
