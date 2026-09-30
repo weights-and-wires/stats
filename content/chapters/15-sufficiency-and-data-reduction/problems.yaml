@@ -1,6 +1,11 @@
 undergrad:
   classwork:
     - title: "Find the sufficient statistics for a Pareto claim-size model"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [factorisation, pareto]
+      correct: [A, B, D]
       problem: |
         Insurance claims above a threshold of 3 (thousand pounds) are modelled
         as a random sample $X_1,\dots,X_n$ from the Pareto density
@@ -31,6 +36,10 @@ undergrad:
         The shape of the density decides the statistic: here $\theta$ multiplies
         $\ln x$, so the data enter through their logarithms, not their sum.
     - title: "Show from the definition that a weighted Poisson sum is not sufficient"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [sufficiency-definition, poisson, conditional-distribution]
       problem: |
         Let $X_1$ and $X_2$ be independent Poisson($\lambda$) counts, and let
         $T = X_1 + 3X_2$.
@@ -70,6 +79,10 @@ undergrad:
         observations carry the same information about $\lambda$, and a
         statistic that treats them unequally leaves some of it behind.
     - title: "Rao-Blackwellize an indicator to estimate a Poisson zero probability"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [rao-blackwell, poisson]
       problem: |
         Calls to a help desk in each minute are Poisson($\lambda$). Over
         $n = 5$ minutes, the desk receives $t = 8$ calls in total. You want
@@ -117,6 +130,11 @@ undergrad:
         tempting plug-in $e^{-\bar X}$ is biased.
   homework:
     - title: "Find a sufficient statistic when the parameter sets both ends of the support"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [factorisation, uniform, order-statistics]
+      correct: [C]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
         $(\theta, 2\theta)$, with $\theta > 0$. Which of the following is
@@ -149,6 +167,10 @@ undergrad:
         statistic, because the count of numbers you keep follows the shape of
         the likelihood, not the count of parameters.
     - title: "Rao-Blackwellize a product of indicators to estimate a squared proportion"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [rao-blackwell, bernoulli]
       problem: |
         An inspector checks $n = 10$ items, and $X_i = 1$ if item $i$ is
         defective, independently with probability $p$. You want $p^2$, the
@@ -184,6 +206,10 @@ undergrad:
         The plug-in overshoots because squaring an unbiased estimate adds its
         variance, and conditioning on $T$ removes exactly that excess.
     - title: "Factorise the two-parameter exponential density"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [factorisation, exponential, order-statistics]
       problem: |
         A battery's lifetime, in hundreds of hours, is guaranteed to exceed an
         unknown $\mu$ and then decays exponentially:
@@ -230,6 +256,11 @@ undergrad:
         Which statistic is sufficient depends on which parameters are unknown:
         a known parameter lets you move its factor into $h(x)$.
     - title: "Condition twice the first observation on the uniform maximum"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [rao-blackwell, uniform]
+      correct: [B]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
         and let $T = X_{(n)}$, which is sufficient for $\theta$. The estimator
@@ -260,6 +291,10 @@ undergrad:
         Rao-Blackwellization turns the crudest unbiased guess into the
         estimator that uses the one number the data can offer about $\theta$.
     - title: "Estimate an exponential survival probability by conditioning on the total"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [rao-blackwell, exponential]
       problem: |
         Bulb lifetimes, in thousands of hours, are exponential with mean
         $\theta$. Six bulbs last a total of $t = 30$. You want the survival
@@ -298,9 +333,830 @@ undergrad:
         The conditioned estimator never needs a model for how $e^{-2/\theta}$
         responds to changes in $\theta$; it averages the crude indicator over
         every sample that shares your total.
+  practice:
+    - title: "Find the sufficient statistic for a power-function density"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [factorisation, beta]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the density
+        $f(x;\theta) = \theta x^{\theta - 1}$ for $0 < x < 1$, with
+        $\theta > 0$. Which statistic is sufficient for $\theta$?
+      choices:
+        - '$\sum_{i=1}^n X_i$'
+        - '$\prod_{i=1}^n X_i$'
+        - '$\max_i X_i$'
+        - '$\sum_{i=1}^n X_i^2$'
+      correct: [B]
+      hint: "Multiply the $n$ densities and see how the data meet $\\theta$."
+      answer: "B. The joint density is $\\theta^n\\big(\\prod_i x_i\\big)^{\\theta - 1}$ on $(0,1)^n$."
+      solution: |
+        The joint density is
+
+        $$f(x;\theta) = \theta^n\Big(\prod_{i=1}^n x_i\Big)^{\theta - 1}\,\mathbf{1}\{0 < x_i < 1 \text{ for all } i\}$$
+
+        Take $g(t,\theta) = \theta^n t^{\theta - 1}$ with $t = \prod_i x_i$,
+        and let $h(x)$ be the indicator, which does not involve $\theta$. The
+        factorisation theorem makes $\prod_i X_i$ sufficient, choice B.
+
+        The sum (A) is the reflex answer from the Poisson and Bernoulli rows of
+        the table, but here $\theta$ multiplies $\ln x$, so the data enter
+        through $\sum_i \ln X_i = \ln \prod_i X_i$. The support $(0, 1)$ does
+        not move with $\theta$, so the maximum (C) plays no special part, and
+        nothing in the density involves $x^2$ (D).
+    - title: "Select the jointly sufficient statistics for a normal sample"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [factorisation, normal, minimal-sufficiency]
+      problem: |
+        Let $X_1, \dots, X_n$, with $n \ge 2$, be a random sample from
+        $N(\mu, \sigma^2)$, with both $\mu$ and $\sigma^2$ unknown. Which of the
+        following are sufficient for $(\mu, \sigma^2)$? Select all that apply.
+      choices:
+        - '$\left(\sum_i X_i,\ \sum_i X_i^2\right)$'
+        - '$(\bar X, S^2)$'
+        - '$\bar X$'
+        - 'The whole sample $(X_1, \dots, X_n)$'
+      correct: [A, B, D]
+      hint: "Expand $(x_i - \\mu)^2$ in the exponent."
+      answer: "A, B, and D. The mean alone is not sufficient once $\\sigma^2$ is unknown."
+      solution: |
+        Expanding the square in the exponent,
+
+        $$f(x;\mu,\sigma^2) = (2\pi\sigma^2)^{-n/2}\exp\!\left(-\frac{\sum_i x_i^2 - 2\mu\sum_i x_i + n\mu^2}{2\sigma^2}\right)$$
+
+        which depends on the data only through $\left(\sum_i x_i, \sum_i x_i^2\right)$,
+        with $h(x) = 1$. So A is sufficient.
+
+        **B.** $\bar X = \sum_i X_i/n$ and
+        $S^2 = \big(\sum_i X_i^2 - n\bar X^2\big)/(n-1)$, and the map runs back
+        the other way too. A one-to-one function of a sufficient statistic is
+        sufficient.
+
+        **C.** Not sufficient. Take $n = 2$ with samples $(0, 2)$ and $(1, 1)$,
+        which share $\bar x = 1$ but have $\sum x_i^2 = 4$ and $2$. Their
+        likelihood ratio is $\exp\!\big(-(4 - 2)/(2\sigma^2)\big) = e^{-1/\sigma^2}$,
+        which changes with $\sigma^2$.
+
+        **D.** The whole sample is always sufficient: take $h(x) = 1$ and
+        $g = f$.
+
+        Choice C is sufficient only when $\sigma^2$ is known, which is the row
+        of the table the trap comes from.
+    - title: "Select the sufficient statistics for a symmetric uniform range"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [factorisation, uniform, order-statistics]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the uniform
+        distribution on $(-\theta, \theta)$, with $\theta > 0$. Which of the
+        following are sufficient for $\theta$? Select all that apply.
+      choices:
+        - '$X_{(n)}$'
+        - '$\sum_i X_i^2$'
+        - '$\max_i |X_i|$'
+        - '$(X_{(1)}, X_{(n)})$'
+      correct: [C, D]
+      hint: "Every $x_i$ lies in $(-\\theta, \\theta)$ exactly when the largest $|x_i|$ does."
+      answer: "C and D. The largest absolute value carries the information, and the pair of extremes determines it."
+      solution: |
+        The joint density is
+
+        $$f(x;\theta) = (2\theta)^{-n}\,\mathbf{1}\{\max_i |x_i| < \theta\}$$
+
+        **A.** Not sufficient. Take $n = 2$ and the samples $(-3, 1)$ and
+        $(-1, 1)$, which share $x_{(n)} = 1$. The first likelihood is
+        positive only for $\theta > 3$, the second for $\theta > 1$. At
+        $\theta = 2$ the first is 0 and the second is $4^{-2}$, while at
+        $\theta = 4$ both equal $8^{-2}$. The ratio depends on $\theta$.
+
+        **B.** Not sufficient. The samples $(-3, 0)$ and
+        $(\tfrac{3}{\sqrt 2}, \tfrac{3}{\sqrt 2})$ share $\sum x_i^2 = 9$, but
+        their largest absolute values are $3$ and $2.12$, so at $\theta = 2.5$
+        the first likelihood is 0 and the second is positive.
+
+        **C.** The density is $g(\max_i |x_i|, \theta)$ with $h(x) = 1$, so
+        $\max_i |X_i|$ is sufficient by the factorisation theorem.
+
+        **D.** $\max_i |x_i| = \max(-x_{(1)}, x_{(n)})$, a function of the
+        pair. A statistic from which a sufficient statistic can be computed is
+        sufficient.
+
+        The maximum works for $\text{Uniform}(0, \theta)$ because the lower end
+        is fixed at 0. Here the parameter sets both ends, and a very negative
+        observation matters as much as a large positive one.
+    - title: "Rao-Blackwellize an estimator of the Bernoulli variance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [rao-blackwell, bernoulli, unbiasedness]
+      problem: |
+        An inspector checks $n = 10$ items, and $X_i = 1$ if item $i$ is
+        defective, independently with probability $p$. You want the Bernoulli
+        variance $p(1-p)$. Let $W = X_1(1 - X_2)$ and $T = \sum_{i=1}^{10} X_i$.
+
+        Show that $W$ is unbiased for $p(1-p)$, find $\mathbb{E}[W \mid T = t]$,
+        and evaluate it at $t = 4$. Enter the estimate, to three decimal
+        places.
+      numeric:
+        value: 0.267
+        tolerance: 0.0005
+      hint: "Given $T = t$, the $t$ defectives sit in a uniformly random set of $t$ of the $n$ positions."
+      answer: "$\\mathbb{E}[W \\mid T = t] = t(n-t)/(n(n-1))$, which is $24/90 \\approx 0.267$ at $t = 4$."
+      solution: |
+        **Unbiasedness.** $W = 1$ exactly when item 1 is defective and item 2
+        is not, so $\mathbb{E}[W] = p(1-p)$ by independence.
+
+        **Conditioning.** Given $T = t$, every set of $t$ defective positions
+        is equally likely, with probability $1/\binom{n}{t}$, which does not
+        involve $p$. The sets that contain position 1 and miss position 2
+        choose the other $t - 1$ defectives from the remaining $n - 2$
+        positions, so
+
+        $$\mathbb{E}[W \mid T = t] = \frac{\binom{n-2}{t-1}}{\binom{n}{t}} = \frac{t(n-t)}{n(n-1)}$$
+
+        **The data.** With $n = 10$ and $t = 4$:
+        $4 \times 6/90 = 24/90 = 4/15 \approx 0.267$.
+
+        The plug-in $\hat p(1 - \hat p) = 0.4 \times 0.6 = 0.24$ is smaller.
+        It is biased, since
+        $\mathbb{E}[\hat p(1-\hat p)] = p(1-p)(1 - 1/n)$, and the
+        Rao-Blackwell estimator is exactly $\frac{n}{n-1}\hat p(1-\hat p)$,
+        which removes that bias.
+    - title: "Estimate the chance of two quiet minutes from a Poisson total"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [rao-blackwell, poisson, conditional-distribution]
+      problem: |
+        Calls to a help line in each minute are Poisson($\lambda$),
+        independently. Over $n = 8$ minutes the line receives $t = 10$ calls in
+        total. You want $e^{-2\lambda}$, the chance that two given minutes are
+        both quiet.
+
+        Let $W = \mathbf{1}\{X_1 = 0,\ X_2 = 0\}$ and $T = \sum_{i=1}^{8} X_i$.
+        Find $\mathbb{E}[W \mid T = t]$ and evaluate it for the data. Enter the
+        estimate, to four decimal places.
+      numeric:
+        value: 0.0563
+        tolerance: 0.00005
+      hint: "Given $T = t$, the calls fall into the minutes like $t$ balls dropped independently into $n$ equally likely boxes."
+      answer: "$\\mathbb{E}[W \\mid T = t] = (1 - 2/n)^t$, which is $0.75^{10} \\approx 0.0563$ here."
+      solution: |
+        **Unbiasedness.** $\mathbb{E}[W] = P(X_1 = 0)P(X_2 = 0) = e^{-2\lambda}$.
+
+        **Conditioning.** $X_1 + X_2 \sim \text{Poisson}(2\lambda)$ and
+        $\sum_{i \ge 3} X_i \sim \text{Poisson}((n-2)\lambda)$, independently,
+        and $T \sim \text{Poisson}(n\lambda)$. The same calculation as for a
+        single minute gives
+
+        $$P(X_1 + X_2 = k \mid T = t) = \binom{t}{k}\left(\frac2n\right)^k\left(1 - \frac2n\right)^{t-k}$$
+
+        free of $\lambda$. So $\mathbb{E}[W \mid T = t] = P(X_1 + X_2 = 0 \mid T = t) = (1 - 2/n)^t$.
+
+        **The data.** With $n = 8$ and $t = 10$: $0.75^{10} \approx 0.05631$,
+        which is $0.0563$ to four decimal places.
+
+        The plug-in value $e^{-2\bar x} = e^{-2.5} \approx 0.0821$ is
+        noticeably larger, and it is biased. The formula needs $n \ge 2$;
+        at $n = 2$ it gives $\mathbf{1}\{T = 0\}$, which is still unbiased.
+    - title: "Test sufficiency from the definition for two Bernoulli trials"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [sufficiency-definition, bernoulli, conditional-distribution]
+      problem: |
+        Let $X_1$ and $X_2$ be independent Bernoulli($p$), with $0 < p < 1$.
+
+        (a) Find the conditional distribution of $(X_1, X_2)$ given
+        $T = X_1 + X_2$, and show that $T$ is sufficient.
+
+        (b) Let $U = \max(X_1, X_2)$. Find $P\big((X_1, X_2) = (1, 1) \mid U = 1\big)$,
+        evaluate it at $p = 0.5$ and $p = 0.8$, and decide whether $U$ is
+        sufficient.
+      hint: "List the outcomes with $U = 1$ and their probabilities."
+      answer: |
+        Given $T = 1$, the outcomes $(1, 0)$ and $(0, 1)$ each have
+        probability $1/2$, and $T = 0$ or $2$ fixes the outcome, so $T$ is
+        sufficient. $P\big((1,1) \mid U = 1\big) = p/(2 - p)$, which is $1/3$ at
+        $p = 0.5$ and $2/3$ at $p = 0.8$, so $U$ is not sufficient.
+      solution: |
+        **(a)** Write $q = 1 - p$. If $T = 0$ the outcome must be $(0, 0)$,
+        and if $T = 2$ it must be $(1, 1)$, each with conditional probability
+        1. If $T = 1$, the outcomes $(1, 0)$ and $(0, 1)$ each have
+        probability $pq$, and $P(T = 1) = 2pq$, so each has conditional
+        probability $pq/(2pq) = 1/2$. No conditional probability involves
+        $p$, so $T$ is sufficient.
+
+        **(b)** $U = 1$ holds for $(1, 0)$, $(0, 1)$, and $(1, 1)$, with
+        probabilities $pq$, $pq$, and $p^2$. So
+
+        $$P\big((1,1) \mid U = 1\big) = \frac{p^2}{2pq + p^2} = \frac{p}{2q + p} = \frac{p}{2 - p}$$
+
+        At $p = 0.5$ this is $0.5/1.5 = 1/3$, and at $p = 0.8$ it is
+        $0.8/1.2 = 2/3$. The conditional distribution of the sample given $U$
+        depends on $p$, so $U$ is not sufficient. It records whether any
+        defective appeared, but not whether one or two did, and that
+        difference carries information about $p$.
+    - title: "Find the sufficient statistic for a shifted exponential"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [factorisation, exponential, order-statistics]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the density
+        $f(x;\theta) = e^{-(x - \theta)}$ for $x > \theta$, with
+        $\theta \in \mathbb{R}$. Which statistic is sufficient for $\theta$?
+      choices:
+        - '$X_{(n)}$'
+        - '$\sum_i X_i$'
+        - '$X_{(1)}$'
+        - '$\bar X$'
+      correct: [C]
+      hint: "Write the support condition for all $n$ observations as one indicator."
+      answer: "C. The joint density is $e^{n\\theta}\\mathbf{1}\\{x_{(1)} > \\theta\\} \\times e^{-\\sum_i x_i}$."
+      solution: |
+        Every $x_i > \theta$ exactly when $x_{(1)} > \theta$, so
+
+        $$f(x;\theta) = \underbrace{e^{n\theta}\,\mathbf{1}\{x_{(1)} > \theta\}}_{g(x_{(1)},\,\theta)} \times \underbrace{e^{-\sum_i x_i}}_{h(x)}$$
+
+        The minimum is sufficient, choice C.
+
+        The trap is choice B. The sum does appear in the density, but in the
+        factor $e^{-\sum_i x_i}$, which does not involve $\theta$, so it belongs
+        to $h(x)$. The parameter enters through $e^{n\theta}$, which holds no
+        data, and through the support, which the minimum controls. Choices B
+        and D say nothing about how close the smallest observation sits to
+        $\theta$.
+    - title: "Prove when a function of a sufficient statistic stays sufficient"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [factorisation, sufficiency-definition, counterexample]
+      problem: |
+        (a) Let $T$ be sufficient for $\theta$, and let $U$ be a statistic with
+        $T = \psi(U)$ for some function $\psi$. Prove that $U$ is sufficient.
+
+        (b) Show by a counterexample that a function of a sufficient statistic
+        need not be sufficient. Use a single observation $X \sim N(\mu, 1)$,
+        $\mu \in \mathbb{R}$, and the statistic $X^2$.
+      hint: "For (b), find $P(X > 0 \\mid |X| = a)$ from the two points $\\pm a$ and their densities."
+      answer: |
+        (a) Substitute $T(x) = \psi(U(x))$ in the factorisation. (b) Given
+        $|X| = a > 0$, $P(X = a \mid |X| = a) = 1/(1 + e^{-2a\mu})$, which is
+        $1/2$ at $\mu = 0$ and about $0.881$ at $\mu = 1$, $a = 1$, so $X^2$ is
+        not sufficient although $X$ is.
+      solution: |
+        **(a)** By the factorisation theorem, $f(x;\theta) = g(T(x),\theta)h(x)$
+        with $h$ free of $\theta$. Since $T(x) = \psi(U(x))$,
+
+        $$f(x;\theta) = g\big(\psi(U(x)),\theta\big)h(x) = \tilde g(U(x),\theta)\,h(x), \qquad \tilde g(u,\theta) = g(\psi(u),\theta)$$
+
+        This is a factorisation through $U$, so $U$ is sufficient. In words: a
+        statistic from which a sufficient statistic can be computed is itself
+        sufficient. In particular, a one-to-one function of a sufficient
+        statistic is sufficient, since it can be inverted.
+
+        **(b)** $X$ itself is sufficient (it is the whole sample). The event
+        $X^2 = a^2$, for $a > 0$, is the event $|X| = a$, which allows only
+        $X = a$ and $X = -a$. The conditional distribution of $X$ given
+        $|X| = a$ puts weight on these two points in proportion to the density
+        there:
+
+        $$P(X = a \mid |X| = a) = \frac{\phi(a - \mu)}{\phi(a - \mu) + \phi(a + \mu)} = \frac{1}{1 + e^{-2a\mu}}$$
+
+        using $\phi(a + \mu)/\phi(a - \mu) = \exp\!\big(-[(a+\mu)^2 - (a-\mu)^2]/2\big) = e^{-2a\mu}$.
+        At $\mu = 0$ this is $1/2$, and at $\mu = 1$, $a = 1$ it is
+        $1/(1 + e^{-2}) \approx 0.881$. The conditional distribution depends on
+        $\mu$, so $X^2$ is not sufficient.
+
+        The squaring map is not one-to-one: it forgets the sign, and the sign
+        of $X$ is evidence about the sign of $\mu$. Part (a) needs the
+        function to run from $U$ to $T$, not from $T$ to $U$.
+    - title: "Compare the variance of two unbiased uniform estimators"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [rao-blackwell, uniform, order-statistics]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$.
+        The estimator $W = (n+1)X_{(1)}$ is unbiased for $\theta$.
+
+        (a) Show that $\mathbb{E}[W \mid X_{(n)}] = \frac{n+1}{n}X_{(n)}$.
+
+        (b) Find $\operatorname{Var}(W)$ and
+        $\operatorname{Var}\!\big(\frac{n+1}{n}X_{(n)}\big)$.
+
+        (c) Find the ratio $\operatorname{Var}(W)\big/\operatorname{Var}\!\big(\frac{n+1}{n}X_{(n)}\big)$
+        at $n = 4$. Enter the ratio as a whole number.
+      numeric:
+        value: 16
+        tolerance: 0.5
+      hint: "Given $X_{(n)} = t$, the other $n - 1$ observations are independent and uniform on $(0, t)$."
+      answer: |
+        Conditioning gives $\frac{n+1}{n}X_{(n)}$. The variances are
+        $n\theta^2/(n+2)$ and $\theta^2/(n(n+2))$, a ratio of $n^2$, which is
+        16 at $n = 4$.
+      solution: |
+        **(a)** Given $X_{(n)} = t$, the other $n - 1$ observations are
+        independent and uniform on $(0, t)$, and the minimum of the sample is
+        their minimum. The minimum of $m$ independent uniforms on $(0, t)$ has
+        mean $t/(m+1)$, so with $m = n - 1$,
+        $\mathbb{E}[X_{(1)} \mid X_{(n)} = t] = t/n$. Then
+
+        $$\mathbb{E}[W \mid X_{(n)} = t] = (n+1)\frac{t}{n}$$
+
+        **(b)** $X_{(1)}/\theta$ is Beta$(1, n)$, with variance
+        $n/\big((n+1)^2(n+2)\big)$, so
+
+        $$\operatorname{Var}(W) = (n+1)^2 \cdot \frac{n\theta^2}{(n+1)^2(n+2)} = \frac{n\theta^2}{n+2}$$
+
+        $X_{(n)}/\theta$ is Beta$(n, 1)$, with the same variance, so
+
+        $$\operatorname{Var}\!\left(\frac{n+1}{n}X_{(n)}\right) = \frac{(n+1)^2}{n^2}\cdot\frac{n\theta^2}{(n+1)^2(n+2)} = \frac{\theta^2}{n(n+2)}$$
+
+        **(c)** The ratio is $\dfrac{n\theta^2/(n+2)}{\theta^2/(n(n+2))} = n^2$,
+        which is 16 at $n = 4$: $\operatorname{Var}(W) = \tfrac{4}{6}\theta^2 \approx 0.667\theta^2$
+        against $\theta^2/24 \approx 0.0417\theta^2$.
+
+        $W$ uses the smallest observation, which says little about the upper
+        end of the range, and its variance does not even shrink as $n$ grows.
+        Conditioning on the sufficient maximum replaces it with an estimator
+        whose variance falls like $1/n^2$.
+    - title: "Find the error in conditioning on a statistic that is not sufficient"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [rao-blackwell, sufficiency-definition, common-mistakes]
+      problem: |
+        Let $X_1, X_2$ be independent $N(\theta, 1)$. A student starts from the
+        unbiased estimator $W = X_1$ and conditions on $X_2$:
+        "$\mathbb{E}[X_1 \mid X_2] = \mathbb{E}[X_1] = \theta$ by independence.
+        So Rao-Blackwell gives the estimator $\theta$, which is unbiased with
+        variance 0."
+
+        Find the error, and give the estimator that conditioning on a
+        sufficient statistic produces.
+      hint: "Ask whether the student's answer can be computed from the data."
+      answer: |
+        $X_2$ is not sufficient, so $\mathbb{E}[X_1 \mid X_2]$ depends on
+        $\theta$ and is not a statistic. Conditioning on the sufficient
+        $X_1 + X_2$ gives $\bar X$, with variance $1/2$.
+      solution: |
+        The calculation $\mathbb{E}[X_1 \mid X_2] = \theta$ is correct, but the
+        result is not an estimator: it cannot be computed without knowing
+        $\theta$. Rao-Blackwell needs the conditioning statistic to be
+        sufficient, because only then is the conditional distribution of $W$
+        free of $\theta$, which is what makes $\mathbb{E}[W \mid T]$ a genuine
+        statistic. $X_2$ is not sufficient for $\theta$: it ignores $X_1$.
+
+        With $T = X_1 + X_2$, which is sufficient by factorisation, the
+        symmetry of $X_1$ and $X_2$ gives
+        $\mathbb{E}[X_1 \mid T] = \mathbb{E}[X_2 \mid T]$, and the two add to
+        $\mathbb{E}[T \mid T] = T$. So $\mathbb{E}[X_1 \mid T] = T/2 = \bar X$,
+        which is unbiased with variance $1/2$, half the variance of $X_1$.
+
+        A variance of 0 was the warning sign: no estimator built from noisy
+        data can have zero variance for every $\theta$ while staying unbiased.
+    - title: "Show that a one-parameter normal family needs two statistics"
+      type: short
+      difficulty: 3
+      style: jam
+      topics: [factorisation, normal, counterexample]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(\theta, \theta^2)$,
+        with $\theta > 0$, so the standard deviation equals the mean.
+
+        (a) Show that $\left(\sum_i X_i, \sum_i X_i^2\right)$ is sufficient for
+        $\theta$.
+
+        (b) Show that $\sum_i X_i$ alone is not sufficient, using $n = 2$ and
+        the samples $(0, 2)$ and $(1, 1)$.
+
+        (c) Show that $\sum_i X_i^2$ alone is not sufficient either.
+      hint: "If $T$ were sufficient, two samples with the same $T$ would have a likelihood ratio $h(x)/h(y)$, free of $\\theta$."
+      answer: |
+        The density is $(2\pi\theta^2)^{-n/2}\exp\!\big(-\sum_i x_i^2/(2\theta^2) + \sum_i x_i/\theta - n/2\big)$,
+        so the pair is sufficient. For $(0,2)$ and $(1,1)$ the likelihood ratio
+        is $e^{-1/\theta^2}$, which changes with $\theta$, so the sum alone is
+        not sufficient, and a similar pair shows the same for the sum of
+        squares.
+      solution: |
+        **(a)** Expand the exponent:
+
+        $$f(x;\theta) = (2\pi\theta^2)^{-n/2}\exp\!\left(-\frac{\sum_i x_i^2}{2\theta^2} + \frac{\sum_i x_i}{\theta} - \frac n2\right)$$
+
+        This depends on the data only through the pair, with $h(x) = 1$.
+
+        **(b)** If $\sum_i X_i$ were sufficient, then for two samples $x$ and
+        $y$ with the same sum the ratio $f(x;\theta)/f(y;\theta)$ would equal
+        $h(x)/h(y)$, free of $\theta$. The samples $(0, 2)$ and $(1, 1)$ both
+        have sum 2, and their sums of squares are 4 and 2. The terms in
+        $\sum_i x_i$ cancel, leaving
+
+        $$\frac{f(x;\theta)}{f(y;\theta)} = \exp\!\left(-\frac{4 - 2}{2\theta^2}\right) = e^{-1/\theta^2}$$
+
+        which is $e^{-1} \approx 0.368$ at $\theta = 1$ and
+        $e^{-1/4} \approx 0.779$ at $\theta = 2$. So the sum is not sufficient.
+
+        **(c)** The samples $(1, 1)$ and $(\sqrt 2, 0)$ both have sum of
+        squares 2, and their sums are $2$ and $\sqrt 2$. Now the
+        $\sum_i x_i^2$ terms cancel, and the ratio is
+        $\exp\!\big((2 - \sqrt 2)/\theta\big)$, which changes with $\theta$.
+
+        One parameter, two numbers: the dimension of a sufficient statistic
+        follows how the data enter the likelihood, not how many parameters
+        there are.
+    - title: "Rao-Blackwellize an estimate of a Poisson tail from a table"
+      type: nat
+      difficulty: 3
+      style: applied
+      topics: [rao-blackwell, poisson, frequency-table]
+      problem: |
+        A clinic counts emergency admissions on 10 nights, modelled as
+        independent Poisson($\lambda$) counts. The results are as follows.
+
+        | Admissions | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Nights | 2 | 4 | 2 | 1 | 1 |
+
+        You want $\tau(\lambda) = P(X \le 1) = e^{-\lambda}(1 + \lambda)$.
+        Rao-Blackwellize $W = \mathbf{1}\{X_1 \le 1\}$ against
+        $T = \sum_i X_i$, and evaluate the result for the data. Enter the
+        estimate, to three decimal places.
+      numeric:
+        value: 0.549
+        tolerance: 0.0005
+      hint: "Given $T = t$, $X_1$ is Binomial$(t, 1/n)$."
+      answer: |
+        $\mathbb{E}[W \mid T = t] = (1 - 1/n)^t + (t/n)(1 - 1/n)^{t-1}$. With
+        $n = 10$ and $t = 15$ this is $0.9^{15} + 1.5 \times 0.9^{14} \approx 0.549$.
+      solution: |
+        **The total.** $n = 2 + 4 + 2 + 1 + 1 = 10$ nights and
+        $t = 0 \times 2 + 1 \times 4 + 2 \times 2 + 3 \times 1 + 4 \times 1 = 15$.
+
+        **Conditioning.** Given $T = t$, $X_1 \sim \text{Binomial}(t, 1/n)$,
+        free of $\lambda$. So
+
+        $$\mathbb{E}[W \mid T = t] = P(X_1 = 0 \mid t) + P(X_1 = 1 \mid t) = \left(1 - \frac1n\right)^t + t\cdot\frac1n\left(1 - \frac1n\right)^{t-1}$$
+
+        **The data.** $0.9^{15} \approx 0.20589$ and
+        $1.5 \times 0.9^{14} \approx 1.5 \times 0.22877 = 0.34315$, so the
+        estimate is $0.549$.
+
+        **Two comparisons.** The plug-in value
+        $e^{-1.5}(1 + 1.5) \approx 0.558$ is close but biased. The raw share of
+        nights with at most one admission, $6/10 = 0.6$, is also unbiased, but
+        it throws away how far above 1 the busy nights went. The Rao-Blackwell
+        estimator is a function of $T$ alone and has smaller variance than
+        that share.
+    - title: "Condition one normal observation on the sample mean"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [rao-blackwell, normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(\mu, \sigma_0^2)$ with
+        $\sigma_0^2$ known. The estimator $W = X_1$ is unbiased for $\mu$, and
+        $\bar X$ is sufficient. What is $\mathbb{E}[X_1 \mid \bar X]$?
+      choices:
+        - '$\tfrac12(X_1 + \bar X)$'
+        - '$X_1$'
+        - '$\mu$'
+        - '$\bar X$'
+      correct: [D]
+      hint: "Use symmetry: $\\mathbb{E}[X_i \\mid \\bar X]$ is the same for every $i$."
+      answer: "D. Conditioning $X_1$ on $\\bar X$ returns $\\bar X$."
+      solution: |
+        The observations are exchangeable, so
+        $\mathbb{E}[X_i \mid \bar X]$ is the same function of $\bar X$ for
+        every $i$. Summing over $i$,
+
+        $$n\,\mathbb{E}[X_1 \mid \bar X] = \mathbb{E}\Big[\sum_i X_i \,\Big|\, \bar X\Big] = n\bar X$$
+
+        so $\mathbb{E}[X_1 \mid \bar X] = \bar X$, choice D. Its variance is
+        $\sigma_0^2/n$ against $\sigma_0^2$ for $X_1$.
+
+        Choice B treats $X_1$ as a function of $\bar X$, which it is not.
+        Choice C is the unconditional mean, and it is not a statistic. Choice A
+        is an arbitrary compromise that still depends on $X_1$ beyond
+        $\bar X$.
+    - title: "Estimate a uniform upper limit from six readings"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [rao-blackwell, uniform, estimation]
+      problem: |
+        A random number generator is supposed to produce values uniform on
+        $(0, \theta)$, with $\theta$ unknown. Six outputs are 0.4, 1.2, 5.8,
+        0.9, 1.5, and 2.0.
+
+        (a) Compute the unbiased estimate $2\bar x$.
+
+        (b) Compute the Rao-Blackwellized estimate $\frac{n+1}{n}x_{(n)}$.
+
+        (c) Explain why the estimate in (a) is not a sensible report for these
+        data.
+
+        Enter the estimate from (b), to two decimal places.
+      numeric:
+        value: 6.77
+        tolerance: 0.005
+      hint: "The maximum is sufficient for $\\theta$."
+      answer: |
+        $2\bar x = 2 \times 11.8/6 \approx 3.93$, and
+        $\frac{7}{6} \times 5.8 \approx 6.77$. The first is below the observed
+        value 5.8, which is impossible for $\theta$.
+      solution: |
+        **(a)** The sum is $0.4 + 1.2 + 5.8 + 0.9 + 1.5 + 2.0 = 11.8$, so
+        $\bar x = 11.8/6 \approx 1.967$ and $2\bar x \approx 3.93$.
+
+        **(b)** $x_{(6)} = 5.8$, so $\frac{7}{6} \times 5.8 \approx 6.767$,
+        which is $6.77$ to two decimal places.
+
+        **(c)** Every observation lies below $\theta$, so $\theta \ge 5.8$ for
+        certain. The estimate $3.93$ lies in a region the data rule out. $2\bar X$
+        is unbiased, but it is not a function of the sufficient statistic, so
+        it mixes in noise from the small observations. The estimator
+        $\frac{n+1}{n}X_{(n)}$ is what conditioning $2X_1$ on $X_{(n)}$
+        produces, and it can never fall below the largest observation.
+    - title: "Say what conditioning does to a biased estimator"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [rao-blackwell, bias]
+      problem: |
+        Let $T$ be sufficient for $\theta$, and let $W$ be an estimator of
+        $\theta$ with bias $b(\theta) \ne 0$ and finite variance. What is true
+        of $\varphi(T) = \mathbb{E}[W \mid T]$?
+      choices:
+        - "It has the same bias $b(\\theta)$ and variance no larger than $\\operatorname{Var}(W)$."
+        - "It is unbiased for $\\theta$."
+        - "Its bias is smaller than $b(\\theta)$ in absolute value."
+        - "Its variance is 0."
+      correct: [A]
+      hint: "Apply the tower property to $\\mathbb{E}[\\varphi(T)]$."
+      answer: "A. Conditioning keeps the mean and cannot raise the variance."
+      solution: |
+        By the tower property,
+        $\mathbb{E}[\varphi(T)] = \mathbb{E}[\mathbb{E}[W \mid T]] = \mathbb{E}[W] = \theta + b(\theta)$,
+        so the bias is unchanged. The law of total variance gives
+        $\operatorname{Var}(W) = \mathbb{E}[\operatorname{Var}(W \mid T)] + \operatorname{Var}(\varphi(T)) \ge \operatorname{Var}(\varphi(T))$.
+        So choice A holds.
+
+        Choices B and C are the common hope that conditioning repairs bias; it
+        does not. Choice D would need $\varphi(T)$ to be constant, which fails
+        whenever $\mathbb{E}[W \mid T]$ varies with $T$. The mean squared
+        error cannot rise, since it is variance plus squared bias and only the
+        variance moves.
+    - title: "Select the true statements about sufficiency and Rao-Blackwell"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [sufficient-statistic, rao-blackwell]
+      problem: |
+        Select all the statements that are true for a random sample from a
+        family $f(x;\theta)$.
+      choices:
+        - "The whole sample is always sufficient for $\\theta$."
+        - "A one-to-one function of a sufficient statistic is sufficient."
+        - "A sufficient statistic always has the same dimension as $\\theta$."
+        - "If $T$ is sufficient, $\\operatorname{Var}(\\mathbb{E}[W \\mid T]) < \\operatorname{Var}(W)$ for every unbiased $W$ with finite variance."
+      correct: [A, B]
+      hint: "For D, think about a $W$ that is already a function of $T$."
+      answer: "A and B."
+      solution: |
+        **A. True.** Take $h(x) = 1$ and $g = f$ in the factorisation.
+
+        **B. True.** If $U = \psi(T)$ with $\psi$ one-to-one, then
+        $T = \psi^{-1}(U)$, and $f = g(\psi^{-1}(U(x)),\theta)h(x)$ factorises
+        through $U$.
+
+        **C. False.** For Uniform$(\theta, 2\theta)$ the one-dimensional
+        $\theta$ needs the pair $(X_{(1)}, X_{(n)})$, and for
+        $N(\theta, \theta^2)$ it needs $(\sum X_i, \sum X_i^2)$.
+
+        **D. False.** The inequality is weak. If $W$ is already a function of
+        $T$, such as $W = \bar X$ for a Poisson sample, then
+        $\mathbb{E}[W \mid T] = W$ and the variances are equal. The inequality
+        is strict exactly when $W$ is not a function of $T$.
+    - title: "Find a conditional Poisson probability given the total"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [sufficiency-definition, poisson, conditional-distribution]
+      problem: |
+        Let $X_1, X_2, X_3$ be independent Poisson($\lambda$). Find
+        $P(X_1 = 2 \mid X_1 + X_2 + X_3 = 6)$, and show that it does not
+        depend on $\lambda$. Enter the probability, to three decimal places.
+      numeric:
+        value: 0.329
+        tolerance: 0.0005
+      hint: "$X_2 + X_3$ is Poisson$(2\\lambda)$, independent of $X_1$."
+      answer: "Given the total 6, $X_1$ is Binomial$(6, 1/3)$, so the probability is $\\binom{6}{2}(1/3)^2(2/3)^4 = 80/243 \\approx 0.329$."
+      solution: |
+        With $T = X_1 + X_2 + X_3 \sim \text{Poisson}(3\lambda)$ and
+        $X_2 + X_3 \sim \text{Poisson}(2\lambda)$ independent of $X_1$,
+
+        $$P(X_1 = 2 \mid T = 6) = \frac{\dfrac{e^{-\lambda}\lambda^2}{2!}\cdot\dfrac{e^{-2\lambda}(2\lambda)^4}{4!}}{\dfrac{e^{-3\lambda}(3\lambda)^6}{6!}} = \binom{6}{2}\frac{2^4}{3^6} = \frac{15 \times 16}{729} = \frac{240}{729}$$
+
+        The factors $e^{-3\lambda}\lambda^6$ cancel, which is the definition of
+        sufficiency at work for $T$. The value is $80/243 \approx 0.329$.
+    - title: "Factorise a Rayleigh density and estimate its scale"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [factorisation, unbiasedness, rayleigh]
+      problem: |
+        The distance of a dart from the bullseye is modelled by the density
+        $f(x;\theta) = (x/\theta)\,e^{-x^2/(2\theta)}$ for $x > 0$, with
+        $\theta > 0$. Four darts land at distances 1.2, 2.5, 0.8, and 1.9.
+
+        (a) Find a sufficient statistic for $\theta$.
+
+        (b) Use $P(X^2 > s) = e^{-s/(2\theta)}$ to find an unbiased estimator of
+        $\theta$ that is a function of it, and evaluate it.
+      hint: "The factor $\\prod_i x_i$ does not involve $\\theta$."
+      answer: |
+        $T = \sum_i X_i^2$ is sufficient. $X^2$ is exponential with mean
+        $2\theta$, so $T/(2n)$ is unbiased, and it equals $11.94/8 \approx 1.49$
+        for the data.
+      solution: |
+        **(a)** The joint density is
+
+        $$f(x;\theta) = \underbrace{\theta^{-n}\exp\!\Big(-\frac{\sum_i x_i^2}{2\theta}\Big)}_{g(T(x),\,\theta)} \times \underbrace{\prod_i x_i}_{h(x)}$$
+
+        for positive $x_i$, so $T = \sum_i X_i^2$ is sufficient.
+
+        **(b)** $P(X^2 > s) = e^{-s/(2\theta)}$ says $X^2$ is exponential with
+        mean $2\theta$. So $\mathbb{E}[T] = 2n\theta$, and $T/(2n)$ is unbiased
+        for $\theta$. For the data,
+        $T = 1.44 + 6.25 + 0.64 + 3.61 = 11.94$, and $T/(2n) = 11.94/8 = 1.4925$.
+
+        Because the estimator is already a function of the sufficient
+        statistic, conditioning on $T$ leaves it unchanged.
+    - title: "Prove that a unique maximum likelihood estimate depends on T"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [factorisation, maximum-likelihood]
+      problem: |
+        Let $T$ be sufficient for $\theta$, and suppose that for each $x$ the
+        likelihood $L(\theta \mid x)$ has a unique maximiser $\hat\theta(x)$.
+        Prove that $\hat\theta$ is a function of $T$: whenever
+        $T(x) = T(y)$, $\hat\theta(x) = \hat\theta(y)$.
+
+        Then explain what can go wrong when the maximiser is not unique, using
+        a sample from $\text{Uniform}(\theta, \theta + 1)$.
+      hint: "Maximising $g(T(x),\\theta)h(x)$ over $\\theta$ is the same as maximising $g(T(x),\\theta)$ when $h(x) > 0$."
+      answer: |
+        By factorisation, $L(\theta \mid x) = g(T(x),\theta)h(x)$, and for
+        $h(x) > 0$ the maximiser of this over $\theta$ is the maximiser of
+        $g(T(x),\theta)$, which depends on $x$ only through $T(x)$. With ties,
+        some maximisers are functions of $T$ and some are not.
+      solution: |
+        **The unique case.** By the factorisation theorem,
+        $L(\theta \mid x) = f(x;\theta) = g(T(x),\theta)h(x)$ with $h$ free of
+        $\theta$. Take $x$ with $h(x) > 0$ (the set where $h(x) = 0$ has
+        probability 0 under every $\theta$, since $f$ vanishes there).
+        Multiplying a function of $\theta$ by the positive constant $h(x)$
+        does not move its maximiser, so $\hat\theta(x)$ is the unique
+        maximiser of $\theta \mapsto g(T(x),\theta)$. If $T(x) = T(y)$, the two
+        functions $g(T(x),\cdot)$ and $g(T(y),\cdot)$ are the same function, so
+        they have the same unique maximiser: $\hat\theta(x) = \hat\theta(y)$.
+
+        **Ties.** For $\text{Uniform}(\theta, \theta + 1)$,
+        $L(\theta \mid x) = \mathbf{1}\{x_{(n)} - 1 \le \theta \le x_{(1)}\}$,
+        so every $\theta$ in $[x_{(n)} - 1, x_{(1)}]$ is a maximiser. The
+        midpoint $\tfrac12(x_{(1)} + x_{(n)} - 1)$ is a function of the
+        sufficient pair $(X_{(1)}, X_{(n)})$. A rule such as "take the
+        maximiser closest to $X_1$" is also a maximum likelihood estimate, but
+        it depends on more than the pair. The theorem guarantees only that
+        some choice of maximiser is a function of $T$.
+    - title: "Rao-Blackwellize a normal indicator to estimate a probability"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [rao-blackwell, normal, conditional-distribution]
+      problem: |
+        Let $X_1, \dots, X_n$, with $n \ge 2$, be a random sample from
+        $N(\mu, 1)$. You want $\tau(\mu) = P(X \le c) = \Phi(c - \mu)$ for a
+        fixed $c$. Let $W = \mathbf{1}\{X_1 \le c\}$.
+
+        (a) Show that $X_1 - \bar X$ is $N(0, 1 - 1/n)$ and independent of
+        $\bar X$.
+
+        (b) Deduce that $\mathbb{E}[W \mid \bar X] = \Phi\!\big((c - \bar X)/\sqrt{1 - 1/n}\big)$.
+
+        (c) Evaluate this at $n = 5$, $\bar x = 0.8$, and $c = 1$, and compare
+        it with the plug-in $\Phi(c - \bar x)$.
+      hint: "Jointly normal variables with zero covariance are independent."
+      answer: |
+        $\mathbb{E}[W \mid \bar X] = \Phi\big((c - \bar X)/\sqrt{1 - 1/n}\big)$.
+        At the data this is $\Phi(0.2/\sqrt{0.8}) = \Phi(0.2236) \approx 0.588$,
+        against the plug-in $\Phi(0.2) \approx 0.579$.
+      solution: |
+        **(a)** $X_1 - \bar X$ and $\bar X$ are linear in the normal sample,
+        so they are jointly normal. $\mathbb{E}[X_1 - \bar X] = 0$ and
+
+        $$\operatorname{Cov}(X_1 - \bar X, \bar X) = \operatorname{Cov}(X_1, \bar X) - \operatorname{Var}(\bar X) = \frac1n - \frac1n = 0$$
+
+        so they are independent. The variance is
+        $\operatorname{Var}(X_1) - 2\operatorname{Cov}(X_1, \bar X) + \operatorname{Var}(\bar X) = 1 - 2/n + 1/n = 1 - 1/n$.
+
+        **(b)** Write $X_1 = \bar X + (X_1 - \bar X)$. Given $\bar X = \bar x$,
+        the second term keeps its $N(0, 1 - 1/n)$ law by independence, so
+
+        $$P(X_1 \le c \mid \bar X = \bar x) = P\big(X_1 - \bar X \le c - \bar x\big) = \Phi\!\left(\frac{c - \bar x}{\sqrt{1 - 1/n}}\right)$$
+
+        This does not involve $\mu$, as sufficiency of $\bar X$ promises, and
+        by Rao-Blackwell it is unbiased for $\Phi(c - \mu)$ with variance no
+        larger than that of $W$.
+
+        **(c)** $(1 - 0.8)/\sqrt{0.8} = 0.2/0.8944 \approx 0.2236$, and
+        $\Phi(0.2236) \approx 0.588$. The plug-in is $\Phi(0.2) \approx 0.579$,
+        which is biased. The divisor $\sqrt{1 - 1/n}$ is the correction: one
+        new observation varies around $\bar X$ by less than it varies around
+        $\mu$. At $n = 1$ the formula breaks down, since $X_1 = \bar X$ and
+        the estimator is the indicator itself, which is why the problem needs
+        $n \ge 2$.
+    - title: "Confirm the minimal sufficient statistic for a two-parameter gamma"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [minimal-sufficiency, factorisation, gamma]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the gamma density
+
+        $$f(x;\alpha,\beta) = \frac{x^{\alpha - 1}e^{-x/\beta}}{\Gamma(\alpha)\,\beta^{\alpha}}, \qquad x > 0$$
+
+        with shape $\alpha > 0$ and scale $\beta > 0$ both unknown. Let
+        $T = \left(\prod_i X_i,\ \sum_i X_i\right)$.
+
+        (a) Show that $T$ is sufficient for $(\alpha, \beta)$.
+
+        (b) For two samples $x$ and $y$ of positive numbers, show that the
+        ratio $f(x;\alpha,\beta)/f(y;\alpha,\beta)$ is the same for every
+        $(\alpha, \beta)$ exactly when $T(x) = T(y)$.
+
+        (c) Use (b) and the factorisation theorem to show that $T$ is a
+        function of every sufficient statistic, so it is minimal sufficient.
+
+        (d) Which statistic is minimal sufficient when $\alpha = 2$ is known?
+      hint: "If $S$ is sufficient and $S(x) = S(y)$, the factorisation makes the likelihood ratio of $x$ and $y$ equal to $h(x)/h(y)$."
+      answer: |
+        The joint density depends on the data only through $\prod_i x_i$ and
+        $\sum_i x_i$, and the likelihood ratio
+        $(\prod_i x_i/\prod_i y_i)^{\alpha - 1}e^{-(\sum_i x_i - \sum_i y_i)/\beta}$
+        is free of both parameters exactly when both parts of $T$ agree. So
+        $T$ is minimal sufficient. With $\alpha$ known, $\sum_i X_i$ alone is
+        minimal sufficient.
+      solution: |
+        **(a)** The joint density is
+
+        $$f(x;\alpha,\beta) = \frac{1}{\Gamma(\alpha)^n\beta^{n\alpha}}\Big(\prod_i x_i\Big)^{\alpha - 1}\exp\!\Big(-\frac{\sum_i x_i}{\beta}\Big)$$
+
+        for positive $x_i$. It depends on the data only through
+        $T(x) = \left(\prod_i x_i, \sum_i x_i\right)$, with $h(x) = 1$, so $T$
+        is sufficient by the factorisation theorem.
+
+        **(b)** The constants cancel in the ratio, leaving
+
+        $$\frac{f(x;\alpha,\beta)}{f(y;\alpha,\beta)} = \left(\frac{\prod_i x_i}{\prod_i y_i}\right)^{\alpha - 1}\exp\!\left(-\frac{\sum_i x_i - \sum_i y_i}{\beta}\right)$$
+
+        If $T(x) = T(y)$, both factors equal 1 for every $(\alpha, \beta)$.
+        Conversely, if the ratio is the same for all $(\alpha, \beta)$, fix
+        $\alpha = 1$: then $\exp(-(\sum_i x_i - \sum_i y_i)/\beta)$ is constant
+        in $\beta$, which forces $\sum_i x_i = \sum_i y_i$. The exponential
+        factor is then 1, and $(\prod_i x_i/\prod_i y_i)^{\alpha - 1}$ is
+        constant in $\alpha$ only if $\prod_i x_i = \prod_i y_i$.
+
+        **(c)** Let $S$ be any sufficient statistic, with factorisation
+        $f(x;\alpha,\beta) = g(S(x),\alpha,\beta)\,h(x)$. If $S(x) = S(y)$ and
+        $h(y) > 0$, the $g$ factors cancel, so the ratio in (b) equals
+        $h(x)/h(y)$, the same for every $(\alpha, \beta)$. By (b),
+        $T(x) = T(y)$. So samples that agree on $S$ agree on $T$, which means
+        $T$ is a function of $S$. No sufficient statistic reduces the data
+        further than $T$.
+
+        **(d)** With $\alpha = 2$ the ratio is
+        $(\prod_i x_i/\prod_i y_i)\exp(-(\sum_i x_i - \sum_i y_i)/\beta)$. The
+        first factor no longer involves a parameter, so the ratio is free of
+        $\beta$ exactly when $\sum_i x_i = \sum_i y_i$, and the same argument
+        makes $\sum_i X_i$ minimal sufficient.
+
+        Knowing a parameter moves its factor into $h(x)$, and the minimal
+        statistic shrinks with it.
 postgrad:
   classwork:
     - title: "Prove completeness of the uniform maximum and build unbiased estimators from it"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [completeness, lehmann-scheffe, uniform]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
         with $\theta > 0$, and let $T = X_{(n)}$, which has density
@@ -345,6 +1201,10 @@ postgrad:
         still delivers the best unbiased estimator of every smooth function of
         $\theta$ through one formula.
     - title: "Show that a UMVUE need not attain the Cramér-Rao bound"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [cramer-rao, umvue, geometric]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the geometric distribution
         $P(X = x) = p(1-p)^x$ for $x = 0, 1, 2, \dots$, with $0 < p < 1$.
@@ -393,6 +1253,10 @@ postgrad:
         misses the bound: the Cramér-Rao bound is a floor, not a promise that
         some estimator reaches it.
     - title: "Use Basu's theorem to compute a moment without integrating"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [basu, ancillary, exponential]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the exponential
         distribution with mean $\theta$, and let $T = \sum_{i=1}^n X_i$.
@@ -436,6 +1300,11 @@ postgrad:
         ratio, an awkward integral, into a ratio of moments.
   homework:
     - title: "Decide which statistics are complete"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [completeness, curved-exponential-family]
+      correct: [A, D]
       problem: |
         Which of the following statistics are complete for the stated family?
         Select all that apply.
@@ -474,6 +1343,10 @@ postgrad:
         distribution does not depend on the parameter, which is what the range
         in B and the curvature in C both supply.
     - title: "Break completeness by shrinking the parameter space"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [completeness, poisson]
       problem: |
         Let $X$ be a single Poisson($\lambda$) observation, with the parameter
         space restricted to $\Theta = \{1, 2\}$.
@@ -520,6 +1393,10 @@ postgrad:
         variance at one parameter value for variance at another, which is
         exactly what Lehmann-Scheffé rules out when completeness holds.
     - title: "Find the UMVUE of a Poisson probability and compare it with the bound"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [umvue, cramer-rao, poisson]
       problem: |
         Defects per metre of cable are Poisson($\lambda$). Over $n = 4$ metres
         you count $t = 6$ defects in total. You want
@@ -564,6 +1441,11 @@ postgrad:
         above the bound, and at a stationary point of $\tau$ the bound says
         nothing at all.
     - title: "Judge four claims about the Cramér-Rao bound for a gamma scale"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [cramer-rao, gamma, umvue]
+      correct: [B, C]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the gamma density
         $f(x;\theta) = x\,\theta^{-2}e^{-x/\theta}$ for $x > 0$, with shape 2
@@ -604,6 +1486,10 @@ postgrad:
         in $T$, and missed for $\theta^2$, whose best unbiased estimator is
         quadratic, though the gap shrinks as $n$ grows.
     - title: "Show that a p-value depends on the stopping rule while the likelihood does not"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [likelihood-principle, p-value, stopping-rule]
       problem: |
         Two experimenters study a coin with heads probability $p$. Both end
         with 3 heads in 12 tosses. The first had fixed $n = 12$ in advance. The
@@ -646,3 +1532,1942 @@ postgrad:
         Any inference that uses only the likelihood, such as the maximum
         likelihood estimate or a Bayesian posterior, agrees across the two
         designs, while the p-value does not.
+  practice:
+    - title: "Select the minimal sufficient statistics"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [minimal-sufficiency, likelihood-ratio-criterion]
+      problem: |
+        For a random sample $X_1, \dots, X_n$, with $n \ge 2$, from each stated
+        family, which statistic is minimal sufficient? Select all that apply.
+      choices:
+        - '$(X_{(1)}, X_{(n)})$, for $\text{Uniform}(\theta, \theta + 1)$ with $\theta \in \mathbb{R}$'
+        - '$(\bar X, S^2)$, for $N(\mu, \sigma^2)$ with both parameters unknown'
+        - '$X_{(n)}$, for $\text{Uniform}(0, \theta)$ with $\theta > 0$'
+        - '$\left(X_1, \sum_i X_i\right)$, for Poisson$(\lambda)$ with $\lambda > 0$'
+      correct: [A, B, C]
+      hint: "A minimal sufficient statistic must be a function of every other sufficient statistic."
+      answer: "A, B, and C. The pair in D is sufficient but not minimal, since $\\sum_i X_i$ alone is sufficient."
+      solution: |
+        Use the criterion: $T$ is minimal sufficient when $f_\theta(x)$ and
+        $f_\theta(y)$ are proportional as functions of $\theta$ exactly when
+        $T(x) = T(y)$.
+
+        **A.** $f_\theta(x) = \mathbf{1}\{x_{(n)} - 1 \le \theta \le x_{(1)}\}$.
+        Two such indicators are proportional in $\theta$ exactly when the
+        intervals $[x_{(n)} - 1, x_{(1)}]$ agree, that is, when the pairs of
+        extremes agree. Minimal.
+
+        **B.** The ratio is
+        $\exp\!\big(-[\sum x_i^2 - \sum y_i^2 - 2\mu(\sum x_i - \sum y_i)]/(2\sigma^2)\big)$,
+        free of $(\mu, \sigma^2)$ exactly when both sums agree, and
+        $(\bar X, S^2)$ is a one-to-one function of the two sums. Minimal.
+
+        **C.** $f_\theta(x) = \theta^{-n}\mathbf{1}\{x_{(n)} \le \theta\}$ for
+        positive data, and two of these are proportional in $\theta$ exactly
+        when the maxima agree. Minimal.
+
+        **D.** Not minimal. The pair is sufficient, since the sum can be
+        computed from it. But $\sum_i X_i$ is sufficient too, and the pair is
+        not a function of it: the samples $(1, 0)$ and $(0, 1)$ share the sum
+        and differ in $X_1$. A minimal sufficient statistic must be a function
+        of every sufficient statistic, and $X_1$ cannot be recovered from the
+        sum.
+    - title: "Prove the minimal sufficient statistic for a Gumbel location"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [minimal-sufficiency, likelihood-ratio-criterion, completeness]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from the Gumbel density
+
+        $$f(x;\theta) = \exp\!\big(-(x - \theta) - e^{-(x - \theta)}\big), \qquad x \in \mathbb{R},\ \theta \in \mathbb{R}$$
+
+        (a) Prove that $T = \sum_i e^{-X_i}$ is minimal sufficient for
+        $\theta$.
+
+        (b) Show that $e^{-X_i}$ is exponential with mean $e^{-\theta}$, and
+        deduce that $T/n$ is the unique minimum-variance unbiased estimator of
+        $e^{-\theta}$.
+      hint: "Write $e^{-(x - \\theta)} = e^{\\theta}e^{-x}$ and take the log of the likelihood ratio."
+      answer: |
+        The log likelihood ratio is
+        $-\sum x_i + \sum y_i - e^{\theta}\big(\sum e^{-x_i} - \sum e^{-y_i}\big)$,
+        free of $\theta$ exactly when the two values of $T$ agree. $T$ is
+        Gamma with shape $n$ and scale $e^{-\theta}$, complete, and
+        $\mathbb{E}[T/n] = e^{-\theta}$.
+      solution: |
+        **(a)** The joint density is
+
+        $$f_\theta(x) = \exp\!\Big(-\sum_i x_i + n\theta - e^{\theta}\sum_i e^{-x_i}\Big)$$
+
+        positive everywhere. For samples $x$ and $y$,
+
+        $$\log\frac{f_\theta(x)}{f_\theta(y)} = \Big(\sum_i y_i - \sum_i x_i\Big) - e^{\theta}\big(T(x) - T(y)\big)$$
+
+        Since $e^{\theta}$ takes every positive value, this is constant in
+        $\theta$ exactly when $T(x) = T(y)$. By the likelihood-ratio criterion,
+        $T$ is minimal sufficient.
+
+        **(b)** Let $V = e^{-(X - \theta)}$. For $v > 0$,
+        $P(V > v) = P\big(X < \theta - \ln v\big)$. The distribution function of
+        $X$ is $F(x) = \exp(-e^{-(x-\theta)})$, so
+        $P(V > v) = \exp(-e^{\ln v}) = e^{-v}$: $V$ is standard exponential.
+        So $e^{-X} = e^{-\theta}V$ is exponential with mean $e^{-\theta}$,
+        and $T$ is Gamma with shape $n$ and scale $e^{-\theta}$.
+
+        The joint density is a one-parameter exponential family in $T$ with
+        natural parameter $-e^{\theta}$, which ranges over $(-\infty, 0)$, an
+        open interval. So $T$ is complete as well as sufficient.
+        $\mathbb{E}[T/n] = e^{-\theta}$, and by Lehmann-Scheffé $T/n$ is the
+        unique minimum-variance unbiased estimator of $e^{-\theta}$.
+
+        A location family need not reduce this far: for the Cauchy location
+        family the minimal sufficient statistic is the whole set of order
+        statistics. The Gumbel reduces to one number because its log density
+        is linear in $e^{\theta}$.
+    - title: "Choose the best unbiased estimator of a squared Poisson mean"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [umvue, lehmann-scheffe, poisson]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from Poisson$(\lambda)$,
+        $\lambda > 0$, and let $T = \sum_i X_i$. What is the unique
+        minimum-variance unbiased estimator of $\lambda^2$?
+      choices:
+        - '$\dfrac{T(T-1)}{n(n-1)}$'
+        - '$\dfrac{T^2}{n^2}$'
+        - '$\dfrac{T(T-1)}{n^2}$'
+        - '$\dfrac{T(T+1)}{n^2}$'
+      correct: [C]
+      hint: "$T$ is Poisson$(n\\lambda)$, and its second factorial moment is $\\mathbb{E}[T(T-1)] = (n\\lambda)^2$."
+      answer: "C. $\\mathbb{E}[T(T-1)] = n^2\\lambda^2$, and $T$ is complete and sufficient."
+      solution: |
+        $T \sim \text{Poisson}(n\lambda)$ is complete and sufficient (a
+        full-rank exponential family). Its factorial moment is
+
+        $$\mathbb{E}[T(T-1)] = \sum_{t \ge 2} t(t-1)\frac{e^{-n\lambda}(n\lambda)^t}{t!} = (n\lambda)^2$$
+
+        so $T(T-1)/n^2$ is an unbiased function of $T$, and Lehmann-Scheffé
+        makes it the unique best unbiased estimator. Choice C.
+
+        Choice B is the plug-in $\bar X^2$, with mean $\lambda^2 + \lambda/n$.
+        Choice A is the Bernoulli answer for $p^2$ carried over by habit; its
+        mean is $n\lambda^2/(n-1)$. Choice D has mean $\lambda^2 + 2\lambda/n$.
+    - title: "Find the best unbiased estimate of an exponential rate"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [umvue, lehmann-scheffe, exponential]
+      problem: |
+        Component lifetimes, in years, are exponential with density
+        $\lambda e^{-\lambda x}$ for $x > 0$. Eight components have total
+        lifetime $t = 20$. Find the unique minimum-variance unbiased estimate
+        of the rate $\lambda$, and compare it with the maximum likelihood
+        estimate. Enter the minimum-variance unbiased estimate, to two decimal
+        places.
+      numeric:
+        value: 0.35
+        tolerance: 0.005
+      hint: "$T = \\sum_i X_i$ is Gamma with shape $n$ and rate $\\lambda$, and $\\mathbb{E}[1/T] = \\lambda/(n-1)$ for $n \\ge 2$."
+      answer: "The estimator is $(n-1)/T$, which is $7/20 = 0.35$; the maximum likelihood estimate $n/T = 0.40$ is biased upward."
+      solution: |
+        **Complete and sufficient.** The joint density
+        $\lambda^n e^{-\lambda t}$ is a full-rank exponential family in
+        $T = \sum_i X_i$, so $T$ is complete and sufficient.
+
+        **An unbiased function of $T$.** $T$ is Gamma with shape $n$ and rate
+        $\lambda$, so for $n \ge 2$
+
+        $$\mathbb{E}\!\left[\frac1T\right] = \int_0^\infty \frac1t\cdot\frac{\lambda^n t^{n-1}e^{-\lambda t}}{(n-1)!}\,dt = \frac{\lambda\,(n-2)!}{(n-1)!} = \frac{\lambda}{n-1}$$
+
+        So $(n-1)/T$ is unbiased for $\lambda$, and Lehmann-Scheffé makes it
+        the unique minimum-variance unbiased estimator.
+
+        **The data.** $(8 - 1)/20 = 0.35$. The maximum likelihood estimate is
+        $n/T = 8/20 = 0.40$, with mean $n\lambda/(n-1) = 8\lambda/7$, about 14%
+        too high on average. The unbiased estimator has variance
+        $\lambda^2/(n-2)$, finite only for $n \ge 3$.
+    - title: "Measure how far a Poisson best estimator sits above the bound"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [cramer-rao, umvue, poisson]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from Poisson$(\lambda)$, and
+        let $T = \sum_i X_i$. The unique minimum-variance unbiased estimator of
+        $e^{-\lambda}$ is $(1 - 1/n)^T$.
+
+        (a) Find its variance, using $\mathbb{E}[s^T] = e^{n\lambda(s-1)}$.
+
+        (b) Find the Cramér-Rao lower bound for unbiased estimators of
+        $e^{-\lambda}$.
+
+        (c) Find the ratio of (a) to (b) at $n = 5$ and $\lambda = 2$, and its
+        limit as $n \to \infty$ with $\lambda$ fixed. Enter the ratio at
+        $n = 5$, $\lambda = 2$, to three decimal places.
+      numeric:
+        value: 1.230
+        tolerance: 0.0005
+      hint: "Apply the generating function with $s = (1 - 1/n)^2$ to get the second moment."
+      answer: |
+        The variance is $e^{-2\lambda}(e^{\lambda/n} - 1)$ and the bound is
+        $\lambda e^{-2\lambda}/n$. Their ratio, $n(e^{\lambda/n} - 1)/\lambda$,
+        is $2.5(e^{0.4} - 1) \approx 1.230$ at $n = 5$, $\lambda = 2$, and tends
+        to 1 as $n \to \infty$.
+      solution: |
+        **(a)** With $s = (1 - 1/n)^2$, $s - 1 = -2/n + 1/n^2$, so
+
+        $$\mathbb{E}\big[(1 - 1/n)^{2T}\big] = e^{n\lambda(-2/n + 1/n^2)} = e^{-2\lambda + \lambda/n}$$
+
+        With $s = 1 - 1/n$ the mean is $e^{-\lambda}$, confirming
+        unbiasedness. The variance is
+        $e^{-2\lambda + \lambda/n} - e^{-2\lambda} = e^{-2\lambda}(e^{\lambda/n} - 1)$.
+
+        **(b)** One observation has $I(\lambda) = 1/\lambda$, and
+        $\tau(\lambda) = e^{-\lambda}$ has $\tau'(\lambda) = -e^{-\lambda}$. So
+        the bound is $\tau'(\lambda)^2/(nI(\lambda)) = \lambda e^{-2\lambda}/n$.
+        The Poisson support does not depend on $\lambda$, so the bound
+        applies.
+
+        **(c)** The ratio is
+
+        $$\frac{e^{-2\lambda}(e^{\lambda/n} - 1)}{\lambda e^{-2\lambda}/n} = \frac{n(e^{\lambda/n} - 1)}{\lambda}$$
+
+        At $n = 5$, $\lambda = 2$: $2.5 \times (e^{0.4} - 1) = 2.5 \times 0.49182 \approx 1.230$.
+        Since $e^{u} - 1 > u$ for $u > 0$, the ratio exceeds 1 for every
+        finite $n$, and since $(e^{u} - 1)/u \to 1$ as $u \to 0$, it tends to 1.
+
+        The best unbiased estimator of $e^{-\lambda}$ misses the bound, since
+        $e^{-\lambda}$ is not affine in $\lambda$, but it attains it
+        asymptotically.
+    - title: "Use Basu's theorem to find the mean of a ratio of order statistics"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [basu, ancillary, uniform]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
+        with $n \ge 2$. You may use that $X_{(n)}$ is complete and sufficient.
+
+        (a) Show that $X_{(1)}/X_{(n)}$ is ancillary.
+
+        (b) Use Basu's theorem to find $\mathbb{E}[X_{(1)}/X_{(n)}]$ from
+        $\mathbb{E}[X_{(1)}]$ and $\mathbb{E}[X_{(n)}]$.
+
+        (c) Check the answer by conditioning on $X_{(n)}$ directly.
+      hint: "Write $X_i = \\theta U_i$ with $U_i$ uniform on $(0, 1)$."
+      answer: |
+        The ratio equals $U_{(1)}/U_{(n)}$, free of $\theta$. Basu gives
+        independence, so $\mathbb{E}[X_{(1)}/X_{(n)}] = \mathbb{E}[X_{(1)}]/\mathbb{E}[X_{(n)}] = \dfrac{\theta/(n+1)}{n\theta/(n+1)} = \dfrac1n$.
+      solution: |
+        **(a)** Write $X_i = \theta U_i$ with $U_i$ independent uniform on
+        $(0,1)$. Then $X_{(1)}/X_{(n)} = U_{(1)}/U_{(n)}$, whose distribution
+        does not involve $\theta$.
+
+        **(b)** Basu's theorem makes $R = X_{(1)}/X_{(n)}$ independent of
+        $X_{(n)}$. Since $X_{(1)} = R \cdot X_{(n)}$,
+
+        $$\mathbb{E}[X_{(1)}] = \mathbb{E}[R]\,\mathbb{E}[X_{(n)}]$$
+
+        With $\mathbb{E}[X_{(1)}] = \theta/(n+1)$ and
+        $\mathbb{E}[X_{(n)}] = n\theta/(n+1)$, this gives $\mathbb{E}[R] = 1/n$.
+
+        **(c)** Given $X_{(n)} = t$, the other $n - 1$ observations are
+        independent uniform on $(0, t)$, so $R$ is the minimum of $n - 1$
+        independent uniforms on $(0, 1)$, whose mean is $1/n$. This
+        conditional mean does not depend on $t$, which agrees with the
+        independence Basu's theorem promised. A simulation with $n = 5$ gives a
+        mean close to $0.2$.
+
+        The step in (b) fails without independence: in general the mean of a
+        ratio is not the ratio of the means.
+    - title: "Show that an ancillary range defeats completeness"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [basu, completeness, ancillary]
+      problem: |
+        Let $X_1, \dots, X_n$, with $n \ge 2$, be a random sample from
+        $\text{Uniform}(\theta, \theta + 1)$. The pair
+        $T = (X_{(1)}, X_{(n)})$ is minimal sufficient, and the range
+        $R = X_{(n)} - X_{(1)}$ is ancillary.
+
+        (a) Explain why $R$ and $T$ are not independent.
+
+        (b) What does (a) say about completeness of $T$, through Basu's
+        theorem? Confirm it with an explicit unbiased estimator of zero.
+      hint: "A non-degenerate random variable cannot be independent of a statistic it is a function of."
+      answer: |
+        $R$ is a non-constant function of $T$, so $P(R \le r \mid T)$ is 0 or 1
+        rather than the constant $P(R \le r)$. If $T$ were complete, Basu
+        would force independence, so $T$ is not complete; $R - (n-1)/(n+1)$
+        has mean 0 for every $\theta$.
+      solution: |
+        **(a)** $R = X_{(n)} - X_{(1)}$ is a function of $T$. For $0 < r < 1$,
+        $P(R \le r \mid T) = \mathbf{1}\{R \le r\}$, which takes the values 0 and
+        1, while independence would require it to equal the constant
+        $P(R \le r)$, which lies strictly between 0 and 1. So $R$ and $T$ are
+        dependent.
+
+        **(b)** Basu's theorem says that a complete sufficient statistic is
+        independent of every ancillary statistic. $T$ is sufficient and $R$ is
+        ancillary, yet they are dependent, so $T$ cannot be complete.
+
+        An explicit witness: $R = U_{(n)} - U_{(1)}$ for uniforms on $(0,1)$,
+        so $\mathbb{E}[R] = n/(n+1) - 1/(n+1) = (n-1)/(n+1)$, free of $\theta$.
+        Then $g(T) = R - (n-1)/(n+1)$ has $\mathbb{E}_\theta[g(T)] = 0$ for
+        every $\theta$ and is not 0 with probability 1.
+
+        Minimal sufficiency does not imply completeness. Whenever a minimal
+        sufficient statistic has a non-constant ancillary function, it is not
+        complete.
+    - title: "Find the Cramér-Rao bound for a normal variance with known mean"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [cramer-rao, fisher-information, normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(0, \sigma^2)$, with
+        $\sigma^2 > 0$ unknown. What is the Cramér-Rao lower bound for the
+        variance of unbiased estimators of $\sigma^2$?
+      choices:
+        - '$\dfrac{\sigma^4}{n}$'
+        - '$\dfrac{2\sigma^4}{n}$'
+        - '$\dfrac{2\sigma^2}{n}$'
+        - '$\dfrac{2\sigma^4}{n-1}$'
+      correct: [B]
+      hint: "Parametrise by $v = \\sigma^2$ and differentiate $\\log f$ twice in $v$."
+      answer: "B. The information per observation is $1/(2\\sigma^4)$, and $\\sum_i X_i^2/n$ attains the bound."
+      solution: |
+        Write $v = \sigma^2$. Then $\log f = -\tfrac12\log(2\pi v) - x^2/(2v)$,
+
+        $$\frac{\partial}{\partial v}\log f = -\frac{1}{2v} + \frac{x^2}{2v^2}, \qquad \frac{\partial^2}{\partial v^2}\log f = \frac{1}{2v^2} - \frac{x^2}{v^3}$$
+
+        With $\mathbb{E}[X^2] = v$, $I(v) = -1/(2v^2) + 1/v^2 = 1/(2v^2)$. The
+        bound is $1/(nI(v)) = 2v^2/n = 2\sigma^4/n$, choice B.
+
+        The estimator $\sum_i X_i^2/n$ is unbiased with variance
+        $2\sigma^4/n$, so it attains the bound. Choice D is the variance of
+        $S^2$, which is the right estimator when $\mu$ is unknown but is not
+        the bound here. Choice C forgets that the parameter is $\sigma^2$.
+    - title: "Prove that no unbiased estimator of 1 over p exists"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [unbiasedness, binomial, counterexample]
+      problem: |
+        (a) Let $X \sim \text{Binomial}(n, p)$ with $0 < p < 1$. Prove that no
+        estimator $\delta(X)$ satisfies $\mathbb{E}_p[\delta(X)] = 1/p$ for
+        every $p$.
+
+        (b) Suppose instead that you toss the coin until the first head and
+        record the number of tosses $N$. Show that $N$ is unbiased for $1/p$.
+      hint: "For (a), look at what $\\mathbb{E}_p[\\delta(X)]$ does as $p \\to 0$."
+      answer: |
+        (a) $\mathbb{E}_p[\delta(X)]$ is a polynomial in $p$ and tends to
+        $\delta(0)$ as $p \to 0$, while $1/p \to \infty$. (b)
+        $\mathbb{E}[N] = \sum_{k \ge 1} k(1-p)^{k-1}p = 1/p$.
+      solution: |
+        **(a)** For any $\delta$,
+
+        $$\mathbb{E}_p[\delta(X)] = \sum_{k=0}^{n}\delta(k)\binom{n}{k}p^k(1-p)^{n-k}$$
+
+        a polynomial in $p$ of degree at most $n$, with finitely many finite
+        coefficients. As $p \to 0$ it tends to $\delta(0)$, a finite number.
+        If it equalled $1/p$ for every $p \in (0,1)$, it would tend to
+        $+\infty$ as $p \to 0$. This contradiction shows that no unbiased
+        estimator exists, so Rao-Blackwell and Lehmann-Scheffé have nothing to
+        work on for $1/p$ under this design.
+
+        **(b)** $N$ is geometric, $P(N = k) = (1-p)^{k-1}p$ for
+        $k = 1, 2, \ldots$, so with $q = 1 - p$,
+
+        $$\mathbb{E}[N] = p\sum_{k \ge 1} k q^{k-1} = \frac{p}{(1-q)^2} = \frac1p$$
+
+        Which functions of $p$ admit an unbiased estimator depends on the
+        sampling design, not only on the likelihood. The likelihood for
+        "first head on toss $k$" is $p(1-q)^{k-1}$, which is proportional to a
+        binomial likelihood with one success, yet only one design supports an
+        unbiased estimator of $1/p$.
+    - title: "Find the constant that makes a scaled S unbiased for sigma"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [umvue, lehmann-scheffe, normal, chi-square]
+      problem: |
+        Let $X_1, \dots, X_5$ be a random sample from $N(\mu, \sigma^2)$ with
+        both parameters unknown. Find the constant $c$ for which $cS$ is
+        unbiased for $\sigma$, and explain why $cS$ is the unique
+        minimum-variance unbiased estimator of $\sigma$. Enter $c$, to three
+        decimal places.
+      numeric:
+        value: 1.064
+        tolerance: 0.0005
+      hint: "$(n-1)S^2/\\sigma^2 \\sim \\chi^2_{n-1}$, and $\\mathbb{E}[\\sqrt{V}] = \\sqrt2\\,\\Gamma((k+1)/2)/\\Gamma(k/2)$ for $V \\sim \\chi^2_k$."
+      answer: "$c = \\sqrt{(n-1)/2}\\,\\Gamma((n-1)/2)/\\Gamma(n/2)$, which is $\\sqrt2\\,\\Gamma(2)/\\Gamma(2.5) \\approx 1.064$ at $n = 5$."
+      solution: |
+        **The mean of $S$.** $V = (n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$, so
+        $S = \sigma\sqrt{V/(n-1)}$. For $V \sim \chi^2_k$,
+
+        $$\mathbb{E}[\sqrt V] = \int_0^\infty v^{1/2}\frac{v^{k/2 - 1}e^{-v/2}}{2^{k/2}\Gamma(k/2)}\,dv = \frac{2^{(k+1)/2}\Gamma((k+1)/2)}{2^{k/2}\Gamma(k/2)} = \sqrt2\,\frac{\Gamma((k+1)/2)}{\Gamma(k/2)}$$
+
+        With $k = 4$: $\sqrt2\,\Gamma(2.5)/\Gamma(2) = 1.41421 \times 1.32934 \approx 1.87997$.
+        So $\mathbb{E}[S] = \sigma \times 1.87997/\sqrt4 \approx 0.93999\sigma$.
+
+        **The constant.** $c = 1/0.93999 \approx 1.064$.
+
+        **Optimality.** $(\bar X, S^2)$ is complete and sufficient, because
+        the normal family with both parameters unknown is a full-rank
+        two-parameter exponential family. $cS$ is an unbiased function of it,
+        so Lehmann-Scheffé makes it the unique minimum-variance unbiased
+        estimator of $\sigma$. $S$ itself underestimates $\sigma$ by about 6%
+        at $n = 5$, because the square root is concave, even though $S^2$ is
+        unbiased for $\sigma^2$.
+    - title: "Select the true statements about complete statistics"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [completeness, minimal-sufficiency]
+      problem: |
+        Select all the statements that are true.
+      choices:
+        - "Every measurable function of a complete statistic is complete."
+        - "Every sufficient statistic is complete."
+        - "If a minimal sufficient statistic exists, every complete sufficient statistic is minimal sufficient."
+        - "For a sample $(X_1, X_2)$ from $N(\\mu, 1)$, $\\mu \\in \\mathbb{R}$, the whole sample is complete."
+      correct: [A, C]
+      hint: "For C, write the minimal statistic as $S = \\psi(T)$ and apply completeness to $\\phi(T) - \\mathbb{E}[\\phi(T) \\mid S]$; for D, look for a non-zero function of the sample with mean zero for every $\\mu$."
+      answer: "A and C. C is Bahadur's theorem (1957), Casella and Berger Theorem 6.2.28."
+      solution: |
+        **A. True.** If $\mathbb{E}_\theta[g(h(T))] = 0$ for every $\theta$,
+        then $g \circ h$ is a function of $T$ with mean zero, so completeness of
+        $T$ gives $g(h(T)) = 0$ almost surely.
+
+        **B. False.** The whole sample is always sufficient, and D shows it
+        need not be complete.
+
+        **C. True.** This is Bahadur's theorem (1957), stated as Theorem
+        6.2.28 in Casella and Berger. Let $T$ be complete sufficient and $S$
+        minimal sufficient, so $S = \psi(T)$. For a bounded function $\phi$, the
+        conditional mean $\mathbb{E}[\phi(T) \mid S]$ is a statistic (since $S$
+        is sufficient) and a function of $T$ (since $S$ is). The difference
+        $\phi(T) - \mathbb{E}[\phi(T) \mid S]$ is a function of $T$ with mean
+        zero for every $\theta$, so completeness makes it 0 almost surely.
+        Every bounded function of $T$ is therefore almost surely a function of
+        $S$. When $T$ takes values in $\mathbb{R}^k$, applying this to a
+        bounded one-to-one map such as $\arctan$ in each coordinate shows that
+        $T$ itself is almost surely a function of $S$, so it inherits
+        minimality. For a statistic with values in a general measurable space,
+        this last step needs extra care.
+
+        **D. False.** $X_1 - X_2$ is $N(0, 2)$ for every $\mu$, so it is a
+        non-zero function of the sample with mean zero.
+    - title: "Prove that the order statistics are always sufficient"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [factorisation, order-statistics, sufficiency-definition]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with a common density $f_\theta$,
+        for any family $\{f_\theta\}$. Prove that the vector of order
+        statistics $(X_{(1)}, \dots, X_{(n)})$ is sufficient for $\theta$, and
+        describe the conditional distribution of the sample given it.
+      hint: "A product does not depend on the order of its factors."
+      answer: |
+        $\prod_i f_\theta(x_i) = \prod_i f_\theta(x_{(i)})$, which factorises
+        through the order statistics with $h = 1$. Given the order statistics,
+        with no ties, the sample is equally likely to be each of the $n!$
+        arrangements of them.
+      solution: |
+        **Factorisation.** The joint density is
+        $\prod_{i=1}^n f_\theta(x_i)$. Reordering the factors does not change
+        the product, so
+
+        $$\prod_{i=1}^n f_\theta(x_i) = \prod_{i=1}^n f_\theta(x_{(i)}) = g_\theta\big(x_{(1)}, \dots, x_{(n)}\big)$$
+
+        with $h(x) = 1$. By the factorisation theorem, the order statistics
+        are sufficient.
+
+        **Conditional distribution.** With a density, ties have probability 0.
+        Given the ordered values $t_1 < \dots < t_n$, the sample is one of the
+        $n!$ arrangements of them, and each arrangement has the same joint
+        density $\prod_i f_\theta(t_i)$. So each has conditional probability
+        $1/n!$, whatever $\theta$ is.
+
+        This is the most any i.i.d. model can be reduced without using its
+        form: independence and a common law make the labels of the
+        observations carry no information. Specific families, such as the
+        normal or the Gumbel, allow far greater reduction.
+    - title: "Estimate the size of a numbered population without bias"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [umvue, lehmann-scheffe, discrete-uniform]
+      problem: |
+        Tickets numbered $1, \dots, N$ are in a drum, with $N$ unknown. You draw
+        $n$ tickets independently with replacement, so the numbers are
+        uniform on $\{1, \dots, N\}$, and $T = X_{(n)}$ is complete and
+        sufficient.
+
+        (a) Show that the unbiased function of $T$ for $N$ is
+
+        $$\varphi(t) = \frac{t^{n+1} - (t-1)^{n+1}}{t^n - (t-1)^n}$$
+
+        (b) Evaluate it for $n = 3$ draws with largest number 10.
+
+        Enter the estimate from (b), to two decimal places.
+      numeric:
+        value: 12.69
+        tolerance: 0.005
+      hint: "Use $P(T = t) = [t^n - (t-1)^n]/N^n$ and ask that $\\sum_{t=1}^N \\varphi(t)P(T = t) = N$ for every $N$."
+      answer: "$\\varphi(10) = (10^4 - 9^4)/(10^3 - 9^3) = 3439/271 \\approx 12.69$, and Lehmann-Scheffé makes it the unique best unbiased estimator."
+      solution: |
+        **(a)** $P(T \le t) = (t/N)^n$, so $P(T = t) = [t^n - (t-1)^n]/N^n$
+        for $t = 1, \dots, N$. Unbiasedness for every $N$ means
+
+        $$\sum_{t=1}^{N}\varphi(t)\big[t^n - (t-1)^n\big] = N^{n+1} \quad\text{for } N = 1, 2, \ldots$$
+
+        Subtracting the equation for $N - 1$ from the equation for $N$ (with
+        the empty sum at $N = 0$) gives
+
+        $$\varphi(N)\big[N^n - (N-1)^n\big] = N^{n+1} - (N-1)^{n+1}$$
+
+        which is the stated formula. Conversely, summing these differences
+        telescopes back to $N^{n+1}$, so this $\varphi$ is unbiased. By
+        completeness it is the only unbiased function of $T$, and by
+        Lehmann-Scheffé it is the unique best unbiased estimator of $N$.
+
+        **(b)** With $n = 3$ and $t = 10$:
+
+        $$\varphi(10) = \frac{10^4 - 9^4}{10^3 - 9^3} = \frac{10000 - 6561}{1000 - 729} = \frac{3439}{271} \approx 12.69$$
+
+        The largest ticket, 10, is a lower bound for $N$ and underestimates it
+        on average. The estimator inflates it by roughly the average gap
+        between the sampled numbers, much as $\frac{n+1}{n}X_{(n)}$ does in the
+        continuous uniform model.
+    - title: "Prove which targets can attain the Cramér-Rao bound"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [cramer-rao, score, normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(0, v)$, with $v > 0$.
+
+        (a) Find the score $U$ for $v$, and write it as a multiple of
+        $\bar Q - v$, where $\bar Q = \sum_i X_i^2/n$.
+
+        (b) Equality in the Cramér-Rao bound for an unbiased estimator $W$ of
+        $\tau(v)$ holds exactly when $W - \tau(v) = a(v)U$ almost surely for
+        every $v$. Prove that this forces $W = \alpha + \beta\bar Q$ and
+        $\tau(v) = \alpha + \beta v$ for constants $\alpha, \beta$.
+
+        (c) Conclude that no unbiased estimator of $\sigma = \sqrt v$ attains
+        its bound.
+      hint: "$W$ cannot depend on $v$, so compare the equality condition at two different values of $v$."
+      answer: |
+        $U = \frac{n}{2v^2}(\bar Q - v)$. Equality forces $W$ to be affine in
+        $\bar Q$, and then $\tau(v) = \mathbb{E}_v[W]$ is affine in $v$. The
+        standard deviation $\sqrt v$ is not affine, so no unbiased estimator
+        of it attains the bound.
+      solution: |
+        **(a)** $\log f_v(x) = -\tfrac n2\log(2\pi v) - \sum_i x_i^2/(2v)$, so
+
+        $$U = -\frac{n}{2v} + \frac{\sum_i x_i^2}{2v^2} = \frac{n}{2v^2}\big(\bar Q - v\big)$$
+
+        **(b)** Suppose $W - \tau(v) = a(v)\frac{n}{2v^2}(\bar Q - v)$ almost
+        surely, for every $v$. Write $b(v) = a(v)n/(2v^2)$, so
+        $W = \tau(v) - b(v)v + b(v)\bar Q$. The left side is a statistic,
+        the same function of the data for every $v$. Fix one value $v_0$; the
+        identity at $v_0$ reads $W = \alpha + \beta\bar Q$ with
+        $\alpha = \tau(v_0) - b(v_0)v_0$ and $\beta = b(v_0)$. The normal laws
+        for different $v$ are mutually absolutely continuous, so this identity
+        holds almost surely under every $v$. Taking expectations under $v$ and
+        using $\mathbb{E}_v[\bar Q] = v$ gives $\tau(v) = \alpha + \beta v$.
+
+        **(c)** If some unbiased $W$ attained the bound for $\tau(v) = \sqrt v$,
+        then $\sqrt v = \alpha + \beta v$ for all $v > 0$, which fails: the
+        left side is strictly concave and the right side is affine. The best
+        unbiased estimator of $\sigma$, $c\sqrt{\bar Q}$ for a suitable constant
+        $c$, exists and is unique by completeness, but its variance sits
+        strictly above the bound. The case $\beta = 0$ is the trivial one,
+        where $\tau$ is constant and $W$ is that constant.
+    - title: "Pick the ancillary statistic in a normal location model"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [ancillary, normal]
+      problem: |
+        Let $X_1, \dots, X_n$, with $n \ge 2$, be a random sample from
+        $N(\mu, 1)$, $\mu \in \mathbb{R}$. Which statistic is ancillary for
+        $\mu$?
+      choices:
+        - '$X_{(n)}$'
+        - '$\bar X$'
+        - '$X_1 + X_2$'
+        - '$X_1 - X_2$'
+      correct: [D]
+      hint: "Write $X_i = \\mu + Z_i$ with $Z_i$ standard normal."
+      answer: "D. $X_1 - X_2 = Z_1 - Z_2 \\sim N(0, 2)$ for every $\\mu$."
+      solution: |
+        Write $X_i = \mu + Z_i$ with $Z_i$ independent standard normal. A
+        difference of observations cancels $\mu$:
+        $X_1 - X_2 = Z_1 - Z_2 \sim N(0, 2)$, whatever $\mu$ is. So choice D is
+        ancillary.
+
+        The other three shift with $\mu$: $\bar X \sim N(\mu, 1/n)$,
+        $X_1 + X_2 \sim N(2\mu, 2)$, and $X_{(n)} = \mu + Z_{(n)}$. By Basu's
+        theorem, the ancillary $X_1 - X_2$ is independent of the complete
+        sufficient $\bar X$, a fact you can also check from their zero
+        covariance under joint normality.
+    - title: "Show that unbiasedness breaks the likelihood principle"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [likelihood-principle, umvue, poisson-process]
+      problem: |
+        Emails arrive as a Poisson process with rate $\lambda$ per hour. Two
+        analysts study the same inbox.
+
+        - Analyst A watches for a fixed 5 hours and sees $N = 12$ emails.
+        - Analyst B watches until the 12th email, which arrives at time
+          $T = 5$ hours.
+
+        (a) Write both likelihoods, show they are proportional in $\lambda$,
+        and find the maximum likelihood estimate.
+
+        (b) Find each analyst's unique minimum-variance unbiased estimate of
+        $\lambda$.
+
+        (c) Explain what (a) and (b) together say about unbiasedness and the
+        likelihood principle.
+      hint: "Under design B, $T$ is Gamma with shape 12 and rate $\\lambda$, and $\\mathbb{E}[1/T] = \\lambda/11$."
+      answer: |
+        Both likelihoods are proportional to $\lambda^{12}e^{-5\lambda}$, so
+        both maximum likelihood estimates are $2.4$. The best unbiased
+        estimates are $N/5 = 2.4$ for A and $11/T = 2.2$ for B, although the
+        likelihoods agree.
+      solution: |
+        **(a)** Under A, $N \sim \text{Poisson}(5\lambda)$, so
+        $L_A(\lambda) = e^{-5\lambda}(5\lambda)^{12}/12! \propto \lambda^{12}e^{-5\lambda}$.
+        Under B, the waiting time to the 12th event is Gamma with shape 12
+        and rate $\lambda$, so
+        $L_B(\lambda) = \lambda^{12}t^{11}e^{-\lambda t}/11!$ at $t = 5$,
+        $\propto \lambda^{12}e^{-5\lambda}$. The ratio $L_A/L_B$ is free of
+        $\lambda$. Both are maximised at $\hat\lambda = 12/5 = 2.4$.
+
+        **(b)** Under A, $N$ is complete and sufficient and $N/5$ is unbiased,
+        so the estimate is $12/5 = 2.4$. Under B, $T$ is complete and
+        sufficient (a full-rank exponential family in $T$), and
+
+        $$\mathbb{E}\!\left[\frac1T\right] = \int_0^\infty \frac1t\cdot\frac{\lambda^{12}t^{11}e^{-\lambda t}}{11!}\,dt = \frac{\lambda \cdot 10!}{11!} = \frac{\lambda}{11}$$
+
+        so $11/T$ is unbiased, and the estimate is $11/5 = 2.2$.
+
+        **(c)** The two analysts have proportional likelihoods, so the
+        likelihood principle says they hold the same evidence about $\lambda$.
+        Yet the best unbiased estimates differ, because unbiasedness averages
+        over outcomes that did not happen, and the set of those outcomes depends
+        on the stopping rule. Any method that uses only the likelihood, such as
+        maximum likelihood or a Bayesian posterior, agrees across the designs;
+        a minimum-variance unbiased estimator does not.
+    - title: "Compute the Cramér-Rao bound for the Bernoulli variance"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [cramer-rao, bernoulli, fisher-information]
+      problem: |
+        Let $X_1, \dots, X_{20}$ be a random sample from Bernoulli$(p)$. Find
+        the Cramér-Rao lower bound for unbiased estimators of
+        $\tau(p) = p(1-p)$ at $p = 0.3$, and say what happens to the bound at
+        $p = 1/2$. Enter the bound at $p = 0.3$, to five decimal places.
+      numeric:
+        value: 0.00168
+        tolerance: 0.000005
+      hint: "One Bernoulli trial has $I(p) = 1/(p(1-p))$."
+      answer: "The bound is $(1-2p)^2p(1-p)/n$, which is $0.16 \\times 0.21/20 = 0.00168$ at $p = 0.3$ and 0 at $p = 1/2$."
+      solution: |
+        With $I(p) = 1/(p(1-p))$ and $\tau'(p) = 1 - 2p$,
+
+        $$\frac{\tau'(p)^2}{nI(p)} = \frac{(1-2p)^2\,p(1-p)}{n}$$
+
+        At $p = 0.3$: $(0.4)^2 \times 0.21/20 = 0.16 \times 0.21/20 = 0.0336/20 = 0.00168$.
+
+        At $p = 1/2$ the derivative $\tau'(p)$ is 0, so the bound is 0. The
+        bound is then useless: the best unbiased estimator,
+        $T(n - T)/(n(n-1))$, still has positive variance there. A zero bound
+        at a stationary point of $\tau$ is a limitation of the inequality, not
+        a sign that $\tau$ can be estimated exactly.
+    - title: "Prove Basu's theorem"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [basu, completeness, ancillary]
+      problem: |
+        Let $T$ be a complete sufficient statistic for $\theta$ and $S$ an
+        ancillary statistic. Prove that $T$ and $S$ are independent under every
+        $\theta$. Say which of the three hypotheses each step uses, and whether
+        full completeness is needed.
+      hint: "Fix an event $\\{S \\in A\\}$ and compare $P(S \\in A \\mid T)$ with $P(S \\in A)$."
+      answer: |
+        For each event $\{S \in A\}$, $\eta(T) = P(S \in A \mid T)$ is
+        $\theta$-free by sufficiency, $P(S \in A) = c$ is $\theta$-free by
+        ancillarity, and $\mathbb{E}_\theta[\eta(T) - c] = 0$ for every
+        $\theta$, so completeness gives $\eta(T) = c$ almost surely. Bounded
+        completeness suffices.
+      solution: |
+        Fix a measurable set $A$.
+
+        **Sufficiency.** Because $T$ is sufficient, the conditional probability
+        $\eta(T) = P_\theta(S \in A \mid T)$ has a version that does not depend
+        on $\theta$. So $\eta(T)$ is a statistic, and it takes values in
+        $[0, 1]$.
+
+        **Ancillarity.** Because $S$ is ancillary, $c = P_\theta(S \in A)$ is
+        the same number for every $\theta$.
+
+        **Completeness.** By the tower property,
+        $\mathbb{E}_\theta[\eta(T)] = P_\theta(S \in A) = c$, so
+        $g(T) = \eta(T) - c$ satisfies $\mathbb{E}_\theta[g(T)] = 0$ for every
+        $\theta$. Completeness gives $g(T) = 0$, that is
+        $P_\theta(S \in A \mid T) = P_\theta(S \in A)$, almost surely under
+        every $\theta$.
+
+        **Independence.** For any measurable $B$,
+        $P_\theta(S \in A, T \in B) = \mathbb{E}_\theta[\mathbf{1}\{T \in B\}\,\eta(T)] = c\,P_\theta(T \in B)$.
+        Since $A$ and $B$ were arbitrary, $S$ and $T$ are independent.
+
+        The function $g$ is bounded, so bounded completeness (the implication
+        for bounded $g$ only) is enough. Sufficiency is what makes $\eta(T)$ a
+        statistic; without it, $g$ would depend on $\theta$ and completeness
+        could not be applied.
+    - title: "Decide what holds for a normal family whose mean equals its variance"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [minimal-sufficiency, completeness, exponential-family, umvue]
+      problem: |
+        Let $X_1, \dots, X_n$, with $n \ge 2$, be a random sample from
+        $N(\theta, \theta)$, with $\theta > 0$, so the mean and the variance
+        are equal. Which statements are true? Select all that apply.
+      choices:
+        - '$\left(\sum_i X_i, \sum_i X_i^2\right)$ is minimal sufficient for $\theta$.'
+        - '$\sum_i X_i^2$ is minimal sufficient for $\theta$.'
+        - '$\sum_i X_i^2$ is complete.'
+        - '$\bar X$ is the unique minimum-variance unbiased estimator of $\theta$.'
+      correct: [B, C]
+      hint: "Expand $-(x - \\theta)^2/(2\\theta)$; one of the terms does not involve $\\theta$."
+      answer: "B and C. The term in $\\sum_i x_i$ is free of $\\theta$, and $\\bar X$ is unbiased but not a function of $\\sum_i X_i^2$."
+      solution: |
+        Expanding the exponent,
+        $-(x - \theta)^2/(2\theta) = -x^2/(2\theta) + x - \theta/2$, so
+
+        $$f_\theta(x) = (2\pi\theta)^{-n/2}e^{-n\theta/2}\exp\!\Big(-\frac{\sum_i x_i^2}{2\theta}\Big) \times e^{\sum_i x_i}$$
+
+        The factor $e^{\sum_i x_i}$ is free of $\theta$ and belongs to $h$.
+
+        **A. False.** The pair is sufficient, but it is not a function of
+        $\sum_i X_i^2$, which is itself sufficient (see B): the samples
+        $(1, -1)$ and $(1, 1)$ share the sum of squares and differ in the
+        sum. So it is not minimal.
+
+        **B. True.** The ratio $f_\theta(x)/f_\theta(y)$ equals
+        $e^{\sum x_i - \sum y_i}\exp\!\big(-(\sum x_i^2 - \sum y_i^2)/(2\theta)\big)$,
+        constant in $\theta$ exactly when $\sum x_i^2 = \sum y_i^2$.
+
+        **C. True.** The family is a one-parameter exponential family in
+        $T = \sum_i X_i^2$ with natural parameter $-1/(2\theta)$, which ranges
+        over the open interval $(-\infty, 0)$.
+
+        **D. False.** $\bar X$ is unbiased for $\theta$, but it is not a
+        function of the complete sufficient $T$. The unique best unbiased
+        estimator is $\mathbb{E}[\bar X \mid T]$, and the law of total variance
+        gives
+        $\operatorname{Var}(\bar X) = \operatorname{Var}(\mathbb{E}[\bar X \mid T]) + \mathbb{E}[\operatorname{Var}(\bar X \mid T)]$,
+        where the last term is positive because $\bar X$ is not determined by
+        $T$. So $\bar X$ is strictly worse.
+
+        The trap is the habit that the sample mean is best for a normal
+        mean. It is, when the mean is a free parameter; here the variance
+        carries the parameter too, and the likelihood looks at the data only
+        through $\sum_i X_i^2$.
+    - title: "Find the best unbiased estimate for a power-function density"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [umvue, lehmann-scheffe, beta]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from
+        $f(x;\theta) = \theta x^{\theta - 1}$ on $(0, 1)$, $\theta > 0$. Five
+        observations are 0.9, 0.6, 0.8, 0.95, and 0.7.
+
+        (a) Show that $Y_i = -\ln X_i$ is exponential with rate $\theta$, and
+        that $T = \sum_i Y_i$ is complete and sufficient.
+
+        (b) Find the unique minimum-variance unbiased estimator of $\theta$,
+        for $n \ge 2$, and evaluate it and the maximum likelihood estimate for
+        the data.
+      hint: "$P(-\\ln X > y) = P(X < e^{-y})$."
+      answer: |
+        $T = -\sum_i \ln X_i$ is Gamma with shape $n$ and rate $\theta$, and the
+        estimator is $(n-1)/T$. Here $T \approx 1.2473$, so the estimate is
+        $4/1.2473 \approx 3.21$, against a maximum likelihood estimate of
+        $5/1.2473 \approx 4.01$.
+      solution: |
+        **(a)** $P(Y > y) = P(X < e^{-y}) = (e^{-y})^{\theta} = e^{-\theta y}$
+        for $y > 0$, so $Y$ is exponential with rate $\theta$. The joint density
+        of the $X_i$ is $\theta^n\exp\!\big((\theta - 1)\sum_i \ln x_i\big)$, a
+        one-parameter exponential family in $\sum_i \ln x_i = -T$, with natural
+        parameter $\theta - 1 \in (-1, \infty)$, an open interval. So $T$ is
+        complete and sufficient.
+
+        **(b)** $T$ is Gamma with shape $n$ and rate $\theta$, so
+        $\mathbb{E}[1/T] = \theta/(n-1)$, and $(n-1)/T$ is unbiased. By
+        Lehmann-Scheffé it is the unique minimum-variance unbiased estimator.
+
+        For the data,
+        $T = -(\ln 0.9 + \ln 0.6 + \ln 0.8 + \ln 0.95 + \ln 0.7) \approx 0.1054 + 0.5108 + 0.2231 + 0.0513 + 0.3567 = 1.2473$.
+        The estimate is $4/1.2473 \approx 3.21$. The maximum likelihood
+        estimate, which maximises $n\ln\theta - \theta T$, is
+        $n/T = 5/1.2473 \approx 4.01$. Its mean is $n\theta/(n-1)$, so it is 25%
+        too high on average at $n = 5$.
+    - title: "Find the error in applying the Cramér-Rao bound to a uniform sample"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [cramer-rao, regularity, uniform]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$.
+        A student computes the score $U = \sum_i \partial_\theta \log f_\theta(X_i) = -n/\theta$,
+        takes the information to be $\mathbb{E}_\theta[U^2] = n^2/\theta^2$, and
+        concludes that no unbiased estimator of $\theta$ can have variance
+        below $\theta^2/n^2$.
+
+        (a) Show that $\mathbb{E}_\theta[U] \ne 0$, and name the regularity
+        condition that fails.
+
+        (b) Find the variance of the unbiased estimator
+        $\frac{n+1}{n}X_{(n)}$, and show that it beats the student's bound.
+
+        (c) Find the step of the Cramér-Rao proof that breaks, and say why.
+
+        Enter the ratio of the variance in (b) to the student's bound at
+        $n = 10$, to three decimal places.
+      numeric:
+        value: 0.833
+        tolerance: 0.0005
+      hint: "Differentiate $\\mathbb{E}_\\theta[W] = \\int_0^\\theta W(x)\\,\\theta^{-n}\\,dx$ with Leibniz's rule, and keep the term from the moving endpoint."
+      answer: |
+        $\mathbb{E}_\theta[U] = -n/\theta \ne 0$, because the support depends
+        on $\theta$. The estimator has variance $\theta^2/(n(n+2))$, and its
+        ratio to $\theta^2/n^2$ is $n/(n+2) = 10/12 \approx 0.833$ at
+        $n = 10$, below 1. The identity $\operatorname{Cov}(W, U) = \tau'(\theta)$
+        fails.
+      solution: |
+        **(a)** For $0 < x < \theta$, $\log f_\theta(x) = -\log\theta$, so each
+        score term is $-1/\theta$ and $U = -n/\theta$, a constant. Its mean is
+        $-n/\theta$, not 0. The regularity condition that fails is that the
+        support must not depend on $\theta$: here it is $(0, \theta)$, so
+        $\int f_\theta = 1$ cannot be differentiated under the integral sign.
+
+        **(b)** $X_{(n)}/\theta$ is Beta$(n, 1)$, with variance
+        $n/((n+1)^2(n+2))$, so
+
+        $$\operatorname{Var}\!\left(\frac{n+1}{n}X_{(n)}\right) = \frac{(n+1)^2}{n^2}\cdot\frac{n\theta^2}{(n+1)^2(n+2)} = \frac{\theta^2}{n(n+2)}$$
+
+        The ratio to $\theta^2/n^2$ is $n/(n+2)$, which is $10/12 \approx 0.833$
+        at $n = 10$ and below 1 for every $n$. The estimator beats the claimed
+        bound.
+
+        **(c)** The proof needs $\operatorname{Cov}_\theta(W, U) = \tau'(\theta)$,
+        obtained by differentiating $\mathbb{E}_\theta[W]$ under the integral.
+        Here $U$ is constant, so $\operatorname{Cov}_\theta(W, U) = 0$, while
+        $\tau(\theta) = \theta$ has $\tau'(\theta) = 1$. The true derivative, by
+        Leibniz's rule, is
+
+        $$\frac{d}{d\theta}\int_{(0,\theta)^n} W(x)\,\theta^{-n}\,dx = \underbrace{\int W(x)\,\partial_\theta\theta^{-n}\,dx}_{\text{the only term the proof keeps}} + \text{boundary terms from the moving endpoint}$$
+
+        The first term is $\mathbb{E}_\theta[WU] = -(n/\theta)\,\mathbb{E}_\theta[W] = -n$,
+        and the proof treats it as $\operatorname{Cov}_\theta(W, U)$, which
+        needs $\mathbb{E}_\theta[U] = 0$. For $W = \frac{n+1}{n}X_{(n)}$, each of
+        the $n$ faces $x_i = \theta$ contributes $\frac{n+1}{n}\theta \cdot \theta^{n-1} \cdot \theta^{-n} = \frac{n+1}{n}$,
+        so the boundary terms add $n + 1$, and the total is
+        $-n + (n + 1) = 1 = \tau'(\theta)$. With the
+        interchange illegal, Cauchy-Schwarz gives no bound, and the uniform
+        model's best unbiased estimator has variance falling like $1/n^2$
+        rather than $1/n$.
+school:
+  classwork:
+    - title: "Compare two toss sequences with the same count of heads"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability, sufficient-statistic, coin-tossing]
+      problem: |
+        A coin with an unknown chance $p$ of heads is tossed 8 times. Two
+        students record different sequences, each with 5 heads and 3 tails:
+
+        - Sequence A: H, H, T, H, T, T, H, H
+        - Sequence B: T, T, T, H, H, H, H, H
+
+        (a) Write the probability of each sequence as an expression in $p$.
+
+        (b) For each sequence, find how many times more likely it is when
+        $p = 0.7$ than when $p = 0.4$.
+
+        (c) Say what the answers to (b) tell you about the evidence the two
+        sequences give about $p$.
+
+        Enter the ratio from (b) for sequence A, to two decimal places.
+      numeric:
+        value: 2.05
+        tolerance: 0.005
+      answer: |
+        Both sequences have probability $p^5(1-p)^3$, so both give the same
+        ratio, $(0.7/0.4)^5 \times (0.3/0.6)^3 \approx 2.05$. The two
+        sequences carry the same evidence about $p$.
+      solution: |
+        **Step 1. The probability of each sequence.** The tosses are
+        independent, so the probability of a sequence is the product of one
+        factor per toss: $p$ for each head and $1-p$ for each tail. Sequence A
+        has 5 heads and 3 tails, so
+
+        $$P(A) = p \cdot p \cdot (1-p) \cdot p \cdot (1-p) \cdot (1-p) \cdot p \cdot p = p^5(1-p)^3$$
+
+        Sequence B also has 5 heads and 3 tails, so $P(B) = p^5(1-p)^3$ too.
+        Only the order of the factors differs, and the order does not change a
+        product.
+
+        **Step 2. The ratio for sequence A.**
+
+        $$\frac{P(A \text{ when } p = 0.7)}{P(A \text{ when } p = 0.4)} = \frac{0.7^5 \times 0.3^3}{0.4^5 \times 0.6^3} = \left(\frac{0.7}{0.4}\right)^5 \left(\frac{0.3}{0.6}\right)^3$$
+
+        Here $0.7/0.4 = 1.75$ and $1.75^5 \approx 16.413$, while
+        $0.3/0.6 = 0.5$ and $0.5^3 = 0.125$. The ratio is
+        $16.413 \times 0.125 \approx 2.05$.
+
+        **Step 3. The ratio for sequence B.** The expression $p^5(1-p)^3$ is
+        the same, so the ratio is the same, about 2.05.
+
+        **Step 4. What it means.** Whichever sequence you saw, the data favour
+        $p = 0.7$ over $p = 0.4$ by the same factor. This holds for any pair
+        of values of $p$ you compare, so the two sequences are identical as
+        evidence about the coin. Only the count of heads, 5, matters.
+    - title: "Show that two patterns of hourly counts with one total agree on the rate"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [poisson, sufficient-statistic, estimation]
+      problem: |
+        Two cafés each count customers arriving in four hours. The counts
+        follow a Poisson model with the same unknown average rate $\lambda$
+        per hour, for both cafés.
+
+        | Hour | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|
+        | Café P | 2 | 5 | 1 | 4 |
+        | Café Q | 3 | 3 | 3 | 3 |
+
+        (a) Find the estimate $\hat\lambda$ for each café.
+
+        (b) For each café, find how many times more likely its four counts
+        are when $\lambda = 4$ than when $\lambda = 2$.
+
+        (c) The probabilities of the two patterns are not equal. Show that
+        $P(\text{Café Q's counts}) / P(\text{Café P's counts})$ is the same
+        number for every $\lambda$, and explain why this means the two
+        patterns carry the same evidence about $\lambda$.
+      answer: |
+        Both totals are 12, so $\hat\lambda = 3$ for both. The ratio in (b) is
+        $e^{-8} \times 2^{12} \approx 1.374$ for both cafés, and the ratio in
+        (c) is $5760/1296 \approx 4.44$ whatever $\lambda$ is.
+      solution: |
+        **(a)** Café P's total is $2 + 5 + 1 + 4 = 12$ and café Q's is
+        $3 + 3 + 3 + 3 = 12$. With $n = 4$ hours, $\hat\lambda = T/n = 12/4 = 3$
+        for both.
+
+        **(b)** For counts $x_1, \ldots, x_4$ with total $T = 12$,
+
+        $$P(x_1, \ldots, x_4) = e^{-4\lambda}\,\frac{\lambda^{12}}{x_1!\,x_2!\,x_3!\,x_4!}$$
+
+        The factorials do not involve $\lambda$, so they cancel in the ratio:
+
+        $$\frac{P(\text{counts} \mid \lambda = 4)}{P(\text{counts} \mid \lambda = 2)} = \frac{e^{-16}\,4^{12}}{e^{-8}\,2^{12}} = e^{-8} \times 2^{12} = 4096\,e^{-8} \approx 1.374$$
+
+        The factorials never entered, so the answer is the same for both
+        cafés.
+
+        **(c)** Café P's factorials multiply to $2! \times 5! \times 1! \times 4! = 2 \times 120 \times 1 \times 24 = 5760$,
+        and café Q's to $3!^4 = 6^4 = 1296$. So
+
+        $$\frac{P(\text{Q's counts})}{P(\text{P's counts})} = \frac{e^{-4\lambda}\lambda^{12}/1296}{e^{-4\lambda}\lambda^{12}/5760} = \frac{5760}{1296} \approx 4.44$$
+
+        The factor $e^{-4\lambda}\lambda^{12}$ cancels, so the ratio does not
+        change with $\lambda$. Café Q's pattern is always about 4.44 times as
+        likely as café P's, whatever the rate. The two patterns differ only
+        by a fixed number, so they rank every pair of values of $\lambda$ in
+        the same way and give the same estimate. The total, 12, holds all the
+        evidence about $\lambda$. The pattern within the four hours is useful
+        only for other questions, such as whether the rate changes from hour to
+        hour.
+    - title: "Find the chance of a toss sequence once the count of heads is known"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [conditional-probability, sufficient-statistic, binomial]
+      problem: |
+        A coin with chance $p$ of heads is tossed 5 times. You are told only
+        that exactly 3 heads appeared.
+
+        (a) Find $P(\text{H, H, H, T, T} \mid 3 \text{ heads})$ as an
+        expression in $p$, and simplify it.
+
+        (b) Evaluate it at $p = 0.5$ and at $p = 0.8$.
+
+        (c) Explain why this shows the count of heads keeps all the
+        information the sequence holds about $p$.
+      answer: |
+        $P(\text{HHHTT} \mid 3 \text{ heads}) = 1/\binom{5}{3} = 1/10$, the same
+        at $p = 0.5$, at $p = 0.8$, and at every other $p$. Once the count is
+        known, the order carries no further trace of $p$.
+      solution: |
+        **(a)** Use $P(A \mid B) = P(A \cap B)/P(B)$. The sequence H, H, H, T, T
+        has 3 heads, so the event "this sequence" lies inside the event
+        "3 heads", and $P(A \cap B) = P(A) = p^3(1-p)^2$. The number of heads
+        in 5 tosses is binomial, so $P(B) = \binom{5}{3}p^3(1-p)^2 = 10p^3(1-p)^2$.
+        Then
+
+        $$P(\text{HHHTT} \mid 3 \text{ heads}) = \frac{p^3(1-p)^2}{10\,p^3(1-p)^2} = \frac{1}{10}$$
+
+        **(b)** At $p = 0.5$: $P(A) = 0.5^5 = 0.03125$ and
+        $P(B) = 10 \times 0.03125 = 0.3125$, so the ratio is $0.1$. At
+        $p = 0.8$: $P(A) = 0.8^3 \times 0.2^2 = 0.512 \times 0.04 = 0.02048$ and
+        $P(B) = 0.2048$, so the ratio is $0.1$ again.
+
+        **(c)** The same working gives $1/10$ for each of the 10 sequences
+        with 3 heads. Once you know the count, every arrangement is equally
+        likely, whatever $p$ is. The order is then pure chance of a kind
+        that does not depend on $p$, so it cannot tell you anything more about
+        $p$. That is what it means for the count to be a sufficient
+        statistic.
+  homework:
+    - title: "Choose the summary that keeps all the evidence about a coin"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sufficient-statistic, coin-tossing]
+      problem: |
+        A coin with unknown chance $p$ of heads is tossed 10 times, and the
+        full sequence is written down. You may keep only one of the following
+        summaries. Which one keeps all the evidence the sequence holds about
+        $p$?
+      choices:
+        - "The result of the first toss"
+        - "The number of heads in the 10 tosses"
+        - "The position of the first head"
+        - "The number of heads in the first 5 tosses"
+      correct: [B]
+      hint: "Write the probability of a sequence and see which summary it depends on."
+      answer: "B. The probability of any sequence is $p^x(1-p)^{10-x}$, which depends only on the number of heads $x$."
+      solution: |
+        A sequence with $x$ heads and $10 - x$ tails has probability
+        $p^x(1-p)^{10-x}$, whatever the order. So two sequences with the same
+        number of heads give the same evidence about $p$, and the count of
+        heads keeps it all. Choice B is correct.
+
+        The other choices lose evidence. The first toss (A) ignores nine of
+        the ten tosses. The position of the first head (C) says nothing about
+        the tosses after it: H followed by nine tails and H followed by nine
+        heads share the same first-head position, 1, but their probabilities,
+        $p(1-p)^9$ and $p^{10}$, point to very different values of $p$. The
+        heads in the first 5 tosses (D) ignores the last five tosses.
+    - title: "Estimate a call rate from a frequency table of counts"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [poisson, estimation, frequency-table]
+      problem: |
+        A help desk records the number of calls in each of 30 one-minute
+        periods. The counts follow a Poisson model with an unknown rate
+        $\lambda$ per minute. The results are as follows.
+
+        | Calls in the minute | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Number of minutes | 5 | 9 | 8 | 5 | 3 |
+
+        Find the total number of calls $T$ and the estimate
+        $\hat\lambda = T/n$. Enter $\hat\lambda$, to two decimal places.
+      numeric:
+        value: 1.73
+        tolerance: 0.005
+      hint: "Multiply each count by its number of minutes before adding."
+      answer: "$T = 52$ calls over $n = 30$ minutes, so $\\hat\\lambda = 52/30 \\approx 1.73$ calls per minute."
+      solution: |
+        **Step 1. The number of periods.** $5 + 9 + 8 + 5 + 3 = 30$, so
+        $n = 30$.
+
+        **Step 2. The total.** Each row of the table contributes its count
+        times its number of minutes:
+
+        $$T = 0 \times 5 + 1 \times 9 + 2 \times 8 + 3 \times 5 + 4 \times 3 = 0 + 9 + 16 + 15 + 12 = 52$$
+
+        **Step 3. The estimate.** $\hat\lambda = 52/30 \approx 1.733$, which is
+        $1.73$ to two decimal places.
+
+        The total $T$ is a sufficient statistic for $\lambda$, so the
+        frequency table, and even the minute-by-minute record behind it, adds
+        nothing to this estimate. A common slip is to add the counts 0 to 4,
+        getting 10, or to divide by 5, the number of columns, instead of by
+        30.
+    - title: "Find the error in judging a sequence by how random it looks"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [sufficient-statistic, common-mistakes, model-assumptions]
+      problem: |
+        A coin is tossed 10 times on two days, with these results.
+
+        - Monday: H, T, H, H, T, H, T, H, T, H
+        - Tuesday: H, H, H, H, H, H, T, T, T, T
+
+        A student argues: "Monday's sequence looks random and Tuesday's looks
+        suspicious, so Monday gives stronger evidence that $p = 0.6$."
+
+        (a) Find the error in the argument, working under the usual model of
+        independent tosses with a fixed chance $p$.
+
+        (b) Say when Tuesday's pattern would be worth attention after all.
+      hint: "Count the heads on each day and write each sequence's probability in terms of $p$."
+      answer: |
+        Both days have 6 heads, so both sequences have probability
+        $p^6(1-p)^4$ and give identical evidence about $p$. The pattern
+        matters only if you doubt the model itself, such as whether the tosses
+        are independent.
+      solution: |
+        **(a)** Monday has 6 heads and 4 tails, and so does Tuesday. Under
+        independent tosses with chance $p$, each sequence has probability
+
+        $$p^6(1-p)^4$$
+
+        At $p = 0.6$ this is $0.6^6 \times 0.4^4 = 0.046656 \times 0.0256 \approx 0.001194$
+        for both. At any other value of $p$ the two probabilities are again
+        equal. So the two days support $p = 0.6$ exactly as strongly as each
+        other, and both give $\hat p = 6/10 = 0.6$. How random a sequence looks
+        is not part of the evidence about $p$ once the count is known.
+
+        **(b)** Sufficiency is a statement inside a model. The count is
+        sufficient for $p$ only if the tosses really are independent with one
+        fixed $p$. Six heads followed by four tails could hint that the coin,
+        or the way it is tossed, changed partway through. The order is useful
+        for checking the model. It is not useful for estimating $p$ once the
+        model is accepted.
+    - title: "Compare two Poisson rates using five hourly counts"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [poisson, sufficient-statistic, likelihood-ratio]
+      problem: |
+        A shop counts customers in five hours: 1, 3, 2, 0, and 4. The counts
+        follow a Poisson model with rate $\lambda$ per hour.
+
+        Find how many times more likely these counts are when $\lambda = 3$
+        than when $\lambda = 2$. Then say whether the answer would change if
+        the counts had been 2, 2, 2, 2, and 2. Enter the ratio, to three
+        decimal places.
+      numeric:
+        value: 0.389
+        tolerance: 0.0005
+      hint: "Write both probabilities with the formula for $P(x_1, \\ldots, x_n)$ and cancel the factorials."
+      answer: |
+        The ratio is $e^{-5}(3/2)^{10} \approx 0.389$, so the data favour
+        $\lambda = 2$ over $\lambda = 3$. The counts 2, 2, 2, 2, 2 have the same
+        total, 10, and give the same ratio.
+      solution: |
+        **Step 1. The total.** $T = 1 + 3 + 2 + 0 + 4 = 10$ and $n = 5$.
+
+        **Step 2. The two probabilities.**
+
+        $$P(\text{counts} \mid \lambda) = e^{-5\lambda}\,\frac{\lambda^{10}}{1!\,3!\,2!\,0!\,4!}$$
+
+        **Step 3. The ratio.** The factorials cancel:
+
+        $$\frac{P(\text{counts} \mid 3)}{P(\text{counts} \mid 2)} = \frac{e^{-15} \, 3^{10}}{e^{-10}\, 2^{10}} = e^{-5}\left(\frac32\right)^{10}$$
+
+        Here $1.5^{10} \approx 57.665$ and $e^{-5} \approx 0.006738$, so the
+        ratio is about $0.389$. The counts are only about 0.39 times as
+        likely under $\lambda = 3$ as under $\lambda = 2$, which fits the
+        estimate $\hat\lambda = 10/5 = 2$.
+
+        **Step 4. Other counts with the same total.** The ratio used only
+        $n = 5$ and $T = 10$. The counts 2, 2, 2, 2, 2 also have $T = 10$, so
+        they give the same ratio, 0.389. Their factorials differ, but the
+        factorials cancel every time.
+    - title: "Find the chance that the first toss was a head, given the count"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [conditional-probability, binomial, sufficient-statistic]
+      problem: |
+        A coin with chance $p$ of heads is tossed 6 times, and exactly 2 heads
+        appear. Find the probability that the first toss was a head, given
+        this information, and show that your answer does not depend on $p$.
+        Enter the probability, to three decimal places.
+      numeric:
+        value: 0.333
+        tolerance: 0.0005
+      hint: "Count the sequences with 2 heads, and those among them that start with a head."
+      answer: "$P(\\text{first toss H} \\mid 2 \\text{ heads}) = \\binom{5}{1}/\\binom{6}{2} = 5/15 = 1/3 \\approx 0.333$, for every $p$."
+      solution: |
+        **Step 1. The condition.** $P(2 \text{ heads}) = \binom{6}{2}p^2(1-p)^4 = 15p^2(1-p)^4$.
+
+        **Step 2. The joint event.** "The first toss is a head and there are 2
+        heads" means toss 1 is a head and exactly one of the other 5 tosses is
+        a head. That has probability
+
+        $$p \times \binom{5}{1}p(1-p)^4 = 5p^2(1-p)^4$$
+
+        **Step 3. Divide.**
+
+        $$P(\text{first toss H} \mid 2 \text{ heads}) = \frac{5p^2(1-p)^4}{15p^2(1-p)^4} = \frac{1}{3} \approx 0.333$$
+
+        The factor $p^2(1-p)^4$ cancels, so the answer is the same for every
+        $p$. It is also the share $2/6$ of tosses that are heads, because
+        given the count every position is equally likely to hold a head.
+
+        This is the idea behind sufficiency: once you know the count, the
+        rest of the sequence behaves in a way that does not involve $p$. A
+        tempting wrong answer is $p$ itself, which ignores the information
+        that exactly 2 heads appeared.
+  practice:
+    - title: "Write the probability of a given toss sequence"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability, coin-tossing]
+      problem: |
+        A coin with chance $p$ of heads is tossed 5 times and gives the
+        sequence H, T, T, H, H. What is the probability of this exact
+        sequence?
+      choices:
+        - '$p^2(1-p)^3$'
+        - '$10\,p^3(1-p)^2$'
+        - '$p^3(1-p)^2$'
+        - '$p^3 + (1-p)^2$'
+      correct: [C]
+      hint: "Multiply one factor for each toss."
+      answer: "C. Three heads contribute $p^3$ and two tails contribute $(1-p)^2$."
+      solution: |
+        The tosses are independent, so the probability of the sequence is the
+        product $p \times (1-p) \times (1-p) \times p \times p = p^3(1-p)^2$,
+        choice C.
+
+        Choice B is the probability of 3 heads in any order: it counts all
+        $\binom{5}{3} = 10$ sequences, not the one observed. Choice A swaps
+        heads and tails. Choice D adds where it should multiply.
+    - title: "Evaluate a sequence probability at a given chance of heads"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability, coin-tossing]
+      problem: |
+        A coin with chance $p = 0.8$ of heads is tossed 5 times. Find the
+        probability of the exact sequence H, H, T, H, H. Enter it, to four
+        decimal places.
+      numeric:
+        value: 0.0819
+        tolerance: 0.00005
+      hint: "The sequence has four heads and one tail."
+      answer: "$P = 0.8^4 \\times 0.2 = 0.08192 \\approx 0.0819$."
+      solution: |
+        The sequence has 4 heads and 1 tail, so its probability is
+
+        $$0.8^4 \times 0.2 = 0.4096 \times 0.2 = 0.08192$$
+
+        which is $0.0819$ to four decimal places.
+
+        The binomial probability of 4 heads in any order is 5 times as large,
+        $0.4096$, because 5 sequences have 4 heads and each has probability
+        0.08192. The question asks for one sequence, so the binomial
+        coefficient does not belong here.
+    - title: "Decide what two students learn from the same tosses"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sufficient-statistic, estimation]
+      problem: |
+        A drawing pin is tossed 25 times, and it lands point up 9 times.
+        Student A keeps the full record of all 25 results. Student B keeps
+        only the number 9. Which statement is correct, if the tosses are
+        independent with a fixed chance $p$ of landing point up?
+      choices:
+        - "Neither can estimate $p$ without knowing the order of the results."
+        - "Student A can estimate $p$ more accurately, because A kept more data."
+        - "Student B's estimate is $9/25$, but Student A's estimate depends on the order of the results."
+        - "Both estimate $p$ as $0.36$, and both hold the same evidence about $p$."
+      correct: [D]
+      hint: "Every record with 9 point-up results has the same probability."
+      answer: "D. The count 9 is sufficient for $p$, and $\\hat p = 9/25 = 0.36$ for both students."
+      solution: |
+        Every record with 9 point-up results and 16 point-down results has
+        probability $p^9(1-p)^{16}$, whatever the order. So the full record
+        carries no evidence about $p$ beyond the count, and both students
+        estimate $\hat p = 9/25 = 0.36$. Choice D is correct.
+
+        Choice B confuses "more numbers written down" with "more evidence
+        about $p$". Choice C is wrong because the estimate from the full record
+        is also $9/25$. Choice A is wrong because the order is not needed at
+        all.
+    - title: "Estimate an hourly rate and name what the total cannot answer"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [poisson, estimation, sufficient-statistic]
+      problem: |
+        A bakery counts customers in each of 8 hours on one day, as follows.
+
+        | Hour | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | Customers | 6 | 4 | 5 | 7 | 3 | 5 | 8 | 2 |
+
+        Assume a Poisson model with the same rate $\lambda$ in every hour.
+
+        (a) Find the sufficient statistic $T$ and the estimate $\hat\lambda$.
+
+        (b) The owner also wants to know whether the first four hours are
+        busier than the last four. Is $T$ enough for this question? Explain.
+      hint: "Sufficiency is always sufficiency for one particular unknown."
+      answer: |
+        $T = 40$ and $\hat\lambda = 40/8 = 5$ customers per hour. $T$ is not
+        enough for the second question, which needs the split between the two
+        halves of the day, 22 and 18.
+      solution: |
+        **(a)** $T = 6 + 4 + 5 + 7 + 3 + 5 + 8 + 2 = 40$, so
+        $\hat\lambda = T/n = 40/8 = 5$ customers per hour. Under the model,
+        the probability of the counts depends on $\lambda$ only through $T$,
+        so $T$ is sufficient for $\lambda$.
+
+        **(b)** No. The total is sufficient for $\lambda$ only under the model
+        of one rate for the whole day. Asking whether the first half is busier
+        than the second is asking whether that model holds, and the total
+        cannot tell you: a day with 30 customers in the morning and 10 in the
+        afternoon has the same total as this one. For this question you need
+        at least the two half-day totals, $6 + 4 + 5 + 7 = 22$ and
+        $3 + 5 + 8 + 2 = 18$.
+    - title: "Select the true statements about sufficient statistics"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [sufficient-statistic, common-mistakes]
+      problem: |
+        Select all the statements that are true.
+      choices:
+        - "A statistic can be sufficient only when the sample is large."
+        - "In $n$ independent tosses of a coin with chance $p$, the number of heads is a sufficient statistic for $p$."
+        - "For Poisson counts in $n$ hours with one rate $\\lambda$, the total count is a sufficient statistic for $\\lambda$."
+        - "For Poisson counts in $n$ hours, the total count is enough to decide whether the rate changes during the day."
+      correct: [B, C]
+      hint: "Sufficiency is about one unknown inside one model, and it has nothing to do with sample size."
+      answer: "B and C."
+      solution: |
+        **A. False.** Sufficiency is about whether a summary keeps all the
+        evidence the sample has, and it holds for any sample size, even
+        $n = 2$. Whether the sample is large enough is a separate question
+        about precision.
+
+        **B. True.** Every sequence with $x$ heads has probability
+        $p^x(1-p)^{n-x}$, so the count carries all the evidence about $p$.
+
+        **C. True.** The probability of the counts is
+        $e^{-n\lambda}\lambda^{T}/(x_1!\cdots x_n!)$, which depends on
+        $\lambda$ only through the total $T$.
+
+        **D. False.** The total is sufficient for a single rate. Whether the
+        rate changes is a different question, and the hour-by-hour counts are
+        what it needs.
+    - title: "Compare two values of p using twelve tosses with eight heads"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sequence-probability, likelihood-ratio]
+      problem: |
+        A coin is tossed 12 times and shows 8 heads. Find how many times more
+        likely the observed sequence is when $p = 2/3$ than when $p = 1/2$.
+        Enter the ratio, to two decimal places.
+      numeric:
+        value: 1.97
+        tolerance: 0.005
+      hint: "Only the count of heads enters the probability, so you do not need the sequence itself."
+      answer: "The ratio is $(2/3)^8(1/3)^4/(1/2)^{12} = 2^{20}/3^{12} \\approx 1.97$."
+      solution: |
+        The sequence has 8 heads and 4 tails, so its probability is
+        $p^8(1-p)^4$ whatever the order.
+
+        At $p = 2/3$: $(2/3)^8(1/3)^4 = 2^8/3^{12} = 256/531441$.
+
+        At $p = 1/2$: $(1/2)^{12} = 1/4096$.
+
+        The ratio is
+
+        $$\frac{256/531441}{1/4096} = \frac{256 \times 4096}{531441} = \frac{1048576}{531441} \approx 1.973$$
+
+        which is $1.97$ to two decimal places. The data favour $p = 2/3$ over
+        $p = 1/2$ by a factor of about 2, and any other sequence with 8 heads
+        in 12 tosses gives the same factor.
+    - title: "Show that a count split does not depend on the Poisson rate"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [poisson, conditional-probability, sufficient-statistic]
+      problem: |
+        Two independent hours have customer counts $X_1$ and $X_2$, each
+        Poisson with the same rate $\lambda$, so that
+        $P(X_i = k) = e^{-\lambda}\lambda^k/k!$ for $k = 0, 1, 2, \ldots$.
+        The two hours together bring 4 customers.
+
+        Find $P(X_1 = 1 \mid X_1 + X_2 = 4)$ and show that it does not depend
+        on $\lambda$. Enter the probability, to three decimal places.
+      numeric:
+        value: 0.25
+        tolerance: 0.0005
+      hint: "Find $P(X_1 + X_2 = 4)$ by adding the five cases $(0,4), (1,3), \\ldots, (4,0)$."
+      answer: "$P(X_1 = 1 \\mid X_1 + X_2 = 4) = 4/16 = 0.250$, for every $\\lambda$."
+      solution: |
+        **Step 1. One case.** By independence,
+
+        $$P(X_1 = k, X_2 = 4 - k) = \frac{e^{-\lambda}\lambda^k}{k!} \cdot \frac{e^{-\lambda}\lambda^{4-k}}{(4-k)!} = e^{-2\lambda}\lambda^4 \cdot \frac{1}{k!\,(4-k)!}$$
+
+        **Step 2. The total of 4.** Add the cases $k = 0, 1, 2, 3, 4$:
+
+        $$P(X_1 + X_2 = 4) = e^{-2\lambda}\lambda^4\left(\frac{1}{24} + \frac{1}{6} + \frac{1}{4} + \frac{1}{6} + \frac{1}{24}\right) = e^{-2\lambda}\lambda^4 \cdot \frac{16}{24}$$
+
+        **Step 3. Divide.** For $k = 1$ the case probability is
+        $e^{-2\lambda}\lambda^4/6 = e^{-2\lambda}\lambda^4 \cdot 4/24$. So
+
+        $$P(X_1 = 1 \mid X_1 + X_2 = 4) = \frac{4/24}{16/24} = \frac{4}{16} = 0.250$$
+
+        The factor $e^{-2\lambda}\lambda^4$ cancels, so the answer is the same
+        for every $\lambda$.
+
+        Once the total is known, the way it splits between the hours follows a
+        fixed pattern (here the binomial probabilities $\binom{4}{k}/16$) that
+        has nothing to do with $\lambda$. That is why the total is a
+        sufficient statistic for the rate.
+    - title: "Find the error in reading sufficiency as knowing the parameter"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [sufficient-statistic, estimation, common-mistakes]
+      problem: |
+        A student tosses a coin 20 times, gets 13 heads, and writes: "The
+        number of heads is a sufficient statistic for $p$, so I now know
+        $p$ exactly: $p = 0.65$."
+
+        Explain the error, and say what "sufficient" does promise here.
+      hint: "Ask whether a second set of 20 tosses would give the same count."
+      answer: |
+        Sufficiency means the count keeps all the evidence the 20 tosses hold
+        about $p$. It does not remove the chance error in that evidence:
+        $\hat p = 0.65$ is an estimate, and a second set of 20 tosses would
+        likely give a different count.
+      solution: |
+        The count 13 is sufficient for $p$: no other feature of the 20 tosses,
+        such as their order, adds anything to what the data say about $p$. So
+        the best you can do with these tosses is summarised by $\hat p = 13/20 = 0.65$.
+
+        That is a statement about what the data contain, not about how
+        precise they are. The count itself varies from one set of 20 tosses
+        to the next. With $p = 0.65$, a second set could well give 11 or 15
+        heads, and $\hat p$ would then be $0.55$ or $0.75$. To pin $p$ down
+        more tightly you need more tosses.
+
+        The error mixes up two uses of the word: a sufficient statistic keeps
+        all the evidence, while a sufficient sample size makes the evidence
+        precise enough. The first can hold with 2 tosses, and the second can
+        fail with a sufficient statistic in hand.
+    - title: "Choose the probability of three hourly counts"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [poisson, joint-probability]
+      problem: |
+        Customers arrive at a counter in three separate hours, and the counts
+        are 2, 0, and 3. Each count is Poisson with the same rate $\lambda$,
+        independently. What is the probability of these three counts, in this
+        order?
+      choices:
+        - '$\dfrac{e^{-\lambda}\lambda^5}{12}$'
+        - '$\dfrac{e^{-3\lambda}\lambda^5}{12}$'
+        - '$\dfrac{e^{-3\lambda}(3\lambda)^5}{120}$'
+        - '$\dfrac{e^{-3\lambda}\lambda^5}{120}$'
+      correct: [B]
+      hint: "Multiply the three Poisson probabilities and collect the powers of $e^{-\\lambda}$ and $\\lambda$."
+      answer: "B. The product is $e^{-3\\lambda}\\lambda^{5}/(2!\\,0!\\,3!) = e^{-3\\lambda}\\lambda^5/12$."
+      solution: |
+        Multiply one factor per hour:
+
+        $$\frac{e^{-\lambda}\lambda^2}{2!} \cdot \frac{e^{-\lambda}\lambda^0}{0!} \cdot \frac{e^{-\lambda}\lambda^3}{3!} = \frac{e^{-3\lambda}\lambda^{5}}{2 \times 1 \times 6} = \frac{e^{-3\lambda}\lambda^5}{12}$$
+
+        which is choice B. The powers of $\lambda$ add to the total, 5, and
+        the parameter enters only through that total.
+
+        Choice A keeps one factor of $e^{-\lambda}$ instead of three. Choice C
+        is the probability that the three hours together bring 5 customers, in
+        any split, not the probability of this particular split. Choice D
+        puts $5!$ where the product $2!\,0!\,3!$ belongs.
+    - title: "Compare a frequency table with a Poisson model of defects"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson, estimation, frequency-table]
+      problem: |
+        An inspector counts flaws on 40 glass sheets. The flaws on a sheet
+        follow a Poisson model with rate $\lambda$ per sheet, and the results
+        are as follows.
+
+        | Flaws on a sheet | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Number of sheets | 12 | 15 | 9 | 3 | 1 |
+
+        (a) Find the total number of flaws $T$ and the estimate $\hat\lambda$.
+
+        (b) The model gives $P(0 \text{ flaws}) = e^{-\lambda}$. Compare
+        $e^{-\hat\lambda}$ with the share of sheets in the table that have no
+        flaws. Use $e^{-1.15} \approx 0.317$.
+
+        (c) The inspector wants to throw the table away and keep one number.
+        Which number should it be?
+      hint: "Multiply each flaw count by its number of sheets before adding."
+      answer: |
+        $T = 46$ and $\hat\lambda = 46/40 = 1.15$ flaws per sheet. The model
+        predicts about $0.317$ of sheets with no flaws, against $12/40 = 0.30$
+        in the table. The inspector should keep $T = 46$, with $n = 40$ known.
+      solution: |
+        **(a)** The number of sheets is $12 + 15 + 9 + 3 + 1 = 40$. The total
+        number of flaws is
+
+        $$T = 0 \times 12 + 1 \times 15 + 2 \times 9 + 3 \times 3 + 4 \times 1 = 0 + 15 + 18 + 9 + 4 = 46$$
+
+        so $\hat\lambda = 46/40 = 1.15$.
+
+        **(b)** The model's estimated share of flawless sheets is
+        $e^{-1.15} \approx 0.317$, about 12.7 sheets out of 40. The table has
+        12 flawless sheets, a share of $0.30$. The two agree well, so the
+        table gives no reason to doubt the Poisson model.
+
+        **(c)** Keep $T = 46$. For estimating $\lambda$ under the Poisson
+        model, the total is a sufficient statistic, and the number of sheets,
+        40, is fixed by the design. Part (b) is a reminder of what is lost:
+        the comparison with the model needed the full table, and the total
+        alone could not have done it.
+    - title: "Link one sequence's probability to the binomial probability"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [sequence-probability, binomial, sufficient-statistic]
+      problem: |
+        A coin with chance $p = 0.3$ of heads is tossed 7 times.
+
+        (a) Find the probability of the sequence H, T, T, H, T, H, T, and of
+        the sequence T, T, T, T, H, H, H.
+
+        (b) How many sequences of 7 tosses have exactly 3 heads?
+
+        (c) Use (a) and (b) to find the probability of exactly 3 heads, and
+        explain why the answer to (a) is the same for both sequences.
+      hint: "Each sequence with 3 heads has the same probability, and there are $\\binom{7}{3}$ of them."
+      answer: |
+        Each sequence has probability $0.3^3 \times 0.7^4 \approx 0.006483$.
+        There are $\binom{7}{3} = 35$ such sequences, so
+        $P(3 \text{ heads}) = 35 \times 0.006483 \approx 0.2269$.
+      solution: |
+        **(a)** Both sequences have 3 heads and 4 tails, so both have
+        probability
+
+        $$0.3^3 \times 0.7^4 = 0.027 \times 0.2401 = 0.0064827$$
+
+        **(b)** Choosing which 3 of the 7 positions hold the heads gives
+        $\binom{7}{3} = \dfrac{7 \times 6 \times 5}{3 \times 2 \times 1} = 35$
+        sequences.
+
+        **(c)** The 35 sequences are disjoint events with the same probability,
+        so
+
+        $$P(3 \text{ heads}) = 35 \times 0.0064827 \approx 0.2269$$
+
+        This is the binomial formula $\binom{n}{x}p^x(1-p)^{n-x}$. The
+        probability in (a) is the same for both sequences because it is a
+        product of three factors of 0.3 and four of 0.7, and a product does
+        not depend on the order of its factors. That same fact is why the
+        count of heads is a sufficient statistic for $p$.
+    - title: "Find the chance that the three heads came in a row, given the count"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [conditional-probability, counting, sufficient-statistic]
+      problem: |
+        A coin with chance $p$ of heads is tossed 8 times, and exactly 3 heads
+        appear. What is the probability that the 3 heads came on consecutive
+        tosses?
+      choices:
+        - '$\dfrac{3}{28}$'
+        - '$\dfrac{1}{56}$'
+        - '$6\,p^3(1-p)^5$'
+        - '$\dfrac{3}{8}$'
+      correct: [A]
+      hint: "Given the count, each of the $\\binom{8}{3}$ sequences is equally likely; count the ones with the heads together."
+      answer: "A. Six of the $\\binom{8}{3} = 56$ equally likely sequences keep the heads together, so the probability is $6/56 = 3/28$, whatever $p$ is."
+      solution: |
+        **Step 1. Given the count, every arrangement is equally likely.** Each
+        sequence with 3 heads has probability $p^3(1-p)^5$, and there are
+        $\binom{8}{3} = 56$ of them, so each has conditional probability
+        $p^3(1-p)^5/(56\,p^3(1-p)^5) = 1/56$.
+
+        **Step 2. Count the runs.** A block of 3 consecutive heads can start on
+        toss 1, 2, 3, 4, 5, or 6, so 6 sequences qualify.
+
+        **Step 3. Divide.** $6/56 = 3/28 \approx 0.107$, which is choice A.
+
+        Choice B is the probability of one particular sequence given the
+        count. Choice C is the unconditional probability of a run of 3 heads
+        and 5 tails, $6p^3(1-p)^5$, which ignores the information that exactly
+        3 heads appeared. Choice D is the share of tosses that are heads, which
+        answers a different question: the chance that one given toss is a
+        head.
+
+        The answer has no $p$ in it, because once the count is known the
+        arrangement carries no evidence about $p$. A run like this can still
+        be a reason to question whether the tosses are independent.
+    - title: "Show that the count is sufficient and a partial count is not"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [conditional-probability, sufficient-statistic, binomial]
+      problem: |
+        A coin with chance $p$ of heads is tossed $n$ times.
+
+        (a) Show that, given $x$ heads in total, every sequence with $x$
+        heads has conditional probability $1/\binom{n}{x}$.
+
+        (b) Explain why (a) means a computer that knows only $x$, and not
+        $p$, could produce a fake sequence that is as useful as the real one
+        for learning about $p$.
+
+        (c) Take $n = 4$, and let $U$ be the number of heads in the first two
+        tosses only. Find $P(\text{H, H, T, H} \mid U = 2)$, and show that it
+        depends on $p$. What does this say about $U$?
+      hint: "In (c), once the first two tosses are known to be heads, the condition says nothing about tosses 3 and 4."
+      answer: |
+        (a) Each such sequence has probability $p^x(1-p)^{n-x}$, and the count
+        has probability $\binom{n}{x}p^x(1-p)^{n-x}$, so the ratio is
+        $1/\binom{n}{x}$. (c) $P(\text{HHTH} \mid U = 2) = (1-p)p$, which is
+        $0.25$ at $p = 0.5$ and $0.16$ at $p = 0.8$, so $U$ is not sufficient.
+      solution: |
+        **(a)** A particular sequence with $x$ heads lies inside the event
+        "$x$ heads", so
+
+        $$P(\text{sequence} \mid x \text{ heads}) = \frac{p^x(1-p)^{n-x}}{\binom{n}{x}p^x(1-p)^{n-x}} = \frac{1}{\binom{n}{x}}$$
+
+        The factor $p^x(1-p)^{n-x}$ cancels, whatever $p$ is (for
+        $0 < p < 1$).
+
+        **(b)** Given $x$, the real sequence is equally likely to be any of the
+        $\binom{n}{x}$ arrangements, and this does not involve $p$. A computer
+        that knows $x$ can pick one of these arrangements at random, with
+        equal chances. Its fake sequence then has exactly the same chances as
+        the real one, for every $p$. Anything the real order could tell you
+        about $p$, the computer's random choice could tell you too, and the
+        computer never knew $p$. So the order holds no evidence about $p$
+        beyond the count.
+
+        **(c)** $U = 2$ means tosses 1 and 2 are both heads, which has
+        probability $p^2$. The sequence H, H, T, H lies inside this event and
+        has probability $p^3(1-p)$. So
+
+        $$P(\text{HHTH} \mid U = 2) = \frac{p^3(1-p)}{p^2} = p(1-p)$$
+
+        At $p = 0.5$ this is $0.25$, and at $p = 0.8$ it is $0.16$. Given $U$,
+        the rest of the sequence still depends on $p$, because tosses 3 and 4
+        carry evidence that $U$ threw away. So $U$ is not a sufficient
+        statistic for $p$.
+    - title: "Decide which toss statistics are sufficient"
+      type: msq
+      difficulty: 3
+      style: jee
+      topics: [sufficient-statistic, conditional-probability, coin-tossing]
+      problem: |
+        A coin with chance $p$ of heads, $0 < p < 1$, is tossed 3 times.
+        Write $X_i = 1$ if toss $i$ is a head and $X_i = 0$ if it is a tail.
+        Which of the following statistics are sufficient for $p$? Select all
+        that apply.
+      choices:
+        - '$X_1 + X_2 + X_3$'
+        - 'The pair $(X_1,\ X_2 + X_3)$'
+        - '$X_1 + 2X_2 + 3X_3$'
+        - '$4X_1 + 2X_2 + X_3$'
+      correct: [A, B, D]
+      hint: "A statistic is sufficient here when its value always tells you the number of heads."
+      answer: "A, B, and D. Statistic C takes the value 3 for both H, H, T and T, T, H, which have different numbers of heads."
+      solution: |
+        A statistic from which you can always work out the number of heads is
+        sufficient, because the number of heads is.
+
+        **A. Sufficient.** It is the number of heads.
+
+        **B. Sufficient.** Adding the two parts of the pair gives the number
+        of heads.
+
+        **C. Not sufficient.** The value 3 arises from H, H, T
+        ($1 + 2 + 0 = 3$) and from T, T, H ($0 + 0 + 3 = 3$), with 2 heads and 1
+        head. Given the value 3,
+
+        $$P(\text{HHT} \mid \text{value } 3) = \frac{p^2(1-p)}{p^2(1-p) + p(1-p)^2} = \frac{p}{p + (1-p)} = p$$
+
+        which changes with $p$. So C loses evidence about $p$.
+
+        **D. Sufficient.** The value $4X_1 + 2X_2 + X_3$ is the sequence
+        written as a binary number, from 0 for T, T, T up to 7 for H, H, H.
+        Each value belongs to exactly one sequence, so it keeps the whole
+        sequence, and the whole sequence is always sufficient.
+
+        The trap is to think a statistic must be small to be sufficient. D
+        keeps more than it needs to, and it is still sufficient.
+    - title: "Find the error in checking sufficiency with one value of p"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [sufficient-statistic, common-mistakes]
+      problem: |
+        A student wants to check whether the result of the first toss is a
+        sufficient statistic for $p$ in 3 tosses. She compares H, T, T with
+        H, H, T, which share the same first toss, at $p = 0.5$. Both have
+        probability $0.125$, so she concludes that the first toss is
+        sufficient.
+
+        Find the error, and settle the question.
+      hint: "Try the same two sequences at $p = 0.6$."
+      answer: |
+        At $p = 0.5$ every sequence has probability $0.125$, so the check
+        cannot separate anything. At $p = 0.6$ the two sequences have
+        probabilities $0.096$ and $0.144$, and the first toss is not
+        sufficient.
+      solution: |
+        At $p = 0.5$ every sequence of 3 tosses has probability
+        $0.5^3 = 0.125$, so any two sequences agree there. The check is
+        empty. Sufficiency needs the agreement, in the right sense, at every
+        value of $p$.
+
+        Try $p = 0.6$. H, T, T has probability $0.6 \times 0.4^2 = 0.096$, and
+        H, H, T has probability $0.6^2 \times 0.4 = 0.144$. The ratio of these
+        probabilities is $0.144/0.096 = 1.5$ at $p = 0.6$ and $1$ at $p = 0.5$.
+        It depends on $p$, so the two sequences carry different evidence about
+        $p$, although they share the first toss. The first toss is not
+        sufficient.
+
+        The count of heads passes a proper check: two sequences with the same
+        count have the same probability $p^x(1-p)^{3-x}$ for every $p$, which
+        algebra shows once and for all.
+    - title: "Read a table of four students' toss records for the same coin"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sufficient-statistic, estimation, data-table]
+      problem: |
+        Four students each toss the same coin 6 times. The coin has an unknown
+        chance $p$ of heads, and all tosses are independent. Their records are
+        as follows.
+
+        | Student | Sequence |
+        |---|---|
+        | Asha | H, H, T, H, T, T |
+        | Ben | T, T, T, H, H, H |
+        | Chitra | H, H, H, H, T, H |
+        | Dev | H, T, H, T, H, H |
+
+        (a) Which two students' records give identical evidence about $p$?
+        Explain.
+
+        (b) Treat the four records as one sample of 24 tosses, and find
+        $\hat p$.
+
+        (c) The teacher throws the table away and keeps one number. Which
+        number keeps all the evidence about $p$?
+
+        (d) Would your answer to (c) change if each student had tossed a
+        different coin?
+
+        Enter $\hat p$ from (b), to three decimal places.
+      numeric:
+        value: 0.625
+        tolerance: 0.0005
+      hint: "Count the heads in each row first; the order within a row does not matter."
+      answer: |
+        Asha and Ben both have 3 heads in 6 tosses, so their records carry the
+        same evidence. The total is 15 heads in 24 tosses, so
+        $\hat p = 15/24 = 0.625$, and the total 15 is the one number to keep.
+        With four different coins, the teacher would need all four counts.
+      solution: |
+        **Step 1. Count the heads.** Asha has 3, Ben 3, Chitra 5, and Dev 4.
+
+        **(a)** Asha's record has probability $p^3(1-p)^3$, and so does Ben's,
+        because both have 3 heads and 3 tails. Their sequences look different,
+        but the probabilities are the same expression in $p$, so they give
+        identical evidence. Dev's record, $p^4(1-p)^2$, and Chitra's,
+        $p^5(1-p)$, are different.
+
+        **(b)** Multiply the four records, since all 24 tosses are independent:
+
+        $$p^3(1-p)^3 \times p^3(1-p)^3 \times p^5(1-p) \times p^4(1-p)^2 = p^{15}(1-p)^{9}$$
+
+        The 24 tosses hold 15 heads, so $\hat p = 15/24 = 0.625$. (Averaging the
+        four students' estimates, $0.5$, $0.5$, $0.833$, and $0.667$, gives the
+        same $0.625$ here only because every student tossed the same number of
+        times.)
+
+        **(c)** The probability of the whole table, $p^{15}(1-p)^9$, depends
+        on the records only through the total number of heads, 15, with the
+        number of tosses, 24, fixed by the design. So the total 15 keeps all the
+        evidence about $p$.
+
+        **(d)** Yes. With four coins there are four unknowns $p_1, \ldots, p_4$,
+        and the probability of the table is
+        $p_1^3(1-p_1)^3\,p_2^3(1-p_2)^3\,p_3^5(1-p_3)\,p_4^4(1-p_4)^2$. Each
+        coin needs its own count, so the teacher must keep all four counts. The
+        total 15 would mix the coins together. A sufficient statistic belongs
+        to a model, and changing the model changes what must be kept.
+    - title: "Use derivatives to find the value of p the tosses favour most"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [estimation, maximum, sequence-probability]
+      problem: |
+        A coin is tossed $n$ times and shows $x$ heads, with $0 < x < n$.
+        The probability of the observed sequence is
+        $L(p) = p^x(1-p)^{n-x}$ for $0 \le p \le 1$.
+
+        (a) Differentiate $\ln L(p)$ and show that $L$ is largest at
+        $p = x/n$.
+
+        (b) Apply this to 15 tosses with 6 heads.
+
+        (c) Explain why the answer depends on the tosses only through $x$, and
+        say what happens when $x = 0$.
+      hint: "Taking logarithms turns the product into a sum, which is easier to differentiate."
+      answer: |
+        $\dfrac{d}{dp}\ln L = \dfrac{x}{p} - \dfrac{n-x}{1-p}$, which is 0 at
+        $p = x/n$, positive before it and negative after it. For 15 tosses with
+        6 heads, $\hat p = 0.4$. When $x = 0$, $L(p) = (1-p)^n$ is largest at
+        the endpoint $p = 0$.
+      solution: |
+        **(a)** For $0 < p < 1$, $\ln L(p) = x\ln p + (n-x)\ln(1-p)$, so
+
+        $$\frac{d}{dp}\ln L(p) = \frac{x}{p} - \frac{n-x}{1-p} = \frac{x(1-p) - (n-x)p}{p(1-p)} = \frac{x - np}{p(1-p)}$$
+
+        The denominator is positive, so the derivative has the sign of
+        $x - np$. It is positive for $p < x/n$, zero at $p = x/n$, and
+        negative for $p > x/n$. So $\ln L$, and with it $L$, rises up to
+        $p = x/n$ and falls after it. At the endpoints $L(0) = L(1) = 0$,
+        because $0 < x < n$. The largest value is at $\hat p = x/n$.
+
+        **(b)** With $n = 15$ and $x = 6$, $\hat p = 6/15 = 0.4$.
+
+        **(c)** $L(p)$ depends on the tosses only through $x$, so the value of
+        $p$ that makes $L$ largest can depend only on $x$ as well. Two
+        sequences with the same count lead to the same $\hat p$, which is what
+        sufficiency of the count predicts.
+
+        When $x = 0$, $L(p) = (1-p)^n$ decreases for all $p$, so the largest
+        value is at $p = 0$, and $\hat p = 0/n = 0$. The derivative is never
+        zero inside $(0, 1)$ in that case, so the argument in (a), which
+        needed $0 < x < n$, has to be replaced by this direct look at $L$. The
+        case $x = n$ is the mirror image, with $\hat p = 1$.
+    - title: "Find the chance that no two heads are adjacent, given the count"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [conditional-probability, counting, sufficient-statistic]
+      problem: |
+        A coin with chance $p$ of heads is tossed 10 times, and exactly 4
+        heads appear. Find the probability that no two heads came on
+        consecutive tosses, and explain why the answer does not depend on $p$.
+        Enter the probability, to three decimal places.
+      numeric:
+        value: 0.167
+        tolerance: 0.0005
+      hint: "Place the 6 tails first, and choose 4 of the 7 gaps around them for the heads."
+      answer: "$\\binom{7}{4}/\\binom{10}{4} = 35/210 = 1/6 \\approx 0.167$, for every $p$."
+      solution: |
+        **Step 1. Given the count, all arrangements are equally likely.**
+        Each sequence with 4 heads has probability $p^4(1-p)^6$, and there
+        are $\binom{10}{4} = 210$ of them, so each has conditional probability
+        $1/210$, whatever $p$ is.
+
+        **Step 2. Count the arrangements with no two heads adjacent.** Write
+        the 6 tails in a row. They leave 7 gaps: one before the first tail,
+        five between tails, and one after the last. Putting at most one head
+        in each gap keeps heads apart, so choose 4 of the 7 gaps:
+        $\binom{7}{4} = 35$ arrangements.
+
+        **Step 3. Divide.** The probability is $35/210 = 1/6 \approx 0.167$.
+
+        The answer is a count of arrangements divided by a count of
+        arrangements, with no $p$ in it, because the count of heads is
+        sufficient. Patterns such as "heads kept apart" can still help test
+        whether the tosses are independent, but they carry no evidence about
+        $p$ itself.
+    - title: "Pick the description of a sufficient statistic"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sufficient-statistic, definition]
+      problem: |
+        Which of the following best describes a sufficient statistic for an
+        unknown parameter $p$?
+      choices:
+        - "A statistic whose value is always equal to $p$"
+        - "A sample size large enough to estimate $p$ precisely"
+        - "A summary of the data that keeps all the evidence the sample holds about $p$"
+        - "The sample mean, in every model"
+      correct: [C]
+      hint: "The word is about what a summary keeps, not about how much data there is."
+      answer: "C. A sufficient statistic keeps all the sample's evidence about $p$."
+      solution: |
+        A sufficient statistic is a summary that throws away nothing the
+        sample could tell you about $p$, such as the count of heads in coin
+        tosses. Choice C is correct.
+
+        Choice B describes a sufficient sample size, a different idea. Choice
+        A describes no statistic at all: a statistic varies from sample to
+        sample, while $p$ is fixed. Choice D is wrong because which statistic
+        is sufficient depends on the model. The mean works for coin tosses and
+        Poisson counts, but not for every model.
+    - title: "Write the probability of five hourly call counts"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [poisson, joint-probability, estimation]
+      problem: |
+        A taxi office records calls in five hours: 3, 0, 2, 4, and 1. The
+        counts are Poisson with the same rate $\lambda$ per hour.
+
+        (a) Write the probability of these five counts as an expression in
+        $\lambda$, and simplify the constant.
+
+        (b) Find the sufficient statistic $T$ and the estimate
+        $\hat\lambda$.
+      hint: "Use $P(x_1, \\ldots, x_n) = e^{-n\\lambda}\\lambda^{x_1 + \\cdots + x_n}/(x_1! \\cdots x_n!)$."
+      answer: |
+        The probability is $e^{-5\lambda}\lambda^{10}/288$. The sufficient
+        statistic is $T = 10$, and $\hat\lambda = 10/5 = 2$ calls per hour.
+      solution: |
+        **(a)** With $n = 5$ and total $3 + 0 + 2 + 4 + 1 = 10$,
+
+        $$P(3, 0, 2, 4, 1) = e^{-5\lambda}\,\frac{\lambda^{10}}{3!\,0!\,2!\,4!\,1!} = \frac{e^{-5\lambda}\lambda^{10}}{6 \times 1 \times 2 \times 24 \times 1} = \frac{e^{-5\lambda}\lambda^{10}}{288}$$
+
+        Remember that $0! = 1$.
+
+        **(b)** The expression involves the counts through the total 10,
+        which carries all the dependence on $\lambda$, and through the
+        constant 288, which does not involve $\lambda$. So $T = 10$ is
+        sufficient, and $\hat\lambda = T/n = 10/5 = 2$ calls per hour.
