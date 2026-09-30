@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "The most powerful test for a normal variance"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [neyman-pearson, chi-square, power]
       problem: |
         A vibration sensor records readings $X_1, \dots, X_8$ that are
         independent $N(0, \sigma^2)$. In normal operation $\sigma^2 = 1$; a worn
@@ -31,6 +35,11 @@ undergrad:
         cutoff depends on the alternative value 3.
 
     - title: "Which observations a most powerful test rejects"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [neyman-pearson, rejection-region]
+      correct: [A, B]
       problem: |
         A single measurement $X$ on $[0, 1]$ has density either
         $f_0(x) = 3x^2$ or $f_1(x) = 1$. For the most powerful test of
@@ -61,6 +70,10 @@ undergrad:
         not from convention.
 
     - title: "A uniformly most powerful test from a monotone likelihood ratio"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [monotone-likelihood-ratio, ump-test, chi-square]
       problem: |
         Let $X_1, \dots, X_6$ be independent with density
         $f(x \mid \theta) = \theta x^{\theta - 1}$ on $(0, 1)$, where
@@ -105,6 +118,10 @@ undergrad:
         right direction.
   homework:
     - title: "A most powerful test for a drop in a normal mean"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [neyman-pearson, power, type-ii-error]
       problem: |
         The mean fill of a paint can should be $20$ litres, and underfilling
         by a faulty valve would lower it to $18$. With $n = 16$ cans and known
@@ -134,6 +151,11 @@ undergrad:
         price of $n = 16$.
 
     - title: "The form of the most powerful test for gamma against exponential"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [neyman-pearson, rejection-region]
+      correct: [A]
       problem: |
         Waiting times $X_1, \dots, X_n$ are independent and positive. Under
         $H_0$ they have density $f_0(x) = x e^{-x}$, a gamma distribution with
@@ -164,6 +186,10 @@ undergrad:
         cancels from the ratio.
 
     - title: "A most powerful test that is not unique"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [neyman-pearson, uniform-distribution, order-statistics]
       problem: |
         Let $X_1, X_2, X_3$ be independent $\text{Uniform}(0, \theta)$, and
         test $H_0: \theta = 4$ against $H_1: \theta = 2$ at $\alpha = 0.05$.
@@ -200,6 +226,10 @@ undergrad:
         unique region.
 
     - title: "A likelihood ratio test for a normal mean with known variance"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [likelihood-ratio-test, chi-square, p-value]
       problem: |
         A scale is supposed to read $\mu_0 = 10$ kg on a reference weight.
         Nine readings from $N(\mu, 9)$ give $\bar x = 12.4$. Compute
@@ -224,6 +254,11 @@ undergrad:
         the chi-square reference is exact rather than a Wilks approximation.
 
     - title: "When a uniformly most powerful test exists"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [ump-test, monotone-likelihood-ratio]
+      correct: [A, C]
       problem: |
         For each testing problem, decide whether a uniformly most powerful
         level-$\alpha$ test exists among all tests, randomised or not. Select
@@ -259,9 +294,786 @@ undergrad:
 
         The monotone likelihood ratio is what turns a single-alternative result
         into a uniform one, and it only works in one direction at a time.
+  practice:
+    - title: "The direction of the most powerful test for a smaller normal mean"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [neyman-pearson, rejection-region, normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\theta, 1)$. The most powerful
+        level-$\alpha$ test of $H_0: \theta = 0$ against $H_1: \theta = -1$
+        rejects $H_0$ when, for some constant $c$:
+      choices:
+        - '$\bar X < c$'
+        - '$\bar X > c$'
+        - '$|\bar X| > c$'
+        - '$\sum X_i^2 > c$'
+      correct: [A]
+      hint: |
+        Write the likelihood ratio $L(-1 \mid x)/L(0 \mid x)$ and see whether it rises or falls with $\bar x$.
+      answer: |
+        A. The likelihood ratio is $\exp\{-n\bar x - n/2\}$, which is large when $\bar x$ is small.
+      solution: |
+        The likelihood ratio is
+
+        $$\Lambda(x) = \frac{\prod \exp\{-(x_i + 1)^2/2\}}{\prod \exp\{-x_i^2/2\}} = \exp\left\{-\sum x_i - \frac n2\right\} = \exp\left\{-n\bar x - \frac n2\right\}$$
+
+        This decreases in $\bar x$, so $\Lambda(x) > k$ is the same event as
+        $\bar x < c$. Under $H_0$, $\sqrt n\,\bar X \sim N(0, 1)$, so the
+        size condition gives $c = -z_\alpha/\sqrt n$.
+
+        Choice B is the habit of rejecting for large values. Choice C is the
+        two-sided test, which spends part of $\alpha$ on a direction the
+        alternative does not point to. Choice D is the shape of a test about a
+        variance. The direction of the region comes from the ratio, not from
+        convention.
+
+    - title: "Power of the most powerful test between two triangular densities"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [neyman-pearson, power, continuous-distribution]
+      problem: |
+        A single observation $X$ on $(0, 1)$ has density $f_0(x) = 2x$ under
+        $H_0$ and $f_1(x) = 2(1 - x)$ under $H_1$. Find the most powerful test
+        of size $\alpha = 0.05$ and its power. Give the power to three
+        decimal places.
+      numeric:
+        value: 0.3972
+        tolerance: 0.0005
+      hint: |
+        The ratio $(1-x)/x$ is monotone, so the region is a one-sided interval; find which side.
+      answer: |
+        Reject when $X < \sqrt{0.05} \approx 0.2236$. The power is $2c - c^2 \approx 0.397$.
+      solution: |
+        The likelihood ratio is
+
+        $$\Lambda(x) = \frac{2(1 - x)}{2x} = \frac{1 - x}{x}$$
+
+        which decreases in $x$. So $\Lambda(x) > k$ is the same as $x < c$.
+
+        Size: $P_0(X < c) = \int_0^c 2t\,dt = c^2 = 0.05$, so
+        $c = \sqrt{0.05} = 0.2236$.
+
+        Power: $P_1(X < c) = \int_0^c 2(1 - t)\,dt = 2c - c^2 = 0.4472 - 0.05 = 0.3972$.
+
+        So the power is about $0.397$. Rejecting for large $x$ would give a
+        test with power below $\alpha$, because $f_0$ puts its mass near 1.
+
+    - title: "The most powerful test from a table of probabilities"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [neyman-pearson, discrete-distribution, power]
+      problem: |
+        A random variable $X$ takes the values 1 to 5 with the following
+        probabilities under the two hypotheses.
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $f_0(x)$ | 0.40 | 0.25 | 0.20 | 0.10 | 0.05 |
+        | $f_1(x)$ | 0.10 | 0.10 | 0.20 | 0.25 | 0.35 |
+
+        From one observation, find the most powerful test of $H_0: f = f_0$
+        against $H_1: f = f_1$ of size $\alpha = 0.15$, and enter its power
+        to two decimal places.
+      numeric:
+        value: 0.60
+        tolerance: 0.005
+      hint: |
+        Rank the values of $x$ by $f_1(x)/f_0(x)$ and add them to the region from the top until the size reaches 0.15.
+      answer: |
+        Reject when $X \in \{4, 5\}$. The size is 0.15 and the power is 0.60.
+      solution: |
+        The likelihood ratios $f_1(x)/f_0(x)$ are
+
+        $$0.25, \quad 0.40, \quad 1.00, \quad 2.50, \quad 7.00$$
+
+        for $x = 1, \dots, 5$. The Neyman-Pearson test puts the values with
+        the largest ratio into the rejection region first.
+
+        - $x = 5$ has ratio 7, and $f_0(5) = 0.05$. The size so far is 0.05.
+        - $x = 4$ has ratio 2.5, and $f_0(4) = 0.10$. The size becomes 0.15.
+
+        The region $\{4, 5\}$ has size exactly $0.15$, so no randomisation is
+        needed. Its power is $f_1(4) + f_1(5) = 0.25 + 0.35 = 0.60$, and the
+        Type II error rate is $\beta = 0.40$.
+
+        Here the region happens to hold the values rarest under $H_0$. That
+        is a coincidence of this table: the rule is the ratio, not rarity
+        under $H_0$.
+
+    - title: "Which families have a monotone likelihood ratio"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [monotone-likelihood-ratio, exponential-family]
+      problem: |
+        For each family and statistic, decide whether the family has a
+        monotone likelihood ratio in that statistic, based on an independent
+        sample $X_1, \dots, X_n$. Select all that apply.
+      choices:
+        - '$\text{Poisson}(\lambda)$, in $T = \sum X_i$.'
+        - 'Exponential with mean $\theta$, density $\theta^{-1}e^{-x/\theta}$ for $x > 0$, in $T = \sum X_i$.'
+        - 'Cauchy location, density $\pi^{-1}[1 + (x - \theta)^2]^{-1}$, with $n = 1$, in $T = X$.'
+        - '$N(\mu, 1)$, in $T = \sum X_i^2$.'
+      correct: [A, B]
+      hint: |
+        For $\theta_2 > \theta_1$, write the ratio of likelihoods and ask whether it is a non-decreasing function of $T$ alone.
+      answer: |
+        A and B.
+      solution: |
+        **A holds.** For $\lambda_2 > \lambda_1$,
+
+        $$\frac{L(\lambda_2 \mid x)}{L(\lambda_1 \mid x)} = \left(\frac{\lambda_2}{\lambda_1}\right)^{T} e^{-n(\lambda_2 - \lambda_1)}$$
+
+        which increases in $T$ because $\lambda_2/\lambda_1 > 1$.
+
+        **B holds.** For $\theta_2 > \theta_1$,
+
+        $$\frac{L(\theta_2 \mid x)}{L(\theta_1 \mid x)} = \left(\frac{\theta_1}{\theta_2}\right)^n \exp\left\{T\left(\frac{1}{\theta_1} - \frac{1}{\theta_2}\right)\right\}$$
+
+        and $1/\theta_1 - 1/\theta_2 > 0$, so the ratio increases in $T$.
+
+        **C fails.** For $\theta > 0$ the ratio against $\theta = 0$ is
+        $(1 + x^2)/(1 + (x - \theta)^2)$. It equals $1/(1 + \theta^2) < 1$ at
+        $x = 0$, rises to $1 + \theta^2 > 1$ at $x = \theta$, and falls back
+        towards 1 as $x \to \infty$. It is not monotone.
+
+        **D fails.** The ratio is
+        $\exp\{(\mu_2 - \mu_1)\sum x_i - n(\mu_2^2 - \mu_1^2)/2\}$, which
+        depends on $\sum x_i$. Two samples with the same $\sum x_i^2$ and
+        different $\sum x_i$ give different ratios, so the ratio is not a
+        function of $\sum x_i^2$ at all.
+
+        The monotone likelihood ratio is a property of a family and a
+        statistic together; the right statistic is the one the ratio depends
+        on.
+
+    - title: "The most powerful test for an exponential mean, and its power"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [neyman-pearson, chi-square, power, exponential]
+      problem: |
+        Lifetimes $X_1, \dots, X_{10}$ of a component are independent
+        exponential with mean $\theta$, density $\theta^{-1}e^{-x/\theta}$ for
+        $x > 0$. Find the most powerful test of $H_0: \theta = 2$ against
+        $H_1: \theta = 5$ at $\alpha = 0.05$, and compute its power. Use the
+        fact that $2\sum X_i/\theta \sim \chi^2_{20}$, and
+        $\chi^2_{20,0.05} = 31.410$.
+      hint: |
+        The ratio depends on the data only through $\sum x_i$; find the null distribution of $\sum X_i$ from the given fact with $\theta = 2$.
+      answer: |
+        Reject when $\sum X_i > 31.410$. The power is $P(\chi^2_{20} > 12.564) \approx 0.895$.
+      solution: |
+        The likelihood ratio is
+
+        $$\Lambda(x) = \frac{5^{-10}e^{-\sum x_i/5}}{2^{-10}e^{-\sum x_i/2}} = 0.4^{10}\exp\left\{0.3\sum x_i\right\}$$
+
+        which increases in $\sum x_i$. So the test rejects when
+        $\sum X_i > c$.
+
+        Under $H_0$, $2\sum X_i/2 = \sum X_i \sim \chi^2_{20}$, so size 0.05
+        gives $c = \chi^2_{20,0.05} = 31.410$.
+
+        Under $H_1$, $2\sum X_i/5 \sim \chi^2_{20}$, so the power is
+
+        $$P_5\left(\sum X_i > 31.410\right) = P\left(\chi^2_{20} > \frac{2 \times 31.410}{5}\right) = P(\chi^2_{20} > 12.564) \approx 0.895$$
+
+        A table check: the lower 10% point of $\chi^2_{20}$ is 12.443, a little
+        below 12.564, so the power is slightly under 0.90. Long lifetimes are the
+        evidence for the larger mean, and nothing in the cutoff depends on the
+        value 5.
+
+    - title: "The p-value of a likelihood ratio test for a normal mean"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [likelihood-ratio-test, p-value, chi-square]
+      problem: |
+        A sample of $n = 16$ from $N(\mu, 16)$ gives $\bar x = 21.8$. For
+        $H_0: \mu = 20$ against $H_1: \mu \ne 20$, compute $-2\log\lambda(x)$
+        and its $p$-value from the exact null distribution. Enter the
+        $p$-value to three decimal places.
+      numeric:
+        value: 0.07186
+        tolerance: 0.0005
+      hint: |
+        For a normal mean with known variance, $-2\log\lambda = n(\bar x - \mu_0)^2/\sigma^2$, and this is $Z^2$.
+      answer: |
+        $-2\log\lambda = 3.24$, and the $p$-value is $P(\chi^2_1 > 3.24) = P(|Z| > 1.8) \approx 0.072$.
+      solution: |
+        The unrestricted maximum likelihood estimate is $\hat\mu = \bar x$,
+        so
+
+        $$-2\log\lambda(x) = \frac{n(\bar x - \mu_0)^2}{\sigma^2} = \frac{16 \times 1.8^2}{16} = 3.24$$
+
+        This is $z^2$ with $z = (21.8 - 20)/(4/4) = 1.8$. Under $H_0$, $Z$ is
+        exactly standard normal, so $-2\log\lambda$ is exactly $\chi^2_1$ and
+
+        $$p = P(\chi^2_1 > 3.24) = P(|Z| > 1.8) = 2(1 - 0.96407) = 0.07186$$
+
+        The $p$-value is about $0.072$, so the data give no reason to reject
+        at 5%. The chi-square here is exact, not a Wilks approximation.
+
+    - title: "A likelihood ratio test for an exponential mean"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [likelihood-ratio-test, wilks-theorem, exponential]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent exponential with mean $\theta$,
+        and test $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$.
+
+        1. Show that $-2\log\lambda(x) = 2n\left[u - 1 - \log u\right]$ with
+           $u = \bar x/\theta_0$.
+        2. For $n = 20$, $\bar x = 1.6$, and $\theta_0 = 1$, compute the
+           statistic, state the decision at 5% using
+           $\chi^2_{1,0.05} = 3.841$, and give the Wilks $p$-value.
+        3. Describe the exact rejection region in terms of $\bar x$, using
+           $2n\bar X/\theta_0 \sim \chi^2_{2n}$ under $H_0$.
+      hint: |
+        The unrestricted maximum likelihood estimate is $\hat\theta = \bar x$; the function $u - 1 - \log u$ has its minimum at $u = 1$.
+      answer: |
+        $-2\log\lambda = 40(0.6 - \log 1.6) \approx 5.20 > 3.841$, so reject, with Wilks $p \approx 0.023$. The exact test rejects when $\bar x/\theta_0$ is below a lower cutoff or above an upper one with equal values of $u - 1 - \log u$.
+      solution: |
+        **Part 1.** The log-likelihood is
+        $\ell(\theta) = -n\log\theta - n\bar x/\theta$, maximised at
+        $\hat\theta = \bar x$. Then
+
+        $$-2\log\lambda = 2[\ell(\bar x) - \ell(\theta_0)] = 2n\left[\frac{\bar x}{\theta_0} - 1 - \log\frac{\bar x}{\theta_0}\right]$$
+
+        **Part 2.** With $u = 1.6$:
+
+        $$-2\log\lambda = 40\,(0.6 - 0.47000) = 5.200$$
+
+        Since $5.200 > 3.841$, reject $H_0$ at 5%. The Wilks $p$-value is
+        $P(\chi^2_1 > 5.200) \approx 0.0226$.
+
+        **Part 3.** The function $g(u) = u - 1 - \log u$ is convex with minimum
+        0 at $u = 1$, so the statistic is large when $u$ is far below 1 or far
+        above 1. The exact test rejects when $u < a$ or $u > b$, where
+        $g(a) = g(b)$ and the two tails of $2n u \sim \chi^2_{2n}$ together
+        carry probability $\alpha$. The tails are not equal in probability,
+        because $g$ is not symmetric about 1.
+
+        For these data, the value of $u$ below 1 with the same $g$ as $1.6$ is
+        $a = 0.5728$. The exact $p$-value is
+        $P(\chi^2_{40} < 22.91) + P(\chi^2_{40} > 64) \approx 0.0232$, close to
+        the Wilks value $0.0226$. At $n = 20$ the chi-square approximation is
+        already good for this model.
+
+    - title: "Degrees of freedom of a likelihood ratio test"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [wilks-theorem, likelihood-ratio-test, degrees-of-freedom]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\mu, \sigma^2)$ with both
+        parameters unknown. For $H_0: (\mu, \sigma^2) = (0, 1)$ against the
+        alternative that $H_0$ is false, Wilks' theorem gives
+        $-2\log\lambda(X)$ a chi-square limit with how many degrees of
+        freedom?
+      choices:
+        - '1'
+        - '2'
+        - '$n - 1$'
+        - '$n - 2$'
+      correct: [B]
+      hint: |
+        Count the free parameters in $\Theta$ and subtract the free parameters left under $H_0$.
+      answer: |
+        B. $\Theta$ has two free parameters and $H_0$ fixes both, so $r = 2$.
+      solution: |
+        The full parameter space $\{(\mu, \sigma^2): \sigma^2 > 0\}$ has
+        dimension 2. The null hypothesis names a single point, dimension 0.
+        Wilks' degrees of freedom are the difference, $r = 2 - 0 = 2$.
+
+        Choice A counts only the mean, the answer for $H_0: \mu = 0$ with
+        $\sigma^2$ free. Choices C and D confuse the Wilks degrees of freedom
+        with the degrees of freedom of $S^2$ or of a regression residual. The
+        sample size never enters the Wilks count.
+
+    - title: "Power of the uniformly most powerful test for a shift in a mean"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [ump-test, power, normal]
+      problem: |
+        A sample of $n = 49$ is drawn from $N(\mu, 196)$. For
+        $H_0: \mu \le 80$ against $H_1: \mu > 80$ at $\alpha = 0.05$, the
+        uniformly most powerful test rejects when $\bar x > c$. Find $c$ using
+        $z_{0.05} = 1.645$, and give the power at $\mu = 85$ to three decimal
+        places.
+      numeric:
+        value: 0.8037
+        tolerance: 0.0005
+      hint: |
+        The standard error is $14/7 = 2$; the cutoff is fixed at $\mu = 80$ alone.
+      answer: |
+        $c = 83.29$, and the power at $\mu = 85$ is $\Phi(0.855) \approx 0.804$.
+      solution: |
+        The standard error is $\sigma/\sqrt n = 14/7 = 2$. The normal family
+        has a monotone likelihood ratio in $\bar x$, so the uniformly most
+        powerful test rejects for large $\bar x$, with the cutoff set at the
+        boundary $\mu = 80$:
+
+        $$c = 80 + 1.645 \times 2 = 83.29$$
+
+        At $\mu = 85$, $\bar X \sim N(85, 4)$, so
+
+        $$\beta(85) = P(\bar X > 83.29) = P\left(Z > \frac{83.29 - 85}{2}\right) = P(Z > -0.855) = \Phi(0.855) \approx 0.804$$
+
+        The power function increases in $\mu$, so the size over the whole null
+        $\mu \le 80$ is its value at $80$, which is $0.05$.
+
+    - title: "A uniformly most powerful test with a discrete statistic"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [ump-test, binomial, size]
+      problem: |
+        In $n = 20$ independent trials with success probability $p$, let $T$
+        be the number of successes. You want a non-randomised test of
+        $H_0: p \le 0.3$ against $H_1: p > 0.3$ of the form "reject when
+        $T \ge c$" with size at most 0.05. Use
+        $P_{0.3}(T \ge 9) = 0.1133$, $P_{0.3}(T \ge 10) = 0.0480$, and
+        $P_{0.5}(T \ge 10) = 0.5881$.
+
+        1. Find $c$ and the actual size.
+        2. Give the power at $p = 0.5$.
+        3. Explain in what sense this test is uniformly most powerful, and why
+           its size is not 0.05.
+      hint: |
+        The cutoff is the smallest $c$ whose null tail probability does not exceed 0.05.
+      answer: |
+        $c = 10$, with size $0.0480$ and power $0.588$ at $p = 0.5$. It is uniformly most powerful among tests of level $0.0480$; a size of exactly 0.05 is not reachable without randomising.
+      solution: |
+        **Part 1.** The binomial family has a monotone likelihood ratio in
+        $T$, so the test rejects for large $T$. At the boundary $p = 0.3$,
+        $P(T \ge 9) = 0.1133$ is too large and $P(T \ge 10) = 0.0480$ is
+        within the limit. So $c = 10$, and the size is $0.0480$.
+
+        **Part 2.** The power at $p = 0.5$ is $P_{0.5}(T \ge 10) = 0.588$.
+
+        **Part 3.** The Karlin-Rubin argument applies at level $0.0480$: the
+        test $T \ge 10$ has size exactly $0.0480$ at $p = 0.3$, and it is most
+        powerful against every $p > 0.3$ among tests of level $0.0480$. The
+        achievable sizes of tests "reject when $T \ge c$" jump from $0.0480$ to
+        $0.1133$, so no cutoff lands on $0.05$. A test that spends the unused
+        $0.0020$ by rejecting with a small probability when $T = 9$ has
+        slightly more power; the postgraduate tier builds that randomised test.
+
+    - title: "Monotone likelihood ratio in a one-parameter exponential family"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [monotone-likelihood-ratio, exponential-family, ump-test]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with density
+        $f(x \mid \theta) = h(x)\exp\{\eta(\theta)t(x) - A(\theta)\}$, where
+        the support $\{h > 0\}$ does not depend on $\theta$ and $\eta$ is
+        strictly increasing.
+
+        1. Prove that the family of joint densities has a monotone likelihood
+           ratio in $T = \sum t(X_i)$.
+        2. Deduce the uniformly most powerful level-$\alpha$ test of
+           $H_0: \theta \le \theta_0$ against $H_1: \theta > \theta_0$ when
+           $T$ has a continuous distribution.
+        3. Apply this to the Rayleigh density
+           $f(x \mid \theta) = (x/\theta)e^{-x^2/(2\theta)}$ for $x > 0$.
+      hint: |
+        On the common support the factor $\prod h(x_i)$ cancels from the ratio.
+      answer: |
+        For $\theta_2 > \theta_1$ the ratio is $\exp\{[\eta(\theta_2) - \eta(\theta_1)]T - n[A(\theta_2) - A(\theta_1)]\}$, increasing in $T$, so the test rejecting for $T > c$ with $P_{\theta_0}(T > c) = \alpha$ is uniformly most powerful. For the Rayleigh family it rejects for large $\sum X_i^2$.
+      solution: |
+        **Part 1.** On the common support, for $\theta_2 > \theta_1$,
+
+        $$\frac{L(\theta_2 \mid x)}{L(\theta_1 \mid x)} = \frac{\prod h(x_i)\exp\{\eta(\theta_2)T - nA(\theta_2)\}}{\prod h(x_i)\exp\{\eta(\theta_1)T - nA(\theta_1)\}} = \exp\bigl\{[\eta(\theta_2) - \eta(\theta_1)]T - n[A(\theta_2) - A(\theta_1)]\bigr\}$$
+
+        Since $\eta$ is strictly increasing, the coefficient
+        $\eta(\theta_2) - \eta(\theta_1)$ is positive, and the ratio is an
+        increasing function of $T$. Outside the support both likelihoods are
+        0 for every $\theta$, and those points have probability 0.
+
+        **Part 2.** Fix $\theta_1 > \theta_0$. By Part 1 the Neyman-Pearson
+        region $\Lambda(x) > k$ is the region $T > c$. Continuity of $T$ lets
+        you pick $c$ with $P_{\theta_0}(T > c) = \alpha$, and this $c$ does
+        not involve $\theta_1$. So the region is most powerful against every
+        $\theta_1 > \theta_0$. The power $P_\theta(T > c)$ is non-decreasing
+        in $\theta$ under a monotone likelihood ratio, so the size over
+        $\theta \le \theta_0$ is attained at $\theta_0$ and equals $\alpha$.
+        The test is uniformly most powerful.
+
+        **Part 3.** Write the Rayleigh density as
+
+        $$f(x \mid \theta) = x\exp\left\{-\frac{1}{2\theta}x^2 - \log\theta\right\}$$
+
+        so $h(x) = x$ on $x > 0$, $t(x) = x^2$, and
+        $\eta(\theta) = -1/(2\theta)$, which is strictly increasing on
+        $\theta > 0$. The uniformly most powerful test rejects when
+        $\sum X_i^2 > c$. The support $(0, \infty)$ does not move with
+        $\theta$; without that condition, as for a uniform$(0, \theta)$
+        sample, the argument has to be redone.
+
+    - title: "A most powerful test beats guessing unless the hypotheses coincide"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [neyman-pearson, power, unbiased-test]
+      problem: |
+        Let $f_0$ and $f_1$ be densities, and let $\phi^*$ be a test of size
+        exactly $\alpha$, with $0 < \alpha < 1$, of the Neyman-Pearson form:
+        $\phi^*(x) = 1$ when $f_1(x) > kf_0(x)$ and $\phi^*(x) = 0$ when
+        $f_1(x) < kf_0(x)$, for some $k \ge 0$.
+
+        1. Prove that the power of $\phi^*$ is at least $\alpha$.
+        2. Prove that the power equals $\alpha$ only when $f_1 = f_0$ except
+           on a set of probability 0.
+      hint: |
+        Compare $\phi^*$ with the test that ignores the data and rejects with probability $\alpha$, and look at the integrand in the Neyman-Pearson inequality.
+      answer: |
+        The constant test $\phi \equiv \alpha$ has size $\alpha$ and power $\alpha$, so the lemma gives power at least $\alpha$. Equality forces the non-negative integrand $(\phi^* - \alpha)(f_1 - kf_0)$ to vanish almost everywhere, which gives $f_1 = kf_0$, and then $k = 1$.
+      solution: |
+        **Part 1.** The test $\phi \equiv \alpha$ rejects with probability
+        $\alpha$ whatever the data. Its size is $\alpha$ and its power is
+        $\alpha$. By the Neyman-Pearson lemma, $\phi^*$ has power at least that
+        of every test of size at most $\alpha$, so
+        $\int \phi^* f_1\,dx \ge \alpha$.
+
+        **Part 2.** Suppose $\int \phi^* f_1\,dx = \alpha$. Consider
+
+        $$D = \int (\phi^*(x) - \alpha)(f_1(x) - kf_0(x))\,dx = \left[\int \phi^* f_1 - \alpha\right] - k\left[\int \phi^* f_0 - \alpha\right] = 0 - k \cdot 0 = 0$$
+
+        The integrand is never negative:
+
+        - where $f_1 > kf_0$, $\phi^* = 1$ and the integrand is
+          $(1 - \alpha)(f_1 - kf_0) > 0$;
+        - where $f_1 < kf_0$, $\phi^* = 0$ and the integrand is
+          $-\alpha(f_1 - kf_0) > 0$;
+        - where $f_1 = kf_0$, the integrand is 0.
+
+        A non-negative function with integral 0 is 0 except on a set of
+        measure 0. The integrand is strictly positive on both sets
+        $\{f_1 > kf_0\}$ and $\{f_1 < kf_0\}$, because $0 < \alpha < 1$, so
+        both sets have measure 0. Hence $f_1 = kf_0$ almost everywhere.
+        Integrating both sides gives $1 = k$, so $f_1 = f_0$ almost everywhere.
+
+        The condition $0 < \alpha < 1$ is needed: at $\alpha = 0$ or
+        $\alpha = 1$ the constant test is itself of the Neyman-Pearson form,
+        and power equal to $\alpha$ says nothing about the densities.
+
+    - title: "The most powerful test depends only on a sufficient statistic"
+      type: proof
+      difficulty: 1
+      style: cmi
+      topics: [neyman-pearson, sufficiency]
+      problem: |
+        Let $T(X)$ be sufficient for $\theta$. Prove that the Neyman-Pearson
+        likelihood ratio $L(\theta_1 \mid x)/L(\theta_0 \mid x)$ is a function
+        of $x$ only through $T(x)$, so the most powerful test can be written
+        as a rule based on $T$. Then find that rule's statistic for an
+        independent $\text{Poisson}(\lambda)$ sample with
+        $\lambda_1 > \lambda_0$.
+      hint: |
+        Use the factorisation $L(\theta \mid x) = g(T(x); \theta)\,h(x)$.
+      answer: |
+        By factorisation the ratio is $g(T(x); \theta_1)/g(T(x); \theta_0)$, since $h(x)$ cancels. For a Poisson sample the test rejects for large $\sum X_i$.
+      solution: |
+        By the factorisation theorem, $L(\theta \mid x) = g(T(x); \theta)h(x)$
+        for some functions $g$ and $h \ge 0$. Where $h(x) > 0$,
+
+        $$\frac{L(\theta_1 \mid x)}{L(\theta_0 \mid x)} = \frac{g(T(x); \theta_1)h(x)}{g(T(x); \theta_0)h(x)} = \frac{g(T(x); \theta_1)}{g(T(x); \theta_0)}$$
+
+        which depends on $x$ only through $T(x)$. Where $h(x) = 0$ both
+        likelihoods vanish for every $\theta$, and that set has probability 0
+        under both hypotheses, so what the test does there does not affect
+        its size or power. The region $\{\Lambda > k\}$ is therefore a set of
+        the form $\{T(x) \in B\}$.
+
+        For a Poisson sample, $L(\lambda \mid x) = \lambda^{\sum x_i}e^{-n\lambda} \big/ \prod x_i!$,
+        so $T = \sum x_i$ is sufficient, and the ratio is
+        $(\lambda_1/\lambda_0)^{T}e^{-n(\lambda_1 - \lambda_0)}$, increasing in
+        $T$. The most powerful test rejects for large $\sum X_i$. Reducing to a
+        sufficient statistic loses no power, which is why optimal tests are
+        always written in terms of one.
+
+    - title: "True statements about the Neyman-Pearson lemma and its extensions"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [neyman-pearson, ump-test, wilks-theorem]
+      problem: |
+        Select all that apply.
+      choices:
+        - 'The most powerful test of $\theta = \theta_0$ against $\theta = \theta_1$ is automatically most powerful against every other alternative $\theta_2$.'
+        - 'If the family has a monotone likelihood ratio in $T$, a uniformly most powerful test of $\theta \le \theta_0$ against $\theta > \theta_0$ rejects for large $T$.'
+        - 'The generalised likelihood ratio $\lambda(x)$ never exceeds 1, and small values count against $H_0$.'
+        - 'Wilks'' chi-square limit holds even when $\theta_0$ lies on the boundary of the parameter space.'
+      correct: [B, C]
+      hint: |
+        Ask of each statement which extra condition it quietly needs.
+      answer: |
+        B and C.
+      solution: |
+        **A is false.** The lemma is about one alternative. The region can
+        change with the alternative, as it does between $\theta_1 > \theta_0$
+        and $\theta_2 < \theta_0$ in a normal family. Only a monotone
+        likelihood ratio, and only on one side, removes that dependence.
+
+        **B is true.** This is the monotone likelihood ratio result: the
+        Neyman-Pearson region is $T > c$ for every $\theta_1 > \theta_0$, with
+        $c$ fixed by the size at $\theta_0$.
+
+        **C is true.** The supremum over $\Theta$ is at least the supremum
+        over $\Theta_0 \subseteq \Theta$, so $\lambda(x) \le 1$, and a small
+        value means the null's best explanation falls well short of the best
+        overall.
+
+        **D is false.** Wilks' theorem needs $\theta_0$ inside the parameter
+        space. On the boundary the maximum likelihood estimate piles up at the
+        edge, and the limit is a mixture with an atom at 0.
+
+    - title: "Find the error in a most powerful cutoff"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [neyman-pearson, size, power]
+      problem: |
+        A sample of $n = 25$ comes from $N(\mu, 400)$, and you test
+        $H_0: \mu = 100$ against $H_1: \mu = 110$ at $\alpha = 0.05$. A student
+        argues as follows.
+
+        > The likelihood ratio $\Lambda(x)$ exceeds 1 exactly when $\bar x$
+        > is closer to 110 than to 100, that is when $\bar x > 105$. So the
+        > most powerful test at 5% rejects when $\bar x > 105$.
+
+        Find the error. Compute the actual size of the student's rule, the
+        correct cutoff using $z_{0.05} = 1.645$, and the power of the correct
+        test.
+      hint: |
+        In the Neyman-Pearson lemma, what fixes the threshold $k$?
+      answer: |
+        The threshold $k$ is set by the size, not at 1. The student's rule has size $P(Z > 1.25) \approx 0.106$. The correct cutoff is $106.58$, with power about $0.804$.
+      solution: |
+        The ratio is increasing in $\bar x$, so the region has the shape
+        $\bar x > c$, and that part of the argument is right. The error is
+        taking $k = 1$. The lemma says reject when $\Lambda(x) > k$ with $k$
+        chosen so that the size is $\alpha$; $k = 1$ has no special role.
+
+        The standard error is $20/5 = 4$. The student's rule has size
+
+        $$P_{100}(\bar X > 105) = P(Z > 5/4) = P(Z > 1.25) \approx 0.106$$
+
+        more than twice the stated 5%.
+
+        The correct cutoff is $c = 100 + 1.645 \times 4 = 106.58$, and the
+        power is
+
+        $$P_{110}(\bar X > 106.58) = P\left(Z > \frac{106.58 - 110}{4}\right) = P(Z > -0.855) \approx 0.804$$
+
+        The student's rule is still a Neyman-Pearson test, most powerful at
+        its own size $0.106$. With $k = 1$ it is the rule that minimises
+        $\alpha + \beta$; here both errors equal $0.106$. That is a different
+        goal from holding $\alpha$ at 5%.
+
+    - title: "A most powerful region in the middle of the range"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [neyman-pearson, rejection-region, power]
+      problem: |
+        A single observation $X$ has the uniform density on $(0, 1)$ under
+        $H_0$, and the triangular density $f_1(x) = 4x$ for $0 < x \le 1/2$,
+        $f_1(x) = 4(1 - x)$ for $1/2 < x < 1$, under $H_1$. Find the most
+        powerful test of size $\alpha = 0.10$ and give its power to three
+        decimal places.
+      numeric:
+        value: 0.190
+        tolerance: 0.0005
+      hint: |
+        The ratio is $f_1(x)$ itself; find the set where it is largest.
+      answer: |
+        Reject when $0.45 < X < 0.55$. The power is $1 - 2 \times 2(0.45)^2 = 0.19$.
+      solution: |
+        The ratio is $\Lambda(x) = f_1(x)/1 = f_1(x)$, which peaks at
+        $x = 1/2$ and is symmetric about it. So $\Lambda(x) > k$ is the same as
+        $|x - 1/2| < d$ for some $d$.
+
+        Size: $P_0(|X - 1/2| < d) = 2d = 0.10$, so $d = 0.05$ and the region
+        is $(0.45, 0.55)$.
+
+        Power: for $t \le 1/2$, $P_1(X \le t) = \int_0^t 4s\,ds = 2t^2$. By
+        symmetry,
+
+        $$P_1(0.45 < X < 0.55) = 1 - 2P_1(X \le 0.45) = 1 - 2 \times 2 \times 0.45^2 = 1 - 0.81 = 0.190$$
+
+        The power is only $0.19$, because the two densities overlap heavily,
+        but no size-0.10 test does better. A tail region such as
+        $X > 0.9$ would have power $2 \times 0.1^2 = 0.02$, well below
+        $\alpha$.
+
+    - title: "The uniformly most powerful test for a smaller normal variance"
+      type: mcq
+      difficulty: 3
+      style: jam
+      topics: [ump-test, chi-square, variance]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(0, \sigma^2)$, and test
+        $H_0: \sigma^2 \ge 4$ against $H_1: \sigma^2 < 4$ at level $\alpha$.
+        Write $\chi^2_{k,a}$ for the upper-tail $a$ point of $\chi^2_k$. The
+        uniformly most powerful test rejects $H_0$ when:
+      choices:
+        - '$(n-1)S^2 < 4\chi^2_{n-1,1-\alpha}$'
+        - '$\sum X_i^2 > 4\chi^2_{n,\alpha}$'
+        - '$\sum X_i^2 < 4\chi^2_{n,1-\alpha}$'
+        - '$\sum X_i^2 < \chi^2_{n,1-\alpha}/4$'
+      correct: [C]
+      hint: |
+        Find the direction from the monotone likelihood ratio in $\sum x_i^2$, then scale by the boundary value $\sigma^2 = 4$.
+      answer: |
+        C. The family has a monotone likelihood ratio in $\sum X_i^2$, the alternative points to small values, and $\sum X_i^2/4 \sim \chi^2_n$ at the boundary.
+      solution: |
+        For $\sigma_2^2 > \sigma_1^2$ the ratio is
+
+        $$\frac{L(\sigma_2^2 \mid x)}{L(\sigma_1^2 \mid x)} = \left(\frac{\sigma_1}{\sigma_2}\right)^n\exp\left\{\frac{T}{2}\left(\frac{1}{\sigma_1^2} - \frac{1}{\sigma_2^2}\right)\right\}, \qquad T = \sum x_i^2$$
+
+        which increases in $T$. Against a smaller variance the Neyman-Pearson
+        region is therefore $T < c$ for every alternative, and the power
+        $P_{\sigma^2}(T < c)$ decreases in $\sigma^2$, so the size over
+        $\sigma^2 \ge 4$ is attained at $\sigma^2 = 4$. There $T/4 \sim \chi^2_n$,
+        and $P(T/4 < \chi^2_{n,1-\alpha}) = \alpha$, which gives C.
+
+        B rejects in the wrong direction. A is a valid level-$\alpha$ test, but
+        it estimates a mean that is known and so throws away one degree of
+        freedom; it is less powerful than C. D divides by 4 where it should
+        multiply.
+
+    - title: "Smallest sample size for a required power"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [sample-size, power, ump-test]
+      problem: |
+        Observations are independent $N(\mu, 4)$. The uniformly most powerful
+        test of $H_0: \mu = 10$ against $H_1: \mu > 10$ at $\alpha = 0.01$
+        should have power at least 0.95 at $\mu = 11$. Using
+        $z_{0.01} = 2.326$ and $z_{0.05} = 1.645$, find the smallest sample
+        size $n$.
+      numeric:
+        value: 64
+        tolerance: 0.5
+      hint: |
+        The power at $\mu = 11$ is $\Phi\bigl(\sqrt n \cdot 1/2 - 2.326\bigr)$.
+      answer: |
+        $n \ge (2 \times 3.971)^2 = 63.08$, so $n = 64$.
+      solution: |
+        The test rejects when $\bar x > 10 + 2.326 \times 2/\sqrt n$. At
+        $\mu = 11$,
+
+        $$\beta(11) = P\left(Z > 2.326 - \frac{\sqrt n}{2}\right) = \Phi\left(\frac{\sqrt n}{2} - 2.326\right)$$
+
+        Power at least 0.95 needs $\sqrt n/2 - 2.326 \ge 1.645$, so
+
+        $$\sqrt n \ge 2(2.326 + 1.645) = 7.942, \qquad n \ge 63.08$$
+
+        The smallest whole sample size is $n = 64$. Rounding 63.08 down to 63
+        is the usual slip: at $n = 63$ the power falls slightly short of 0.95.
+
+    - title: "No single best test for a two-sided variance alternative"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [ump-test, two-sided-test, chi-square]
+      problem: |
+        Let $X_1, \dots, X_{10}$ be independent $N(0, \sigma^2)$ and
+        $T = \sum X_i^2$, so $T/\sigma^2 \sim \chi^2_{10}$. Two level-0.05
+        tests of $H_0: \sigma^2 = 1$ are on offer: $U$ rejects when
+        $T > 18.307$, and $L$ rejects when $T < 3.940$. Use these values:
+
+        | Event | Probability |
+        |---|---|
+        | $\chi^2_{10} > 9.154$ | 0.518 |
+        | $\chi^2_{10} < 1.970$ | 0.003 |
+        | $\chi^2_{10} > 36.614$ | less than 0.001 |
+        | $\chi^2_{10} < 7.880$ | 0.359 |
+
+        1. Fill in the power of $U$ and $L$ at $\sigma^2 = 2$ and at
+           $\sigma^2 = 0.5$.
+        2. Use the table to explain why no uniformly most powerful level-0.05
+           test of $H_0: \sigma^2 = 1$ against $H_1: \sigma^2 \ne 1$ exists.
+      hint: |
+        At $\sigma^2 = 2$, $U$ rejects when $T/2 > 9.154$; each test is most powerful on its own side.
+      answer: |
+        At $\sigma^2 = 2$: $U$ has power 0.518 and $L$ has 0.003. At $\sigma^2 = 0.5$: $U$ has power below 0.001 and $L$ has 0.359. Each is most powerful on one side and useless on the other, so no single test is best on both.
+      solution: |
+        **Part 1.** Under $\sigma^2$, $T/\sigma^2 \sim \chi^2_{10}$.
+
+        - At $\sigma^2 = 2$: $P(T > 18.307) = P(\chi^2_{10} > 9.154) = 0.518$
+          for $U$, and $P(T < 3.940) = P(\chi^2_{10} < 1.970) = 0.003$ for $L$.
+        - At $\sigma^2 = 0.5$: $P(T > 18.307) = P(\chi^2_{10} > 36.614) < 0.001$
+          for $U$, and $P(T < 3.940) = P(\chi^2_{10} < 7.880) = 0.359$ for $L$.
+
+        | Test | $\sigma^2 = 0.5$ | $\sigma^2 = 2$ |
+        |---|---|---|
+        | $U$ | below 0.001 | 0.518 |
+        | $L$ | 0.359 | 0.003 |
+
+        **Part 2.** The family has a monotone likelihood ratio in $T$ that
+        increases with $\sigma^2$. Against $\sigma^2 = 2$ the Neyman-Pearson
+        test is $U$, and because $T$ is continuous and the ratio is strictly
+        increasing, every most powerful level-0.05 test against
+        $\sigma^2 = 2$ agrees with $U$ except on a set of probability 0.
+        A uniformly most powerful test would therefore be $U$, with power
+        below 0.001 at $\sigma^2 = 0.5$. But $L$ has power 0.359 there, so $U$
+        is not most powerful at $\sigma^2 = 0.5$. No test wins on both sides.
+
+        The table also shows each one-sided test's power falling below
+        $\alpha = 0.05$ on the wrong side. That defect is what the
+        postgraduate tier repairs by restricting to unbiased tests.
+
+    - title: "Reading a generalised likelihood ratio"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [likelihood-ratio-test, chi-square, p-value]
+      problem: |
+        For a normal sample with known variance and $H_0: \mu = \mu_0$
+        against $H_1: \mu \ne \mu_0$, the generalised likelihood ratio comes
+        out as $\lambda(x) = 0.08$. Which statement is correct? Use
+        $\chi^2_{1,0.05} = 3.841$.
+      choices:
+        - 'Since $\lambda(x) < 1$, the data reject $H_0$ at every level.'
+        - '$\lambda(x)$ must fall below 0.05 to reject $H_0$ at 5%.'
+        - 'The $p$-value is 0.08.'
+        - '$-2\log\lambda(x) \approx 5.05$, so $H_0$ is rejected at 5%.'
+      correct: [D]
+      hint: |
+        The ratio is not a probability; transform it to $-2\log\lambda$ and compare with the chi-square cutoff.
+      answer: |
+        D. $-2\log 0.08 = 5.05 > 3.841$, with $p \approx 0.025$.
+      solution: |
+        For this model $-2\log\lambda(X)$ is exactly $\chi^2_1$ under $H_0$.
+        Here
+
+        $$-2\log\lambda(x) = -2\log 0.08 = 5.051 > 3.841$$
+
+        so $H_0$ is rejected at 5%, and the $p$-value is
+        $P(\chi^2_1 > 5.051) \approx 0.025$.
+
+        B and C treat $\lambda$ as if it were a $p$-value; it is a ratio of
+        maximised likelihoods, and its cutoff for a 5% test is
+        $e^{-3.841/2} \approx 0.147$, not 0.05. A forgets that $\lambda \le 1$
+        always, so $\lambda < 1$ alone is no evidence at all.
 postgrad:
   classwork:
     - title: "A randomised uniformly most powerful test for a Poisson rate"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [randomised-test, karlin-rubin, poisson]
       problem: |
         Let $X_1, \dots, X_4$ be independent $\text{Poisson}(\lambda)$ and
         $T = \sum X_i$.
@@ -302,6 +1114,10 @@ postgrad:
         with power only $0.215$ at $\lambda = 1$.
 
     - title: "Monotone power under a monotone likelihood ratio"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [monotone-likelihood-ratio, power-function, karlin-rubin]
       problem: |
         Let $\{f_\theta\}$ have a monotone likelihood ratio in $T(X)$: for
         every $\theta_1 < \theta_2$, the ratio $f_{\theta_2}(x)/f_{\theta_1}(x)$
@@ -344,6 +1160,10 @@ postgrad:
         the one-line reason most powerful tests are unbiased.
 
     - title: "The likelihood ratio, Wald, and score statistics for a proportion"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [wald-test, score-test, likelihood-ratio-test]
       problem: |
         Let $X \sim \text{Binomial}(n, p)$ and test $H_0: p = p_0$ against
         $H_1: p \ne p_0$.
@@ -386,6 +1206,10 @@ postgrad:
         $\hat p(1-\hat p) < p_0(1-p_0) = 1/4$ whenever $\hat p \ne 1/2$.
   homework:
     - title: "No uniformly most powerful test for a two-sided normal mean"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [ump-test, two-sided-test, neyman-pearson]
       problem: |
         Let $X_1, \dots, X_n$ be independent $N(\theta, 1)$, and consider
         $H_0: \theta = 0$ against $H_1: \theta \ne 0$ at level
@@ -423,6 +1247,11 @@ postgrad:
         test can exist.
 
     - title: "The randomisation probability for a Bernoulli most powerful test"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [randomised-test, neyman-pearson, binomial]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_5$ be independent $\text{Bernoulli}(p)$. For the
         most powerful size-$0.05$ test of $H_0: p = 1/2$ against
@@ -453,6 +1282,10 @@ postgrad:
         treats $\gamma$ as the level itself.
 
     - title: "Wald tests depend on the parameterisation"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [wald-test, reparameterisation, likelihood-ratio-test]
       problem: |
         Let $X_1, \dots, X_{20}$ be independent $\text{Poisson}(\lambda)$ with
         total count $s = 54$, and test $H_0: \lambda = 2$ against
@@ -498,6 +1331,10 @@ postgrad:
         Report the likelihood ratio when a result is this close to the cutoff.
 
     - title: "A two-sided uniformly most powerful test for a uniform endpoint"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [ump-test, two-sided-test, uniform-distribution]
       problem: |
         Let $X_1, \dots, X_n$ be independent $\text{Uniform}(0, \theta)$, and
         consider $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$
@@ -554,6 +1391,11 @@ postgrad:
         families, not a law for every model.
 
     - title: "Properties of the likelihood ratio, Wald, and score tests"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [wald-test, score-test, wilks-theorem]
+      correct: [A, B]
       problem: |
         Consider testing $H_0: \theta = \theta_0$ with the likelihood ratio,
         Wald, and score statistics in a model with log-likelihood
@@ -590,3 +1432,1846 @@ postgrad:
         Choosing among the three is a trade between computational cost and
         finite-sample behaviour; only the likelihood ratio is free of the
         choice of coordinates.
+  practice:
+    - title: "Power of a randomised most powerful test from a table"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [randomised-test, neyman-pearson, discrete-distribution]
+      problem: |
+        A random variable $X$ takes the values 1 to 5 with these
+        probabilities.
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $f_0(x)$ | 0.05 | 0.10 | 0.15 | 0.30 | 0.40 |
+        | $f_1(x)$ | 0.25 | 0.20 | 0.25 | 0.20 | 0.10 |
+
+        Construct the most powerful test of $H_0: f = f_0$ against
+        $H_1: f = f_1$ with size exactly $\alpha = 0.20$, randomising if
+        needed, and enter its power to three decimal places.
+      numeric:
+        value: 0.5333
+        tolerance: 0.0005
+      hint: |
+        Order the points by $f_1/f_0$, fill the region until the next point would overshoot 0.20, and randomise on that point.
+      answer: |
+        Reject when $X \in \{1, 2\}$, and with probability $1/3$ when $X = 3$. The power is $0.45 + 0.25/3 \approx 0.533$.
+      solution: |
+        The ratios $f_1/f_0$ are $5, 2, 1.667, 0.667, 0.25$ for
+        $x = 1, \dots, 5$, so the points enter the region in the order
+        1, 2, 3, 4, 5.
+
+        Points 1 and 2 carry null probability $0.15$. Adding point 3 in full
+        would bring the size to $0.30$, so the test rejects at $x = 3$ with
+        probability $\gamma$, where
+
+        $$0.15 + 0.15\gamma = 0.20 \quad\Longrightarrow\quad \gamma = \frac13$$
+
+        This is the Neyman-Pearson form with $k = 5/3$: reject where the ratio
+        exceeds $k$, randomise where it equals $k$, accept below. Its power is
+
+        $$0.25 + 0.20 + \tfrac13 \times 0.25 = 0.5333$$
+
+        Randomisation turns the unused $0.05$ of size into
+        $0.25/3 = 0.083$ of power.
+
+    - title: "The best non-randomised test need not be a likelihood ratio cut"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [randomised-test, neyman-pearson, discrete-distribution]
+      problem: |
+        A random variable $X$ takes the values 1 to 5 with these
+        probabilities.
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $f_0(x)$ | 0.08 | 0.12 | 0.16 | 0.28 | 0.36 |
+        | $f_1(x)$ | 0.32 | 0.15 | 0.24 | 0.16 | 0.13 |
+
+        1. Among non-randomised tests of level $0.20$, find the one with the
+           greatest power.
+        2. Show that its rejection region is not of the form
+           $\{f_1/f_0 > k\}$ or $\{f_1/f_0 \ge k\}$ for any $k$.
+        3. Explain why this does not contradict the Neyman-Pearson lemma.
+      hint: |
+        List every subset whose null probability is at most 0.20; there are only a handful.
+      answer: |
+        The best is $\{1, 2\}$, with size 0.20 and power 0.47. It leaves out $x = 3$, whose ratio $1.5$ exceeds that of $x = 2$. The lemma ranks all tests, randomised ones included, and the randomised test that rejects on $\{1\}$ and with probability $3/4$ on $\{3\}$ reaches 0.50.
+      solution: |
+        **Part 1.** The non-empty subsets with null probability at most
+        $0.20$ are
+
+        | Region | Size | Power |
+        |---|---|---|
+        | $\{1\}$ | 0.08 | 0.32 |
+        | $\{2\}$ | 0.12 | 0.15 |
+        | $\{3\}$ | 0.16 | 0.24 |
+        | $\{1, 2\}$ | 0.20 | 0.47 |
+
+        Every other subset, such as $\{1, 3\}$ with size $0.24$, exceeds the
+        level. The best is $\{1, 2\}$, with power $0.47$.
+
+        **Part 2.** The ratios are $4$, $1.25$, $1.5$, $0.571$, $0.361$. A
+        region $\{f_1/f_0 > k\}$ or $\{f_1/f_0 \ge k\}$ that contains $x = 2$
+        must contain every point with a larger ratio, including $x = 3$. The
+        region $\{1, 2\}$ contains 2 but not 3, so it is not of that form.
+
+        **Part 3.** The lemma says the likelihood ratio test is most powerful
+        among all tests of level $\alpha$, randomised or not. The randomised
+        test that rejects on $\{1\}$ and with probability $3/4$ on $\{3\}$ has
+        power $0.32 + 0.75 \times 0.24 = 0.50 > 0.47$. Restricted to
+        non-randomised tests, the problem becomes a 0-1 knapsack: pick points
+        with total weight $f_0$ at most $\alpha$ and greatest total value
+        $f_1$. Its solution can skip over points in ratio order, as it does
+        here. The lemma makes no claim about that restricted class.
+
+    - title: "A uniformly most powerful test for an exponential location"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [karlin-rubin, monotone-likelihood-ratio, power-function]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with density
+        $f(x \mid \theta) = e^{-(x - \theta)}$ for $x > \theta$.
+
+        1. Show that the family has a monotone likelihood ratio in
+           $X_{(1)} = \min X_i$.
+        2. Show that the test rejecting $H_0: \theta \le 0$ in favour of
+           $H_1: \theta > 0$ when $X_{(1)} > c$, with $c = -\log(\alpha)/n$,
+           is uniformly most powerful at level $\alpha \in (0, 1)$.
+        3. Show that its power function is
+           $\beta(\theta) = \min\{1, \alpha e^{n\theta}\}$ for every real
+           $\theta$.
+      hint: |
+        The joint density is $e^{-\sum x_i + n\theta}$ on $\{x_{(1)} > \theta\}$, and $P_\theta(X_{(1)} > t) = e^{-n(t - \theta)}$ for $t \ge \theta$.
+      answer: |
+        For $\theta_2 > \theta_1$ the ratio is 0 when $\theta_1 < x_{(1)} \le \theta_2$ and $e^{n(\theta_2 - \theta_1)}$ when $x_{(1)} > \theta_2$, which is non-decreasing. Karlin-Rubin then gives the test, with $P_0(X_{(1)} > c) = e^{-nc} = \alpha$, and $\beta(\theta) = \min\{1, \alpha e^{n\theta}\}$.
+      solution: |
+        **Part 1.** The joint density is
+        $\exp\{-\sum x_i + n\theta\}\,\mathbf 1\{x_{(1)} > \theta\}$. For
+        $\theta_2 > \theta_1$, on the set where the two densities are not both
+        0, that is $x_{(1)} > \theta_1$,
+
+        $$\frac{f_{\theta_2}(x)}{f_{\theta_1}(x)} = \begin{cases} 0 & \theta_1 < x_{(1)} \le \theta_2 \\ e^{n(\theta_2 - \theta_1)} & x_{(1)} > \theta_2 \end{cases}$$
+
+        a non-decreasing function of $x_{(1)}$.
+
+        **Part 2.** $X_{(1)}$ has survival function
+        $P_\theta(X_{(1)} > t) = e^{-n(t - \theta)}$ for $t \ge \theta$ and 1
+        for $t < \theta$, which is continuous in $t$. At $\theta = 0$,
+        $P_0(X_{(1)} > c) = e^{-nc} = \alpha$ gives $c = -\log(\alpha)/n > 0$.
+        By the Karlin-Rubin theorem, the test $X_{(1)} > c$ is uniformly most
+        powerful for $\theta \le 0$ against $\theta > 0$.
+
+        **Part 3.** If $\theta \le c$, then
+        $\beta(\theta) = e^{-n(c - \theta)} = e^{-nc}e^{n\theta} = \alpha e^{n\theta}$,
+        and $\alpha e^{n\theta} \le 1$ because $\theta \le c$. If
+        $\theta > c$, then $X_{(1)} > \theta > c$ with probability 1 and
+        $\beta(\theta) = 1$, while $\alpha e^{n\theta} > 1$. Both cases give
+        $\beta(\theta) = \min\{1, \alpha e^{n\theta}\}$.
+
+        The power function is non-decreasing and equals $\alpha$ at 0, so the
+        size over $\theta \le 0$ is $\alpha$. It reaches 1 at the finite point
+        $\theta = c$. That cannot happen when every density shares one
+        support, because a region with null probability $\alpha < 1$ then
+        leaves out a set of positive probability under every $\theta$. Here the
+        support moves with $\theta$, and the cutoff shrinks at rate $1/n$
+        rather than the $1/\sqrt n$ of a regular model.
+
+    - title: "The conditions that pin down a uniformly most powerful unbiased test"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [umpu-test, unbiased-test, two-sided-test]
+      problem: |
+        In a one-parameter exponential family, a two-sided test $\phi$ of
+        $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$ rejects
+        when $T < c_1$ or $T > c_2$. Which pair of conditions on the power
+        function $\beta(\theta)$ determines the uniformly most powerful
+        unbiased test?
+      choices:
+        - '$\beta(\theta_0) = \alpha$ and $\beta''(\theta_0) = 0$'
+        - 'Each tail has probability $\alpha/2$ under $\theta_0$'
+        - '$\beta(\theta_0) = \alpha$ only'
+        - '$\beta(\theta_0 - \delta) = \beta(\theta_0 + \delta)$ for every $\delta > 0$'
+      correct: [A]
+      hint: |
+        An unbiased test's power is at least $\alpha$ on both sides of $\theta_0$ and at most $\alpha$ at $\theta_0$.
+      answer: |
+        A. Unbiasedness and continuity force $\beta(\theta_0) = \alpha$, and a minimum at an interior point forces $\beta'(\theta_0) = 0$.
+      solution: |
+        In an exponential family the power function of any test is
+        differentiable. An unbiased level-$\alpha$ test has
+        $\beta(\theta_0) \le \alpha$ and $\beta(\theta) \ge \alpha$ for
+        $\theta \ne \theta_0$, so by continuity $\beta(\theta_0) = \alpha$ and
+        $\beta$ has a minimum at the interior point $\theta_0$, which gives
+        $\beta'(\theta_0) = 0$. These two equations fix the two cutoffs.
+
+        B is the equal-tailed test. It coincides with the UMPU test only when
+        the problem is symmetric about $\theta_0$, as for a normal mean. For a
+        variance it does not. C fixes the size but leaves the split between
+        the tails free. D asks for a symmetric power function, which the UMPU
+        test does not have in an asymmetric problem.
+
+    - title: "Uniformly most powerful unbiased cutoffs for a normal variance"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [umpu-test, chi-square, variance]
+      problem: |
+        Let $X_1, \dots, X_{10}$ be independent $N(0, \sigma^2)$, and test
+        $H_0: \sigma^2 = 1$ against $H_1: \sigma^2 \ne 1$ at $\alpha = 0.05$.
+        With $T = \sum X_i^2 \sim \chi^2_{10}$ under $H_0$, the UMPU test
+        rejects when $T < c_1$ or $T > c_2$, where
+
+        $$P_{H_0}(c_1 < T < c_2) = 0.95, \qquad \mathbb{E}_{H_0}\bigl[T\,\mathbf 1\{c_1 < T < c_2\}\bigr] = 10 \times 0.95$$
+
+        1. Show that the second condition says
+           $P(c_1 < \chi^2_{12} < c_2) = 0.95$.
+        2. Show that, given the first, it is equivalent to
+           $c_1^5e^{-c_1/2} = c_2^5e^{-c_2/2}$.
+        3. Solve numerically, and enter $c_1$ to two decimal places.
+      numeric:
+        value: 3.516
+        tolerance: 0.005
+      hint: |
+        Write $f_k$ for the $\chi^2_k$ density and check that $x f_{10}(x) = 10 f_{12}(x)$.
+      answer: |
+        $c_1 \approx 3.52$ and $c_2 \approx 21.73$, against the equal-tailed values 3.25 and 20.48.
+      solution: |
+        **Part 1.** With
+        $f_k(x) = x^{k/2 - 1}e^{-x/2}\big/\bigl(2^{k/2}\Gamma(k/2)\bigr)$,
+
+        $$x f_{10}(x) = \frac{x^5e^{-x/2}}{2^5\Gamma(5)}, \qquad f_{12}(x) = \frac{x^5e^{-x/2}}{2^6\Gamma(6)} = \frac{x^5e^{-x/2}}{2^5 \cdot 2 \cdot 5\,\Gamma(5)}$$
+
+        so $x f_{10}(x) = 10 f_{12}(x)$. Hence
+        $\mathbb{E}[T\,\mathbf 1\{c_1 < T < c_2\}] = 10\,P(c_1 < \chi^2_{12} < c_2)$,
+        and the second condition reads $P(c_1 < \chi^2_{12} < c_2) = 0.95$.
+
+        **Part 2.** Differentiate $x^5e^{-x/2}$:
+
+        $$\frac{d}{dx}\left(x^5e^{-x/2}\right) = 5x^4e^{-x/2} - \tfrac12 x^5e^{-x/2}$$
+
+        Dividing by $2^5\Gamma(6) = 2^5 \cdot 5\,\Gamma(5)$ gives
+        $f_{10}(x) - f_{12}(x)$ on the right. So
+
+        $$P(c_1 < \chi^2_{10} < c_2) - P(c_1 < \chi^2_{12} < c_2) = \frac{c_2^5e^{-c_2/2} - c_1^5e^{-c_1/2}}{2^5 \cdot 5\,\Gamma(5)}$$
+
+        The two probabilities are equal exactly when
+        $c_1^5e^{-c_1/2} = c_2^5e^{-c_2/2}$.
+
+        **Part 3.** Solving $P(c_1 < \chi^2_{10} < c_2) = 0.95$ together with
+        $c_1^5e^{-c_1/2} = c_2^5e^{-c_2/2}$ numerically gives
+
+        $$c_1 = 3.516, \qquad c_2 = 21.729$$
+
+        Both sides of the density equation equal about 92.64 there. The lower
+        tail carries $P(\chi^2_{10} < 3.516) \approx 0.033$ and the upper tail
+        $0.017$, not $0.025$ each. The equal-tailed test, with cutoffs
+        $3.247$ and $20.483$, is biased: its power dips below $0.05$ for
+        $\sigma^2$ slightly below 1, for example $0.048$ at $\sigma^2 = 0.9$.
+
+    - title: "True statements about the likelihood ratio, Wald, and score tests"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [wald-test, score-test, likelihood-ratio-test, reparameterisation]
+      problem: |
+        Consider testing $H_0: \theta = \theta_0$ in a regular model with
+        log-likelihood $\ell(\theta)$ and Fisher information $I(\theta)$.
+        Select all that apply.
+      choices:
+        - 'At any fixed sample size the three statistics lead to the same decision at a given $\alpha$.'
+        - 'Under $H_0$, all three have the same $\chi^2_r$ limit, with $r$ the number of restrictions $H_0$ imposes.'
+        - 'For scalar $\theta$, the score statistic computed with the expected information $I(\theta_0)$ does not change under a smooth one-to-one reparameterisation.'
+        - 'The Wald statistic is always at least as large as the score statistic.'
+      correct: [B, C]
+      hint: |
+        Under $\eta = g(\theta)$, the chain rule scales the score by $1/g'(\theta_0)$ and the information by $1/g'(\theta_0)^2$.
+      answer: |
+        B and C.
+      solution: |
+        **A is false.** The three agree only in the limit. For a binomial with
+        $n = 50$, $x = 32$, and $p_0 = 0.5$, they are $4.25$, $3.92$, and
+        $3.97$, and in a Poisson example with $\hat\lambda = 2.7$,
+        $\lambda_0 = 2$, and $n = 20$, the Wald statistic $3.63$ does not
+        reject at 5% while the other two do.
+
+        **B is true.** This is the common limit the Taylor expansion delivers.
+
+        **C is true.** Let $\eta = g(\theta)$ with $g' \ne 0$. By the chain
+        rule, $\partial\ell/\partial\eta = \ell'(\theta)/g'(\theta)$, and
+        $I_\eta(\eta_0) = I(\theta_0)/g'(\theta_0)^2$. So
+
+        $$S_\eta = \frac{\bigl(\ell'(\theta_0)/g'(\theta_0)\bigr)^2}{I(\theta_0)/g'(\theta_0)^2} = \frac{\ell'(\theta_0)^2}{I(\theta_0)} = S_\theta$$
+
+        With the observed information in place of $I(\theta_0)$ this fails,
+        because the second derivative picks up an extra term
+        $\ell'(\theta_0)g''/g'^3$ that does not vanish when
+        $\ell'(\theta_0) \ne 0$.
+
+        **D is false.** For a Poisson mean, $W = n(\hat\lambda - \lambda_0)^2/\hat\lambda$
+        and $S = n(\hat\lambda - \lambda_0)^2/\lambda_0$, so $W < S$ whenever
+        $\hat\lambda > \lambda_0$.
+
+    - title: "Three large-sample statistics for an exponential mean"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [wald-test, score-test, likelihood-ratio-test, exponential]
+      problem: |
+        A sample of $n = 25$ independent exponential lifetimes with mean
+        $\theta$ gives $\bar x = 1.4$. For $H_0: \theta = 1$ against
+        $H_1: \theta \ne 1$, compute the Wald, score, and likelihood ratio
+        statistics, using the Fisher information $I(\theta) = n/\theta^2$, and
+        compare each with $\chi^2_{1,0.05} = 3.841$. Enter the likelihood ratio
+        statistic to two decimal places.
+      numeric:
+        value: 3.176
+        tolerance: 0.005
+      hint: |
+        $\ell(\theta) = -n\log\theta - n\bar x/\theta$, so $\hat\theta = \bar x$ and $\ell'(\theta) = n(\bar x - \theta)/\theta^2$.
+      answer: |
+        $W \approx 2.04$, $S = 4.00$, and $\text{LR} \approx 3.18$. Only the score test rejects at 5%.
+      solution: |
+        The score is $\ell'(\theta) = -n/\theta + n\bar x/\theta^2$, and
+        $\hat\theta = \bar x = 1.4$.
+
+        - Wald: $W = (\hat\theta - \theta_0)^2 I(\hat\theta) = 0.4^2 \times 25/1.96 = 2.041$.
+        - Score: $\ell'(1) = 25 \times 0.4 = 10$ and $I(1) = 25$, so
+          $S = 10^2/25 = 4.000$.
+        - Likelihood ratio:
+
+        $$\text{LR} = 2[\ell(\hat\theta) - \ell(1)] = 2n\left[\bar x - 1 - \log\bar x\right] = 50\,(0.4 - 0.33647) = 3.176$$
+
+        Only $S = 4.00$ exceeds $3.841$. The asymptotic $p$-values are
+        $0.153$, $0.046$, and $0.075$. The exact likelihood ratio test uses
+        $2n\bar X \sim \chi^2_{50}$ under $H_0$ and gives $p \approx 0.076$,
+        close to the likelihood ratio's chi-square value. The Wald statistic
+        uses the curvature at $\hat\theta = 1.4$ and the score statistic the
+        curvature at $\theta_0 = 1$; here $S/W = \bar x^2 = 1.96$, and the
+        likelihood ratio falls between them. With the conclusion hanging on the choice of
+        statistic, report the likelihood ratio or the exact test.
+
+    - title: "The Hauck-Donner effect for a single proportion"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [wald-test, hauck-donner, reparameterisation]
+      problem: |
+        Let $X \sim \text{Binomial}(20, p)$, and test $p = 1/2$ through the
+        log-odds $\eta = \log\{p/(1-p)\}$, so $H_0: \eta = 0$.
+
+        1. Show that the Wald statistic in the $\eta$ coordinates is
+           $W_\eta = n\hat p(1 - \hat p)\bigl[\log\{\hat p/(1-\hat p)\}\bigr]^2$.
+        2. Compute $W_\eta$ and the likelihood ratio statistic for $x = 18$
+           and $x = 19$.
+        3. Show that $W_\eta \to 0$ as $\hat p \to 1$, and explain what this
+           means for the power of the Wald test.
+      hint: |
+        By the chain rule, $I_\eta(\eta) = I_p(p)\,(dp/d\eta)^2$ with $dp/d\eta = p(1-p)$.
+      answer: |
+        $W_\eta = 8.69$ at $x = 18$ and $8.24$ at $x = 19$, while the likelihood ratio rises from $14.72$ to $19.79$. $W_\eta$ tends to 0 as $\hat p \to 1$, so stronger evidence can give a smaller Wald statistic.
+      solution: |
+        **Part 1.** $I_p(p) = n/[p(1-p)]$ and $dp/d\eta = p(1-p)$, so
+        $I_\eta = n p(1-p)$. The maximum likelihood estimate of $\eta$ is
+        $\hat\eta = \log\{\hat p/(1-\hat p)\}$ by invariance, and
+
+        $$W_\eta = \hat\eta^2 I_\eta(\hat\eta) = n\hat p(1-\hat p)\left[\log\frac{\hat p}{1 - \hat p}\right]^2$$
+
+        **Part 2.** With $n = 20$:
+
+        | $x$ | $\hat p$ | $W_\eta$ | LR |
+        |---|---|---|---|
+        | 18 | 0.90 | 8.69 | 14.72 |
+        | 19 | 0.95 | 8.24 | 19.79 |
+
+        For example, at $x = 18$,
+        $W_\eta = 20 \times 0.09 \times (\log 9)^2 = 1.8 \times 4.828 = 8.69$,
+        and $\text{LR} = 2[18\log 1.8 + 2\log 0.2] = 2[10.580 - 3.219] = 14.72$.
+
+        **Part 3.** Put $\epsilon = 1 - \hat p$. Then
+        $W_\eta \approx n\epsilon[\log(1/\epsilon)]^2 \to 0$ as
+        $\epsilon \to 0$, because $\epsilon(\log \epsilon)^2 \to 0$. On
+        $(1/2, 1)$, $W_\eta$ rises to a maximum of about $8.78$ near
+        $\hat p = 0.917$ and then falls. The standard error of $\hat\eta$
+        grows faster than $\hat\eta$ itself as $\hat p$ approaches 1.
+
+        So the Wald statistic in these coordinates is not monotone in the
+        evidence: one more success lowers it, and at $x = 20$ it is not even
+        defined. Its power does not increase steadily as the true $p$ moves
+        away from $1/2$. The likelihood ratio, which does not depend on the
+        coordinates, keeps increasing.
+
+    - title: "The cutoff of a non-randomised Poisson test"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [karlin-rubin, poisson, size]
+      problem: |
+        Let $X_1, \dots, X_5$ be independent $\text{Poisson}(\lambda)$ and
+        $T = \sum X_i$. A non-randomised test of $H_0: \lambda \le 1$ against
+        $H_1: \lambda > 1$ rejects when $T \ge c$. Under $\lambda = 1$,
+        $T \sim \text{Poisson}(5)$, with
+
+        | $c$ | 8 | 9 | 10 | 11 |
+        |---|---|---|---|---|
+        | $P(T \ge c)$ | 0.1334 | 0.0681 | 0.0318 | 0.0137 |
+
+        What is the smallest $c$ that gives level $0.05$?
+      choices:
+        - '8'
+        - '9'
+        - '10'
+        - '11'
+      correct: [C]
+      hint: |
+        The size over the composite null is the tail probability at $\lambda = 1$.
+      answer: |
+        C. $P_1(T \ge 10) = 0.0318 \le 0.05 < 0.0681 = P_1(T \ge 9)$.
+      solution: |
+        The Poisson family has a monotone likelihood ratio in $T$, so the
+        power $P_\lambda(T \ge c)$ increases in $\lambda$ and the size over
+        $\lambda \le 1$ is its value at $\lambda = 1$.
+
+        $c = 9$ gives size $0.0681 > 0.05$, so it fails. $c = 10$ gives
+        $0.0318$, which is within the level. $c = 11$ is also level $0.05$ but
+        wastes size and power. The non-randomised test uses only $0.0318$ of
+        the allowed $0.05$; randomising at $T = 9$ recovers the rest.
+
+    - title: "A uniformly most powerful test is unbiased"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [ump-test, unbiased-test]
+      problem: |
+        Let $\phi$ be a uniformly most powerful level-$\alpha$ test of
+        $H_0: \theta \in \Theta_0$ against $H_1: \theta \in \Theta_1$. Prove
+        that $\phi$ is unbiased. Then explain why the one-sided test
+        $\sqrt n\,\bar X > z_\alpha$ for a normal mean is biased as a test of
+        $\theta = 0$ against $\theta \ne 0$, and what this says about that
+        problem.
+      hint: |
+        Compare $\phi$ with the test that rejects with probability $\alpha$ whatever the data.
+      answer: |
+        The constant test $\phi' \equiv \alpha$ has level $\alpha$ and power $\alpha$ everywhere, so $\beta_\phi(\theta) \ge \alpha$ on $\Theta_1$. The one-sided test has power below $\alpha$ for $\theta < 0$, so it is not UMP for the two-sided problem.
+      solution: |
+        Let $\phi' \equiv \alpha$. Then $\mathbb{E}_\theta[\phi'] = \alpha$
+        for every $\theta$, so $\phi'$ is a level-$\alpha$ test. Because $\phi$
+        is uniformly most powerful, for every $\theta \in \Theta_1$,
+
+        $$\beta_\phi(\theta) = \mathbb{E}_\theta[\phi] \ge \mathbb{E}_\theta[\phi'] = \alpha$$
+
+        and $\beta_\phi(\theta) \le \alpha$ on $\Theta_0$ because $\phi$ has
+        level $\alpha$. That is the definition of unbiased.
+
+        The one-sided test has power $P(Z > z_\alpha - \sqrt n\theta)$, which
+        is below $\alpha$ for every $\theta < 0$. It is biased for the
+        two-sided alternative, so by the result above it cannot be uniformly
+        most powerful there. It is also the essentially unique most powerful
+        size-$\alpha$ test against $\theta = 1$, so a uniformly most powerful
+        test would have to equal it almost everywhere and would be biased too.
+        That is a second proof that no uniformly most powerful test exists for
+        $\theta \ne 0$. Since every uniformly most powerful test is unbiased,
+        restricting to unbiased tests never discards one.
+
+    - title: "The critical value for a likelihood ratio test on a boundary"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [wilks-theorem, boundary, likelihood-ratio-test]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\mu, 1)$ with parameter space
+        $\mu \ge 0$, and test $H_0: \mu = 0$ against $H_1: \mu > 0$.
+
+        1. Show that $-2\log\lambda(X) = n\bar X^2\,\mathbf 1\{\bar X > 0\}$.
+        2. Show that under $H_0$ its distribution is exactly an equal mixture
+           of a point mass at 0 and $\chi^2_1$.
+        3. Find the critical value for a size-0.05 test, to three decimal
+           places; the unrounded value is 2.70554.
+        4. Find the actual size if you use the Wilks value
+           $\chi^2_{1,0.05} = 3.841$.
+      numeric:
+        value: 2.70554
+        tolerance: 0.0005
+      hint: |
+        The maximum likelihood estimate over $\mu \ge 0$ is $\max(\bar X, 0)$.
+      answer: |
+        The critical value is $\chi^2_{1,0.10} \approx 2.706$. Using $3.841$ gives size $0.025$.
+      solution: |
+        **Part 1.** Over $\mu \ge 0$, the log-likelihood
+        $-\tfrac n2(\bar x - \mu)^2$ plus a constant is maximised at
+        $\hat\mu = \max(\bar x, 0)$. If $\bar x \le 0$, $\hat\mu = 0$ and
+        $\lambda = 1$. If $\bar x > 0$,
+        $-2\log\lambda = n(\bar x - 0)^2 = n\bar x^2$.
+
+        **Part 2.** Under $H_0$, $Z = \sqrt n\bar X \sim N(0, 1)$. With
+        probability $1/2$, $Z \le 0$ and the statistic is 0. Given $Z > 0$,
+        the statistic is $Z^2$, and by symmetry of $Z$ its conditional law is
+        $\chi^2_1$. So for $c > 0$,
+        $P(-2\log\lambda > c) = \tfrac12 P(\chi^2_1 > c)$.
+
+        **Part 3.** Setting $\tfrac12 P(\chi^2_1 > c) = 0.05$ gives
+        $P(\chi^2_1 > c) = 0.10$, so $c = \chi^2_{1,0.10} = 2.706$. As a check,
+        $\sqrt{2.706} = 1.645 = z_{0.05}$: the test is the one-sided $z$ test.
+
+        **Part 4.** With $c = 3.841$, the size is
+        $\tfrac12 P(\chi^2_1 > 3.841) = 0.025$, half the nominal level. Naive
+        use of Wilks' theorem on a boundary makes the test conservative and
+        throws power away.
+
+    - title: "The likelihood ratio and Wald statistics agree to first order"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [wald-test, likelihood-ratio-test, asymptotics]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with density $f(x \mid \theta)$,
+        $\theta$ scalar, and per-observation information $i(\theta)$, so
+        $I(\theta) = n\,i(\theta)$. Assume that $\hat\theta$ is consistent
+        and solves $\ell'(\hat\theta) = 0$ with probability tending to 1, that
+        $\sqrt n(\hat\theta - \theta_0) \xrightarrow{d} N(0, 1/i(\theta_0))$
+        under $H_0: \theta = \theta_0$, that $i$ is continuous and positive,
+        that $-\mathbb{E}_{\theta_0}[\partial^2 \log f(X \mid \theta_0)/\partial\theta^2] = i(\theta_0)$,
+        and that $|\partial^3 \log f(x \mid \theta)/\partial\theta^3| \le M(x)$
+        near $\theta_0$ with $\mathbb{E}_{\theta_0}M(X) < \infty$.
+
+        Prove that $\text{LR} - W \xrightarrow{p} 0$ under $H_0$, where
+        $\text{LR} = 2[\ell(\hat\theta) - \ell(\theta_0)]$ and
+        $W = n\,i(\hat\theta)(\hat\theta - \theta_0)^2$, and deduce that both
+        converge to $\chi^2_1$.
+      hint: |
+        Expand $\ell(\theta_0)$ about $\hat\theta$ to second order, where the first-order term vanishes.
+      answer: |
+        A second-order expansion about $\hat\theta$ gives $\text{LR} = [-\ell''(\tilde\theta)/n]\,n(\hat\theta - \theta_0)^2$, and $-\ell''(\tilde\theta)/n - i(\hat\theta) \xrightarrow{p} 0$ while $n(\hat\theta - \theta_0)^2 = O_p(1)$. So the difference is $o_p(1)$, and $W \xrightarrow{d} \chi^2_1$ by Slutsky.
+      solution: |
+        On the event that $\ell'(\hat\theta) = 0$, whose probability tends to
+        1, Taylor's theorem with Lagrange remainder gives, for some
+        $\tilde\theta$ between $\theta_0$ and $\hat\theta$,
+
+        $$\ell(\theta_0) = \ell(\hat\theta) + \ell'(\hat\theta)(\theta_0 - \hat\theta) + \tfrac12\ell''(\tilde\theta)(\theta_0 - \hat\theta)^2 = \ell(\hat\theta) + \tfrac12\ell''(\tilde\theta)(\hat\theta - \theta_0)^2$$
+
+        So
+
+        $$\text{LR} = \left[-\frac{\ell''(\tilde\theta)}{n}\right] n(\hat\theta - \theta_0)^2, \qquad \text{LR} - W = \left[-\frac{\ell''(\tilde\theta)}{n} - i(\hat\theta)\right] n(\hat\theta - \theta_0)^2$$
+
+        **The bracket tends to 0 in probability.** By the mean value theorem
+        and the third-derivative bound,
+
+        $$\left|\frac{\ell''(\tilde\theta)}{n} - \frac{\ell''(\theta_0)}{n}\right| \le |\tilde\theta - \theta_0|\,\frac1n\sum_{i=1}^n M(X_i)$$
+
+        The first factor tends to 0 in probability, since
+        $|\tilde\theta - \theta_0| \le |\hat\theta - \theta_0|$, and the
+        second tends to $\mathbb{E}M(X) < \infty$ by the law of large
+        numbers, so the product tends to 0. The law of large numbers also gives
+        $-\ell''(\theta_0)/n \xrightarrow{p} i(\theta_0)$. Continuity of $i$
+        gives $i(\hat\theta) \xrightarrow{p} i(\theta_0)$. Together,
+        $-\ell''(\tilde\theta)/n - i(\hat\theta) \xrightarrow{p} 0$.
+
+        **The second factor is bounded in probability.** The factor
+        $n(\hat\theta - \theta_0)^2 = [\sqrt n(\hat\theta - \theta_0)]^2$
+        converges in distribution, so it is $O_p(1)$.
+
+        An $o_p(1)$ times an $O_p(1)$ is $o_p(1)$, so
+        $\text{LR} - W \xrightarrow{p} 0$. Finally,
+        $W = [\sqrt{n\,i(\hat\theta)}(\hat\theta - \theta_0)]^2$, and
+        $\sqrt{i(\hat\theta)}\sqrt n(\hat\theta - \theta_0) \xrightarrow{d} N(0, 1)$
+        by Slutsky's theorem, so $W \xrightarrow{d} \chi^2_1$, and LR has the
+        same limit. The argument also shows where it fails: if $\theta_0$ is on
+        the boundary, $\ell'(\hat\theta) = 0$ need not hold, and the
+        first-order term survives.
+
+    - title: "Exact and Wilks p-values for a normal mean with unknown variance"
+      type: short
+      difficulty: 2
+      style: cmi
+      topics: [likelihood-ratio-test, t-test, wilks-theorem]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\mu, \sigma^2)$ with both
+        unknown, and test $H_0: \mu = 0$ against $H_1: \mu \ne 0$.
+
+        1. Show that $-2\log\lambda = n\log\{1 + t^2/(n-1)\}$, where
+           $t = \sqrt n\,\bar x/S$.
+        2. For $n = 10$ and $t = 2.2$, compute the statistic, its Wilks
+           $p$-value, and the exact $p$-value from $t_9$.
+        3. Explain which $p$-value is right and why they differ.
+      hint: |
+        Under $H_0$ the maximum likelihood estimate of $\sigma^2$ is $n^{-1}\sum x_i^2 = \hat\sigma^2 + \bar x^2$.
+      answer: |
+        $-2\log\lambda = 10\log(1 + 4.84/9) \approx 4.30$, with Wilks $p \approx 0.038$ and exact $p = P(|t_9| > 2.2) \approx 0.055$. The exact value is right; Wilks' approximation is liberal at $n = 10$.
+      solution: |
+        **Part 1.** With $\sigma^2$ profiled out, the maximised likelihood is
+        proportional to $(\hat\sigma^2)^{-n/2}$. Under $H_1$,
+        $\hat\sigma^2 = n^{-1}\sum(x_i - \bar x)^2$; under $H_0$,
+        $\hat\sigma_0^2 = n^{-1}\sum x_i^2 = \hat\sigma^2 + \bar x^2$. So
+
+        $$\lambda = \left(\frac{\hat\sigma^2}{\hat\sigma_0^2}\right)^{n/2}, \qquad \frac{\hat\sigma_0^2}{\hat\sigma^2} = 1 + \frac{n\bar x^2}{\sum(x_i - \bar x)^2} = 1 + \frac{t^2}{n - 1}$$
+
+        since $t^2 = n\bar x^2/S^2 = n(n-1)\bar x^2/\sum(x_i - \bar x)^2$.
+        Hence $-2\log\lambda = n\log\{1 + t^2/(n-1)\}$.
+
+        **Part 2.** $-2\log\lambda = 10\log(1.5378) = 4.303$. The Wilks
+        $p$-value is $P(\chi^2_1 > 4.303) = 0.038$. The exact $p$-value is
+        $P(|t_9| > 2.2) = 0.055$.
+
+        **Part 3.** The statistic is an increasing function of $|t|$, so the
+        likelihood ratio test is exactly the two-sided $t$ test, and its exact
+        $p$-value is $0.055$. The Wilks value treats the estimated
+        $\sigma^2$ as if it were known, and at $n = 10$ that understates the
+        tails: it rejects at 5% where the exact test does not. As
+        $n \to \infty$, $n\log(1 + t^2/(n-1)) - t^2 \to 0$ and $t_{n-1}$
+        approaches $N(0, 1)$, so the two agree in the limit.
+
+    - title: "Power of the uniformly most powerful test for a uniform endpoint"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [karlin-rubin, uniform-distribution, power-function]
+      problem: |
+        Let $X_1, \dots, X_5$ be independent $\text{Uniform}(0, \theta)$.
+        The uniformly most powerful level-0.05 test of $H_0: \theta \le 1$
+        against $H_1: \theta > 1$ rejects when $X_{(5)} > 0.95^{1/5}$. Find
+        its power at $\theta = 1.2$, to three decimal places.
+      numeric:
+        value: 0.6182
+        tolerance: 0.0005
+      hint: |
+        $P_\theta(X_{(5)} \le t) = (t/\theta)^5$ for $0 \le t \le \theta$.
+      answer: |
+        $\beta(1.2) = 1 - 0.95/1.2^5 \approx 0.618$.
+      solution: |
+        The cutoff is $c = 0.95^{1/5} = 0.98979$, so that
+        $P_1(X_{(5)} > c) = 1 - c^5 = 0.05$. At $\theta = 1.2$,
+
+        $$\beta(1.2) = 1 - \left(\frac{c}{1.2}\right)^5 = 1 - \frac{0.95}{1.2^5} = 1 - \frac{0.95}{2.48832} = 0.618$$
+
+        The family has a monotone likelihood ratio in $X_{(5)}$, which is why
+        Karlin-Rubin applies. The power function $1 - 0.95/\theta^5$ increases
+        in $\theta$ and equals $0.05$ at $\theta = 1$, so the size over
+        $\theta \le 1$ is $0.05$.
+
+    - title: "Where a uniformly most powerful test exists"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [ump-test, two-sided-test, monotone-likelihood-ratio]
+      problem: |
+        For each problem, decide whether a uniformly most powerful level-0.05
+        test exists among all tests, randomised or not. Select all that
+        apply.
+      choices:
+        - 'A $\text{Uniform}(0, \theta)$ sample, $H_0: \theta = \theta_0$ against $H_1: \theta \ne \theta_0$.'
+        - 'An $N(\mu, 1)$ sample, $H_0: \mu = 0$ against $H_1: \mu \ne 0$.'
+        - 'A $\text{Poisson}(\lambda)$ sample, $H_0: \lambda = 1$ against $H_1: \lambda \ne 1$.'
+        - 'One observation from the Laplace location density $\tfrac12 e^{-|x - \theta|}$, $H_0: \theta \le 0$ against $H_1: \theta > 0$.'
+      correct: [A, D]
+      hint: |
+        Two-sided problems in an exponential family fail; check whether the Laplace ratio for $n = 1$ is monotone in $x$.
+      answer: |
+        A and D.
+      solution: |
+        **A exists.** The test rejecting when $X_{(n)} > \theta_0$ or
+        $X_{(n)} \le \theta_0\alpha^{1/n}$ attains the most powerful bound on
+        both sides, because the most powerful tests for this family are not
+        unique.
+
+        **B does not exist.** The most powerful tests against $\mu = 1$ and
+        $\mu = -1$ are essentially unique and reject in opposite tails, so no
+        single test equals both.
+
+        **C does not exist.** The Poisson family is a one-parameter
+        exponential family. The most powerful size-0.05 test against
+        $\lambda = 2$ rejects for large $T = \sum X_i$, and against
+        $\lambda = 1/2$ for small $T$. Each is unique apart from the
+        randomisation on its boundary count, and the two differ on events of
+        positive probability, so the same contradiction as in B applies.
+
+        **D exists.** For $\theta > 0$ the ratio is
+        $f_\theta(x)/f_0(x) = \exp\{|x| - |x - \theta|\}$, which equals
+        $e^{-\theta}$ for $x \le 0$, $e^{2x - \theta}$ for $0 < x < \theta$,
+        and $e^{\theta}$ for $x \ge \theta$. It is non-decreasing in $x$, so
+        the family has a monotone likelihood ratio in $X$. Karlin-Rubin gives
+        the test $X > c$ with $\tfrac12 e^{-c} = 0.05$, that is
+        $c = \log 10 \approx 2.303$. The restriction to one observation
+        matters: for $n \ge 2$ the ratio depends on all the observations, not
+        on one statistic, and this argument does not carry over.
+
+    - title: "Reading unbiasedness from a table of power functions"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [unbiased-test, power-function, two-sided-test]
+      problem: |
+        For $X_1, \dots, X_n$ independent $N(\theta, 1)$, write
+        $\delta = \sqrt n\,\theta$ and $Z = \sqrt n\,\bar X$. Three size-0.05
+        tests of $H_0: \theta = 0$ are compared: $A$ rejects when
+        $Z > 1.645$; $B$ when $|Z| > 1.960$; $C$ when $Z > 2.326$ or
+        $Z < -1.751$. Their power functions are as follows.
+
+        | $\delta$ | $-2$ | $-1$ | $-0.5$ | 0 | 0.25 | 0.5 | 1 | 2 |
+        |---|---|---|---|---|---|---|---|---|
+        | $A$ | 0.000 | 0.004 | 0.016 | 0.050 | 0.082 | 0.126 | 0.259 | 0.639 |
+        | $B$ | 0.516 | 0.170 | 0.079 | 0.050 | 0.057 | 0.079 | 0.170 | 0.516 |
+        | $C$ | 0.598 | 0.227 | 0.108 | 0.050 | 0.042 | 0.046 | 0.095 | 0.372 |
+
+        1. Which of the three are unbiased for $H_1: \theta \ne 0$?
+        2. Confirm $C$'s behaviour near $\delta = 0$ from the sign of
+           $\beta_C'(0)$.
+        3. Which test is the UMPU test, and does the table contradict its
+           optimality at $\delta = 1$?
+      hint: |
+        $\beta_C(\delta) = \Phi(\delta - 2.326) + \Phi(-1.751 - \delta)$.
+      answer: |
+        Only $B$ is unbiased. $\beta_C'(0) = \phi(2.326) - \phi(1.751) \approx -0.059 < 0$, so $C$ dips below 0.05 for small $\delta > 0$. $B$ is the UMPU test; $A$ beats it at $\delta = 1$, but $A$ is biased and so is not a competitor.
+      solution: |
+        **Part 1.** $A$ has power below 0.05 for every $\delta < 0$, such as
+        $0.016$ at $\delta = -0.5$. $C$ has power $0.042$ and $0.046$ at
+        $\delta = 0.25$ and $0.5$. Both are biased. $B$ has power at least
+        0.05 everywhere, so it is unbiased.
+
+        **Part 2.** Differentiating,
+
+        $$\beta_C'(\delta) = \phi(\delta - 2.326) - \phi(-1.751 - \delta), \qquad \beta_C'(0) = \phi(2.326) - \phi(1.751) = 0.0267 - 0.0861 = -0.059$$
+
+        A negative slope at 0 means the power falls below $\alpha$ immediately to the
+        right of 0. Its minimum is about $0.041$, near $\delta = 0.29$.
+
+        **Part 3.** $B$ satisfies $\beta_B(0) = 0.05$ and, by symmetry,
+        $\beta_B'(0) = 0$, the two conditions that define the UMPU test. At
+        $\delta = 1$, $A$ has power $0.259 > 0.170$, but $A$ is not unbiased,
+        so UMPU optimality says nothing about it. Among unbiased tests, $B$ is
+        best at every $\delta$. The table shows the price of unbiasedness: at
+        $\delta = 1$ it costs about $0.09$ of power against a test that
+        guessed the direction right.
+
+    - title: "Power of a randomised uniformly most powerful Poisson test"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [randomised-test, karlin-rubin, poisson]
+      problem: |
+        Let $X_1, \dots, X_5$ be independent $\text{Poisson}(\lambda)$ and
+        $T = \sum X_i$. The uniformly most powerful test of
+        $H_0: \lambda \le 1$ against $H_1: \lambda > 1$ with size exactly
+        0.05 rejects when $T \ge 10$, and with probability $\gamma$ when
+        $T = 9$. Use these values.
+
+        | | $P(T \ge 10)$ | $P(T = 9)$ |
+        |---|---|---|
+        | $\lambda = 1$ | 0.03183 | 0.03627 |
+        | $\lambda = 2$ | 0.54207 | 0.12511 |
+
+        Find $\gamma$, and enter the power at $\lambda = 2$ to three decimal
+        places.
+      numeric:
+        value: 0.6048
+        tolerance: 0.0005
+      hint: |
+        Size: $0.03183 + 0.03627\gamma = 0.05$.
+      answer: |
+        $\gamma \approx 0.501$, and the power at $\lambda = 2$ is $0.54207 + 0.501 \times 0.12511 \approx 0.605$.
+      solution: |
+        Under $\lambda = 1$, $T \sim \text{Poisson}(5)$, and the size
+        condition is
+
+        $$0.03183 + 0.03627\,\gamma = 0.05 \quad\Longrightarrow\quad \gamma = \frac{0.01817}{0.03627} = 0.501$$
+
+        Under $\lambda = 2$, $T \sim \text{Poisson}(10)$, and the power is
+
+        $$0.54207 + 0.501 \times 0.12511 = 0.54207 + 0.06268 = 0.6048$$
+
+        So the power is about $0.605$. The non-randomised test $T \ge 10$ has
+        power $0.542$. The $0.018$ of size it leaves unused buys about $0.063$
+        of power, because the point $T = 9$ is more than three times as
+        likely under $\lambda = 2$ as under $\lambda = 1$.
+
+    - title: "The statistic invariance selects for comparing two normal variances"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [invariance, f-distribution, variance]
+      problem: |
+        Two independent normal samples have unknown means $\mu_1, \mu_2$ and
+        unknown variances $\sigma_1^2, \sigma_2^2$. For
+        $H_0: \sigma_1^2 \le \sigma_2^2$ against
+        $H_1: \sigma_1^2 > \sigma_2^2$, the problem is unchanged by a
+        separate shift of each sample and by multiplying all observations by
+        the same positive constant. On which statistic does the uniformly
+        most powerful invariant test reject for large values?
+      choices:
+        - '$S_1^2 - S_2^2$'
+        - '$S_1^2/S_2^2$'
+        - '$\bar X_1 - \bar X_2$'
+        - '$\max(S_1^2, S_2^2)$'
+      correct: [B]
+      hint: |
+        Which statistic survives both a separate shift of each sample and a common change of scale?
+      answer: |
+        B. The sample variances remove the shifts, and their ratio removes the common scale.
+      solution: |
+        Shifting each sample leaves $S_1^2$ and $S_2^2$ unchanged, so an
+        invariant test depends on the data through $(S_1^2, S_2^2)$.
+        Multiplying every observation by $b > 0$ turns
+        $(S_1^2, S_2^2)$ into $(b^2S_1^2, b^2S_2^2)$, and the only function
+        of the pair left unchanged is the ratio. The maximal invariant is
+        therefore $F = S_1^2/S_2^2$. Its distribution depends only on
+        $\sigma_1^2/\sigma_2^2$ and has a monotone likelihood ratio in $F$, so
+        the best invariant test rejects for large $F$: the $F$ test.
+
+        A and D change under a common rescaling, and C is changed by shifts
+        and carries no information about the variances.
+
+    - title: "Find the error in a claim of a two-sided optimum"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [neyman-pearson, likelihood-ratio-test, two-sided-test]
+      problem: |
+        For one observation $Z \sim N(\theta, 1)$, a student argues:
+
+        1. The generalised likelihood ratio test of $\theta = 0$ against
+           $\theta \ne 0$ at 5% rejects when $|Z| > 1.96$.
+        2. That test is built from the likelihood.
+        3. The Neyman-Pearson lemma says the likelihood ratio test is most
+           powerful.
+        4. So $|Z| > 1.96$ is most powerful against every $\theta \ne 0$, a
+           uniformly most powerful test.
+
+        Which step fails?
+      choices:
+        - 'Step 1: the generalised likelihood ratio test here is not $|Z| > 1.96$.'
+        - 'Step 2: the generalised likelihood ratio is not built from the likelihood.'
+        - 'Step 3: the lemma concerns the simple-against-simple ratio $L(\theta_1 \mid z)/L(0 \mid z)$ for one fixed $\theta_1$, not the ratio with a supremum over $\theta$.'
+        - 'Step 4: the test $|Z| > 1.96$ does not have size 0.05.'
+      correct: [C]
+      hint: |
+        Compare the power of $|Z| > 1.96$ and of $Z > 1.645$ at $\theta = 1$.
+      answer: |
+        C. At $\theta = 1$, $Z > 1.645$ has power $0.259$, more than the $0.170$ of $|Z| > 1.96$.
+      solution: |
+        Step 1 is right: $-2\log\lambda = Z^2$, and $Z^2 > 3.841$ is
+        $|Z| > 1.96$. Step 2 is right. Step 4 is right about the size, which is
+        exactly 0.05.
+
+        Step 3 applies the lemma to the wrong statistic. The lemma's ratio is
+        $L(\theta_1 \mid z)/L(0 \mid z) = \exp\{\theta_1 z - \theta_1^2/2\}$
+        for a single fixed $\theta_1$, and for $\theta_1 = 1$ it gives the test
+        $Z > 1.645$. At $\theta = 1$,
+
+        $$P_1(Z > 1.645) = P(Z > 0.645) = 0.259, \qquad P_1(|Z| > 1.96) = P(Z > 0.96) + P(Z < -2.96) = 0.170$$
+
+        So $|Z| > 1.96$ is not most powerful at $\theta = 1$. The generalised
+        likelihood ratio test is a sensible default, not an optimum; its
+        optimality in this problem is only among unbiased tests.
+
+    - title: "Monotone likelihood ratio for log-concave location families"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [monotone-likelihood-ratio, log-concave, karlin-rubin]
+      problem: |
+        Let $f$ be a density that is positive on $\mathbb R$ with
+        $g = \log f$ concave, and consider one observation from the location
+        family $f(x - \theta)$.
+
+        1. Prove that the family has a monotone likelihood ratio in $x$.
+        2. Conclude that a uniformly most powerful test of
+           $\theta \le \theta_0$ against $\theta > \theta_0$ exists for the
+           Laplace density $\tfrac12 e^{-|x|}$ and for $N(0, 1)$.
+        3. Show that the Cauchy density $\pi^{-1}(1 + x^2)^{-1}$ fails the
+           hypothesis of Part 1, and that its family has no monotone
+           likelihood ratio in $x$.
+      hint: |
+        For $a \le b, c \le d$ with $a + d = b + c$, concavity gives $g(a) + g(d) \le g(b) + g(c)$.
+      answer: |
+        For $\theta_2 > \theta_1$ and $x < y$, concavity gives $g(x - \theta_2) - g(x - \theta_1) \le g(y - \theta_2) - g(y - \theta_1)$, so the log-ratio is non-decreasing in $x$. The Laplace and normal log-densities are concave, and Karlin-Rubin applies. The Cauchy log-density is convex for $|x| > 1$, and its ratio rises and then falls back to 1.
+      solution: |
+        **A concavity lemma.** Let $a \le b \le d$, $a \le c \le d$, and
+        $a + d = b + c$. If $a = d$ all four are equal. Otherwise write
+        $b = ta + (1-t)d$ with $t = (d - b)/(d - a) \in [0, 1]$; then
+        $c = a + d - b = (1-t)a + td$. Concavity gives
+
+        $$g(b) \ge tg(a) + (1-t)g(d), \qquad g(c) \ge (1-t)g(a) + tg(d)$$
+
+        and adding them gives $g(b) + g(c) \ge g(a) + g(d)$.
+
+        **Part 1.** Take $\theta_2 > \theta_1$ and $x < y$. Set
+        $a = x - \theta_2$, $b = x - \theta_1$, $c = y - \theta_2$, and
+        $d = y - \theta_1$. Then $a < b < d$, $a < c < d$, and
+        $a + d = b + c$. The lemma gives
+        $g(x - \theta_2) + g(y - \theta_1) \le g(x - \theta_1) + g(y - \theta_2)$,
+        that is
+
+        $$g(x - \theta_2) - g(x - \theta_1) \le g(y - \theta_2) - g(y - \theta_1)$$
+
+        The left side is $\log\{f(x - \theta_2)/f(x - \theta_1)\}$, so the
+        likelihood ratio is non-decreasing in $x$.
+
+        **Part 2.** For the Laplace density $g(x) = -|x| - \log 2$, and for
+        $N(0, 1)$ $g(x) = -x^2/2 - \tfrac12\log(2\pi)$. Both are concave. The
+        observation $X$ has a continuous distribution, so a cutoff with size
+        exactly $\alpha$ exists, and Karlin-Rubin gives the uniformly most
+        powerful test $X > c$.
+
+        **Part 3.** For the Cauchy density $g(x) = -\log\pi - \log(1 + x^2)$
+        and
+
+        $$g''(x) = -\frac{2(1 - x^2)}{(1 + x^2)^2}$$
+
+        which is positive for $|x| > 1$, so $g$ is not concave. The ratio
+        $f(x - \theta)/f(x) = (1 + x^2)/(1 + (x - \theta)^2)$ for $\theta > 0$
+        equals $1/(1 + \theta^2) < 1$ at $x = 0$, equals $1 + \theta^2 > 1$ at
+        $x = \theta$, and tends to 1 as $x \to \infty$. It rises and then
+        falls, so it is not monotone. Heavy tails are what break the
+        monotone likelihood ratio: a far-out observation is nearly as likely
+        under every location.
+school:
+  classwork:
+    - title: "Power of one-sided and two-sided rules for a small increase"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [power, one-sided-test, two-sided-test]
+      problem: |
+        A coaching centre claims its method raises the mean score on a test
+        above the usual 70 marks. Scores have a known standard deviation of
+        $\sigma = 8$, and a class of $n = 16$ students uses the method. Both
+        rules below hold the false-alarm rate at $\alpha = 0.05$.
+
+        - Rule 1 is one-sided: reject $H_0: \mu = 70$ when $Z > 1.645$.
+        - Rule 2 is two-sided: reject when $|Z| > 1.96$.
+
+        Suppose the method truly raises the mean to $\mu_1 = 73$. Find the
+        cutoff for $\bar x$ under each rule and the power of each rule.
+      answer: |
+        Rule 1 rejects when $\bar x > 73.29$, with power about 0.44. Rule 2 rejects when $\bar x > 73.92$ (or $\bar x < 66.08$), with power about 0.32.
+      solution: |
+        The standard error is $\sigma/\sqrt n = 8/4 = 2$.
+
+        **Rule 1.** Reject when $\bar x > 70 + 1.645 \times 2 = 73.29$. If the
+        true mean is 73, then $\bar X$ has mean 73 and standard error 2, so
+
+        $$\text{Power} = P(\bar X > 73.29) = P\left(Z > \frac{73.29 - 73}{2}\right) = P(Z > 0.145) \approx 0.442$$
+
+        **Rule 2.** Reject when $\bar x > 70 + 1.96 \times 2 = 73.92$ or
+        $\bar x < 70 - 1.96 \times 2 = 66.08$. Against a true mean of 73,
+
+        $$P(\bar X > 73.92) = P\left(Z > \frac{73.92 - 73}{2}\right) = P(Z > 0.46) \approx 0.323$$
+
+        The lower tail adds $P(Z < -3.46) \approx 0.0003$, which does not
+        change the answer to two decimals. So the power is about 0.32.
+
+        Both rules raise a false alarm 5 times in 100. When the effect really
+        is an increase of 3 marks, Rule 1 catches it about 44 times in 100 and
+        Rule 2 about 32 times. The two-sided rule spends half of its 5% on a
+        drop that the claim never allowed. Both powers are low, because a
+        3-mark shift is only 1.5 standard errors; a larger class would help
+        both rules.
+
+    - title: "Error rates and the likelihood ratio for a coin-tossing rule"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [type-i-error, type-ii-error, likelihood-ratio, binomial]
+      problem: |
+        A coin is either fair ($H_0$: $P(\text{head}) = 1/2$) or biased
+        towards heads ($H_1$: $P(\text{head}) = 3/4$). You toss it 5 times
+        and decide "biased" when you see at least 4 heads.
+
+        1. Find the probability of a Type I error, $\alpha$.
+        2. Find the power and the probability of a Type II error, $\beta$.
+        3. For each number of heads $x = 0, 1, \dots, 5$, compute the
+           likelihood ratio
+           $\Lambda = P(x \text{ heads} \mid H_1)/P(x \text{ heads} \mid H_0)$,
+           and say what the rule has to do with it.
+      answer: |
+        $\alpha = 6/32 = 0.1875$, power $= 648/1024 \approx 0.633$, and $\beta \approx 0.367$. The ratio is $3^x/32$, and the rule rejects exactly when the ratio exceeds 1.
+      solution: |
+        Let $X$ be the number of heads, which is binomial with $n = 5$.
+
+        **Part 1.** Under $H_0$,
+
+        $$\alpha = P(X \ge 4) = \binom54\left(\tfrac12\right)^5 + \binom55\left(\tfrac12\right)^5 = \frac{5 + 1}{32} = 0.1875$$
+
+        **Part 2.** Under $H_1$,
+
+        $$P(X \ge 4) = \binom54\left(\tfrac34\right)^4\tfrac14 + \left(\tfrac34\right)^5 = \frac{405}{1024} + \frac{243}{1024} = \frac{648}{1024} \approx 0.633$$
+
+        So the power is about 0.633 and $\beta = 1 - 0.633 = 0.367$.
+
+        **Part 3.** The binomial coefficient is the same in both
+        probabilities, so it cancels:
+
+        $$\Lambda(x) = \frac{(3/4)^x(1/4)^{5-x}}{(1/2)^5} = \frac{3^x}{4^5} \times 2^5 = \frac{3^x}{32}$$
+
+        | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|---|
+        | $\Lambda(x)$ | 0.031 | 0.094 | 0.281 | 0.844 | 2.531 | 7.594 |
+
+        The ratio grows with the number of heads, and it passes 1 between
+        $x = 3$ and $x = 4$. The rule "at least 4 heads" is the rule "reject
+        when the data are more probable under $H_1$ than under $H_0$". With
+        only 5 tosses the false-alarm rate is high, almost 19%; a stricter
+        rule, such as 5 heads only, would lower $\alpha$ to $1/32$ and also
+        lower the power.
+
+    - title: "Choosing the best rejection rule from a table"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [likelihood-ratio, power, rejection-region]
+      problem: |
+        A machine grades each part on a scale from 1 to 6. The table gives the
+        probability of each grade when the machine is working normally
+        ($H_0$) and when a known fault is present ($H_1$).
+
+        | Grade | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $P(\text{grade} \mid H_0)$ | 0.30 | 0.25 | 0.20 | 0.10 | 0.10 | 0.05 |
+        | $P(\text{grade} \mid H_1)$ | 0.05 | 0.10 | 0.15 | 0.15 | 0.20 | 0.35 |
+
+        An inspector looks at one part and must declare "fault" for some set
+        of grades, with a false-alarm rate of exactly 0.15.
+
+        1. Which sets of grades have a false-alarm rate of exactly 0.15?
+        2. Which of those sets has the highest power?
+        3. Show that the likelihood ratio picks that set.
+      answer: |
+        The sets are $\{4, 6\}$ and $\{5, 6\}$. $\{5, 6\}$ has power 0.55 and $\{4, 6\}$ has 0.50. Ranking grades by the ratio of the two rows puts 6 first and 5 second.
+      solution: |
+        **Part 1.** Under $H_0$, grade 6 has probability 0.05 and grades 4 and
+        5 have 0.10 each. Every other grade has at least 0.20, which is already
+        over 0.15. The sets with total exactly 0.15 are $\{4, 6\}$ and
+        $\{5, 6\}$.
+
+        **Part 2.** The power is the probability of the set under $H_1$:
+
+        - $\{4, 6\}$: $0.15 + 0.35 = 0.50$.
+        - $\{5, 6\}$: $0.20 + 0.35 = 0.55$.
+
+        So $\{5, 6\}$ is better.
+
+        **Part 3.** The likelihood ratio for each grade is
+        $P(\text{grade} \mid H_1)/P(\text{grade} \mid H_0)$:
+
+        | Grade | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | Ratio | 0.17 | 0.40 | 0.75 | 1.5 | 2.0 | 7.0 |
+
+        Filling the rejection set from the largest ratio down gives grade 6
+        (running false-alarm rate 0.05), then grade 5 (rate 0.15). That is
+        $\{5, 6\}$.
+
+        Grades 4 and 5 are equally rare when the machine works, so rarity
+        under $H_0$ cannot choose between them. What decides is how much more
+        often each grade turns up under the fault, which is what the ratio
+        measures.
+  homework:
+    - title: "Power of a one-sided test for a higher mean yield"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [power, one-sided-test]
+      problem: |
+        A seed variety is claimed to raise the mean yield above 200 kg
+        per plot. The yield has known standard deviation $\sigma = 15$ kg,
+        and $n = 25$ plots are sown. You test $H_0: \mu = 200$ against
+        $H_1: \mu > 200$ at $\alpha = 0.05$, rejecting when $Z > 1.645$. Find
+        the power of this test if the true mean is 208 kg. Give your answer to
+        two decimal places.
+      numeric:
+        value: 0.8465
+        tolerance: 0.005
+      hint: |
+        Find the cutoff for $\bar x$ first, then ask how often $\bar X$ exceeds it when the true mean is 208.
+      answer: |
+        The test rejects when $\bar x > 204.935$, and the power is $P(Z > -1.02) \approx 0.85$.
+      solution: |
+        The standard error is $15/\sqrt{25} = 3$. The cutoff is
+
+        $$c = 200 + 1.645 \times 3 = 204.935$$
+
+        If the true mean is 208, then
+
+        $$\text{Power} = P(\bar X > 204.935) = P\left(Z > \frac{204.935 - 208}{3}\right) = P(Z > -1.022) \approx 0.8465$$
+
+        To two decimal places the power is 0.85: the test detects a true
+        increase of 8 kg about 85 times in 100. A common slip is to
+        standardise with $\sigma = 15$ instead of the standard error 3.
+
+    - title: "Which change lowers the power of a test"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [power, sample-size, two-sided-test]
+      problem: |
+        A one-sided test of $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$ uses
+        a sample of 25 at $\alpha = 0.05$, and the true mean is above $\mu_0$.
+        Which change lowers its power against that true mean?
+      choices:
+        - 'Increasing the sample size from 25 to 50.'
+        - 'Raising the significance level from 0.05 to 0.10.'
+        - 'Switching to a two-sided rule at the same significance level.'
+        - 'A larger true increase in the mean.'
+      correct: [C]
+      hint: |
+        For each change, ask whether the cutoff for $\bar x$ moves towards the true mean or away from it.
+      answer: |
+        C. The two-sided rule uses 1.96 in place of 1.645, which raises the cutoff on the side where the effect lies.
+      solution: |
+        - A larger sample shrinks the standard error, so the cutoff moves
+          closer to $\mu_0$ and the true mean sits more standard errors above
+          it. Power rises.
+        - A larger $\alpha$ lowers the critical value from 1.645 to 1.282, so
+          the cutoff drops. Power rises, but so does the false-alarm rate.
+        - A two-sided rule at 5% rejects on the upper side only when
+          $Z > 1.96$, a higher bar than $1.645$. Power against an increase
+          falls.
+        - A larger true increase moves the true mean further above the cutoff.
+          Power rises.
+
+        Only C lowers the power. B raises it, but at the cost of more false
+        alarms, so it is not a fair improvement.
+
+    - title: "Sample size for a test to reach 90% power"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sample-size, power, one-sided-test]
+      problem: |
+        A dietitian wants to detect a rise of 5 units in a mean blood-sugar
+        reading, with known standard deviation $\sigma = 12$ units, using a
+        one-sided test at $\alpha = 0.05$. Find the smallest sample size $n$
+        that gives power at least 0.90. Use $z_{0.05} = 1.645$ and
+        $z_{0.10} = 1.282$.
+      numeric:
+        value: 50
+        tolerance: 0.5
+      hint: |
+        Power 0.90 needs the cutoff to sit 1.282 standard errors below the true mean.
+      answer: |
+        $n \ge \left(\dfrac{(1.645 + 1.282) \times 12}{5}\right)^2 \approx 49.35$, so $n = 50$.
+      solution: |
+        The test rejects when $\bar x > \mu_0 + 1.645\,\sigma/\sqrt n$. If the
+        true mean is $\mu_0 + 5$, the power is at least 0.90 when the cutoff
+        is at least 1.282 standard errors below $\mu_0 + 5$:
+
+        $$1.645\frac{\sigma}{\sqrt n} + 1.282\frac{\sigma}{\sqrt n} \le 5 \quad\Longrightarrow\quad \sqrt n \ge \frac{2.927 \times 12}{5} = 7.025$$
+
+        So $n \ge 7.025^2 = 49.35$, and the smallest whole number is $n = 50$.
+
+        Always round a sample size up: $n = 49$ gives power slightly under 0.90.
+
+    - title: "A likelihood ratio from a sample of defective items"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [likelihood-ratio, binomial]
+      problem: |
+        A machine makes defective items at rate $p = 0.05$ when it is set
+        correctly ($H_0$) and at rate $p = 0.10$ when it is worn ($H_1$). A
+        sample of 20 items has 3 defectives.
+
+        1. Find the probability of exactly 3 defectives under each hypothesis.
+        2. Find the likelihood ratio $\Lambda = P(\text{data} \mid H_1)/P(\text{data} \mid H_0)$.
+        3. Say in one sentence what the ratio tells you.
+      hint: |
+        Use the binomial formula; the factor $\binom{20}{3}$ cancels in the ratio.
+      answer: |
+        $P(3 \mid H_0) \approx 0.0596$ and $P(3 \mid H_1) \approx 0.1901$, so $\Lambda = 2^3(0.90/0.95)^{17} \approx 3.19$. Three defectives are about three times as probable for a worn machine as for a correctly set one.
+      solution: |
+        **Part 1.** With $\binom{20}{3} = 1140$:
+
+        $$P(3 \mid H_0) = 1140 \times 0.05^3 \times 0.95^{17} \approx 0.0596, \qquad P(3 \mid H_1) = 1140 \times 0.10^3 \times 0.90^{17} \approx 0.1901$$
+
+        **Part 2.** The binomial coefficient cancels:
+
+        $$\Lambda = \left(\frac{0.10}{0.05}\right)^3\left(\frac{0.90}{0.95}\right)^{17} = 8 \times 0.3989 \approx 3.19$$
+
+        **Part 3.** The sample is about 3.2 times as probable if the machine is
+        worn as if it is set correctly. The ratio compares how well the two
+        stories explain the data. It is not the probability that the machine
+        is worn; that needs a prior, as in the chapter on Bayesian reasoning.
+
+    - title: "Find the error in choosing the direction after seeing the data"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [one-sided-test, type-i-error, significance-level]
+      problem: |
+        A researcher has no prior reason to expect an increase or a decrease.
+        She computes $Z$ from her sample, sees whether it is positive or
+        negative, and then runs a one-sided test at 5% in whichever direction
+        $Z$ points. She reports a false-alarm rate of 5%.
+
+        Find the error, and compute the rule's actual false-alarm rate when
+        $H_0$ is true.
+      hint: |
+        Write her procedure as a single rule on $Z$ and ask how often it rejects when $H_0$ is true.
+      answer: |
+        Her procedure rejects whenever $|Z| > 1.645$, which happens with probability 0.10 under $H_0$. The false-alarm rate is 10%, not 5%.
+      solution: |
+        When $Z > 0$ she tests upwards and rejects if $Z > 1.645$. When
+        $Z < 0$ she tests downwards and rejects if $Z < -1.645$. Put together,
+        she rejects whenever $|Z| > 1.645$.
+
+        When $H_0$ is true, $Z$ is standard normal, so
+
+        $$P(|Z| > 1.645) = P(Z > 1.645) + P(Z < -1.645) = 0.05 + 0.05 = 0.10$$
+
+        The error is choosing the direction from the data. A one-sided test is
+        only valid when outside knowledge fixes the direction before you look.
+        With no such knowledge, the honest 5% rule is two-sided,
+        $|Z| > 1.96$.
+  practice:
+    - title: "The critical value for a two-sided test at 5%"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [critical-value, two-sided-test]
+      problem: |
+        A two-sided $z$ test of $H_0: \mu = \mu_0$ uses a false-alarm rate of
+        $\alpha = 0.05$. It rejects $H_0$ when $|Z|$ exceeds which value?
+      choices:
+        - '1.96'
+        - '1.645'
+        - '2.576'
+        - '1.282'
+      correct: [A]
+      hint: |
+        Split the 5% equally between the two tails.
+      answer: |
+        A. Each tail gets 0.025, and $P(Z > 1.96) = 0.025$.
+      solution: |
+        A two-sided test spends half of $\alpha$ in each tail, so it needs
+        $P(Z > c) = 0.025$, which gives $c = z_{0.025} = 1.96$.
+
+        1.645 is the one-sided 5% value, which puts all 5% in one tail. 2.576
+        is the two-sided 1% value. 1.282 is the one-sided 10% value. The
+        two-sided cutoff is larger than the one-sided one, which is why a
+        two-sided test needs a bigger effect before it rejects.
+
+    - title: "Statements about significance level and power"
+      type: msq
+      difficulty: 1
+      style: cbse
+      topics: [significance-level, power]
+      problem: |
+        Select all that apply.
+      choices:
+        - 'The significance level is chosen before the data are collected.'
+        - 'The power of a test plus its significance level always equals 1.'
+        - 'The power of a test depends on which alternative value is true.'
+        - 'A test at significance level 0.05 detects a real effect 95% of the time.'
+      correct: [A, C]
+      hint: |
+        Significance level is about what happens when $H_0$ is true; power is about what happens when it is false.
+      answer: |
+        A and C.
+      solution: |
+        **A is true.** You fix the false-alarm rate in advance. Choosing it
+        after seeing the data defeats its purpose.
+
+        **B is false.** Power is $1 - \beta$, where $\beta$ is the Type II
+        error rate. The significance level $\alpha$ is a different error
+        rate, under a different truth, and $\alpha + \text{power}$ need not be
+        1.
+
+        **C is true.** A large true effect is easier to detect than a small
+        one, so power changes with the true mean.
+
+        **D is false.** The 0.05 says the test falsely rejects 5% of the time
+        when $H_0$ is true. It says nothing about how often a real effect is
+        caught; that is the power, and it could be 0.3 or 0.99.
+
+    - title: "The Type II error rate of a given rule"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [type-ii-error, power]
+      problem: |
+        A test rejects $H_0$ when $\bar x > 52.3$. If the true mean is 54, the
+        sample mean $\bar X$ is normal with mean 54 and standard error 1.5.
+        Find the probability of a Type II error at this true mean. Give your
+        answer to two decimal places.
+      numeric:
+        value: 0.1285
+        tolerance: 0.005
+      hint: |
+        A Type II error means failing to reject, so find $P(\bar X \le 52.3)$.
+      answer: |
+        $\beta = P(Z \le -1.13) \approx 0.13$.
+      solution: |
+        A Type II error happens when the true mean is 54 but the test does not
+        reject, that is when $\bar X \le 52.3$:
+
+        $$\beta = P(\bar X \le 52.3) = P\left(Z \le \frac{52.3 - 54}{1.5}\right) = P(Z \le -1.133) \approx 0.129$$
+
+        So $\beta \approx 0.13$ and the power is about 0.87. The common error is
+        to compute $P(\bar X > 52.3)$, which is the power, not $\beta$.
+
+    - title: "Setting up the alternative for a cholesterol drug"
+      type: mcq
+      difficulty: 1
+      style: isc
+      topics: [hypotheses, one-sided-test]
+      problem: |
+        Adults in a clinic have mean cholesterol 200 mg/dL. A drug is meant to
+        lower it, and a rise is not a possible effect of the drug. Which pair
+        of hypotheses should the trial test?
+      choices:
+        - '$H_0: \mu = 200$ against $H_1: \mu > 200$'
+        - '$H_0: \mu = 200$ against $H_1: \mu \ne 200$'
+        - '$H_0: \mu = 200$ against $H_1: \mu < 200$'
+        - '$H_0: \mu < 200$ against $H_1: \mu = 200$'
+      correct: [C]
+      hint: |
+        The alternative states the effect you are trying to detect.
+      answer: |
+        C. The effect of interest is a drop, so the alternative is $\mu < 200$.
+      solution: |
+        The null hypothesis says the drug does nothing, $\mu = 200$. The
+        alternative says what the trial is looking for, a lower mean. So the
+        pair is $H_0: \mu = 200$ against $H_1: \mu < 200$.
+
+        A looks in the wrong direction. B spends half the false-alarm rate on
+        a rise, which the drug cannot cause, and loses power. D swaps the
+        roles: the null must name an exact value for the test to have a known
+        false-alarm rate. The direction comes from the drug's purpose, decided
+        before the data arrive.
+
+    - title: "Adding the two error rates for a coin rule"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [type-i-error, type-ii-error, binomial]
+      problem: |
+        A coin is tossed 4 times. You declare it biased towards heads only if
+        all 4 tosses are heads. Let $\alpha$ be the probability of a Type I
+        error when the coin is fair, and $\beta$ the probability of a Type II
+        error when $P(\text{head}) = 0.8$. Find $\alpha + \beta$ to three
+        decimal places.
+      numeric:
+        value: 0.6529
+        tolerance: 0.0005
+      hint: |
+        $\alpha = P(4 \text{ heads} \mid p = 0.5)$ and $\beta = 1 - P(4 \text{ heads} \mid p = 0.8)$.
+      answer: |
+        $\alpha = 0.0625$ and $\beta = 1 - 0.4096 = 0.5904$, so $\alpha + \beta = 0.6529 \approx 0.653$.
+      solution: |
+        When the coin is fair, $\alpha = (1/2)^4 = 1/16 = 0.0625$.
+
+        When $P(\text{head}) = 0.8$, the power is $0.8^4 = 0.4096$, so
+        $\beta = 1 - 0.4096 = 0.5904$.
+
+        Adding, $\alpha + \beta = 0.0625 + 0.5904 = 0.6529$, which is 0.653 to
+        three decimal places.
+
+        The rule is strict, so false alarms are rare, but it misses a
+        genuinely biased coin more often than not. With only 4 tosses no rule
+        can keep both errors small.
+
+    - title: "A likelihood ratio for seven heads in ten tosses"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [likelihood-ratio, binomial]
+      problem: |
+        A coin shows 7 heads in 10 tosses. Compare $H_0: P(\text{head}) = 0.5$
+        with $H_1: P(\text{head}) = 0.7$. Which is the likelihood ratio
+        $P(\text{data} \mid H_1)/P(\text{data} \mid H_0)$, to two decimal
+        places?
+      choices:
+        - '1.40'
+        - '0.44'
+        - '0.15'
+        - '2.28'
+      correct: [D]
+      hint: |
+        $\binom{10}{7}$ appears in both probabilities and cancels.
+      answer: |
+        D. $P(7 \mid 0.7) \approx 0.2668$ and $P(7 \mid 0.5) \approx 0.1172$, and the ratio is about 2.28.
+      solution: |
+        $$P(7 \mid 0.5) = \binom{10}{7}0.5^{10} = \frac{120}{1024} \approx 0.1172, \qquad P(7 \mid 0.7) = \binom{10}{7}0.7^7\,0.3^3 \approx 0.2668$$
+
+        The ratio is
+
+        $$\frac{0.2668}{0.1172} = \frac{0.7^7 \times 0.3^3}{0.5^{10}} \approx 2.28$$
+
+        B is the ratio upside down, $0.1172/0.2668$. C is the difference of
+        the two probabilities, which is not a ratio at all. A is $0.7/0.5$,
+        the ratio of the head probabilities, which ignores the data. The data
+        are about 2.3 times as probable under $H_1$.
+
+    - title: "Power of a two-sided test for a shift in mean"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [power, two-sided-test]
+      problem: |
+        A sample of $n = 9$ comes from a normal population with known
+        $\sigma = 6$. You test $H_0: \mu = 40$ against $H_1: \mu \ne 40$ at
+        $\alpha = 0.05$, rejecting when $|Z| > 1.96$. Find the power if the
+        true mean is 46. Give your answer to two decimal places.
+      numeric:
+        value: 0.8508
+        tolerance: 0.005
+      hint: |
+        The test rejects when $\bar x > 43.92$ or $\bar x < 36.08$; the lower tail contributes almost nothing here.
+      answer: |
+        Power $\approx P(Z > -1.04) \approx 0.85$.
+      solution: |
+        The standard error is $6/3 = 2$. The cutoffs are
+        $40 \pm 1.96 \times 2$, that is $36.08$ and $43.92$.
+
+        With true mean 46:
+
+        $$P(\bar X > 43.92) = P\left(Z > \frac{43.92 - 46}{2}\right) = P(Z > -1.04) \approx 0.8508$$
+
+        $$P(\bar X < 36.08) = P\left(Z < \frac{36.08 - 46}{2}\right) = P(Z < -4.96) \approx 0$$
+
+        The power is about $0.851$, or 0.85 to two decimal places. The lower
+        cutoff is so far from 46 that it can be ignored.
+
+    - title: "Reading one-sided and two-sided power from a table"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [power, one-sided-test, two-sided-test]
+      problem: |
+        Two tests of $H_0: \mu = 60$ use the same data, with standard error 2,
+        and both have $\alpha = 0.05$. The table shows how often each rejects
+        $H_0$ for several true means.
+
+        | True mean | 56 | 58 | 60 | 62 | 64 | 66 |
+        |---|---|---|---|---|---|---|
+        | Test P | 0.516 | 0.170 | 0.050 | 0.170 | 0.516 | 0.851 |
+        | Test Q | 0.000 | 0.004 | 0.050 | 0.259 | 0.639 | 0.912 |
+
+        1. Which test is one-sided and which is two-sided? Give a reason.
+        2. Why do both rows show 0.050 at a true mean of 60?
+        3. A teaching method can only raise the mean. Which test should a
+           school use, and what would it lose if the method could also lower
+           the mean?
+      hint: |
+        Look at what each test does when the true mean is below 60.
+      answer: |
+        P is two-sided and Q is one-sided (upper). At 60 each rejects at its false-alarm rate. If only a rise is possible, use Q, which is more powerful for every mean above 60; if a drop were possible, Q would almost never detect it.
+      solution: |
+        **Part 1.** Test P's row is symmetric about 60, which is the mark of a
+        two-sided rule. Test Q has power near 0 for means below 60, so it
+        only looks upwards; it is the one-sided rule $Z > 1.645$. P is
+        $|Z| > 1.96$.
+
+        **Part 2.** At a true mean of 60, $H_0$ is true, so the rejection
+        rate is the false-alarm rate. Both tests were built to have
+        $\alpha = 0.05$.
+
+        **Part 3.** For every true mean above 60, Q rejects more often than P:
+        $0.259$ against $0.170$ at 62, and $0.639$ against $0.516$ at 64. If a
+        drop is impossible, Q is the better test at the same false-alarm rate.
+        But at a true mean of 56 Q rejects essentially never, while P catches
+        the drop about half the time. If a decrease were possible, the
+        one-sided test would miss it, and that is the price of choosing a
+        direction.
+
+    - title: "Sample size for 80% power in a one-sided test"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sample-size, power]
+      problem: |
+        A factory wants to detect an increase of 8 grams in mean fill weight,
+        where the standard deviation is known to be 20 grams, with a
+        one-sided test at $\alpha = 0.05$ and power at least 0.80. Using
+        $z_{0.05} = 1.645$ and $z_{0.20} = 0.842$, find the smallest sample
+        size.
+      numeric:
+        value: 39
+        tolerance: 0.5
+      hint: |
+        Solve $(1.645 + 0.842)\,\sigma/\sqrt n \le 8$ for $n$.
+      answer: |
+        $n \ge \left(\dfrac{2.487 \times 20}{8}\right)^2 \approx 38.66$, so $n = 39$.
+      solution: |
+        Power at least 0.80 needs the cutoff to sit at least 0.842 standard
+        errors below the true mean, and the cutoff is 1.645 standard errors
+        above $\mu_0$. So the gap of 8 grams must cover both:
+
+        $$(1.645 + 0.842)\frac{20}{\sqrt n} \le 8 \quad\Longrightarrow\quad \sqrt n \ge \frac{2.487 \times 20}{8} = 6.2175$$
+
+        Then $n \ge 6.2175^2 = 38.66$, and the smallest whole sample is
+        $n = 39$. Rounding to the nearest whole number, 39, happens to agree
+        here; the rule is always to round up.
+
+    - title: "How quadrupling the sample changes power"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [power, sample-size, one-sided-test]
+      problem: |
+        A one-sided test at $\alpha = 0.05$ checks whether a mean exceeds 100,
+        with known $\sigma = 10$. The true mean is 104. Find the power for a
+        sample of 16 and for a sample of 64.
+      hint: |
+        The standard error is $10/\sqrt n$; recompute the cutoff for each sample size.
+      answer: |
+        With $n = 16$ the power is about 0.48; with $n = 64$ it is about 0.94.
+      solution: |
+        **For $n = 16$.** The standard error is $10/4 = 2.5$ and the cutoff is
+        $100 + 1.645 \times 2.5 = 104.11$. Then
+
+        $$\text{Power} = P\left(Z > \frac{104.11 - 104}{2.5}\right) = P(Z > 0.045) \approx 0.48$$
+
+        **For $n = 64$.** The standard error is $10/8 = 1.25$ and the cutoff is
+        $100 + 1.645 \times 1.25 = 102.06$. Then
+
+        $$\text{Power} = P\left(Z > \frac{102.06 - 104}{1.25}\right) = P(Z > -1.555) \approx 0.94$$
+
+        Four times the sample halves the standard error. The cutoff moves
+        closer to 100, the true mean of 104 sits well above it, and the
+        power rises from about a coin flip to about 94%. The false-alarm rate
+        stays at 5% throughout.
+
+    - title: "Statements about a likelihood ratio for binomial data"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [likelihood-ratio, binomial]
+      problem: |
+        In 10 trials there are 3 successes. You compare
+        $H_0: p = 0.5$ with $H_1: p = 0.2$ using the likelihood ratio
+        $\Lambda = P(\text{data} \mid H_1)/P(\text{data} \mid H_0)$. Select
+        all that apply.
+      choices:
+        - 'The ratio is about 1.72, so the data fit $p = 0.2$ better than $p = 0.5$.'
+        - 'Leaving out the factor $\binom{10}{3}$ changes the ratio.'
+        - 'A ratio of 1.72 means $H_1$ has probability $1.72/2.72 \approx 0.63$ of being true.'
+        - 'With 1 success in place of 3, the ratio would be larger.'
+      correct: [A, D]
+      hint: |
+        Write the ratio as $(0.2/0.5)^x(0.8/0.5)^{10-x}$ and see how it moves with $x$.
+      answer: |
+        A and D.
+      solution: |
+        The ratio is
+
+        $$\Lambda(x) = \left(\frac{0.2}{0.5}\right)^x\left(\frac{0.8}{0.5}\right)^{10 - x} = 0.4^x \times 1.6^{10 - x}$$
+
+        **A is true.** $\Lambda(3) = 0.4^3 \times 1.6^7 = 0.064 \times 26.84 = 1.72 > 1$.
+
+        **B is false.** $\binom{10}{3}$ multiplies both probabilities and
+        cancels.
+
+        **C is false.** A likelihood ratio is not a probability that a
+        hypothesis is true. Turning it into one needs prior probabilities for
+        the hypotheses.
+
+        **D is true.** Each success multiplies the ratio by $0.4$ and each
+        failure by $1.6$, so fewer successes give a larger ratio:
+        $\Lambda(1) = 0.4 \times 1.6^9 \approx 27.5$.
+
+    - title: "How a larger standard deviation changes the sample you need"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [sample-size, power, one-sided-test]
+      problem: |
+        A clinic wants to detect a drop of 4 mmHg in mean systolic blood
+        pressure, using a one-sided test at $\alpha = 0.05$ with power at
+        least 0.80. Use $z_{0.05} = 1.645$ and $z_{0.20} = 0.842$.
+
+        1. If the standard deviation is known to be $\sigma = 15$ mmHg, find
+           the smallest sample size $n$.
+        2. A later study of the same population finds $\sigma = 18$ mmHg.
+           Find the new smallest sample size.
+        3. The ratio of the two sample sizes is close to $(18/15)^2$. Explain
+           why.
+      hint: |
+        The formula is $n \ge \bigl((z_{0.05} + z_{0.20})\,\sigma/\delta\bigr)^2$, and $n$ scales with $\sigma^2$.
+      answer: |
+        $n = 87$ when $\sigma = 15$, and $n = 126$ when $\sigma = 18$. The gap of 4 mmHg must cover $(1.645 + 0.842)\sigma/\sqrt n$, so $n$ is proportional to $\sigma^2$.
+      solution: |
+        Power at least 0.80 needs the cutoff to sit at least 0.842 standard
+        errors below the true mean, and the cutoff is 1.645 standard errors
+        above $\mu_0$. The gap of 4 mmHg must cover both:
+
+        $$(1.645 + 0.842)\frac{\sigma}{\sqrt n} \le 4 \quad\Longrightarrow\quad n \ge \left(\frac{2.487\,\sigma}{4}\right)^2$$
+
+        **Part 1.** With $\sigma = 15$,
+
+        $$n \ge \left(\frac{2.487 \times 15}{4}\right)^2 = 9.32625^2 = 86.98$$
+
+        so the smallest whole sample is $n = 87$. At $n = 86$ the power is
+        slightly under 0.80.
+
+        **Part 2.** With $\sigma = 18$,
+
+        $$n \ge \left(\frac{2.487 \times 18}{4}\right)^2 = 11.1915^2 = 125.25$$
+
+        so $n = 126$.
+
+        **Part 3.** From the displayed inequality, $n$ is proportional to
+        $\sigma^2$ once the gap and the two $z$ values are fixed. Then
+
+        $$\left(\frac{18}{15}\right)^2 = 1.44, \qquad \frac{126}{87} \approx 1.45$$
+
+        The slight mismatch is only from rounding each $n$ up to a whole
+        number. A 20% larger standard deviation costs about 44% more patients,
+        not 20%.
+
+    - title: "The Type II error rate for a six-toss coin rule"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [type-ii-error, binomial]
+      problem: |
+        A coin is tossed 6 times, and you declare it biased towards heads if
+        you see at least 5 heads. If in fact $P(\text{head}) = 0.8$, find the
+        probability of a Type II error to three decimal places.
+      numeric:
+        value: 0.3446
+        tolerance: 0.0005
+      hint: |
+        A Type II error here means 4 or fewer heads; find $1 - P(5 \text{ or } 6 \text{ heads})$.
+      answer: |
+        $\beta = 1 - (0.393216 + 0.262144) = 0.34464 \approx 0.345$.
+      solution: |
+        The power is $P(X \ge 5)$ with $X$ binomial, $n = 6$, $p = 0.8$:
+
+        $$P(X = 5) = 6 \times 0.8^5 \times 0.2 = 0.393216, \qquad P(X = 6) = 0.8^6 = 0.262144$$
+
+        So the power is $0.65536$ and $\beta = 1 - 0.65536 = 0.34464$, or
+        $0.345$ to three decimal places.
+
+        For comparison, the false-alarm rate with a fair coin is
+        $P(X \ge 5) = 7/64 \approx 0.109$.
+
+    - title: "Find the error in a power calculation"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [power, one-sided-test]
+      problem: |
+        A test of $H_0: \mu = 50$ against $H_1: \mu > 50$ has known
+        $\sigma = 10$, $n = 25$, and $\alpha = 0.05$. A student writes:
+
+        > The power at $\mu = 55$ is $P(Z > 1.645) = 0.05$.
+
+        Find the error and compute the correct power.
+      hint: |
+        Which mean should you use when you standardise the cutoff for a power calculation?
+      answer: |
+        The student standardised with the null mean 50. The cutoff is 53.29, and the power at 55 is $P(Z > -0.855) \approx 0.80$.
+      solution: |
+        $P(Z > 1.645) = 0.05$ is the false-alarm rate. It is the chance of
+        rejecting when the mean is 50, not 55.
+
+        The cutoff for $\bar x$ is $50 + 1.645 \times 10/5 = 53.29$. Power is
+        the chance of passing it when the true mean is 55, so standardise with
+        55:
+
+        $$\text{Power} = P\left(Z > \frac{53.29 - 55}{2}\right) = P(Z > -0.855) \approx 0.80$$
+
+        The test catches a true mean of 55 about 80% of the time. Power always
+        uses the alternative mean.
+
+    - title: "When a two-sided test beats a one-sided test"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [power, one-sided-test, two-sided-test]
+      problem: |
+        A machine should fill packets with mean 100 g. An inspector uses a
+        one-sided test at 5% for overfilling, rejecting when
+        $\bar x > 100 + 1.645 \times 1.5$, where 1.5 g is the standard error.
+        A colleague uses the two-sided test at 5%. The true mean is in fact
+        97 g. Find the power of each test at this true mean.
+      hint: |
+        The two-sided test rejects when $\bar x > 102.94$ or $\bar x < 97.06$.
+      answer: |
+        The one-sided test has power about 0.0001, and the two-sided test about 0.52.
+      solution: |
+        **One-sided.** The cutoff is $100 + 1.645 \times 1.5 = 102.47$. With
+        true mean 97,
+
+        $$P(\bar X > 102.47) = P\left(Z > \frac{102.47 - 97}{1.5}\right) = P(Z > 3.645) \approx 0.0001$$
+
+        **Two-sided.** The cutoffs are $100 \pm 1.96 \times 1.5$, that is
+        $97.06$ and $102.94$. With true mean 97,
+
+        $$P(\bar X < 97.06) = P\left(Z < \frac{97.06 - 97}{1.5}\right) = P(Z < 0.04) \approx 0.516$$
+
+        and the upper tail adds almost nothing. So the power is about 0.52.
+
+        The one-sided test is better only in the direction it watches. Here
+        the fault is underfilling, which the one-sided test was never built to
+        see.
+
+    - title: "The true mean at which power reaches 90%"
+      type: nat
+      difficulty: 3
+      style: cbse
+      topics: [power, one-sided-test]
+      problem: |
+        A one-sided test of $H_0: \mu = 50$ against $H_1: \mu > 50$ uses
+        $n = 16$, known $\sigma = 10$, and $\alpha = 0.05$. Find the true mean
+        $\mu$ at which the power is exactly 0.90. Use $z_{0.05} = 1.645$ and
+        $z_{0.10} = 1.282$, and give your answer to two decimal places.
+      numeric:
+        value: 57.3175
+        tolerance: 0.005
+      hint: |
+        Power 0.90 means the cutoff sits 1.282 standard errors below the true mean.
+      answer: |
+        The cutoff is 54.1125, and $\mu = 54.1125 + 1.282 \times 2.5 \approx 57.32$.
+      solution: |
+        The standard error is $10/4 = 2.5$, so the test rejects when
+        $\bar x > 50 + 1.645 \times 2.5 = 54.1125$.
+
+        The power at $\mu$ is $P(\bar X > 54.1125) = P(Z > (54.1125 - \mu)/2.5)$.
+        For this to equal 0.90 you need
+
+        $$\frac{54.1125 - \mu}{2.5} = -1.282 \quad\Longrightarrow\quad \mu = 54.1125 + 3.205 = 57.3175$$
+
+        To two decimal places, $\mu = 57.32$. The test has 90% power only for
+        a true mean about 7 units above 50, about 2.9 standard errors. Any
+        smaller effect is detected less reliably.
+
+    - title: "Comparing tests with different significance levels"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [power, significance-level]
+      problem: |
+        Four tests use the same data and the same alternative.
+
+        | Test | Significance level | Power |
+        |---|---|---|
+        | A | 0.05 | 0.70 |
+        | B | 0.10 | 0.78 |
+        | C | 0.05 | 0.74 |
+        | D | 0.01 | 0.60 |
+
+        Which conclusion is justified?
+      choices:
+        - 'B is the best of the four, because its power is the highest.'
+        - 'C beats A, because both hold the same significance level and C has the higher power.'
+        - 'D is the worst of the four, because its power is the lowest.'
+        - 'A beats D, because A has the higher power.'
+      correct: [B]
+      hint: |
+        A power comparison only means something between tests with the same false-alarm rate.
+      answer: |
+        B. Only A and C share a significance level, and C has more power.
+      solution: |
+        A higher significance level buys power by allowing more false alarms,
+        so tests at different levels cannot be ranked by power alone.
+
+        - A and C both have $\alpha = 0.05$, and C has power 0.74 against 0.70,
+          so C is the better test. The second choice is right.
+        - B's extra power comes partly from its 10% false-alarm rate.
+        - D's low power comes partly from its strict 1% rate.
+        - A and D differ in level, so A's higher power is not a fair win.
+
+    - title: "The best rule for detecting a biased coin with eight tosses"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [likelihood-ratio, binomial, power]
+      problem: |
+        A coin is either fair ($H_0$) or has $P(\text{head}) = 2/3$ ($H_1$).
+        You toss it 8 times and let $X$ be the number of heads.
+
+        1. Show that the likelihood ratio
+           $P(X = x \mid H_1)/P(X = x \mid H_0)$ equals $2^{8 + x}/3^8$, and
+           explain why the best rule rejects for large $x$.
+        2. Find the rule "reject when $X \ge c$" with the largest false-alarm
+           rate that does not exceed 0.05.
+        3. Find its power.
+      hint: |
+        Under $H_0$, $P(X \ge 7) = 9/256$ and $P(X \ge 6) = 37/256$.
+      answer: |
+        The ratio grows with $x$, so the rule is $X \ge 7$, with false-alarm rate $9/256 \approx 0.035$ and power $1280/6561 \approx 0.195$.
+      solution: |
+        **Part 1.** The factor $\binom8x$ cancels:
+
+        $$\frac{(2/3)^x(1/3)^{8 - x}}{(1/2)^8} = \frac{2^x}{3^8} \times 2^8 = \frac{2^{8 + x}}{3^8}$$
+
+        Each extra head doubles the ratio, so the outcomes that favour $H_1$
+        most are those with the most heads. The best rule rejects for large
+        $x$.
+
+        **Part 2.** Under $H_0$,
+        $P(X \ge 7) = (\binom87 + \binom88)/256 = 9/256 \approx 0.035$, and
+        $P(X \ge 6) = (28 + 8 + 1)/256 = 37/256 \approx 0.145$. The rule
+        $X \ge 6$ exceeds 0.05, so the rule is $X \ge 7$.
+
+        **Part 3.** Under $H_1$,
+
+        $$P(X \ge 7) = 8\left(\tfrac23\right)^7\tfrac13 + \left(\tfrac23\right)^8 = \frac{8 \times 128 + 256}{6561} = \frac{1280}{6561} \approx 0.195$$
+
+        The best rule catches this biased coin only about one time in five.
+        Eight tosses are too few to tell $p = 2/3$ from $p = 1/2$ reliably, and
+        the false-alarm rate cannot reach 0.05 exactly: it jumps from 0.035 to
+        0.145.
+
+    - title: "Writing hypotheses and a rejection rule for bulb lifetimes"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [hypotheses, one-sided-test, critical-value]
+      problem: |
+        A company claims its bulbs last 1000 hours on average. A consumer
+        group suspects they last less. Lifetimes have known standard
+        deviation 120 hours, and the group tests 36 bulbs at $\alpha = 0.05$.
+        Write the hypotheses and the rejection rule in terms of $\bar x$.
+        Use $z_{0.05} = 1.645$.
+      hint: |
+        The suspicion is a shortfall, so the rule rejects for small $\bar x$.
+      answer: |
+        $H_0: \mu = 1000$ against $H_1: \mu < 1000$. Reject when $\bar x < 967.1$ hours.
+      solution: |
+        The claim is the null, $H_0: \mu = 1000$. The suspicion is the
+        alternative, $H_1: \mu < 1000$, a one-sided test downwards.
+
+        The standard error is $120/\sqrt{36} = 20$. The rule rejects when
+        $Z < -1.645$, that is when
+
+        $$\bar x < 1000 - 1.645 \times 20 = 967.1$$
+
+        A sample mean below 967.1 hours would be evidence that the bulbs fall
+        short of the claim, at a 5% false-alarm rate.
+
+    - title: "Power of a one-sided rule at three true means"
+      type: mcq
+      difficulty: 3
+      style: isc
+      topics: [power, one-sided-test, significance-level]
+      problem: |
+        A test of $H_0: \mu = 50$ against $H_1: \mu > 50$ rejects when
+        $\bar x > 53.29$, and the standard error is 2. What is the rejection
+        probability when the true mean is 48, 50, and 53.29, in that order?
+      choices:
+        - 'About 0.95, 0.05, and 0.5.'
+        - 'About 0.05, 0.05, and 0.5.'
+        - 'About 0.004, 0.05, and 0.5.'
+        - 'About 0.004, 0.05, and 0.95.'
+      correct: [C]
+      hint: |
+        At a true mean equal to the cutoff, $\bar X$ is as likely to fall above it as below.
+      answer: |
+        C. The values are $P(Z > 2.645) \approx 0.004$, $0.05$, and $0.5$.
+      solution: |
+        - At $\mu = 48$: $P(\bar X > 53.29) = P(Z > (53.29 - 48)/2) = P(Z > 2.645) \approx 0.004$.
+        - At $\mu = 50$: $P(Z > 1.645) = 0.05$, the false-alarm rate.
+        - At $\mu = 53.29$: $P(Z > 0) = 0.5$.
+
+        B assumes the rejection rate cannot fall below $\alpha$, but when the
+        true mean is below 50 the one-sided test rejects even less often than
+        under $H_0$. A puts 0.95, the chance of not rejecting when
+        $\mu = 50$, in place of the rejection rate at 48. D
+        confuses the power at the cutoff with a high power: a true mean
+        exactly at the cutoff is detected only half the time.
