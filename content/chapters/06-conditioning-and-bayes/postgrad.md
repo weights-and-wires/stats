@@ -144,11 +144,11 @@ near the poles.
 
 Now use the sphere's rotational symmetry: relabel this same meridian as the
 equator of a rotated coordinate system, with a new pole sitting on the
-original equator. Approaching it as a thin band of the new longitude and
-taking the same limit gives, in the new colatitude, a distribution
-proportional to the sine of the new colatitude — but the new colatitude
-measures position along the meridian by arc length from the new pole, which
-is a uniform parametrisation of the circle. The same great circle, approached
+original equator. Approach it this time as a thin band of the new colatitude,
+$\{|\varphi' - \pi/2| < \varepsilon\}$, and take the same limit. Across that
+band the factor $\sin\varphi'$ is close to 1 at every new longitude
+$\theta'$, so the limit is uniform in $\theta'$, and $\theta'$ measures
+position along the circle by arc length. The same great circle, approached
 through two different but equally natural limiting sequences, yields two
 different conditional distributions when both are expressed in the circle's
 own arc-length coordinate: one uniform, one weighted by a sine factor.

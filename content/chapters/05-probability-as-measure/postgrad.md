@@ -78,8 +78,9 @@ The fix restricts $\mathcal{F}$ to a $\sigma$-field that excludes $V$ and sets
 like it, such as the Borel sets, or their completion under $P$. Lebesgue
 measure is the extension of ordinary length to that restricted, but still very
 large, $\sigma$-field, and it is the measure a uniform distribution on
-$[0,1]$ uses. Casella and Berger §1.2 gives the construction in full; the
-outline above is the argument's load-bearing step.
+$[0,1]$ uses. Durrett's *Probability: Theory and Examples*, Appendix A.2,
+and Tao's *An Introduction to Measure Theory*, §1.2.3, give the construction
+in full; the outline above is the argument's load-bearing step.
 
 ## Building a measure: extension and uniqueness
 
@@ -152,7 +153,7 @@ before any calculation identifies which.
 
 ## Where the conditions bite
 
-**Independence, not merely disequal events, drives the second Borel-Cantelli
+**Independence, not a divergent sum alone, drives the second Borel-Cantelli
 half.** The counterexample above, a single repeated event, shows the divergent
 sum alone guarantees nothing without it. Real applications, such as showing a
 random walk returns to the origin infinitely often, verify independence of the
@@ -160,10 +161,11 @@ relevant events explicitly rather than assuming divergence suffices.
 
 **The Carathéodory extension's uniqueness clause needs $\sigma$-finiteness.**
 Without it, two measures can agree on a generating field yet disagree on the
-$\sigma$-field it generates; counting measure and its double on an infinite
-set agree on the empty set and disagree everywhere else useful, and neither
-example is $\sigma$-finite in the relevant sense when the field is trivial
-enough. Every construction in this book, Lebesgue measure, any distribution
+$\sigma$-field it generates. On $\mathbb{Q}$, counting measure and twice
+counting measure give every nonempty set $(a, b] \cap \mathbb{Q}$ the value
+$\infty$, so they agree on the field those sets generate. A singleton lies in
+the generated $\sigma$-field and gets 1 from one and 2 from the other, and
+neither measure is $\sigma$-finite on the field. Every construction in this book, Lebesgue measure, any distribution
 with a density or a mass function, is $\sigma$-finite, so the clause is a
 standing assumption rather than a live risk, but it is a hypothesis, not a
 theorem.

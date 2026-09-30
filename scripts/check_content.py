@@ -710,6 +710,26 @@ def check_thread(report: Report, heads: list[tuple[str, dict]]) -> None:
             report.error(where, "leads_to is empty, and the thread breaks here")
 
 
+# A backslash that a tool read as an escape turns `\frac` into a form feed and
+# `\right` into a carriage return. KaTeX then fails on the page, so a control
+# character anywhere in a chapter file is an error. Tabs and newlines are fine.
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x0d\x0e-\x1f]")
+
+
+def check_control_characters(report: Report, directory: Path) -> None:
+    for path in sorted(directory.rglob("*")):
+        if path.suffix not in (".md", ".yaml") or not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text().split("\n"), start=1):
+            match = _CONTROL.search(line)
+            if match:
+                where = f"{path.relative_to(CHAPTERS)}:{number}"
+                report.error(
+                    where,
+                    f"control character {match.group()!r}; a backslash escape was probably lost",
+                )
+
+
 def main() -> int:
     if not CHAPTERS.is_dir():
         print("There is no content/chapters directory yet.")
@@ -740,6 +760,7 @@ def main() -> int:
             check_tier(report, directory, tier, head, demo_ids)
         check_problems(report, directory)
         check_deep(report, directory, demo_ids, chapter_slugs)
+        check_control_characters(report, directory)
 
     if not wanted:
         check_thread(report, heads)
