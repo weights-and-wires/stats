@@ -1,0 +1,142 @@
+{
+  "slug": "11-sampling-distributions",
+  "tier": "undergrad",
+  "title": "Sampling distributions",
+  "version": "5cb28b346f68",
+  "base_url": "https://stats-media.ifkash.dev/lectures/11-sampling-distributions/undergrad/5cb28b346f68/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 517.767,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Sampling distributions",
+      "start": 0.0,
+      "end": 8.1,
+      "slide": "slides/01-title.webp",
+      "notes": "Sampling distributions, derived. If a statistic is computed from random data, what is the statistic's own distribution?"
+    },
+    {
+      "id": "four-results",
+      "title": "Four results, one assumption",
+      "start": 8.1,
+      "end": 38.833,
+      "slide": "slides/02-four-results.webp",
+      "notes": "The school lecture stated four results without deriving any of them. This lecture derives all four, for exactly the case they were stated in: a sample of n independent draws from a normal population. The sample mean is normal. A scaled sample variance is chi-square. Replacing σ by S gives the t-distribution. And a ratio of two scaled variances gives F. The tools are moment generating functions, and one fact about independence.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "mean-by-mgf",
+      "title": "The sample mean, by moment generating functions",
+      "start": 38.833,
+      "end": 83.0,
+      "slide": "slides/03-mean-by-mgf.webp",
+      "notes": "Start from the moment generating function of one normal observation: the exponential of μ t plus a half σ² t². Independence turns the MGF of the sum into a product of n identical factors, so the exponent is multiplied by n. The mean is the sum divided by n, and dividing a variable by n divides the argument of its MGF by n. That leaves μ t plus a half σ² over n t². This is the MGF of a normal with mean μ and variance σ² over n. An MGF that exists near zero determines its distribution, so x̄ has exactly that distribution.",
+      "book_section": "s-the-exact-distribution-of-the-sample-mean"
+    },
+    {
+      "id": "mean-simulated",
+      "title": "What the result predicts",
+      "start": 83.0,
+      "end": 111.333,
+      "slide": "slides/04-mean-simulated.webp",
+      "notes": "Here is the prediction tested. The population is normal with mean 100 and standard deviation 4, and each sample has 16 observations. The result says x̄ is normal, centred on 100, with standard deviation 4 over root 16, which is 1. Draw samples, record each mean, and repeat thousands of times. The histogram of means settles onto exactly that curve.",
+      "book_section": "s-the-exact-distribution-of-the-sample-mean"
+    },
+    {
+      "id": "independence",
+      "title": "Why the mean and the variance are independent",
+      "start": 111.333,
+      "end": 154.367,
+      "slide": "slides/05-independence.webp",
+      "notes": "The school lecture used one fact without comment: for a normal population, x̄ and S² are independent. Here is the geometric reason. Write the sample as a vector in n dimensions. The mean is built from its component along the direction one, one, and so on. The deviations from the mean always sum to zero, so they lie in the hyperplane at right angles to that direction. S² is built only from those deviations. For a normal sample, coordinates along orthogonal directions are independent, so anything built from the deviations is independent of x̄. The postgraduate tier makes this precise as Cochran's theorem.",
+      "book_section": "s-independence-of-the-sample-mean-and-the-sample-variance"
+    },
+    {
+      "id": "chi-square",
+      "title": "Squared normals make a chi-square",
+      "start": 154.367,
+      "end": 183.067,
+      "slide": "slides/06-chi-square.webp",
+      "notes": "The chi-square distribution with k degrees of freedom is, by definition, the distribution of a sum of k squared independent standard normals. With one square it piles up near zero. Add more squares and it spreads out and moves right: its mean is k and its variance is 2k. Its MGF is one minus 2t, raised to the power minus k over 2, for t below a half. That MGF is all the next step needs.",
+      "book_section": "s-from-a-sum-of-squares-to-the-chi-square-distribution"
+    },
+    {
+      "id": "split-sum",
+      "title": "Splitting the sum of squares",
+      "start": 183.067,
+      "end": 229.1,
+      "slide": "slides/07-split-sum.webp",
+      "notes": "Now the sample variance. Add and subtract x̄ inside each squared deviation from μ, and the cross term vanishes, leaving this identity. Divide through by σ². The left side is a sum of n squared standard normals, so it is chi-square with n degrees of freedom. The last term is one squared standard normal: chi-square with one. Call the middle term U. U depends only on S², and S² is independent of x̄, so the MGFs on the right multiply. Solve for the MGF of U: it is one minus 2t to the minus n minus 1 over 2. So n minus 1 times S² over σ² is chi-square with n minus 1 degrees of freedom.",
+      "book_section": "s-from-a-sum-of-squares-to-the-chi-square-distribution"
+    },
+    {
+      "id": "lost-degree",
+      "title": "Where the lost degree of freedom goes",
+      "start": 229.1,
+      "end": 258.133,
+      "slide": "slides/08-lost-degree.webp",
+      "notes": "Where did the missing degree of freedom go? The deviations from x̄ always sum to zero. Using x̄ in place of the unknown μ imposes that one linear constraint, so only n minus 1 of the deviations are free. A simulation makes the difference visible. Twenty thousand normal samples of size 5 give this histogram. It matches chi-square with 4 degrees of freedom, not 5, and its average is close to 4.",
+      "book_section": "s-from-a-sum-of-squares-to-the-chi-square-distribution"
+    },
+    {
+      "id": "t-definition",
+      "title": "Building the t-distribution",
+      "start": 258.133,
+      "end": 298.7,
+      "slide": "slides/09-t-definition.webp",
+      "notes": "In practice σ is unknown, and replacing it by S no longer gives a normal statistic. Define the t-distribution with ν degrees of freedom as a standard normal divided by the square root of an independent chi-square over its degrees of freedom. Now rewrite the statistic by dividing top and bottom by σ over root n. The numerator is exactly Z. Under the root sits the chi-square with n minus 1 degrees of freedom, divided by n minus 1. The two are independent, because x̄ and S² are. So T has the t-distribution with n minus 1 degrees of freedom.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "t-tails",
+      "title": "Heavy tails, and the normal limit",
+      "start": 298.7,
+      "end": 334.6,
+      "slide": "slides/10-t-tails.webp",
+      "notes": "Because T divides a normal by an independent, fluctuating quantity, it takes extreme values more often than Z. When the denominator happens to be small, T is large. With few degrees of freedom the tails are heavy: for 3 degrees of freedom, T lands more than 2 from zero about 14 percent of the time. As ν grows, V over ν is an average of ν independent chi-square ones, so it converges to 1 by the law of large numbers. Dividing Z by something that converges to 1 sends t towards the standard normal.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "f-distribution",
+      "title": "The F-distribution, and t squared",
+      "start": 334.6,
+      "end": 375.933,
+      "slide": "slides/11-f-distribution.webp",
+      "notes": "The F-distribution with d1 and d2 degrees of freedom is the ratio of two independent chi-squares, each divided by its degrees of freedom. Comparing two independent normal samples uses it directly: each scaled sample variance is a chi-square over its degrees of freedom, so their ratio is F with n1 minus 1 and n2 minus 1. And t and F are not separate inventions. Square T, and the numerator Z² is chi-square with one degree of freedom. So T² follows F with 1 and ν degrees of freedom, and every two-sided t-test has an F-test computing the same thing.",
+      "book_section": "s-the-f-distribution-and-its-link-to-t"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and what breaks",
+      "start": 375.933,
+      "end": 418.033,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Four assumptions carried the derivations. First, the population is exactly normal. Second, the observations are independent, or the MGF of the sum is not a product. Third, x̄ and S² are independent, which holds for a normal population and fails in general. Fourth, the F comparison needs two independent samples. Here is the first assumption failing. Take samples of 10 from an exponential population and compute the scaled variance. The histogram is far more spread out than chi-square with 9 degrees of freedom. A test built on that chi-square rejects about 12 percent of the time instead of 5.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example",
+      "start": 418.033,
+      "end": 482.467,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "A machine's output is normal, targeted at 100 millimetres with σ equal to 4. A sample of 16 parts gives a mean of 102.1 and a standard deviation of 4.6. Treat σ as known, and Z is 2.1 over 1, which is 2.1, against a standard normal. Estimate σ by s instead, and T is 2.1 over 1.15, about 1.83, against t with 15 degrees of freedom. To check the spread, 15 times 4.6 squared over 16 is about 19.84, against chi-square with 15. Read the answers carefully. If σ really is 4, a Z of 2.1 is just past the two-sided cut-off of 1.96. With σ estimated, T at 1.83 sits inside t fifteen's cut-off of 2.131, and 19.84 is an ordinary value for chi-square with 15 degrees of freedom.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 482.467,
+      "end": 517.767,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. The MGF shows that x̄ is exactly normal, with variance σ² over n. Splitting a sum of squares shows that n minus 1 times S² over σ² is chi-square with n minus 1 degrees of freedom, independent of x̄. A normal over the root of an independent chi-square per degree of freedom gives t, and a ratio of two chi-squares gives F. Every step used a normal population. The next chapter asks why these results survive, approximately, when it is not.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

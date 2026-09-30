@@ -1,0 +1,133 @@
+{
+  "slug": "11-sampling-distributions",
+  "tier": "postgrad",
+  "title": "Sampling distributions",
+  "version": "8688861835f2",
+  "base_url": "https://stats-media.ifkash.dev/lectures/11-sampling-distributions/postgrad/8688861835f2/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 474.3,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Sampling distributions",
+      "start": 0.0,
+      "end": 8.3,
+      "slide": "slides/01-title.webp",
+      "notes": "Sampling distributions, as theorems. If a statistic is computed from random data, what is the statistic's own distribution?"
+    },
+    {
+      "id": "where-it-stops",
+      "title": "Where the undergraduate argument stops",
+      "start": 8.3,
+      "end": 43.533,
+      "slide": "slides/02-where-it-stops.webp",
+      "notes": "The undergraduate lecture reached the chi-square, t, and F results through a moment generating function argument and one asserted fact: that x̄ and S² are independent. That reaches the right formulas, but it leaves three questions open. Where do the degrees of freedom really come from? What is the recipe for a more complicated sum of squares, such as the ones in a linear model? And what is the exact distribution of a test statistic under an alternative, which a power calculation needs? This lecture answers all three.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "cochran",
+      "title": "Cochran's theorem",
+      "start": 43.533,
+      "end": 73.2,
+      "slide": "slides/03-cochran.webp",
+      "notes": "Here is the statement that generates the whole chapter. Take a vector of n independent standard normals, and split its squared length into k quadratic forms, each built from a symmetric matrix. Suppose the ranks of those matrices add up to exactly n. Then each quadratic form is chi-square, with degrees of freedom equal to its rank, and the forms are mutually independent. Degrees of freedom are ranks. Independence comes free.",
+      "book_section": "s-cochran-s-theorem"
+    },
+    {
+      "id": "cochran-proof",
+      "title": "The step that carries the proof",
+      "start": 73.2,
+      "end": 122.533,
+      "slide": "slides/04-cochran-proof.webp",
+      "notes": "One idea carries the proof. When the ranks add up to n, each matrix must be an orthogonal projection: it is idempotent, its eigenvalues are zero or one, and the subspaces the matrices project onto are mutually orthogonal. Rotate to an orthonormal basis adapted to those subspaces, and each quadratic form becomes a sum of r j squared coordinates. Now the key property of the normal: the standard normal vector is invariant under rotation. Its rotated coordinates are again independent standard normals, so each form is chi-square. Coordinates on orthogonal subspaces are independent, which gives the independence. Casella and Berger, section 5.3, writes out the full argument.",
+      "book_section": "s-cochran-s-theorem"
+    },
+    {
+      "id": "sample-variance",
+      "title": "The sample variance, in one statement",
+      "start": 122.533,
+      "end": 166.867,
+      "slide": "slides/05-sample-variance.webp",
+      "notes": "Apply the theorem to the sample variance. Standardise each observation and split the squared length with two matrices. The identity minus J over n projects onto the hyperplane orthogonal to the all-ones direction, and has rank n minus 1. Its quadratic form is the sum of squared deviations over σ². J over n projects onto the all-ones direction itself, with rank 1. The ranks sum to n, so the theorem hands back both results at once: the scaled sample variance is chi-square with n minus 1, independent of the squared standardised mean. The n minus 1 is nothing more mysterious than the dimension of that hyperplane.",
+      "book_section": "s-cochran-s-theorem"
+    },
+    {
+      "id": "t-density",
+      "title": "The t density, by a change of variables",
+      "start": 166.867,
+      "end": 204.033,
+      "slide": "slides/06-t-density.webp",
+      "notes": "The densities of t and F come from one change of variables. Start from the independent pair Z and V, and map it to T and V. Since z equals t times the root of v over ν, the Jacobian is the root of v over ν. Multiply the two densities and the Jacobian, and integrate the nuisance variable V out. Because a chi-square density is a Gamma density in disguise, the integrand is a Gamma kernel in v. The integral has a closed form, and what is left is the t density: a power of one plus t² over ν. Nothing is approximated anywhere.",
+      "book_section": "s-densities-of-t-and-f-by-transformation"
+    },
+    {
+      "id": "f-density",
+      "title": "The F density, and the normal limit of t",
+      "start": 204.033,
+      "end": 232.033,
+      "slide": "slides/07-f-density.webp",
+      "notes": "The F density comes out the same way. Map U and V to F and V, integrate V out against its chi-square density, and a Gamma integral again leaves a closed form. The t densities, meanwhile, approach the normal as ν grows. V over ν is an average of ν independent chi-square ones, so it converges in probability to 1. Slutsky's theorem then sends T to a standard normal in distribution.",
+      "book_section": "s-densities-of-t-and-f-by-transformation"
+    },
+    {
+      "id": "noncentral",
+      "title": "Off the null: noncentral chi-square",
+      "start": 232.033,
+      "end": 270.433,
+      "slide": "slides/08-noncentral.webp",
+      "notes": "Every result so far assumed the mean sits where the null hypothesis says. Under an alternative, the same statistics follow noncentral versions of the same families. If the normals have means μ i, the sum of squares is noncentral chi-square, with noncentrality λ equal to the sum of the squared means. Its mean is ν plus λ and its variance is 2 ν plus 4 λ. With 4 degrees of freedom and λ equal to 3, the mean moves from 4 to 7. Noncentral t and F come from the same constructions, with the central normal replaced by a shifted one.",
+      "book_section": "s-noncentral-distributions-and-statistical-power"
+    },
+    {
+      "id": "power",
+      "title": "Power of the one-sample t-test",
+      "start": 270.433,
+      "end": 317.833,
+      "slide": "slides/09-power.webp",
+      "notes": "Here is the payoff: an exact power calculation. Test μ equals μ nought against the one-sided alternative μ nought plus δ, with 16 observations and δ equal to half of σ. Under the null, the t statistic follows t with 15 degrees of freedom, and the 5 percent critical value is 1.753. Under the alternative it follows a noncentral t with 15 degrees of freedom and noncentrality δ root n over σ, which is 2. The power is the probability that this noncentral t exceeds 1.753: about 0.604. Software that reports power for a t-test is evaluating exactly this tail.",
+      "book_section": "s-noncentral-distributions-and-statistical-power"
+    },
+    {
+      "id": "order-statistics",
+      "title": "Order statistics need no normality",
+      "start": 317.833,
+      "end": 356.733,
+      "slide": "slides/10-order-statistics.webp",
+      "notes": "One exact sampling distribution needs no normality at all. For an i.i.d. sample from any continuous population, the k-th smallest value has this density. The combinatorial factor counts the ways to place k minus 1 observations below x, one at x, and n minus k above it. For a uniform population the order statistics are Beta distributed, as here for a sample of 5. For a normal population, F is Φ, which has no closed form, so normal order-statistic quantiles are computed numerically, unlike those of x̄ and S².",
+      "book_section": "s-the-sampling-distribution-of-order-statistics"
+    },
+    {
+      "id": "exponential",
+      "title": "Where the conditions bite: a skewed population",
+      "start": 356.733,
+      "end": 401.133,
+      "slide": "slides/11-exponential.webp",
+      "notes": "Without normality you get a different exact distribution, not an approximate one. For an exponential population the sum is exactly Gamma, so x̄ is Gamma distributed for every n, and never normal. Compute the t statistic for samples of 10 anyway, and compare it with t on 9 degrees of freedom. The simulated distribution is skewed to the left. It falls below minus 1.833 about 13 percent of the time and above plus 1.833 only about 1.4 percent of the time, where t promises 5 percent each. Using the t formula here computes the wrong probability, not an approximately right one.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "special-to-normal",
+      "title": "Two more conditions people forget",
+      "start": 401.133,
+      "end": 444.2,
+      "slide": "slides/12-special-to-normal.webp",
+      "notes": "Two more conditions bite. First, the independence of x̄ and S² is special to the normal family. It is a classical characterisation that independence across sample sizes forces normality, so there is no repair: a non-normal population needs a different exact argument or a large-sample one. Second, Cochran's theorem needs the quadratic forms fixed in advance. When the matrices depend on the data, as with estimated or unequal error variances in a linear model, the clean split into independent chi-squares is lost, and the exact F-tests rely on the homoscedastic, fixed-design case the theorem covers.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 444.2,
+      "end": 474.3,
+      "slide": "slides/13-where-next.webp",
+      "notes": "Here is what to keep. Cochran's theorem turns a sum of squares with ranks adding to n into independent chi-squares, and that is where n minus 1 comes from. The t and F densities follow from one change of variables and a Gamma integral. Power against a fixed alternative is an exact noncentral tail probability. And all of it is special to the normal family. The next chapter asks what survives, approximately, when the sample is large.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
