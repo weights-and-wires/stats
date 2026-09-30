@@ -1,0 +1,2320 @@
+school:
+  classwork:
+    - title: "Naming the confounder in a hospital staffing study"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [confounding, association-vs-causation]
+      problem: |
+        A hospital's records show that wards with more night nurses on duty
+        report more serious overnight incidents, on average, than wards with
+        fewer night nurses.
+
+        1. Name a confounder that could create this association without any
+           causal effect of nurse staffing on incidents.
+        2. Explain, in one or two sentences, how that confounder links both
+           variables.
+        3. Say what an experiment that randomly assigned night-nurse numbers
+           to wards would change about the comparison.
+      answer: |
+        Ward acuity (how sick the patients are) is a confounder: sicker wards
+        get more nurses and also have more incidents. Random assignment would
+        break the link between acuity and staffing, so a remaining difference
+        in incidents could be attributed to staffing.
+      solution: |
+        **The confounder.** Wards that house sicker patients are staffed more
+        heavily overnight, and sicker patients have more overnight incidents
+        whether or not staffing caused them. Ward acuity (or a close proxy such
+        as average triage score) is therefore a common cause of both the
+        staffing level and the incident count.
+
+        **How the link arises.** The association between nurse numbers and
+        incidents is real in the records, but it is the shared dependence on
+        acuity that produces it. Nothing in the raw comparison forces the
+        conclusion that adding a nurse creates an incident.
+
+        **What randomisation changes.** If night-nurse numbers were assigned by
+        a coin flip (or an equivalent random device), staffing would no longer
+        track acuity. Averaged over many wards, the high-staffing and
+        low-staffing groups would be alike on acuity and on every other
+        background factor. A remaining difference in incident rates would then
+        have nowhere to come from except the staffing assignment itself.
+    - title: "Recovery rates and the estimated treatment effect"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [estimated-effect, rates]
+      problem: |
+        In a randomised trial, 75 of 100 treated patients recover and 48 of
+        100 control patients recover.
+
+        1. Compute the recovery rate in each group.
+        2. Compute the estimated effect of treatment as the difference of
+           rates.
+
+        Enter the estimated effect to two decimal places.
+      numeric:
+        value: 0.27
+        tolerance: 0.005
+      answer: |
+        The rates are $0.75$ and $0.48$, so the estimated effect is $0.27$.
+      solution: |
+        **Rates.**
+
+        $$\hat p_{\text{treatment}} = \frac{75}{100} = 0.75, \qquad
+        \hat p_{\text{control}} = \frac{48}{100} = 0.48$$
+
+        **Estimated effect.**
+
+        $$\text{Estimated effect} = 0.75 - 0.48 = 0.27$$
+
+        Because assignment was randomised, the $0.27$ gap is an estimate of the
+        average causal effect of treatment on recovery, not merely an
+        observational association.
+    - title: "Simpson reversal in a physiotherapy clinic"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [simpsons-paradox, combined-rate, confounding]
+      problem: |
+        A clinic compares two physiotherapy protocols, A and B. Patients are
+        classed as mild or severe.
+
+        | | Protocol A | Protocol B |
+        |---|---|---|
+        | Mild | 45 / 50 improved | 160 / 200 improved |
+        | Severe | 90 / 150 improved | 20 / 40 improved |
+        | Combined | 135 / 200 improved | 180 / 240 improved |
+
+        1. Compute each of the six rates to three decimal places.
+        2. Say which protocol wins within each severity class, and which wins
+           overall.
+        3. Explain the reversal using the weights of mild and severe patients.
+      answer: |
+        Mild rates are $0.900$ (A) and $0.800$ (B); severe rates are $0.600$ (A)
+        and $0.500$ (B); combined rates are $0.675$ (A) and $0.750$ (B). Protocol
+        A wins both strata, but B wins overall because A treated a much higher
+        share of severe cases.
+      solution: |
+        **Rates.**
+
+        $$\hat p_{A,\text{mild}} = \frac{45}{50} = 0.900, \qquad
+        \hat p_{B,\text{mild}} = \frac{160}{200} = 0.800$$
+
+        $$\hat p_{A,\text{severe}} = \frac{90}{150} = 0.600, \qquad
+        \hat p_{B,\text{severe}} = \frac{20}{40} = 0.500$$
+
+        $$\hat p_{A,\text{combined}} = \frac{135}{200} = 0.675, \qquad
+        \hat p_{B,\text{combined}} = \frac{180}{240} = 0.750$$
+
+        **Who wins.** Protocol A beats B among mild patients ($0.900$ against
+        $0.800$) and among severe patients ($0.600$ against $0.500$). Combined,
+        B looks better ($0.750$ against $0.675$).
+
+        **Why the weights reverse the story.** Protocol A treated $150$ severe
+        patients out of $200$, so three-quarters of its caseload is the harder
+        group and its combined rate is pulled towards $0.600$. Protocol B
+        treated only $40$ severe patients out of $240$, so five-sixths of its
+        caseload is mild and its combined rate is pulled towards $0.800$.
+        Severity confounds protocol choice and improvement: the honest
+        comparison is the two rows, not the combined row.
+  homework:
+    - title: "Which study better supports a causal claim about a drug"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [randomisation, observational-study]
+      problem: |
+        Study R randomly assigns 400 patients to a new drug or a placebo.
+        Study O records 20{,}000 patients who chose their own treatment. Both
+        studies report a higher recovery rate on the new drug. Which statement
+        is best?
+      choices:
+        - "Study O is better evidence because its sample is fifty times larger."
+        - "The two studies are equally strong, because both report the same direction of association."
+        - "Study R is better evidence for a causal effect, because random assignment balances measured and unmeasured confounders on average."
+        - "Study O is better evidence once the analysts adjust for age, because age is the only possible confounder."
+      correct: [C]
+      hint: |
+        Size shrinks noise; it does not remove a confounder that sorted who got the drug.
+      answer: |
+        C. The randomised study supports a causal claim; the large observational study need not.
+      solution: |
+        Random assignment makes the treated and control groups alike, on
+        average, on every background factor — measured or not. A difference in
+        recovery then has nowhere to come from except the drug.
+
+        Study O's size makes its association precise, but patients who chose the
+        drug may have been healthier (or sicker) to begin with. That sorting
+        bias does not shrink as $n$ grows. Adjusting for age helps only if age
+        is the sole confounder; nothing in an observational design guarantees
+        that.
+
+        So C is the right reading. A confuses precision with lack of bias. B
+        treats any association as causal. D overclaims what adjustment can do.
+    - title: "Combined recovery rate from two wards"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [combined-rate, weighted-average]
+      problem: |
+        Ward 1 has $n_1 = 40$ patients with recovery rate $\hat p_1 = 0.85$.
+        Ward 2 has $n_2 = 60$ patients with recovery rate $\hat p_2 = 0.55$.
+
+        Compute the combined recovery rate across both wards. Enter the combined
+        rate to two decimal places.
+      numeric:
+        value: 0.67
+        tolerance: 0.005
+      hint: |
+        The combined rate is the weighted average $(n_1\hat p_1 + n_2\hat p_2)/(n_1+n_2)$.
+      answer: |
+        The combined rate is $0.67$.
+      solution: |
+        $$\hat p_{\text{combined}} = \frac{40 \times 0.85 + 60 \times 0.55}{40 + 60}
+        = \frac{34 + 33}{100} = 0.67$$
+
+        The combined rate is closer to $0.55$ than to $0.85$ because ward 2 is
+        larger. A common mistake is to average $0.85$ and $0.55$ as $0.70$ and
+        ignore the unequal group sizes.
+    - title: "Why a placebo and blinding matter"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [placebo, blinding, control-group]
+      problem: |
+        A clinic wants to test whether a new cream reduces reported itch. It
+        plans to give the cream to every patient who asks for help and to
+        compare their later itch scores with patients who never came in.
+
+        1. What is wrong with using patients who never came in as the only
+           comparison group?
+        2. Explain the role of a placebo cream in a redesign of the study.
+        3. Explain what blinding the patient (and, if possible, the scorer)
+           achieves.
+      answer: |
+        Patients who never came in differ systematically from those who sought
+        care, so the comparison confounds treatment with who seeks help. A
+        placebo keeps expectation the same in both arms. Blinding stops
+        patients and scorers from judging the treated arm more generously.
+      solution: |
+        **The broken comparison.** People who walk into the clinic already
+        differ from people who stay home: they may have worse itch, more
+        motivation to improve, or different habits. Comparing treated
+        clinic-goers with untreated stay-at-homes mixes the cream's effect with
+        that selection.
+
+        **Placebo.** Give half the clinic patients a cream identical in
+        appearance but with no active ingredient. Both groups then expect
+        treatment, so any remaining difference in itch scores cannot be blamed
+        on expectation alone.
+
+        **Blinding.** If patients know which cream is real, they may report
+        feeling better because they believe they should. If scorers know, they
+        may rate the real-cream patients more kindly. Blinding removes those
+        channels so the comparison isolates the cream's own effect.
+    - title: "Find the error in a fire-truck argument"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [confounding, find-the-error]
+      problem: |
+        An analyst argues: "Fires attended by more trucks show more damage on
+        average. Therefore each extra truck causes additional damage, and the
+        fire service should send fewer trucks." Which diagnosis is best?
+      choices:
+        - "The argument confuses a confounder (fire size) with a causal effect of truck count on damage."
+        - "The argument is sound: an association in the records is enough to prove causation."
+        - "The argument fails only because the sample of fires is too small; a larger observational study would fix it."
+        - "The argument fails only because damage was measured in pounds rather than in square metres."
+      correct: [A]
+      hint: |
+        Ask what common cause could send more trucks and also produce more damage.
+      answer: |
+        A. Fire size confounds truck count and damage; the argument reads that association as causation.
+      solution: |
+        Larger fires get more trucks dispatched and, separately, destroy more.
+        Fire size is a confounder. Comparing damage across truck counts is
+        largely comparing fire sizes, so it does not say what would happen if
+        you changed the number of trucks sent to one fixed fire.
+
+        B treats association as causation. C repeats the mistake that size cures
+        confounding. D invents a units problem that has nothing to do with the
+        causal claim.
+    - title: "Ice cream, drowning, and a third variable"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [confounding, association-vs-causation]
+      problem: |
+        City data show that months with higher ice-cream sales also have more
+        drowning deaths.
+
+        1. Name the confounder and sketch how it affects both series.
+        2. If the city banned ice-cream stalls near beaches, would you expect
+           drowning deaths to fall for that reason alone? Explain.
+      answer: |
+        Temperature (or summer season) drives both ice-cream sales and swimming,
+        and swimming carries the drowning risk. Banning stalls would cut sales
+        without removing the heat that sends people into the water, so drownings
+        need not fall.
+      solution: |
+        **Confounder.** Hot weather raises ice-cream sales and raises the number
+        of people swimming. Swimming, not ice cream, is what carries drowning
+        risk. Temperature is therefore a common cause of both recorded series.
+
+        **The ban.** Removing stalls changes ice-cream sales but leaves
+        temperature — and swimming — untouched. Absent some other link from
+        stalls to swimming, drownings should not fall merely because ice cream
+        became harder to buy. The association in the data was never a causal
+        path from cones to drownings.
+  practice:
+    - title: "What random assignment balances on average"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [randomisation]
+      problem: |
+        In a randomised controlled trial, each patient is assigned to treatment
+        or control by a fair coin flip. Which statement is correct?
+      choices:
+        - "The two groups end up identical on every measured covariate in every finite sample."
+        - "The coin flip balances measured covariates only; unmeasured ones can still differ systematically."
+        - "Averaged over many patients, the groups are alike on measured and unmeasured characteristics alike."
+        - "Randomisation guarantees that every individual patient has the same potential outcome under both arms."
+      correct: [C]
+      hint: |
+        Think about what a coin flip can and cannot know about a patient.
+      answer: |
+        C. Randomisation balances groups on average for every characteristic, seen or unseen.
+      solution: |
+        A coin flip does not favour sicker or healthier patients, young or old,
+        measured or not. Over many patients the two groups therefore match on
+        average on every background factor. A remaining outcome gap is then
+        attributable to treatment.
+
+        A overstates: a finite sample can still imbalance by chance. B wrongly
+        restricts the balance to measured covariates. D confuses group balance
+        with the fundamental problem that one patient reveals only one potential
+        outcome.
+    - title: "Estimated effect from a small RCT table"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [estimated-effect, rates]
+      problem: |
+        A trial assigns 80 patients to a new inhaler and 80 to standard care.
+        Recoveries: 56 on the inhaler and 40 on standard care.
+
+        Compute the estimated effect (inhaler rate minus standard-care rate).
+        Enter the difference to two decimal places.
+      numeric:
+        value: 0.20
+        tolerance: 0.005
+      hint: |
+        Compute each rate as successes over 80, then subtract.
+      answer: |
+        The estimated effect is $0.20$.
+      solution: |
+        $$\hat p_{\text{inhaler}} = \frac{56}{80} = 0.70, \qquad
+        \hat p_{\text{standard}} = \frac{40}{80} = 0.50$$
+
+        $$\text{Estimated effect} = 0.70 - 0.50 = 0.20$$
+
+        A common slip is to subtract the raw counts ($56 - 40 = 16$) instead of
+        the rates.
+    - title: "Observational study versus experiment"
+      type: mcq
+      difficulty: 1
+      style: isc
+      topics: [observational-study, randomisation]
+      problem: |
+        Which statement about observational studies is correct?
+      choices:
+        - "An observational study can never be useful evidence for any scientific claim."
+        - "An observational study can suggest hypotheses and rule some stories out, but cannot by itself rule out an unmeasured confounder the way randomisation can."
+        - "Once an observational study has more than 10{,}000 units, it is as conclusive about causation as a randomised trial."
+        - "Observational studies automatically balance treated and untreated groups on every confounder."
+      correct: [B]
+      hint: |
+        Separate what observation can do from what only random assignment forces.
+      answer: |
+        B. Observational studies are useful but cannot match randomisation's control of unmeasured confounding.
+      solution: |
+        Watching the world without assigning treatment can still rule out
+        impossible stories and motivate experiments. What it cannot do is force
+        the groups to be alike on factors nobody measured. That is exactly what
+        random assignment does.
+
+        A is too dismissive. C repeats the size-cures-bias mistake. D invents a
+        balance that observation does not create.
+    - title: "Weighted combined rate with unequal arms"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [combined-rate]
+      problem: |
+        In a two-site study, site A contributes $n_A = 50$ patients with recovery
+        rate $0.72$, and site B contributes $n_B = 150$ patients with recovery
+        rate $0.48$.
+
+        Enter the combined recovery rate to two decimal places.
+      numeric:
+        value: 0.54
+        tolerance: 0.005
+      hint: |
+        Weight each site's rate by its sample size, then divide by the total $n$.
+      answer: |
+        The combined rate is $0.54$.
+      solution: |
+        Weight each site's recovery rate by its sample size:
+
+        $$\hat p = \frac{50 \times 0.72 + 150 \times 0.48}{200}
+        = \frac{36 + 72}{200} = \frac{108}{200} = 0.54$$
+
+        Site B contributes three times as many patients as site A, so the
+        combined rate sits closer to $0.48$ than to $0.72$. Averaging $0.72$ and
+        $0.48$ as equals would wrongly give $0.60$.
+    - title: "Which variables are confounders in a tutoring programme"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [confounding]
+      problem: |
+        A school offers optional after-school tutoring. Students who attend have
+        higher end-of-year maths scores. Which of the following, if true, would
+        be confounders of the tutoring–score association? Select all that apply.
+      choices:
+        - "The colour of the tutoring classroom walls, which has no link to who attends or to scores."
+        - "Prior maths ability, which makes a student both more likely to seek tutoring and more likely to score highly anyway."
+        - "Parental encouragement, which pushes students into tutoring and also supports homework at home."
+        - "A student's score on the end-of-year exam itself, recorded after tutoring ends."
+      correct: [B, C]
+      hint: |
+        A confounder must affect both the putative cause and the putative effect.
+      answer: |
+        B and C.
+      solution: |
+        Prior ability and parental encouragement each affect both uptake of
+        tutoring and later scores, so each opens a non-causal path between
+        tutoring and scores. Those are choices B and C.
+
+        Wall colour (A) affects neither uptake nor scores, so it is irrelevant.
+        The end-of-year score (D) is the outcome (or a copy of it), not a common
+        cause sitting upstream of both tutoring and the outcome.
+    - title: "Reading a small confounding table"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [data-interpretation, confounding]
+      problem: |
+        A city compares two road-safety campaigns. Accidents after the campaign
+        are counted in wet and dry months.
+
+        | | Campaign P | Campaign Q |
+        |---|---|---|
+        | Dry months | 12 accidents in 40 months | 20 accidents in 80 months |
+        | Wet months | 30 accidents in 60 months | 8 accidents in 20 months |
+
+        1. Compute the accident rate per month for each campaign in dry months
+           and in wet months.
+        2. Compute each campaign's overall accident rate per month.
+        3. Which campaign looks safer within each weather class, and which looks
+           safer overall? Name the confounder.
+      answer: |
+        Dry rates: P $0.30$, Q $0.25$. Wet rates: P $0.50$, Q $0.40$. Overall: P
+        $0.42$, Q $0.28$. Q looks safer in both classes and overall here; weather
+        still confounds because P ran in a wetter mix of months.
+      solution: |
+        **Within weather.**
+
+        $$\text{Dry: } \frac{12}{40} = 0.30 \text{ (P)}, \quad \frac{20}{80} = 0.25 \text{ (Q)}$$
+
+        $$\text{Wet: } \frac{30}{60} = 0.50 \text{ (P)}, \quad \frac{8}{20} = 0.40 \text{ (Q)}$$
+
+        Q has the lower rate in both rows.
+
+        **Overall.**
+
+        $$\text{P: } \frac{12+30}{40+60} = \frac{42}{100} = 0.42, \qquad
+        \text{Q: } \frac{20+8}{80+20} = \frac{28}{100} = 0.28$$
+
+        Q still looks safer overall. The warning remains: P spent $60$ of $100$
+        months wet, while Q spent only $20$ of $100$ months wet. Weather is a
+        confounder of campaign and accidents; always check the stratified rates
+        before trusting a combined comparison, even when the combined ranking
+        happens to agree.
+    - title: "Control group purpose"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [control-group]
+      problem: |
+        Why does a fair drug trial need a control group?
+      choices:
+        - "So that every patient receives the new drug as quickly as possible."
+        - "So that the trial can avoid using a placebo under any circumstances."
+        - "So that the sample size is automatically large enough for any effect."
+        - "So that improvement caused by the drug can be separated from improvement that would have happened anyway."
+      correct: [D]
+      hint: |
+        Ask what you would miss if everyone received the new drug.
+      answer: |
+        D. The control arm shows the baseline recovery you must beat.
+      solution: |
+        Many patients improve with time, care, or expectation alone. Without a
+        concurrent control arm, you cannot tell that background improvement from
+        an effect of the drug. D states that purpose.
+
+        A abolishes the comparison. B confuses control groups with placebos (a
+        control can be standard care). C confuses design with sample size.
+    - title: "Effect size when both arms improve"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [estimated-effect]
+      problem: |
+        Before a campaign, 30 of 100 surveyed drivers wore seatbelts. After a
+        randomised city-level campaign in the treated cities, 58 of 100 surveyed
+        drivers wore seatbelts, while in untreated control cities the figure rose
+        to 42 of 100.
+
+        Enter the estimated campaign effect as the difference of the two
+        post-campaign rates (treated minus control), to two decimal places.
+      numeric:
+        value: 0.16
+        tolerance: 0.005
+      hint: |
+        Use only the post-campaign rates in the two randomised arms; the shared background rise cancels in the difference.
+      answer: |
+        The estimated effect is $0.16$.
+      solution: |
+        $$\hat p_{\text{treated}} = \frac{58}{100} = 0.58, \qquad
+        \hat p_{\text{control}} = \frac{42}{100} = 0.42$$
+
+        $$\text{Estimated effect} = 0.58 - 0.42 = 0.16$$
+
+        Both arms rose from the pre-campaign baseline of $0.30$, but the
+        randomised comparison isolates the extra $0.16$ attributable to the
+        campaign. Subtracting $0.58 - 0.30 = 0.28$ would credit the campaign with
+        the shared background rise as well.
+    - title: "Bigger observational samples and bias"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [observational-study, confounding]
+      problem: |
+        An observational study of a diet supplement is biased because healthier
+        people choose to take it. The investigators enrol ten times as many
+        volunteers. What happens to that bias?
+      choices:
+        - "The bias is essentially unchanged: size reduces noise, not confounding."
+        - "The bias shrinks by a factor of about $\\sqrt{10}$, like a standard error."
+        - "The bias disappears once $n$ exceeds 1{,}000."
+        - "The bias reverses sign when the sample grows."
+      correct: [A]
+      hint: |
+        Separate the sampling variability of an estimate from a systematic sorting of who gets treated.
+      answer: |
+        A. Confounding bias does not shrink with $n$.
+      solution: |
+        Random noise in an average falls like $1/\sqrt{n}$. A confounder that
+        systematically sorts healthier people into the supplement arm shifts the
+        estimate by roughly the same amount no matter how many volunteers you
+        add. A is the right statement.
+
+        B confuses bias with a standard error. C invents a sample-size threshold
+        for causality. D has no basis in the design.
+    - title: "Mild-disease recovery-rate gap between two drugs"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [rates, estimated-effect]
+      problem: |
+        Among patients with mild disease, 36 of 40 recover on drug D and 60 of
+        80 recover on drug E. Enter the difference of mild-disease recovery
+        rates (D minus E) to two decimal places.
+      numeric:
+        value: 0.15
+        tolerance: 0.005
+      hint: |
+        Compute $36/40$ and $60/80$, then subtract.
+      answer: |
+        The difference is $0.15$.
+      solution: |
+        $$\hat p_D = \frac{36}{40} = 0.90, \qquad \hat p_E = \frac{60}{80} = 0.75$$
+
+        $$0.90 - 0.75 = 0.15$$
+
+        Entering $36/40 - 60/80$ as a single fraction without simplifying each
+        rate first is fine algebraically, but the decimal $0.15$ is what the
+        site checks.
+    - title: "Blinding versus allocation concealment"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [blinding, randomisation]
+      problem: |
+        In two sentences each, distinguish:
+
+        1. Random assignment of patients to arms.
+        2. Blinding patients (and outcome assessors) to which arm they are in.
+
+        Say what kind of bias each one primarily guards against.
+      answer: |
+        Random assignment stops systematic sorting into arms (confounding at
+        baseline). Blinding stops expectation and assessment from differing by
+        arm after assignment (performance and detection bias).
+      solution: |
+        **Random assignment.** A coin flip (or equivalent) decides the arm
+        without regard to prognosis. That blocks doctors from sending sicker
+        patients to one arm, which is the classic confounding problem at
+        baseline.
+
+        **Blinding.** After assignment, patients who know they received the real
+        drug may report feeling better, and assessors who know may score them
+        more kindly. Blinding keeps knowledge of the arm from shaping behaviour
+        or measurement.
+
+        The two address different moments: who ends up in which group, versus
+        how outcomes are produced and recorded once groups exist.
+    - title: "When a combined rate misleads"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [simpsons-paradox, combined-rate]
+      problem: |
+        Invent your own $2 \times 2$ success-count table for treatments T1 and T2
+        across easy and hard cases such that:
+
+        - T1 has a strictly higher success rate than T2 in the easy stratum;
+        - T1 has a strictly higher success rate than T2 in the hard stratum;
+        - T2 has a strictly higher combined success rate than T1.
+
+        Give the four counts (successes and totals) and compute all six rates to
+        three decimal places.
+      answer: |
+        One such table is: easy T1 $45/50 = 0.900$, T2 $160/200 = 0.800$; hard T1
+        $90/150 = 0.600$, T2 $20/40 = 0.500$; combined T1 $0.675$, T2 $0.750$.
+      solution: |
+        Use unequal mixing of easy and hard cases. Give T1 mostly hard cases and
+        T2 mostly easy cases, while keeping T1 ahead inside each stratum:
+
+        | | T1 | T2 |
+        |---|---|---|
+        | Easy | $45/50 = 0.900$ | $160/200 = 0.800$ |
+        | Hard | $90/150 = 0.600$ | $20/40 = 0.500$ |
+        | Combined | $135/200 = 0.675$ | $180/240 = 0.750$ |
+
+        T1 wins both rows; T2 wins the combined column because $150/200 = 75\%$ of
+        T1's patients are hard, against only $40/240 \approx 17\%$ for T2. Any
+        table with the same qualitative imbalance works; the numbers above are
+        one concrete solution.
+    - title: "Placebo effect as a rival explanation"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [placebo]
+      problem: |
+        Patients given a new tablet report less pain than patients given nothing.
+        No randomisation and no placebo were used. Which rival explanation is
+        the placebo effect pointing at?
+      choices:
+        - "Patients who expected treatment may improve because of that expectation, even if the tablet is inactive."
+        - "The tablet must be chemically inert, so the study proves it does nothing."
+        - "Pain scores cannot be compared across patients under any design."
+        - "A larger observational sample would automatically remove expectation effects."
+      correct: [A]
+      hint: |
+        The placebo story is about expectation, not about chemistry alone.
+      answer: |
+        A. Expectation of treatment can improve reported pain on its own.
+      solution: |
+        Feeling that one is being treated can change reported pain. Without a
+        placebo arm, the open tablet's apparent benefit mixes pharmacology with
+        expectation. A names that rival story.
+
+        B overclaims inactivity. C denies all comparison. D again confuses size
+        with design.
+    - title: "Rate difference in a stratified hospital table"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [rates, data-interpretation]
+      problem: |
+        Among severe cases, hospital H records 42 recoveries out of 70 patients
+        on protocol R and 18 recoveries out of 40 patients on protocol S.
+
+        Enter the difference of severe-case recovery rates (R minus S) to three
+        decimal places.
+      numeric:
+        value: 0.150
+        tolerance: 0.0005
+      hint: |
+        Compute $42/70$ and $18/40$ exactly, then subtract.
+      answer: |
+        The difference is $0.150$.
+      solution: |
+        $$\hat p_R = \frac{42}{70} = 0.600, \qquad \hat p_S = \frac{18}{40} = 0.450$$
+
+        $$0.600 - 0.450 = 0.150$$
+
+        The value $0.150$ sits safely away from a three-decimal rounding
+        boundary. A common error is $42/70 - 18/40$ computed with truncated
+        intermediates such as $0.6 - 0.45$ written as $0.14$.
+    - title: "Matching a story to a design"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [randomisation, observational-study]
+      problem: |
+        Researchers cannot ethically assign people to smoke. They compare lung
+        outcomes among people who already smoke with those who do not, recording
+        age and occupation. What kind of study is this, and what is its main
+        causal limitation?
+      choices:
+        - "A randomised experiment whose only limitation is a small sample."
+        - "A blinded placebo trial, because occupation acts as a placebo."
+        - "A census of the whole population, so confounding is impossible."
+        - "An observational study that can still leave unmeasured confounders (for example, unrecorded genetic risk) unbalanced."
+      correct: [D]
+      hint: |
+        Nobody assigned smoking; adjustment helps only for the covariates you measured.
+      answer: |
+        D. It is observational and remains open to unmeasured confounding.
+      solution: |
+        Smoking status was not assigned by the researchers, so the study is
+        observational. Adjusting for age and occupation helps only with those
+        measured factors. An unmeasured common cause of smoking and lung
+        outcomes can still bias the comparison. D is correct.
+
+        A mislabels the design. B misuses the word placebo. C is false both as
+        a description and as a claim about confounding.
+    - title: "Explain why association is not causation here"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [association-vs-causation]
+      problem: |
+        Shoe size and reading test scores are positively associated among
+        primary-school children. In two or three sentences, give the confounder
+        and say what would happen to the association if you compared children of
+        the same age only.
+      answer: |
+        Age (or year group) is the confounder: older children have larger feet
+        and read better. Within a single age, the association should largely
+        vanish.
+      solution: |
+        Older children wear larger shoes and, separately, read more fluently.
+        Age drives both variables. Restricting to one age removes that common
+        cause, so shoe size should no longer predict reading. The raw
+        association was never evidence that bigger shoes cause better reading.
+    - title: "Find the error in a combined-rate calculation"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [combined-rate, find-the-error]
+      problem: |
+        An analyst is given $\hat p_1 = 0.90$ from $n_1 = 50$ and
+        $\hat p_2 = 0.60$ from $n_2 = 150$, and reports the combined rate as
+        $(0.90 + 0.60)/2 = 0.75$. What is wrong, and what is the correct
+        combined rate as an exact three-decimal value?
+      choices:
+        - "Nothing is wrong; equal weighting of rates is always correct, and the combined rate is $0.75$."
+        - "The analyst averaged rates instead of weighting by sample size; the correct combined rate is $0.675$."
+        - "The analyst should have multiplied the rates; the correct combined rate is $0.54$."
+        - "The analyst forgot to take square roots; the correct combined rate is $\\sqrt{0.75}$."
+      correct: [B]
+      hint: |
+        Combined rate $= (n_1\hat p_1 + n_2\hat p_2)/(n_1+n_2)$.
+      answer: |
+        B. The correct combined rate is $0.675$.
+      solution: |
+        $$\hat p = \frac{50 \times 0.90 + 150 \times 0.60}{200}
+        = \frac{45 + 90}{200} = 0.675$$
+
+        Equal averaging of rates ignores that the second group is three times
+        larger. Choice B states both the mistake and the corrected value.
+    - title: "Design features checklist"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [randomisation, placebo, blinding, control-group]
+      problem: |
+        Which of the following are standard design features that help a drug
+        trial support a causal claim about the drug itself? Select all that
+        apply.
+      choices:
+        - "Random assignment to drug versus control."
+        - "A control arm that receives a placebo identical in appearance."
+        - "Letting the most severe patients choose the new drug so that need is respected."
+        - "Keeping patients unaware of which arm they are in."
+      correct: [A, B, D]
+      hint: |
+        Ask which features stop sorting, expectation, and knowledge of the arm from explaining the result.
+      answer: |
+        A, B, and D.
+      solution: |
+        Randomisation balances baseline confounders. A placebo equalises
+        expectation. Blinding stops knowledge of the arm from shaping reports.
+        Letting the most severe patients choose the new drug reintroduces
+        confounding by severity, so C is not a feature that supports a clean
+        causal claim.
+    - title: "Two rates and one effect from raw counts"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [estimated-effect]
+      problem: |
+        In a randomised nutrition trial, 66 of 90 treated children reach a
+        healthy weight and 48 of 90 control children do.
+
+        Enter the estimated effect (treated rate minus control rate) to one
+        decimal place as a percentage point difference (for example, enter
+        $12.5$ for twelve and a half percentage points).
+      numeric:
+        value: 20.0
+        tolerance: 0.05
+      hint: |
+        Compute each percentage, then subtract; the answer is a percentage-point gap, not a fraction.
+      answer: |
+        The estimated effect is $20.0$ percentage points.
+      solution: |
+        $$\hat p_t = \frac{66}{90} = \frac{11}{15} \approx 0.7333 = 73.33\%$$
+
+        $$\hat p_c = \frac{48}{90} = \frac{8}{15} \approx 0.5333 = 53.33\%$$
+
+        $$\text{Effect} = 73.33\% - 53.33\% = 20.0 \text{ percentage points}$$
+
+        Equivalently, $(66-48)/90 = 18/90 = 0.20 = 20$ percentage points. Enter
+        $20.0$, not $0.2$.
+    - title: "Why doctors' choice of treatment confounds"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [confounding, observational-study]
+      problem: |
+        Surgeons tend to offer an aggressive operation to patients who look
+        strong enough to tolerate it, and a gentler procedure to frailer
+        patients. Observational records then show higher survival after the
+        aggressive operation.
+
+        1. Identify the confounder.
+        2. Explain why collecting more hospital years of the same
+           observational data will not remove the problem.
+        3. Describe, in outline, an ethical experiment that would answer the
+           causal question for patients who could tolerate either procedure.
+      answer: |
+        Frailty (or fitness for surgery) confounds procedure choice and
+        survival. More years of the same sorting leave the bias intact.
+        Randomising eligible patients between the two procedures, with consent,
+        would break the link between frailty and assignment.
+      solution: |
+        **Confounder.** Fitness for surgery affects which procedure is offered
+        and, separately, survival. Comparing survival by procedure therefore
+        compares different mixes of frailty.
+
+        **More data.** The sorting rule is part of clinical practice. Repeating
+        it for more years reproduces the same imbalance; precision rises, bias
+        stays.
+
+        **Ethical experiment.** Among patients for whom either procedure is
+        acceptable, randomly assign the aggressive or the gentle option (with
+        informed consent), and compare survival. Randomisation balances frailty
+        on average, so a remaining survival gap can be attributed to the
+        procedure.
+
+undergrad:
+  classwork:
+    - title: "ATE identification under random assignment"
+      type: proof
+      difficulty: 2
+      style: jam
+      topics: [average-treatment-effect, randomisation, consistency]
+      problem: |
+        Let $T \in \{0,1\}$ be a treatment indicator, let $Y(1)$ and $Y(0)$ be
+        potential outcomes, and write $Y = TY(1) + (1-T)Y(0)$. Assume
+        $T \perp (Y(1), Y(0))$.
+
+        Show that
+        $\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0] = \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)]$.
+        State exactly where randomisation is used.
+      answer: |
+        Consistency gives $\mathbb{E}[Y \mid T=t] = \mathbb{E}[Y(t) \mid T=t]$; independence
+        removes the conditioning on $T$; subtracting yields the ATE. Randomisation
+        is used only for $T \perp (Y(1), Y(0))$.
+      solution: |
+        **Treated arm.** By consistency, on $\{T=1\}$ we have $Y = Y(1)$, so
+
+        $$\mathbb{E}[Y \mid T=1] = \mathbb{E}[Y(1) \mid T=1]$$
+
+        **Independence.** Random assignment means $T \perp (Y(1), Y(0))$, hence
+        $T \perp Y(1)$, and conditioning on $T$ does not change the law of
+        $Y(1)$:
+
+        $$\mathbb{E}[Y(1) \mid T=1] = \mathbb{E}[Y(1)]$$
+
+        **Control arm.** The same steps give
+        $\mathbb{E}[Y \mid T=0] = \mathbb{E}[Y(0)]$.
+
+        **Subtract.** 
+
+        $$\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0] = \mathbb{E}[Y(1)] - \mathbb{E}[Y(0)]$$
+
+        which is the average treatment effect. Independence is the only place
+        randomisation enters; consistency is used to replace $Y$ by the relevant
+        potential outcome inside each arm.
+    - title: "Selection bias in the naive comparison"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [confounding, selection-bias, att]
+      problem: |
+        Without assuming independence of $T$ and $(Y(1), Y(0))$, decompose
+
+        $$\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0]$$
+
+        into the average treatment effect on the treated plus a selection-bias
+        term. Interpret each term in one sentence.
+      answer: |
+        The difference equals
+        $\bigl(\mathbb{E}[Y(1)\mid T=1]-\mathbb{E}[Y(0)\mid T=1]\bigr)$
+        plus
+        $\bigl(\mathbb{E}[Y(0)\mid T=1]-\mathbb{E}[Y(0)\mid T=0]\bigr)$: an ATT
+        plus the gap in untreated potential outcomes between the treated and
+        control groups.
+      solution: |
+        Start from consistency:
+        $\mathbb{E}[Y \mid T=1] = \mathbb{E}[Y(1) \mid T=1]$ and
+        $\mathbb{E}[Y \mid T=0] = \mathbb{E}[Y(0) \mid T=0]$. Add and subtract
+        $\mathbb{E}[Y(0) \mid T=1]$:
+
+        $$
+        \mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0]
+        = \bigl(\mathbb{E}[Y(1) \mid T=1] - \mathbb{E}[Y(0) \mid T=1]\bigr)
+          + \bigl(\mathbb{E}[Y(0) \mid T=1] - \mathbb{E}[Y(0) \mid T=0]\bigr).
+        $$
+
+        The first brace is the average effect of treatment on the treated. The
+        second is selection bias: it asks whether the units that got treated
+        would have had different untreated outcomes from the units that remained
+        controls. It is zero precisely when treatment assignment does not sort
+        on $Y(0)$.
+    - title: "Stratified adjustment for a bootcamp"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [stratification, confounding]
+      problem: |
+        A coding bootcamp's observational data, split by prior experience, are:
+
+        | Prior experience | Enrolled mean salary | Not enrolled mean | Difference |
+        |---|---|---|---|
+        | None ($50$ enrolled, $150$ not) | $55$ | $50$ | $5$ |
+        | Some ($150$ enrolled, $50$ not) | $75$ | $65$ | $10$ |
+
+        Using population weights $0.5$ and $0.5$ for the two experience levels,
+        compute the stratified estimate of the average treatment effect. Enter
+        that adjusted estimate to one decimal place.
+      numeric:
+        value: 7.5
+        tolerance: 0.05
+      answer: |
+        The stratified estimate is $7.5$.
+      solution: |
+        Within-stratum effects are $5$ and $10$. With equal population weights,
+
+        $$\hat\tau = 0.5 \times 5 + 0.5 \times 10 = 7.5$$
+
+        For contrast, the naive pooled means are
+
+        $$\bar y_1 = \frac{50\cdot 55 + 150\cdot 75}{200} = 70, \qquad
+        \bar y_0 = \frac{150\cdot 50 + 50\cdot 65}{200} = 53.75$$
+
+        so the naive gap is $16.25$, more than twice the adjusted figure. Prior
+        experience confounds enrolment and salary; stratification removes that
+        channel under ignorability given experience.
+  homework:
+    - title: "What positivity requires"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [positivity, propensity-score]
+      problem: |
+        Let $e(X) = P(T=1 \mid X)$. Which statement correctly describes positivity?
+      choices:
+        - "Positivity requires $0 < e(X) < 1$ for every covariate value that occurs, so both arms exist in each stratum."
+        - "Positivity requires $e(X) \\in \\{0,1\\}$ for every $X$, so treatment is deterministic given covariates."
+        - "Positivity requires that $T$ be independent of $X$."
+        - "Positivity is automatically true whenever ignorability holds."
+      correct: [A]
+      hint: |
+        Without overlap, there is no comparable unit in the other arm at that $X$.
+      answer: |
+        A. Every realised stratum needs a positive chance of each treatment.
+      solution: |
+        If some value of $X$ always receives treatment (or never does), the
+        conditional effect at that $X$ has no empirical comparison. Positivity
+        is exactly $0 < e(X) < 1$ on the support of $X$. It is separate from
+        ignorability: you can have unconfoundedness in a stratum that still
+        lacks overlap. A is correct; B states the opposite; C confuses
+        positivity with independence of $T$ and $X$; D conflates two assumptions.
+    - title: "Collider bias in a drug study"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [collider, adjustment]
+      problem: |
+        A drug $T$ and an underlying disease severity $U$ both affect a side-effect
+        symptom $S$. Severity $U$ also affects the clinical outcome $Y$. An analyst
+        regresses $Y$ on $T$ and $S$ together, hoping that adjusting for $S$
+        "controls for severity".
+
+        Explain why conditioning on $S$ can make the estimate of the effect of $T$
+        on $Y$ worse. Use the language of colliders.
+      answer: |
+        $S$ is a collider on the path $T \to S \leftarrow U \to Y$. Conditioning on
+        $S$ opens that path and induces a non-causal association between $T$ and
+        $Y$ via $U$, manufacturing bias rather than removing it.
+      solution: |
+        Severity $U$ and treatment $T$ are two causes of the side-effect $S$, so
+        $S$ is a collider on $T \to S \leftarrow U$. In the absence of conditioning,
+        that path is blocked. Conditioning on $S$ (by regression, stratification,
+        or sample restriction) unblocks it: among patients with a fixed symptom
+        level, learning that someone took the drug is informative about their
+        severity, and severity drives $Y$. The regression coefficient on $T$ then
+        mixes the true effect of $T$ on $Y$ with this induced association through
+        $U$. Adjusting for a collider is not a substitute for adjusting for the
+        confounder $U$.
+    - title: "Naive versus stratified salary gap"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [stratification, confounding]
+      problem: |
+        A coding bootcamp's observational data, split by prior experience, are:
+
+        | Prior experience | Enrolled mean salary | Not enrolled mean | $n$ enrolled | $n$ not |
+        |---|---|---|---|---|
+        | None | $55$ | $50$ | $50$ | $150$ |
+        | Some | $75$ | $65$ | $150$ | $50$ |
+
+        Compute the naive (unadjusted) difference of mean salaries between
+        enrolled and not enrolled. Enter that naive difference to two decimal
+        places.
+      numeric:
+        value: 16.25
+        tolerance: 0.005
+      hint: |
+        First form the pooled mean among enrolled and among not enrolled, weighting by the stratum sizes inside each arm.
+      answer: |
+        The naive difference is $16.25$.
+      solution: |
+        $$\bar y_{\text{enrolled}} = \frac{50\cdot 55 + 150\cdot 75}{200} = 70$$
+
+        $$\bar y_{\text{not}} = \frac{150\cdot 50 + 50\cdot 65}{200} = 53.75$$
+
+        $$70 - 53.75 = 16.25$$
+
+        Experience both raises salary and raises enrolment probability, so the
+        naive gap mixes the bootcamp's effect with the confounder. Enter
+        $16.25$, not the stratified $7.5$.
+    - title: "Ignorability given covariates"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [ignorability, propensity-score]
+      problem: |
+        State the ignorability assumption $(Y(1), Y(0)) \perp T \mid X$ in words,
+        and explain in two sentences why adjusting for the propensity score
+        $e(X) = P(T=1 \mid X)$ removes as much confounding bias as adjusting for
+        the whole of $X$, when ignorability given $X$ holds.
+      answer: |
+        Ignorability says that, within levels of $X$, treatment is as good as
+        randomly assigned. Rosenbaum–Rubin: if potential outcomes are
+        independent of $T$ given $X$, they are independent of $T$ given $e(X)$,
+        so matching or stratifying on $e(X)$ balances the full covariate
+        distribution relevant to confounding.
+      solution: |
+        **Ignorability.** Conditional on the observed covariates $X$, treatment
+        assignment carries no further information about the potential outcomes.
+        Within each $X$-stratum, the treated/control contrast identifies the
+        conditional ATE.
+
+        **Propensity score.** Rosenbaum and Rubin (1983) show that
+        $(Y(1), Y(0)) \perp T \mid X$ implies
+        $(Y(1), Y(0)) \perp T \mid e(X)$. All confounding information in $X$ that
+        matters for treatment probabilities is summarised by $e(X)$. Adjusting
+        for that scalar therefore blocks the same confounding paths that
+        adjusting for the whole vector $X$ would block, which is valuable when
+        $X$ is high-dimensional and fine strata are sparse.
+    - title: "SUTVA failure in a vaccine trial"
+      type: mcq
+      difficulty: 2
+      style: cmi
+      topics: [sutva, interference]
+      problem: |
+        In a vaccine trial, vaccinated people reduce transmission to
+        unvaccinated people in the same community. Which assumption is violated,
+        and why does that matter for reading $Y_i(t)$ as unit $i$'s potential
+        outcome under treatment $t$?
+      choices:
+        - "Positivity is violated because everyone eventually gets infected."
+        - "Ignorability is violated because the vaccine is randomised."
+        - "Consistency is strengthened by interference, so the ATE is easier to estimate."
+        - "No interference (part of SUTVA) is violated: unit $i$'s outcome depends on other units' vaccination status, so a single $Y_i(t)$ is not well-defined as a function of $i$'s treatment alone."
+      correct: [D]
+      hint: |
+        Ask whether one person's potential outcome depends only on that person's own assignment.
+      answer: |
+        D. Interference breaks the stable-unit mapping from own treatment to own outcome.
+      solution: |
+        SUTVA requires that unit $i$'s potential outcomes depend only on $i$'s
+        own treatment, not on the treatments of others, and that treatment has
+        no hidden versions. Transmission spillovers make $i$'s infection risk
+        depend on neighbours' vaccination, so the notation $Y_i(t)$ as a
+        function of $t = T_i$ alone is inadequate. D is correct.
+
+        A mislabels the problem as positivity. B gets ignorability backwards.
+        C is false: interference complicates, rather than simplifies,
+        identification.
+  practice:
+    - title: "Fundamental problem of causal inference"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [potential-outcomes, fundamental-problem]
+      problem: |
+        For a single unit with potential outcomes $Y(1)$ and $Y(0)$, which
+        statement is correct?
+      choices:
+        - "Both $Y(1)$ and $Y(0)$ are observable if the sample is large enough."
+        - "Neither potential outcome is ever related to the observed outcome $Y$."
+        - "Exactly one of $Y(1)$ and $Y(0)$ is observed, so the individual treatment effect is not identified from that unit's data alone."
+        - "The individual effect $Y(1)-Y(0)$ equals the average treatment effect automatically."
+      correct: [C]
+      hint: |
+        Consistency observes $Y(T)$ only.
+      answer: |
+        C. One unit reveals one potential outcome, never both.
+      solution: |
+        Consistency sets $Y = Y(T)$. Whichever treatment realised, the other
+        potential outcome remains counterfactual. No amount of repeated
+        measurement of that same realised path reveals the missing one. Hence
+        the individual effect is not identified from that unit alone; averages
+        across units are what become learnable under further assumptions. C is
+        correct.
+    - title: "Propensity in two strata"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [propensity-score]
+      problem: |
+        Among $100$ patients with $X=0$, $20$ receive treatment. Among $100$
+        patients with $X=1$, $80$ receive treatment. Enter the propensity score
+        $e(1) = P(T=1 \mid X=1)$ to two decimal places.
+      numeric:
+        value: 0.80
+        tolerance: 0.005
+      hint: |
+        The propensity score is the stratum-specific treatment probability.
+      answer: |
+        $e(1) = 0.80$.
+      solution: |
+        The propensity score is the conditional probability of treatment given
+        covariates. At $X=1$,
+
+        $$e(1) = P(T=1 \mid X=1) = \frac{80}{100} = 0.80$$
+
+        Likewise $e(0) = 20/100 = 0.20$. Enter $0.80$ for $e(1)$, not the
+        marginal treatment rate $(20+80)/200 = 0.50$, which averages across
+        strata and hides the imbalance.
+    - title: "When regression adjustment identifies the ATE"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [regression-adjustment, ignorability]
+      problem: |
+        An analyst fits $\mathbb{E}[Y \mid T, X] = \beta_0 + \beta_1 T + \beta_2^\top X$
+        and reports $\hat\beta_1$ as the average treatment effect.
+
+        State two assumptions under which this reading is justified, and one
+        concrete way the reading can fail even if ignorability given $X$ holds.
+      answer: |
+        Need ignorability given $X$ and a correctly specified conditional mean
+        (including correct handling of effect heterogeneity). Failure mode: a
+        treatment effect that varies with $X$ in a way the linear specification
+        cannot represent, so $\beta_1$ is not the ATE.
+      solution: |
+        **When it works.** If $(Y(1), Y(0)) \perp T \mid X$ and the linear model
+        correctly captures $\mathbb{E}[Y \mid T, X]$, then $\beta_1$ equals the
+        ATE (or a weighted version of the conditional effects that matches the
+        ATE under the usual saturated-in-$T$ reading with correct controls).
+
+        **How it fails under ignorability.** Suppose the true conditional
+        effects vary sharply with $X$ but the fitted model forces a constant
+        $\beta_1$ with only additive $X$ terms. Then $\hat\beta_1$ estimates a
+        projection that need not equal $\mathbb{E}[Y(1)-Y(0)]$, even though
+        every $X$-stratum contrast would have been causal. Functional-form
+        error is a distinct failure from confounding.
+    - title: "Blocking versus complete randomisation"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [blocking, experimental-design]
+      problem: |
+        Why can blocking on a prognostic variable before randomising reduce the
+        variance of the estimated treatment effect relative to a single coin flip
+        across the whole sample?
+      choices:
+        - "Comparisons are made within blocks of similar units, so between-block outcome variation is removed from the treatment contrast."
+        - "Blocking creates dependence between potential outcomes and treatment, which shrinks bias to zero."
+        - "Blocking replaces randomisation, so no coin flips are needed inside blocks."
+        - "Blocking guarantees positivity in every observational stratum of every covariate."
+      correct: [A]
+      hint: |
+        Analogy: stratified sampling removes between-stratum variation from the variance of a mean.
+      answer: |
+        A. Within-block randomisation removes between-block noise from the contrast.
+      solution: |
+        Units that share a block are already alike on the blocking factor.
+        Randomising inside the block and contrasting within it means
+        between-block differences in baseline outcome do not inflate the
+        variance of the estimated effect. A states that mechanism.
+
+        B confuses variance reduction with bias. C is false: you still randomise
+        inside blocks. D confuses design with observational positivity.
+    - title: "ATT and selection bias numerically"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [att, selection-bias]
+      problem: |
+        Suppose $\mathbb{E}[Y(1) \mid T=1] = 12$, $\mathbb{E}[Y(0) \mid T=1] = 8$,
+        and $\mathbb{E}[Y(0) \mid T=0] = 5$. Enter the selection-bias term
+        $\mathbb{E}[Y(0) \mid T=1] - \mathbb{E}[Y(0) \mid T=0]$ as an integer.
+      numeric:
+        value: 3
+        tolerance: 0
+      hint: |
+        Subtract the two untreated conditional expectations.
+      answer: |
+        The selection-bias term equals $3$.
+      solution: |
+        $$8 - 5 = 3$$
+
+        The ATT is $12 - 8 = 4$, and the naive contrast is
+        $\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0] = 12 - 5 = 7 = 4 + 3$.
+        Enter the bias term $3$, not the naive $7$ or the ATT $4$.
+    - title: "Find the error in an adjustment argument"
+      type: mcq
+      difficulty: 3
+      style: cmi
+      topics: [collider, find-the-error]
+      problem: |
+        Claim: "If a variable $W$ is correlated with both treatment $T$ and
+        outcome $Y$, then adjusting for $W$ always reduces confounding bias."
+        Which diagnosis is best?
+      choices:
+        - "The claim is true: correlation with $T$ and $Y$ is the definition of a confounder."
+        - "The claim is false only because one must also divide by the propensity score."
+        - "The claim is true whenever $W$ is binary."
+        - "The claim is false: $W$ might be a collider (or a mediator), and adjusting for it can increase bias."
+      correct: [D]
+      hint: |
+        Confounders are common causes; not every correlate of $T$ and $Y$ is a common cause.
+      answer: |
+        D. Collider (or mediator) adjustment can create or worsen bias.
+      solution: |
+        A confounder is a common cause of treatment and outcome. A variable can
+        be correlated with both because it is a collider downstream of $T$ and
+        of a cause of $Y$, or because it is a mediator on the causal path. In
+        those cases, adjusting for it opens a non-causal path or blocks a
+        causal one. Correlation alone does not license adjustment. D is the
+        right diagnosis.
+    - title: "Stratified ATE with unequal population weights"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [stratification]
+      problem: |
+        Conditional average treatment effects are $3$ when $X=0$ and $7$ when
+        $X=1$. In the target population, $P(X=0) = 0.4$ and $P(X=1) = 0.6$.
+        Enter the population ATE to one decimal place.
+      numeric:
+        value: 5.4
+        tolerance: 0.05
+      hint: |
+        Average the stratum effects with the population weights of $X$.
+      answer: |
+        The ATE is $5.4$.
+      solution: |
+        The population ATE is the average of the conditional effects, weighted
+        by the population distribution of $X$:
+
+        $$\tau = 0.4 \times 3 + 0.6 \times 7 = 1.2 + 4.2 = 5.4$$
+
+        Weighting the stratum effects by $1/2$ each would wrongly give $5.0$ and
+        would answer a different target population in which $X=0$ and $X=1$ are
+        equally common.
+    - title: "Consistency and multiple treatment versions"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [consistency, sutva]
+      problem: |
+        A trial labels treatment as $T=1$ ("surgery") but some patients receive
+        open surgery and others receive keyhole surgery, with different outcome
+        distributions. Explain why consistency $Y = Y(T)$ is strained, and what
+        SUTVA requires here.
+      answer: |
+        "$T=1$" hides two versions of treatment, so there is no single potential
+        outcome $Y(1)$. SUTVA requires well-defined treatment versions (and no
+        interference); one should redefine treatments to separate open and
+        keyhole.
+      solution: |
+        Consistency says the observed outcome equals the potential outcome for
+        the treatment received. That presupposes that "$T=1$" names one
+        intervention. Open and keyhole surgeries are different interventions
+        with different $Y(1)$ distributions, so writing a single $Y(1)$ is
+        ambiguous. SUTVA's "no multiple versions" clause demands that each
+        treatment level correspond to one well-specified intervention; split
+        the treatment definition until that holds.
+    - title: "Independence used in the RCT identification proof"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [randomisation, average-treatment-effect]
+      problem: |
+        In proving that a randomised contrast identifies the ATE, which of the
+        following steps rely on $T \perp (Y(1), Y(0))$? Select all that apply.
+      choices:
+        - "Replacing $\\mathbb{E}[Y \\mid T=1]$ by $\\mathbb{E}[Y(1) \\mid T=1]$."
+        - "Replacing $\\mathbb{E}[Y(1) \\mid T=1]$ by $\\mathbb{E}[Y(1)]$."
+        - "Replacing $\\mathbb{E}[Y(0) \\mid T=0]$ by $\\mathbb{E}[Y(0)]$."
+        - "Writing $Y = TY(1)+(1-T)Y(0)$."
+      correct: [B, C]
+      hint: |
+        Consistency handles the first and last options; independence removes conditioning on $T$.
+      answer: |
+        B and C.
+      solution: |
+        Consistency alone turns $\mathbb{E}[Y \mid T=t]$ into
+        $\mathbb{E}[Y(t) \mid T=t]$ and defines $Y$ in terms of potential
+        outcomes. Independence is what upgrades
+        $\mathbb{E}[Y(t) \mid T=t]$ to $\mathbb{E}[Y(t)]$. So B and C use
+        randomisation; A and D do not.
+    - title: "Counterexample: adjusting for a mediator"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [mediator, adjustment, counterexample]
+      problem: |
+        Construct a simple numerical counterexample with binary $T$, $M$, and
+        $Y$ where $T$ affects $Y$ only through $M$, there is no confounding, $T$
+        and $M$ are not perfectly collinear, and yet the regression of $Y$ on $T$
+        and $M$ yields a uniquely determined coefficient of $0$ on $T$, while the
+        total effect of $T$ on $Y$ is nonzero. Explain what went wrong.
+      answer: |
+        Example: $T \sim \mathrm{Bernoulli}(1/2)$, $M \mid T=1 \sim \mathrm{Bernoulli}(0.9)$,
+        $M \mid T=0 \sim \mathrm{Bernoulli}(0.1)$, and $Y = M$. The total effect is
+        $0.8$, but $\mathbb{E}[Y \mid T, M] = M$, so the coefficient on $T$ is
+        uniquely $0$. Adjusting for the mediator blocks the causal path.
+      solution: |
+        **Counterexample.** Let $T \sim \mathrm{Bernoulli}(1/2)$, and given $T$
+        draw $M$ as Bernoulli with
+        $P(M=1 \mid T=1) = 0.9$ and $P(M=1 \mid T=0) = 0.1$. Set $Y = M$. There
+        is no common cause of $T$ and $Y$, and $T$ does not determine $M$
+        perfectly, so $(T, M)$ is not collinear. The average treatment effect is
+
+        $$\mathbb{E}[Y(1)] - \mathbb{E}[Y(0)] = \mathbb{E}[M \mid T=1] - \mathbb{E}[M \mid T=0]
+        = 0.9 - 0.1 = 0.8$$
+
+        **Regression on $T$ and $M$.** Because $Y = M$ exactly,
+        $\mathbb{E}[Y \mid T, M] = M$. In the linear model
+        $\mathbb{E}[Y \mid T, M] = \beta_0 + \beta_1 T + \beta_2 M$ this forces
+        $\beta_0 = 0$, $\beta_1 = 0$, and $\beta_2 = 1$ uniquely: given $M$,
+        $T$ adds nothing.
+
+        **Diagnosis.** $M$ lies on the only directed path from $T$ to $Y$.
+        Conditioning on $M$ blocks that path and estimates a controlled direct
+        effect that is zero, not the total effect $0.8$. The mistake was
+        adjusting for a mediator while asking a total-effect question.
+    - title: "Factorial design estimands"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [factorial-design]
+      problem: |
+        A $2 \times 2$ factorial experiment randomises two binary treatments $A$
+        and $B$ independently. In two or three sentences each, define the main
+        effect of $A$ and an interaction between $A$ and $B$, and say why one
+        experiment can estimate both.
+      answer: |
+        The main effect of $A$ is the average difference in outcomes when $A$
+        flips, averaging over the randomised levels of $B$. An interaction is
+        the difference between $A$'s effect at $B=1$ and at $B=0$. Independence
+        of the two assignments gives every combination of levels, so both
+        contrasts are identified from one design.
+      solution: |
+        **Main effect of $A$.** Compare mean outcomes at $A=1$ versus $A=0$,
+        averaging across the distribution of $B$ induced by the design
+        (typically equal weights on $B=0$ and $B=1$).
+
+        **Interaction.** Compare the $A$-contrast conditional on $B=1$ with the
+        $A$-contrast conditional on $B=0$. A nonzero difference means $A$'s
+        effect depends on $B$.
+
+        **One experiment.** Because every unit is assigned a pair $(A,B)$ and
+        all four cells are populated (under positivity of the design), the same
+        dataset supplies both the marginal $A$ contrast and the
+        $B$-conditional $A$ contrasts.
+    - title: "Ignorability is not testable from observed data alone"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [ignorability]
+      problem: |
+        Explain why $(Y(1), Y(0)) \perp T \mid X$ cannot be verified from the
+        observational law of $(T, X, Y)$ alone. What kind of additional
+        assumption or design feature would make the claim plausible?
+      answer: |
+        The observed data reveal $Y(1)$ only when $T=1$ and $Y(0)$ only when
+        $T=0$, so joint statements about $(Y(1), Y(0), T)$ given $X$ are not
+        empirical without assumptions. Randomisation, or credible knowledge
+        that $X$ blocks all confounding paths, can justify ignorability.
+      solution: |
+        Ignorability constrains how treatment relates to the missing potential
+        outcome. From $(T, X, Y)$ you see $Y(1)$ in the treated and $Y(0)$ in
+        the controls, never both, and never the dependence between $T$ and the
+        unseen outcome. Many different joint laws for $(Y(1), Y(0), T) \mid X$
+        share the same observational margins.
+
+        Designs that assign $T$ by a coin flip make independence true by
+        construction. In observational settings one needs substantive knowledge
+        — a graph or institutional story — that $X$ includes all common causes.
+    - title: "ATT from a naive contrast and selection bias"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [att, selection-bias]
+      problem: |
+        Suppose the naive contrast $\mathbb{E}[Y \mid T=1] - \mathbb{E}[Y \mid T=0]$
+        equals $7$, and the selection-bias term
+        $\mathbb{E}[Y(0) \mid T=1] - \mathbb{E}[Y(0) \mid T=0]$ equals $3$.
+        Enter the average treatment effect on the treated.
+      numeric:
+        value: 4
+        tolerance: 0
+      hint: |
+        Naive contrast $=$ ATT $+$ selection bias.
+      answer: |
+        The ATT equals $4$.
+      solution: |
+        The naive contrast decomposes as ATT plus selection bias, so
+
+        $$7 = \mathrm{ATT} + 3 \implies \mathrm{ATT} = 4$$
+
+        Enter $4$, the causal piece among the treated, not the naive $7$ that
+        still includes the $3$ units of sorting on untreated potential outcomes.
+    - title: "Which covariates to adjust for"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [confounding, collider, mediator]
+      problem: |
+        Treatment $T$, outcome $Y$, pretest score $X$ (a cause of both $T$ and
+        $Y$), post-treatment biomarker $M$ on the path $T \to M \to Y$, and a
+        collider $C$ caused by $T$ and by $Y$. For estimating the total effect
+        of $T$ on $Y$, which variables should be adjusted for? Select all that
+        apply.
+      choices:
+        - "$X$"
+        - "$M$"
+        - "$C$"
+        - "None of $X$, $M$, or $C$ — adjustment always increases bias."
+      correct: [A]
+      hint: |
+        Adjust for confounders; do not adjust for mediators or colliders when the target is a total effect.
+      answer: |
+        A only.
+      solution: |
+        $X$ is a classic confounder (common cause), so adjusting for it removes
+        bias. $M$ is a mediator: adjusting for it blocks part of the causal
+        effect. $C$ is a collider: adjusting for it opens a non-causal path.
+        So only $X$ should be adjusted for among the three. D is too absolute.
+    - title: "Potential outcomes under consistency"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [consistency, potential-outcomes]
+      problem: |
+        If $T=0$ and consistency holds, which equality is correct?
+      choices:
+        - "$Y = Y(1)$"
+        - "$Y = Y(1) - Y(0)$"
+        - "$Y = Y(0)$"
+        - "$Y = \\mathbb{E}[Y(1)-Y(0)]$"
+      correct: [C]
+      hint: |
+        Consistency sets $Y = TY(1)+(1-T)Y(0)$.
+      answer: |
+        C. Untreated units reveal $Y(0)$.
+      solution: |
+        Consistency gives $Y = TY(1) + (1-T)Y(0)$. On $\{T=0\}$ this collapses
+        to $Y = Y(0)$. C is correct; A would hold on $\{T=1\}$; B and D confuse
+        the observed outcome with an effect.
+    - title: "Positivity failure in a deterministic stratum"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [positivity]
+      problem: |
+        In a hospital, every patient with triage score $X \ge 9$ is always sent
+        to intensive care ($T=1$), and never otherwise observed under $T=0$.
+        Explain why the conditional ATE at $X=9$ is not identified by
+        regression adjustment or stratification on $X$, even if ignorability
+        given $X$ were true for milder scores.
+      answer: |
+        At $X=9$ there are no untreated outcomes to compare with, so
+        $\mathbb{E}[Y \mid T=0, X=9]$ is undefined in the data. Positivity fails;
+        ignorability alone cannot conjure a missing arm.
+      solution: |
+        Identification of
+        $\mathbb{E}[Y(1)-Y(0) \mid X=9]$ via
+        $\mathbb{E}[Y \mid T=1, X=9] - \mathbb{E}[Y \mid T=0, X=9]$ needs both
+        conditional expectations. The second is not estimable when
+        $P(T=0 \mid X=9) = 0$. Extrapolation from other $X$ values requires
+        extra modelling assumptions beyond ignorability and positivity at those
+        other values.
+    - title: "Reading a small stratified experiment"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [blocking, data-interpretation]
+      problem: |
+        A blocked experiment randomises separately in two hospitals. Hospital A
+        shows a treatment–control mean difference of $2.0$ on $n_A = 40$
+        patients; hospital B shows a difference of $5.0$ on $n_B = 60$ patients.
+        Enter the precision-weighted pooled estimate
+        $(n_A \hat\tau_A + n_B \hat\tau_B)/(n_A+n_B)$ to one decimal place.
+      numeric:
+        value: 3.8
+        tolerance: 0.05
+      hint: |
+        Weight each hospital's effect by its sample size.
+      answer: |
+        The pooled estimate is $3.8$.
+      solution: |
+        Pool the two block-level estimates with weights proportional to block
+        size:
+
+        $$\hat\tau = \frac{40\cdot 2.0 + 60\cdot 5.0}{100} = \frac{80 + 300}{100} = 3.8$$
+
+        Hospital B contributes more patients, so the pooled figure sits closer
+        to $5$ than to $2$. An unweighted average of $2$ and $5$ would give
+        $3.5$ and ignore the larger block.
+    - title: "Why correlation is silent on causation"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [association-vs-causation]
+      problem: |
+        In at most four sentences, explain why a nonzero $\operatorname{Corr}(T, Y)$
+        does not identify $\mathbb{E}[Y(1)]-\mathbb{E}[Y(0)]$, and name one
+        assumption that would bridge association to the ATE for a binary $T$.
+      answer: |
+        Correlation summarises association in the observational joint of $(T,Y)$
+        and is unchanged by which variable, if either, is causal. Confounding
+        can produce $\operatorname{Corr}(T,Y) \ne 0$ with ATE zero, or hide a
+        nonzero ATE. Random assignment $T \perp (Y(1),Y(0))$ (or ignorability
+        given adequate $X$) bridges the observational contrast to the ATE.
+      solution: |
+        $\operatorname{Corr}(T,Y)$ is a functional of the observational law. The
+        ATE is a functional of the potential-outcome law. Without an assumption
+        linking assignment to potential outcomes, many causal stories share the
+        same correlation.
+
+        Under randomisation, $\mathbb{E}[Y \mid T=1]-\mathbb{E}[Y \mid T=0]$
+        equals the ATE, and for binary $T$ that contrast is closely related to
+        $\operatorname{Cov}(T,Y)$; the identifying work is done by independence,
+        not by the correlation coefficient itself.
+    - title: "Difference of propensity scores"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [propensity-score]
+      problem: |
+        In a sample, $e(0) = P(T=1 \mid X=0) = 0.20$ and
+        $e(1) = P(T=1 \mid X=1) = 0.80$. Enter $e(1) - e(0)$ to two decimal
+        places.
+      numeric:
+        value: 0.60
+        tolerance: 0.005
+      hint: |
+        Subtract the two propensity scores.
+      answer: |
+        The difference is $0.60$.
+      solution: |
+        Subtract the two propensity scores:
+
+        $$0.80 - 0.20 = 0.60$$
+
+        A gap of $0.60$ means treatment is far more likely when $X=1$ than when
+        $X=0$. That imbalance is exactly the assignment channel through which
+        $X$ can confound a naive comparison of outcomes, even before any
+        outcome data are examined.
+    - title: "Randomisation as a design, not a regression"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [randomisation, average-treatment-effect]
+      problem: |
+        Which statement best captures what random assignment does for causal
+        inference?
+      choices:
+        - "It maximises $R^2$ in a regression of $Y$ on $T$."
+        - "It forces $T \\perp (Y(1), Y(0))$, so the observational contrast of means identifies the ATE."
+        - "It guarantees that every unit's individual treatment effect equals the ATE."
+        - "It removes the need for a control group."
+      correct: [B]
+      hint: |
+        Return to the identification proof: independence is the design's gift.
+      answer: |
+        B. Randomisation creates the independence that turns a mean contrast into an ATE.
+      solution: |
+        A fair coin (or equivalent) assigns $T$ independently of potential
+        outcomes. That independence is exactly what upgrades
+        $\mathbb{E}[Y \mid T=t]$ to $\mathbb{E}[Y(t)]$. B states the point.
+
+        A confuses causal identification with fit. C confuses averages with
+        individuals. D abolishes the comparison randomisation is for.
+
+postgrad:
+  classwork:
+    - title: "Backdoor criterion and the adjustment formula"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [backdoor, do-operator, adjustment]
+      problem: |
+        State the backdoor criterion for an ordered pair $(X, Y)$ and a set $Z$.
+        Then derive, in outline, why a set $Z$ satisfying it yields
+
+        $$P(Y \mid do(X=x)) = \sum_z P(Y \mid X=x, Z=z)\, P(Z=z).$$
+      answer: |
+        $Z$ blocks every path into $X$ that begins with an arrow into $X$, and
+        no member of $Z$ is a descendant of $X$. Intervening deletes those
+        incoming arrows; conditioning on $Z$ then aligns the observational
+        conditional with the interventional law, giving the adjustment formula.
+      solution: |
+        **Criterion.** $Z$ satisfies the backdoor criterion relative to
+        $(X, Y)$ if (i) no node in $Z$ is a descendant of $X$, and (ii) $Z$
+        blocks every path between $X$ and $Y$ that starts with an arrow pointing
+        into $X$.
+
+        **Intervention.** The operator $do(X=x)$ replaces the structural
+        equation for $X$ by the constant $x$, deleting every arrow into $X$.
+        After that deletion, every remaining path from the intervened $X$ to
+        $Y$ is a directed (causal) path; the backdoor paths are gone.
+
+        **Why adjustment works.** In the observational world those backdoor
+        paths still exist. Conditioning on a backdoor-admissible $Z$ blocks
+        them without opening new paths through descendants of $X$. Therefore
+
+        $$P(Y \mid do(X=x), Z=z) = P(Y \mid X=x, Z=z).$$
+
+        Averaging over the marginal of $Z$ (which is unaffected by intervening
+        on $X$ when no member of $Z$ descends from $X$) gives the displayed
+        adjustment formula.
+    - title: "Wald estimator and LATE"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [instrumental-variables, late]
+      problem: |
+        State the four assumptions under which the Wald ratio
+        $\operatorname{Cov}(Y,Z)/\operatorname{Cov}(T,Z)$ identifies a local
+        average treatment effect. Say precisely which subpopulation that effect
+        describes, and name the three groups about which the ratio is silent.
+      answer: |
+        Relevance, exclusion, independence, and monotonicity. The Wald ratio is
+        the ATE among compliers; it is silent about always-takers, never-takers,
+        and (ruled out) defiers as separate groups — and does not equal the
+        population ATE in general.
+      solution: |
+        **Assumptions.** (1) Relevance: $Z$ is associated with $T$. (2)
+        Exclusion: $Z$ affects $Y$ only through $T$. (3) Independence: $Z$ is
+        as good as randomly assigned relative to potential outcomes and
+        potential treatments. (4) Monotonicity: no defiers.
+
+        **Estimand.** Under those four, Imbens–Angrist identify
+        $\mathbb{E}[Y(1)-Y(0) \mid \text{complier}]$. Compliers are units whose
+        treatment status flips with $Z$. Always-takers and never-takers
+        contribute no $Z$-driven variation in $T$, so the ratio carries no
+        information about their average effects. Defiers are assumed absent.
+    - title: "Difference-in-differences from a four-cell table"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [difference-in-differences]
+      problem: |
+        Mean outcomes are: treated pre $20$, treated post $28$, control pre
+        $18$, control post $22$. Enter the difference-in-differences estimate
+        $(\bar Y_{t,\text{post}}-\bar Y_{t,\text{pre}}) - (\bar Y_{c,\text{post}}-\bar Y_{c,\text{pre}})$.
+      numeric:
+        value: 4
+        tolerance: 0
+      answer: |
+        The DiD estimate is $4$.
+      solution: |
+        $$(28 - 20) - (22 - 18) = 8 - 4 = 4$$
+
+        Under parallel trends, $4$ estimates the average effect of treatment on
+        the treated. A common slip is to report only the treated change $8$,
+        which includes the shared time trend visible in the control arm.
+  homework:
+    - title: "Frontdoor criterion in the smoking–tar–cancer story"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [frontdoor, mediator]
+      problem: |
+        Smoking $X$ affects cancer $Y$ only through tar deposits $M$. An
+        unmeasured genotype $U$ confounds $X$ and $Y$ directly, but $U$ does not
+        affect $M$ except through $X$. State the three frontdoor conditions on
+        $M$, and explain in two sentences why frontdoor adjustment can identify
+        an effect that backdoor adjustment cannot.
+      answer: |
+        $M$ intercepts every directed path $X \to Y$; no unblocked backdoor path
+        runs from $X$ to $M$; $X$ blocks every backdoor path from $M$ to $Y$.
+        Backdoor fails because $U$ is unmeasured; frontdoor routes through the
+        clean $X \to M$ link and the $M \to Y$ link after conditioning on $X$.
+      solution: |
+        **Conditions.** (i) $M$ intercepts every directed path from $X$ to $Y$.
+        (ii) There is no unblocked backdoor path from $X$ to $M$. (iii)
+        Conditioning on $X$ blocks every backdoor path from $M$ to $Y$.
+
+        **Why it works when backdoor fails.** The genotype $U$ is an unmeasured
+        common cause of $X$ and $Y$, so no observed backdoor set exists. The
+        frontdoor formula first recovers the effect of $X$ on $M$ (unconfounded
+        by assumption), then the effect of $M$ on $Y$ after blocking backdoors
+        from $M$ to $Y$ by conditioning on $X$, then chains the two.
+    - title: "Backdoor adjustment numerically"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [backdoor, adjustment]
+      problem: |
+        Let $Z$ be binary with $P(Z=1) = 0.4$. Suppose
+
+        $$P(Y=1 \mid X=1, Z=0) = 0.30, \quad P(Y=1 \mid X=1, Z=1) = 0.70,$$
+
+        $$P(Y=1 \mid X=0, Z=0) = 0.20, \quad P(Y=1 \mid X=0, Z=1) = 0.50.$$
+
+        Assuming $Z$ is a valid backdoor adjustment set for the effect of $X$ on
+        $Y$, enter $P(Y=1 \mid do(X=1)) - P(Y=1 \mid do(X=0))$ to two decimal
+        places.
+      numeric:
+        value: 0.14
+        tolerance: 0.005
+      hint: |
+        Compute each interventional probability as $\sum_z P(Y=1 \mid X=x, Z=z)P(Z=z)$, then subtract.
+      answer: |
+        The interventional contrast is $0.14$.
+      solution: |
+        $$P(Y=1 \mid do(X=1)) = 0.30 \times 0.6 + 0.70 \times 0.4 = 0.18 + 0.28 = 0.46$$
+
+        $$P(Y=1 \mid do(X=0)) = 0.20 \times 0.6 + 0.50 \times 0.4 = 0.12 + 0.20 = 0.32$$
+
+        $$0.46 - 0.32 = 0.14$$
+
+        Averaging the $X=1$ row without weighting by $P(Z)$ would wrongly give
+        $(0.30+0.70)/2 = 0.50$ for the first interventional probability.
+    - title: "Collider bias via d-separation"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [d-separation, collider]
+      problem: |
+        In a DAG with path $A \to C \leftarrow B$, show using d-separation that
+        $A$ and $B$ are independent marginally but dependent given $C$. Explain
+        why this warns against adjusting for $C$ when estimating effects among
+        causes of $C$.
+      answer: |
+        $C$ is a collider on the only path, so the path is blocked with empty
+        conditioning set and unblocked once $C$ is conditioned on. Adjusting for
+        $C$ opens a non-causal association between $A$ and $B$.
+      solution: |
+        **Marginal.** The sole path $A \to C \leftarrow B$ has a collider at
+        $C$. With the empty conditioning set, that collider is not conditioned
+        on (nor is any descendant), so the path is blocked. d-separation gives
+        $A \perp B$.
+
+        **Given $C$.** Conditioning on the collider unblocks the path, so $A$
+        and $B$ are d-connected given $C$, and the graph no longer implies
+        independence.
+
+        **Warning.** If $A$ is a treatment and $B$ (or a parent of the outcome)
+        is another cause of $C$, adjusting for $C$ manufactures an association
+        along this path that has no causal content for $A$'s effect on the
+        outcome. Collider stratification bias is exactly this unblocking.
+    - title: "Regression discontinuity at a cutoff"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [regression-discontinuity]
+      problem: |
+        In a sharp regression-discontinuity design, the estimated limit of
+        $\mathbb{E}[Y \mid R=r]$ as $r$ approaches the cutoff from above is
+        $12.4$, and from below is $9.1$. Enter the RD estimand
+        $\tau_{\mathrm{RD}}$ to one decimal place.
+      numeric:
+        value: 3.3
+        tolerance: 0.05
+      hint: |
+        Subtract the below-cutoff limit from the above-cutoff limit.
+      answer: |
+        $\tau_{\mathrm{RD}} = 3.3$.
+      solution: |
+        $$\tau_{\mathrm{RD}} = 12.4 - 9.1 = 3.3$$
+
+        Under continuity of both potential-outcome regression functions at the
+        cutoff, this jump is the treatment effect exactly at the cutoff. Enter
+        $3.3$, not either limit alone.
+    - title: "When monotonicity fails"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [late, monotonicity]
+      problem: |
+        Suppose an instrument pushes some units into treatment and others out
+        (defiers exist). Explain why the Wald ratio need not equal the average
+        treatment effect for any well-defined subpopulation, even if relevance,
+        exclusion, and independence hold.
+      answer: |
+        With defiers, the denominator mixes compliers and defiers with opposite
+        signs, so the ratio is a weighted difference of their effects, not an
+        average over a single compliance type. Without monotonicity that mixture
+        has no causal interpretation as a LATE.
+      solution: |
+        The Wald numerator equals a weighted sum of effects for compliers and
+        defiers, with defiers entering with opposite sign in the first-stage
+        weight. The denominator is
+        $P(\text{complier}) - P(\text{defier})$. If defiers exist, cancelling
+        the first stage does not leave a single average effect; it leaves a
+        contrast that can even have the wrong sign relative to every unit's
+        effect. Monotonicity rules defiers out so that the ratio collapses to
+        the complier average alone.
+  practice:
+    - title: "Which set satisfies the backdoor criterion"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [backdoor]
+      problem: |
+        In the DAG $Z \to X \to Y$, $Z \to Y$, which adjustment set is
+        backdoor-admissible for the effect of $X$ on $Y$?
+      choices:
+        - "The empty set."
+        - "$\\{Y\\}$"
+        - "$\\{Z\\}$"
+        - "$\\{X, Z\\}$"
+      correct: [C]
+      hint: |
+        Find every path into $X$ that begins with an arrow into $X$, and block those without conditioning on descendants of $X$.
+      answer: |
+        C. Adjusting for $Z$ blocks the backdoor $X \leftarrow Z \to Y$.
+      solution: |
+        The backdoor path is $X \leftarrow Z \to Y$. The empty set leaves it
+        open. Conditioning on $Z$ blocks it, and $Z$ is not a descendant of
+        $X$. Conditioning on $Y$ is conditioning on the outcome (and a
+        descendant of $X$). Including $X$ itself is not an adjustment set for
+        the effect of $X$. So C is admissible.
+    - title: "Frontdoor numerical evaluation"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [frontdoor]
+      problem: |
+        Binary $X$, $M$, $Y$ with $P(X=1) = 0.3$, $P(M=1 \mid X=1) = 0.8$,
+        $P(M=1 \mid X=0) = 0.2$, and
+
+        $$P(Y=1 \mid X=0, M=0) = 0.15,\ 
+        P(Y=1 \mid X=1, M=0) = 0.20,$$
+
+        $$P(Y=1 \mid X=0, M=1) = 0.50,\ 
+        P(Y=1 \mid X=1, M=1) = 0.55.$$
+
+        Assuming the frontdoor criterion holds with mediator $M$, enter
+        $P(Y=1 \mid do(X=1)) - P(Y=1 \mid do(X=0))$ to two decimal places.
+      numeric:
+        value: 0.21
+        tolerance: 0.005
+      hint: |
+        Use $P(Y \mid do(X=x)) = \sum_m P(M=m \mid X=x) \sum_{x'} P(Y \mid X=x', M=m) P(X=x')$.
+      answer: |
+        The frontdoor contrast is $0.21$.
+      solution: |
+        For each $m$, the inner average over $x'$ is
+
+        $$m=0:\ 0.15 \times 0.7 + 0.20 \times 0.3 = 0.165$$
+
+        $$m=1:\ 0.50 \times 0.7 + 0.55 \times 0.3 = 0.515$$
+
+        Then
+
+        $$P(Y=1 \mid do(X=1)) = 0.2 \times 0.165 + 0.8 \times 0.515 = 0.033 + 0.412 = 0.445$$
+
+        $$P(Y=1 \mid do(X=0)) = 0.8 \times 0.165 + 0.2 \times 0.515 = 0.132 + 0.103 = 0.235$$
+
+        $$0.445 - 0.235 = 0.210$$
+
+        Enter $0.21$.
+    - title: "do-operator versus conditioning"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [do-operator]
+      problem: |
+        In at most four sentences, distinguish $P(Y \mid X=x)$ from
+        $P(Y \mid do(X=x))$, and state when the two coincide.
+      answer: |
+        Conditioning restricts to the subpopulation where $X$ happened to equal
+        $x$. Intervening sets $X$ to $x$ for everyone and severs arrows into
+        $X$. They coincide when $X$ shares no common cause with $Y$ (no open
+        backdoor).
+      solution: |
+        $P(Y \mid X=x)$ is an observational conditional: it mixes the causal
+        effect of $X$ on $Y$ with whatever selection or confounding led $X$ to
+        equal $x$. $P(Y \mid do(X=x))$ is the law of $Y$ in a mutilated model
+        where $X$ is fixed to $x$. The two agree precisely when every backdoor
+        path between $X$ and $Y$ is absent (or already blocked without further
+        adjustment) — equivalently, when $X$ is as good as randomly assigned
+        relative to $Y$'s causes.
+    - title: "Instrument relevance and exclusion"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [instrumental-variables]
+      problem: |
+        Which of the following are required for $Z$ to be a valid instrument for
+        the effect of $T$ on $Y$ in the Imbens–Angrist sense (together with
+        independence and monotonicity)? Select all that apply.
+      choices:
+        - "$Z$ is a deterministic function of $Y$."
+        - "$T$ is independent of $Y$ given $Z$."
+        - "$Z$ is associated with $T$ (relevance)."
+        - "$Z$ affects $Y$ only through $T$ (exclusion)."
+      correct: [C, D]
+      hint: |
+        Relevance and exclusion are two of the four LATE assumptions.
+      answer: |
+        C and D.
+      solution: |
+        Relevance and exclusion are exactly the first two LATE assumptions
+        named in the chapter (choices C and D). A would typically break
+        independence and is not an IV condition. B is a statistical
+        independence that is neither necessary nor part of the standard four;
+        exclusion is a causal restriction, not that conditional independence.
+    - title: "Parallel trends cannot be checked where it matters"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [difference-in-differences, parallel-trends]
+      problem: |
+        Why is parallel trends fundamentally untestable in the post-treatment
+        period for the treated group?
+      choices:
+        - "Because sample sizes are always too small after treatment."
+        - "Because the treated group's untreated post-treatment outcomes are counterfactual and never observed."
+        - "Because DiD estimators are inconsistent even when parallel trends holds."
+        - "Because pre-treatment trends are definitionally identical in every dataset."
+      correct: [B]
+      hint: |
+        Parallel trends compares two post-period paths, one of which is missing.
+      answer: |
+        B. The treated-and-untreated post outcome is never seen.
+      solution: |
+        Parallel trends is a claim about how treated units' outcomes would have
+        moved absent treatment. That counterfactual series is not in the data.
+        Pre-trend similarity is suggestive but does not prove the
+        post-treatment counterfactual parallel. B is correct.
+    - title: "LATE from Wald components"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [late, instrumental-variables]
+      problem: |
+        An instrument $Z$ is binary. You estimate $\mathbb{E}[Y \mid Z=1] - \mathbb{E}[Y \mid Z=0] = 2.4$
+        and $\mathbb{E}[T \mid Z=1] - \mathbb{E}[T \mid Z=0] = 0.4$. Enter the
+        Wald LATE estimate to one decimal place.
+      numeric:
+        value: 6.0
+        tolerance: 0.05
+      hint: |
+        LATE $= (\mathbb{E}[Y \mid Z=1]-\mathbb{E}[Y \mid Z=0]) / (\mathbb{E}[T \mid Z=1]-\mathbb{E}[T \mid Z=0])$.
+      answer: |
+        The LATE estimate is $6.0$.
+      solution: |
+        The Wald estimator is the ratio of the reduced form to the first stage:
+
+        $$\hat\tau_{\mathrm{LATE}} = \frac{2.4}{0.4} = 6.0$$
+
+        Under the four LATE assumptions this estimates the average effect among
+        compliers. Enter $6.0$, not the reduced-form gap $2.4$, which still
+        scales with how strongly $Z$ moves $T$.
+    - title: "Find the error in a backdoor claim"
+      type: mcq
+      difficulty: 3
+      style: cmi
+      topics: [backdoor, find-the-error]
+      problem: |
+        An analyst draws a DAG, omits an unmeasured common cause $U$ of $X$ and
+        $Y$, finds that the empty set satisfies the backdoor criterion in the
+        drawn graph, and concludes that the raw contrast identifies the causal
+        effect. Where is the error?
+      choices:
+        - "There is no error: the empty set always identifies every causal effect."
+        - "The backdoor criterion is only as good as the graph; omitting $U$ makes a non-admissible set look admissible."
+        - "The error is only that one must always adjust for $Y$."
+        - "The error is only that DAGs cannot encode confounding."
+      correct: [B]
+      hint: |
+        Identification claims inherit every missing arrow and missing node in the assumed graph.
+      answer: |
+        B. A wrong graph yields a wrong "admissible" set.
+      solution: |
+        The backdoor criterion assumes the DAG is a correct encoding of the
+        causal structure. Leaving out $U$ deletes the backdoor path
+        $X \leftarrow U \to Y$ from the picture, so the empty set looks fine
+        when it is not. B states the diagnosis. A is absurd; C and D are false.
+    - title: "Sharp RD continuity assumption"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [regression-discontinuity]
+      problem: |
+        State the continuity assumption that justifies sharp regression
+        discontinuity, and give one concrete way units might violate it by
+        manipulating the running variable.
+      answer: |
+        Both potential-outcome regression functions must be continuous in the
+        running variable at the cutoff. If units can alter their score knowing
+        the cutoff (for example, retaking a test to cross a scholarship
+        threshold), composition jumps at the cutoff and continuity fails.
+      solution: |
+        **Assumption.** $\mathbb{E}[Y(1) \mid R=r]$ and $\mathbb{E}[Y(0) \mid R=r]$
+        are continuous at $r=c$. Then any jump in $\mathbb{E}[Y \mid R=r]$ at
+        $c$ is attributable to the treatment jump.
+
+        **Manipulation.** If people who barely miss the cutoff can costlessly
+        retake or regrade until they pass, the units immediately above $c$ are selected
+        for persistence or resources in a way units immediately below are not. The
+        groups on either side are no longer comparable, and continuity of the
+        potential-outcome means fails.
+    - title: "Two languages for the same identification claim"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [ignorability, backdoor]
+      problem: |
+        Explain in three sentences how ignorability given $X$ in potential
+        outcomes language corresponds to $X$ satisfying the backdoor criterion
+        in a correctly specified DAG, and name one graphical idea (frontdoor)
+        that has no standard potential-outcomes formulation.
+      answer: |
+        Both say that, given $X$, treatment is as good as randomly assigned
+        relative to the potential outcomes / that $X$ blocks all backdoors.
+        They are the same identification claim in two notations. Frontdoor
+        identification through a mediator is a genuinely graphical route
+        without a standard PO rewriting.
+      solution: |
+        Ignorability $(Y(1), Y(0)) \perp T \mid X$ means that within levels of
+        $X$ the assignment mechanism carries no information about potential
+        outcomes. In a DAG that correctly encodes the world, that is exactly
+        what a backdoor-admissible $X$ achieves: every non-causal path from
+        treatment to outcome is blocked. The frontdoor criterion, by contrast,
+        identifies effects through mediating structure when the confounder is
+        unmeasured — a move that is native to graphs and not usually written as
+        a single independence restriction on potential outcomes.
+    - title: "DiD with a shared shock"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [difference-in-differences, data-interpretation]
+      problem: |
+        A region raises a training subsidy (treated). Mean employment scores:
+        treated pre $40$, treated post $50$; neighbouring control region pre
+        $42$, post $46$. Enter the DiD estimate.
+      numeric:
+        value: 6
+        tolerance: 0
+      hint: |
+        (treated post − treated pre) − (control post − control pre).
+      answer: |
+        The DiD estimate is $6$.
+      solution: |
+        Difference-in-differences subtracts the control region's time change
+        from the treated region's time change:
+
+        $$(50 - 40) - (46 - 42) = 10 - 4 = 6$$
+
+        Both regions rose, but the control region's $+4$ is the shared trend to
+        remove. Crediting the subsidy with the full $+10$ in the treated region
+        would ignore that background movement.
+    - title: "Positivity is invisible in a DAG"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [positivity, structural-causal-model]
+      problem: |
+        Why does a directed acyclic graph not encode the positivity assumption?
+      choices:
+        - "Because DAGs only record possible causal links, not whether every covariate stratum has both treated and untreated units."
+        - "Because positivity is implied automatically by every DAG."
+        - "Because positivity concerns only continuous outcomes."
+        - "Because the do-operator cannot be written when positivity fails."
+      correct: [A]
+      hint: |
+        Graphs are about arrows; overlap is about support of the assignment mechanism.
+      answer: |
+        A. Overlap is a property of the assignment probabilities, not of the arrow set.
+      solution: |
+        A DAG says which variables may affect which. A structural equation for
+        $T$ can still put $P(T=1 \mid X=x) = 1$ for some $x$ on the graph. The
+        adjustment formula nonetheless needs those conditionals to exist for
+        both treatment values. A is correct.
+    - title: "Counterexample: defiers wreck the LATE reading"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [late, counterexample, monotonicity]
+      problem: |
+        Construct a finite population with an instrument $Z$, treatment $T$, and
+        outcome $Y$ containing both compliers and defiers, such that relevance,
+        exclusion, and independence hold, the Wald ratio is well-defined and
+        nonzero, and yet that ratio equals neither the complier average effect
+        nor the population ATE. Compute the numbers explicitly.
+      answer: |
+        Example: three compliers with effect $2$ and one defier with effect $10$,
+        $Y(0)=0$ throughout, $Z$ a fair coin. Wald ratio equals $-2$, not the
+        complier mean $2$ and not the population ATE $4$.
+      solution: |
+        **Population.** Let three-quarters of units be compliers with
+        $T=Z$, $Y(0)=0$, $Y(1)=2$, and one-quarter be defiers with $T=1-Z$,
+        $Y(0)=0$, $Y(1)=10$. Assign $Z$ by a fair coin independently of type.
+        Relevance, exclusion, and independence hold; monotonicity fails.
+
+        **First stage.**
+        $\mathbb{E}[T \mid Z=1] = 3/4$ and $\mathbb{E}[T \mid Z=0] = 1/4$, so
+        $\mathbb{E}[T \mid Z=1] - \mathbb{E}[T \mid Z=0] = 1/2$.
+
+        **Reduced form.** Given $Z=1$, compliers contribute $Y=2$ and the
+        defier contributes $Y=0$, so $\mathbb{E}[Y \mid Z=1] = 1.5$. Given
+        $Z=0$, compliers contribute $0$ and the defier contributes $10$, so
+        $\mathbb{E}[Y \mid Z=0] = 2.5$. The reduced form is $-1$.
+
+        **Wald ratio.** $(-1)/(1/2) = -2$. The complier average effect is $2$
+        and the population ATE is $(3\cdot 2 + 10)/4 = 4$. Neither equals
+        $-2$. Monotonicity would have excluded the defier and restored Wald
+        $= 2$.
+    - title: "Adjustment formula as stratified estimation"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [adjustment, stratification]
+      problem: |
+        Show that when $Y$ is binary and $Z$ is discrete, the backdoor
+        adjustment formula for $P(Y=1 \mid do(X=1)) - P(Y=1 \mid do(X=0))$ is
+        the same weighted average of stratum-specific risk differences that
+        stratified estimation uses under ignorability given $Z$.
+      answer: |
+        Each interventional probability is $\sum_z P(Y=1 \mid X=x, Z=z)P(Z=z)$,
+        so the contrast equals $\sum_z \bigl(P(Y=1 \mid X=1,Z=z) - P(Y=1 \mid X=0,Z=z)\bigr) P(Z=z)$,
+        the population-weighted average of stratum risk differences.
+      solution: |
+        Write
+
+        $$P(Y=1 \mid do(X=x)) = \sum_z P(Y=1 \mid X=x, Z=z) P(Z=z).$$
+
+        Subtract $x=1$ and $x=0$:
+
+        $$\sum_z \bigl(P(Y=1 \mid X=1, Z=z) - P(Y=1 \mid X=0, Z=z)\bigr) P(Z=z).$$
+
+        Under ignorability given $Z$, each parenthesis is the conditional ATE
+        at $Z=z$, and the outer sum is exactly the stratified estimator's
+        population-weighted combination. Graph language and potential-outcome
+        language are computing the same functional.
+    - title: "Goodman-Bacon warning in staggered DiD"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [difference-in-differences]
+      problem: |
+        In two or three sentences, explain why a two-way fixed-effects
+        regression implementing staggered DiD can be biased even when parallel
+        trends holds in every pairwise comparison, following the Goodman-Bacon
+        (2021) critique named in the chapter.
+      answer: |
+        Already-treated units are used as controls for later-treated units. If
+        treatment effects change over time, those “controls” are still
+        experiencing evolving effects, which contaminates the TWFE weighted
+        average even under pairwise parallel trends.
+      solution: |
+        With staggered adoption, the usual TWFE coefficient is a weighted
+        average of many $2 \times 2$ DiD comparisons, including comparisons that
+        use earlier-treated cohorts as controls for later ones. When treatment
+        effects vary with time since adoption, the earlier cohort's outcome path
+        is not a valid untreated counterfactual for the later cohort. Pairwise
+        parallel trends among still-untreated groups is not enough to rescue
+        those contaminated comparisons, so the single TWFE number can be biased
+        (even wrongly signed) despite well-behaved building-block DiDs.
+    - title: "Exclusion violation as a rival path"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [instrumental-variables, exclusion]
+      problem: |
+        An encouragement letter $Z$ is meant to instrument uptake $T$ of a
+        training programme, with wage $Y$ as the outcome. If the letter also
+        directly motivates job search even among those who never enrol, which
+        IV assumption fails?
+      choices:
+        - "Relevance."
+        - "Monotonicity."
+        - "Exclusion."
+        - "Consistency of potential outcomes under SUTVA only."
+      correct: [C]
+      hint: |
+        Exclusion forbids any path from $Z$ to $Y$ except through $T$.
+      answer: |
+        C. A direct letter-to-wage channel violates exclusion.
+      solution: |
+        Exclusion requires that $Z$ affect $Y$ only through $T$. A direct
+        motivational effect on job search opens a second path $Z \to Y$, so the
+        reduced form mixes the causal effect of training with the letter's own
+        effect. C is correct. Relevance could still hold; monotonicity is about
+        defiers; SUTVA is a different assumption.
+    - title: "Compute interventional risk via adjustment"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [adjustment, backdoor]
+      problem: |
+        With $P(Z=1) = 0.3$, $P(Y=1 \mid X=1, Z=0) = 0.40$, and
+        $P(Y=1 \mid X=1, Z=1) = 0.80$, enter $P(Y=1 \mid do(X=1))$ to two
+        decimal places, assuming $Z$ is a valid adjustment set.
+      numeric:
+        value: 0.52
+        tolerance: 0.005
+      hint: |
+        Average the two conditional risks with weights $P(Z=0)$ and $P(Z=1)$.
+      answer: |
+        $P(Y=1 \mid do(X=1)) = 0.52$.
+      solution: |
+        Apply the adjustment formula at $X=1$, averaging over the marginal of
+        $Z$:
+
+        $$P(Y=1 \mid do(X=1)) = 0.40 \times 0.7 + 0.80 \times 0.3
+        = 0.28 + 0.24 = 0.52$$
+
+        Enter $0.52$. The unweighted mean of $0.40$ and $0.80$ is $0.60$ and
+        would pretend $Z=0$ and $Z=1$ are equally common.
+    - title: "d-separation on a chain, fork, and collider"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [d-separation]
+      problem: |
+        For each statement, treat it as a candidate for selection if and only if
+        it is true. Select all that apply.
+      choices:
+        - "On a chain $A \\to B \\to C$, conditioning on $B$ blocks the path."
+        - "On a fork $A \\leftarrow B \\to C$, conditioning on $B$ blocks the path."
+        - "On a collider $A \\to B \\leftarrow C$, the empty set blocks the path."
+        - "On a collider $A \\to B \\leftarrow C$, conditioning on $B$ blocks the path."
+      correct: [A, B, C]
+      hint: |
+        Colliders behave oppositely to chains and forks under conditioning.
+      answer: |
+        A, B, and C.
+      solution: |
+        Chains and forks are blocked by conditioning on the middle node, so A
+        and B are true. A collider path is blocked when the collider (and its
+        descendants) are not conditioned on, so the empty set blocks it (C
+        true). Conditioning on the collider unblocks the path, so D is false.
+    - title: "When RD and IV tell different local stories"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [regression-discontinuity, late]
+      problem: |
+        A scholarship is awarded if a test score crosses cutoff $c$. Crossing
+        causes enrolment for some students (compliers) but not others. In three
+        or four sentences, relate the sharp-RD estimand at $c$ to a LATE, and
+        say what population each describes.
+      answer: |
+        Sharp RD identifies the treatment effect for units at the cutoff score.
+        When treatment is enrolment and some students at $c$ are compliers to
+        the award rule, that cutoff effect is a LATE for those marginal
+        compliers. It need not equal the ATE for students far from $c$ or for
+        always-takers who would enrol anyway.
+      solution: |
+        Sharp RD compares outcomes immediately above and immediately below $c$, where
+        treatment probability jumps. Under continuity, the outcome jump divided
+        by the treatment-probability jump (which is $1$ in a fully sharp
+        design) is the effect at $R=c$. If the award induces enrolment only for
+        students whose decision flips at the cutoff, that effect is precisely a
+        LATE for those cutoff compliers. Students with scores far from $c$, or
+        who would enrol regardless of the award, are outside that local
+        subpopulation.
+    - title: "Structural equations and interventions"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [structural-causal-model, do-operator]
+      problem: |
+        A structural causal model has $Z := U_Z$, $X := aZ + U_X$,
+        $Y := bX + cZ + U_Y$ with exogenous noises independent. Describe the
+        mutilated system under $do(X=x)$, and write $P(Y \mid do(X=x))$ as a
+        law in terms of $Z$ and the noises.
+      answer: |
+        Replace the equation for $X$ by $X := x$; leave $Z := U_Z$ and
+        $Y := b x + c Z + U_Y$. Then $Y \mid do(X=x)$ has the law of
+        $bx + cU_Z + U_Y$.
+      solution: |
+        **Mutilation.** Delete the structural assignment for $X$ and set
+        $X = x$. The equations for $Z$ and $Y$ stay. In particular, the arrow
+        $Z \to X$ is severed for the intervention, but $Z \to Y$ remains.
+
+        **Interventional law.** Substituting gives
+        $Y = bx + cZ + U_Y = bx + cU_Z + U_Y$. That is $P(Y \mid do(X=x))$. By
+        contrast, $P(Y \mid X=x)$ would further condition on the event
+        $\{aZ + U_X = x\}$, which reintroduces dependence through the backdoor
+        $X \leftarrow Z \to Y$.
+    - title: "Empty adjustment set when treatment is randomised"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [backdoor, randomisation]
+      problem: |
+        Treatment $X$ is assigned by a fair coin, independent of all other
+        variables in a DAG, and $X \to Y$ is the only path from $X$ to $Y$.
+        Which adjustment set is appropriate for the effect of $X$ on $Y$?
+      choices:
+        - "One must adjust for $Y$."
+        - "One must adjust for every parent of $Y$ other than $X$."
+        - "One must adjust for a propensity score even though assignment is randomised."
+        - "The empty set: there are no open backdoor paths."
+      correct: [D]
+      hint: |
+        Randomisation deletes confounding paths into $X$.
+      answer: |
+        D. With no backdoors, the empty set is admissible.
+      solution: |
+        A coin flip creates no arrow from confounders into $X$, so every path
+        from $X$ to $Y$ that starts with an arrow into $X$ is absent. The empty
+        set therefore satisfies the backdoor criterion, and
+        $P(Y \mid do(X=x)) = P(Y \mid X=x)$. D is correct. Adjusting for $Y$ or
+        for unnecessary covariates is not required by backdoor here.
