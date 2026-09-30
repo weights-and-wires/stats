@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Rank three estimators of a uniform endpoint by mean squared error"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mse, bias, uniform, order-statistics]
       problem: |
         The wait at a pedestrian crossing is uniform on $(0, \theta)$ seconds,
         where $\theta$ is the unknown length of the signal cycle. You time
@@ -54,6 +58,10 @@ undergrad:
         The biased maximum beats the unbiased $2\bar X$, which is the point of
         ranking by mean squared error rather than by bias alone.
     - title: "Decide which statistics are unbiased for the square of the mean"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [unbiasedness, sample-variance]
       problem: |
         Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from any
         population with mean $\mu$ and finite variance $\sigma^2$. Which of the
@@ -63,6 +71,7 @@ undergrad:
         - '$\bar X^2 - S^2/n$'
         - '$\dfrac{1}{n(n-1)}\sum_{i \ne j} X_i X_j$'
         - '$\bar X^2 - S^2$'
+      correct: [B, C]
       answer: "B and C. They are the same statistic written two ways."
       solution: |
         Start from two facts: $\mathbb{E}[\bar X^2] = \operatorname{Var}(\bar X) + (\mathbb{E}[\bar X])^2 = \sigma^2/n + \mu^2$,
@@ -90,6 +99,10 @@ undergrad:
         The trap is option A: squaring an unbiased estimator of $\mu$ adds the
         estimator's variance to the target.
     - title: "Find where a shrunken proportion beats the sample proportion"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mse, shrinkage, binomial]
       problem: |
         A clinic tests $n = 12$ patients, and the number who respond, $X$, is
         $\text{Binomial}(12, p)$. Two estimators of $p$ are the sample
@@ -136,6 +149,10 @@ undergrad:
         off in the middle of the range and costs you near the edges.
   homework:
     - title: "Pick the consistent estimators for a uniform on theta to three theta"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [consistency, order-statistics, uniform]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
         $(\theta, 3\theta)$, with $\theta > 0$. Which of the following are
@@ -145,6 +162,7 @@ undergrad:
         - '$X_{(1)}$'
         - '$(X_1 + X_2)/4$'
         - '$(X_{(n)} - X_{(1)})/2$'
+      correct: [A, B, D]
       hint: "Use the mean squared error where you can, and compute $P(X_{(1)} > \\theta + \\varepsilon)$ directly for the order statistics."
       answer: "A, B, and D. Option C is unbiased but not consistent."
       solution: |
@@ -174,6 +192,10 @@ undergrad:
         Option C is the trap: an estimator that ignores most of the sample can
         be unbiased at every $n$ and still never settle down.
     - title: "Compare the sample mean and sample variance as estimators of a Poisson rate"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [relative-efficiency, poisson, sample-variance]
       problem: |
         For a Poisson($\lambda$) population, both $\bar X$ and $S^2$ are
         unbiased for $\lambda$, because the mean and the variance are both
@@ -211,6 +233,10 @@ undergrad:
         $2\lambda^2/(n-1)$, so two unbiased estimators of the same number can
         differ greatly in precision.
     - title: "Combine two independent unbiased measurements with the best weight"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [unbiasedness, inverse-variance-weighting, standard-error]
       problem: |
         Two laboratories measure the same physical constant $\theta$. Lab A
         reports $T_A = 12.40$ with standard error 0.30, and lab B reports
@@ -251,6 +277,10 @@ undergrad:
         either lab's own, and it beats the equal-weight average, which gives
         the noisier lab too much say.
     - title: "Find the unbiased estimator of a gamma rate"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [unbiasedness, gamma]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the density
 
@@ -263,6 +293,7 @@ undergrad:
         - '$(3n-1)/T$'
         - '$(3n-2)/T$'
         - '$\bar X/3$'
+      correct: [B]
       hint: "$T$ has a gamma distribution with shape $3n$ and rate $\\theta$; compute $\\mathbb{E}[1/T]$ as an integral."
       answer: "B. $\\mathbb{E}[1/T] = \\theta/(3n-1)$, so $(3n-1)/T$ is unbiased for $\\theta$."
       solution: |
@@ -284,6 +315,10 @@ undergrad:
         reciprocal $3/\bar X = 3n/T$ is not unbiased for $\theta$, because
         $\mathbb{E}[1/T] \ne 1/\mathbb{E}[T]$.
     - title: "Estimate a triangular endpoint by moments and catch an impossible estimate"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [method-of-moments, consistency, order-statistics]
       problem: |
         A sensor reading has density $f(x;\theta) = 2x/\theta^2$ on
         $(0, \theta)$, with $\theta > 0$ unknown. Six readings are 1.2, 3.9,
@@ -336,9 +371,843 @@ undergrad:
         Matching moments ignores the information in the support, which is why
         it can return an impossible value and why the maximum-based estimator
         is far more precise.
+  practice:
+    - title: "Find the bias of the variance estimator that divides by n"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [bias, sample-variance]
+      problem: |
+        Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from a population
+        with mean $\mu$ and finite variance $\sigma^2$. Define
+
+        $$\hat\sigma^2 = \frac{1}{n}\sum_{i=1}^n (X_i - \bar X)^2$$
+
+        What is $\operatorname{Bias}(\hat\sigma^2)$ as an estimator of $\sigma^2$?
+      choices:
+        - '$0$'
+        - '$-\sigma^2/n$'
+        - '$\sigma^2/n$'
+        - '$-\sigma^2/(n-1)$'
+      correct: [B]
+      hint: |
+        Write $\hat\sigma^2$ as a multiple of $S^2$ and use $\mathbb{E}[S^2] = \sigma^2$.
+      answer: |
+        B. $\mathbb{E}[\hat\sigma^2] = (n-1)\sigma^2/n$, so the bias is $-\sigma^2/n$.
+      solution: |
+        Since $\hat\sigma^2 = \frac{n-1}{n}S^2$ and $\mathbb{E}[S^2] = \sigma^2$,
+
+        $$\mathbb{E}[\hat\sigma^2] = \frac{n-1}{n}\sigma^2, \qquad \operatorname{Bias}(\hat\sigma^2) = \frac{n-1}{n}\sigma^2 - \sigma^2 = -\frac{\sigma^2}{n}$$
+
+        Choice A holds only for $S^2$, which divides by $n-1$. Choice C has the
+        sign wrong: the deviations are measured from $\bar X$, which sits
+        closer to the data than $\mu$ does, so the sum of squares is too small
+        on average, not too large. Choice D puts $n-1$ where the $n$ of the
+        divisor belongs.
+
+        The bias shrinks to 0 as $n$ grows, so $\hat\sigma^2$ is biased at
+        every finite $n$ and still asymptotically unbiased.
+
+    - title: "Pick the unbiased estimator of the squared exponential mean"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [unbiasedness, exponential]
+      problem: |
+        Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from the
+        exponential distribution with mean $\theta > 0$. Which of the following
+        is unbiased for $\theta^2$?
+      choices:
+        - '$\bar X^2$'
+        - '$\bar X^2/2$'
+        - '$\dfrac{n+1}{n}\bar X^2$'
+        - '$\dfrac{n}{n+1}\bar X^2$'
+      correct: [D]
+      hint: |
+        Use $\mathbb{E}[\bar X^2] = \operatorname{Var}(\bar X) + (\mathbb{E}[\bar X])^2$.
+      answer: |
+        D. $\mathbb{E}[\bar X^2] = \theta^2(n+1)/n$, so $n\bar X^2/(n+1)$ is unbiased.
+      solution: |
+        An exponential variable with mean $\theta$ has variance $\theta^2$, so
+        $\operatorname{Var}(\bar X) = \theta^2/n$ and
+
+        $$\mathbb{E}[\bar X^2] = \frac{\theta^2}{n} + \theta^2 = \frac{n+1}{n}\theta^2$$
+
+        Multiplying by $n/(n+1)$ removes the bias, so choice D is unbiased.
+
+        Choice A has bias $\theta^2/n$. Choice C multiplies by the factor
+        instead of dividing by it, and has expectation $(n+1)^2\theta^2/n^2$.
+        Choice B comes from $\mathbb{E}[X_1^2] = 2\theta^2$ for a single
+        observation, but $\bar X^2$ is not $X_1^2$; its expectation is
+        $(n+1)\theta^2/(2n)$, which equals $\theta^2$ only when $n = 1$.
+
+        Squaring an unbiased estimator of $\theta$ adds its variance to the
+        target, which is why the correction depends on $n$.
+
+    - title: "Compute the efficiency of the sample mean against a weighted mean"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [relative-efficiency, unbiasedness]
+      problem: |
+        Let $X_1, X_2, X_3$ be a random sample from a population with mean
+        $\mu$ and variance $\sigma^2$. Consider
+
+        $$T = \frac{X_1 + 2X_2 + 3X_3}{6}$$
+
+        and the sample mean $\bar X$. Both are unbiased for $\mu$. Find the
+        efficiency of $\bar X$ relative to $T$,
+        $\operatorname{eff}(\bar X, T) = \operatorname{MSE}(T)/\operatorname{MSE}(\bar X)$.
+        Enter the value to three decimal places.
+      numeric:
+        value: 1.1667
+        tolerance: 0.0005
+      hint: |
+        For independent terms, $\operatorname{Var}(\sum a_i X_i) = \sigma^2 \sum a_i^2$.
+      answer: |
+        $\operatorname{Var}(T) = 7\sigma^2/18$ and $\operatorname{Var}(\bar X) = \sigma^2/3$, so the efficiency is $7/6 \approx 1.167$.
+      solution: |
+        The weights of $T$ are $1/6, 2/6, 3/6$, which sum to 1, so
+        $\mathbb{E}[T] = \mu$. By independence,
+
+        $$\operatorname{Var}(T) = \sigma^2\,\frac{1 + 4 + 9}{36} = \frac{14\sigma^2}{36} = \frac{7\sigma^2}{18}$$
+
+        and $\operatorname{Var}(\bar X) = \sigma^2/3 = 6\sigma^2/18$. Both are
+        unbiased, so the mean squared errors are the variances, and
+
+        $$\operatorname{eff}(\bar X, T) = \frac{7\sigma^2/18}{6\sigma^2/18} = \frac{7}{6} \approx 1.167$$
+
+        The value is above 1, so $\bar X$ is the better estimator. Among all
+        unbiased weighted averages $\sum a_i X_i$ with $\sum a_i = 1$, the sum
+        $\sum a_i^2$ is smallest when every weight is $1/3$, so equal weights
+        always win for independent observations with a common variance.
+
+    - title: "Correct the bias in the plug-in estimate of a Bernoulli variance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [unbiasedness, bernoulli, bias]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from Bernoulli($p$), and let
+        $\bar X$ be the sample proportion. The plug-in estimator of
+        $p(1-p)$ is $\bar X(1-\bar X)$.
+
+        (a) Find $\mathbb{E}[\bar X(1-\bar X)]$ and the constant $c_n$ that
+        makes $c_n\,\bar X(1-\bar X)$ unbiased for $p(1-p)$.
+
+        (b) In $n = 10$ trials there are 3 successes. Enter the unbiased
+        estimate of $p(1-p)$ from part (a), to three decimal places.
+      numeric:
+        value: 0.2333
+        tolerance: 0.0005
+      hint: |
+        Expand $\bar X - \bar X^2$ and use $\mathbb{E}[\bar X^2] = p(1-p)/n + p^2$.
+      answer: |
+        $\mathbb{E}[\bar X(1-\bar X)] = p(1-p)(n-1)/n$, so $c_n = n/(n-1)$. The estimate is $\tfrac{10}{9}(0.3)(0.7) = 7/30 \approx 0.233$.
+      solution: |
+        **(a)** $\mathbb{E}[\bar X] = p$ and $\operatorname{Var}(\bar X) = p(1-p)/n$,
+        so $\mathbb{E}[\bar X^2] = p(1-p)/n + p^2$. Then
+
+        $$\mathbb{E}[\bar X(1-\bar X)] = p - \frac{p(1-p)}{n} - p^2 = p(1-p)\left(1 - \frac1n\right) = \frac{n-1}{n}p(1-p)$$
+
+        so $c_n = n/(n-1)$, which needs $n \ge 2$.
+
+        **(b)** $\bar x = 0.3$, so the plug-in value is $0.3 \times 0.7 = 0.21$,
+        and the unbiased estimate is
+
+        $$\frac{10}{9} \times 0.21 = \frac{7}{30} \approx 0.233$$
+
+        The correction is the same $n/(n-1)$ that turns the divide-by-$n$
+        variance into $S^2$: for 0–1 data,
+        $\frac{n}{n-1}\bar X(1-\bar X)$ is exactly $S^2$.
+
+    - title: "Decide which statements about consistency are true"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [consistency, mse]
+      problem: |
+        Let $\hat\theta_n$ be an estimator of $\theta$ based on a sample of
+        size $n$, with finite variance for every $n$. Which of the following
+        statements are true? Select all that apply.
+      choices:
+        - 'If $\operatorname{MSE}(\hat\theta_n) \to 0$, then $\hat\theta_n$ is consistent for $\theta$.'
+        - 'If $\hat\theta_n$ is unbiased for every $n$, then it is consistent for $\theta$.'
+        - 'If $\operatorname{Bias}(\hat\theta_n) \to 0$ and $\operatorname{Var}(\hat\theta_n) \to 0$, then $\hat\theta_n$ is consistent for $\theta$.'
+        - 'If $\hat\theta_n$ is consistent for $\theta$, then it is unbiased for every $n$.'
+      correct: [A, C]
+      hint: |
+        Apply Chebyshev's inequality to $\hat\theta_n - \theta$, then look for a counterexample to each converse.
+      answer: |
+        A and C. Unbiasedness and consistency are separate properties, and neither implies the other.
+      solution: |
+        **A. True.** Chebyshev's inequality gives
+        $P(|\hat\theta_n - \theta| \ge \varepsilon) \le \operatorname{MSE}(\hat\theta_n)/\varepsilon^2 \to 0$.
+
+        **B. False.** The estimator $X_1$, which ignores all but the first
+        observation, is unbiased for $\mu$ at every $n$, but its distribution
+        never changes with $n$, so it does not concentrate at $\mu$ unless the
+        population is a single point.
+
+        **C. True.** $\operatorname{MSE} = \operatorname{Var} + \operatorname{Bias}^2$,
+        so both terms going to 0 sends the mean squared error to 0, and A
+        applies.
+
+        **D. False.** The divide-by-$n$ variance estimator has bias
+        $-\sigma^2/n \ne 0$ at every $n$, and it is consistent, because its
+        bias and variance both go to 0.
+
+        Unbiasedness is a property at each fixed $n$, while consistency is a
+        property of the limit, which is why the two can come apart in both
+        directions.
+
+    - title: "Rank three divisors for the normal variance by mean squared error"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mse, sample-variance, bias-variance-tradeoff]
+      problem: |
+        Let $X_1,\dots,X_5$ be a random sample from $N(\mu, \sigma^2)$ and let
+        $W = \sum_{i=1}^5 (X_i - \bar X)^2$, so that $W/\sigma^2 \sim \chi^2_4$.
+        Consider the estimators $W/4$, $W/5$, and $W/6$ of $\sigma^2$.
+
+        (a) Find the bias, the variance, and the mean squared error of each,
+        as multiples of $\sigma^2$ or $\sigma^4$.
+
+        (b) Rank the three and say what the ranking shows.
+      hint: |
+        A $\chi^2_k$ variable has mean $k$ and variance $2k$, so $\mathbb{E}[W] = 4\sigma^2$ and $\operatorname{Var}(W) = 8\sigma^4$.
+      answer: |
+        The mean squared errors are $0.5\sigma^4$ for $W/4$, $0.36\sigma^4$ for $W/5$, and $\sigma^4/3 \approx 0.333\sigma^4$ for $W/6$. The unbiased $S^2 = W/4$ is last, and $W/6$, which is biased downward, is best.
+      solution: |
+        **(a)** For $cW$, the bias is $c\,\mathbb{E}[W] - \sigma^2 = (4c - 1)\sigma^2$
+        and the variance is $c^2 \cdot 8\sigma^4$.
+
+        - $c = 1/4$: bias 0, variance $8/16 = 0.5\sigma^4$, so
+          $\operatorname{MSE} = 0.5\sigma^4$.
+        - $c = 1/5$: bias $-0.2\sigma^2$, variance $8/25 = 0.32\sigma^4$, so
+          $\operatorname{MSE} = 0.32\sigma^4 + 0.04\sigma^4 = 0.36\sigma^4$.
+        - $c = 1/6$: bias $-\sigma^2/3$, variance $8/36 = 2\sigma^4/9$, so
+          $\operatorname{MSE} = 2\sigma^4/9 + \sigma^4/9 = \sigma^4/3 \approx 0.333\sigma^4$.
+
+        **(b)** $W/6$ is best, then $W/5$, then $W/4$. These match the general
+        formulas $2\sigma^4/(n-1)$, $(2n-1)\sigma^4/n^2$, and $2\sigma^4/(n+1)$
+        at $n = 5$.
+
+        Each step down in the constant adds bias and removes more variance
+        than the bias costs, until $c = 1/(n+1)$. The exact optimum relies on
+        the normal $\chi^2$ result; for a heavy-tailed population the best
+        constant is different.
+
+    - title: "Estimate a beta shape parameter by the method of moments"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [method-of-moments, beta]
+      problem: |
+        A proportion $X$ recorded for each of five batches has density
+        $f(x;\theta) = \theta x^{\theta - 1}$ on $(0, 1)$, with $\theta > 0$.
+        The five values are 0.6, 0.8, 0.9, 0.5, and 0.7. Find the method of
+        moments estimate of $\theta$. Enter it to three decimal places.
+      numeric:
+        value: 2.3333
+        tolerance: 0.0005
+      hint: |
+        Compute $\mathbb{E}[X] = \int_0^1 \theta x^\theta\,dx$ and solve $\bar x = \mathbb{E}[X]$ for $\theta$.
+      answer: |
+        $\mathbb{E}[X] = \theta/(\theta+1)$, so $\hat\theta = \bar x/(1-\bar x) = 0.7/0.3 \approx 2.333$.
+      solution: |
+        The population mean is
+
+        $$\mathbb{E}[X] = \int_0^1 x \cdot \theta x^{\theta-1}\,dx = \theta\int_0^1 x^\theta\,dx = \frac{\theta}{\theta+1}$$
+
+        Setting $\bar x = \hat\theta/(\hat\theta + 1)$ and solving gives
+        $\hat\theta = \bar x/(1 - \bar x)$.
+
+        The values sum to $3.5$, so $\bar x = 0.7$ and
+
+        $$\hat\theta = \frac{0.7}{0.3} = \frac{7}{3} \approx 2.333$$
+
+        The map $\theta \mapsto \theta/(\theta+1)$ is increasing from $(0, \infty)$
+        onto $(0, 1)$, and $\bar x$ always lies in $(0, 1)$, so the moment
+        equation has exactly one positive solution for every data set.
+
+    - title: "Fit both endpoints of a uniform distribution by moments"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [method-of-moments, uniform, two-parameters]
+      problem: |
+        Delivery times, in days, are modelled as uniform on $(a, b)$ with both
+        endpoints unknown. Five deliveries took 2.1, 4.8, 3.3, 5.9, and 3.9
+        days.
+
+        (a) Write the mean and the variance of the uniform distribution on
+        $(a, b)$, and solve the moment equations
+        $\bar x = (\hat a + \hat b)/2$ and $\hat\sigma^2 = (\hat b - \hat a)^2/12$
+        for $\hat a$ and $\hat b$, where
+        $\hat\sigma^2 = n^{-1}\sum_i (x_i - \bar x)^2$ is the divide-by-$n$
+        variance that matching the first two raw moments produces, as in the
+        chapter's gamma example.
+
+        (b) Compute the estimates, and check them against the data.
+      hint: |
+        Take the square root of the second equation to get $\hat b - \hat a = 2\sqrt3\,\hat\sigma$.
+      answer: |
+        $\hat a = \bar x - \sqrt3\,\hat\sigma$ and $\hat b = \bar x + \sqrt3\,\hat\sigma$. Here $\bar x = 4.0$ and $\hat\sigma^2 = 1.672$, so $\hat a \approx 1.760$ and $\hat b \approx 6.240$, which contain every observation.
+      solution: |
+        **(a)** The uniform distribution on $(a, b)$ has mean $(a+b)/2$ and
+        variance $(b-a)^2/12$. Matching $m_1 = \bar x$ and
+        $m_2 = n^{-1}\sum_i x_i^2$ to the first two raw moments is the same as
+        matching $\bar x$ and $\hat\sigma^2 = m_2 - m_1^2$ to the mean and the
+        variance. The second equation gives
+        $\hat b - \hat a = \sqrt{12}\,\hat\sigma = 2\sqrt3\,\hat\sigma$, taking the
+        positive root because $b > a$. Adding and subtracting this from
+        $\hat a + \hat b = 2\bar x$:
+
+        $$\hat a = \bar x - \sqrt3\,\hat\sigma, \qquad \hat b = \bar x + \sqrt3\,\hat\sigma$$
+
+        **(b)** The sum is $20.0$, so $\bar x = 4.0$. The deviations are
+        $-1.9, 0.8, -0.7, 1.9, -0.1$, with squares summing to
+        $3.61 + 0.64 + 0.49 + 3.61 + 0.01 = 8.36$. So
+        $\hat\sigma^2 = 8.36/5 = 1.672$ and
+
+        $$\sqrt3\,\hat\sigma = \sqrt{3 \times 1.672} = \sqrt{5.016} \approx 2.240$$
+
+        giving $\hat a \approx 1.760$ and $\hat b \approx 6.240$. The smallest
+        observation 2.1 is above $\hat a$ and the largest 5.9 is below $\hat b$,
+        so the fitted interval is possible for these data.
+
+        Some texts match the sample variance $s^2 = 8.36/4 = 2.09$ instead,
+        which gives the wider interval from about 1.496 to 6.504. Nothing in
+        either version guarantees the check above. With a different sample
+        the moment estimates can exclude an observation: for the data 0, 0, 0,
+        0, 10, the divide-by-$n$ version gives $\hat b = 2 + 4\sqrt3 \approx 8.93$,
+        below the observed 10.
+
+    - title: "Find the best multiple of the sample maximum for a uniform endpoint"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [mse, order-statistics, uniform, bias-variance-tradeoff]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
+        $(0, \theta)$, and consider estimators $cX_{(n)}$ for constants $c > 0$.
+        You can use $\mathbb{E}[X_{(n)}] = n\theta/(n+1)$ and
+        $\mathbb{E}[X_{(n)}^2] = n\theta^2/(n+2)$.
+
+        (a) Find the $c$ that minimises $\operatorname{MSE}(cX_{(n)})$, and the
+        minimum.
+
+        (b) Compare with the unbiased choice $c = (n+1)/n$ and the plain
+        maximum $c = 1$ at $n = 9$.
+      hint: |
+        Expand $\mathbb{E}[(cX_{(n)} - \theta)^2]$ as a quadratic in $c$.
+      answer: |
+        The best constant is $c^* = (n+2)/(n+1)$, with mean squared error $\theta^2/(n+1)^2$. At $n = 9$ this is $\theta^2/100$, against $\theta^2/99$ for the unbiased $\tfrac{10}{9}X_{(9)}$ and $2\theta^2/110 \approx 0.0182\theta^2$ for $X_{(9)}$.
+      solution: |
+        **(a)** Expanding the square,
+
+        $$\operatorname{MSE}(c) = c^2\,\frac{n\theta^2}{n+2} - 2c\,\frac{n\theta^2}{n+1} + \theta^2$$
+
+        The derivative in $c$ is zero at
+
+        $$c^* = \frac{n/(n+1)}{n/(n+2)} = \frac{n+2}{n+1}$$
+
+        and the coefficient of $c^2$ is positive, so this is the minimum.
+        Substituting,
+
+        $$\operatorname{MSE}(c^*) = \theta^2\left(1 - \frac{n(n+2)}{(n+1)^2}\right) = \frac{\theta^2}{(n+1)^2}$$
+
+        since $(n+1)^2 - n(n+2) = 1$.
+
+        **(b)** For $c = (n+1)/n$, the estimator is unbiased and
+
+        $$\operatorname{MSE} = \frac{(n+1)^2}{n^2}\cdot\frac{n\theta^2}{n+2} - \theta^2 = \frac{\theta^2}{n(n+2)}$$
+
+        For $c = 1$, the mean squared error is
+        $\theta^2(1 - 2n/(n+1) + n/(n+2)) = 2\theta^2/((n+1)(n+2))$.
+
+        At $n = 9$: $c^* = 11/10$ gives $\theta^2/100$, the unbiased
+        $\tfrac{10}{9}X_{(9)}$ gives $\theta^2/99$, and $X_{(9)}$ gives
+        $2\theta^2/110 \approx 0.0182\theta^2$. The best constant inflates the
+        maximum a little less than unbiasedness asks, since
+        $(n+2)/(n+1) < (n+1)/n$, and accepts a small downward bias for a
+        smaller variance. The gain over the unbiased estimator is
+        tiny, a factor $(n+1)^2/(n(n+2))$, while the plain maximum has almost
+        twice the mean squared error.
+
+    - title: "Find the sample size a median needs to match a mean"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [relative-efficiency, median, normal]
+      problem: |
+        A normal population is sampled. The sample mean of $n = 100$
+        observations has some variance $v$. Using the large-sample variance of
+        the sample median, about how many observations does the sample median
+        need to have variance $v$?
+      choices:
+        - '64'
+        - '100'
+        - '157'
+        - '247'
+      correct: [C]
+      hint: |
+        The median's large-sample variance is $(\pi/2)\sigma^2/m$ for a sample of size $m$.
+      answer: |
+        C. Setting $(\pi/2)\sigma^2/m = \sigma^2/100$ gives $m = 50\pi \approx 157$.
+      solution: |
+        The mean of 100 observations has variance $v = \sigma^2/100$. The
+        median of $m$ observations has variance about $(\pi/2)\sigma^2/m$.
+        Setting the two equal,
+
+        $$m = 100 \times \frac{\pi}{2} = 50\pi \approx 157$$
+
+        Choice A divides by $\pi/2$ instead of multiplying: it answers how
+        many observations the mean needs to match a median of 100. Choice B
+        treats the two estimators as equally efficient. Choice D multiplies by
+        $(\pi/2)^2 \approx 2.47$, treating $\pi/2$ as a ratio of standard
+        deviations and squaring it.
+
+        The efficiency $2/\pi \approx 0.637$ is a normal-population figure
+        from a large-sample approximation. For heavy-tailed populations the
+        comparison can reverse.
+
+    - title: "Read a simulation of the mean and the median under three populations"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [relative-efficiency, median, simulation, heavy-tails]
+      problem: |
+        For each of three populations, all symmetric about 0, a simulation drew
+        20,000 samples of size $n = 25$ and recorded $n$ times the variance of
+        the sample mean and of the sample median across the samples.
+
+        | Population | $n\operatorname{Var}(\bar X)$ | $n\operatorname{Var}(\text{median})$ |
+        |---|---|---|
+        | $N(0, 1)$ | 1.00 | 1.53 |
+        | $t$ with 3 degrees of freedom | 2.97 | 1.90 |
+        | 90% $N(0,1)$, 10% $N(0, 25)$ | 3.34 | 1.82 |
+
+        (a) For each population, compute the efficiency of the median relative
+        to the mean, and say which estimator you would use.
+
+        (b) The large-sample theory predicts 1.571 for the median in the first
+        row. Why is the simulated value different?
+
+        (c) What population variances do the $n\operatorname{Var}(\bar X)$
+        column estimate, and why does the median's column change much less
+        from row to row?
+      hint: |
+        For unbiased estimators, the efficiency of the median relative to the mean is $\operatorname{Var}(\bar X)/\operatorname{Var}(\text{median})$.
+      answer: |
+        The efficiencies are about 0.65, 1.56, and 1.84, so the mean wins for the normal population and the median wins for the other two. The simulated 1.53 differs from 1.571 because $n = 25$ is finite and the simulation has sampling error. The mean's column estimates the population variances 1, 3, and 3.4.
+      solution: |
+        **(a)** Both estimators are unbiased for 0 by symmetry, so the
+        efficiency of the median relative to the mean is the ratio of the
+        mean's variance to the median's:
+
+        - Normal: $1.00/1.53 \approx 0.65$. The mean is better.
+        - $t_3$: $2.97/1.90 \approx 1.56$. The median is better.
+        - Contaminated normal: $3.34/1.82 \approx 1.84$. The median is better.
+
+        **(b)** The value $\pi/2 \approx 1.571$ is the limit as $n \to \infty$.
+        At $n = 25$ the exact variance of the median differs a little from
+        the limit, and 20,000 replications leave a sampling error of about 1%
+        in each variance. The simulated efficiency 0.65 is close to the
+        limiting $2/\pi \approx 0.637$.
+
+        **(c)** $n\operatorname{Var}(\bar X) = \sigma^2$ exactly, so the column
+        estimates the population variances: 1 for the normal, $3/(3-2) = 3$
+        for $t_3$, and $0.9 \times 1 + 0.1 \times 25 = 3.4$ for the mixture.
+        The mean gives every observation equal weight, so the rare large
+        values in the second and third populations inflate its variance. The
+        median depends on the density near the centre, which the tails barely
+        change, so its variance stays near 1.5 to 1.9.
+
+        The choice between the mean and the median is a statement about the
+        tails of the population, not a fixed rule.
+
+    - title: "Show that an unbiased estimator with exploding variance can be consistent"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [consistency, unbiasedness, counterexample]
+      problem: |
+        Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from
+        $N(\theta, 1)$. Choose $c_n > 0$ so that
+        $P(|X_1 - X_2| > c_n) = 1/n$, and define
+
+        $$W_n = \begin{cases} n & \text{if } X_1 - X_2 > c_n \\ -n & \text{if } X_1 - X_2 < -c_n \\ 0 & \text{otherwise} \end{cases} \qquad T_n = \bar X_n + W_n$$
+
+        (a) Explain why $c_n$ does not depend on $\theta$, so $T_n$ is a genuine
+        estimator.
+
+        (b) Prove that $T_n$ is unbiased for $\theta$ and that
+        $\operatorname{Var}(T_n) \to \infty$.
+
+        (c) Prove that $T_n$ is consistent for $\theta$.
+
+        (d) What does this say about the condition
+        $\operatorname{MSE}(T_n) \to 0$ for consistency?
+      hint: |
+        For normal data, $\bar X_n$ and $X_1 - X_2$ are uncorrelated and jointly normal, so they are independent.
+      answer: |
+        $T_n$ is unbiased with $\operatorname{Var}(T_n) = 1/n + n \to \infty$, yet $P(T_n \ne \bar X_n) = 1/n \to 0$, so $T_n$ is consistent. Vanishing mean squared error is sufficient for consistency and not necessary.
+      solution: |
+        **(a)** $X_1 - X_2 \sim N(0, 2)$ whatever $\theta$ is, so
+        $c_n = \sqrt2\,z_{1/(2n)}$ is a fixed number, the upper
+        $1/(2n)$ point of $N(0,2)$. $T_n$ uses only the data and known
+        constants.
+
+        **(b)** $X_1 - X_2$ is symmetric about 0, so $W_n$ takes the values
+        $n$ and $-n$ with probability $1/(2n)$ each and 0 otherwise. Then
+        $\mathbb{E}[W_n] = 0$, and $\mathbb{E}[T_n] = \theta$.
+
+        $\operatorname{Cov}(\bar X_n, X_1 - X_2) = \tfrac1n - \tfrac1n = 0$,
+        and the pair is jointly normal, so $\bar X_n$ is independent of
+        $X_1 - X_2$, and hence of $W_n$. So
+
+        $$\operatorname{Var}(T_n) = \operatorname{Var}(\bar X_n) + \operatorname{Var}(W_n) = \frac1n + n^2 \cdot \frac1n = \frac1n + n \to \infty$$
+
+        **(c)** Fix $\varepsilon > 0$. $T_n$ differs from $\bar X_n$ only when
+        $W_n \ne 0$, so
+
+        $$P(|T_n - \theta| > \varepsilon) \le P(|\bar X_n - \theta| > \varepsilon) + P(W_n \ne 0) \le \frac{1}{n\varepsilon^2} + \frac1n \to 0$$
+
+        using Chebyshev's inequality for the first term.
+
+        **(d)** $\operatorname{MSE}(T_n) = 1/n + n \to \infty$ while $T_n$ is
+        consistent. Chebyshev's route shows that vanishing mean squared error
+        implies consistency; this example shows the converse fails.
+        Consistency only asks that large errors become rare, and a rare error
+        of size $n$ can still dominate the mean squared error.
+
+    - title: "Find how many observations make the uniform maximum reliable"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [consistency, order-statistics, uniform]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
+        $(0, \theta)$. Find the smallest $n$ for which
+        $P(X_{(n)} < 0.9\theta) < 0.01$. Enter $n$.
+      numeric:
+        value: 44
+        tolerance: 0
+      hint: |
+        $X_{(n)} < 0.9\theta$ exactly when every observation is below $0.9\theta$.
+      answer: |
+        $P(X_{(n)} < 0.9\theta) = 0.9^n$, which first drops below 0.01 at $n = 44$.
+      solution: |
+        The maximum is below $0.9\theta$ exactly when all $n$ independent
+        observations are, so
+
+        $$P(X_{(n)} < 0.9\theta) = 0.9^n$$
+
+        This does not depend on $\theta$. Solving $0.9^n < 0.01$ gives
+        $n > \ln 0.01/\ln 0.9 = 43.71$, so the smallest integer is 44. Check:
+        $0.9^{43} \approx 0.0108$ and $0.9^{44} \approx 0.0097$.
+
+        $X_{(n)} \le \theta$ always, so $|X_{(n)} - \theta| > 0.1\theta$ is the
+        same event, and $0.9^n \to 0$ is the consistency of $X_{(n)}$ written
+        out. The probability falls geometrically in $n$, much faster than the
+        $1/n$ rate Chebyshev's inequality gives for a sample mean.
+
+    - title: "Compare a Chebyshev sample size with a normal approximation"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [consistency, chebyshev, sample-size]
+      problem: |
+        A population has standard deviation $\sigma = 4$. You want the sample
+        mean to be within 1 unit of $\mu$ with probability at least 0.95.
+
+        (a) Use Chebyshev's inequality to find a sample size that guarantees
+        this for every population with $\sigma = 4$.
+
+        (b) Use the normal approximation to $\bar X$ to find the sample size
+        that achieves it approximately.
+
+        (c) Explain why the two answers differ so much.
+      hint: |
+        Chebyshev gives $P(|\bar X - \mu| \ge 1) \le \sigma^2/n$.
+      answer: |
+        Chebyshev needs $n \ge 320$. The normal approximation needs $n \ge 62$. Chebyshev holds for every distribution with $\sigma = 4$, so it pays for that generality with a far more conservative answer.
+      solution: |
+        **(a)** $\operatorname{Var}(\bar X) = 16/n$, so Chebyshev's inequality
+        gives
+
+        $$P(|\bar X - \mu| \ge 1) \le \frac{16}{n}$$
+
+        This is at most 0.05 when $n \ge 16/0.05 = 320$.
+
+        **(b)** With $\bar X$ approximately $N(\mu, 16/n)$, the requirement is
+        $1.96 \times 4/\sqrt n \le 1$, so $\sqrt n \ge 7.84$ and
+        $n \ge 61.47$. The smallest sample size is 62.
+
+        **(c)** Chebyshev's bound uses only the variance, so it must hold for
+        the worst distribution with that variance, which puts much more
+        probability in the tails than a normal does. The normal answer is
+        sharper but only approximate, and it relies on the central limit
+        theorem having taken hold at $n = 62$. Both show the same fact, that
+        $\bar X$ is consistent; they differ on how quickly it gets there.
+
+    - title: "Find the error in claiming the sample standard deviation is unbiased"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [unbiasedness, sample-variance, jensen]
+      problem: |
+        A student argues: "$S^2$ is unbiased for $\sigma^2$. The square root is
+        a one-to-one function on the positive numbers. So $S$ is unbiased for
+        $\sigma$."
+
+        (a) Show that the conclusion is false for any population with
+        $0 < \operatorname{Var}(S)$.
+
+        (b) For a sample of $n = 2$ from $N(\mu, \sigma^2)$, compute
+        $\mathbb{E}[S]$ exactly.
+      hint: |
+        Write $\mathbb{E}[S^2] = \operatorname{Var}(S) + (\mathbb{E}[S])^2$.
+      answer: |
+        $(\mathbb{E}[S])^2 = \sigma^2 - \operatorname{Var}(S) < \sigma^2$, so $S$ underestimates $\sigma$ on average. For $n = 2$ under normality, $\mathbb{E}[S] = \sigma\sqrt{2/\pi} \approx 0.798\sigma$.
+      solution: |
+        **(a)** The error is assuming that unbiasedness passes through a
+        nonlinear function. Expectation is linear, and the square root is not.
+        From $\mathbb{E}[S^2] = \sigma^2$,
+
+        $$(\mathbb{E}[S])^2 = \mathbb{E}[S^2] - \operatorname{Var}(S) = \sigma^2 - \operatorname{Var}(S) < \sigma^2$$
+
+        whenever $\operatorname{Var}(S) > 0$, so $\mathbb{E}[S] < \sigma$. Being
+        one-to-one has nothing to do with it.
+
+        **(b)** For $n = 2$, $\bar X = (X_1 + X_2)/2$ and
+
+        $$S^2 = \left(X_1 - \bar X\right)^2 + \left(X_2 - \bar X\right)^2 = \frac{(X_1 - X_2)^2}{2}$$
+
+        so $S = |X_1 - X_2|/\sqrt2$. Here $X_1 - X_2 \sim N(0, 2\sigma^2)$, and
+        for $Y \sim N(0, \tau^2)$, $\mathbb{E}|Y| = \tau\sqrt{2/\pi}$. With
+        $\tau = \sqrt2\,\sigma$,
+
+        $$\mathbb{E}[S] = \frac{\sqrt2\,\sigma\sqrt{2/\pi}}{\sqrt2} = \sigma\sqrt{\frac{2}{\pi}} \approx 0.798\sigma$$
+
+        At $n = 2$ the sample standard deviation is about 20% low on average.
+        The bias shrinks as $n$ grows, and $S$ is still consistent for $\sigma$.
+
+    - title: "Pick the unbiased estimators of a Poisson zero probability"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [unbiasedness, poisson, probability-generating-function]
+      problem: |
+        Calls to a help desk in a minute are Poisson($\lambda$). From a random
+        sample $X_1,\dots,X_n$ of minutes, with $n \ge 2$, you want to estimate
+        $e^{-\lambda}$, the probability of a silent minute. Let
+        $T = \sum_{i=1}^n X_i$. Which of the following are unbiased for
+        $e^{-\lambda}$? Select all that apply.
+      choices:
+        - '$e^{-\bar X}$'
+        - 'The proportion of the $n$ minutes with no calls'
+        - '$1 - \bar X$'
+        - '$(1 - 1/n)^T$'
+      correct: [B, D]
+      hint: |
+        For $T \sim \text{Poisson}(\mu)$, $\mathbb{E}[s^T] = e^{\mu(s-1)}$ for every real $s$.
+      answer: |
+        B and D. The proportion of silent minutes has mean $e^{-\lambda}$, and $\mathbb{E}[(1-1/n)^T] = e^{-\lambda}$; the plug-in $e^{-\bar X}$ is biased.
+      solution: |
+        $T \sim \text{Poisson}(n\lambda)$, and
+        $\mathbb{E}[s^T] = e^{n\lambda(s-1)}$.
+
+        **A.** $e^{-\bar X} = s^T$ with $s = e^{-1/n}$, so
+
+        $$\mathbb{E}[e^{-\bar X}] = \exp\big(n\lambda(e^{-1/n} - 1)\big)$$
+
+        Since $e^{-1/n} > 1 - 1/n$, the exponent is larger than $-\lambda$, and
+        the estimator is biased upward. Not unbiased.
+
+        **B.** Each indicator $\mathbf{1}\{X_i = 0\}$ has mean
+        $P(X_i = 0) = e^{-\lambda}$, and so does their average. Unbiased.
+
+        **C.** $\mathbb{E}[1 - \bar X] = 1 - \lambda$, which is only the first
+        two terms of the series for $e^{-\lambda}$. Not unbiased.
+
+        **D.** With $s = 1 - 1/n$,
+        $\mathbb{E}[s^T] = e^{n\lambda(-1/n)} = e^{-\lambda}$. Unbiased.
+
+        Both B and D are unbiased, and D is far more precise, because it uses
+        the total count rather than only whether each minute was silent.
+        Choice A is the trap: plugging an unbiased $\bar X$ into a nonlinear
+        function does not keep the result unbiased.
+
+    - title: "Compute the estimated standard error of a sample mean"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [standard-error, sample-variance]
+      problem: |
+        Ten packets from a filling line weigh, in grams above the nominal
+        weight: 12, 15, 11, 14, 13, 16, 12, 15, 14, and 18. Compute the
+        estimated standard error $S/\sqrt n$ of the sample mean. Enter it to
+        three decimal places.
+      numeric:
+        value: 0.6667
+        tolerance: 0.0005
+      hint: |
+        Find $\bar x$ first, then the sum of squared deviations, and divide by $n - 1 = 9$.
+      answer: |
+        $\bar x = 14$, $s^2 = 40/9$, and $\widehat{\operatorname{SE}} = \sqrt{40/9}/\sqrt{10} = 2/3 \approx 0.667$ g.
+      solution: |
+        The values sum to 140, so $\bar x = 14$. The deviations are
+        $-2, 1, -3, 0, -1, 2, -2, 1, 0, 4$, and their squares sum to
+
+        $$4 + 1 + 9 + 0 + 1 + 4 + 4 + 1 + 0 + 16 = 40$$
+
+        So $s^2 = 40/9 \approx 4.444$ and $s \approx 2.108$. The estimated
+        standard error is
+
+        $$\frac{s}{\sqrt n} = \sqrt{\frac{40}{9 \times 10}} = \sqrt{\frac{4}{9}} = \frac23 \approx 0.667$$
+
+        Dividing by $n = 10$ instead of $\sqrt n$ gives 0.211, which is the
+        commonest slip. The standard error falls like $1/\sqrt n$, so halving
+        it needs four times the data.
+
+    - title: "Build an unbiased variance estimator from successive differences"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [unbiasedness, sample-variance, relative-efficiency]
+      problem: |
+        Let $X_1,\dots,X_n$, with $n \ge 2$, be a random sample from
+        $N(\mu, \sigma^2)$, and let $D_i = X_{i+1} - X_i$ for
+        $i = 1,\dots,n-1$.
+
+        (a) Find the constant $c$ that makes $V = c\sum_{i=1}^{n-1} D_i^2$
+        unbiased for $\sigma^2$.
+
+        (b) Using the fact that $\operatorname{Cov}(U^2, W^2) = 2\operatorname{Cov}(U, W)^2$
+        for jointly normal $U, W$ with mean 0, find $\operatorname{Var}(V)$.
+
+        (c) Compare with $\operatorname{Var}(S^2) = 2\sigma^4/(n-1)$ at
+        $n = 11$, and say when you might still prefer $V$.
+      hint: |
+        Each $D_i \sim N(0, 2\sigma^2)$, neighbouring differences share one observation, and differences further apart are independent.
+      answer: |
+        $c = 1/(2(n-1))$, and $\operatorname{Var}(V) = (3n-4)\sigma^4/(n-1)^2$. At $n = 11$ this is $0.29\sigma^4$ against $0.2\sigma^4$ for $S^2$, an efficiency of $20/29 \approx 0.69$ for $V$. $V$ is unaffected by a slow drift in the mean, which biases $S^2$.
+      solution: |
+        **(a)** $\mathbb{E}[D_i^2] = \operatorname{Var}(D_i) = 2\sigma^2$, so
+        $\mathbb{E}[\sum D_i^2] = 2(n-1)\sigma^2$ and $c = 1/(2(n-1))$.
+
+        **(b)** Each $D_i^2$ has variance $2(2\sigma^2)^2 = 8\sigma^4$, since a
+        $N(0, \tau^2)$ square has variance $2\tau^4$. Neighbours satisfy
+
+        $$\operatorname{Cov}(D_i, D_{i+1}) = \operatorname{Cov}(X_{i+1} - X_i,\ X_{i+2} - X_{i+1}) = -\sigma^2$$
+
+        so $\operatorname{Cov}(D_i^2, D_{i+1}^2) = 2\sigma^4$. Differences two
+        or more apart involve disjoint observations and are independent. There
+        are $n-2$ neighbouring pairs, so
+
+        $$\operatorname{Var}\Big(\sum D_i^2\Big) = 8(n-1)\sigma^4 + 2(n-2)(2\sigma^4) = (12n - 16)\sigma^4$$
+
+        and
+
+        $$\operatorname{Var}(V) = \frac{(12n-16)\sigma^4}{4(n-1)^2} = \frac{(3n-4)\sigma^4}{(n-1)^2}$$
+
+        At $n = 2$ this is $2\sigma^4$, matching $S^2$, which is the same
+        statistic there.
+
+        **(c)** At $n = 11$, $\operatorname{Var}(V) = 29\sigma^4/100 = 0.29\sigma^4$
+        and $\operatorname{Var}(S^2) = 0.2\sigma^4$. Both are unbiased, so the
+        efficiency of $V$ relative to $S^2$ is $0.2/0.29 \approx 0.69$, and it
+        tends to $2/3$ as $n$ grows.
+
+        $S^2$ is the better estimator under the stated model. If the mean
+        drifts slowly over the sequence, deviations from a single $\bar X$
+        pick up the drift and inflate $S^2$, while successive differences
+        cancel most of it. That robustness is the reason to accept the loss.
+
+    - title: "Identify the population where the sample mean is not consistent"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [consistency, cauchy, assumptions]
+      problem: |
+        For which of the following populations does the sample mean $\bar X_n$
+        fail to be a consistent estimator of the centre of symmetry, or of the
+        mean where one exists?
+      choices:
+        - 'Cauchy centred at 5 with scale 1'
+        - 'Uniform on $(0, 10)$'
+        - 'Normal with mean 5 and variance 100'
+        - 'Exponential with mean 5'
+      correct: [A]
+      hint: |
+        The argument through Chebyshev's inequality needs a finite variance.
+      answer: |
+        A. A Cauchy population has no mean, and $\bar X_n$ has the same Cauchy distribution as a single observation for every $n$.
+      solution: |
+        In B, C, and D the variance is finite, so
+        $\operatorname{Var}(\bar X_n) = \sigma^2/n \to 0$ and Chebyshev's
+        inequality gives consistency. The skewness of the exponential in D
+        does not matter.
+
+        In A the population has no finite mean, so there is no variance for
+        the argument to use. Worse, the average of $n$ independent Cauchy
+        variables centred at 5 with scale 1 is again Cauchy centred at 5 with
+        scale 1. Averaging does not reduce the spread at all, so $\bar X_n$
+        does not converge to 5. The sample median is consistent for 5.
+
+        A large variance, as in C, slows the convergence but does not stop
+        it; only a missing moment does.
+
+    - title: "Prove that rescaling a consistent estimator keeps it consistent"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [consistency, order-statistics]
+      problem: |
+        Let $\hat\theta_n$ be consistent for $\theta$, and let $a_n$ and $b_n$
+        be constants with $a_n \to 1$ and $b_n \to 0$.
+
+        (a) Prove directly from the definition that $a_n\hat\theta_n + b_n$ is
+        consistent for $\theta$.
+
+        (b) Use part (a) to show that $\frac{n+1}{n}X_{(n)}$ is consistent for
+        $\theta$ when sampling from the uniform distribution on $(0, \theta)$.
+      hint: |
+        Bound $|a_n\hat\theta_n + b_n - \theta|$ by $|a_n|\,|\hat\theta_n - \theta| + |a_n - 1|\,|\theta| + |b_n|$.
+      answer: |
+        The two constant terms fall below $\varepsilon/2$ for large $n$, and the random term exceeds $\varepsilon/2$ with probability tending to 0. With $a_n = (n+1)/n$, $b_n = 0$, and $X_{(n)} \xrightarrow{p} \theta$, the rescaled maximum is consistent.
+      solution: |
+        **(a)** By the triangle inequality,
+
+        $$|a_n\hat\theta_n + b_n - \theta| \le |a_n|\,|\hat\theta_n - \theta| + |a_n - 1|\,|\theta| + |b_n|$$
+
+        Fix $\varepsilon > 0$. Because $a_n \to 1$ and $b_n \to 0$, there is an
+        $N$ with $|a_n| \le 2$ and $|a_n - 1|\,|\theta| + |b_n| < \varepsilon/2$
+        for all $n \ge N$. For those $n$, the left side can exceed
+        $\varepsilon$ only if $2|\hat\theta_n - \theta| > \varepsilon/2$, so
+
+        $$P(|a_n\hat\theta_n + b_n - \theta| > \varepsilon) \le P(|\hat\theta_n - \theta| > \varepsilon/4) \to 0$$
+
+        by the consistency of $\hat\theta_n$.
+
+        **(b)** For $0 < \varepsilon < \theta$,
+        $P(|X_{(n)} - \theta| > \varepsilon) = P(X_{(n)} < \theta - \varepsilon) = (1 - \varepsilon/\theta)^n \to 0$,
+        so $X_{(n)}$ is consistent. Take $a_n = (n+1)/n \to 1$ and $b_n = 0$.
+
+        The result shows why a bias correction of the form
+        $a_n \to 1$ never costs consistency: consistency is a property of the
+        limit, and the correction vanishes in the limit.
 postgrad:
   classwork:
     - title: "Show that no multiple of the sample mean has uniformly smallest risk"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [risk-function, admissibility, shrinkage]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from $N(\mu, \sigma^2)$ with
         $\sigma^2$ known, and use squared-error loss. Consider the estimators
@@ -384,6 +1253,10 @@ postgrad:
         The risk functions cross, so "best" needs a restricted class or a
         summary of the whole risk function before it means anything.
     - title: "Separate consistency from vanishing mean squared error"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [consistency, mse]
       problem: |
         For each $n \ge 1$, let an estimator $T_n$ of $\theta$ take the value
         $\theta$ with probability $1 - 1/n$ and the value $\theta + n^{3/4}$
@@ -394,6 +1267,7 @@ postgrad:
         - '$\operatorname{Bias}(T_n) \to 0$ as $n \to \infty$.'
         - '$\operatorname{MSE}(T_n) \to 0$ as $n \to \infty$.'
         - '$\operatorname{Var}(T_n) \to \infty$ as $n \to \infty$.'
+      correct: [A, B, D]
       answer: "A, B, and D. The mean squared error grows like $\\sqrt n$."
       solution: |
         **A.** For any $\varepsilon > 0$,
@@ -414,6 +1288,10 @@ postgrad:
         consistency controls how often the estimator misses, and says nothing
         about how far it misses on that rare event.
     - title: "Prove that a constant-risk Bayes estimator of a binomial proportion is minimax"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [minimax, bayes-estimator, binomial]
       problem: |
         Let $X \sim \text{Binomial}(16, p)$ with $p \in (0,1)$, and use
         squared-error loss. Define $\delta^*(X) = (X + 2)/20$.
@@ -456,6 +1334,10 @@ postgrad:
         the edges, and the general form is $(X + \sqrt n/2)/(n + \sqrt n)$.
   homework:
     - title: "Prove that a constant estimator is admissible, and find where it is not"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [admissibility, constant-estimator]
       problem: |
         Let $\{P_\theta : \theta \in \Theta\}$ be a family whose members are
         mutually absolutely continuous: they share the same null sets. Use
@@ -499,6 +1381,10 @@ postgrad:
         the data qualifies, and part (b) shows that the mutual absolute
         continuity condition is doing real work.
     - title: "Show how Hodges' estimator fails near zero"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [superefficiency, asymptotic-efficiency, hodges]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from $N(\theta, 1)$, and define
         Hodges' estimator
@@ -547,6 +1433,10 @@ postgrad:
         scaled risk along a sequence of parameters approaching it, which is
         why efficiency is stated for behaviour uniform over neighbourhoods.
     - title: "Judge four claims about admissibility and minimaxity"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [admissibility, minimax, james-stein]
       problem: |
         Use squared-error loss throughout. Which of the following statements
         are true? Select all that apply.
@@ -555,6 +1445,7 @@ postgrad:
         - 'Every minimax estimator is admissible.'
         - 'If $\delta$ dominates $\delta''$, then $\sup_\theta R(\theta, \delta) \le \sup_\theta R(\theta, \delta'')$.'
         - 'Every unbiased estimator is admissible.'
+      correct: [A, C]
       answer: "A and C."
       solution: |
         **A. True.** For $X_1,\dots,X_n$ from $N(\theta, 1)$ with
@@ -582,6 +1473,10 @@ postgrad:
         uniform improvement, the other bounds the worst case, and neither
         implies the other.
     - title: "Find when the median beats the mean under contamination"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [asymptotic-relative-efficiency, median, contamination]
       problem: |
         Observations are $\theta + E_i$, where the errors $E_i$ are i.i.d. from
         the mixture $(1-\varepsilon)N(0,1) + \varepsilon N(0, 9)$ with
@@ -629,6 +1524,10 @@ postgrad:
         advantage, and at $\varepsilon = 1$ the population is normal again,
         which is why the median's edge disappears at both ends.
     - title: "Show that the Cauchy sample mean is inconsistent and the median is not"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [consistency, cauchy, median]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the Cauchy location family
         with density $f(x;\theta) = 1/\{\pi[1 + (x-\theta)^2]\}$, whose
@@ -671,8 +1570,1930 @@ postgrad:
         **(c)** At $n = 100$ the approximate standard deviation of $M_n$ is
         $\pi/20 = 0.157$, so $z = 0.25/0.157 = 1.59$. Using the table value
         $\Phi(1.59) = 0.9441$, the probability is about
-        $2(1 - 0.9441) = 0.112$. A simulation with $10^5$ samples gives 0.115.
+        $2(1 - 0.9441) = 0.112$. Numerical integration of the exact
+        distribution of the median gives 0.114, and a simulation with $10^6$
+        samples agrees.
 
         Averaging does nothing for a population without a mean, while the
         median, which uses only the ordering of the data, concentrates at the
         usual $1/\sqrt n$ rate.
+
+  practice:
+    - title: "Name the Bayes estimator under absolute-error loss"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [loss-function, bayes-estimator]
+      problem: |
+        A posterior distribution for $\theta$ has a continuous, strictly
+        positive density on an interval. Under the absolute-error loss
+        $L(\theta, a) = |a - \theta|$, which action minimises the posterior
+        expected loss?
+      choices:
+        - 'The posterior mean'
+        - 'The posterior median'
+        - 'The posterior mode'
+        - 'The average of the posterior mean and the posterior mode'
+      correct: [B]
+      hint: |
+        Differentiate $\mathbb{E}[|a - \theta| \mid x]$ with respect to $a$.
+      answer: |
+        B. The derivative of the posterior expected loss is $2F(a \mid x) - 1$, which is zero at the posterior median.
+      solution: |
+        Write $F(\cdot \mid x)$ for the posterior distribution function. Then
+
+        $$\mathbb{E}[|a - \theta| \mid x] = \int_{-\infty}^a (a - t)\,dF(t \mid x) + \int_a^\infty (t - a)\,dF(t \mid x)$$
+
+        and its derivative in $a$ is $F(a \mid x) - (1 - F(a \mid x)) = 2F(a \mid x) - 1$.
+        This is negative below the median and positive above it, so the
+        minimiser is the posterior median, unique because the density is
+        positive.
+
+        The posterior mean is the answer for squared-error loss, and the mode
+        is the limit of the Bayes action for 0–1 loss on shrinking
+        intervals. The loss, not the posterior alone, decides which summary
+        is the estimate.
+
+    - title: "Compute the Bayes risk of the posterior mean for a normal sample"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [bayes-risk, normal, conjugate-prior]
+      problem: |
+        Let $X_1,\dots,X_5$ be a random sample from $N(\theta, 1)$, and put the
+        prior $\theta \sim N(0, 1)$. Use squared-error loss.
+
+        (a) Find the Bayes estimator.
+
+        (b) Find its Bayes risk, and compare it with the Bayes risk of
+        $\bar X$ under the same prior.
+
+        Enter the Bayes risk of the Bayes estimator to three decimal places.
+      numeric:
+        value: 0.1667
+        tolerance: 0.0005
+      hint: |
+        The posterior precision is the prior precision plus $n$.
+      answer: |
+        The Bayes estimator is $5\bar X/6$, with Bayes risk $1/6 \approx 0.167$. $\bar X$ has Bayes risk $1/5 = 0.2$.
+      solution: |
+        **(a)** The posterior is normal with precision $1 + 5 = 6$ and mean
+        $5\bar x/6$, so the Bayes estimator under squared error is the
+        posterior mean $\delta(X) = 5\bar X/6$.
+
+        **(b)** The risk function of $\delta$ is
+
+        $$R(\theta, \delta) = \left(\frac56\right)^2\frac15 + \left(\frac56 - 1\right)^2\theta^2 = \frac{5}{36} + \frac{\theta^2}{36}$$
+
+        Averaging over $\theta \sim N(0, 1)$, where $\mathbb{E}[\theta^2] = 1$,
+        gives $r(\pi, \delta) = 6/36 = 1/6 \approx 0.167$. This equals the
+        posterior variance, as it must, since the Bayes risk of the posterior
+        mean is the expected posterior variance.
+
+        $\bar X$ has constant risk $1/5$, so its Bayes risk is $0.2$. The
+        Bayes estimator wins on average, though its risk exceeds $1/5$ when
+        $\theta^2 > 11/5$: the risk functions cross.
+
+    - title: "Prove that an unbiased Bayes estimator has zero Bayes risk"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [bayes-estimator, unbiasedness, bayes-risk]
+      problem: |
+        Use squared-error loss. Let $\pi$ be a proper prior on $\Theta$ with
+        $\mathbb{E}[\theta^2] < \infty$, and let $\delta(X)$ be an estimator
+        with $\mathbb{E}[\delta(X)^2] < \infty$ under the joint distribution of
+        $(\theta, X)$.
+
+        (a) Prove that if $\delta$ is unbiased for $\theta$ and is the Bayes
+        estimator for $\pi$, then its Bayes risk is 0.
+
+        (b) Conclude that $\bar X$, for a sample from $N(\theta, 1)$, is not the
+        Bayes estimator for any proper prior with $\mathbb{E}[\theta^2] < \infty$.
+      hint: |
+        Compute $\mathbb{E}[\theta\,\delta(X)]$ twice, once by conditioning on $X$ and once by conditioning on $\theta$.
+      answer: |
+        Conditioning on $X$ gives $\mathbb{E}[\theta\delta] = \mathbb{E}[\delta^2]$, and conditioning on $\theta$ gives $\mathbb{E}[\theta\delta] = \mathbb{E}[\theta^2]$, so $\mathbb{E}[(\delta - \theta)^2] = 0$. $\bar X$ has Bayes risk $1/n > 0$ under every prior, so it is not Bayes for any prior with finite second moment.
+      solution: |
+        **(a)** Under squared-error loss the Bayes estimator is the posterior
+        mean, so $\delta(X) = \mathbb{E}[\theta \mid X]$. Conditioning on $X$,
+
+        $$\mathbb{E}[\theta\,\delta(X)] = \mathbb{E}\big[\delta(X)\,\mathbb{E}[\theta \mid X]\big] = \mathbb{E}[\delta(X)^2]$$
+
+        Unbiasedness says $\mathbb{E}[\delta(X) \mid \theta] = \theta$, so
+        conditioning on $\theta$,
+
+        $$\mathbb{E}[\theta\,\delta(X)] = \mathbb{E}\big[\theta\,\mathbb{E}[\delta(X) \mid \theta]\big] = \mathbb{E}[\theta^2]$$
+
+        Both second moments are finite, so every expectation here exists, and
+        both $\mathbb{E}[\delta^2]$ and $\mathbb{E}[\theta^2]$ equal
+        $\mathbb{E}[\theta\delta]$. The Bayes risk is
+
+        $$\mathbb{E}[(\delta(X) - \theta)^2] = \mathbb{E}[\delta^2] - 2\,\mathbb{E}[\theta\delta] + \mathbb{E}[\theta^2] = \mathbb{E}[\theta\delta] - 2\,\mathbb{E}[\theta\delta] + \mathbb{E}[\theta\delta] = 0$$
+
+        **(b)** $\bar X$ is unbiased with constant risk $1/n$, so its Bayes risk
+        is $1/n > 0$ under every proper prior. Under a prior with
+        $\mathbb{E}[\theta^2] < \infty$, $\mathbb{E}[\bar X^2] = \mathbb{E}[\theta^2] + 1/n$
+        is finite too, so if $\bar X$ were Bayes, part (a) would force its
+        Bayes risk to be 0. It is not, so $\bar X$ is not Bayes.
+
+        The result explains why $\bar X$ appears only as a limit of Bayes
+        estimators, or as the formal Bayes estimator under the improper flat
+        prior: an unbiased estimator ignores the prior, and a Bayes estimator
+        is pulled toward it.
+
+    - title: "Find the best shift of the sample mean under an asymmetric loss"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [loss-function, risk-function, equivariance]
+      problem: |
+        A stock controller estimates mean weekly demand $\theta$ from
+        $X_1,\dots,X_9$, a random sample from $N(\theta, 36)$. Overestimating
+        costs twice as much per unit as underestimating:
+
+        $$L(\theta, a) = \begin{cases} 2(a - \theta) & a \ge \theta \\ \theta - a & a < \theta \end{cases}$$
+
+        Among estimators of the form $\bar X + c$, find the $c$ that minimises
+        the risk. Enter $c$ to three decimal places.
+      numeric:
+        value: -0.86145
+        tolerance: 0.0005
+      hint: |
+        The risk does not depend on $\theta$; set its derivative in $c$ to zero and read off a probability.
+      answer: |
+        The optimal shift makes $P(\bar X + c > \theta) = 1/3$, so $c = 2\,\Phi^{-1}(1/3) \approx -0.861$.
+      solution: |
+        $\bar X \sim N(\theta, 4)$, so the error $e = \bar X + c - \theta$ is
+        $N(c, 4)$ whatever $\theta$ is, and the risk
+        $R(c) = \mathbb{E}[2e^+ + e^-]$ is constant in $\theta$. Differentiating
+        under the expectation,
+
+        $$R'(c) = 2P(e > 0) - P(e < 0) = 3P(e > 0) - 1$$
+
+        which is zero when $P(e > 0) = 1/3$. With $e = c + 2Z$ and
+        $Z \sim N(0,1)$, this is $P(Z > -c/2) = 1/3$, so $-c/2 = \Phi^{-1}(2/3) \approx 0.4307$
+        and
+
+        $$c = -2 \times 0.4307 \approx -0.861$$
+
+        $R'$ is increasing in $c$, so this is the minimum. In general the best
+        shift puts the chance of overestimating at
+        $k_u/(k_o + k_u)$, where $k_o$ and $k_u$ are the costs per unit of over-
+        and underestimation. Under a symmetric loss the answer would be
+        $c = 0$; the asymmetry moves the estimate below $\bar X$ on purpose.
+
+    - title: "Judge four claims linking Bayes, minimax, and admissible estimators"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [admissibility, minimax, bayes-estimator, james-stein]
+      problem: |
+        Use squared-error loss. Which of the following statements are true?
+        Select all that apply.
+      choices:
+        - 'If $\delta$ is the unique Bayes estimator for a prior $\pi$, with finite Bayes risk, then $\delta$ is admissible.'
+        - 'Every minimax estimator has constant risk.'
+        - 'A Bayes estimator with constant risk is minimax.'
+        - 'If $R(\theta, \delta) < R(\theta, \delta'')$ for every $\theta$, then $\delta''$ is inadmissible.'
+      correct: [A, C, D]
+      hint: |
+        For B, look at the James-Stein estimator in three or more dimensions.
+      answer: |
+        A, C, and D. The James-Stein estimator is minimax with a risk that varies with $\theta$, so B fails.
+      solution: |
+        **A. True.** Suppose $\delta'$ dominates $\delta$. Then
+        $r(\pi, \delta') \le r(\pi, \delta)$, so $\delta'$ is also Bayes for
+        $\pi$. Uniqueness forces $\delta' = \delta$ almost surely under every
+        $P_\theta$, so the two risks are equal everywhere and $\delta'$ does not
+        dominate. Here uniqueness means up to $P_\theta$-null sets for every
+        $\theta$.
+
+        **B. False.** For $X \sim N_p(\theta, I_p)$ with $p \ge 3$, the estimator
+        $X$ has constant risk $p$ and is minimax, so the minimax value is $p$.
+        The James-Stein estimator has risk below $p$ everywhere, rising toward
+        $p$ as $\lVert\theta\rVert \to \infty$, so its maximum risk is $p$ and it
+        is minimax too, with a risk of 2 at $\theta = 0$.
+
+        **C. True.** If $\delta$ is Bayes for $\pi$ with constant risk $r$, then
+        for any $\delta'$,
+        $\sup_\theta R(\theta, \delta') \ge r(\pi, \delta') \ge r(\pi, \delta) = r = \sup_\theta R(\theta, \delta)$.
+
+        **D. True.** $\delta$ is at least as good everywhere and strictly better
+        somewhere, which is the definition of domination.
+
+        B is the trap: constant risk is a convenient route to minimaxity, not
+        a property every minimax estimator has.
+
+    - title: "Prove the sample mean is minimax through a sequence of normal priors"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [minimax, bayes-risk, least-favourable-prior]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(\theta, \sigma^2)$ with
+        $\sigma^2$ known and $\theta \in \mathbb{R}$. Use squared-error loss.
+
+        (a) For the prior $\pi_\tau = N(0, \tau^2)$, find the Bayes risk $r_\tau$
+        of the Bayes estimator.
+
+        (b) Prove that $\bar X$ is minimax.
+
+        (c) Explain why no proper prior is least favourable here.
+      hint: |
+        Suppose some $\delta$ has $\sup_\theta R(\theta, \delta) < \sigma^2/n$ and average its risk over $\pi_\tau$ for large $\tau$.
+      answer: |
+        $r_\tau = (\sigma^2/n)\tau^2/(\tau^2 + \sigma^2/n)$, which increases to $\sigma^2/n$. An estimator with maximum risk below $\sigma^2/n$ would have Bayes risk below $r_\tau$ for large $\tau$, which is impossible. The minimax value is approached but not attained by any proper prior.
+      solution: |
+        **(a)** Write $v = \sigma^2/n$. The likelihood depends on the data only
+        through $\bar X$, and $\bar X \mid \theta \sim N(\theta, v)$, so the posterior has variance
+        $(1/\tau^2 + 1/v)^{-1} = v\tau^2/(\tau^2 + v)$. The Bayes risk of the
+        posterior mean is the expected posterior variance, which is this
+        constant:
+
+        $$r_\tau = \frac{v\tau^2}{\tau^2 + v}$$
+
+        It increases in $\tau$ and tends to $v$ as $\tau \to \infty$.
+
+        **(b)** $\bar X$ has constant risk $v$, so
+        $\sup_\theta R(\theta, \bar X) = v$. Suppose some $\delta$ had
+        $\sup_\theta R(\theta, \delta) = v - \varepsilon$ with $\varepsilon > 0$.
+        For every $\tau$,
+
+        $$r_\tau \le r(\pi_\tau, \delta) = \int R(\theta, \delta)\,\pi_\tau(d\theta) \le v - \varepsilon$$
+
+        because $r_\tau$ is the smallest Bayes risk under $\pi_\tau$. Choosing
+        $\tau$ with $r_\tau > v - \varepsilon$ gives a contradiction. So no
+        estimator has a smaller maximum risk than $\bar X$.
+
+        **(c)** A least favourable prior would be a proper prior whose Bayes
+        risk equals $v$. Under any proper prior the Bayes risk is at most
+        $r(\pi, \bar X) = v$, with equality only if $\bar X$ is itself the
+        posterior mean. The posterior mean is
+        $\bar x + v\,m'(\bar x)/m(\bar x)$, where $m$ is the marginal density
+        of $\bar X$; this is Tweedie's formula, from differentiating $m$ under
+        the integral. A probability density on $\mathbb{R}$ cannot have
+        $m' \equiv 0$, so every proper prior has Bayes risk below $v$, and the
+        supremum $v$ is reached only in the limit $\tau \to \infty$.
+
+        A sequence of priors whose Bayes risks approach the constant risk is
+        the usual substitute for a least favourable prior when none exists,
+        as often happens on an unbounded parameter space.
+
+    - title: "Compute the constant risk of the minimax binomial estimator"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [minimax, binomial, risk-function]
+      problem: |
+        Let $X \sim \text{Binomial}(25, p)$ and use squared-error loss. The
+        estimator $\delta(X) = (X + \sqrt{25}/2)/(25 + \sqrt{25})$ has constant
+        risk and is minimax.
+
+        (a) Find its constant risk.
+
+        (b) Find the maximum risk of $X/25$ and the values of $p$ at which
+        $X/25$ has the smaller risk.
+
+        Enter the constant risk of $\delta$ to five decimal places.
+      numeric:
+        value: 0.0069444
+        tolerance: 0.000005
+      hint: |
+        Here $\delta = (X + 2.5)/30$; add its variance and squared bias.
+      answer: |
+        $R(p, \delta) = 1/144 \approx 0.00694$. $X/25$ has maximum risk $1/100$ at $p = 1/2$, and it beats $\delta$ when $p < 0.224$ or $p > 0.776$.
+      solution: |
+        **(a)** $\delta = (X + 2.5)/30$, so $\mathbb{E}[\delta] = (25p + 2.5)/30$
+        and the bias is $(2.5 - 5p)/30 = (1 - 2p)/12$. The variance is
+        $25p(1-p)/900 = p(1-p)/36$. So
+
+        $$R(p, \delta) = \frac{p(1-p)}{36} + \frac{(1-2p)^2}{144} = \frac{4p - 4p^2 + 1 - 4p + 4p^2}{144} = \frac{1}{144} \approx 0.00694$$
+
+        This matches the general value $n/(4(n + \sqrt n)^2) = 25/(4 \times 900)$.
+
+        **(b)** $R(p, X/25) = p(1-p)/25$, which is largest at $p = 1/2$, where it
+        is $1/100$. It is below $1/144$ when $p(1-p) < 25/144$, whose roots are
+
+        $$p = \frac{1 \pm \sqrt{1 - 100/144}}{2} = \frac{1 \pm \sqrt{11}/6}{2} \approx 0.224,\ 0.776$$
+
+        So $X/25$ wins only in the tails, $p < 0.224$ or $p > 0.776$. The
+        minimax estimator's worst case is about 30% smaller than that of
+        $X/25$, and it gives up accuracy near 0 and 1 to get there.
+
+    - title: "Find the best location-equivariant estimator for a shifted exponential"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [equivariance, risk-function, order-statistics]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the density
+        $f(x;\theta) = e^{-(x-\theta)}$ for $x > \theta$, with
+        $\theta \in \mathbb{R}$. Use squared-error loss.
+
+        (a) Show that every location-equivariant estimator $\delta$, one with
+        $\delta(x_1 + c,\dots,x_n + c) = \delta(x_1,\dots,x_n) + c$, has risk
+        that does not depend on $\theta$.
+
+        (b) Find the best $c$ and the resulting risk within each of the
+        equivariant families $\bar X - c$ and $X_{(1)} - c$.
+
+        (c) Compare the two at $n = 10$.
+      hint: |
+        Write $X_i = \theta + E_i$ with $E_i$ standard exponential; then $X_{(1)} - \theta$ is exponential with rate $n$.
+      answer: |
+        The error $\delta(X) - \theta = \delta(E)$ has a distribution free of $\theta$. The best members are $\bar X - 1$, with risk $1/n$, and $X_{(1)} - 1/n$, with risk $1/n^2$. At $n = 10$ the risks are 0.1 and 0.01.
+      solution: |
+        **(a)** Write $X_i = \theta + E_i$, where the $E_i$ are i.i.d.
+        standard exponential. Equivariance gives
+        $\delta(X) = \delta(E) + \theta$, so $\delta(X) - \theta = \delta(E)$,
+        whose distribution does not involve $\theta$. The risk
+        $\mathbb{E}[\delta(E)^2]$ is therefore constant.
+
+        **(b)** $\bar X - \theta = \bar E$ has mean 1 and variance $1/n$, so
+
+        $$R(\bar X - c) = \frac1n + (1 - c)^2$$
+
+        minimised at $c = 1$ with risk $1/n$. $X_{(1)} - \theta = \min_i E_i$
+        is exponential with rate $n$, with mean $1/n$ and variance $1/n^2$, so
+
+        $$R(X_{(1)} - c) = \frac{1}{n^2} + \left(\frac1n - c\right)^2$$
+
+        minimised at $c = 1/n$ with risk $1/n^2$.
+
+        **(c)** At $n = 10$: 0.1 against 0.01, so the minimum-based estimator
+        is ten times as efficient, and the gap grows linearly in $n$.
+
+        Because every equivariant estimator has constant risk, comparing them
+        is comparing single numbers, and a best one exists. For this family
+        the best equivariant estimator overall, the Pitman estimator, is
+        $X_{(1)} - 1/n$.
+
+    - title: "Derive the risk of the James-Stein estimator from Stein's identity"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [james-stein, admissibility, shrinkage]
+      problem: |
+        Let $X \sim N_p(\theta, I_p)$ with $p \ge 3$, and use the loss
+        $\lVert a - \theta\rVert^2$. For a constant $c$, let
+
+        $$\delta_c(X) = \left(1 - \frac{c}{\lVert X\rVert^2}\right)X$$
+
+        You can use Stein's identity: for $p \ge 3$ and
+        $g_i(x) = x_i/\lVert x\rVert^2$,
+        $\mathbb{E}[(X_i - \theta_i)g_i(X)] = \mathbb{E}[\partial g_i(X)/\partial x_i]$,
+        with both sides finite.
+
+        (a) Prove that
+        $R(\theta, \delta_c) = p - \big(2c(p-2) - c^2\big)\,\mathbb{E}_\theta\big[\lVert X\rVert^{-2}\big]$.
+
+        (b) Conclude that $\delta_c$ dominates $X$ for $0 < c < 2(p-2)$, and
+        find the best $c$.
+
+        (c) Find $R(0, \delta_{p-2})$, using $\mathbb{E}[1/\chi^2_p] = 1/(p-2)$.
+      hint: |
+        Expand $\lVert X - \theta - cX/\lVert X\rVert^2\rVert^2$ into three terms and apply Stein's identity to the cross term.
+      answer: |
+        The cross term equals $(p-2)\,\mathbb{E}[\lVert X\rVert^{-2}]$, which gives the risk formula. The bracket is positive exactly for $0 < c < 2(p-2)$ and largest at $c = p - 2$. At $\theta = 0$ the risk of $\delta_{p-2}$ is 2, against $p$ for $X$.
+      solution: |
+        **(a)** Expanding the loss,
+
+        $$\lVert\delta_c - \theta\rVert^2 = \lVert X - \theta\rVert^2 - \frac{2c\,(X - \theta)^\top X}{\lVert X\rVert^2} + \frac{c^2}{\lVert X\rVert^2}$$
+
+        The first term has expectation $p$. For the cross term,
+
+        $$\frac{\partial}{\partial x_i}\,\frac{x_i}{\lVert x\rVert^2} = \frac{1}{\lVert x\rVert^2} - \frac{2x_i^2}{\lVert x\rVert^4}$$
+
+        and summing over $i$ gives $(p - 2)/\lVert x\rVert^2$. By Stein's
+        identity, $\mathbb{E}[(X - \theta)^\top X/\lVert X\rVert^2] = (p-2)\,\mathbb{E}[\lVert X\rVert^{-2}]$.
+        Collecting terms,
+
+        $$R(\theta, \delta_c) = p - 2c(p-2)\,\mathbb{E}[\lVert X\rVert^{-2}] + c^2\,\mathbb{E}[\lVert X\rVert^{-2}]$$
+
+        which is the stated formula.
+
+        **(b)** For $p \ge 3$, $0 < \mathbb{E}[\lVert X\rVert^{-2}] < \infty$ at
+        every $\theta$. The bracket $2c(p-2) - c^2 = c(2(p-2) - c)$ is positive
+        exactly for $0 < c < 2(p-2)$, and then $R(\theta, \delta_c) < p = R(\theta, X)$
+        for every $\theta$. The bracket is a downward parabola in $c$ with its
+        maximum $(p-2)^2$ at $c = p - 2$.
+
+        **(c)** At $\theta = 0$, $\lVert X\rVert^2 \sim \chi^2_p$, so
+
+        $$R(0, \delta_{p-2}) = p - \frac{(p-2)^2}{p-2} = 2$$
+
+        The improvement is largest at the point being shrunk toward and fades
+        as $\lVert\theta\rVert$ grows. For $p \le 2$ the expectation
+        $\mathbb{E}[\lVert X\rVert^{-2}]$ is infinite at every $\theta$, and the
+        range $0 < c < 2(p-2)$ is empty, which is where the dimension condition
+        enters.
+
+    - title: "Evaluate the James-Stein risk away from the shrinkage point"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [james-stein, noncentral-chi-square, risk-function]
+      problem: |
+        Let $X \sim N_5(\theta, I_5)$ with $\lVert\theta\rVert^2 = 4$, and let
+        $\delta(X) = (1 - 3/\lVert X\rVert^2)X$. Its risk is
+        $5 - 9\,\mathbb{E}_\theta[\lVert X\rVert^{-2}]$.
+
+        You can use the Poisson mixture form of the noncentral chi-squared
+        distribution: if $K \sim \text{Poisson}(\lVert\theta\rVert^2/2)$, then
+        given $K = k$, $\lVert X\rVert^2 \sim \chi^2_{5+2k}$. Also
+        $\mathbb{E}[1/\chi^2_m] = 1/(m-2)$ for $m > 2$.
+
+        Find $R(\theta, \delta)$ and enter it to three decimal places.
+      numeric:
+        value: 3.4700
+        tolerance: 0.0005
+      hint: |
+        Condition on $K$ to get $\mathbb{E}[\lVert X\rVert^{-2}] = \sum_k P(K = k)/(3 + 2k)$ with $K \sim \text{Poisson}(2)$.
+      answer: |
+        $\mathbb{E}[\lVert X\rVert^{-2}] \approx 0.1700$, so the risk is $5 - 9 \times 0.1700 \approx 3.470$, against 5 for $X$ and 2 at $\theta = 0$.
+      solution: |
+        Conditioning on $K$, with $K \sim \text{Poisson}(2)$,
+
+        $$\mathbb{E}\big[\lVert X\rVert^{-2}\big] = \sum_{k=0}^\infty e^{-2}\frac{2^k}{k!}\cdot\frac{1}{3 + 2k}$$
+
+        The terms for $k = 0, 1, \dots, 6$ are about 0.04511, 0.05413,
+        0.03867, 0.02005, 0.00820, 0.00278, and 0.00080, and the rest add
+        about 0.00026. The sum is 0.17000. Then
+
+        $$R(\theta, \delta) = 5 - 9 \times 0.17000 \approx 3.470$$
+
+        A simulation with $4 \times 10^5$ draws gives 3.466, in agreement
+        within its standard error.
+
+        At $\lVert\theta\rVert = 2$, two standard deviations from the origin,
+        the estimator still saves about 30% of the risk of $X$. The saving
+        depends on $\theta$ only through $\lVert\theta\rVert$, because the
+        problem is invariant under rotations.
+
+    - title: "Find the efficiency of the median for Laplace data"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [asymptotic-relative-efficiency, median, laplace]
+      problem: |
+        Observations come from the Laplace density
+        $f(x;\theta) = \tfrac12 e^{-|x - \theta|}$. The sample median has
+        asymptotic variance $1/(4nf(\theta)^2)$. What is the asymptotic
+        relative efficiency of the sample median to the sample mean, the ratio
+        of the mean's asymptotic variance to the median's?
+      choices:
+        - '$1/2$'
+        - '$2/\pi$'
+        - '$\pi/2$'
+        - '$2$'
+      correct: [D]
+      hint: |
+        The Laplace distribution with scale 1 has variance 2.
+      answer: |
+        D. The mean has asymptotic variance $2/n$ and the median $1/n$, so the ratio is 2.
+      solution: |
+        The Laplace distribution with scale 1 has variance 2, so
+        $\operatorname{Var}(\bar X) = 2/n$. Its density at the centre is
+        $f(\theta) = 1/2$, so the median's asymptotic variance is
+        $1/(4n \cdot 1/4) = 1/n$. The ratio is $(2/n)/(1/n) = 2$.
+
+        Choice A inverts the ratio. Choice B is the normal-population value,
+        and choice C is its reciprocal.
+
+        The Laplace density has a peak at its median, which gives the median
+        a lot of information to work with, and heavier tails than the normal,
+        which inflate the variance of the mean.
+
+    - title: "Find where a conjugate Bayes estimator beats the Poisson sample mean"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [bayes-estimator, risk-function, poisson]
+      problem: |
+        Let $X_1,\dots,X_4$ be a random sample from Poisson($\lambda$), and put
+        a Gamma prior with shape 2 and rate 1 on $\lambda$. Use squared-error
+        loss.
+
+        (a) Find the Bayes estimator and its risk function.
+
+        (b) Find the interval of $\lambda$ on which it has smaller risk than
+        $\bar X$.
+
+        Enter the upper endpoint of that interval to three decimal places.
+      numeric:
+        value: 5.5262
+        tolerance: 0.0005
+      hint: |
+        The posterior is Gamma with shape $2 + \sum x_i$ and rate $1 + n$.
+      answer: |
+        The Bayes estimator is $(T + 2)/5$ with $T = \sum X_i$, with risk $[4\lambda + (2 - \lambda)^2]/25$. It beats $\bar X$ for $0.724 < \lambda < 5.526$.
+      solution: |
+        **(a)** With $T = \sum X_i \sim \text{Poisson}(4\lambda)$, the posterior
+        is Gamma with shape $2 + T$ and rate 5, so the Bayes estimator is its
+        mean, $\delta = (T + 2)/5$. Its bias is $(4\lambda + 2)/5 - \lambda = (2 - \lambda)/5$
+        and its variance is $4\lambda/25$, so
+
+        $$R(\lambda, \delta) = \frac{4\lambda + (2 - \lambda)^2}{25}$$
+
+        **(b)** $\bar X$ has risk $\lambda/4$. The Bayes estimator is better
+        when
+
+        $$\frac{4\lambda + (2-\lambda)^2}{25} < \frac{\lambda}{4} \iff 16\lambda + 16 - 16\lambda + 4\lambda^2 < 25\lambda \iff 4\lambda^2 - 25\lambda + 16 < 0$$
+
+        The roots are $(25 \pm \sqrt{369})/8$, about 0.724 and 5.526, so the
+        interval is $0.724 < \lambda < 5.526$.
+
+        The prior mean is 2, and the Bayes estimator wins in a band around it
+        and loses far from it. The risk functions cross, so neither estimator
+        dominates the other, and the prior's average is what makes the Bayes
+        estimator optimal.
+
+    - title: "Show the unbiased estimator of a nonnegative normal mean is inadmissible"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [admissibility, restricted-parameter-space, unbiasedness]
+      problem: |
+        Let $X \sim N(\theta, 1)$ with the parameter space $\Theta = [0, \infty)$,
+        and use squared-error loss. Prove that $\delta^+(X) = \max(X, 0)$
+        dominates $\delta(X) = X$, so the unbiased estimator $X$ is
+        inadmissible on this parameter space.
+      hint: |
+        Compare $|\delta^+ - \theta|$ and $|X - \theta|$ separately on the events $X \ge 0$ and $X < 0$.
+      answer: |
+        On $X \ge 0$ the two estimators agree; on $X < 0$, $|0 - \theta| = \theta < \theta - X$. The event $X < 0$ has probability $\Phi(-\theta) > 0$, so $\delta^+$ has strictly smaller risk at every $\theta \ge 0$.
+      solution: |
+        Fix $\theta \ge 0$. On the event $X \ge 0$, $\delta^+(X) = X$ and the
+        losses are equal. On the event $X < 0$, $\delta^+(X) = 0$, and
+
+        $$(0 - \theta)^2 = \theta^2 < (\theta - X)^2$$
+
+        because $\theta - X > \theta \ge 0$. So the loss of $\delta^+$ is never
+        larger, and it is strictly smaller on $\{X < 0\}$, which has
+        probability $\Phi(-\theta) > 0$. Taking expectations,
+        $R(\theta, \delta^+) < R(\theta, X)$ for every $\theta \in \Theta$.
+
+        $X$ is unbiased, and $\delta^+$ is not: $\mathbb{E}_\theta[\delta^+] > \theta$
+        for every $\theta \ge 0$. Insisting on unbiasedness forces an
+        estimator to report negative values for a quantity known to be
+        nonnegative. $\delta^+$ is itself inadmissible, which shows that
+        repairing an inadmissible estimator need not reach an admissible one.
+
+    - title: "Prove the sample proportion is minimax under a weighted loss"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [minimax, bayes-estimator, binomial, loss-function]
+      problem: |
+        Let $X \sim \text{Binomial}(n, p)$ with $p \in (0, 1)$, and use the
+        weighted loss
+
+        $$L(p, a) = \frac{(a - p)^2}{p(1-p)}$$
+
+        (a) Show that $X/n$ has constant risk, and find it.
+
+        (b) Show that $X/n$ is the Bayes estimator for the uniform prior on
+        $(0, 1)$, taking care with $x = 0$ and $x = n$.
+
+        (c) Conclude that $X/n$ is minimax for this loss.
+      hint: |
+        For a weighted loss $w(p)(a - p)^2$, the Bayes action minimises $\int w(p)(a - p)^2\,\pi(p \mid x)\,dp$.
+      answer: |
+        $R(p, X/n) = 1/n$ for every $p$. For $1 \le x \le n-1$ the weighted posterior is Beta$(x, n - x)$, with mean $x/n$; for $x = 0$ or $n$ the posterior expected loss is finite only at $a = 0$ or $a = 1$. A Bayes estimator with constant risk is minimax.
+      solution: |
+        **(a)** $\mathbb{E}[(X/n - p)^2] = p(1-p)/n$, so
+        $R(p, X/n) = \big(p(1-p)/n\big)/\big(p(1-p)\big) = 1/n$.
+
+        **(b)** With the uniform prior, the posterior expected loss of an
+        action $a$ at $X = x$ is proportional to
+
+        $$\int_0^1 (a - p)^2\,p^{x-1}(1-p)^{n-x-1}\,dp$$
+
+        For $1 \le x \le n-1$, the weight $p^{x-1}(1-p)^{n-x-1}$ is an
+        integrable Beta$(x, n-x)$ kernel, and the integral is minimised at the
+        mean of that distribution, $x/(x + n - x) = x/n$.
+
+        For $x = 0$ the weight is $p^{-1}(1-p)^{n-1}$, and near $p = 0$ the
+        integrand behaves like $a^2/p$, which is integrable only if $a = 0$.
+        At $a = 0$ the integral is $\int_0^1 p(1-p)^{n-1}\,dp < \infty$. So the
+        Bayes action at $x = 0$ is $0 = 0/n$, and by symmetry the action at
+        $x = n$ is $1 = n/n$. Hence $X/n$ is the Bayes estimator, with Bayes
+        risk $1/n$.
+
+        **(c)** For any estimator $\delta$,
+
+        $$\sup_p R(p, \delta) \ge \int_0^1 R(p, \delta)\,dp \ge \int_0^1 R(p, X/n)\,dp = \frac1n = \sup_p R(p, X/n)$$
+
+        so $X/n$ is minimax. Under plain squared error the minimax estimator
+        was $(X + \sqrt n/2)/(n + \sqrt n)$; changing the loss changes which
+        estimator is minimax, even though the model is the same.
+
+    - title: "Find the minimax estimator among three risk functions"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [minimax, risk-function, restricted-parameter-space]
+      problem: |
+        Let $X \sim N(\theta, 1)$, with $\theta$ known to lie in
+        $\Theta = [-1.5, 1.5]$, and use squared-error loss. Consider
+        $\delta_1 = X$, $\delta_2 = X/2$, and $\delta_3 \equiv 0$. Which of the
+        three has the smallest maximum risk over $\Theta$?
+      choices:
+        - '$\delta_1 = X$'
+        - '$\delta_3 \equiv 0$'
+        - '$\delta_2 = X/2$'
+        - 'None of them, because their risk functions cross'
+      correct: [C]
+      hint: |
+        Write each risk as variance plus squared bias, and take its largest value on $[-1.5, 1.5]$.
+      answer: |
+        C. The maximum risks are 1, $0.8125$, and $2.25$.
+      solution: |
+        The risks are
+
+        $$R(\theta, \delta_1) = 1, \qquad R(\theta, \delta_2) = \frac14 + \frac{\theta^2}{4}, \qquad R(\theta, \delta_3) = \theta^2$$
+
+        On $[-1.5, 1.5]$ their maxima are 1, $\tfrac14 + \tfrac{2.25}{4} = 0.8125$,
+        and $2.25$. So $\delta_2$ has the smallest maximum risk among the
+        three.
+
+        Choice A is the answer on $\Theta = \mathbb{R}$, where the risk of
+        $\delta_2$ is unbounded. Choice B has the smallest risk near
+        $\theta = 0$ and the largest at the ends. Choice D confuses crossing
+        risk functions, which is normal, with the minimax comparison, which
+        compares single numbers and always has an answer among finitely many
+        estimators.
+
+        Knowing that $\theta$ is bounded makes shrinkage pay off in the worst
+        case, not only on average.
+
+    - title: "Read a risk table for James-Stein shrinkage in ten dimensions"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [james-stein, shrinkage, risk-function, simulation]
+      problem: |
+        For $X \sim N_{10}(\theta, I_{10})$ and the loss $\lVert a - \theta\rVert^2$,
+        the table lists the exact risk of the James-Stein estimator
+        $\delta_{\text{JS}} = (1 - 8/\lVert X\rVert^2)X$ and a simulated risk of
+        the positive-part estimator
+        $\delta_+ = \max(0, 1 - 8/\lVert X\rVert^2)X$, at four values of
+        $\lVert\theta\rVert$. The estimator $X$ has risk 10 everywhere.
+
+        | $\lVert\theta\rVert$ | 0 | 2 | 4 | 8 |
+        |---|---|---|---|---|
+        | $R(\theta, \delta_{\text{JS}})$ | 2.000 | 4.376 | 7.172 | 9.088 |
+        | $R(\theta, \delta_+)$, simulated | 1.26 | 3.98 | 7.15 | 9.09 |
+
+        (a) Check the entry 2.000 from theory.
+
+        (b) Explain why the James-Stein risk approaches 10 as
+        $\lVert\theta\rVert$ grows.
+
+        (c) What does the second row say about the admissibility of
+        $\delta_{\text{JS}}$?
+
+        (d) A colleague says the table proves that shrinking toward 0 is the
+        right thing to do. What is wrong with that?
+      hint: |
+        At $\theta = 0$, $\lVert X\rVert^2 \sim \chi^2_{10}$, and $\mathbb{E}[1/\chi^2_{10}] = 1/8$.
+      answer: |
+        The risk at 0 is $10 - 64/8 = 2$. The shrinkage factor tends to 1 when $\lVert X\rVert$ is large, so $\delta_{\text{JS}}$ behaves like $X$. The positive-part estimator is no worse at any listed point, much better near 0, and in fact better everywhere, so $\delta_{\text{JS}}$ is inadmissible. The target 0 is arbitrary: any fixed point gives the same risk curve centred there.
+      solution: |
+        **(a)** The risk formula for $\delta_c$ with $c = p - 2 = 8$ is
+        $10 - 64\,\mathbb{E}[\lVert X\rVert^{-2}]$. At $\theta = 0$,
+        $\lVert X\rVert^2 \sim \chi^2_{10}$ with $\mathbb{E}[1/\chi^2_{10}] = 1/8$,
+        so the risk is $10 - 8 = 2$.
+
+        **(b)** As $\lVert\theta\rVert \to \infty$, $\lVert X\rVert^2$ is large
+        with high probability, $\mathbb{E}[\lVert X\rVert^{-2}] \to 0$, and the
+        factor $1 - 8/\lVert X\rVert^2$ tends to 1. The estimator stops
+        shrinking and its risk rises toward that of $X$, without reaching it.
+
+        **(c)** When $\lVert X\rVert^2 < 8$, $\delta_{\text{JS}}$ multiplies $X$
+        by a negative number and so points the wrong way. Replacing that
+        factor by 0 lowers the loss on that event, and the row shows the gain:
+        large at the origin, invisible at $\lVert\theta\rVert = 8$, where
+        $\lVert X\rVert^2 < 8$ almost never happens. The positive-part
+        estimator dominates $\delta_{\text{JS}}$, so $\delta_{\text{JS}}$ is
+        itself inadmissible.
+
+        **(d)** The dominance of $X$ holds for shrinkage toward any fixed
+        point $\theta_0$: replace $X$ by $X - \theta_0$ in the formula. The
+        risk is small near the chosen point and rises toward 10 away from it.
+        The table shows that some shrinkage beats none, not that 0 is a good
+        target; a target chosen from prior knowledge of where $\theta$ lies
+        gains the most.
+
+    - title: "Find the error in trusting a consistent estimator at a real sample size"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [consistency, mse, bias]
+      problem: |
+        Observations are i.i.d. with mean $\mu$ and standard deviation 10. An
+        analyst proposes
+
+        $$T_n = \bar X_n + \frac{100}{\ln n}, \qquad n \ge 2$$
+
+        and argues: "$T_n$ is consistent for $\mu$, so with $n = 1000$ it is a
+        reliable estimate."
+
+        (a) Prove that $T_n$ is consistent.
+
+        (b) Compute $\operatorname{MSE}(T_n)$ at $n = 1000$ and compare with
+        $\bar X_n$.
+
+        (c) How large must $n$ be before the bias falls below 1?
+      hint: |
+        Both the bias $100/\ln n$ and the variance $100/n$ go to 0, but at very different speeds.
+      answer: |
+        The bias and variance both vanish, so $T_n$ is consistent. At $n = 1000$ the bias is 14.48 and the mean squared error is about 209.7, against 0.1 for $\bar X_n$. The bias drops below 1 only when $n > e^{100} \approx 2.7 \times 10^{43}$.
+      solution: |
+        **(a)** $\operatorname{Bias}(T_n) = 100/\ln n \to 0$ and
+        $\operatorname{Var}(T_n) = 100/n \to 0$, so
+        $\operatorname{MSE}(T_n) \to 0$ and Chebyshev's inequality gives
+        consistency.
+
+        **(b)** At $n = 1000$, $\ln 1000 \approx 6.908$, so the bias is
+        $100/6.908 \approx 14.48$ and
+
+        $$\operatorname{MSE}(T_{1000}) \approx 14.48^2 + 0.1 \approx 209.7$$
+
+        while $\operatorname{MSE}(\bar X_{1000}) = 0.1$, about 2000 times
+        smaller.
+
+        **(c)** $100/\ln n < 1$ requires $\ln n > 100$, that is
+        $n > e^{100} \approx 2.7 \times 10^{43}$.
+
+        The error is reading a limit as a statement about a given $n$.
+        Consistency says the estimator eventually gets close, with no promise
+        about when. At every sample size anyone could collect, $T_n$ is far
+        worse than $\bar X_n$.
+
+    - title: "Prove that an admissible estimator with constant risk is minimax"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [admissibility, minimax]
+      problem: |
+        Let $\delta$ be an admissible estimator whose risk is a constant $r$
+        for every $\theta \in \Theta$.
+
+        (a) Prove that $\delta$ is minimax.
+
+        (b) Show by an example that the converse fails: a minimax estimator
+        with constant risk need not be admissible.
+      hint: |
+        If some $\delta'$ had a smaller maximum risk, compare $R(\theta, \delta')$ with $r$ at every $\theta$.
+      answer: |
+        A $\delta'$ with $\sup_\theta R(\theta, \delta') < r$ would have smaller risk than $\delta$ at every $\theta$, contradicting admissibility. $X \sim N_p(\theta, I_p)$ with $p \ge 3$ is minimax with constant risk $p$, and the James-Stein estimator dominates it.
+      solution: |
+        **(a)** Suppose $\delta$ is not minimax. Then some $\delta'$ has
+        $\sup_\theta R(\theta, \delta') < r$, so for every $\theta$,
+
+        $$R(\theta, \delta') \le \sup_{\theta'} R(\theta', \delta') < r = R(\theta, \delta)$$
+
+        Then $\delta'$ dominates $\delta$, contradicting admissibility.
+
+        **(b)** For $X \sim N_p(\theta, I_p)$ with $p \ge 3$ and loss
+        $\lVert a - \theta\rVert^2$, the estimator $X$ has constant risk $p$
+        and is minimax, being the limit of Bayes estimators under
+        $N(0, \tau^2 I_p)$ priors whose Bayes risks $p\tau^2/(1 + \tau^2)$
+        increase to $p$. The James-Stein estimator has risk below $p$ at every
+        $\theta$, so it dominates $X$, and $X$ is inadmissible.
+
+        Constant risk plus admissibility is a common way to certify
+        minimaxity, and the James-Stein example shows why the admissibility
+        half cannot be dropped from the converse.
+
+    - title: "Identify the limit law of the scaled uniform maximum"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [asymptotic-efficiency, order-statistics, uniform]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the uniform distribution on
+        $(0, \theta)$. As $n \to \infty$, what is the limit in distribution of
+        $n(\theta - X_{(n)})/\theta$?
+      choices:
+        - 'Exponential with mean 1'
+        - '$N(0, 1)$'
+        - 'A point mass at 0'
+        - '$N(0, 1/3)$'
+      correct: [A]
+      hint: |
+        Compute $P\big(n(\theta - X_{(n)})/\theta > t\big)$ exactly for $t > 0$.
+      answer: |
+        A. $P\big(n(\theta - X_{(n)})/\theta > t\big) = (1 - t/n)^n \to e^{-t}$.
+      solution: |
+        For $0 < t < n$,
+
+        $$P\left(\frac{n(\theta - X_{(n)})}{\theta} > t\right) = P\left(X_{(n)} < \theta\left(1 - \frac tn\right)\right) = \left(1 - \frac tn\right)^n \to e^{-t}$$
+
+        which is the survival function of an exponential distribution with
+        mean 1.
+
+        Choice C is the limit of $\sqrt n(\theta - X_{(n)})/\theta$: at the
+        $\sqrt n$ scale the error has already vanished. Choices B and D assume
+        the usual asymptotic normality; D is the limit of
+        $\sqrt n(2\bar X - \theta)/\theta$, whose variance is $4 \times 1/12 = 1/3$.
+
+        The maximum converges at rate $1/n$, faster than the $1/\sqrt n$ of
+        regular problems, because the support depends on $\theta$. This is
+        not superefficiency in Hodges' sense: the regularity conditions behind
+        the $c(\theta)/n$ variance bound fail here, and the fast rate holds
+        uniformly in $\theta$.
+
+    - title: "Decide which claims about the median's asymptotic efficiency hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [asymptotic-relative-efficiency, median, heavy-tails]
+      problem: |
+        For a density $f$ symmetric about $\theta$, the asymptotic relative
+        efficiency of the sample median to the sample mean is
+        $\operatorname{ARE} = 4f(\theta)^2\sigma^2$, where $\sigma^2$ is the
+        population variance, when $f$ is positive and continuous at $\theta$
+        and $\sigma^2 < \infty$. Which of the following are true? Select all
+        that apply.
+      choices:
+        - 'For a normal population, $\operatorname{ARE} = 2/\pi$.'
+        - 'For every symmetric density satisfying the conditions, $\operatorname{ARE} \le 1$.'
+        - 'If $f(\theta) = 0$, the formula $1/(4nf(\theta)^2)$ does not give the asymptotic variance of the median.'
+        - 'The ARE can be made arbitrarily large by choosing a $t$ distribution with degrees of freedom slightly above 2.'
+      correct: [A, C, D]
+      hint: |
+        For $t_\nu$ with $\nu > 2$, the variance is $\nu/(\nu - 2)$ while the density at 0 stays bounded.
+      answer: |
+        A, C, and D. The Laplace density gives $\operatorname{ARE} = 2$, which rules out B.
+      solution: |
+        **A. True.** $f(\theta) = 1/(\sigma\sqrt{2\pi})$, so
+        $4f(\theta)^2\sigma^2 = 4/(2\pi) = 2/\pi$.
+
+        **B. False.** The Laplace density $\tfrac12 e^{-|x-\theta|}$ has
+        $f(\theta) = 1/2$ and $\sigma^2 = 2$, so $\operatorname{ARE} = 4 \cdot \tfrac14 \cdot 2 = 2$.
+
+        **C. True.** The formula would be infinite, and it comes from a
+        linearisation that needs $f(\theta) > 0$. When the density vanishes
+        at the median, the median converges at a slower rate than
+        $1/\sqrt n$, and a different limit theorem applies.
+
+        **D. True.** For $t_\nu$, $\sigma^2 = \nu/(\nu - 2) \to \infty$ as
+        $\nu \downarrow 2$, while $f(0) = \Gamma((\nu+1)/2)/(\sqrt{\nu\pi}\,\Gamma(\nu/2))$
+        tends to about 0.354. So the ARE grows without bound. For $\nu = 5$ it
+        is about 0.961, and for $\nu = 3$ about 1.62.
+
+        No single estimator of location is best across all symmetric
+        populations, which is the starting point for robust estimation.
+school:
+  classwork:
+    - title: "List every sample to test three recipes for a population mean"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [unbiasedness, precision, sampling-distribution]
+      problem: |
+        A tiny population has four values: 1, 3, 5, and 7. Its mean is
+        $\mu = 4$. You draw a sample of two values with replacement, so there
+        are $4 \times 4 = 16$ equally likely ordered samples, such as $(1, 5)$
+        and $(5, 1)$. Three recipes estimate $\mu$ from the sample:
+
+        - Recipe A: the sample mean $\bar x$.
+        - Recipe B: the first value drawn, ignoring the second.
+        - Recipe C: the larger of the two values.
+
+        (a) Find the average of each recipe's estimates over all 16 samples.
+        Which recipes are unbiased for $\mu$?
+
+        (b) For the unbiased recipes, find the variance of the estimates over
+        the 16 samples. Which one is more precise?
+
+        (c) Which recipe would you use?
+      answer: |
+        A and B average 4, so both are unbiased; C averages 5.25, so it overestimates by 1.25. The variance of the estimates is 2.5 for A and 5 for B, so the sample mean is the more precise, and it is the one to use.
+      solution: |
+        **(a) Recipe A.** Listing the 16 sample means, the value 1 occurs once,
+        2 twice, 3 three times, 4 four times, 5 three times, 6 twice, and 7
+        once. The average is
+
+        $$\frac{1 \cdot 1 + 2 \cdot 2 + 3 \cdot 3 + 4 \cdot 4 + 5 \cdot 3 + 6 \cdot 2 + 7 \cdot 1}{16} = \frac{64}{16} = 4$$
+
+        **Recipe B.** Each of 1, 3, 5, 7 is the first value in 4 of the 16
+        samples, so the average is $(1 + 3 + 5 + 7)/4 = 4$.
+
+        **Recipe C.** The larger value is 1 in 1 sample, 3 in 3 samples, 5 in
+        5 samples, and 7 in 7 samples. The average is
+
+        $$\frac{1 \cdot 1 + 3 \cdot 3 + 5 \cdot 5 + 7 \cdot 7}{16} = \frac{84}{16} = 5.25$$
+
+        A and B average exactly $\mu = 4$, so both are unbiased. C averages
+        5.25, so it is biased upward by 1.25: the larger of two values is at
+        least as big as either of them.
+
+        **(b)** For A, the squared distances from 4 are 9, 4, 1, 0, 1, 4, 9 for
+        the values 1 to 7, so the variance is
+
+        $$\frac{9 \cdot 1 + 4 \cdot 2 + 1 \cdot 3 + 0 \cdot 4 + 1 \cdot 3 + 4 \cdot 2 + 9 \cdot 1}{16} = \frac{40}{16} = 2.5$$
+
+        For B, the estimates are 1, 3, 5, 7 equally often, with squared
+        distances 9, 1, 1, 9, so the variance is $20/4 = 5$.
+
+        A's estimates scatter half as much as B's, so A is more precise.
+
+        **(c)** Use the sample mean. It is aimed at the right target, like B,
+        and it uses both values, so it wanders less. Recipe B shows that
+        unbiased is not enough: throwing away half the data keeps the aim
+        right and doubles the scatter.
+
+    - title: "Choose between the mean and the median when one value is extreme"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [mean, median, outliers]
+      problem: |
+        Ten students report their commute times in minutes:
+
+        14, 18, 22, 25, 20, 16, 24, 19, 21, 150
+
+        (a) Find the mean and the median.
+
+        (b) The student who wrote 150 meant 15. Recompute both.
+
+        (c) Which summary was more trustworthy before the error was found?
+      answer: |
+        With 150, the mean is 32.9 and the median is 20.5 minutes. With 15, the mean is 19.4 and the median is 19.5. The median barely moved, so it was the more trustworthy summary of a typical commute.
+      solution: |
+        **(a)** The values add to $179 + 150 = 329$, so the mean is
+        $329/10 = 32.9$ minutes. Sorted, the values are
+
+        14, 16, 18, 19, 20, 21, 22, 24, 25, 150
+
+        With $n = 10$, the median is the average of the 5th and 6th values:
+        $(20 + 21)/2 = 20.5$ minutes.
+
+        **(b)** Replacing 150 by 15 gives a total of $179 + 15 = 194$, so the
+        mean is $19.4$ minutes. Sorted, the values are
+
+        14, 15, 16, 18, 19, 20, 21, 22, 24, 25
+
+        and the median is $(19 + 20)/2 = 19.5$ minutes.
+
+        **(c)** One wrong value moved the mean by $32.9 - 19.4 = 13.5$ minutes
+        and the median by only 1 minute. Nine of the ten students commute less
+        than 26 minutes, so a mean of 32.9 describes nobody. The median
+        depends on the middle of the sorted list, so a single extreme value at
+        one end cannot drag it far.
+
+        This is not a rule that the median is always better. When the data
+        have no extreme values, the mean is usually the more precise choice.
+
+    - title: "Estimate the top of a uniform range by moments and spot an impossible answer"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [method-of-moments, uniform]
+      problem: |
+        A machine produces readings spread evenly between 0 and an unknown
+        maximum $\theta$. For such a uniform population the mean is
+        $\theta/2$.
+
+        (a) Write the method of moments estimator of $\theta$.
+
+        (b) Apply it to the readings 3.1, 7.4, 1.8, 5.2, and 2.5.
+
+        (c) Apply it to a second set of readings: 1.0, 1.5, 9.0, 2.0, and 1.5.
+        What is wrong with the answer?
+      answer: |
+        $\hat\theta = 2\bar x$. The first data give $\hat\theta = 8.0$. The second give $\hat\theta = 6.0$, which is impossible, because a reading of 9.0 shows that $\theta$ is at least 9.
+      solution: |
+        **(a)** The method of moments sets the sample mean equal to the
+        population mean: $\bar x = \hat\theta/2$, so $\hat\theta = 2\bar x$.
+
+        **(b)** The readings add to $20.0$, so $\bar x = 20.0/5 = 4.0$ and
+        $\hat\theta = 8.0$. Every reading is below 8.0, so this estimate is
+        possible.
+
+        **(c)** The readings add to $15.0$, so $\bar x = 3.0$ and
+        $\hat\theta = 6.0$. But no reading can exceed $\theta$, and one reading
+        is 9.0, so $\theta \ge 9.0$. The estimate names a value the data have
+        already ruled out.
+
+        The recipe uses only the average and ignores the largest reading,
+        which here carries the most information about $\theta$. The
+        undergraduate tier compares $2\bar x$ with estimators built from the
+        largest reading.
+  homework:
+    - title: "Tell an estimator from an estimate"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [estimator, estimate]
+      problem: |
+        A quality inspector tests 50 bulbs and reports: "The average life of
+        these 50 bulbs is 1,184 hours, so I estimate that the average life of
+        all bulbs made today is 1,184 hours." Which statement is correct?
+      choices:
+        - 'The sample mean is the estimator, and 1,184 hours is the estimate.'
+        - '1,184 hours is the estimator, and the sample mean is the estimate.'
+        - '1,184 hours is the average life of all bulbs made today.'
+        - 'With only one sample, the estimator and the estimate are the same thing.'
+      correct: [A]
+      hint: |
+        An estimator is a recipe you could apply to any sample; an estimate is the number one sample gives.
+      answer: |
+        A. The recipe "average the 50 lives" is the estimator, and 1,184 hours is the number it produced this time.
+      solution: |
+        The estimator is the rule: take the mean of the tested bulbs. It would
+        give a different number for a different batch of 50. The estimate is
+        the value 1,184 hours that the rule gave for this batch. So A is
+        correct.
+
+        B swaps the two words. C confuses the estimate with the parameter: the
+        average life of all of today's bulbs is unknown, and 1,184 hours is a
+        guess at it. D is wrong because the distinction does not depend on how
+        many samples you took. The recipe exists before any data arrive.
+
+    - title: "Estimate a Poisson rate from a frequency table"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [method-of-moments, poisson, frequency-table]
+      problem: |
+        The number of goals a team scores in a match is modelled as Poisson
+        with mean $\lambda$. Over 20 matches the team's goals were:
+
+        | Goals | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Matches | 5 | 8 | 4 | 2 | 1 |
+
+        Use the method of moments to estimate $\lambda$. Enter $\hat\lambda$ to
+        two decimal places.
+      numeric:
+        value: 1.30
+        tolerance: 0.005
+      hint: |
+        The population mean is $\lambda$, so $\hat\lambda$ is the sample mean of the goals.
+      answer: |
+        The team scored 26 goals in 20 matches, so $\hat\lambda = 1.30$ goals per match.
+      solution: |
+        The population mean of a Poisson distribution is $\lambda$, so the
+        method of moments sets $\hat\lambda = \bar x$.
+
+        The total number of goals is
+
+        $$0 \times 5 + 1 \times 8 + 2 \times 4 + 3 \times 2 + 4 \times 1 = 0 + 8 + 8 + 6 + 4 = 26$$
+
+        over $5 + 8 + 4 + 2 + 1 = 20$ matches, so $\bar x = 26/20 = 1.30$.
+
+        A common slip is to average the column of goals, $(0+1+2+3+4)/5 = 2$,
+        which ignores how often each count occurred.
+
+    - title: "Compare two recipes from a table of repeated surveys"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [unbiasedness, precision, simulation]
+      problem: |
+        A computer knows the true average commute time in a town, 30 minutes.
+        It runs 8 separate surveys and applies two recipes, A and B, to each
+        survey. The estimates, in minutes, are:
+
+        | Survey | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | Recipe A | 28 | 33 | 31 | 27 | 32 | 29 | 30 | 30 |
+        | Recipe B | 34 | 35 | 33 | 36 | 34 | 35 | 33 | 36 |
+
+        (a) Find the average of each recipe's estimates. Which recipe looks
+        unbiased?
+
+        (b) Find the range of each recipe's estimates. Which looks more
+        precise?
+
+        (c) For each recipe, find the average of the squared distances of its
+        estimates from the true value 30. Which recipe would you trust, and
+        why?
+      hint: |
+        Distance from the truth combines both how far the recipe is aimed off target and how much it scatters.
+      answer: |
+        A averages 30.0 and B averages 34.5, so A looks unbiased. A's range is 6 and B's is 3, so B is steadier. The average squared miss is 3.5 for A and 21.5 for B, so A lands much closer to the truth in a typical survey.
+      solution: |
+        **(a)** A's estimates add to 240, so their average is $240/8 = 30.0$,
+        which matches the truth. B's add to 276, so their average is
+        $276/8 = 34.5$, which is 4.5 minutes too high every time on average.
+        A looks unbiased and B does not.
+
+        **(b)** A runs from 27 to 33, a range of 6. B runs from 33 to 36, a
+        range of 3. B is the steadier recipe.
+
+        **(c)** For A, the distances from 30 are $-2, 3, 1, -3, 2, -1, 0, 0$,
+        with squares $4, 9, 1, 9, 4, 1, 0, 0$. Their average is
+        $28/8 = 3.5$.
+
+        For B, the distances are $4, 5, 3, 6, 4, 5, 3, 6$, with squares
+        $16, 25, 9, 36, 16, 25, 9, 36$. Their average is $172/8 = 21.5$.
+
+        Trust A. B's steadiness does not help, because it is steady around the
+        wrong number. A scatters more, but its misses are small and centred on
+        the truth. The average squared miss is the measure the undergraduate
+        tier calls the mean squared error.
+
+    - title: "Judge a recipe that always reports the same number"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [bias, precision, estimator]
+      problem: |
+        An analyst estimates the average commute time in a city by always
+        reporting 30 minutes, whatever the survey says. Which statement is
+        correct?
+      choices:
+        - 'It is unbiased, because it gives the same answer every time.'
+        - 'It becomes accurate if the survey is made larger.'
+        - 'It has no scatter, but unless the true average is exactly 30 minutes it misses by the same amount every time.'
+        - 'It is more precise than the sample mean, so it is the better recipe.'
+      correct: [C]
+      hint: |
+        Ask what the average of its estimates is when the true average is, say, 34 minutes.
+      answer: |
+        C. The recipe never varies, so it has no scatter, but it is aimed at 30 minutes whatever the truth is.
+      solution: |
+        If the true average is 34 minutes, every estimate is 30, so the
+        average of the estimates is 30, not 34. The recipe is biased unless
+        the truth happens to be 30. So A is wrong: "the same every time" is
+        about scatter, not about aim.
+
+        C is correct. The recipe has zero scatter and a fixed miss.
+
+        B is wrong because the recipe never looks at the survey, so more data
+        cannot change it. D confuses steadiness with accuracy: a steady guess
+        aimed at the wrong number is still a bad guess.
+
+    - title: "Estimate how many tickets are in a numbered raffle"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [method-of-moments, unbiasedness, discrete-uniform]
+      problem: |
+        A raffle drum holds tickets numbered $1, 2, \dots, N$, with $N$
+        unknown. A ticket drawn at random is equally likely to be any of them,
+        so a single ticket number $X$ has mean $(N + 1)/2$.
+
+        (a) Use the method of moments to write an estimator of $N$ from the
+        mean $\bar x$ of the drawn ticket numbers.
+
+        (b) Show that, from a single ticket, your estimator is unbiased.
+
+        (c) Two tickets are drawn with replacement and show 14 and 9. Compute
+        the estimate.
+
+        (d) Three tickets are drawn with replacement and show 1, 1, and 10.
+        Compute the estimate. What is wrong with it?
+      hint: |
+        Solve $\bar x = (\hat N + 1)/2$ for $\hat N$.
+      answer: |
+        $\hat N = 2\bar x - 1$. From one ticket, $\mathbb{E}[2X - 1] = N$. The draws 14 and 9 give $\hat N = 22$. The draws 1, 1, 10 give $\hat N = 7$, which is impossible because ticket 10 exists.
+      solution: |
+        **(a)** Setting $\bar x = (\hat N + 1)/2$ gives $\hat N = 2\bar x - 1$.
+
+        **(b)** From one ticket, $\hat N = 2X - 1$. The mean of $X$ is
+        $(N+1)/2$, so the mean of $2X - 1$ is $2 \cdot (N+1)/2 - 1 = N$. The
+        estimator is unbiased.
+
+        **(c)** $\bar x = (14 + 9)/2 = 11.5$, so $\hat N = 2 \times 11.5 - 1 = 22$.
+
+        **(d)** $\bar x = 12/3 = 4$, so $\hat N = 2 \times 4 - 1 = 7$. But a
+        ticket numbered 10 was drawn, so $N \ge 10$. The estimate is
+        impossible.
+
+        Unbiased means right on average over many repetitions, not sensible
+        every time. With two tickets the recipe can never fall below the
+        larger ticket, since $a + b - 1 \ge b$ when $a \ge 1$, but with three
+        or more tickets it can.
+  practice:
+    - title: "Say what it means for an estimator to be unbiased"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [unbiasedness, estimator]
+      problem: |
+        Which statement describes an unbiased estimator?
+      choices:
+        - 'Every estimate it gives equals the parameter.'
+        - 'Its estimates do not change from sample to sample.'
+        - 'It uses every value in the sample.'
+        - 'The average of its estimates, over all possible samples, equals the parameter.'
+      correct: [D]
+      hint: |
+        Unbiasedness is about many repeated samples, not one.
+      answer: |
+        D. Unbiasedness says the estimates balance out at the parameter on average across repeated samples.
+      solution: |
+        An estimator is unbiased when its overs and unders cancel: the
+        average of all its estimates, over every possible sample, equals the
+        parameter. That is D.
+
+        A is too strong: a single estimate from an unbiased recipe can land
+        far from the truth. B describes zero scatter, and the constant recipe
+        "always say 30" has zero scatter while being biased. C fails too: the
+        first value alone is unbiased for the population mean and ignores the
+        rest of the sample, while the largest value uses every value and is
+        biased.
+
+    - title: "Find the median of an even number of commute times"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [median, mean]
+      problem: |
+        Eight commuters report journeys of 12, 35, 18, 22, 40, 15, 28, and 90
+        minutes. Find the sample median. Enter it in minutes, to one decimal place.
+      numeric:
+        value: 25
+        tolerance: 0.05
+      hint: |
+        Sort the values first; with eight values the median is the average of the 4th and 5th.
+      answer: |
+        The median is $(22 + 28)/2 = 25$ minutes. The mean is 32.5 minutes.
+      solution: |
+        Sorted, the values are 12, 15, 18, 22, 28, 35, 40, 90. With $n = 8$,
+        the median is the average of the 4th and 5th values:
+
+        $$\frac{22 + 28}{2} = 25 \text{ minutes}$$
+
+        For comparison, the values add to 260, so the mean is $260/8 = 32.5$
+        minutes. The single 90-minute journey pulls the mean above six of the
+        eight values, while the median stays in the middle of the list.
+
+        Averaging the unsorted 4th and 5th values, 22 and 40, gives 31, which
+        is the mistake to avoid.
+
+    - title: "Estimate a call rate from gaps between calls"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [method-of-moments, exponential]
+      problem: |
+        The gaps, in minutes, between calls to a helpline follow an
+        exponential distribution with rate $\lambda$ calls per minute, whose
+        mean is $1/\lambda$. Six gaps are 2.5, 4.0, 1.5, 3.0, 5.5, and 1.5
+        minutes. Find the method of moments estimate $\hat\lambda$. Enter it
+        to three decimal places.
+      numeric:
+        value: 0.3333
+        tolerance: 0.0005
+      hint: |
+        Set $\bar x = 1/\hat\lambda$.
+      answer: |
+        $\bar x = 18/6 = 3$ minutes, so $\hat\lambda = 1/3 \approx 0.333$ calls per minute.
+      solution: |
+        The gaps add to $2.5 + 4.0 + 1.5 + 3.0 + 5.5 + 1.5 = 18.0$, so
+        $\bar x = 18.0/6 = 3.0$ minutes. Setting $\bar x = 1/\hat\lambda$ gives
+
+        $$\hat\lambda = \frac{1}{3.0} \approx 0.333 \text{ calls per minute}$$
+
+        The estimate says a call arrives about every 3 minutes on average.
+        Reporting 3 as the rate confuses the mean gap with the rate, which is
+        its reciprocal.
+
+    - title: "List all samples to check the smallest value as an estimator"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [unbiasedness, sampling-distribution, bias]
+      problem: |
+        A population has three values: 2, 4, and 6, with mean $\mu = 4$. You
+        draw two values with replacement, giving 9 equally likely ordered
+        samples.
+
+        (a) Find the probability distribution of the smaller value in the
+        sample, and its mean. Is the smaller value unbiased for $\mu$?
+
+        (b) Find the mean and the variance of the sample mean $\bar x$ over the
+        9 samples.
+
+        (c) Without further listing, explain why the average of the smaller
+        and the larger value is unbiased here.
+      hint: |
+        Write out the 9 samples $(2,2), (2,4), \dots, (6,6)$ and read the smaller value of each.
+      answer: |
+        The smaller value is 2, 4, or 6 with probabilities $5/9$, $3/9$, and $1/9$, so its mean is $28/9 \approx 3.11$, biased low by about 0.89. The sample mean has mean 4 and variance $4/3$. For two values, the average of the smaller and the larger is the sample mean.
+      solution: |
+        **(a)** The smaller value is 2 in the samples $(2,2), (2,4), (2,6), (4,2), (6,2)$,
+        which is 5 samples; 4 in $(4,4), (4,6), (6,4)$, which is 3 samples;
+        and 6 only in $(6,6)$. Its mean is
+
+        $$2 \cdot \frac59 + 4 \cdot \frac39 + 6 \cdot \frac19 = \frac{10 + 12 + 6}{9} = \frac{28}{9} \approx 3.11$$
+
+        This is below $\mu = 4$ by $8/9 \approx 0.89$, so the smaller value is
+        biased low.
+
+        **(b)** The sample means are 2, 3, 4, 3, 4, 5, 4, 5, 6 for the samples
+        in the order $(2,2), (2,4), (2,6), (4,2), (4,4), (4,6), (6,2), (6,4), (6,6)$.
+        They add to 36, so the mean is $36/9 = 4$. The squared distances from
+        4 are 4, 1, 0, 1, 0, 1, 0, 1, 4, which add to 12, so the variance is
+        $12/9 = 4/3$.
+
+        **(c)** With two values, the smaller plus the larger is the sum of the
+        sample, so their average is $\bar x$, which part (b) shows is
+        unbiased. The larger value is biased high by exactly as much as the
+        smaller is biased low, $44/9 - 4 = 8/9$, and the two
+        biases cancel.
+
+    - title: "Pick the best of four recipes from their repeated-sample summary"
+      type: mcq
+      difficulty: 2
+      style: applied
+      topics: [unbiasedness, precision, bias]
+      problem: |
+        A simulation applies four recipes to many repeated samples from a
+        population whose true mean is 50. For each recipe it reports the
+        average of the estimates and their standard deviation.
+
+        | Recipe | Average of estimates | Standard deviation |
+        |---|---|---|
+        | P | 50.1 | 4.0 |
+        | Q | 50.0 | 2.5 |
+        | R | 45.0 | 0.5 |
+        | S | 55.0 | 2.0 |
+
+        Which recipe gives estimates that are typically closest to 50?
+      choices:
+        - 'P'
+        - 'Q'
+        - 'R'
+        - 'S'
+      correct: [B]
+      hint: |
+        A typical estimate from R is about 45, whatever its spread.
+      answer: |
+        B. Q is centred on 50 with the smallest spread among the recipes aimed at 50; R and S miss by about 5 every time.
+      solution: |
+        P and Q are both centred on about 50, and Q scatters less, so Q beats
+        P.
+
+        R has the smallest spread, but its estimates cluster around 45, so a
+        typical estimate misses by about 5. Q's estimates typically miss by
+        about 2.5, its standard deviation. The same holds for S, which
+        clusters around 55.
+
+        Choice C is the trap: the smallest spread is worth nothing when the
+        recipe is aimed at the wrong number. The undergraduate tier combines
+        aim and spread into one number, the mean squared error, which here is
+        about $6.25$ for Q, $16$ for P, $25.25$ for R, and $29$ for S.
+
+    - title: "Decide how to summarise household incomes with one very rich household"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [mean, median, outliers]
+      problem: |
+        Monthly incomes of seven households on a street, in thousands of
+        rupees, are:
+
+        28, 35, 31, 42, 26, 38, 1200
+
+        (a) Find the mean and the median.
+
+        (b) Remove the household earning 1200 and recompute both.
+
+        (c) A report says "the typical household on this street earns about
+        ₹2 lakh a month." Is that fair? Which summary should the report use?
+      hint: |
+        ₹2 lakh is 200 thousand rupees.
+      answer: |
+        With all seven, the mean is 200 and the median is 35 thousand rupees. Without the richest household, the mean is about 33.3 and the median 33. The report uses the mean, which describes no actual household; the median, about ₹35,000, is the fair summary of a typical household.
+      solution: |
+        **(a)** The incomes add to $28 + 35 + 31 + 42 + 26 + 38 + 1200 = 1400$,
+        so the mean is $1400/7 = 200$ thousand rupees. Sorted, the incomes are
+        26, 28, 31, 35, 38, 42, 1200, and the median is the 4th value, 35.
+
+        **(b)** Without 1200, the total is 200 and the mean is
+        $200/6 \approx 33.3$. Sorted, the six incomes are 26, 28, 31, 35, 38,
+        42, and the median is $(31 + 35)/2 = 33$.
+
+        **(c)** ₹2 lakh is the mean, 200 thousand rupees. Six of the seven
+        households earn under 43 thousand, so the claim is misleading. The
+        mean spreads one household's income over everyone. The median, 35
+        thousand, describes a typical household, and it changed by only 2 when
+        the richest household was removed.
+
+        The mean is still the right tool for some questions: the street's
+        total income is $7 \times 200 = 1400$ thousand, and only the mean
+        recovers it.
+
+    - title: "Decide which statements about aim and scatter are true"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [unbiasedness, precision]
+      problem: |
+        Which of the following statements about estimators are true? Select
+        all that apply.
+      choices:
+        - 'An unbiased estimator gives the true value from every sample.'
+        - 'Two unbiased estimators of the same parameter can differ in how much their estimates scatter.'
+        - 'A recipe that never looks at the data has no scatter at all.'
+        - 'A recipe whose estimates have no scatter must be unbiased.'
+      correct: [B, C]
+      hint: |
+        Think of the sample mean, the first value alone, and the recipe that always reports 30.
+      answer: |
+        B and C. Aim and scatter are separate properties, and each can be good while the other is bad.
+      solution: |
+        **A. False.** Unbiased means correct on average across repeated
+        samples. Any single estimate can miss.
+
+        **B. True.** The sample mean and the first value alone are both
+        unbiased for the population mean, and the first value scatters more.
+
+        **C. True.** A recipe such as "always report 30" gives the same number
+        from every sample, so it has no scatter.
+
+        **D. False.** That same recipe has no scatter and is biased unless the
+        true value is exactly 30.
+
+        C and D together show that zero scatter says nothing about aim.
+
+    - title: "Find the average of the largest ticket in samples without replacement"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [sampling-distribution, bias, order-statistics]
+      problem: |
+        A bag holds four tickets numbered 1, 2, 3, and 4. You draw two tickets
+        without replacement, so each of the 6 possible pairs is equally
+        likely. Let $M$ be the larger number drawn. Find the average value of
+        $M$ over the 6 pairs. Enter it to three decimal places.
+      numeric:
+        value: 3.3333
+        tolerance: 0.0005
+      hint: |
+        List the pairs $\{1,2\}, \{1,3\}, \dots, \{3,4\}$ and write down the larger number in each.
+      answer: |
+        $M$ is 2 once, 3 twice, and 4 three times, so its average is $20/6 \approx 3.333$, below the largest ticket 4.
+      solution: |
+        The six pairs and their larger numbers are
+        $\{1,2\} \to 2$, $\{1,3\} \to 3$, $\{1,4\} \to 4$, $\{2,3\} \to 3$,
+        $\{2,4\} \to 4$, $\{3,4\} \to 4$. The average is
+
+        $$\frac{2 + 3 + 4 + 3 + 4 + 4}{6} = \frac{20}{6} \approx 3.333$$
+
+        As an estimator of the number of tickets, 4, the larger number drawn
+        is biased low by about 0.667: it can never exceed 4, and it is often
+        smaller. That is why estimators of a largest value scale the sample
+        maximum up.
+
+    - title: "Estimate a success probability from the number of attempts"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [method-of-moments, geometric]
+      problem: |
+        A basketball player keeps shooting until she scores, and the number of
+        attempts she needs has mean $1/p$, where $p$ is her chance of scoring
+        on each shot. Over eight practice rounds she needed 3, 1, 4, 2, 5, 1,
+        2, and 2 attempts. Use the method of moments to estimate $p$. Enter
+        $\hat p$ to two decimal places.
+      numeric:
+        value: 0.40
+        tolerance: 0.005
+      hint: |
+        Set the average number of attempts equal to $1/\hat p$.
+      answer: |
+        $\bar x = 20/8 = 2.5$ attempts, so $\hat p = 1/2.5 = 0.40$.
+      solution: |
+        The attempts add to $3 + 1 + 4 + 2 + 5 + 1 + 2 + 2 = 20$, so
+        $\bar x = 20/8 = 2.5$. Setting $\bar x = 1/\hat p$ gives
+        $\hat p = 1/2.5 = 0.40$.
+
+        Each round needs at least one attempt, so $\bar x \ge 1$ and $\hat p$
+        always lies between 0 and 1, as a probability must. The estimate says
+        she scores on about 40% of her shots.
+
+    - title: "Build an unbiased estimate of the number of tickets from the larger draw"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [unbiasedness, order-statistics, discrete-uniform]
+      problem: |
+        A drum holds tickets numbered $1, 2, \dots, N$. Two tickets are drawn
+        without replacement, and $M$ is the larger number.
+
+        (a) Show that $P(M = k) = (k-1)\big/\binom{N}{2}$ for
+        $k = 2, 3, \dots, N$.
+
+        (b) Using $\sum_{k=1}^N k(k-1) = \frac{(N+1)N(N-1)}{3}$, show that the
+        average value of $M$ is $\frac{2(N+1)}{3}$.
+
+        (c) Find constants $a$ and $b$ so that $aM + b$ is unbiased for $N$.
+
+        (d) The tickets drawn are 17 and 42. Compute your estimate, and compare
+        it with the moments estimate $2\bar x - 1$.
+      hint: |
+        For the larger ticket to be $k$, the other ticket must be one of $1, \dots, k-1$.
+      answer: |
+        The average of $M$ is $2(N+1)/3$, so $\tfrac32 M - 1$ is unbiased for $N$. The draws give $\tfrac32 \times 42 - 1 = 62$, against $2 \times 29.5 - 1 = 58$ from the moments recipe.
+      solution: |
+        **(a)** There are $\binom N2$ equally likely pairs. The larger ticket is
+        $k$ exactly when the pair is $\{j, k\}$ with $j$ one of the $k - 1$
+        numbers below $k$. So $P(M = k) = (k-1)/\binom N2$.
+
+        **(b)** The average of $M$ is
+
+        $$\sum_{k=2}^N k \cdot \frac{k-1}{\binom N2} = \frac{2}{N(N-1)} \cdot \frac{(N+1)N(N-1)}{3} = \frac{2(N+1)}{3}$$
+
+        where the $k = 1$ term of the given sum is 0.
+
+        **(c)** Solve $\frac{2(N+1)}{3} = m$ for $N$: $N = \frac32 m - 1$. So
+        with $a = 3/2$ and $b = -1$, the average of $\tfrac32 M - 1$ is
+        $\tfrac32 \cdot \tfrac{2(N+1)}{3} - 1 = N$.
+
+        A check with $N = 4$: the average of $M$ is $2 \times 5/3 = 10/3$, which
+        matches the listing of the six pairs, and $\tfrac32 \times \tfrac{10}{3} - 1 = 4$.
+
+        **(d)** $\tfrac32 \times 42 - 1 = 62$. The moments recipe gives
+        $\bar x = 29.5$ and $2 \times 29.5 - 1 = 58$. Both are unbiased. The
+        estimate from $M$ can never fall below the largest ticket seen, since
+        $\tfrac32 M - 1 \ge M$ whenever $M \ge 2$, while the moments recipe
+        can fall below it when more than two tickets are drawn.
+
+    - title: "See how an extreme value moves the mean and the median"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [mean, median, outliers]
+      problem: |
+        A data set has 10 values. Its largest value is increased by 100, and
+        nothing else changes. What happens to the mean and the median?
+      choices:
+        - 'Both increase by 100.'
+        - 'The mean increases by 100, and the median increases by 10.'
+        - 'The mean increases by 10, and the median does not change.'
+        - 'The mean does not change, and the median increases by 10.'
+      correct: [C]
+      hint: |
+        The total rises by 100; the middle two values of the sorted list do not move.
+      answer: |
+        C. The total rises by 100, so the mean rises by $100/10 = 10$; the largest value stays last, so the 5th and 6th values, and the median, are unchanged.
+      solution: |
+        The sum of the values rises by 100, so the mean rises by
+        $100/10 = 10$. The largest value only moves further right, so it stays
+        in 10th place, and the 5th and 6th values, whose average is the
+        median, do not change.
+
+        Choice A forgets to divide the change in the total by $n$. Choices B
+        and D mix up which summary reacts. The effect on the mean shrinks as
+        $n$ grows, but for any $n$ one wild value can move the mean as far as
+        it likes, while the median stays put.
+
+    - title: "Read a simulation of four recipes at two sample sizes"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [unbiasedness, precision, simulation, sample-size]
+      problem: |
+        A computer draws 10,000 samples from a symmetric population whose true
+        mean is 50, first with $n = 10$ values per sample and then with
+        $n = 40$. It applies four recipes to each sample:
+
+        - A: the sample mean.
+        - B: the sample median.
+        - C: the average of the first two values only.
+        - D: the sum of the values divided by $n + 2$.
+
+        For each recipe and sample size, it reports the average of the 10,000
+        estimates and their standard deviation.
+
+        | Recipe | Average, $n = 10$ | SD, $n = 10$ | Average, $n = 40$ | SD, $n = 40$ |
+        |---|---|---|---|---|
+        | A | 50.0 | 3.2 | 50.0 | 1.6 |
+        | B | 50.0 | 3.7 | 50.0 | 1.9 |
+        | C | 49.9 | 7.1 | 49.9 | 7.0 |
+        | D | 41.7 | 2.6 | 47.6 | 1.5 |
+
+        (a) Which recipes look unbiased?
+
+        (b) Which recipes become more precise when $n$ grows? Explain C.
+
+        (c) Explain the pattern in D's averages.
+
+        (d) Which recipe would you use for this population?
+      hint: |
+        C ignores all but two values; D is the sample mean multiplied by $n/(n+2)$.
+      answer: |
+        A, B, and C look unbiased; C's 49.9 is simulation noise. A, B, and D tighten as $n$ grows, while C does not, because it always uses two values. D is the mean shrunk by $n/(n+2)$, so it averages $50 \times 10/12 \approx 41.7$ and $50 \times 40/42 \approx 47.6$. Use A: it is unbiased and has the smallest spread of the unbiased recipes.
+      solution: |
+        **(a)** A and B average 50.0 at both sizes. C averages 49.9, which is
+        within the noise of a simulation: with a standard deviation of 7 and
+        10,000 samples, the average itself wanders by about
+        $7/\sqrt{10000} = 0.07$. So A, B, and C all look unbiased. D is well
+        below 50.
+
+        **(b)** Going from 10 to 40 values halves the SD of A and B and
+        reduces D's too. C's SD stays near 7.1, because it uses the first two
+        values whatever $n$ is, so extra data never reach it.
+
+        **(c)** D equals the sample mean times $n/(n+2)$. Its average is
+        $50 \times 10/12 \approx 41.7$ at $n = 10$ and $50 \times 40/42 \approx 47.6$
+        at $n = 40$. D is biased, and its bias shrinks as $n$ grows, because
+        $n/(n+2)$ approaches 1.
+
+        **(d)** A is unbiased, and at both sizes it has the smallest SD of the
+        unbiased recipes, so use A. D has a slightly smaller SD, but its miss
+        of 8.3 at $n = 10$ is far larger than A's typical miss of 3.2. For a
+        population with a few extreme values, B's resistance to them could
+        change this choice.
+
+    - title: "Estimate the top of a uniform range from six readings"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [method-of-moments, uniform]
+      problem: |
+        A timer gives delays spread evenly between 0 and an unknown maximum
+        $\theta$ seconds, so the mean delay is $\theta/2$. Six delays are 4.2,
+        9.1, 0.7, 6.3, 3.5, and 5.2 seconds. Find the method of moments
+        estimate of $\theta$ and check that it is possible. Enter
+        $\hat\theta$ to two decimal places.
+      numeric:
+        value: 9.6667
+        tolerance: 0.005
+      hint: |
+        Solve $\bar x = \hat\theta/2$.
+      answer: |
+        $\bar x = 29.0/6 \approx 4.833$, so $\hat\theta = 2\bar x \approx 9.67$ seconds, which is above the largest delay 9.1 and so possible.
+      solution: |
+        The delays add to $4.2 + 9.1 + 0.7 + 6.3 + 3.5 + 5.2 = 29.0$, so
+        $\bar x = 29.0/6 \approx 4.833$. Setting $\bar x = \hat\theta/2$,
+
+        $$\hat\theta = 2\bar x = \frac{58.0}{6} \approx 9.67 \text{ seconds}$$
+
+        No delay can exceed $\theta$. The largest observed delay is 9.1, and
+        $9.67 > 9.1$, so the estimate is consistent with the data. That check
+        is worth making every time, because this recipe does not guarantee
+        it.
+
+    - title: "Find the error in rejecting a reading that beats the estimate"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [method-of-moments, uniform, estimate]
+      problem: |
+        Readings are spread evenly between 0 and an unknown maximum $\theta$,
+        so the mean reading is $\theta/2$. A student records 2.0, 9.5, 3.1,
+        1.4, and 4.0. She computes $\hat\theta = 2\bar x = 8$ and writes: "The
+        maximum is 8, so the reading 9.5 must be a recording error. I will
+        delete it."
+
+        (a) Explain what is wrong with her reasoning.
+
+        (b) Suggest an estimate that can never contradict the data, and
+        compute it. Use this fact: $n$ readings spread evenly over $(0, \theta)$
+        split it into $n + 1$ gaps that have the same average length.
+      hint: |
+        Which is certain: the reading 9.5, or the estimate 8?
+      answer: |
+        She treats an estimate as the true value. The reading 9.5 proves $\theta \ge 9.5$, so it is the estimate 8 that is wrong. Scaling up the largest reading gives $\tfrac{6}{5} \times 9.5 = 11.4$.
+      solution: |
+        **(a)** The readings add to 20.0, so $\bar x = 4.0$ and $2\bar x = 8.0$.
+        But 8.0 is an estimate, a guess from one sample, not the true maximum.
+        The reading 9.5 is an observation, and no reading can exceed $\theta$,
+        so the data prove $\theta \ge 9.5$. The logic runs the other way: the
+        reading rules out the estimate. Deleting inconvenient data to protect
+        an estimate reverses the roles of data and guess.
+
+        **(b)** Build the estimate from the largest reading. The five readings
+        split $(0, \theta)$ into 6 gaps of the same average length
+        $\theta/6$, so the largest reading sits on average at
+        $5\theta/6$. Solving $9.5 = 5\hat\theta/6$ gives
+
+        $$\hat\theta = \frac{6}{5} \times 9.5 = 11.4$$
+
+        In general this is $\frac{n+1}{n}$ times the largest reading. It is
+        always above the largest reading, so it can never be contradicted by
+        the data. The undergraduate tier shows it is unbiased and far more
+        precise than $2\bar x$.
+
+    - title: "Estimate the lower end of a range of width one"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [method-of-moments, uniform]
+      problem: |
+        Readings are spread evenly between $\theta$ and $\theta + 1$, with
+        $\theta$ unknown. The mean of a uniform distribution on $(a, b)$ is
+        $(a + b)/2$. Four readings are 3.2, 3.9, 3.5, and 3.8. What is the
+        method of moments estimate of $\theta$?
+      choices:
+        - '4.1'
+        - '7.2'
+        - '6.2'
+        - '3.1'
+      correct: [D]
+      hint: |
+        The population mean is $\theta + 1/2$.
+      answer: |
+        D. $\bar x = 3.6 = \hat\theta + 0.5$, so $\hat\theta = 3.1$.
+      solution: |
+        The population mean is $(\theta + \theta + 1)/2 = \theta + 1/2$. The
+        readings add to 14.4, so $\bar x = 3.6$, and
+        $\hat\theta = 3.6 - 0.5 = 3.1$.
+
+        Check: every reading lies between 3.1 and 4.1, so the estimate is
+        possible.
+
+        Choice A adds $1/2$ instead of subtracting it. Choice B uses the
+        recipe $2\bar x$ for a range starting at 0, which does not apply
+        here. Choice C writes the mean as $(\theta + 1)/2$, forgetting that the
+        lower end is $\theta$, not 0, and solves $3.6 = (\hat\theta + 1)/2$.
+
+    - title: "Find two errors in a claim about an unbiased median"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [unbiasedness, estimate, median]
+      problem: |
+        Rohan surveys 40 students, finds the median commute is 24 minutes,
+        and says: "The sample median is unbiased for the centre of the
+        population, so the school's average commute is exactly 24 minutes."
+        Give two separate reasons why his conclusion does not follow.
+      hint: |
+        Is "unbiased" a property of one number or of a recipe? And is the median always aimed at the average?
+      answer: |
+        First, unbiasedness is a property of the recipe on average over repeated samples, so one estimate can miss. Second, the median is unbiased for the centre only when the population is symmetric; for skewed commute times, the median and the average differ.
+      solution: |
+        **Reason 1.** "Unbiased" describes the recipe, not the number 24. It
+        says that over many repeated surveys the medians would average out at
+        the centre. Any one survey's median can be above or below it, so 24
+        is a guess, not an exact value.
+
+        **Reason 2.** The sample median is unbiased for the centre when the
+        population is symmetric. Commute times are often skewed, with a few
+        long journeys, and then the population median and the population
+        average are different numbers. The sample median aims at the first,
+        not the second.
+
+        Either error alone breaks the argument. Together they show that a
+        property of a recipe is not a promise about a particular estimate.
+
+    - title: "Show that squaring an unbiased estimate adds a bias"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [unbiasedness, bias, sampling-distribution]
+      problem: |
+        A population has three values, 1, 3, and 5, with mean $\mu = 3$ and
+        $\mu^2 = 9$. You draw two values with replacement, giving 9 equally
+        likely samples, and compute $\bar x$ for each.
+
+        (a) Show that $\bar x$ is unbiased for $\mu$.
+
+        (b) Find the average of $\bar x^2$ over the 9 samples. Is $\bar x^2$
+        unbiased for $\mu^2$?
+
+        (c) Find the variance of $\bar x$ over the 9 samples, and compare it
+        with your answer to (b).
+      hint: |
+        The nine sample means are 1, 2, 3, 2, 3, 4, 3, 4, 5.
+      answer: |
+        $\bar x$ averages 3. $\bar x^2$ averages $93/9 = 31/3 \approx 10.33$, which exceeds 9 by $4/3$. The variance of $\bar x$ is $4/3$, exactly the bias.
+      solution: |
+        **(a)** For the samples $(1,1), (1,3), (1,5), (3,1), (3,3), (3,5), (5,1), (5,3), (5,5)$,
+        the means are 1, 2, 3, 2, 3, 4, 3, 4, 5. They add to 27, so the
+        average is $27/9 = 3 = \mu$.
+
+        **(b)** The squares are 1, 4, 9, 4, 9, 16, 9, 16, 25, which add to 93.
+        The average is $93/9 = 31/3 \approx 10.33$, which is not 9. So
+        $\bar x^2$ is biased upward by $31/3 - 9 = 4/3$.
+
+        **(c)** The squared distances of the means from 3 are
+        4, 1, 0, 1, 0, 1, 0, 1, 4, which add to 12, so the variance is
+        $12/9 = 4/3$. This matches the bias exactly:
+
+        $$\text{average of } \bar x^2 = \mu^2 + \text{variance of } \bar x = 9 + \frac43 = \frac{31}{3}$$
+
+        This is the formula "mean of squares equals square of mean plus
+        variance", applied to the estimates. Squaring does not keep an
+        unbiased recipe unbiased unless the estimates never scatter.
+
+    - title: "Pick the recipes that are unbiased for a population mean"
+      type: msq
+      difficulty: 2
+      style: applied
+      topics: [unbiasedness, estimator]
+      problem: |
+        A survey takes 10 commute times at random from a population whose
+        values are not all equal, with unknown mean $\mu$. Which recipes are
+        unbiased for $\mu$, whatever $\mu$ is? Select all that apply.
+      choices:
+        - 'The sample mean of the 10 times'
+        - 'The first time recorded, ignoring the other nine'
+        - 'The largest of the 10 times'
+        - 'The number 30, whatever the survey says'
+      correct: [A, B]
+      hint: |
+        A single randomly chosen value has the population mean as its average.
+      answer: |
+        A and B. The first value alone is unbiased, though far less precise than the mean; the largest value is biased upward, and the constant is biased unless $\mu = 30$.
+      solution: |
+        **A. Unbiased.** Over repeated surveys the sample mean averages
+        exactly $\mu$.
+
+        **B. Unbiased.** The first value is one random draw from the
+        population, and a random draw averages $\mu$. It is unbiased, but it
+        scatters as much as the population does, so it is a poor recipe.
+
+        **C. Biased.** The largest of 10 values is at least as big as every
+        one of them, and strictly bigger than the others in most samples, so
+        its average is above $\mu$. It would be unbiased only if every value
+        in the population were equal, which the problem rules out.
+
+        **D. Biased.** Its average is 30, which equals $\mu$ only when $\mu$
+        happens to be 30. Unbiasedness must hold for every possible $\mu$.
+
+        B is the trap: a recipe can be unbiased and still bad, because
+        unbiasedness says nothing about scatter.
+
+    - title: "Find the variance of a median of three draws"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [median, precision, sampling-distribution]
+      problem: |
+        A population has three equally likely values, 0, 1, and 2, with mean
+        1. You draw three values with replacement, giving 27 equally likely
+        ordered samples, and take the sample median $m$.
+
+        (a) Find $P(m = 0)$, $P(m = 1)$, and $P(m = 2)$, and show that $m$ is
+        unbiased for the population mean.
+
+        (b) Find the variance of $m$. Enter it to three decimal places.
+
+        (c) The variance of the sample mean of three draws is $2/9$. Which
+        recipe is more precise?
+      numeric:
+        value: 0.518519
+        tolerance: 0.0005
+      hint: |
+        The median is 0 exactly when at least two of the three draws are 0.
+      answer: |
+        $P(m = 0) = P(m = 2) = 7/27$ and $P(m = 1) = 13/27$, so the mean of $m$ is 1. Its variance is $14/27 \approx 0.519$, more than twice the sample mean's $2/9 \approx 0.222$.
+      solution: |
+        **(a)** The median is 0 when at least two draws are 0. Exactly two
+        zeros can happen in $\binom32 \times 2 = 6$ ways, choosing the positions
+        of the zeros and the other value, and three zeros in 1 way, so
+        $P(m = 0) = 7/27$. By symmetry $P(m = 2) = 7/27$, and
+        $P(m = 1) = 1 - 14/27 = 13/27$. The mean of $m$ is
+
+        $$0 \cdot \frac{7}{27} + 1 \cdot \frac{13}{27} + 2 \cdot \frac{7}{27} = \frac{27}{27} = 1$$
+
+        so $m$ is unbiased.
+
+        **(b)** The squared distances from 1 are 1, 0, 1, so
+
+        $$\text{variance of } m = 1 \cdot \frac{7}{27} + 0 \cdot \frac{13}{27} + 1 \cdot \frac{7}{27} = \frac{14}{27} \approx 0.519$$
+
+        **(c)** The population variance is $(1 + 0 + 1)/3 = 2/3$, so the
+        sample mean of three draws has variance $(2/3)/3 = 2/9 \approx 0.222$.
+        The median's variance is $(14/27)/(2/9) = 7/3 \approx 2.33$ times as
+        large. Both recipes are unbiased here, and the mean is much more
+        precise, as the school tier says it usually is for populations without
+        extreme values.
+
+    - title: "Find the error in averaging reciprocals to estimate a rate"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [method-of-moments, exponential]
+      problem: |
+        Times between breakdowns of a machine, in hours, follow an exponential
+        distribution with rate $\lambda$, whose mean is $1/\lambda$. Four
+        times are 2, 4, 5, and 1 hours. A student reasons: "Each time $x$
+        gives a rate $1/x$, so I will average the four rates."
+
+        (a) Compute the student's estimate and the method of moments estimate.
+
+        (b) Explain why they differ, and which one the method of moments
+        recipe produces.
+      hint: |
+        The method of moments matches the average of the times, not the average of their reciprocals.
+      answer: |
+        The student gets $(0.5 + 0.25 + 0.2 + 1)/4 = 0.4875$; the method of moments gives $1/\bar x = 1/3 \approx 0.333$. The recipe matches the mean time first and then takes one reciprocal; the average of reciprocals is a different quantity and is pulled up by the short time of 1 hour.
+      solution: |
+        **(a)** The student's rates are $1/2 = 0.5$, $1/4 = 0.25$,
+        $1/5 = 0.2$, and $1/1 = 1$, with average $1.95/4 = 0.4875$ per hour.
+
+        The times add to 12, so $\bar x = 3$ hours. The method of moments sets
+        $\bar x = 1/\hat\lambda$, so $\hat\lambda = 1/3 \approx 0.333$ per hour.
+
+        **(b)** The reciprocal of an average is not the average of the
+        reciprocals. The method of moments uses a fact about the population
+        mean, $\mathbb{E}[X] = 1/\lambda$, so it matches the sample mean of the
+        times and inverts once. The student's recipe is dominated by the
+        shortest time: the 1-hour gap alone contributes a rate of 1, more than
+        the other three combined.
+
+        The student's number is not the method of moments estimate, and it
+        is biased upward, since short gaps give large reciprocals.
