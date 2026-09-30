@@ -141,13 +141,19 @@ solves the system of equations obtained by matching each population moment to
 its sample counterpart, $m_j = n^{-1}\sum_i x_i^j = \mu_j(\hat\theta)$, for
 $\hat\theta$.
 
-For the Gamma$(\alpha, \beta)$ distribution, the mean is $\alpha\beta$ and the
-variance is $\alpha\beta^2$. Matching the sample mean and sample variance to
-these gives $\bar x = \hat\alpha\hat\beta$ and $s^2 = \hat\alpha\hat\beta^2$.
+For the Gamma$(\alpha, \beta)$ distribution, the first two raw moments are
+$\mu_1 = \alpha\beta$ and $\mu_2 = \alpha\beta^2 + (\alpha\beta)^2$. Matching them
+to $m_1 = \bar x$ and $m_2 = n^{-1}\sum_i x_i^2$, and writing
+$\hat\sigma^2 = m_2 - m_1^2 = n^{-1}\sum_i (x_i - \bar x)^2$, gives
+$\bar x = \hat\alpha\hat\beta$ and $\hat\sigma^2 = \hat\alpha\hat\beta^2$.
 Dividing the second equation by the first eliminates $\hat\alpha$ and solves
 for $\hat\beta$, then substitutes back:
 
-$$\hat\beta = \frac{s^2}{\bar x}, \qquad \hat\alpha = \frac{\bar x^2}{s^2}$$
+$$\hat\beta = \frac{\hat\sigma^2}{\bar x}, \qquad \hat\alpha = \frac{\bar x^2}{\hat\sigma^2}$$
+
+The moment equations produce the divide-by-$n$ variance $\hat\sigma^2$, not
+$s^2$. Some texts substitute $s^2$, which changes the estimates by the factor
+$(n-1)/n$ and gives the same large-sample behaviour.
 
 ## An example where a biased estimator beats the unbiased one
 
@@ -210,25 +216,26 @@ Gamma$(\alpha,\beta)$ distribution: 3.2, 5.1, 2.8, 6.4, 4.0, 3.9.
 
 $$\bar x = \frac{3.2+5.1+2.8+6.4+4.0+3.9}{6} = \frac{25.4}{6} \approx 4.233$$
 
-**Step 2.** Compute the sample variance, using divisor $n-1 = 5$.
+**Step 2.** Compute the divide-by-$n$ variance that the second moment equation
+uses.
 
-$$s^2 = \frac{(-1.033)^2+(0.867)^2+(-1.433)^2+(2.167)^2+(-0.233)^2+(-0.333)^2}{5} \approx \frac{8.734}{5} \approx 1.747$$
+$$\hat\sigma^2 = \frac{(-1.033)^2+(0.867)^2+(-1.433)^2+(2.167)^2+(-0.233)^2+(-0.333)^2}{6} \approx \frac{8.733}{6} \approx 1.456$$
 
 **Step 3.** Apply the method of moments formulas for the gamma distribution.
 
-$$\hat\beta = \frac{s^2}{\bar x} = \frac{1.747}{4.233} \approx 0.413, \qquad \hat\alpha = \frac{\bar x^2}{s^2} = \frac{4.233^2}{1.747} \approx 10.26$$
+$$\hat\beta = \frac{\hat\sigma^2}{\bar x} = \frac{1.456}{4.233} \approx 0.344, \qquad \hat\alpha = \frac{\bar x^2}{\hat\sigma^2} = \frac{4.233^2}{1.456} \approx 12.31$$
 
-The fitted gamma distribution has shape parameter near 10.3 and scale near
-0.41 mm, and $\hat\alpha\hat\beta \approx 4.24$ mm recovers the sample mean, as
-the moment equations guarantee.
+The fitted gamma distribution has shape parameter near 12.3 and scale near
+0.34 mm, and $\hat\alpha\hat\beta \approx 4.23$ mm recovers the sample mean,
+as the moment equations guarantee.
 
 ```python
 import numpy as np
 
 rain = np.array([3.2, 5.1, 2.8, 6.4, 4.0, 3.9])
-xbar, s2 = rain.mean(), rain.var(ddof=1)
-beta_hat = s2 / xbar
-alpha_hat = xbar**2 / s2
+xbar, v = rain.mean(), rain.var()  # divide by n, as the moment equations give
+beta_hat = v / xbar
+alpha_hat = xbar**2 / v
 ```
 
 ## Stepping up
