@@ -1,0 +1,1705 @@
+school:
+  classwork:
+    - title: "Probability of a two-word forecast sequence"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability, chain-rule]
+      problem: |
+        A weather chatbot assigns probability $0.45$ to the word "light" as the
+        next word after the prompt "Tomorrow expect", and then probability
+        $0.80$ to "rain" given that "light" was written as the previous word.
+
+        (a) Find the probability the model assigns to the two-word continuation
+        "light rain" in that order.
+
+        (b) In one sentence, say what training is doing to probabilities of this
+        kind.
+      answer: |
+        $0.45 \times 0.80 = 0.36$. Training raises such products for sequences that appear in real text.
+      solution: |
+        The model factorises sequence probability as a product of next-word
+        probabilities. So
+
+        $$P(\text{light, rain}) = p(\text{light}) \times p(\text{rain}\mid\text{light}) = 0.45 \times 0.80 = 0.36$$
+
+        Training adjusts the model's internal numbers so that sequences taken
+        from real text get as high a product as possible — the likelihood idea
+        applied one word at a time. A common slip is to add the two
+        probabilities instead of multiplying them.
+    - title: "Accuracy and standard error on a 150-question test"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [accuracy, standard-error, proportion]
+      problem: |
+        A chatbot answers $90$ of $150$ test questions correctly. Compute the
+        standard error of its accuracy $\hat p$, to three decimal places.
+
+        Enter the standard error.
+      numeric:
+        value: 0.04
+        tolerance: 0.0005
+      answer: "The accuracy is $0.60$ and $\\operatorname{SE}(\\hat p) = 0.040$."
+      solution: |
+        The accuracy is $\hat p = 90/150 = 0.60$. Its standard error is
+
+        $$\operatorname{SE}(\hat p) = \sqrt{\frac{\hat p(1-\hat p)}{n}} = \sqrt{\frac{0.60 \times 0.40}{150}} = \sqrt{0.0016} = 0.040$$
+
+        The figure $0.040$ says that a different random set of $150$ similar
+        questions would typically move the measured accuracy by about four
+        percentage points. Reporting "$60\%$" alone hides that margin.
+    - title: "Why the same prompt can yield two wordings"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [generation, sampling, random-draw]
+      problem: |
+        You ask a chatbot the same factual question twice. The model has not
+        been updated between the two runs, yet the two answers are worded
+        differently. Explain, in two or three sentences, why the answers need
+        not be identical.
+      answer: |
+        At each step the model draws a next word from its probability distribution rather than always emitting the single most likely word, so two independent draws can differ even though the distribution is unchanged.
+      solution: |
+        Generation is a random draw from the next-word distribution: each
+        candidate word's chance of being chosen equals the probability the
+        model assigned to it. Running the same prompt twice is like drawing
+        twice from the same weighted bag. The bag (the model) is fixed, but a
+        random draw is not required to repeat. The variation is by design, not
+        a sign that the model changed.
+
+  homework:
+    - title: "Three-word sequence probability"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability, chain-rule]
+      problem: |
+        Midway through a sentence a model assigns probability $0.50$ to "good",
+        then $0.60$ to "morning" given "good", then $0.80$ to "everyone" given
+        "good morning". What probability does it assign to the three-word
+        sequence "good morning everyone"?
+      choices:
+        - "$0.24$"
+        - "$0.30$"
+        - "$1.90$"
+        - "$0.80$"
+      correct: [A]
+      hint: "Multiply the three successive conditional probabilities."
+      answer: "A. $0.50 \\times 0.60 \\times 0.80 = 0.24$."
+      solution: |
+        Sequence probability is the product of each word's probability given
+        everything before it:
+
+        $$0.50 \times 0.60 \times 0.80 = 0.24$$
+
+        Choice B is only the first two factors. Choice C adds instead of
+        multiplying. Choice D keeps only the last conditional probability.
+    - title: "Standard error when 64 of 100 answers are correct"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [standard-error, accuracy]
+      problem: |
+        A model scores $64$ correct answers on a $100$-question benchmark.
+        Compute $\operatorname{SE}(\hat p)$ to three decimal places.
+
+        Enter the standard error.
+      numeric:
+        value: 0.048
+        tolerance: 0.0005
+      hint: "First form $\\hat p = 64/100$, then use $\\sqrt{\\hat p(1-\\hat p)/n}$."
+      answer: "$\\operatorname{SE}(\\hat p) = 0.048$."
+      solution: |
+        $\hat p = 64/100 = 0.64$, so
+
+        $$\operatorname{SE}(\hat p) = \sqrt{\frac{0.64 \times 0.36}{100}} = \sqrt{0.002304} = 0.048$$
+
+        A two-point gap between two models on this test sits inside a single
+        standard error, so the test alone cannot declare a clear winner.
+    - title: "Close scores without a standard error"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [benchmark-comparison, standard-error]
+      problem: |
+        Model A scores $61\%$ and Model B scores $63\%$ on the same
+        $100$-question test. A classmate says Model B is definitely better.
+        What is missing from that claim, and roughly how large is a typical
+        standard error for a proportion near $0.6$ with $n = 100$?
+      answer: |
+        The standard error is missing. Near $\hat p = 0.6$ with $n = 100$, $\operatorname{SE} \approx \sqrt{0.6\times 0.4/100} \approx 0.049$, so a $2$-point gap is well inside the margin.
+      solution: |
+        A benchmark score is a sample proportion and carries
+
+        $$\operatorname{SE}(\hat p) = \sqrt{\frac{\hat p(1-\hat p)}{n}}$$
+
+        With $\hat p \approx 0.6$ and $n = 100$,
+
+        $$\operatorname{SE} \approx \sqrt{\frac{0.24}{100}} = \sqrt{0.0024} \approx 0.049$$
+
+        A $2$-percentage-point gap is smaller than one standard error, so the
+        test has not separated the models. The claim needs the margin, not only
+        the two point scores.
+    - title: "What a high next-word probability does not guarantee"
+      type: mcq
+      difficulty: 1
+      style: jee
+      topics: [probability-vs-truth, common-mistakes]
+      problem: |
+        A model assigns probability $0.92$ to the next word "Berlin" after the
+        prompt "The capital of Australia is". Which statement is correct?
+      choices:
+        - "The fact must be true, because $0.92$ is high."
+        - "The model will always output \"Berlin\" on this prompt."
+        - "The probability describes how unsurprising that word is under the model, not whether the fact is correct."
+        - "Training on more text of the same kind is guaranteed to correct the error."
+      correct: [C]
+      hint: "Separate fluency under the model from factual correctness."
+      answer: "C. A high next-word probability is not a guarantee of truth."
+      solution: |
+        The model's probabilities describe how unsurprising a continuation is
+        under its trained distribution. They need not match the facts. Choice A
+        confuses probability with truth. Choice B forgets that generation may
+        draw rather than always take the top word. Choice D forgets that more
+        of the same biased text does not remove systematic tilt.
+    - title: "Remaining probability on a four-word vocabulary"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [vocabulary-distribution, normalisation]
+      problem: |
+        At one step a toy model has a four-word vocabulary. It assigns
+        probabilities $0.35$, $0.28$, and $0.22$ to three of the words. What
+        probability must the fourth word receive, and why?
+      answer: |
+        The fourth word must receive $1 - 0.35 - 0.28 - 0.22 = 0.15$, because next-word probabilities form a distribution and must sum to $1$.
+      solution: |
+        Every next-word distribution obeys $\sum_w p(w) = 1$ with each
+        $p(w) \ge 0$. The leftover mass is
+
+        $$1 - 0.35 - 0.28 - 0.22 = 0.15$$
+
+        If the four numbers failed to sum to one, they would not be a valid
+        probability distribution over the vocabulary.
+
+  practice:
+    - title: "Product for a rainy-day two-word phrase"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [sequence-probability]
+      problem: |
+        A model assigns probability $0.40$ to "heavy" and then $0.70$ to
+        "showers" given "heavy". What probability does it assign to "heavy
+        showers"? Give your answer to two decimal places.
+
+        Enter the sequence probability.
+      numeric:
+        value: 0.28
+        tolerance: 0.005
+      hint: "Multiply the two successive probabilities."
+      answer: "$0.28$."
+      solution: |
+        $$P(\text{heavy, showers}) = 0.40 \times 0.70 = 0.28$$
+
+        Adding to get $1.10$ would leave the probability axiomatic range, which
+        is a common slip. Multiplying is the chain rule for successive
+        next-word probabilities.
+    - title: "Accuracy from a short table of marks"
+      type: nat
+      difficulty: 1
+      style: isc
+      topics: [accuracy, data-interpretation]
+      problem: |
+        A model is tested on four topics. The table shows questions and correct
+        answers.
+
+        | Topic | Questions | Correct |
+        |-------|-----------|---------|
+        | Dates | 40 | 28 |
+        | Capitals | 35 | 21 |
+        | Science | 45 | 36 |
+        | Idioms | 30 | 23 |
+
+        Compute the overall accuracy $\hat p$ to two decimal places.
+
+        Enter the overall accuracy.
+      numeric:
+        value: 0.72
+        tolerance: 0.005
+      hint: "Sum correct answers and divide by the total number of questions."
+      answer: "$\\hat p = 108/150 = 0.72$."
+      solution: |
+        Total correct: $28+21+36+23 = 108$. Total questions:
+        $40+35+45+30 = 150$. So
+
+        $$\hat p = \frac{108}{150} = 0.72$$
+
+        Averaging the four topic-wise percentages with equal weight would be
+        wrong, because the topics have different numbers of questions.
+    - title: "Standard error for three-quarters correct on 300 items"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [standard-error, proportion]
+      problem: |
+        A model gets $225$ of $300$ items right. Compute $\operatorname{SE}(\hat p)$
+        to three decimal places.
+
+        Enter the standard error.
+      numeric:
+        value: 0.025
+        tolerance: 0.0005
+      hint: "Use $\\hat p = 225/300 = 0.75$ inside the usual proportion SE formula."
+      answer: "$0.025$."
+      solution: |
+        $\hat p = 225/300 = 0.75$, so
+
+        $$\operatorname{SE}(\hat p) = \sqrt{\frac{0.75 \times 0.25}{300}} = \sqrt{\frac{0.1875}{300}} = \sqrt{0.000625} = 0.025$$
+    - title: "Three-step product with a middle conditional"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sequence-probability]
+      problem: |
+        A model assigns $p(w_1) = 0.35$, $p(w_2 \mid w_1) = 0.80$, and
+        $p(w_3 \mid w_1,w_2) = 0.50$. What is $P(w_1,w_2,w_3)$ to two decimal
+        places?
+
+        Enter the sequence probability.
+      numeric:
+        value: 0.14
+        tolerance: 0.005
+      hint: "Multiply all three factors in order."
+      answer: "$0.14$."
+      solution: |
+        $$P(w_1,w_2,w_3) = 0.35 \times 0.80 \times 0.50 = 0.14$$
+
+        Each factor is already conditional on everything earlier, so the chain
+        rule stops at the product — there is no further division by a joint
+        margin.
+    - title: "Leftover mass after three candidates"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [normalisation, vocabulary-distribution]
+      problem: |
+        A five-word vocabulary has probabilities $0.30$, $0.25$, $0.20$, and
+        $0.10$ on four of the words. What probability sits on the fifth word?
+        Give your answer to two decimal places.
+
+        Enter the fifth-word probability.
+      numeric:
+        value: 0.15
+        tolerance: 0.005
+      hint: "The five probabilities must sum to $1$."
+      answer: "$0.15$."
+      solution: |
+        $$1 - 0.30 - 0.25 - 0.20 - 0.10 = 0.15$$
+
+        The five masses form a discrete distribution over the vocabulary, so
+        whatever is left after the first four words must sit on the fifth.
+    - title: "Which claim about generation is right"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [generation, sampling]
+      problem: |
+        Which statement about how a language model often chooses the next word
+        is correct?
+      choices:
+        - "It draws a word at random with chances equal to its next-word probabilities."
+        - "It always emits the single highest-probability word."
+        - "It ignores the probabilities and picks uniformly from the whole vocabulary."
+        - "It picks the word that appeared most often in the training corpus, regardless of context."
+      correct: [A]
+      hint: "Think of drawing from a weighted bag of candidate words."
+      answer: "A. Generation is typically a weighted random draw from the next-word distribution."
+      solution: |
+        The school-tier account of generation is a random draw weighted by the
+        model's probabilities. Always taking the top word (B) is greedy
+        decoding, not the default story here. Uniform draws (C) ignore the
+        model. Corpus frequencies alone (D) ignore the prompt context.
+    - title: "What the standard error of accuracy measures"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [standard-error, evaluation]
+      problem: |
+        A report lists a model's accuracy $\hat p$ on $n$ test questions together
+        with $\operatorname{SE}(\hat p)$. What does that standard error measure?
+      choices:
+        - "The probability that any one answer is correct."
+        - 'How much $\hat p$ would typically move if you tested on a different sample of $n$ similar questions.'
+        - "The model's true ability on every possible question."
+        - "The fraction of training text the model memorised."
+      correct: [B]
+      hint: "Standard error describes sampling variability of a statistic."
+      answer: "B. It measures the sampling variability of the accuracy statistic."
+      solution: |
+        Accuracy is a sample proportion. Its SE quantifies how much that
+        proportion would move under a new sample of the same size. It is not
+        the per-question correctness probability (A), not the unknown true
+        ability (C), and not a memorisation rate (D).
+    - title: "Find the error in a benchmark comparison"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [find-the-error, benchmark-comparison]
+      problem: |
+        Two models are tested on the same $200$ questions. Model A gets $120$
+        right ($\hat p_A = 0.60$) and Model B gets $124$ right ($\hat p_B = 0.62$).
+        A blog writes: "Model B is definitely superior because $0.62 > 0.60$, and
+        with $200$ questions the ranking cannot be noise."
+
+        Identify the error in the argument and give a rough standard error for
+        a proportion near $0.6$ with $n = 200$.
+      answer: |
+        The blog ignores sampling variability. Near $\hat p = 0.6$ with $n = 200$, $\operatorname{SE} \approx \sqrt{0.6\times 0.4/200} \approx 0.035$, so a $2$-point gap is smaller than one SE and is not decisive on its own.
+      solution: |
+        For $\hat p \approx 0.6$ and $n = 200$,
+
+        $$\operatorname{SE} \approx \sqrt{\frac{0.24}{200}} = \sqrt{0.0012} \approx 0.035$$
+
+        The $0.02$ gap is well inside that margin. A larger $n$ shrinks the SE,
+        but $200$ is not large enough here to make a $2$-point gap decisive on
+        its own. The error is treating a sample ranking as a fixed fact.
+    - title: "Training versus generation in one contrast"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [training, generation]
+      problem: |
+        In at most four sentences, contrast what training does to next-word
+        probabilities with what generation does with those probabilities.
+      answer: |
+        Training adjusts the model's numbers so that real next words in the training text receive high probability. Generation uses the resulting distribution to draw (or select) a next word when the model is asked to continue a prompt.
+      solution: |
+        Training is the likelihood step: nudge parameters so observed text looks
+        probable under the factorisation
+        $P(w_1,\ldots,w_T) = \prod_t p(w_t \mid w_{<t})$. Generation is the
+        reverse direction: given a prompt, form $p(\cdot \mid \text{context})$
+        and draw a word. Training shapes the bag; generation draws from it.
+    - title: "Which statements about evaluation are true"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [evaluation, standard-error, bias]
+      problem: |
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - "A single benchmark percentage is a fixed property of the model, not a sample statistic."
+        - 'The standard error of accuracy shrinks like $1/\sqrt{n}$ when items are independent.'
+        - "If two models' scores differ by less than their standard errors, the test may not separate them."
+        - "Feeding a model more text from the same skewed source is guaranteed to remove a systematic bias in its answers."
+      correct: [B, C]
+      hint: "Accuracy is a sample proportion; more data of the same biased kind does not fix bias."
+      answer: "B and C."
+      solution: |
+        A is false: a benchmark score is a sample proportion. B is the usual SE
+        scaling for independent items. C is the comparison lesson from the
+        tier. D is false: more data shrinks random noise, not a systematic
+        tilt in the training source.
+    - title: "Probability of 'Paris' after a capital prompt"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [next-word-probability, interpretation]
+      problem: |
+        After the prompt "The capital of France is", a model assigns
+        probability $0.81$ to "Paris", $0.07$ to "Lyon", $0.05$ to "London",
+        and spreads the rest over other words. Which reading is best?
+      choices:
+        - "The model looked up France in a database and returned a stored fact."
+        - "Every other word has probability exactly zero."
+        - "The probability $0.81$ is the fraction of training documents that mentioned Paris."
+        - "Among words it knows, \"Paris\" has the highest next-word probability under the prompt."
+      correct: [D]
+      hint: "Stick to what the next-word distribution itself says."
+      answer: "D. \"Paris\" is the model's most probable next word under that prompt."
+      solution: |
+        The operation is scoring a distribution over the vocabulary and (often)
+        drawing from it. A is a metaphor, not the mechanism. B contradicts the
+        leftover mass on other words. C confuses a conditional next-word
+        probability with a raw corpus frequency.
+    - title: "Why two close percentages need a margin"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [benchmark-comparison, standard-error]
+      problem: |
+        Model A scores $72\%$ and Model B scores $74\%$ on $n = 50$ questions.
+        Which conclusion is most justified?
+      choices:
+        - "Model B is definitely better, because $74 > 72$."
+        - 'The ranking is decisive because both scores exceed $70\%$.'
+        - "With only $50$ questions the standard error is several percentage points, so a $2$-point gap is weak evidence."
+        - "The standard error is irrelevant whenever both models take the same test."
+      correct: [C]
+      hint: "Compute a rough SE for a proportion near $0.7$ with $n = 50$."
+      answer: "C. A rough SE is about $\\sqrt{0.7\\times 0.3/50} \\approx 0.065$, larger than the gap."
+      solution: |
+        Near $\hat p = 0.7$ with $n = 50$,
+
+        $$\operatorname{SE} \approx \sqrt{\frac{0.21}{50}} = \sqrt{0.0042} \approx 0.065$$
+
+        A $2$-point gap is much smaller than that. A and B treat the sample
+        ranking as certain. D is false: sharing a test does not remove the need
+        for a margin on each score (and for a careful comparison).
+    - title: "Four-word product on a short phrase"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [sequence-probability]
+      problem: |
+        A model assigns successive conditional probabilities $0.25$, $0.40$,
+        $0.50$, and $0.80$ to the four words of a phrase, each given the words
+        before it. Find the probability of the whole four-word phrase, and say
+        whether a model that assigned $0.05$ to the same phrase fits this
+        example better or worse.
+      answer: |
+        The phrase probability is $0.25\times 0.40\times 0.50\times 0.80 = 0.04$. A model that assigns only $0.05$ still fits this one example slightly better than one that assigns $0.04$, but training compares fit across the whole corpus, not a single phrase.
+      solution: |
+        $$0.25 \times 0.40 \times 0.50 \times 0.80 = 0.04$$
+
+        Larger probability on an observed phrase means a better fit to that
+        example. The figure $0.05$ beats $0.04$ on this phrase alone; training
+        still has to improve the product across billions of tokens, not one
+        sentence.
+    - title: "Interpret a reliability-style accuracy report"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [evaluation, standard-error, interpretation]
+      problem: |
+        A press release says: "Our model scored $80\%$ on a $400$-question exam
+        ($\operatorname{SE} = 0.020$). Therefore the model is an $80\%$ accurate
+        reasoner in every domain."
+
+        Write two separate criticisms of that conclusion, each in one sentence.
+      answer: |
+        First, $80\%$ is an estimate from one exam, and the SE only describes sampling noise on similar questions, not a guarantee in every domain. Second, accuracy on one mixed exam does not establish domain-by-domain ability, and the SE does not repair that overclaim.
+      solution: |
+        The SE $\sqrt{0.8\times 0.2/400} = \sqrt{0.0004} = 0.020$ correctly
+        quantifies variability under repeated draws of similar items. It does
+        not licence the leap from one exam to "every domain", and it does not
+        turn a sample proportion into a fixed property of the model. The
+        release confuses a benchmark statistic with universal competence.
+    - title: "More data and a skewed training source"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [bias, training, common-mistakes]
+      problem: |
+        A model's answers about a contested historical event systematically
+        follow one side's wording, because that side dominates its training
+        text. A student argues that doubling the amount of training text from
+        the same sources will correct the skew. Respond in two or three
+        sentences.
+      answer: |
+        Doubling text from the same skewed sources shrinks random noise but preserves the systematic tilt. Correcting the skew needs a change in the mixture of sources (or another intervention), not only more of the same mixture.
+      solution: |
+        This is the bias lesson from chapter 1 applied to language-model
+        training: sample size fights variance, not a systematic pattern in the
+        data-generating process. More of the same dominant wording reinforces
+        the same conditional probabilities.
+    - title: "Which quantity is a valid next-word distribution"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [normalisation, vocabulary-distribution]
+      problem: |
+        Which of the following lists could be a model's next-word probabilities
+        over a four-word vocabulary?
+      choices:
+        - '$0.50,\ 0.50,\ 0.50,\ 0.50$'
+        - '$0.70,\ 0.40,\ -0.10,\ 0.00$'
+        - '$0.25,\ 0.25,\ 0.25$'
+        - '$0.40,\ 0.30,\ 0.20,\ 0.10$'
+      correct: [D]
+      hint: "Probabilities are non-negative and sum to $1$."
+      answer: "D. The four numbers are non-negative and sum to $1$."
+      solution: |
+        A sums to $2$. B has a negative entry. C lists only three numbers for a
+        four-word vocabulary. D sums to $1$ with every entry $\ge 0$.
+    - title: "Compute and read an accuracy with its SE"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [accuracy, standard-error]
+      problem: |
+        A model gets $80$ of $100$ questions right.
+
+        (a) Find $\hat p$ and $\operatorname{SE}(\hat p)$.
+
+        (b) In one sentence, interpret the SE for a reader who has never seen
+        the formula.
+      answer: |
+        $\hat p = 0.80$ and $\operatorname{SE}(\hat p) = 0.040$. A different set of $100$ similar questions would typically move the measured accuracy by about four percentage points.
+      solution: |
+        $$\hat p = 80/100 = 0.80, \qquad \operatorname{SE} = \sqrt{\frac{0.80\times 0.20}{100}} = \sqrt{0.0016} = 0.040$$
+
+        The SE is the typical size of sampling wobble in the reported
+        percentage, not a probability that the model is "right about itself".
+    - title: "Find the error in an always-top-word claim"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [find-the-error, generation]
+      problem: |
+        A student writes: "Because the model assigns probability $0.61$ to word
+        A and $0.39$ to word B, every run on this prompt must output A. Seeing
+        B on a later run proves the model changed."
+
+        Locate the two mistakes.
+      answer: |
+        First, generation need not always take the top probability; a draw can return B with chance $0.39$. Second, seeing B does not prove the model changed — it is consistent with the same fixed distribution.
+      solution: |
+        The next-word distribution can stay fixed while independent draws
+        differ. Outputting B has probability $0.39$ under the stated
+        distribution. Treating a single non-modal sample as evidence of
+        parameter change confuses a random draw with a change in the bag.
+    - title: "Why probabilities add to one at each step"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [normalisation, probability-distribution]
+      problem: |
+        Explain in two sentences why a language model's next-word probabilities
+        over its vocabulary must sum to one at every step.
+      answer: |
+        The next word will be some vocabulary item, so the mutually exclusive possibilities form a complete partition of the outcome. Their probabilities must therefore sum to one, exactly as any discrete distribution does.
+      solution: |
+        At a fixed context the model is specifying a distribution on a finite
+        set (the vocabulary). Non-negativity and summation to one are the same
+        rules as in any discrete probability distribution from earlier
+        chapters.
+    - title: "Gap versus standard error on a shared test"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [benchmark-comparison, standard-error]
+      problem: |
+        Two models score $0.58$ and $0.61$ on the same $n = 400$ questions.
+        Using $\hat p \approx 0.60$ for a rough SE, which statement is best?
+      choices:
+        - "The $0.03$ gap is many standard errors, so the ranking is decisive."
+        - "A rough SE is about $0.0245$, so a $0.03$ gap is about one SE and only weak-to-moderate evidence on this test alone."
+        - "With $n = 400$ the standard error is zero."
+        - "Because the questions are shared, standard errors do not apply."
+      correct: [B]
+      hint: "Compute $\\sqrt{0.6\\times 0.4/400}$ and compare it with $0.03$."
+      answer: "B. $\\operatorname{SE} \\approx 0.0245$, comparable to the $0.03$ gap."
+      solution: |
+        $$\operatorname{SE} \approx \sqrt{\frac{0.6\times 0.4}{400}} = \sqrt{0.0006} \approx 0.0245$$
+
+        The gap $0.03$ is only about one SE, so this test alone is weak-to-moderate
+        evidence. A overstates decisiveness. C is false: finite $n$ never makes
+        the SE vanish. D is false: sharing questions does not remove sampling
+        variability of each score.
+
+undergrad:
+  classwork:
+    - title: "Cross-entropy on three held-out tokens"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [cross-entropy, perplexity]
+      problem: |
+        A model assigns probabilities $0.50$, $0.50$, and $0.25$ to the three
+        actual next tokens of a held-out fragment. Compute the cross-entropy in
+        nats per token, to three decimal places.
+
+        Enter the cross-entropy.
+      numeric:
+        value: 0.924
+        tolerance: 0.0005
+      answer: |
+        $\mathcal{L} = 0.924$ nats per token (and $\operatorname{PPL} \approx 2.52$).
+      solution: |
+        $$-\ln 0.50 = 0.693147,\quad -\ln 0.50 = 0.693147,\quad -\ln 0.25 = 1.386294$$
+
+        $$\mathcal{L} = \frac{0.693147+0.693147+1.386294}{3} = \frac{2.772589}{3} = 0.924$$
+
+        Perplexity is $e^{0.924} \approx 2.52$. A common error is to average the
+        probabilities themselves instead of the negative log-probabilities.
+    - title: "Why cross-entropy training is maximum likelihood"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [cross-entropy, maximum-likelihood]
+      problem: |
+        In one or two sentences, explain why minimising average per-token
+        cross-entropy over a corpus is the same activity as maximising the
+        likelihood of that corpus under the model's autoregressive
+        factorisation.
+      answer: |
+        Cross-entropy averages $-\log p_\theta(x_t\mid x_{<t})$; minimising that average maximises $\sum_t \log p_\theta(x_t\mid x_{<t})$, which is the log-likelihood of the observed tokens under $p_\theta(x_{1:T})=\prod_t p_\theta(x_t\mid x_{<t})$.
+      solution: |
+        Write $\mathcal{L}(\theta) = -\frac1T\sum_t \log p_\theta(x_t\mid x_{<t})$.
+        Minimising $\mathcal{L}$ maximises
+        $\sum_t \log p_\theta(x_t\mid x_{<t}) = \log p_\theta(x_{1:T})$. The
+        average versus the sum only rescales the objective.
+    - title: "Teacher forcing versus generation-time context"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [teacher-forcing, exposure-bias]
+      problem: |
+        Why does teacher forcing during training create a mismatch with how the
+        model is used at generation time? Answer in three sentences or fewer.
+      answer: |
+        Teacher forcing always conditions on the true previous tokens from the corpus, so training never scores the model under its own mistakes. At generation time the model conditions on its own previous outputs, which may already be wrong, and errors can compound. A training loss on true histories alone does not guarantee clean autoregressive rollout.
+      solution: |
+        Training evaluates $p_\theta(x_t\mid x_{<t})$ with $x_{<t}$ from real
+        text. Generation replaces that history by sampled tokens. Once a wrong
+        token is emitted, later conditionals leave the support the likelihood
+        saw — the teacher-forcing mismatch.
+
+  homework:
+    - title: "Temperature sharpens the top probability"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [temperature, softmax]
+      problem: |
+        Logits over three tokens are $z = (2,1,0)$. Softmax at temperature
+        $\tau = 1$ gives top probability about $0.665$. What happens to that
+        top probability if temperature is lowered to $\tau = 0.5$?
+      choices:
+        - "It increases (the distribution sharpens toward the mode)."
+        - "It decreases (the distribution flattens toward uniform)."
+        - "It is unchanged, because temperature does not affect softmax."
+        - "It becomes exactly $1/3$."
+      correct: [A]
+      hint: |
+        Dividing logits by $\tau < 1$ exaggerates gaps before the softmax.
+      answer: "A. Lower temperature sharpens the distribution toward the highest logit."
+      solution: |
+        The tempered softmax is $p_\tau(w) \propto \exp(z_w/\tau)$. For
+        $\tau < 1$ the gaps in $z$ are amplified, so the mode's probability
+        rises. Flattening occurs for $\tau > 1$. Choice D would require
+        infinite temperature.
+    - title: "Perplexity from three token probabilities"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [perplexity, cross-entropy]
+      problem: |
+        Held-out next-token probabilities are $0.80$, $0.40$, and $0.50$.
+        Compute the perplexity $e^{\mathcal{L}}$ to three decimal places.
+
+        Enter the perplexity.
+      numeric:
+        value: 1.842
+        tolerance: 0.0005
+      hint: |
+        Average the values $-\ln p_t$, then exponentiate.
+      answer: '$\operatorname{PPL} \approx 1.842$.'
+      solution: |
+        $$-\ln 0.80 = 0.22314,\quad -\ln 0.40 = 0.91629,\quad -\ln 0.50 = 0.69315$$
+
+        $$\mathcal{L} = \frac{1.83258}{3} = 0.61086, \qquad e^{\mathcal{L}} = 1.842$$
+
+        Enter $1.842$, not the cross-entropy $0.611$.
+    - title: "Paired standard error on a shared benchmark"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [paired-comparison, benchmark]
+      problem: |
+        Two models answer the same $n$ questions. Explain in two or three
+        sentences why a paired standard error based on per-question differences
+        $D_i$ is more appropriate than treating the two accuracy scores as
+        independent.
+      answer: |
+        Shared questions induce shared difficulty variance in the two scores. An unpaired SE folds that shared component into the variance of the difference and overstates uncertainty. Working with $D_i$ cancels the shared part and can detect a real gap that an unpaired calculation would call noise.
+      solution: |
+        Write $D_i$ for the difference in correctness on item $i$. Then
+        $\operatorname{SE}(\bar D) = s_D/\sqrt{n}$ uses only the variability of
+        the differences. Unpaired addition of the two Bernoulli variances keeps
+        the common item effects, so the SE of the gap is too large.
+    - title: "Reading a reliability diagram"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [calibration, reliability-diagram]
+      problem: |
+        In a reliability diagram, predictions with stated confidence near
+        $0.90$ are correct only $70\%$ of the time. Which description fits?
+      choices:
+        - "The model is perfectly calibrated in that bin."
+        - "The model is underconfident in that bin."
+        - "The model is overconfident in that bin."
+        - "Accuracy and calibration must be equal, so the diagram is impossible."
+      correct: [C]
+      hint: |
+        Compare stated confidence with observed accuracy in the bin.
+      answer: 'C. Stated $90\%$ exceeds observed $70\%$, so the bin is overconfident.'
+      solution: |
+        Calibration asks whether stated confidence matches observed frequency.
+        Here $0.90 > 0.70$, so the model claims more certainty than it
+        delivers: overconfidence. Underconfidence would reverse the inequality.
+    - title: "Log-log slope for a scaling-law sketch"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [scaling-laws, regression]
+      problem: |
+        Suppose loss follows $L(N) = (N_c/N)^\alpha$. At $N_1 = 10^8$ one
+        measures $L_1 = 3.0$, and at $N_2 = 8\times 10^8$ one measures
+        $L_2 = 2.0$. Estimate $\alpha$, and say in one sentence what risk comes
+        with using this $\alpha$ far beyond $N_2$.
+      answer: |
+        $\alpha = \log(3/2)/\log 8 \approx 0.195$. Extrapolating far past the fitted range inherits the usual regression-extrapolation risk: the power-law regime may change.
+      solution: |
+        From $L \propto N^{-\alpha}$,
+        $$\alpha = \frac{\log(L_1/L_2)}{\log(N_2/N_1)} = \frac{\log(1.5)}{\log 8} \approx 0.195$$
+
+        The fit is empirical inside the observed window of $N$.
+
+  practice:
+    - title: "Softmax probability at temperature one"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [softmax, temperature]
+      problem: |
+        Logits are $z = (2,1,0)$. Compute the softmax probability of the first
+        token at temperature $\tau = 1$, to three decimal places.
+
+        Enter that probability.
+      numeric:
+        value: 0.665
+        tolerance: 0.0005
+      hint: |
+        Compute $\exp(z_i)$, then divide the first entry by the sum.
+      answer: "$0.665$."
+      solution: |
+        $$\exp(2)+\exp(1)+\exp(0) = 7.389+2.718+1 = 11.107$$
+
+        $$p_1 = e^{2}/11.107 \approx 0.665$$
+    - title: "Sharpened top probability at half temperature"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [temperature, softmax]
+      problem: |
+        Logits are $z = (1,0,0)$. At temperature $\tau = 0.5$, what is the
+        softmax probability of the first token, to three decimal places?
+
+        Enter that probability.
+      numeric:
+        value: 0.787
+        tolerance: 0.0005
+      hint: |
+        Use $p_i \propto \exp(z_i/0.5) = \exp(2z_i)$.
+      answer: "$0.787$."
+      solution: |
+        $$e^{1/0.5} = e^2 \approx 7.389, \qquad e^{0} = 1,\ 1$$
+
+        $$p_1 = 7.389/(7.389+1+1) \approx 0.787$$
+    - title: "Cross-entropy for four tokens"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [cross-entropy]
+      problem: |
+        Next-token probabilities on a held-out span are $0.40$, $0.50$, $0.25$,
+        and $0.80$. Compute the cross-entropy in nats per token to three
+        decimal places.
+
+        Enter the cross-entropy.
+      numeric:
+        value: 0.805
+        tolerance: 0.0005
+      hint: |
+        Average $-\ln p_t$ over the four tokens.
+      answer: "$0.805$."
+      solution: |
+        $$-\ln 0.40=0.91629,\ -\ln 0.50=0.69315,\ -\ln 0.25=1.38629,\ -\ln 0.80=0.22314$$
+
+        Sum $3.21887$, divide by $4$: $\mathcal{L} = 0.80472 \approx 0.805$.
+    - title: "Scaling-law exponent from two losses"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [scaling-laws, log-log]
+      problem: |
+        Assume $L(N) = (N_c/N)^\alpha$. Given $L(10^8) = 3.0$ and
+        $L(8\times 10^8) = 2.0$, estimate $\alpha$ to three decimal places.
+
+        Enter $\alpha$.
+      numeric:
+        value: 0.195
+        tolerance: 0.0005
+      hint: |
+        $\alpha = \log(L_1/L_2)/\log(N_2/N_1)$.
+      answer: '$\alpha \approx 0.195$.'
+      solution: |
+        $$\alpha = \frac{\log(3/2)}{\log 8} = \frac{\log 1.5}{\log 8} \approx 0.19499 \approx 0.195$$
+    - title: "Renormalised nucleus probability"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [top-p, nucleus-sampling]
+      problem: |
+        Sorted next-token probabilities are $0.50$, $0.30$, $0.10$, $0.05$,
+        $0.05$. Top-$p$ sampling with $p = 0.80$ keeps the smallest prefix
+        whose mass is at least $0.80$. After renormalising on that nucleus,
+        what probability does the leading token receive? Give three decimal
+        places.
+
+        Enter the renormalised leading probability.
+      numeric:
+        value: 0.625
+        tolerance: 0.0005
+      hint: |
+        The nucleus is the first two tokens, with mass $0.80$.
+      answer: "$0.625$."
+      solution: |
+        $0.50+0.30 = 0.80$, which meets the threshold, so the nucleus is those
+        two tokens. Renormalising gives $0.50/0.80 = 0.625$ on the leader.
+    - title: "Which statements about perplexity hold"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [perplexity, tokeniser]
+      problem: |
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - 'Perplexity is $e^{\mathcal{L}}$ when cross-entropy $\mathcal{L}$ is in nats.'
+        - "A perplexity of $20$ means every token has exactly $20$ equally likely options."
+        - "Perplexities from models with different tokenisers are always directly comparable."
+        - "Lower perplexity on a fixed tokenisation corresponds to assigning higher probability, on average, to the observed tokens."
+      correct: [A, D]
+      hint: |
+        Perplexity is an average effective branching factor; tokenisers matter.
+      answer: "A and D."
+      solution: |
+        A is the definition used in the tier. B over-literalises the "effective
+        options" reading: the average matches a uniform-$20$ choice, but
+        individual steps need not be uniform on $20$ tokens. C is false:
+        different tokenisers split text differently. D follows because
+        $\operatorname{PPL} = \exp(-\frac1T\sum \log p_t)$ falls when the
+        geometric mean of the $p_t$ rises.
+    - title: "Effect of raising temperature above one"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [temperature, sampling]
+      problem: |
+        Starting from a peaked next-token distribution, temperature is raised
+        from $1$ to $2$. Which change occurs?
+      choices:
+        - "The distribution concentrates more on the mode."
+        - "The support of the distribution shrinks to a single token."
+        - "All probabilities become exactly zero."
+        - "The distribution moves closer to uniform over the vocabulary."
+      correct: [D]
+      hint: |
+        $\tau > 1$ shrinks logit gaps before the softmax.
+      answer: "D. Higher temperature flattens toward uniform."
+      solution: |
+        Dividing logits by $\tau > 1$ compresses differences, so softmax masses
+        spread out. Sharpening is the $\tau < 1$ direction.
+    - title: "Paired mean difference from a small table"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [paired-comparison, data-interpretation]
+      problem: |
+        On eight shared questions, write $D_i = 1$ if model A is right and B
+        wrong, $D_i = -1$ if B is right and A wrong, and $D_i = 0$ if they
+        match. The eight differences are
+
+        $$1,\ 0,\ 1,\ -1,\ 1,\ 0,\ 1,\ 0$$
+
+        Compute $\bar D$ and $s_D$ (use the $n-1$ divisor), then
+        $\operatorname{SE}(\bar D) = s_D/\sqrt{8}$. Interpret $\bar D$ in one
+        sentence.
+      answer: |
+        $\bar D = 0.375$, $s_D \approx 0.744$, $\operatorname{SE}(\bar D) \approx 0.263$. On average A outperforms B by $0.375$ correctness points per question on this tiny set.
+      solution: |
+        Sum of $D_i$ is $3$, so $\bar D = 3/8 = 0.375$. Squared deviations from
+        $0.375$ are $0.390625$ four times (the $1$s), $0.140625$ three times
+        (the $0$s), and $1.890625$ once (the $-1$), summing to $3.875$. Then
+        $s_D^2 = 3.875/7 = 0.55357$, $s_D = 0.744$, and
+        $\operatorname{SE} = 0.744/\sqrt{8} \approx 0.263$.
+    - title: "Find the error in an unpaired comparison"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [find-the-error, paired-comparison]
+      problem: |
+        Two models score $\hat p_A = 0.62$ and $\hat p_B = 0.58$ on the same
+        $400$ questions. A report computes
+        $\sqrt{\hat p_A(1-\hat p_A)/400 + \hat p_B(1-\hat p_B)/400}$ as the SE
+        of the difference and concludes the gap is insignificant. Identify the
+        methodological error (you need not recompute a number).
+      answer: |
+        The report uses an unpaired SE that ignores shared question-difficulty variance. Because both models answered the same items, the appropriate uncertainty is the SE of the mean paired difference $D_i$, which is typically smaller and can make a real gap detectable.
+      solution: |
+        Unpaired addition of the two score variances double-counts the common
+        item effects. The paired route works with $D_i$ directly. The report's
+        conclusion may be overly conservative even if the arithmetic of the
+        unpaired formula is correct.
+    - title: "Calibration versus accuracy"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [calibration, accuracy]
+      problem: |
+        Which statement is correct?
+      choices:
+        - "A model can be highly accurate yet poorly calibrated."
+        - "A model with high accuracy is automatically well calibrated."
+        - "Calibration is defined only for regression, never for classification confidence."
+        - 'Perfect calibration forces accuracy to equal $50\%$.'
+      correct: [A]
+      hint: |
+        Accuracy tracks how often the top answer is right; calibration tracks whether stated confidences match frequencies.
+      answer: "A. Accuracy and calibration are different properties."
+      solution: |
+        A model can get the label right often while attaching the wrong
+        confidence numbers (overconfident misses, underconfident hits). B is
+        false, C is false for the confidence-bin story in the tier, and D is
+        nonsense.
+    - title: "What top-p sampling changes"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [top-p, sampling]
+      problem: |
+        Top-$p$ (nucleus) sampling truncates to the smallest set of tokens whose
+        probabilities sum to at least $p$, then renormalises. Which claim is
+        true?
+      choices:
+        - 'It changes the model''s trained parameters $\theta$.'
+        - "It always yields the same sample as greedy decoding."
+        - 'It produces a new valid probability distribution over a (usually smaller) support, without changing $\theta$.'
+        - "It requires the temperature to be exactly zero."
+      correct: [C]
+      hint: |
+        Sampling reshapes the draw; training parameters stay put.
+      answer: "C. Nucleus sampling reshapes the distribution used for the draw."
+      solution: |
+        Like temperature, top-$p$ is an inference-time reshape. Parameters
+        $\theta$ are untouched. The result is still a probability distribution
+        on the retained nucleus.
+    - title: "Perplexity interpretation in words"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [perplexity]
+      problem: |
+        A model has perplexity $12$ on a held-out corpus (nats-based definition).
+        What does that number mean, in one or two sentences?
+      answer: |
+        On average the model is as uncertain about each next token as if it were choosing uniformly among about $12$ equally likely options, even though individual steps need not be uniform on $12$ tokens.
+      solution: |
+        $\operatorname{PPL} = e^{\mathcal{L}}$ rescales average negative
+        log-probability onto an effective branching-factor scale. It is an
+        average summary, not a claim that every conditional is uniform on $12$
+        words.
+    - title: "Independent-item SE assumption failure"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [standard-error, clustered-items]
+      problem: |
+        A benchmark groups five questions under each shared reading passage.
+        Why can the usual $\sqrt{\hat p(1-\hat p)/n}$ understate the uncertainty
+        of the overall accuracy?
+      answer: |
+        Items that share a passage are dependent, so the effective number of independent pieces of information is smaller than $n$. The independent Bernoulli SE is then too small — the same clustered-sample failure flagged in the tier.
+      solution: |
+        Positive within-passage correlation inflates
+        $\operatorname{Var}(\hat p)$ relative to the i.i.d. formula. Reporting
+        the independent SE is overconfident about the benchmark.
+    - title: "Misspecification and the MLE target"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [misspecification, maximum-likelihood]
+      problem: |
+        The tier notes that a finite neural language model is not a correctly
+        specified family for open-ended language. What, then, does
+        cross-entropy training converge to, and what does it not converge to?
+      answer: |
+        Training converges to the best approximation the model class can represent (a KL projection onto that class), not to a nonexistent "true" parameter inside an underspecified family.
+      solution: |
+        Classical consistency needs the true distribution to lie in the model
+        family. Under misspecification, MLE / cross-entropy minimisation still
+        targets the closest member of the family in KL, which is the best
+        achievable approximation, not the data-generating law itself.
+    - title: "Counterexample to perplexity comparison across tokenisers"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [perplexity, tokeniser, counterexample]
+      problem: |
+        Give a short counterexample showing that two models can assign the same
+        probability to the same string of characters yet report different
+        per-token perplexities solely because they tokenise the string
+        differently.
+      answer: |
+        Suppose both models assign probability $10^{-6}$ to the string "abcdef". Model A uses one token; Model B splits into six tokens each with conditional probability $10^{-1}$. Then $\mathcal{L}_A = -\ln(10^{-6})$ per (one) token while $\mathcal{L}_B = -\ln(10^{-1})$ per token, so $\operatorname{PPL}_A = 10^6$ and $\operatorname{PPL}_B = 10$, despite identical string probability.
+      solution: |
+        Let the character string $s$ have probability $P(s) = 10^{-6}$ under
+        both models.
+
+        - Tokeniser A emits a single token $t$, so
+          $\mathcal{L}_A = -\log P(t) = -\log 10^{-6}$ and
+          $\operatorname{PPL}_A = 10^6$.
+        - Tokeniser B emits six tokens whose conditional probabilities multiply
+          to $10^{-6}$, for example six factors of $10^{-1}$. Then
+          $\mathcal{L}_B = -\frac16\sum_{j=1}^6 \log(10^{-1}) = \log 10$ and
+          $\operatorname{PPL}_B = 10$.
+
+        Same string likelihood, different per-token averages, because $T$ in
+        the $\frac1T$ normalisation changed. Hence perplexities are comparable
+        only under a fixed tokenisation.
+    - title: "Which training claim is false"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [cross-entropy, teacher-forcing]
+      problem: |
+        Which statement is false?
+      choices:
+        - "Cross-entropy on true histories is the negative average log-likelihood of those tokens."
+        - 'Temperature and top-$p$ change $\theta$ during training.'
+        - "Teacher forcing feeds gold previous tokens during training."
+        - "A reliability diagram compares stated confidence with empirical accuracy by bin."
+      correct: [B]
+      hint: |
+        Temperature and top-$p$ are inference-time reshapes.
+      answer: 'B is false: temperature and top-$p$ do not change trained parameters $\theta$.'
+      solution: |
+        A, C, and D match the tier. B confuses inference reshaping with
+        training updates.
+    - title: "Zero training loss still fails at generation"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [teacher-forcing, counterexample]
+      problem: |
+        Sketch a one-paragraph scenario in which training cross-entropy on a
+        tiny corpus is essentially zero, yet greedy generation from the empty
+        prompt immediately leaves the training support and produces nonsense.
+      answer: |
+        Train on the single string "AB" with a model that puts mass $1$ on B after A and mass $1$ on A after the empty context only when forced by teacher forcing on that string’s true prefix. If the empty-prompt distribution instead peaks on B, greedy generation emits B first, then conditions on a history never scored as a prefix of "AB", so zero training loss on true histories does not constrain that off-path rollout.
+      solution: |
+        Teacher forcing only evaluates conditionals on true prefixes. Any
+        off-path history — including the first mistake from an empty prompt —
+        is unscored. Perfect loss on the training prefixes is compatible with
+        arbitrary behaviour on histories the optimiser never saw.
+    - title: "High temperature limit of softmax"
+      type: mcq
+      difficulty: 3
+      style: isi
+      topics: [temperature, softmax]
+      problem: |
+        For fixed logits $z \in \mathbb{R}^V$ that are not all equal, what is
+        $\lim_{\tau \to \infty} p_\tau(w)$ for each vocabulary item $w$?
+      choices:
+        - 'The one-hot vector on $\arg\max z_w$.'
+        - "The uniform distribution $1/V$ on the vocabulary."
+        - "A distribution proportional to $z_w$."
+        - "The distribution proportional to $e^{z_w}$ with no temperature."
+      correct: [B]
+      hint: |
+        Divide by large $\tau$ before exponentiating.
+      answer: 'B. Softmax flattens to uniform as $\tau \to \infty$.'
+      solution: |
+        $z_w/\tau \to 0$ for every finite $z_w$, so
+        $\exp(z_w/\tau) \to 1$ and $p_\tau(w) \to 1/V$. The $\tau \to 0^+$
+        limit is the opposite extreme (hard argmax), which is choice A.
+    - title: "Reliability gap from a confidence table"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [calibration, data-interpretation]
+      problem: |
+        A calibration table for one model reports:
+
+        | Stated confidence bin | Items | Correct |
+        |-----------------------|-------|---------|
+        | $0.50$–$0.60$ | 40 | 22 |
+        | $0.80$–$0.90$ | 50 | 30 |
+
+        For the higher bin, take stated confidence as $0.85$. Compute the
+        empirical accuracy and the signed calibration gap
+        (stated minus empirical). Is the bin over- or underconfident?
+      answer: |
+        Empirical accuracy $30/50 = 0.60$; gap $0.85-0.60 = 0.25$. The bin is overconfident.
+      solution: |
+        Accuracy in the bin is $0.60$. Comparing to the representative stated
+        value $0.85$ yields a positive gap of $0.25$ (stated above empirical):
+        overconfidence. (Using bin midpoint $0.85$ is the natural reading of
+        the table's label.)
+    - title: "Link from negative log-likelihood to perplexity"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [perplexity, cross-entropy]
+      problem: |
+        If the average negative log-likelihood per token is $\mathcal{L} = \ln 5$
+        nats, what is the perplexity?
+      choices:
+        - '$\ln 5$'
+        - '$e/5$'
+        - '$1/5$'
+        - '$5$'
+      correct: [D]
+      hint: |
+        $\operatorname{PPL} = e^{\mathcal{L}}$.
+      answer: 'D. $\operatorname{PPL} = e^{\ln 5} = 5$.'
+      solution: |
+        By definition $\operatorname{PPL} = e^{\mathcal{L}} = e^{\ln 5} = 5$.
+        Choice A leaves the quantity in nats; B and C invert or scramble the
+        exponential.
+
+postgrad:
+  classwork:
+    - title: "Softmax as a canonical exponential family"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [exponential-family, softmax]
+      problem: |
+        Write the categorical distribution $p(x\mid z)$ over a one-hot token $x$
+        with logits $z$ in canonical exponential-family form. Identify the
+        log-partition function $A(z)$ and state what $\nabla A(z)$ equals.
+      answer: |
+        $p(x\mid z)=\exp(z^\top x - A(z))$ with $A(z)=\log\sum_v e^{z_v}$, and $\nabla A(z)=\operatorname{softmax}(z)=\mathbb{E}[X]$.
+      solution: |
+        With sufficient statistic $T(x)=x$ and natural parameter $z$,
+        $$p(x\mid z)=\exp\bigl(z^\top x - \log\sum_v e^{z_v}\bigr)$$
+        so $A(z)=\log\sum_v e^{z_v}$. Differentiating under the sum gives
+        $\partial A/\partial z_j = e^{z_j}/\sum_v e^{z_v}$, the softmax mean
+        parameter. The model's output probabilities are therefore the family's
+        mean parameters, not an ad hoc transform.
+    - title: "Watermark $z$-statistic for green-list counts"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [watermark, hypothesis-test, binomial]
+      problem: |
+        A watermark uses green-list fraction $\gamma = 1/2$. In a text of length
+        $T = 400$ one observes $G = 230$ green tokens. Compute the one-sided
+        null $z$-statistic
+        $(G-\gamma T)/\sqrt{T\gamma(1-\gamma)}$ to three decimal places.
+
+        Enter the $z$-statistic.
+      numeric:
+        value: 3.0
+        tolerance: 0.0005
+      answer: "$z = 3.000$."
+      solution: |
+        Under $H_0$ of no watermark, $G\sim\operatorname{Binomial}(400,1/2)$
+        approximately yields
+        $$z = \frac{230 - 200}{\sqrt{400\cdot\tfrac12\cdot\tfrac12}} = \frac{30}{10} = 3$$
+
+        Large positive $z$ is evidence of excess green tokens.
+    - title: "Bradley-Terry difference cancels the prompt term"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [bradley-terry, dpo]
+      problem: |
+        In the DPO reparameterisation
+        $r(y)=\beta\log[\pi_\theta(y\mid x)/\pi_{\mathrm{ref}}(y\mid x)]+c(x)$,
+        show in a few lines that $r(y_1)-r(y_2)$ does not depend on $c(x)$ for
+        a shared prompt $x$.
+      answer: |
+        $r(y_1)-r(y_2)=\beta\bigl(\log\pi_\theta(y_1\mid x)-\log\pi_{\mathrm{ref}}(y_1\mid x)-\log\pi_\theta(y_2\mid x)+\log\pi_{\mathrm{ref}}(y_2\mid x)\bigr)$; the two $c(x)$ terms cancel.
+      solution: |
+        $$r(y_1)-r(y_2)=\beta\log\frac{\pi_\theta(y_1\mid x)}{\pi_{\mathrm{ref}}(y_1\mid x)}-\beta\log\frac{\pi_\theta(y_2\mid x)}{\pi_{\mathrm{ref}}(y_2\mid x)}+c(x)-c(x)$$
+
+        The prompt-only shift cancels for any pair sharing $x$, so the
+        Bradley-Terry likelihood depends on $\pi_\theta$ and the fixed
+        $\pi_{\mathrm{ref}}$ only.
+
+  homework:
+    - title: "Mean-parameter identity for softmax"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [exponential-family, softmax]
+      problem: |
+        For the categorical exponential family with log-partition
+        $A(z)=\log\sum_v e^{z_v}$, which identity holds?
+      choices:
+        - '$\nabla A(z)$ equals the one-hot observed token $x$.'
+        - '$\nabla A(z)$ equals the vector of logits $z$.'
+        - '$A(z)$ is constant in $z$, so $\nabla A(z)=0$.'
+        - '$\nabla A(z)=\operatorname{softmax}(z)=\mathbb{E}_z[X]$.'
+      correct: [D]
+      hint: |
+        Use the general exponential-family fact $\nabla A(\eta)=\mathbb{E}[T(X)]$.
+      answer: 'D. The gradient of $A$ is the softmax mean parameter.'
+      solution: |
+        For any exponential family $\nabla A(\eta)=\mathbb{E}[T(X)]$. Here
+        $T(X)=X$, so the expectation is the probability vector
+        $\operatorname{softmax}(z)$. A confuses the random observation with its
+        mean; B and C are false.
+    - title: "Bradley-Terry preference probability"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [bradley-terry]
+      problem: |
+        Under Bradley-Terry with strengths $r(y_1)=1.2$ and $r(y_2)=0.4$,
+        compute $P(y_1\succ y_2)=\sigma(r(y_1)-r(y_2))$ to three decimal places.
+
+        Enter the preference probability.
+      numeric:
+        value: 0.69
+        tolerance: 0.0005
+      hint: |
+        $\sigma(u)=1/(1+e^{-u})$ with $u=0.8$.
+      answer: "$0.690$."
+      solution: |
+        $$u=1.2-0.4=0.8, \qquad \sigma(0.8)=\frac{1}{1+e^{-0.8}}\approx 0.68997\approx 0.690$$
+    - title: "Speculative decoding preserves the target law"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [speculative-decoding, rejection-sampling]
+      problem: |
+        State the accept/reject rule of speculative decoding with draft $q$ and
+        target $p$, and say what distribution the accepted token follows.
+      answer: |
+        Draw $x\sim q$; accept with probability $\min(1,p(x)/q(x))$; on rejection, redraw from the residual proportional to $\max(0,p-q)$. The output is distributed exactly as $p$.
+      solution: |
+        This is classical rejection sampling with a residual correction: the
+        accept mass $q(x)\min(1,p(x)/q(x))$ plus the residual branch rebuilds
+        $p(x)$ term by term. No approximation is introduced; the speedup is
+        computational.
+    - title: "GRPO baseline bias with group size five"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [policy-gradient, grpo, baseline]
+      problem: |
+        With a single on-policy update, GRPO uses the group-mean baseline that
+        includes each sample's own reward. For group size $G=5$, the expected
+        gradient equals which multiple of the true $\nabla J$?
+      choices:
+        - "$4/5$"
+        - "$1$"
+        - "$1/5$"
+        - "$0$"
+      correct: [A]
+      hint: |
+        The chapter derives the factor $(1-1/G)$.
+      answer: "A. The factor is $(1-1/5)=4/5$."
+      solution: |
+        Expanding $\mathbb{E}[(R_i-\bar R)\nabla\log\pi(y_i)]$ with
+        $\bar R$ including $R_i$ yields $(1-1/G)\nabla J$. For $G=5$ this is
+        $4/5$. The leave-one-out mean restores the factor $1$. Multi-step reuse
+        of the same group adds a separate off-policy bias.
+    - title: "Conformal coverage under exchangeability"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [conformal-prediction, exchangeability]
+      problem: |
+        State the marginal coverage guarantee for a conformal prediction set
+        $C$ at level $1-\alpha$ when calibration and test points are
+        exchangeable, and name the modelling assumption it does not require.
+      answer: |
+        $P(Y_{\mathrm{test}}\in C(X_{\mathrm{test}}))\ge 1-\alpha$ marginally. The guarantee does not require the underlying model to be correctly specified — only exchangeability and a nonconformity score.
+      solution: |
+        Exchangeability makes the test nonconformity rank uniform on
+        $\{1,\ldots,n+1\}$, which yields the classical coverage bound. No
+        assumption that the generator equals the true conditional law is used.
+
+  practice:
+    - title: "Green-list $z$ for a shorter watermarked passage"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [watermark, z-statistic]
+      problem: |
+        With $\gamma=1/2$, $T=250$, and $G=140$ green tokens, compute
+        $z=(G-\gamma T)/\sqrt{T\gamma(1-\gamma)}$ to three decimal places.
+
+        Enter $z$.
+      numeric:
+        value: 1.897
+        tolerance: 0.0005
+      hint: |
+        Mean is $125$; SD is $\sqrt{62.5}$.
+      answer: '$z \approx 1.897$.'
+      solution: |
+        $$z=\frac{140-125}{\sqrt{250\cdot\tfrac14}}=\frac{15}{\sqrt{62.5}}=\frac{15}{7.9057}\approx 1.897$$
+    - title: "One-sided normal p-value for watermark $z=3$"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [watermark, p-value]
+      problem: |
+        For the watermark $z$-statistic $z=3$ under a standard normal null,
+        compute the one-sided upper-tail p-value $P(Z\ge 3)$ to three decimal
+        places.
+
+        Enter the p-value.
+      numeric:
+        value: 0.001
+        tolerance: 0.0005
+      hint: |
+        Use a standard normal table or `1-Φ(3)`.
+      answer: "$0.001$."
+      solution: |
+        $1-\Phi(3)\approx 0.00135$, which rounds to $0.001$ at three decimals.
+    - title: "Residual mass after a speculative rejection"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [speculative-decoding, residual]
+      problem: |
+        Target $p=(0.50,0.30,0.20)$ and draft $q=(0.60,0.25,0.15)$. On
+        rejection, sampling uses the residual proportional to
+        $\max(0,p-q)$. What probability does the residual place on the third
+        token? Give three decimal places.
+
+        Enter that residual probability.
+      numeric:
+        value: 0.5
+        tolerance: 0.0005
+      hint: |
+        Compute $\max(0,p-q)$, then renormalise.
+      answer: "$0.500$."
+      solution: |
+        $\max(0,p-q)=(0,\ 0.05,\ 0.05)$, which sums to $0.10$. The third
+        coordinate receives $0.05/0.10=0.5$.
+    - title: "Accept probability for an over-proposed token"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [speculative-decoding, rejection-sampling]
+      problem: |
+        With the same $p=(0.50,0.30,0.20)$ and $q=(0.60,0.25,0.15)$, a draft
+        draw returns the first token. What is the acceptance probability
+        $\min(1,p_1/q_1)$? Give three decimal places.
+
+        Enter the acceptance probability.
+      numeric:
+        value: 0.833
+        tolerance: 0.0005
+      hint: |
+        $p_1/q_1=0.50/0.60$.
+      answer: "$0.833$."
+      solution: |
+        $$\min\bigl(1,\tfrac{0.50}{0.60}\bigr)=\tfrac{5}{6}\approx 0.833$$
+    - title: "GRPO shrinkage factor"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [grpo, baseline]
+      problem: |
+        For a GRPO group of size $G=4$ with the inclusive group-mean baseline
+        and a single on-policy step, the expected gradient equals
+        $(1-1/G)\nabla J$. Enter the numerical factor $1-1/G$ to three
+        decimals.
+      numeric:
+        value: 0.75
+        tolerance: 0.0005
+      hint: |
+        Compute $1-1/4$.
+      answer: "$0.750$."
+      solution: |
+        $1-1/4=0.75$. Leave-one-out baselines remove this shrinkage.
+    - title: "Which claims about the softmax family hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [exponential-family, fisher]
+      problem: |
+        Which statements are true for the categorical exponential family with
+        natural parameter $z$? Select all that apply.
+      choices:
+        - "The score function has mean zero at the true parameter."
+        - "The Fisher information equals the Hessian of the log-partition $A$."
+        - "Finite neural parameterisations are always correctly specified for natural language."
+        - '$A(z)=\log\sum_v e^{z_v}$.'
+      correct: [A, B, D]
+      hint: |
+        Standard exponential-family facts apply to the logits; misspecification is separate.
+      answer: "A, B, and D."
+      solution: |
+        A and B are classical exponential-family identities; D is the
+        log-partition for softmax. C is false: the tier stresses that finite
+        networks approximating open-ended language are misspecified.
+    - title: "DPO still maximises a Bradley-Terry likelihood"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [dpo, bradley-terry]
+      problem: |
+        Direct preference optimisation reparameterises the Bradley-Terry
+        strength through a policy $\pi_\theta$. Which statement is correct?
+      choices:
+        - "DPO is still maximum likelihood for Bradley-Terry; only the parameterisation changes."
+        - "DPO replaces Bradley-Terry with a different pairwise model."
+        - "DPO requires a separately trained reward network at optimum."
+        - "The prompt term $c(x)$ must be estimated by a third model."
+      correct: [A]
+      hint: |
+        Reparameterisation changes parameters, not the likelihood model.
+      answer: "A. Same Bradley-Terry model, different parameters."
+      solution: |
+        Substituting $r(y)=\beta\log(\pi_\theta/\pi_{\mathrm{ref}})+c(x)$ into
+        Bradley-Terry leaves a likelihood in $\pi_\theta$. The statistical model
+        for preferences remains Bradley-Terry; no separate reward net is
+        required at the DPO optimum, and $c(x)$ cancels.
+    - title: "Why multi-step GRPO leaves the on-policy derivation"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [grpo, off-policy]
+      problem: |
+        After one gradient step on a fixed sampled group, further GRPO updates
+        reuse the same completions. Explain why the basic single-step baseline
+        calculation no longer justifies the estimator.
+      answer: |
+        After the first update the policy has moved, so the stored samples are no longer drawn from the current $\pi_\theta$. The estimator becomes an off-policy, importance-weighted quantity whose bias the single-step on-policy derivation does not cover.
+      solution: |
+        The REINFORCE / control-variate argument assumes samples from the
+        policy being differentiated. Reusing an old group after the parameters
+        have moved violates that assumption. Inclusive-mean shrinkage is a
+        separate, smaller issue fixable by leave-one-out; off-policy reuse is
+        the larger second bias named in the tier.
+    - title: "Find the error in a watermark null"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [find-the-error, watermark]
+      problem: |
+        An analyst tests for a watermark with $\gamma=0.5$ but treats $G$ as
+        $\operatorname{Binomial}(T,0.9)$ under the null "text is human-written",
+        because a detector model scores the text as $90\%$ likely machine-made.
+        Locate the error.
+      answer: |
+        The null for the green-list test is that tokens hit the green list with probability $\gamma$, not that a separate detector's machine-probability equals $\gamma$. Using $0.9$ invents the wrong null mean and invalidates the $z$-statistic.
+      solution: |
+        Watermark detection's null is about the green-list hit rate engineered by
+        the sampler ($\gamma$), under the claim of no watermark. A detector's
+        calibrated-or-not machine score is a different random variable and must
+        not replace $\gamma$ in the binomial null.
+    - title: "Exchangeability failure for conformal generation"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [conformal-prediction, exchangeability]
+      problem: |
+        Calibration prompts are drawn from yesterday's user distribution; today's
+        test prompts come from a shifted topic mix. Why can the conformal
+        coverage guarantee fail?
+      answer: |
+        Coverage needs exchangeability of calibration and test scores. A distribution shift between yesterday and today breaks exchangeability, so the test rank need not be uniform and the $1-\alpha$ marginal guarantee need not hold.
+      solution: |
+        The proof ranks the test nonconformity among the calibration scores
+        under a shared exchangeable sequence. Topic shift makes the test score
+        stochastically unlike the calibration scores, voiding uniformity of the
+        rank.
+    - title: "Accept-reject identity in outline"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [speculative-decoding, rejection-sampling, proof]
+      problem: |
+        Let $p$ and $q$ be distributions on a finite vocabulary. Draw $X\sim q$,
+        accept with probability $\min(1,p(X)/q(X))$, and on rejection draw from
+        the residual $r(x)\propto\max(0,p(x)-q(x))$. Prove that the output
+        token has law $p$.
+      answer: |
+        $P(\mathrm{out}=x)=q(x)\min(1,p(x)/q(x))+P(\mathrm{reject})\,r(x)=p(x)$ after splitting into regions $p\ge q$ and $p<q$.
+      solution: |
+        Write $a(x)=\min(1,p(x)/q(x))$. Then
+        $$P(\mathrm{accept},X=x)=q(x)a(x)=\min(q(x),p(x))$$
+
+        Hence
+        $$P(\mathrm{reject})=1-\sum_x\min(q,p)=\sum_x\max(0,p-q)$$
+
+        The residual is $r(x)=\max(0,p(x)-q(x))/P(\mathrm{reject})$ (when the
+        denominator is positive). Therefore
+        $$P(\mathrm{out}=x)=\min(q(x),p(x))+P(\mathrm{reject})\,r(x)$$
+
+        On $\{x:p(x)\ge q(x)\}$ one has $\min(q,p)=q$ and $\max(0,p-q)=p-q$, so
+        the display equals $q+(p-q)=p$. On $\{p<q\}$ one has $\min(q,p)=p$ and
+        $\max(0,p-q)=0$, so the display equals $p$. Thus the output law is $p$.
+    - title: "Single global Bradley-Terry strength"
+      type: mcq
+      difficulty: 2
+      style: cmi
+      topics: [bradley-terry, misspecification]
+      problem: |
+        Annotator populations disagree systematically about which response is
+        better. A fitted Bradley-Terry strength still returns one scalar $r(y)$
+        per response. What is the right reading of that scalar?
+      choices:
+        - "It is the unique true quality of $y$ agreed by every annotator."
+        - "It proves that preferences are transitive for every subpopulation."
+        - "It is an internally consistent aggregate that can average away structured disagreement."
+        - "It is undefined whenever any two annotators disagree."
+      correct: [C]
+      hint: |
+        The tier's "where the conditions bite" section addresses this.
+      answer: "C. A single strength averages over disagreement rather than reporting it."
+      solution: |
+        Bradley-Terry posits one global strength ordering. When subpopulations
+        disagree, MLE still returns a compromise scalar — consistent for that
+        misspecified model, not a claim of universal agreement.
+    - title: "Score function mean zero at the softmax truth"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [exponential-family, score, proof]
+      problem: |
+        For $p(x\mid z)=\exp(z^\top x-A(z))$ with $A(z)=\log\sum_v e^{z_v}$,
+        show that $\mathbb{E}_{z}[\nabla_z \log p(X\mid z)]=0$.
+      answer: |
+        $\nabla_z\log p(X\mid z)=X-\nabla A(z)$, and $\mathbb{E}[X]=\nabla A(z)$, so the expectation vanishes.
+      solution: |
+        $$\log p(x\mid z)=z^\top x-A(z)$$
+        so $\nabla_z\log p(x\mid z)=x-\nabla A(z)$. Taking the expectation under
+        $p(\cdot\mid z)$ and using $\nabla A(z)=\mathbb{E}[X]$ yields
+        $\mathbb{E}[X]-\nabla A(z)=0$. This is the score-mean-zero identity used
+        for baseline control variates later in the chapter.
+    - title: "Which speculative-decoding claim is false"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [speculative-decoding]
+      problem: |
+        Which statement about speculative decoding as described in the chapter
+        is false?
+      choices:
+        - "The output token is exactly distributed as the target $p$."
+        - "The draft $q$ is used as a proposal distribution."
+        - 'Acceptance uses $\min(1,p(x)/q(x))$.'
+        - "The procedure is an approximation that only matches $p$ in the large-vocabulary limit."
+      correct: [D]
+      hint: |
+        The tier emphasises an exact identity, not an asymptotic approximation.
+      answer: "D is false: the accept/reject-plus-residual construction is exact for any finite vocabulary."
+      solution: |
+        A–C match the claim. D contradicts the exact rejection-sampling
+        identity; there is no large-$V$ approximation step.
+    - title: "Fisher information of the categorical logits"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [fisher-information, softmax]
+      problem: |
+        For the categorical exponential family with log-partition $A(z)$, why
+        does the Fisher information for $z$ equal $\nabla^2 A(z)$? Answer in
+        two or three sentences (you may cite the general exponential-family
+        fact).
+      answer: |
+        In a regular exponential family the Fisher information equals the Hessian of the log-partition. Here that Hessian is $\nabla^2 A(z)=\operatorname{Cov}_z(X)$, the covariance of the one-hot sufficient statistic under $\operatorname{softmax}(z)$.
+      solution: |
+        Differentiating $\nabla A(z)=\mathbb{E}[X]$ again yields
+        $\nabla^2 A(z)=\operatorname{Cov}(X)$. For exponential families this
+        covariance is the Fisher information for the natural parameter. The
+        same object therefore governs both the curvature of $A$ and the
+        asymptotic variance of the MLE for free logits.
+    - title: "Baseline independence in REINFORCE"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [policy-gradient, baseline]
+      problem: |
+        In $\hat g=\frac1n\sum_i(R(y_i)-b)\nabla_\theta\log\pi_\theta(y_i)$, which
+        condition on $b$ keeps $\mathbb{E}[\hat g]$ unchanged?
+      choices:
+        - "$b$ must equal the group mean including $R(y_i)$."
+        - "$b$ must not depend on the sampled $y_i$ used in that summand."
+        - "$b$ must be a biased estimator of the value function."
+        - '$b$ must grow like $\sqrt{n}$.'
+      correct: [B]
+      hint: |
+        Pull $b$ out of an expectation against the score.
+      answer: 'B. Independence of the sample lets $\mathbb{E}[b\nabla\log\pi]=0$.'
+      solution: |
+        If $b$ is constant with respect to $y_i$, then
+        $\mathbb{E}[b\nabla\log\pi]=b\cdot\mathbb{E}[\nabla\log\pi]=0$ by the
+        score identity. Inclusive group means violate that independence and
+        introduce the $(1-1/G)$ factor.
+    - title: "Counterexample to ignoring off-policy GRPO reuse"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [grpo, counterexample, off-policy]
+      problem: |
+        Construct a verbal counterexample (no numbers required) showing that
+        two gradient steps on one frozen group of completions can make the
+        inclusive-mean GRPO update point opposite to the true on-policy
+        gradient at the new parameters.
+      answer: |
+        Sample a group under $\pi_{\theta_0}$ whose rewards favour completion A. After one step, $\pi_{\theta_1}$ may put almost all mass on A so the on-policy gradient at $\theta_1$ is near zero or points elsewhere, yet reusing the old group with the old rewards still pushes toward A as if the samples were fresh — a direction unrelated (and possibly opposed) to $\nabla J(\theta_1)$.
+      solution: |
+        On-policy $\nabla J(\theta)$ is an expectation under $\pi_\theta$. After
+        $\theta_0\to\theta_1$, that expectation changes. Frozen samples from
+        $\pi_{\theta_0}$ estimate a different functional. In particular, if
+        $\pi_{\theta_1}$ has already nearly saturated on the high-reward
+        completion, the true on-policy gradient is small, while the reused
+        group can still produce a large update in the old direction. Hence
+        "run GRPO again on the same group" is not justified by the
+        single-step on-policy calculation.
+    - title: "When leave-one-out fixes GRPO and when it does not"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [grpo, baseline]
+      problem: |
+        Which bias does a leave-one-out group-mean baseline remove, and which
+        bias does it not address?
+      answer: |
+        Leave-one-out removes the inclusive-mean shrinkage that replaces $\nabla J$ by $(1-1/G)\nabla J$ on a single on-policy step. It does not repair the off-policy bias from taking several gradient steps on the same frozen group.
+      solution: |
+        Independence of $b$ from the summand restores unbiasedness for one
+        on-policy update. Off-policy reuse is a different failure mode about
+        the sampling distribution, not about whether $R_i$ sits inside the
+        mean.
+    - title: "Softmax probabilities as mean parameters"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [softmax, exponential-family]
+      problem: |
+        Why does the chapter say the model's output probabilities are the
+        mean parameters of an exponential family?
+      choices:
+        - "Because cross-entropy equals mean squared error for one-hot targets."
+        - 'Because $\nabla A(z)=\mathbb{E}[X]=\operatorname{softmax}(z)$.'
+        - "Because temperature scaling always yields a Gaussian family."
+        - "Because perplexity is a sufficient statistic."
+      correct: [B]
+      hint: |
+        Connect $\nabla A$ to $\mathbb{E}[X]$.
+      answer: 'B. The mean-parameter map is exactly softmax.'
+      solution: |
+        That identity is the exponential-family mean map specialised to
+        categorical logits. A, C, and D are unrelated.
+    - title: "Preference learning as logistic regression"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [bradley-terry, glm]
+      problem: |
+        Explain in two sentences how fitting a Bradley-Terry reward model on
+        pairwise preference votes is a logistic regression.
+      answer: |
+        Bradley-Terry writes $P(y_1\succ y_2)=\sigma(r(y_1)-r(y_2))$, a logistic success probability whose linear predictor is the strength difference. Maximum likelihood on the observed win/loss bits is therefore logistic regression on that difference.
+      solution: |
+        This is the GLM link already met for binary data: Bernoulli likelihood
+        with logit link, covariate equal to the encoded response-pair
+        difference. DPO later reparameterises $r$, but the likelihood remains
+        that logistic / Bradley-Terry model.
