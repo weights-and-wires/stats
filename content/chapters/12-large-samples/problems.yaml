@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Normal approximation to a total count with a continuity correction"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [clt, continuity-correction, poisson]
       problem: |
         A shop's daily number of returned items is Poisson with mean 2, independently from day to day. Let $S$ be the total number of returns over 50 days.
 
@@ -23,6 +27,10 @@ undergrad:
         The continuity correction matters most when the standard deviation is small, because half a unit is then a larger share of it.
 
     - title: "Sample size from Chebyshev's inequality and from the CLT"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [chebyshev-inequality, clt, sample-size]
       problem: |
         A sensor's readings are i.i.d. with unknown mean $\mu$ and known standard deviation $\sigma = 3$. You want $P(|\bar X_n - \mu| < 0.5) \ge 0.95$.
 
@@ -47,6 +55,10 @@ undergrad:
         Chebyshev's 720 is a guarantee and the CLT's 139 is an approximation; which one you quote depends on whether you can afford to be wrong about the shape.
 
     - title: "Delta-method standard error and interval for a log-odds"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [delta-method, log-odds, confidence-interval]
       problem: |
         In a survey of $n = 400$ people, 80 report using a service, so $\hat p = 0.2$.
 
@@ -74,6 +86,11 @@ undergrad:
 
   homework:
     - title: "Limiting distribution of the scaled gap below a maximum"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [order-statistics, convergence-in-distribution]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. with density $f(x) = 2x$ on $0 < x < 1$, and let $Y_n = n\big(1 - X_{(n)}\big)$. To which distribution does $Y_n$ converge?
       choices:
@@ -98,6 +115,10 @@ undergrad:
         The rate 2 is the density at the endpoint, $f(1) = 2$: the more probability packed near the top of the support, the faster the maximum approaches it.
 
     - title: "A weighted average that still converges to the mean"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [weak-law, chebyshev-inequality, weighted-mean]
       problem: |
         Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and finite variance $\sigma^2$, and let
 
@@ -126,6 +147,11 @@ undergrad:
         The weak law's proof works for any unbiased average whose variance goes to zero, but unequal weights cost efficiency: for large $n$, $T_n$ has about $4/3$ times the variance of $\bar X_n$.
 
     - title: "Convergence in probability without convergence of moments"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [convergence-in-probability, moments]
+      correct: [A, C]
       problem: |
         For each $n \ge 1$, let $X_n$ equal $n^2$ with probability $1/n$ and 0 otherwise.
 
@@ -150,6 +176,10 @@ undergrad:
         A rare but enormous value leaves the probability of being far from 0 small while dragging the mean to infinity, so a statement about the probabilities says nothing about the moments.
 
     - title: "Normal approximation for a total service time"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [clt, exponential, gamma]
       problem: |
         A help desk handles 40 calls in a shift. Call durations are i.i.d. exponential with mean 3 minutes. Use the central limit theorem to approximate the probability that the total handling time exceeds 135 minutes, and compare it with the exact value from the Gamma distribution of the total, which is about 0.208.
       hint: |
@@ -170,6 +200,11 @@ undergrad:
         The approximation overstates the upper tail slightly here, because the Gamma total is still right-skewed at $n = 40$, and a skewed population needs a larger $n$ before the normal shape fits well.
 
     - title: "Studentising a Poisson mean for a large-sample interval"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [slutsky, poisson, confidence-interval]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. Poisson with mean $\lambda$. Which of the following converges in distribution to $N(0,1)$ for every $\lambda > 0$?
 
@@ -198,9 +233,623 @@ undergrad:
 
         The denominator must estimate the standard deviation of one observation, and for a Poisson population that is $\sqrt\lambda$, not $\lambda$.
 
+  practice:
+    - title: "The right standardisation for a sum of Poisson counts"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [clt, poisson, standardisation]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. Poisson with mean 2, and let $S_n = X_1 + \dots + X_n$. Which statement is true as $n \to \infty$?
+      choices:
+        - '$(S_n - 2n)/(2n) \xrightarrow{d} N(0,1)$'
+        - '$(S_n - 2n)/\sqrt{n} \xrightarrow{d} N(0,1)$'
+        - '$(S_n - n)/\sqrt{2n} \xrightarrow{d} N(0,1)$'
+        - '$(S_n - 2n)/\sqrt{2n} \xrightarrow{d} N(0,1)$'
+      correct: [D]
+      hint: |
+        A Poisson variable with mean 2 also has variance 2.
+      answer: |
+        D. The sum has mean $2n$ and variance $2n$, so $(S_n - 2n)/\sqrt{2n} \xrightarrow{d} N(0,1)$.
+      solution: |
+        **The moments.** Each $X_i$ has mean $\mu = 2$ and variance $\sigma^2 = 2$. So $S_n$ has mean $2n$ and variance $2n$.
+
+        **The central limit theorem.** In terms of the sum, the theorem says $(S_n - n\mu)/(\sigma\sqrt n) \xrightarrow{d} N(0,1)$. Here $\sigma\sqrt n = \sqrt{2}\sqrt n = \sqrt{2n}$, which gives choice D.
+
+        **The distractors.**
+
+        - A divides by the variance $2n$ instead of the standard deviation. Its variance is $2n/(2n)^2 = 1/(2n) \to 0$, so it converges to the point mass at 0.
+        - B divides by $\sqrt n$ and forgets $\sigma$. It converges to $N(0, 2)$, not $N(0, 1)$.
+        - C centres at $n$ instead of $2n$. It equals $(S_n - 2n)/\sqrt{2n} + n/\sqrt{2n}$, and the second term grows like $\sqrt{n/2}$, so it has no limit at all.
+
+        Centre at the mean of the sum and divide by the standard deviation of the sum; each wrong choice breaks one of those two steps.
+
+    - title: "A Poisson partial sum whose limit the CLT gives"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [clt, poisson, limits]
+      problem: |
+        Find
+
+        $$\lim_{n \to \infty} e^{-n} \sum_{k=0}^{\lfloor n + 2\sqrt n \rfloor} \frac{n^k}{k!}$$
+
+        Give your answer to three decimal places.
+      numeric:
+        value: 0.977
+        tolerance: 0.0005
+      hint: |
+        Read the sum as a probability for a Poisson variable with mean $n$, and write that variable as a sum of $n$ i.i.d. Poisson(1) variables.
+      answer: |
+        The limit is $\Phi(2) \approx 0.977$.
+      solution: |
+        **A probability in disguise.** If $S_n \sim \text{Poisson}(n)$, then $P(S_n = k) = e^{-n}n^k/k!$. So the expression is $P(S_n \le \lfloor n + 2\sqrt n \rfloor)$. Because $S_n$ is integer-valued, this equals $P(S_n \le n + 2\sqrt n)$.
+
+        **A sum of i.i.d. terms.** A sum of independent Poisson variables is Poisson with the summed mean. So $S_n$ has the same law as $X_1 + \dots + X_n$ with $X_i$ i.i.d. Poisson(1), each with mean 1 and variance 1.
+
+        **The central limit theorem.** $(S_n - n)/\sqrt n \xrightarrow{d} N(0,1)$, so
+
+        $$P(S_n \le n + 2\sqrt n) = P\left(\frac{S_n - n}{\sqrt n} \le 2\right) \to \Phi(2)$$
+
+        The convergence holds at $x = 2$ because $\Phi$ is continuous there.
+
+        **The number.** $\Phi(2) \approx 0.97725$, which is $0.977$ to three decimal places.
+
+        The same argument with the upper limit $n$ in place of $n + 2\sqrt n$ gives the classical answer $\Phi(0) = 1/2$; moving the cut-off by $c\sqrt n$ moves the limit to $\Phi(c)$.
+
+    - title: "Sample size for a proportion when the true rate is unknown"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [clt, sample-size, proportion]
+      problem: |
+        A pollster wants the sample proportion $\hat p$ to lie within 0.03 of the true proportion $p$ with probability at least 0.95, whatever the value of $p$. Using the central limit theorem with $z_{0.025} = 1.96$, find the smallest sample size $n$ that achieves this. Enter a whole number.
+      numeric:
+        value: 1068
+        tolerance: 0
+      hint: |
+        The variance $p(1-p)/n$ is largest at $p = 1/2$.
+      answer: |
+        $n = 1068$.
+      solution: |
+        **The approximation.** $\hat p$ is a mean of Bernoulli($p$) variables, so it is approximately $N\big(p, p(1-p)/n\big)$. The requirement is
+
+        $$1.96\sqrt{\frac{p(1-p)}{n}} \le 0.03$$
+
+        **The worst case.** $p(1-p) \le 1/4$, with equality at $p = 1/2$. A sample size that works for $p = 1/2$ works for every $p$. So you need
+
+        $$n \ge \left(\frac{1.96}{2 \times 0.03}\right)^2 = (32.667)^2 = 1067.1$$
+
+        **Rounding.** The smallest whole number at least 1067.1 is 1068. Rounding down to 1067 would leave the margin slightly above 0.03 at $p = 1/2$.
+
+        If you already know $p$ is near 0.1, the same calculation with $p(1-p) = 0.09$ needs only $n \ge 385$, which shows what the worst-case guarantee costs.
+
+    - title: "Powers of a uniform variable and their moments"
+      type: msq
+      difficulty: 3
+      style: cmi
+      topics: [convergence-in-probability, convergence-in-distribution, moments]
+      problem: |
+        Let $U \sim U(0, 1)$ and, for each $n \ge 1$, let $X_n = U^n$. Which statements are true? Select all that apply.
+      choices:
+        - '$X_n \xrightarrow{p} 0$'
+        - '$nX_n \xrightarrow{p} 0$'
+        - '$\mathbb{E}[nX_n] \to 0$'
+        - '$X_n \xrightarrow{d} U(0,1)$, because each $X_n$ is built from a uniform variable'
+      correct: [A, B]
+      hint: |
+        Compute $P(nU^n > \varepsilon)$ exactly, then take logarithms of the threshold.
+      answer: |
+        A and B. Both $X_n$ and $nX_n$ converge to 0 in probability, but $\mathbb{E}[nX_n] = n/(n+1) \to 1$.
+      solution: |
+        **A is true.** For $0 < \varepsilon < 1$, $P(U^n > \varepsilon) = P(U > \varepsilon^{1/n}) = 1 - \varepsilon^{1/n}$. Since $\varepsilon^{1/n} = e^{(\log\varepsilon)/n} \to 1$, the probability tends to 0.
+
+        **B is true.** For $0 < \varepsilon < n$,
+
+        $$P(nU^n > \varepsilon) = P\left(U > (\varepsilon/n)^{1/n}\right) = 1 - (\varepsilon/n)^{1/n}$$
+
+        Here $(\varepsilon/n)^{1/n} = \exp\big[(\log\varepsilon - \log n)/n\big]$, and $(\log n)/n \to 0$, so the threshold tends to 1 and the probability tends to 0.
+
+        **C is false.** $\mathbb{E}[U^n] = \int_0^1 u^n\,du = 1/(n+1)$, so $\mathbb{E}[nX_n] = n/(n+1) \to 1$.
+
+        **D is false.** By A, $X_n \xrightarrow{p} 0$, which implies $X_n \xrightarrow{d} 0$, the point mass at 0. Being a function of a uniform variable does not make $X_n$ uniform: $P(X_n \le 1/2) = (1/2)^{1/n} \to 1$, not $1/2$.
+
+        B and C together show that convergence in probability does not carry expectations with it: $nU^n$ is almost always tiny, but on the rare event that $U$ is very close to 1 it is of size $n$, and that event keeps the mean near 1.
+
+    - title: "A weak law for independent terms with unequal distributions"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [weak-law, chebyshev-inequality, independence]
+      problem: |
+        Let $X_1, X_2, \dots$ be independent, with $\mathbb{E}[X_i] = \mu_i$ and $\operatorname{Var}(X_i) = \sigma_i^2 \le C$ for a constant $C$ and every $i$. The distributions may differ from term to term. Write $\bar\mu_n = n^{-1}\sum_{i=1}^n \mu_i$.
+
+        Prove that $\bar X_n - \bar\mu_n \xrightarrow{p} 0$.
+      hint: |
+        Apply Chebyshev's inequality to $\bar X_n$, whose mean is $\bar\mu_n$.
+      answer: |
+        $\operatorname{Var}(\bar X_n) = n^{-2}\sum_i \sigma_i^2 \le C/n$, so Chebyshev's inequality gives $P(|\bar X_n - \bar\mu_n| \ge \varepsilon) \le C/(n\varepsilon^2) \to 0$.
+      solution: |
+        **The mean.** By linearity, $\mathbb{E}[\bar X_n] = n^{-1}\sum_{i=1}^n \mu_i = \bar\mu_n$.
+
+        **The variance.** Independence removes every covariance term:
+
+        $$\operatorname{Var}(\bar X_n) = \frac{1}{n^2}\sum_{i=1}^n \sigma_i^2 \le \frac{nC}{n^2} = \frac{C}{n}$$
+
+        **Chebyshev.** For every $\varepsilon > 0$,
+
+        $$P(|\bar X_n - \bar\mu_n| \ge \varepsilon) \le \frac{\operatorname{Var}(\bar X_n)}{\varepsilon^2} \le \frac{C}{n\varepsilon^2} \to 0$$
+
+        which is the definition of $\bar X_n - \bar\mu_n \xrightarrow{p} 0$. $\blacksquare$
+
+        The proof never used identical distributions, only independence (in fact, zero correlation is enough) and a common bound on the variances. If the $\mu_i$ also converge to some $\mu$, then $\bar\mu_n \to \mu$ and so $\bar X_n \xrightarrow{p} \mu$.
+
+    - title: "A limiting probability through Slutsky's theorem"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [slutsky, convergence-in-distribution]
+      problem: |
+        Suppose $X_n \xrightarrow{d} Z$ with $Z \sim N(0, 1)$, and $Y_n \xrightarrow{p} 2$. Find
+
+        $$\lim_{n \to \infty} P\left(X_nY_n + Y_n^2 \le 6\right)$$
+
+        Give your answer to three decimal places.
+      numeric:
+        value: 0.841
+        tolerance: 0.0005
+      hint: |
+        Write $X_nY_n + Y_n^2 = Y_n(X_n + Y_n)$ and apply Slutsky's theorem twice.
+      answer: |
+        The limit is $P(2Z + 4 \le 6) = \Phi(1) \approx 0.841$.
+      solution: |
+        **Factor.** $X_nY_n + Y_n^2 = Y_n(X_n + Y_n)$.
+
+        **Slutsky for the sum.** $X_n \xrightarrow{d} Z$ and $Y_n \xrightarrow{p} 2$, so $X_n + Y_n \xrightarrow{d} Z + 2$.
+
+        **Slutsky for the product.** $X_n + Y_n \xrightarrow{d} Z + 2$ and $Y_n \xrightarrow{p} 2$, so $Y_n(X_n + Y_n) \xrightarrow{d} 2(Z + 2) = 2Z + 4$, which is $N(4, 4)$.
+
+        **The probability.** The limit law is continuous, so the probabilities converge at every point:
+
+        $$P\left(X_nY_n + Y_n^2 \le 6\right) \to P(2Z + 4 \le 6) = P(Z \le 1) = \Phi(1) \approx 0.8413$$
+
+        To three decimal places the answer is 0.841.
+
+        A common slip is to treat $Y_n^2$ as $Y_n$ and get $P(2Z + 2 \le 6) = \Phi(2)$; the factorisation keeps the bookkeeping honest.
+
+    - title: "Asymptotic variance of the squared mean of exponential data"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [delta-method, exponential]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with mean $\theta > 0$. By the delta method, $\sqrt n\big(\bar X_n^2 - \theta^2\big) \xrightarrow{d} N(0, v)$. What is $v$?
+      choices:
+        - '$2\theta^3$'
+        - '$4\theta^2$'
+        - '$4\theta^4$'
+        - '$\theta^4$'
+      correct: [C]
+      hint: |
+        An exponential with mean $\theta$ has variance $\theta^2$.
+      answer: |
+        C: $v = (2\theta)^2 \cdot \theta^2 = 4\theta^4$.
+      solution: |
+        **The central limit statement.** Each $X_i$ has mean $\theta$ and variance $\theta^2$, so $\sqrt n(\bar X_n - \theta) \xrightarrow{d} N(0, \theta^2)$.
+
+        **The derivative.** For $g(x) = x^2$, $g'(\theta) = 2\theta$, which is non-zero because $\theta > 0$.
+
+        **The delta method.** $v = g'(\theta)^2 \cdot \theta^2 = 4\theta^2 \cdot \theta^2 = 4\theta^4$, choice C.
+
+        **The distractors.** A multiplies $g'(\theta)$, not its square, by the variance. B uses the variance 1 instead of $\theta^2$, which is the value only when $\theta = 1$. D forgets the factor $g'(\theta)^2$ and uses $\theta^2 \cdot \theta^2$ alone.
+
+        The delta method squares the derivative because it scales a standard deviation, and variances scale with the square.
+
+    - title: "Standard error of an estimated probability of no events"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [delta-method, poisson, standard-error]
+      problem: |
+        Daily counts of machine faults are i.i.d. Poisson with mean $\lambda$. Over $n = 200$ days the mean count is $\bar x = 1.5$. The probability of a fault-free day, $e^{-\lambda}$, is estimated by $e^{-\bar x}$.
+
+        Use the delta method to find the approximate standard error of this estimate. Give your answer to four decimal places.
+      numeric:
+        value: 0.0193
+        tolerance: 0.00005
+      hint: |
+        With $g(\lambda) = e^{-\lambda}$, the standard error is $|g'(\lambda)|\sqrt{\lambda/n}$, evaluated at $\bar x$.
+      answer: |
+        The estimate is $e^{-1.5} \approx 0.2231$ with standard error about $0.0193$.
+      solution: |
+        **The central limit statement.** A Poisson variable has variance $\lambda$, so $\sqrt n(\bar X - \lambda) \xrightarrow{d} N(0, \lambda)$.
+
+        **The derivative.** $g(\lambda) = e^{-\lambda}$ has $g'(\lambda) = -e^{-\lambda}$, which is never 0.
+
+        **The delta method.** $\operatorname{Var}\big(g(\bar X)\big) \approx g'(\lambda)^2 \lambda/n = e^{-2\lambda}\lambda/n$. Plug in $\bar x = 1.5$:
+
+        $$\operatorname{SE} \approx e^{-1.5}\sqrt{\frac{1.5}{200}} = 0.22313 \times 0.086603 = 0.019324$$
+
+        To four decimal places the standard error is 0.0193.
+
+        The fault-free probability is estimated as $0.223 \pm 0.019$, so about 22% of days are fault-free, give or take two percentage points.
+
+    - title: "A discrete uniform grid that converges to a continuous uniform"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [convergence-in-distribution, cdf]
+      problem: |
+        For each $n$, let $X_n$ be uniform on the $n$ points $1/n, 2/n, \dots, n/n$. Find the cdf $F_n$ of $X_n$, and show that $X_n \xrightarrow{d} U$ with $U \sim U(0,1)$. Can the limit statement be checked at every $x$, or only at continuity points?
+      hint: |
+        Count how many of the points $k/n$ lie at or below $x$.
+      answer: |
+        $F_n(x) = \lfloor nx \rfloor/n$ for $0 \le x < 1$, which is within $1/n$ of $x$, so $F_n(x) \to x$ at every $x$ and $X_n \xrightarrow{d} U(0,1)$.
+      solution: |
+        **The cdf.** For $x < 0$, $F_n(x) = 0$. For $x \ge 1$, $F_n(x) = 1$. For $0 \le x < 1$, the points $k/n \le x$ are those with $k \le nx$, and there are $\lfloor nx \rfloor$ of them, each with probability $1/n$:
+
+        $$F_n(x) = \frac{\lfloor nx \rfloor}{n}$$
+
+        **The limit.** For $0 \le x < 1$, $nx - 1 < \lfloor nx \rfloor \le nx$, so
+
+        $$x - \frac1n < F_n(x) \le x$$
+
+        and $F_n(x) \to x$. Outside $[0, 1)$, $F_n$ already equals the uniform cdf. So $F_n(x) \to F(x)$, where $F$ is the $U(0,1)$ cdf, and $X_n \xrightarrow{d} U$.
+
+        **Continuity points.** The uniform cdf is continuous everywhere, so here the convergence holds at every $x$ and the continuity-point proviso is not needed. It matters when the limit has an atom, such as a point mass.
+
+        Every $X_n$ is discrete and the limit is continuous; convergence in distribution only asks the cdfs to get close, not the types of distribution to match.
+
+    - title: "Consistency of the sample variance under a fourth moment"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [sample-variance, weak-law, convergence-in-probability]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$, variance $\sigma^2$, and $\mathbb{E}[X_1^4] < \infty$. Let $S_n^2 = (n-1)^{-1}\sum_{i=1}^n (X_i - \bar X_n)^2$.
+
+        Prove that $S_n^2 \xrightarrow{p} \sigma^2$, using only the weak law proved by Chebyshev's inequality and elementary bounds on probabilities.
+      hint: |
+        Write $S_n^2 = \frac{n}{n-1}\Big[\frac1n\sum_i (X_i - \mu)^2 - (\bar X_n - \mu)^2\Big]$ and treat the two pieces separately.
+      answer: |
+        The average of $(X_i - \mu)^2$ converges in probability to $\sigma^2$ by Chebyshev, $(\bar X_n - \mu)^2 \xrightarrow{p} 0$, a difference of sequences converging in probability converges to the difference of the limits, and $n/(n-1) \to 1$.
+      solution: |
+        **The decomposition.** Expand $X_i - \bar X_n = (X_i - \mu) - (\bar X_n - \mu)$ and sum. The cross term is $-2(\bar X_n - \mu)\sum_i (X_i - \mu) = -2n(\bar X_n - \mu)^2$, so
+
+        $$\sum_{i=1}^n (X_i - \bar X_n)^2 = \sum_{i=1}^n (X_i - \mu)^2 - n(\bar X_n - \mu)^2$$
+
+        and $S_n^2 = \frac{n}{n-1}(A_n - B_n)$ with $A_n = n^{-1}\sum_i (X_i - \mu)^2$ and $B_n = (\bar X_n - \mu)^2$.
+
+        **The first piece.** The variables $W_i = (X_i - \mu)^2$ are i.i.d. with mean $\sigma^2$. Their variance is $\mathbb{E}[(X_1 - \mu)^4] - \sigma^4$, which is finite because $\mathbb{E}[X_1^4] < \infty$. The Chebyshev weak law applied to the $W_i$ gives $A_n \xrightarrow{p} \sigma^2$.
+
+        **The second piece.** For $\varepsilon > 0$, $P(B_n > \varepsilon) = P(|\bar X_n - \mu| > \sqrt\varepsilon) \le \sigma^2/(n\varepsilon) \to 0$. So $B_n \xrightarrow{p} 0$.
+
+        **The difference.** If $|A_n - B_n - \sigma^2| > \varepsilon$, then $|A_n - \sigma^2| > \varepsilon/2$ or $|B_n| > \varepsilon/2$. So
+
+        $$P(|A_n - B_n - \sigma^2| > \varepsilon) \le P(|A_n - \sigma^2| > \varepsilon/2) + P(|B_n| > \varepsilon/2) \to 0$$
+
+        **The factor.** Write $S_n^2 - \sigma^2 = \frac{n}{n-1}(A_n - B_n - \sigma^2) + \frac{\sigma^2}{n-1}$. The second term is a constant tending to 0, and the first is at most $2|A_n - B_n - \sigma^2|$ for $n \ge 2$. The union bound of the previous step, applied again, gives $S_n^2 \xrightarrow{p} \sigma^2$. $\blacksquare$
+
+        The fourth moment is needed only because this proof goes through Chebyshev for the $W_i$; the postgraduate tier's strong law gives the same conclusion from a finite variance alone.
+
+    - title: "Which statements about convergence modes are true"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [convergence-in-probability, convergence-in-distribution]
+      problem: |
+        All random variables are defined on one probability space, and $c$ is a constant. Which statements are true? Select all that apply.
+      choices:
+        - 'If $X_n \xrightarrow{d} X$, then $X_n \xrightarrow{p} X$.'
+        - 'If $X_n \xrightarrow{d} X$ and $Y_n \xrightarrow{d} Y$, then $X_n + Y_n \xrightarrow{d} X + Y$.'
+        - 'If $X_n \xrightarrow{p} X$, then $X_n \xrightarrow{d} X$.'
+        - 'If $X_n \xrightarrow{d} c$, then $X_n \xrightarrow{p} c$.'
+      correct: [C, D]
+      hint: |
+        For the false statements, try sequences built from one standard normal $Z$ and its negative.
+      answer: |
+        C and D.
+      solution: |
+        **A is false.** Take $X \sim N(0,1)$ and $X_n = -X$ for every $n$. Each $X_n$ has the $N(0,1)$ law, so $X_n \xrightarrow{d} X$, but $|X_n - X| = 2|X|$ does not shrink, so $X_n$ does not converge to $X$ in probability.
+
+        **B is false.** Take $Z \sim N(0,1)$, $X_n = Z$, $Y_n = -Z$, and let $X$ and $Y$ be independent $N(0,1)$ variables. Then $X_n \xrightarrow{d} X$ and $Y_n \xrightarrow{d} Y$, but $X_n + Y_n = 0$ for every $n$, while $X + Y \sim N(0, 2)$.
+
+        **C is true.** Convergence in probability is the stronger mode and implies convergence in distribution.
+
+        **D is true.** When the limit is a constant, the two modes coincide. The limit cdf jumps only at $c$, so it is continuous at $c \pm \varepsilon$, and $P(|X_n - c| > \varepsilon) \le F_n(c - \varepsilon) + 1 - F_n(c + \varepsilon) \to 0 + 1 - 1 = 0$.
+
+        Convergence in distribution describes each sequence's own law, not how two sequences move together; Slutsky's theorem works only because a constant limit carries no joint behaviour to get wrong.
+
+    - title: "Reading a simulation of interval coverage for skewed data"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [clt, slutsky, coverage, skewness]
+      problem: |
+        A simulation draws 200,000 samples of size $n$ from an exponential population with mean $\mu = 1$ and computes the large-sample interval $\bar X \pm 1.96\,S/\sqrt n$ from each. The table shows the share of intervals that contain $\mu$, the share that lie entirely below $\mu$, and the share that lie entirely above it.
+
+        | $n$ | Covers $\mu$ | Entirely below $\mu$ | Entirely above $\mu$ |
+        |---|---|---|---|
+        | 5 | 0.812 | 0.174 | 0.015 |
+        | 10 | 0.869 | 0.121 | 0.010 |
+        | 30 | 0.917 | 0.073 | 0.010 |
+        | 100 | 0.939 | 0.047 | 0.014 |
+        | 1000 | 0.949 | 0.031 | 0.020 |
+
+        1. Which two results from this chapter say that the coverage tends to 0.95, and what does each contribute?
+        2. What coverage and what split of the misses would you expect if the population were normal, for large $n$?
+        3. Explain why the misses fall mostly on one side, and why the imbalance shrinks as $n$ grows.
+      hint: |
+        For right-skewed data, a sample with a small mean tends to have a small standard deviation too.
+      answer: |
+        The central limit theorem and Slutsky's theorem give coverage tending to 0.95, with misses tending to 0.025 on each side. Skewness makes $\bar X$ and $S$ positively related, so low samples also give short intervals that miss below $\mu$; the effect fades at rate about $1/\sqrt n$.
+      solution: |
+        **Part 1.** The central limit theorem gives $\sqrt n(\bar X - \mu)/\sigma \xrightarrow{d} N(0,1)$. Slutsky's theorem, with $S \xrightarrow{p} \sigma$, lets you replace $\sigma$ by $S$ without changing the limit. So
+
+        $$P\left(\bar X - 1.96\frac{S}{\sqrt n} < \mu < \bar X + 1.96\frac{S}{\sqrt n}\right) = P\left(\left|\frac{\sqrt n(\bar X - \mu)}{S}\right| < 1.96\right) \to 2\Phi(1.96) - 1 = 0.95$$
+
+        The table agrees: the coverage climbs from 0.812 to 0.949.
+
+        **Part 2.** For a normal population the studentised mean is exactly $t_{n-1}$, which is symmetric, so the misses split evenly, and for large $n$ each side misses with probability close to 0.025.
+
+        **Part 3.** The exponential is right-skewed. A sample that happens to miss the long right tail has a small mean and also a small standard deviation, because the large observations drive both. Its interval is then short and sits low, so it lies entirely below $\mu$. A sample that catches a few large values has a large mean but also a large $S$, so its wide interval often still reaches down to $\mu$. That asymmetry is why "entirely below" dominates: 0.174 against 0.015 at $n = 5$.
+
+        As $n$ grows, the distribution of the studentised mean loses its skewness, because the skewness of $\bar X$ falls like $1/\sqrt n$. The imbalance shrinks accordingly, but slowly: even at $n = 1000$ the split is 0.031 against 0.020.
+
+        The overall coverage looks fine by $n = 100$, but the one-sided error rates are still off by about a factor of two, which matters for a one-sided test.
+
+    - title: "Normal approximation for a sum of uniform variables"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [clt, uniform, sums]
+      problem: |
+        Let $X_1, \dots, X_{48}$ be i.i.d. $U(0, 1)$ and $S = X_1 + \dots + X_{48}$. Use the central limit theorem to approximate $P(S > 26)$. Give your answer to three decimal places.
+      numeric:
+        value: 0.159
+        tolerance: 0.0005
+      hint: |
+        A $U(0,1)$ variable has mean $1/2$ and variance $1/12$.
+      answer: |
+        $P(S > 26) \approx 1 - \Phi(1) \approx 0.159$.
+      solution: |
+        **The moments.** Each $X_i$ has mean $1/2$ and variance $1/12$, so $S$ has mean $48/2 = 24$ and variance $48/12 = 4$, a standard deviation of 2.
+
+        **The approximation.**
+
+        $$P(S > 26) \approx 1 - \Phi\left(\frac{26 - 24}{2}\right) = 1 - \Phi(1) \approx 0.1587$$
+
+        To three decimal places this is 0.159. No continuity correction applies, because $S$ is continuous.
+
+        **How good is it.** The exact value, from the Irwin-Hall distribution of a sum of uniforms, is about 0.1592. The uniform is symmetric with light tails, so the normal approximation is already excellent at $n = 48$.
+
+    - title: "Large-sample approximation to a chi-square tail"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [clt, chi-square]
+      problem: |
+        Let $W \sim \chi^2_{200}$. Which expression is the central limit approximation to $P(W > 230)$?
+      choices:
+        - '$1 - \Phi(1.5)$'
+        - '$1 - \Phi(30/\sqrt{200})$'
+        - '$1 - \Phi(3)$'
+        - '$\Phi(1.5)$'
+      correct: [A]
+      hint: |
+        $W$ is a sum of 200 squares of independent standard normals, each with mean 1 and variance 2.
+      answer: |
+        A. $W$ has mean 200 and standard deviation $\sqrt{400} = 20$, so $P(W > 230) \approx 1 - \Phi(1.5) \approx 0.067$.
+      solution: |
+        **The sum.** $W = \sum_{i=1}^{200} Z_i^2$ with $Z_i$ i.i.d. $N(0,1)$. Each $Z_i^2$ has mean 1 and variance $\mathbb{E}[Z^4] - 1 = 3 - 1 = 2$.
+
+        **The moments of $W$.** Mean 200, variance 400, standard deviation 20.
+
+        **The approximation.** $P(W > 230) \approx 1 - \Phi\big((230 - 200)/20\big) = 1 - \Phi(1.5) \approx 0.0668$, choice A. The exact chi-square tail is about 0.0716: the chi-square is right-skewed, so the normal curve understates its upper tail.
+
+        **The distractors.** B takes the variance of $W$ to be 200, the number of degrees of freedom. C uses a standard deviation of 10, which is $\sqrt{n/2}$ with $n = 200$ rather than the correct $\sqrt{2n} = 20$. D gives the lower tail.
+
+        The variance of a chi-square is twice its degrees of freedom, and forgetting the factor 2 is the most common error here.
+
+    - title: "Which scalings of a sum have a non-degenerate limit"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [clt, scaling, convergence-in-distribution]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean 0 and variance 1, and let $S_n = X_1 + \dots + X_n$. Which of the following converge in distribution to a limit that is not a point mass? Select all that apply.
+      choices:
+        - '$S_n/n$'
+        - '$S_n/\sqrt n$'
+        - '$S_n/n^{1/4}$'
+        - '$S_n^2/n$'
+      correct: [B, D]
+      hint: |
+        Write each quantity as a power of $n$ times $S_n/\sqrt n$.
+      answer: |
+        B and D: $S_n/\sqrt n \xrightarrow{d} N(0,1)$ and $S_n^2/n \xrightarrow{d} \chi^2_1$.
+      solution: |
+        Write $Z_n = S_n/\sqrt n$. The central limit theorem gives $Z_n \xrightarrow{d} Z \sim N(0,1)$.
+
+        **A: a point mass.** $S_n/n = \bar X_n \xrightarrow{p} 0$ by the weak law, so its limit is the point mass at 0.
+
+        **B: normal.** This is $Z_n$ itself.
+
+        **C: no limit.** $S_n/n^{1/4} = n^{1/4}Z_n$. For any $M > 0$ and any $\delta > 0$, once $Mn^{-1/4} < \delta$,
+
+        $$P\big(|n^{1/4}Z_n| \le M\big) = P\big(|Z_n| \le Mn^{-1/4}\big) \le P(|Z_n| \le \delta) \to 2\Phi(\delta) - 1$$
+
+        which is as small as you like. So the probability of any bounded interval tends to 0, and no distribution can be the limit.
+
+        **D: chi-square.** $S_n^2/n = Z_n^2$. For $x > 0$, $P(Z_n^2 \le x) = P(-\sqrt x \le Z_n \le \sqrt x) \to 2\Phi(\sqrt x) - 1 = P(Z^2 \le x)$, so $Z_n^2 \xrightarrow{d} Z^2 \sim \chi^2_1$.
+
+        The $\sqrt n$ scaling is the only power that balances the growth of the sum; a smaller power sends the limit to 0 and a larger one sends it to infinity.
+
+    - title: "Find the error in a standard error for a reciprocal"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [delta-method, standard-error]
+      problem: |
+        A cyclist records the time per kilometre on $n = 90$ training rides: $\bar x = 5$ minutes, $s = 3$ minutes. She wants the speed $\theta = 1/\mu$ in kilometres per minute and writes:
+
+        > "The estimate is $1/\bar x = 0.2$. The standard error of $\bar x$ is $3/\sqrt{90} = 0.316$, so the standard error of $1/\bar x$ is $1/0.316 = 3.16$."
+
+        Find the error, and give the correct approximate standard error.
+      hint: |
+        A standard error transforms through the derivative of the function, not through the function itself.
+      answer: |
+        Taking the reciprocal of a standard error is not a valid step. The delta method gives $\operatorname{SE}(1/\bar X) \approx s/(\bar x^2\sqrt n) = 0.316/25 \approx 0.0126$ kilometres per minute.
+      solution: |
+        **The error.** A standard error measures spread on the scale of the estimate. Applying $g(x) = 1/x$ to the standard error has no justification, and it gives a standard error of 3.16 for an estimate of 0.2, which would make the estimate worthless.
+
+        **The delta method.** For $g(\mu) = 1/\mu$, $g'(\mu) = -1/\mu^2$, which is non-zero. So
+
+        $$\operatorname{SE}\big(g(\bar X)\big) \approx |g'(\bar x)| \cdot \frac{s}{\sqrt n} = \frac{1}{25} \times \frac{3}{\sqrt{90}} = \frac{0.31623}{25} = 0.012649$$
+
+        **The answer.** The speed is $0.200 \pm 0.013$ kilometres per minute, about 12 kilometres per hour, give or take 0.8.
+
+        The derivative $1/\mu^2 = 1/25$ is what converts a spread in minutes per kilometre into a spread in kilometres per minute, and near $\mu = 5$ the reciprocal flattens the scale by that factor.
+
+    - title: "A log-scale interval for an exponential mean"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [delta-method, variance-stabilising, confidence-interval]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with mean $\theta$.
+
+        1. Find a function $g$ for which $\sqrt n\big(g(\bar X_n) - g(\theta)\big)$ has an asymptotic variance that does not depend on $\theta$.
+        2. With $n = 64$ and $\bar x = 2.5$, build an approximate 95% interval for $\theta$ through $g$, with $z_{0.025} = 1.96$.
+
+        Enter the upper endpoint of the interval for $\theta$, to two decimal places.
+      numeric:
+        value: 3.19
+        tolerance: 0.005
+      hint: |
+        The delta-method variance is $g'(\theta)^2\theta^2$; set it equal to 1.
+      answer: |
+        $g(\theta) = \log\theta$, and the interval is $\big(2.5e^{-0.245}, 2.5e^{0.245}\big) \approx (1.96, 3.19)$.
+      solution: |
+        **Choosing $g$.** The central limit theorem gives $\sqrt n(\bar X_n - \theta) \xrightarrow{d} N(0, \theta^2)$. The delta method gives asymptotic variance $g'(\theta)^2\theta^2$. Setting it to 1 gives $g'(\theta) = 1/\theta$, so $g(\theta) = \log\theta$, and
+
+        $$\sqrt n\big(\log\bar X_n - \log\theta\big) \xrightarrow{d} N(0, 1)$$
+
+        **The interval on the log scale.** $\log 2.5 \approx 0.91629$ and $1.96/\sqrt{64} = 0.245$, so the interval for $\log\theta$ is $(0.67129, 1.16129)$.
+
+        **Back to $\theta$.** The exponential is increasing, so
+
+        $$\big(e^{0.67129}, e^{1.16129}\big) \approx (1.957, 3.194)$$
+
+        The upper endpoint is 3.19 to two decimal places.
+
+        **A comparison.** The plug-in interval $2.5 \pm 1.96 \times 2.5/8 = 2.5 \pm 0.6125$, about $(1.89, 3.11)$, is symmetric about 2.5. The log-scale interval is shifted right, matching the right skew of $\bar X$ for exponential data.
+
+    - title: "When Chebyshev's weak law survives growing variances"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [weak-law, chebyshev-inequality, independence]
+      problem: |
+        Let $X_1, X_2, \dots$ be independent with $P(X_i = i^\alpha) = P(X_i = -i^\alpha) = 1/2$, for a fixed real $\alpha$.
+
+        1. Prove that $\bar X_n \xrightarrow{p} 0$ whenever $\alpha < 1/2$.
+        2. For $\alpha = 1/2$, compute $\operatorname{Var}(\bar X_n)$ exactly and explain why Chebyshev's inequality can no longer prove the weak law.
+      hint: |
+        Bound $\sum_{i=1}^n i^{2\alpha}$ by $n$ times its largest term.
+      answer: |
+        $\operatorname{Var}(\bar X_n) = n^{-2}\sum_{i \le n} i^{2\alpha} \le n^{2\alpha - 1}$ for $0 \le \alpha < 1/2$ (and $\le 1/n$ for $\alpha < 0$), which tends to 0. At $\alpha = 1/2$, $\operatorname{Var}(\bar X_n) = (n+1)/(2n) \to 1/2$, so the Chebyshev bound stays above $1/(2\varepsilon^2)$.
+      solution: |
+        **The moments.** Each $X_i$ has mean 0 and variance $i^{2\alpha}$. By independence,
+
+        $$\operatorname{Var}(\bar X_n) = \frac{1}{n^2}\sum_{i=1}^n i^{2\alpha}$$
+
+        **Part 1.** If $0 \le \alpha < 1/2$, every term satisfies $i^{2\alpha} \le n^{2\alpha}$, so the sum is at most $n^{1 + 2\alpha}$ and $\operatorname{Var}(\bar X_n) \le n^{2\alpha - 1} \to 0$. If $\alpha < 0$, every term is at most 1 and $\operatorname{Var}(\bar X_n) \le 1/n \to 0$. In both cases Chebyshev's inequality gives
+
+        $$P(|\bar X_n| \ge \varepsilon) \le \frac{\operatorname{Var}(\bar X_n)}{\varepsilon^2} \to 0$$
+
+        so $\bar X_n \xrightarrow{p} 0$. $\blacksquare$
+
+        **Part 2.** At $\alpha = 1/2$ the variances are $i$, and
+
+        $$\operatorname{Var}(\bar X_n) = \frac{1}{n^2}\cdot\frac{n(n+1)}{2} = \frac{n+1}{2n} \to \frac12$$
+
+        The Chebyshev bound $(n+1)/(2n\varepsilon^2)$ does not tend to 0, so the argument proves nothing. The failure is real, not a weakness of the bound: the postgraduate tier's Lindeberg-Feller theorem shows that here $\bar X_n \xrightarrow{d} N(0, 1/2)$, so $\bar X_n$ keeps a spread of order 1 and does not converge to 0.
+
+        The weak law needs the variance of the average to vanish, and for independent terms that happens exactly when the total variance grows more slowly than $n^2$.
+
+    - title: "The CLT for a symmetric random walk through its mgf"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [clt, mgf, random-walk, continuity-correction]
+      problem: |
+        Let $R_1, R_2, \dots$ be i.i.d. with $P(R_i = 1) = P(R_i = -1) = 1/2$, and let $S_n = R_1 + \dots + R_n$.
+
+        1. Show that the mgf of $R_i$ is $\cosh t$, and prove directly that $\big[\cosh(t/\sqrt n)\big]^n \to e^{t^2/2}$ for every real $t$. Conclude that $S_n/\sqrt n \xrightarrow{d} N(0,1)$.
+        2. $S_{100}$ takes only even values. Approximate $P(S_{100} \ge 20)$ with a continuity correction suited to that lattice, and compare with the exact value $0.0284$.
+      hint: |
+        Use $\cosh s = 1 + s^2/2 + O(s^4)$ and take logarithms.
+      answer: |
+        $n\log\cosh(t/\sqrt n) = t^2/2 + O(1/n) \to t^2/2$. With a boundary at 19, halfway between the possible values 18 and 20, $P(S_{100} \ge 20) \approx 1 - \Phi(1.9) \approx 0.0287$.
+      solution: |
+        **The mgf.** $M_R(t) = \tfrac12 e^t + \tfrac12 e^{-t} = \cosh t$, which exists for every $t$.
+
+        **The limit.** By independence, $S_n/\sqrt n$ has mgf $\big[\cosh(t/\sqrt n)\big]^n$. The series $\cosh s = 1 + s^2/2 + s^4/24 + \dots$ gives $\cosh s = 1 + s^2/2 + O(s^4)$, and $\log(1 + u) = u + O(u^2)$, so for fixed $t$,
+
+        $$n\log\cosh\frac{t}{\sqrt n} = n\left[\frac{t^2}{2n} + O\!\left(\frac{1}{n^2}\right)\right] = \frac{t^2}{2} + O\!\left(\frac1n\right) \to \frac{t^2}{2}$$
+
+        Exponentiating, the mgf tends to $e^{t^2/2}$, the mgf of $N(0,1)$. Pointwise convergence of mgfs to an mgf that exists near 0 gives $S_n/\sqrt n \xrightarrow{d} N(0,1)$. $\blacksquare$
+
+        **The lattice.** $S_{100} = 2H - 100$ with $H \sim \text{Binomial}(100, 1/2)$, so its values are $-100, -98, \dots, 100$, two apart. Its mean is 0 and its standard deviation is $\sqrt{100} = 10$. The event $S_{100} \ge 20$ starts at 20, and the next value below is 18, so the continuity-corrected boundary is 19:
+
+        $$P(S_{100} \ge 20) \approx 1 - \Phi\left(\frac{19 - 0}{10}\right) = 1 - \Phi(1.9) \approx 0.0287$$
+
+        The exact value is $P(H \ge 60) \approx 0.0284$. The usual correction of 0.5 would put the boundary at 19.5 and give $1 - \Phi(1.95) \approx 0.0256$, which is worse.
+
+        A continuity correction moves the boundary half a lattice step, and the step here is 2, not 1.
+
+    - title: "Equicorrelated measurements and the failure of the weak law"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [weak-law, independence, correlation]
+      problem: |
+        Readings $X_1, \dots, X_n$ from one instrument each have mean $\mu$ and variance $\sigma^2$, but every pair has correlation $\rho > 0$, because a shared calibration error enters every reading.
+
+        1. Find $\operatorname{Var}(\bar X_n)$ and its limit as $n \to \infty$.
+        2. For $\sigma = 1$, $\rho = 0.1$, and $n = 100$, compare the true standard error of $\bar X_n$ with the value $\sigma/\sqrt n$ that assumes independence.
+        3. Give a model in which $\bar X_n$ converges, but to a random variable rather than to $\mu$.
+      hint: |
+        $\operatorname{Var}(\sum_i X_i)$ has $n$ variance terms and $n(n-1)$ covariance terms.
+      answer: |
+        $\operatorname{Var}(\bar X_n) = \sigma^2/n + (n-1)\rho\sigma^2/n \to \rho\sigma^2$. At $n = 100$ the true standard error is $\sqrt{0.109} \approx 0.330$, not 0.1. With $X_i = \mu + \sigma(\sqrt\rho\,W + \sqrt{1-\rho}\,\varepsilon_i)$, $\bar X_n \to \mu + \sigma\sqrt\rho\,W$.
+      solution: |
+        **Part 1.** Each of the $n(n-1)$ ordered pairs $i \ne j$ contributes $\operatorname{Cov}(X_i, X_j) = \rho\sigma^2$, so
+
+        $$\operatorname{Var}(\bar X_n) = \frac{1}{n^2}\left[n\sigma^2 + n(n-1)\rho\sigma^2\right] = \frac{\sigma^2}{n} + \frac{(n-1)\rho\sigma^2}{n} \to \rho\sigma^2$$
+
+        The variance does not vanish, so the Chebyshev proof of the weak law fails.
+
+        **Part 2.** $\operatorname{Var}(\bar X_{100}) = 0.01 + 0.99 \times 0.1 = 0.109$, so the true standard error is $\sqrt{0.109} \approx 0.330$. The independence formula gives 0.1, an understatement by a factor of 3.3.
+
+        **Part 3.** Let $W, \varepsilon_1, \varepsilon_2, \dots$ be i.i.d. $N(0,1)$ and $X_i = \mu + \sigma\big(\sqrt\rho\,W + \sqrt{1 - \rho}\,\varepsilon_i\big)$. Each $X_i$ has variance $\sigma^2(\rho + 1 - \rho) = \sigma^2$, and $\operatorname{Cov}(X_i, X_j) = \sigma^2\rho$ for $i \ne j$. Then
+
+        $$\bar X_n = \mu + \sigma\sqrt\rho\,W + \sigma\sqrt{1-\rho}\,\bar\varepsilon_n \xrightarrow{p} \mu + \sigma\sqrt\rho\,W$$
+
+        because $\bar\varepsilon_n \xrightarrow{p} 0$. The shared calibration error $W$ never averages out.
+
+        **An edge case.** A negative common correlation is possible only when $\rho \ge -1/(n-1)$, since the variance of the sum must be non-negative, so for an infinite sequence the common correlation cannot be negative.
+
+        More readings from the same instrument shrink only the independent part of the error; to shrink the shared part you need independent instruments.
+
 postgrad:
   classwork:
     - title: "Convergence in probability and in mean without almost sure convergence"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [modes-of-convergence, borel-cantelli]
       problem: |
         Let $X_1, X_2, \dots$ be independent, with $X_n \sim \text{Bernoulli}(1/n)$.
 
@@ -221,6 +870,10 @@ postgrad:
         What separates the two cases is not the size of each $P(X_n \ne 0)$, which tends to 0 in both, but whether those probabilities are summable.
 
     - title: "Second-order delta method when the derivative vanishes"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [delta-method, second-order-delta]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. Bernoulli($p$) with sample proportion $\hat p$, and let $g(p) = p(1-p)$, the variance of one observation.
 
@@ -247,6 +900,10 @@ postgrad:
         At $p = 1/2$ the estimate of $p(1-p)$ converges at rate $n$ rather than $\sqrt n$, and it always falls below the true value $1/4$, so a symmetric interval built from the first-order formula would be wrong in both width and shape.
 
     - title: "Central limit theorem for the number of records via Lindeberg"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [lindeberg-feller, records, continuity-correction]
       problem: |
         In an i.i.d. sequence from a continuous distribution, call observation $k$ a record if it exceeds all earlier ones. Take as given that the record indicators $I_1, I_2, \dots$ are independent with $I_k \sim \text{Bernoulli}(1/k)$.
 
@@ -274,6 +931,11 @@ postgrad:
 
   homework:
     - title: "Which implications between modes of convergence hold"
+      type: msq
+      difficulty: 1
+      style: qual
+      topics: [modes-of-convergence, slutsky]
+      correct: [A, C]
       problem: |
         All random variables are defined on one probability space, and $c$ is a constant.
 
@@ -300,6 +962,10 @@ postgrad:
         Convergence in distribution is a statement about each marginal law alone, so it cannot determine the law of a sum, which depends on the joint behaviour; Slutsky escapes this only because a constant limit carries no dependence.
 
     - title: "A variance-stabilising transformation for a Poisson mean"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [delta-method, variance-stabilising, poisson]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. Poisson with mean $\lambda > 0$.
 
@@ -326,6 +992,10 @@ postgrad:
         The two intervals nearly agree at this sample size, but the transformed one is asymmetric about 9 and never extends below 0, which matters when $\lambda$ is small.
 
     - title: "Almost sure limit and asymptotic distribution of a geometric mean"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [strong-law, delta-method]
       problem: |
         Let $X_1, X_2, \dots$ be i.i.d. with density $f(x) = 2x$ on $0 < x < 1$, and let $G_n = \big(\prod_{i=1}^n X_i\big)^{1/n}$ be their geometric mean.
 
@@ -354,6 +1024,10 @@ postgrad:
         The limit is $e^{\mathbb{E}\log X} = e^{-1/2} \approx 0.607$, which is smaller than $\mathbb{E}[X] = 2/3$, as Jensen's inequality for the concave logarithm requires.
 
     - title: "Averages of Cauchy observations never settle"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [cauchy, characteristic-function, laws-of-large-numbers]
       problem: |
         Let $X_1, X_2, \dots$ be i.i.d. standard Cauchy, with density $1/[\pi(1 + x^2)]$ and characteristic function $\varphi(t) = e^{-|t|}$.
 
@@ -378,6 +1052,11 @@ postgrad:
         Averaging $n$ Cauchy observations gives exactly the spread of one, because the chance of a single enormous observation dominating the sum does not shrink as $n$ grows.
 
     - title: "Limit law of the maximum of exponential observations"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [extreme-values, convergence-in-distribution]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. $\text{Exponential}(\lambda = 1)$. As $n \to \infty$, $X_{(n)} - \log n$ converges in distribution. Which is its limiting cdf?
 
@@ -403,3 +1082,1420 @@ postgrad:
         **The numbers.** The limit is $\exp(-e^{-1}) \approx 0.6922$, and at $n = 50$ the exact value is $(1 - e^{-1}/50)^{50} \approx 0.6913$.
 
         The centring $\log n$ grows but the fluctuations do not, so the maximum of exponentials is predictable to within a few units no matter how large the sample.
+
+  practice:
+    - title: "Which implications among the four modes of convergence hold"
+      type: msq
+      difficulty: 1
+      style: qual
+      topics: [modes-of-convergence, lp-convergence]
+      problem: |
+        All random variables are defined on one probability space. Which statements are true? Select all that apply.
+      choices:
+        - 'If $X_n \to X$ almost surely, then $X_n \to X$ in $L^1$.'
+        - 'If $X_n \to X$ in $L^2$, then $X_n \to X$ in $L^1$.'
+        - 'If $X_n \xrightarrow{d} X$, then $X_n \xrightarrow{p} X$.'
+        - 'If $X_n \to X$ in $L^p$ for some $p \ge 1$, then $X_n \xrightarrow{p} X$.'
+      correct: [B, D]
+      hint: |
+        For A, put a large value on a small set; for C, use a symmetric $X$ and $-X$.
+      answer: |
+        B and D.
+      solution: |
+        **A is false.** On $[0, 1]$ with Lebesgue measure, let $X_n = n\,\mathbb{1}\{U \le 1/n\}$, where $U(\omega) = \omega$. For every $\omega > 0$, $X_n(\omega) = 0$ once $n > 1/\omega$, so $X_n \to 0$ almost surely. But $\mathbb{E}|X_n| = n \cdot (1/n) = 1$ for every $n$.
+
+        **B is true.** By the Cauchy-Schwarz inequality, $\mathbb{E}|X_n - X| \le \big(\mathbb{E}|X_n - X|^2\big)^{1/2} \to 0$.
+
+        **C is false.** Take $X \sim N(0,1)$ and $X_n = -X$. The laws agree, so $X_n \xrightarrow{d} X$, but $|X_n - X| = 2|X|$ never shrinks. The implication holds only when $X$ is a constant.
+
+        **D is true.** Markov's inequality applied to $|X_n - X|^p$ gives $P(|X_n - X| > \varepsilon) \le \mathbb{E}|X_n - X|^p/\varepsilon^p \to 0$.
+
+        Almost sure convergence and convergence in $L^1$ are not comparable: A shows the first without the second, and the sweeping-interval example of the chapter shows the second without the first.
+
+    - title: "The almost sure growth rate of exponential observations"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [borel-cantelli, almost-sure-convergence, extreme-values]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. $\text{Exponential}(1)$. You may use both Borel-Cantelli lemmas.
+
+        1. Prove that $\limsup_{n\to\infty} X_n/\log n = 1$ almost surely.
+        2. Show that $X_n/\log n \xrightarrow{p} 0$. What does the pair of results say about the two modes of convergence?
+      hint: |
+        $P(X_n > c\log n) = n^{-c}$, and $\sum_n n^{-c}$ is finite exactly when $c > 1$.
+      answer: |
+        For $c > 1$ the first lemma gives $X_n \le c\log n$ eventually; for $c = 1$ the second lemma, using independence, gives $X_n > \log n$ infinitely often. So the limsup is 1, while $P(X_n > \varepsilon\log n) = n^{-\varepsilon} \to 0$ gives convergence in probability to 0 without almost sure convergence.
+      solution: |
+        **The tail.** For $c > 0$ and $n \ge 2$, $P(X_n > c\log n) = e^{-c\log n} = n^{-c}$.
+
+        **Upper bound.** Fix $c > 1$. Then $\sum_n n^{-c} < \infty$, and the first Borel-Cantelli lemma gives $P(X_n > c\log n \text{ infinitely often}) = 0$. So almost surely $X_n/\log n \le c$ for all large $n$, and $\limsup X_n/\log n \le c$. Intersect these events over $c = 1 + 1/k$, $k = 1, 2, \dots$, a countable family of probability-one events: almost surely $\limsup X_n/\log n \le 1$.
+
+        **Lower bound.** With $c = 1$, $\sum_n n^{-1} = \infty$. The events $\{X_n > \log n\}$ are independent, so the second Borel-Cantelli lemma gives $P(X_n > \log n \text{ infinitely often}) = 1$. On that event $X_n/\log n > 1$ infinitely often, so $\limsup X_n/\log n \ge 1$.
+
+        Together, $\limsup X_n/\log n = 1$ almost surely. $\blacksquare$
+
+        **Part 2.** For $\varepsilon > 0$, $P(X_n/\log n > \varepsilon) = n^{-\varepsilon} \to 0$, and $X_n/\log n \ge 0$, so $X_n/\log n \xrightarrow{p} 0$. The sequence cannot converge almost surely to 0, because its limsup is 1 almost surely.
+
+        This is a natural example, with no constructed sets, of convergence in probability without almost sure convergence: each large value is individually unlikely, but the unlikely events are not summable, so they keep happening.
+
+    - title: "Why an almost sure limit of the mean forces a finite mean"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [strong-law, borel-cantelli, integrability]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. and suppose $\bar X_n \to \mu$ almost surely for some finite constant $\mu$. Prove that $\mathbb{E}|X_1| < \infty$. This is the "only if" half of Kolmogorov's strong law.
+      hint: |
+        Show first that $X_n/n \to 0$ almost surely, then apply the second Borel-Cantelli lemma to the events $\{|X_n| > n\}$.
+      answer: |
+        $X_n/n = \bar X_n - \frac{n-1}{n}\bar X_{n-1} \to 0$ almost surely, so $|X_n| > n$ only finitely often. The events are independent, so $\sum_n P(|X_1| > n) < \infty$, which gives $\mathbb{E}|X_1| \le 1 + \sum_{n \ge 1} P(|X_1| > n) < \infty$.
+      solution: |
+        **The last term is negligible.** Since $X_n = n\bar X_n - (n-1)\bar X_{n-1}$,
+
+        $$\frac{X_n}{n} = \bar X_n - \frac{n-1}{n}\bar X_{n-1} \to \mu - 1 \cdot \mu = 0$$
+
+        almost surely.
+
+        **Large values happen finitely often.** On the event where $X_n/n \to 0$, $|X_n| > n$ holds for only finitely many $n$. So $P(|X_n| > n \text{ infinitely often}) = 0$.
+
+        **Borel-Cantelli in reverse.** The events $\{|X_n| > n\}$ are independent. If $\sum_n P(|X_n| > n)$ were infinite, the second Borel-Cantelli lemma would give probability 1 to "infinitely often", a contradiction. So
+
+        $$\sum_{n=1}^\infty P(|X_1| > n) = \sum_{n=1}^\infty P(|X_n| > n) < \infty$$
+
+        using that the $X_n$ are identically distributed.
+
+        **From the series to the mean.** $\mathbb{E}|X_1| = \int_0^\infty P(|X_1| > t)\,dt$. On $[n, n+1)$ the integrand is at most $P(|X_1| > n)$, so
+
+        $$\mathbb{E}|X_1| \le \sum_{n=0}^\infty P(|X_1| > n) \le 1 + \sum_{n=1}^\infty P(|X_1| > n) < \infty$$
+
+        $\blacksquare$
+
+        Independence is used only in the second Borel-Cantelli lemma, and identical distribution only to turn $P(|X_n| > n)$ into a tail of one fixed law; the argument shows that a single observation of size comparable to $n$, recurring infinitely often, is exactly what an infinite mean produces.
+
+    - title: "A Berry-Esseen bound for a rare-event proportion"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [berry-esseen, bernoulli, rates]
+      problem: |
+        The Berry-Esseen theorem, in its usual form, bounds the Kolmogorov distance between the law of $\sqrt n(\bar X_n - \mu)/\sigma$ and $N(0,1)$ by $C\rho/(\sigma^3\sqrt n)$, where $\rho = \mathbb{E}|X_1 - \mu|^3$ is the centred third absolute moment. Take $C = 0.4748$.
+
+        For i.i.d. Bernoulli($p$) observations with $p = 0.1$ and $n = 900$, compute the bound. Give your answer to three decimal places.
+      numeric:
+        value: 0.043
+        tolerance: 0.0005
+      hint: |
+        $|X - p|$ equals $1 - p$ with probability $p$ and $p$ with probability $1 - p$.
+      answer: |
+        $\rho = p(1-p)\big[p^2 + (1-p)^2\big] = 0.0738$, $\sigma^3 = 0.027$, and the bound is $0.4748 \times 2.7333/30 \approx 0.043$.
+      solution: |
+        **The third absolute moment.**
+
+        $$\rho = p(1-p)^3 + (1-p)p^3 = p(1-p)\big[(1-p)^2 + p^2\big] = 0.09 \times 0.82 = 0.0738$$
+
+        **The standard deviation.** $\sigma^2 = p(1-p) = 0.09$, so $\sigma = 0.3$ and $\sigma^3 = 0.027$.
+
+        **The bound.** $\rho/\sigma^3 = 0.0738/0.027 = 2.7333$, and $\sqrt{900} = 30$, so
+
+        $$\frac{C\rho}{\sigma^3\sqrt n} = \frac{0.4748 \times 2.7333}{30} = 0.04326$$
+
+        which is 0.043 to three decimal places.
+
+        **How tight is it.** The actual Kolmogorov distance for this binomial count, computed exactly, is about 0.028. Much of it comes from the lattice: the count has standard deviation 9, so each jump of its cdf near the centre is about 0.044, and a continuous curve must miss by roughly half a jump.
+
+        The ratio $\rho/\sigma^3$ grows like $1/\sqrt{p}$ as $p \to 0$, so a rare-event proportion needs a much larger $n$ for the same accuracy: at $p = 0.01$ it is about 9.85, against 2.73 here.
+
+    - title: "A CLT for independent uniforms on widening intervals"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [lindeberg-feller, triangular-array, uniform]
+      problem: |
+        Let $X_1, X_2, \dots$ be independent with $X_k \sim U(-k, k)$, and let $S_n = X_1 + \dots + X_n$.
+
+        Find $s_n^2 = \operatorname{Var}(S_n)$ exactly, and prove that $S_n/s_n \xrightarrow{d} N(0, 1)$ by checking the Lindeberg condition.
+      hint: |
+        Every $|X_k|$ with $k \le n$ is at most $n$, and $s_n$ grows like $n^{3/2}$.
+      answer: |
+        $s_n^2 = \sum_{k=1}^n k^2/3 = n(n+1)(2n+1)/18$. Since $|X_k| \le n$ and $n/s_n \to 0$, the Lindeberg sum is 0 once $\varepsilon s_n > n$.
+      solution: |
+        **The variance.** $U(-k, k)$ has mean 0 and variance $(2k)^2/12 = k^2/3$. By independence,
+
+        $$s_n^2 = \frac13\sum_{k=1}^n k^2 = \frac{n(n+1)(2n+1)}{18}$$
+
+        **The ratio of scales.** $s_n^2 \ge 2n^3/18 = n^3/9$, so $n/s_n \le 3/\sqrt n \to 0$.
+
+        **The Lindeberg condition.** Fix $\varepsilon > 0$. For $k \le n$, $|X_k| \le k \le n$. Once $n$ is large enough that $3/\sqrt n < \varepsilon$, you have $n < \varepsilon s_n$, so every indicator $\mathbb{1}\{|X_k| > \varepsilon s_n\}$ is 0 and
+
+        $$\frac{1}{s_n^2}\sum_{k=1}^n \mathbb{E}\Big[X_k^2\,\mathbb{1}\{|X_k| > \varepsilon s_n\}\Big] = 0$$
+
+        for all such $n$. The Lindeberg-Feller theorem, applied to the triangular array $X_{n,k} = X_k$, gives $S_n/s_n \xrightarrow{d} N(0,1)$. $\blacksquare$
+
+        The terms are far from identically distributed, and the last one has variance $n^2/3$, but that is only a fraction $6n/[(n+1)(2n+1)] \approx 3/n$ of $s_n^2$; what matters is that no single term carries a non-vanishing share of the total variance.
+
+    - title: "Which statements about the Lindeberg condition are true"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [lindeberg-feller, lyapunov, triangular-array]
+      problem: |
+        For each $n$, let $X_{n,1}, \dots, X_{n,n}$ be independent with mean 0 and variances $\sigma_{n,k}^2$, and let $s_n^2 = \sum_k \sigma_{n,k}^2$. Which statements are true? Select all that apply.
+      choices:
+        - 'The Lindeberg condition implies $\max_{k \le n} \sigma_{n,k}^2/s_n^2 \to 0$.'
+        - 'The Lindeberg condition is necessary for $s_n^{-1}\sum_k X_{n,k} \xrightarrow{d} N(0,1)$ in every triangular array.'
+        - 'The Lindeberg condition can only hold when every $X_{n,k}$ has a finite third moment.'
+        - 'If $s_n^{-(2+\delta)}\sum_k \mathbb{E}|X_{n,k}|^{2+\delta} \to 0$ for some $\delta > 0$, the Lindeberg condition holds.'
+      correct: [A, D]
+      hint: |
+        Split each variance into the part on $\{|X_{n,k}| \le \varepsilon s_n\}$ and the part off it.
+      answer: |
+        A and D. B fails when a single dominant term is itself normal, and C fails because Lindeberg needs only second moments.
+      solution: |
+        Write $L_n(\varepsilon) = s_n^{-2}\sum_k \mathbb{E}\big[X_{n,k}^2\mathbb{1}\{|X_{n,k}| > \varepsilon s_n\}\big]$.
+
+        **A is true.** For each $k$,
+
+        $$\sigma_{n,k}^2 \le \varepsilon^2 s_n^2 + \mathbb{E}\big[X_{n,k}^2\mathbb{1}\{|X_{n,k}| > \varepsilon s_n\}\big] \le \varepsilon^2 s_n^2 + s_n^2 L_n(\varepsilon)$$
+
+        So $\max_k \sigma_{n,k}^2/s_n^2 \le \varepsilon^2 + L_n(\varepsilon)$, whose limsup is at most $\varepsilon^2$. Since $\varepsilon$ is arbitrary, the maximum share tends to 0.
+
+        **B is false.** Let $X_{n,1} \sim N(0, n-1)$ and $X_{n,2}, \dots, X_{n,n}$ i.i.d. with mean 0 and variance 1, all independent. Then $s_n^2 = 2(n-1)$, and $X_{n,1}$ carries half the variance, so A's conclusion fails and hence Lindeberg fails. Yet $X_{n,1}/s_n \sim N(0, 1/2)$ exactly and the rest converges to $N(0, 1/2)$ by the classical theorem, so the standardised sum converges to $N(0,1)$. Feller's converse makes Lindeberg necessary only when the maximum share of variance tends to 0.
+
+        **C is false.** The i.i.d. case with finite variance satisfies Lindeberg by dominated convergence, even when the third moment is infinite, such as for a $t_3$ population.
+
+        **D is true.** This is Lyapunov's condition. On $\{|x| > \varepsilon s_n\}$, $x^2 \le |x|^{2+\delta}/(\varepsilon s_n)^\delta$, so
+
+        $$L_n(\varepsilon) \le \frac{1}{\varepsilon^\delta s_n^{2+\delta}}\sum_k \mathbb{E}|X_{n,k}|^{2+\delta} \to 0$$
+
+        Lyapunov's condition is the one people check in practice because it needs only moments, but it asks for more moments than the theorem needs.
+
+    - title: "A second-order limit for one minus the cosine of a mean"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [second-order-delta, chi-square, slutsky]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean 0 and variance 2. Find
+
+        $$\lim_{n \to \infty} P\Big(n\big(1 - \cos\bar X_n\big) > 1\Big)$$
+
+        Give your answer to three decimal places.
+      numeric:
+        value: 0.317
+        tolerance: 0.0005
+      hint: |
+        The first derivative of $1 - \cos x$ vanishes at 0, so expand to second order.
+      answer: |
+        $n(1 - \cos\bar X_n) \xrightarrow{d} \chi^2_1$, so the limit is $P(\chi^2_1 > 1) = 2\big(1 - \Phi(1)\big) \approx 0.317$.
+      solution: |
+        **Why first order fails.** With $g(x) = 1 - \cos x$, $g'(0) = \sin 0 = 0$, so the ordinary delta method gives a degenerate limit for $\sqrt n\,g(\bar X_n)$.
+
+        **A factorisation.** Let $h(x) = (1 - \cos x)/x^2$ for $x \ne 0$ and $h(0) = 1/2$. Then $h$ is continuous, and
+
+        $$n\big(1 - \cos\bar X_n\big) = \big(\sqrt n\,\bar X_n\big)^2\,h(\bar X_n)$$
+
+        **The two pieces.** The central limit theorem gives $\sqrt n\,\bar X_n \xrightarrow{d} N(0, 2)$, so by continuous mapping $(\sqrt n\,\bar X_n)^2 \xrightarrow{d} 2\chi^2_1$. The weak law gives $\bar X_n \xrightarrow{p} 0$, and continuity of $h$ gives $h(\bar X_n) \xrightarrow{p} 1/2$.
+
+        **Slutsky.** The product converges in distribution to $\tfrac12 \cdot 2\chi^2_1 = \chi^2_1$. This matches the general formula $\tfrac12 g''(0)\sigma^2\chi^2_1$ with $g''(0) = \cos 0 = 1$ and $\sigma^2 = 2$.
+
+        **The probability.** $\chi^2_1$ is continuous, so
+
+        $$P\Big(n\big(1 - \cos\bar X_n\big) > 1\Big) \to P(Z^2 > 1) = 2\big(1 - \Phi(1)\big) \approx 0.3173$$
+
+        which is 0.317 to three decimal places.
+
+        The factor $h$ makes the second-order expansion rigorous without a remainder estimate: the whole Taylor tail is folded into a continuous function evaluated at a point that converges to 0.
+
+    - title: "Continuous mapping fails at a discontinuity that carries mass"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [continuous-mapping, convergence-in-distribution]
+      problem: |
+        Let $g(x) = \mathbb{1}\{x > 0\}$.
+
+        1. Let $X_n = 1/n$. Show that $X_n \to 0$ but $g(X_n)$ does not converge to $g(0)$.
+        2. Let $Z \sim N(0, 1)$ and $Y_n = Z + 1/n$. Show that $g(Y_n) \xrightarrow{d} g(Z)$.
+        3. Explain the difference using the hypothesis of the continuous mapping theorem.
+      hint: |
+        Ask how much probability the limit law puts on the point where $g$ jumps.
+      answer: |
+        In part 1, $g(X_n) = 1$ for every $n$ while $g(0) = 0$. In part 2, $g(Y_n) \to g(Z)$ except on $\{Z = 0\}$, which has probability 0. The theorem needs $g$ continuous on a set of probability 1 under the limit law, which fails for the point mass at 0 and holds for $N(0,1)$.
+      solution: |
+        **Part 1.** $X_n = 1/n > 0$, so $g(X_n) = 1$ for every $n$. The limit $X = 0$ has $g(0) = 0$. As constants, $X_n \to 0$ in every mode, but $g(X_n) = 1$ does not converge to 0 in any mode.
+
+        **Part 2.** If $Z(\omega) > 0$, then $Y_n(\omega) > 0$ and $g(Y_n) = 1 = g(Z)$. If $Z(\omega) < 0$, then $Y_n(\omega) < 0$ once $n > 1/|Z(\omega)|$, so $g(Y_n) \to 0 = g(Z)$. The only exception is $\{Z = 0\}$, which has probability 0. So $g(Y_n) \to g(Z)$ almost surely, hence in distribution; both limits are Bernoulli(1/2).
+
+        **Part 3.** $g$ is discontinuous only at 0. The continuous mapping theorem asks that the set of discontinuities carry probability 0 under the limit law. The point mass at 0 puts all its mass there, so the theorem does not apply in part 1. The law $N(0,1)$ puts no mass at 0, so it applies in part 2.
+
+        This is why continuous mapping handles indicators of events such as $\{T_n > c\}$ for a test statistic with a continuous limit, but not when the limit sits exactly on the cut-off.
+
+    - title: "The asymptotic distribution of the sample variance"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [sample-variance, clt, slutsky]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$, variance $\sigma^2$, and finite fourth central moment $\mu_4 = \mathbb{E}[(X_1 - \mu)^4]$.
+
+        1. Prove that $\sqrt n\big(S_n^2 - \sigma^2\big) \xrightarrow{d} N(0, \mu_4 - \sigma^4)$.
+        2. Evaluate the asymptotic variance for a normal population and for an $\text{Exponential}(1)$ population.
+        3. Name a population for which the limit is the point mass at 0, and say why.
+      hint: |
+        Write $S_n^2$ through $\frac1n\sum_i (X_i - \mu)^2$ and $(\bar X_n - \mu)^2$, and show that $\sqrt n(\bar X_n - \mu)^2 \xrightarrow{p} 0$.
+      answer: |
+        The main term is a sample mean of $(X_i - \mu)^2$, which has variance $\mu_4 - \sigma^4$; the correction terms vanish by Slutsky. The asymptotic variance is $2\sigma^4$ for a normal population and $9 - 1 = 8$ for $\text{Exponential}(1)$. It is 0 when $(X - \mu)^2$ is constant, as for $P(X = \mu \pm c) = 1/2$.
+      solution: |
+        **The decomposition.** With $A_n = n^{-1}\sum_i (X_i - \mu)^2$,
+
+        $$S_n^2 = \frac{n}{n-1}\Big[A_n - (\bar X_n - \mu)^2\Big]$$
+
+        so
+
+        $$\sqrt n\big(S_n^2 - \sigma^2\big) = \frac{n}{n-1}\Big[\sqrt n(A_n - \sigma^2) - \sqrt n(\bar X_n - \mu)^2\Big] + \frac{\sqrt n\,\sigma^2}{n-1}$$
+
+        **The main term.** The variables $(X_i - \mu)^2$ are i.i.d. with mean $\sigma^2$ and variance $\mu_4 - \sigma^4 < \infty$. The central limit theorem gives $\sqrt n(A_n - \sigma^2) \xrightarrow{d} N(0, \mu_4 - \sigma^4)$.
+
+        **The correction terms.** $\sqrt n(\bar X_n - \mu)^2 = \big[\sqrt n(\bar X_n - \mu)\big](\bar X_n - \mu)$. The first factor converges in distribution to $N(0, \sigma^2)$ and the second converges in probability to 0, so by Slutsky the product converges in distribution to 0, hence in probability to 0. The deterministic terms satisfy $n/(n-1) \to 1$ and $\sqrt n\,\sigma^2/(n-1) \to 0$.
+
+        **Assembly.** Slutsky's theorem combines the pieces: $\sqrt n(S_n^2 - \sigma^2) \xrightarrow{d} N(0, \mu_4 - \sigma^4)$. $\blacksquare$
+
+        **Part 2.** For a normal population $\mu_4 = 3\sigma^4$, so the variance is $2\sigma^4$. For $\text{Exponential}(1)$, $\sigma^2 = 1$ and $\mu_4 = 9$, so the variance is 8, four times the normal value with the same $\sigma$.
+
+        **Part 3.** $\mu_4 - \sigma^4 = \operatorname{Var}\big((X - \mu)^2\big)$, which is 0 exactly when $(X - \mu)^2$ is constant, that is, when $X = \mu \pm c$. For $P(X = \mu + c) = P(X = \mu - c) = 1/2$, $A_n = c^2$ exactly and all the fluctuation of $S_n^2$ comes from $(\bar X_n - \mu)^2$, which is of order $1/n$, so the $\sqrt n$ limit is the point mass at 0.
+
+        Normal-theory intervals for $\sigma^2$ use $2\sigma^4$; for a heavy-tailed population $\mu_4$ is much larger, and those intervals are far too narrow.
+
+    - title: "The sample size a Berry-Esseen guarantee needs"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [berry-esseen, exponential, sample-size]
+      problem: |
+        For i.i.d. $\text{Exponential}(1)$ data, use the Berry-Esseen bound $C\rho/(\sigma^3\sqrt n)$ with $C = 0.4748$ and $\rho = \mathbb{E}|X_1 - \mu|^3$.
+
+        1. Show that $\rho = 12/e - 2$.
+        2. Find the smallest $n$ for which the bound guarantees a Kolmogorov distance of at most 0.02.
+
+        Keep at least six significant figures until the last step, and enter $n$ as a whole number.
+      numeric:
+        value: 3286
+        tolerance: 0
+      hint: |
+        Split $\int_0^\infty |x - 1|^3 e^{-x}\,dx$ at $x = 1$ and use $\int_0^\infty (x - 1)^3 e^{-x}\,dx = 2$.
+      answer: |
+        $\rho = 12/e - 2 \approx 2.414553$, and $n \ge (0.4748\rho/0.02)^2 \approx 3285.75$, so $n = 3286$.
+      solution: |
+        **The third central moment.** With $\mu = 1$, $\mathbb{E}[(X - 1)^3] = \mathbb{E}X^3 - 3\mathbb{E}X^2 + 3\mathbb{E}X - 1 = 6 - 6 + 3 - 1 = 2$.
+
+        **The absolute moment.** $|x - 1|^3 = (x - 1)^3 + 2(1 - x)^3$ for $x < 1$, and $|x - 1|^3 = (x-1)^3$ for $x \ge 1$. So
+
+        $$\rho = 2 + 2\int_0^1 (1 - x)^3 e^{-x}\,dx$$
+
+        Substituting $u = 1 - x$, $\int_0^1 u^3 e^{u - 1}\,du = e^{-1}\int_0^1 u^3 e^u\,du$. Repeated integration by parts gives $\int_0^1 u^3 e^u\,du = \big[e^u(u^3 - 3u^2 + 6u - 6)\big]_0^1 = -2e + 6$. So
+
+        $$\rho = 2 + 2e^{-1}(6 - 2e) = 2 + \frac{12}{e} - 4 = \frac{12}{e} - 2 \approx 2.414553$$
+
+        **The sample size.** $\sigma = 1$, so the bound is $0.4748\rho/\sqrt n \le 0.02$ when
+
+        $$n \ge \left(\frac{0.4748 \times 2.414553}{0.02}\right)^2 = (57.3215)^2 \approx 3285.75$$
+
+        The smallest whole number is 3286. The margin is comfortable: rounding $\rho$ to 2.41455 or to 2.4146 still gives 3286.
+
+        **Against reality.** The actual Kolmogorov distance for the standardised mean of exponential data is about $0.133/\sqrt n$, already below 0.02 near $n = 45$. The bound is a guarantee over every population with this $\rho/\sigma^3$, and that generality costs a factor of about 74 in sample size here.
+
+    - title: "Averages of a symmetric Pareto population with tail index 3/2"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [stable-laws, strong-law, heavy-tails]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with density $f(x) = \tfrac34|x|^{-5/2}$ for $|x| > 1$ and $f(x) = 0$ otherwise, so that $P(|X_1| > x) = x^{-3/2}$ for $x \ge 1$. Let $S_n = X_1 + \dots + X_n$. Which statements are true? Select all that apply.
+      choices:
+        - '$\sqrt n\,\bar X_n$ converges in distribution to a normal law.'
+        - '$\bar X_n \to 0$ almost surely.'
+        - '$n^{1/3}\bar X_n$ converges in distribution to a non-degenerate law that is not normal.'
+        - '$\operatorname{Var}(X_1)$ is finite, because the density decays faster than $|x|^{-2}$.'
+      correct: [B, C]
+      hint: |
+        Compute $\mathbb{E}|X_1|$ and $\mathbb{E}[X_1^2]$, and recall the $n^{1/\alpha}$ scaling for tail index $\alpha$.
+      answer: |
+        B and C. The mean exists and is 0, so the strong law applies; the variance is infinite, and $S_n/n^{2/3} = n^{1/3}\bar X_n$ converges to a symmetric $3/2$-stable law.
+      solution: |
+        **The density integrates to 1.** $2\int_1^\infty \tfrac34 x^{-5/2}\,dx = \tfrac32 \cdot \tfrac23 = 1$.
+
+        **A is false.** With infinite variance there is no normal limit for $\sqrt n\,\bar X_n = S_n/\sqrt n$. For tail index $\alpha$, $S_n$ grows like $n^{1/\alpha}$, which here is $n^{2/3}$, faster than $\sqrt n$, so $S_n/\sqrt n$ spreads out without limit.
+
+        **B is true.** $\mathbb{E}|X_1| = 2\int_1^\infty \tfrac34 x^{-3/2}\,dx = \tfrac32 \cdot 2 = 3 < \infty$, and the density is symmetric, so $\mathbb{E}X_1 = 0$. Kolmogorov's strong law gives $\bar X_n \to 0$ almost surely.
+
+        **C is true.** The tail is exactly $x^{-\alpha}$ with $\alpha = 3/2 \in (0, 2)$, and the law is symmetric with mean 0, so $S_n/n^{1/\alpha} = S_n/n^{2/3}$ converges in distribution to a symmetric $\alpha$-stable law, which is non-degenerate and not normal. Since $n^{1/3}\bar X_n = S_n/n^{2/3}$, the statement holds.
+
+        **D is false.** $\mathbb{E}X_1^2 = 2\int_1^\infty \tfrac34 x^{-1/2}\,dx = \infty$. A density decaying like $|x|^{-5/2}$ decays faster than $|x|^{-2}$, but a finite variance needs $x^2 f(x)$ to be integrable, which requires decay faster than $|x|^{-3}$.
+
+        So $\bar X_n$ still settles at 0, but at the rate $n^{-1/3}$ rather than $n^{-1/2}$: a finite mean buys the law of large numbers, and only a finite variance buys the $\sqrt n$ rate and the normal shape.
+
+    - title: "Reading the convergence rate off a table of Kolmogorov distances"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [berry-esseen, rates, data-interpretation]
+      problem: |
+        For i.i.d. $\text{Exponential}(1)$ data, the sum $S_n$ is exactly $\text{Gamma}(n, 1)$, so the Kolmogorov distance $D_n = \sup_x \big|P\big((S_n - n)/\sqrt n \le x\big) - \Phi(x)\big|$ can be computed exactly. The table gives the values, with the Berry-Esseen bound $0.4748\rho/\sqrt n$ where $\rho = 12/e - 2$.
+
+        | $n$ | $D_n$ | Berry-Esseen bound |
+        |---|---|---|
+        | 10 | 0.0421 | 0.3625 |
+        | 40 | 0.0210 | 0.1813 |
+        | 160 | 0.0105 | 0.0906 |
+        | 640 | 0.0053 | 0.0453 |
+
+        1. Estimate the exponent $b$ in $D_n \approx c\,n^{-b}$, and the constant $c$.
+        2. Does the bound get the rate right? By what factor is it loose?
+        3. Using your fitted $c$, estimate the $n$ at which $D_n$ reaches 0.02, and compare it with the $n$ at which the bound reaches 0.02.
+      hint: |
+        Each row multiplies $n$ by 4; look at what happens to $D_n$.
+      answer: |
+        $D_n$ halves each time $n$ quadruples, so $b = 1/2$ and $c \approx 0.133$. The bound has the right rate but is about 8.6 times too large. $D_n = 0.02$ near $n \approx 44$, against about 3,290 for the bound.
+      solution: |
+        **Part 1.** Each step multiplies $n$ by 4 and divides $D_n$ by about 2: $0.0421/0.0210 \approx 2.00$, $0.0210/0.0105 = 2.00$, $0.0105/0.0053 \approx 1.98$. Over the whole table, $\log(0.0421/0.0053)/\log 64 \approx 0.498$, so $b = 1/2$. Then $c = D_n\sqrt n$: $0.0421\sqrt{10} \approx 0.133$, $0.0210\sqrt{40} \approx 0.133$, $0.0105\sqrt{160} \approx 0.133$, $0.0053\sqrt{640} \approx 0.134$. So $c \approx 0.133$.
+
+        **Part 2.** The bound is $1.1464/\sqrt n$, also of order $n^{-1/2}$, so the rate is right. The ratio is $1.1464/0.133 \approx 8.6$ at every $n$.
+
+        **Part 3.** $0.133/\sqrt n = 0.02$ gives $n = (6.65)^2 \approx 44$. The bound gives $n = (1.1464/0.02)^2 = (57.32)^2 \approx 3{,}286$. The guaranteed sample size is about 74 times the one that actually suffices, and the factor $8.6^2 \approx 74$ is the same for every target distance, because both sample sizes scale as the inverse square of the target.
+
+        **Where the constant comes from.** A one-term Edgeworth expansion, beyond this chapter, gives $D_n \approx \gamma/(6\sqrt{2\pi n})$ for a population with skewness $\gamma$. The exponential has $\gamma = 2$, so the prediction is $0.1330/\sqrt n$, matching the table.
+
+        The Berry-Esseen theorem is sharp as a statement about the rate over all distributions, but for any one smooth distribution it is loose, and it should be read as "order $n^{-1/2}$, driven by skewness", not as an estimate of the error.
+
+    - title: "Almost sure convergence with no integrable dominating function"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [almost-sure-convergence, lp-convergence, dominated-convergence]
+      problem: |
+        Let $U \sim U(0, 1)$ and $X_n = n\,\mathbb{1}\{U \le 1/n\}$.
+
+        1. Prove that $X_n \to 0$ almost surely, and that $\mathbb{E}X_n = 1$ for every $n$.
+        2. Prove that $\sup_n X_n$ is not integrable, so dominated convergence cannot apply.
+      hint: |
+        $\sup_n X_n$ is the largest $n$ with $n \le 1/U$.
+      answer: |
+        For $U > 0$, $X_n = 0$ once $n > 1/U$, and $\mathbb{E}X_n = n \cdot (1/n) = 1$. The supremum is $\lfloor 1/U \rfloor$, and $\mathbb{E}\lfloor 1/U \rfloor = \sum_{k \ge 1} P(U \le 1/k) = \sum_k 1/k = \infty$.
+      solution: |
+        **Almost sure convergence.** On $\{U > 0\}$, which has probability 1, $X_n = 0$ for every $n > 1/U$, so $X_n \to 0$.
+
+        **The means.** $\mathbb{E}X_n = n\,P(U \le 1/n) = n \cdot \tfrac1n = 1$. So $X_n \to 0$ almost surely but not in $L^1$.
+
+        **The supremum.** $X_n = n$ when $n \le 1/U$ and 0 otherwise, so $\sup_n X_n = \lfloor 1/U \rfloor$. For a non-negative integer variable, $\mathbb{E}Y = \sum_{k \ge 1} P(Y \ge k)$, and $\lfloor 1/U \rfloor \ge k$ exactly when $U \le 1/k$. So
+
+        $$\mathbb{E}\Big[\sup_n X_n\Big] = \sum_{k=1}^\infty P(U \le 1/k) = \sum_{k=1}^\infty \frac1k = \infty$$
+
+        Any $Y$ with $|X_n| \le Y$ for all $n$ has $Y \ge \sup_n X_n$, so no integrable dominating function exists. $\blacksquare$
+
+        Dominated convergence would force $\mathbb{E}X_n \to 0$; its failure here shows the domination hypothesis is doing real work, not tidying.
+
+    - title: "The right rate when the first two derivatives vanish"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [delta-method, higher-order-delta, rates]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean 1 and variance 2, and let $g(x) = (x - 1)^3$. For which sequence $a_n$ does $a_n\big(g(\bar X_n) - g(1)\big)$ converge in distribution to a non-degenerate limit?
+      choices:
+        - '$a_n = \sqrt n$'
+        - '$a_n = n$'
+        - '$a_n = n^{3/2}$'
+        - '$a_n = n^3$'
+      correct: [C]
+      hint: |
+        $g(\bar X_n) - g(1) = (\bar X_n - 1)^3$ exactly.
+      answer: |
+        C. $n^{3/2}(\bar X_n - 1)^3 = \big(\sqrt n(\bar X_n - 1)\big)^3 \xrightarrow{d} (\sqrt2\,Z)^3 = 2\sqrt2\,Z^3$ with $Z \sim N(0, 1)$.
+      solution: |
+        **An exact identity.** $g(1) = 0$, so $g(\bar X_n) - g(1) = (\bar X_n - 1)^3$.
+
+        **The central limit theorem.** $W_n = \sqrt n(\bar X_n - 1) \xrightarrow{d} \sqrt2\,Z$.
+
+        **The right power.** $a_n(\bar X_n - 1)^3 = a_n n^{-3/2}W_n^3$. By continuous mapping, $W_n^3 \xrightarrow{d} 2\sqrt2\,Z^3$, a non-degenerate law. So the scaling must be $a_n = n^{3/2}$, choice C.
+
+        **The distractors.** With $a_n = \sqrt n$ or $n$, the factor $a_n n^{-3/2}$ tends to 0, and Slutsky sends the product to the point mass at 0; these are the first-order and second-order delta-method habits. With $a_n = n^3$, the factor is $n^{3/2} \to \infty$, and the product has no limit.
+
+        The general pattern: if the first $k - 1$ derivatives of $g$ vanish at $\theta$ and the $k$-th does not, the rate is $n^{k/2}$ and the limit is a multiple of $Z^k$.
+
+    - title: "When a binomial triangular array is asymptotically normal"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [lindeberg-feller, binomial, poisson-limit]
+      problem: |
+        For each $n$, let $X_n \sim \text{Binomial}(n, p_n)$ with $0 < p_n < 1$, and write $v_n = np_n(1 - p_n)$.
+
+        1. Prove that if $v_n \to \infty$, then $(X_n - np_n)/\sqrt{v_n} \xrightarrow{d} N(0, 1)$.
+        2. Suppose instead $np_n \to \lambda \in (0, \infty)$. What is the limit of $(X_n - np_n)/\sqrt{v_n}$, and why does part 1 not apply?
+      hint: |
+        Represent $X_n$ as a sum of $n$ independent Bernoulli($p_n$) terms, each within 1 of its mean.
+      answer: |
+        Centred Bernoulli terms are bounded by 1, so the Lindeberg sum is 0 once $\varepsilon\sqrt{v_n} > 1$. If $np_n \to \lambda$, then $X_n \xrightarrow{d} \text{Poisson}(\lambda)$ and the standardised count tends to $(P - \lambda)/\sqrt\lambda$ with $P \sim \text{Poisson}(\lambda)$, which is not normal, because $v_n \to \lambda$ stays bounded.
+      solution: |
+        **Part 1.** Write $X_n = \sum_{k=1}^n B_{n,k}$ with $B_{n,k}$ i.i.d. Bernoulli($p_n$) within row $n$, and $Y_{n,k} = B_{n,k} - p_n$. These have mean 0, variance $p_n(1 - p_n)$, and $|Y_{n,k}| \le 1$, and $s_n^2 = v_n$.
+
+        Fix $\varepsilon > 0$. Once $\varepsilon\sqrt{v_n} > 1$, which happens for all large $n$ because $v_n \to \infty$, every indicator $\mathbb{1}\{|Y_{n,k}| > \varepsilon s_n\}$ is 0, so the Lindeberg sum is 0. The Lindeberg-Feller theorem gives $(X_n - np_n)/\sqrt{v_n} \xrightarrow{d} N(0,1)$. $\blacksquare$
+
+        **Part 2.** If $np_n \to \lambda$, then $p_n \to 0$ and $v_n \to \lambda$. The pmf satisfies
+
+        $$P(X_n = k) = \binom nk p_n^k(1 - p_n)^{n-k} \to e^{-\lambda}\frac{\lambda^k}{k!}$$
+
+        for each $k$, so $X_n \xrightarrow{d} P \sim \text{Poisson}(\lambda)$. By Slutsky, $(X_n - np_n)/\sqrt{v_n} \xrightarrow{d} (P - \lambda)/\sqrt\lambda$, a discrete, skewed law.
+
+        Part 1's argument fails because $s_n = \sqrt{v_n}$ stays bounded, so $\varepsilon s_n > 1$ never holds for small $\varepsilon$. A single success is then a non-negligible share of the total variance, and the Lindeberg sum does not vanish.
+
+        The rule of thumb "$np$ and $n(1-p)$ both at least 5" is a finite-sample version of the condition $v_n \to \infty$.
+
+    - title: "A weighted sum of signs whose limit is uniform, not normal"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [lindeberg-feller, characteristic-function, counterexample]
+      problem: |
+        Let $R_1, R_2, \dots$ be i.i.d. with $P(R_i = 1) = P(R_i = -1) = 1/2$, and let $T_n = \sum_{i=1}^n 2^{-i}R_i$.
+
+        1. Prove that $T_n \xrightarrow{d} U(-1, 1)$.
+        2. Find $s_n^2 = \operatorname{Var}(T_n)$ and show that the Lindeberg condition fails for the array $X_{n,i} = 2^{-i}R_i$.
+        3. Identify the limit of $T_n/s_n$, and explain why it is not normal even though $T_n$ is a sum of $n$ independent terms.
+      hint: |
+        Use $\sin 2x = 2\sin x\cos x$ to telescope the product $\prod_{i=1}^n \cos(t/2^i)$.
+      answer: |
+        $\varphi_{T_n}(t) = \prod_{i=1}^n\cos(t/2^i) = \sin t/\big(2^n\sin(t/2^n)\big) \to \sin t/t$, the characteristic function of $U(-1,1)$. $s_n^2 = (1 - 4^{-n})/3 \to 1/3$, and the first term alone carries a share of variance tending to $3/4$, so Lindeberg fails. $T_n/s_n \xrightarrow{d} U(-\sqrt3, \sqrt3)$.
+      solution: |
+        **Part 1.** $R_i$ has characteristic function $\cos t$, so by independence $\varphi_{T_n}(t) = \prod_{i=1}^n \cos(t/2^i)$. Multiply by $\sin(t/2^n)$ and apply $\sin 2x = 2\sin x\cos x$ repeatedly, starting from the smallest angle:
+
+        $$\sin\frac{t}{2^n}\prod_{i=1}^n \cos\frac{t}{2^i} = \frac{1}{2^n}\sin t$$
+
+        So for $t \ne 0$ and $n$ large enough that $\sin(t/2^n) \ne 0$,
+
+        $$\varphi_{T_n}(t) = \frac{\sin t}{2^n\sin(t/2^n)} \to \frac{\sin t}{t}$$
+
+        because $2^n\sin(t/2^n) \to t$. At $t = 0$ both sides equal 1. The limit $\sin t/t$ is the characteristic function of $U(-1,1)$, and Lévy's continuity theorem gives $T_n \xrightarrow{d} U(-1, 1)$.
+
+        **Part 2.** $\operatorname{Var}(2^{-i}R_i) = 4^{-i}$, so
+
+        $$s_n^2 = \sum_{i=1}^n 4^{-i} = \frac{1 - 4^{-n}}{3} \to \frac13$$
+
+        The first term's share is $\sigma_{n,1}^2/s_n^2 = \tfrac14 \cdot 3/(1 - 4^{-n}) \to 3/4$, which does not tend to 0. Lindeberg implies that the maximum share tends to 0, so the condition fails. Directly: $s_n^2 < 1/3$, so for $\varepsilon < \sqrt3/2$ the first term, $|X_{n,1}| = 1/2$, always exceeds $\varepsilon s_n$, and it alone contributes $\tfrac14/s_n^2 > 3/4$ to the Lindeberg sum.
+
+        **Part 3.** $s_n \to 1/\sqrt3$, so by Slutsky $T_n/s_n \xrightarrow{d} \sqrt3\,U$ with $U \sim U(-1,1)$, which is $U(-\sqrt3, \sqrt3)$, with mean 0 and variance 1 but a flat shape.
+
+        The terms shrink geometrically, so the first few carry almost all of the variance. A sum dominated by a fixed number of terms keeps their shape; the central limit theorem needs many terms, each negligible, and that is what Lindeberg's condition says.
+
+    - title: "An almost sure limit for a ratio of power sums"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [strong-law, continuous-mapping]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with density $f(x) = 3x^2$ on $0 < x < 1$. Find the almost sure limit of
+
+        $$\frac{\sum_{i=1}^n X_i^2}{\sum_{i=1}^n X_i}$$
+
+        Give your answer to two decimal places.
+      numeric:
+        value: 0.8
+        tolerance: 0.005
+      hint: |
+        Divide the numerator and the denominator by $n$ and apply the strong law to each.
+      answer: |
+        The ratio tends to $\mathbb{E}[X^2]/\mathbb{E}[X] = (3/5)/(3/4) = 0.80$ almost surely.
+      solution: |
+        **The moments.** $\mathbb{E}X = \int_0^1 3x^3\,dx = 3/4$ and $\mathbb{E}X^2 = \int_0^1 3x^4\,dx = 3/5$. Both are finite, since $0 < X < 1$.
+
+        **The strong law, twice.** $n^{-1}\sum_i X_i^2 \to 3/5$ and $n^{-1}\sum_i X_i \to 3/4$ almost surely. The intersection of the two probability-one events has probability 1.
+
+        **The ratio.** On that event, the ratio of the two averages converges to $(3/5)/(3/4)$, because $(a, b) \mapsto a/b$ is continuous wherever $b \ne 0$ and the limit $3/4$ is not 0. So the ratio tends to $4/5 = 0.80$ almost surely.
+
+        A common slip is to report $\mathbb{E}[X^2/X] = \mathbb{E}X = 0.75$: the limit of a ratio of averages is the ratio of the means, not the mean of the ratios.
+
+    - title: "The mean of a Pareto sample with an infinite mean"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [strong-law, heavy-tails, truncation]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with density $f(x) = x^{-2}$ for $x > 1$. Which statement about $\bar X_n$ is true?
+      choices:
+        - '$\bar X_n \to 2$ almost surely, since 2 is the median of $X_1$.'
+        - '$\bar X_n \to \infty$ almost surely.'
+        - '$\sqrt n(\bar X_n - \mu)$ converges to a normal law for some finite $\mu$.'
+        - '$\bar X_n \xrightarrow{p} 1$, the lower end of the support.'
+      correct: [B]
+      hint: |
+        Apply the strong law to the truncated variables $\min(X_i, M)$, which have a finite mean.
+      answer: |
+        B. $\mathbb{E}[\min(X, M)] = 1 + \log M$, and $\bar X_n \ge n^{-1}\sum_i \min(X_i, M) \to 1 + \log M$ almost surely for every $M$.
+      solution: |
+        **The mean is infinite.** $\mathbb{E}X = \int_1^\infty x \cdot x^{-2}\,dx = \int_1^\infty x^{-1}\,dx = \infty$. So the strong law does not apply to $X$ itself.
+
+        **Truncate.** Fix $M > 1$ and let $Y_i = \min(X_i, M)$. Then $Y_i$ is bounded, and
+
+        $$\mathbb{E}Y = \int_0^M P(X > t)\,dt = 1 + \int_1^M \frac1t\,dt = 1 + \log M$$
+
+        using $P(X > t) = 1$ for $t \le 1$ and $1/t$ for $t > 1$.
+
+        **Compare.** $X_i \ge Y_i$, so $\bar X_n \ge \bar Y_n \to 1 + \log M$ almost surely. Hence $\liminf \bar X_n \ge 1 + \log M$ almost surely. Intersecting over $M = 2, 3, \dots$ gives $\liminf \bar X_n = \infty$, so $\bar X_n \to \infty$ almost surely. Choice B.
+
+        **The distractors.** A confuses the median, $F^{-1}(1/2) = 2$, with a mean. C needs a finite variance. D would need the average to fall to the smallest possible value, but every $X_i$ exceeds 1 and the averages grow.
+
+        For a non-negative variable the strong law extends to $\mathbb{E}X = \infty$ with limit $\infty$; the "only if" in Kolmogorov's theorem is about finite limits.
+
+    - title: "The limit law of a squared shifted statistic"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [slutsky, continuous-mapping]
+      problem: |
+        Suppose $X_n \xrightarrow{d} Z$ with $Z \sim N(0,1)$, and $Y_n \xrightarrow{p} 3$. To which law does $(X_n + Y_n)^2$ converge?
+      choices:
+        - 'There is no limit, because $Y_n$ converges only in probability'
+        - 'The law of $Z^2 + 9$'
+        - 'The law of $9Z^2$'
+        - 'The law of $(Z + 3)^2$'
+      correct: [D]
+      hint: |
+        Apply Slutsky's theorem to the sum first, then continuous mapping.
+      answer: |
+        D: $(Z + 3)^2$, a noncentral chi-square with one degree of freedom and noncentrality 9, with mean 10.
+      solution: |
+        **Slutsky.** $X_n \xrightarrow{d} Z$ and $Y_n \xrightarrow{p} 3$ give $X_n + Y_n \xrightarrow{d} Z + 3$.
+
+        **Continuous mapping.** $x \mapsto x^2$ is continuous, so $(X_n + Y_n)^2 \xrightarrow{d} (Z + 3)^2$, choice D. This is the noncentral chi-square law with one degree of freedom and noncentrality $3^2 = 9$; its mean is $1 + 9 = 10$.
+
+        **The distractors.** A misreads Slutsky's theorem, whose whole point is that convergence in probability to a constant is enough. B drops the cross term $6Z$ from the expansion $(Z+3)^2 = Z^2 + 6Z + 9$; its mean is also 10, but its variance is 2 instead of $2 + 4 \cdot 9 = 38$. C multiplies instead of adding.
+
+        Slutsky handles sums and products with a constant limit; continuous mapping carries the result through any continuous function afterwards.
+
+    - title: "Find the error in a Slutsky argument with a random limit"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [slutsky, joint-convergence, counterexample]
+      problem: |
+        A student argues:
+
+        > "Slutsky's theorem says that convergence in probability of one sequence lets you add limits. So if $X_n \xrightarrow{p} X$ and $Y_n \xrightarrow{d} Y$, where $X$ and $Y$ are random variables, then $X_n + Y_n \xrightarrow{d} X + Y$."
+
+        Give a counterexample, explain what is wrong with the statement itself, and state two correct versions.
+      hint: |
+        What is the law of $X + Y$ when only the law of $Y$ is specified?
+      answer: |
+        Take $X_n = Z$ and $Y_n = -Z$ with $Z \sim N(0,1)$, and $X = Z$, $Y$ an independent $N(0,1)$: then $X_n + Y_n = 0$ while $X + Y \sim N(0, 2)$. The law of $X + Y$ is not determined by the laws of $X$ and $Y$. It is correct when the limit of $Y_n$ in probability is a constant, or when $(X_n, Y_n) \xrightarrow{d} (X, Y)$ jointly.
+      solution: |
+        **The counterexample.** Let $Z \sim N(0,1)$, $X_n = Z$, and $Y_n = -Z$ for every $n$. Then $X_n \xrightarrow{p} Z$, so take $X = Z$. Also $Y_n \sim N(0,1)$ for every $n$, so $Y_n \xrightarrow{d} Y$ for any $Y \sim N(0,1)$, for example one independent of $Z$. With that choice $X + Y \sim N(0, 2)$, but $X_n + Y_n = 0$ for every $n$.
+
+        **What is wrong with the statement.** Convergence in distribution names only the law of $Y$, not a random variable tied to $X$. The law of $X + Y$ depends on the joint law of $(X, Y)$, which the hypotheses do not fix. With $Y = -Z$ the claim would hold; with an independent $Y$ it fails. A statement whose conclusion depends on an unstated choice cannot be a theorem.
+
+        **Correct version 1, Slutsky.** If $X_n \xrightarrow{d} X$ and $Y_n \xrightarrow{p} c$ for a constant $c$, then $X_n + Y_n \xrightarrow{d} X + c$. A constant has no joint behaviour to specify.
+
+        **Correct version 2, joint convergence.** If $(X_n, Y_n) \xrightarrow{d} (X, Y)$ as random vectors, then $X_n + Y_n \xrightarrow{d} X + Y$ by continuous mapping with $(x, y) \mapsto x + y$. A useful special case: if $X_n$ and $Y_n$ are independent for each $n$, then $(X_n, Y_n) \xrightarrow{d} (X, Y)$ with $X$ and $Y$ independent.
+
+        The step that fails is treating two marginal statements as one joint statement.
+
+school:
+  classwork:
+    - title: "Probability that the mean weight of tea packets falls short"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [clt, sample-mean, standard-error]
+      problem: |
+        A machine fills tea packets. The weights have mean $\mu = 250$ g and standard deviation $\sigma = 12$ g, and the weights are not normally distributed. An inspector weighs a random sample of $n = 36$ packets.
+
+        Find the approximate probability that the sample mean weight is below 247 g. Use $\Phi(1.5) = 0.9332$, and give your answer to four decimal places.
+      numeric:
+        value: 0.0668
+        tolerance: 0.00005
+      answer: |
+        $P(\bar X < 247) \approx \Phi(-1.5) = 0.0668$.
+      solution: |
+        **Step 1: the standard error.**
+
+        $$\operatorname{SE}(\bar X) = \frac{\sigma}{\sqrt n} = \frac{12}{\sqrt{36}} = \frac{12}{6} = 2 \text{ g}$$
+
+        **Step 2: the central limit theorem.** With $n = 36$, the sample mean is approximately normal with mean 250 and standard deviation 2, even though single weights are not normal.
+
+        **Step 3: the z-score.**
+
+        $$z = \frac{247 - 250}{2} = -1.5$$
+
+        **Step 4: the probability.** By the symmetry of the normal curve,
+
+        $$P(\bar X < 247) \approx \Phi(-1.5) = 1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$$
+
+        **What it means.** A sample mean below 247 g would happen in only about 7 samples out of 100 if the machine is working as stated. If it happens, the inspector has some reason to suspect the machine is under-filling.
+
+    - title: "Chance of passing a test by guessing, with a continuity correction"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [binomial, normal-approximation, continuity-correction]
+      problem: |
+        A test has 100 multiple-choice questions, each with 4 options. A student guesses every answer at random, independently. The pass mark is 30 correct answers.
+
+        1. Find the mean and the standard deviation of the number of correct answers $X$.
+        2. Check that the normal approximation is workable.
+        3. Use the normal approximation with a continuity correction to estimate $P(X \ge 30)$. Use $\Phi(1.04) = 0.8508$.
+      answer: |
+        $X$ has mean 25 and standard deviation $\sqrt{18.75} \approx 4.33$, and $P(X \ge 30) \approx 1 - \Phi(1.04) = 0.1492$.
+      solution: |
+        **Part 1.** $X \sim B(100, 1/4)$, so
+
+        $$np = 100 \times \tfrac14 = 25, \qquad np(1-p) = 100 \times \tfrac14 \times \tfrac34 = 18.75$$
+
+        The standard deviation is $\sqrt{18.75} \approx 4.330$.
+
+        **Part 2.** $np = 25$ and $n(1-p) = 75$ are both at least 5, so the normal approximation is workable.
+
+        **Part 3.** $X$ takes whole-number values. The event $X \ge 30$ starts at 30, and on the continuous scale the value 30 covers the interval from 29.5 to 30.5, so the boundary is 29.5:
+
+        $$z = \frac{29.5 - 25}{4.330} = 1.039 \approx 1.04$$
+
+        $$P(X \ge 30) \approx 1 - \Phi(1.04) = 1 - 0.8508 = 0.1492$$
+
+        **A check.** Without the correction, $z = (30 - 25)/4.330 = 1.155$ and the estimate falls to about 0.124. The exact binomial value is about 0.1495, so the corrected answer is much closer.
+
+        **What it means.** Guessing gives about a 15% chance of passing, roughly 1 in 7, so a pass mark of 30 does not reliably separate knowledge from luck.
+
+    - title: "How many measurements pin down a mean to within 2 grams"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sample-size, standard-error, clt]
+      problem: |
+        A nutritionist wants to estimate the mean daily sugar intake $\mu$ of teenagers in a city. From earlier studies the standard deviation is $\sigma = 15$ g. She wants the sample mean to be within 2 g of $\mu$ with probability 0.95.
+
+        Using the central limit theorem and $P(-1.96 < Z < 1.96) = 0.95$, find the smallest sample size $n$. Enter a whole number.
+      numeric:
+        value: 217
+        tolerance: 0
+      answer: |
+        $n \ge (1.96 \times 15/2)^2 = 216.09$, so she needs $n = 217$.
+      solution: |
+        **Step 1: set up the requirement.** By the central limit theorem, $\bar X$ is approximately normal with standard deviation $15/\sqrt n$. She needs
+
+        $$1.96 \times \frac{15}{\sqrt n} \le 2$$
+
+        **Step 2: solve for $\sqrt n$.**
+
+        $$\sqrt n \ge \frac{1.96 \times 15}{2} = 14.7$$
+
+        **Step 3: square.**
+
+        $$n \ge 14.7^2 = 216.09$$
+
+        **Step 4: round up.** The sample size must be a whole number at least 216.09, so $n = 217$. Rounding to the nearest whole number would give 216, which is slightly too small.
+
+        **What it means.** About 217 teenagers are enough, whatever the shape of the intake distribution, provided the sample is random and 217 is large enough for the central limit theorem, which it comfortably is for a mildly skewed quantity.
+
+  homework:
+    - title: "Chance that a lift with 16 passengers is overloaded"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [clt, sums, standard-error]
+      problem: |
+        Adult weights in a city have mean 70 kg and standard deviation 12 kg. A lift carries 16 passengers chosen at random, and its safe load is 1216 kg.
+
+        Find the approximate probability that the total weight of the 16 passengers exceeds the safe load. Use $\Phi(2) = 0.9772$, and give your answer to three decimal places.
+      numeric:
+        value: 0.023
+        tolerance: 0.0005
+      hint: |
+        A total of $n$ independent values has mean $n\mu$ and standard deviation $\sigma\sqrt n$.
+      answer: |
+        The total has mean 1120 kg and standard deviation 48 kg, so $P(\text{total} > 1216) \approx 1 - \Phi(2) = 0.0228$, which is 0.023 to three decimal places.
+      solution: |
+        **Step 1: the total.** The total $T$ of 16 weights has mean $16 \times 70 = 1120$ kg and standard deviation $12 \times \sqrt{16} = 48$ kg.
+
+        **Step 2: the central limit theorem.** A total is $n$ times a mean, so it is approximately normal whenever the mean is.
+
+        **Step 3: the z-score.**
+
+        $$z = \frac{1216 - 1120}{48} = \frac{96}{48} = 2$$
+
+        **Step 4: the probability.**
+
+        $$P(T > 1216) \approx 1 - \Phi(2) = 1 - 0.9772 = 0.0228$$
+
+        which is 0.023 to three decimal places.
+
+        The same answer comes from the mean: the load is exceeded when $\bar X > 1216/16 = 76$ kg, and $z = (76 - 70)/(12/4) = 2$.
+
+        About 2 lifts in 100 with 16 random passengers would be over the safe load, so a lift that often carries 16 people needs a higher rating.
+
+    - title: "What the central limit theorem says about a sample mean"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [clt, sample-mean]
+      problem: |
+        A population has mean $\mu$, standard deviation $\sigma$, and a strongly skewed shape. You take a random sample of size $n$. Which statement is correct?
+      choices:
+        - 'When $n$ is large, the individual measurements in the sample become approximately normal.'
+        - 'When $n$ is large, the sample mean is approximately normal with mean $\mu$ and standard deviation $\sigma/\sqrt n$.'
+        - 'Any sample of size 30 or more makes the sample mean exactly normal.'
+        - 'The sample mean is approximately normal with standard deviation $\sigma$, whatever the value of $n$.'
+      correct: [B]
+      hint: |
+        The theorem is about the average, and the spread of the average shrinks with $n$.
+      answer: |
+        B. The central limit theorem describes the distribution of $\bar X$, which is centred at $\mu$ with spread $\sigma/\sqrt n$.
+      solution: |
+        **B is correct.** For large $n$, $\bar X \approx N(\mu, \sigma^2/n)$, so its standard deviation is $\sigma/\sqrt n$.
+
+        **A is wrong.** The population does not change when you sample more of it. Individual measurements stay exactly as skewed as before; only their average becomes bell-shaped.
+
+        **C is wrong.** $n \ge 30$ is a rough guide, not a guarantee, and the result is an approximation, never exact, unless the population itself is normal.
+
+        **D is wrong.** The spread of $\bar X$ shrinks as $n$ grows. Using $\sigma$ in place of $\sigma/\sqrt n$ is one of the most common mistakes in this topic.
+
+    - title: "Normal approximation for heads in 400 tosses of a fair coin"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [binomial, normal-approximation, continuity-correction]
+      problem: |
+        A fair coin is tossed 400 times. Let $X$ be the number of heads. Use the normal approximation with a continuity correction to estimate $P(190 \le X \le 210)$. Use $\Phi(1.05) = 0.8531$, and give your answer to three decimal places.
+      numeric:
+        value: 0.706
+        tolerance: 0.0005
+      hint: |
+        Both ends are included, so widen the interval by 0.5 on each side.
+      answer: |
+        $P(190 \le X \le 210) \approx 2\Phi(1.05) - 1 = 0.706$.
+      solution: |
+        **Step 1: mean and standard deviation.** $X \sim B(400, 1/2)$, so $np = 200$ and $np(1-p) = 100$, a standard deviation of 10. Both $np$ and $n(1-p)$ are 200, well above 5.
+
+        **Step 2: the continuity correction.** The values 190 and 210 are both included, so on the continuous scale the event runs from 189.5 to 210.5.
+
+        **Step 3: the z-scores.**
+
+        $$z_1 = \frac{189.5 - 200}{10} = -1.05, \qquad z_2 = \frac{210.5 - 200}{10} = 1.05$$
+
+        **Step 4: the probability.**
+
+        $$P(190 \le X \le 210) \approx \Phi(1.05) - \Phi(-1.05) = 2\Phi(1.05) - 1 = 2(0.8531) - 1 = 0.7062$$
+
+        To three decimal places this is 0.706, and the exact binomial value agrees to that accuracy. Without the correction you would use $\pm 1$ and get $2\Phi(1) - 1 \approx 0.683$, which is too small.
+
+        So in about 71 out of 100 runs of 400 tosses, the number of heads lands within 10 of 200.
+
+    - title: "Why an insurer can predict an average but not one claim"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [lln, standard-error]
+      problem: |
+        The yearly claim on a car insurance policy has mean ₹6,000 and standard deviation ₹20,000; most policies claim nothing, and a few claim a lot.
+
+        1. Find the standard error of the average claim per policy for an insurer with 100 policies, and for one with 10,000 policies.
+        2. Use the law of large numbers to explain why the large insurer can set premiums confidently, even though it cannot predict any single claim.
+      hint: |
+        The standard error of an average of $n$ independent values is $\sigma/\sqrt n$.
+      answer: |
+        The standard errors are ₹2,000 for 100 policies and ₹200 for 10,000 policies. The average over many policies settles close to ₹6,000, although each claim stays unpredictable.
+      solution: |
+        **Part 1.**
+
+        $$\frac{20{,}000}{\sqrt{100}} = 2{,}000, \qquad \frac{20{,}000}{\sqrt{10{,}000}} = 200$$
+
+        in rupees. Multiplying the number of policies by 100 divides the standard error by 10.
+
+        **Part 2.** A single claim is wildly uncertain: its standard deviation, ₹20,000, is more than three times its mean. The law of large numbers says that the average of many independent claims settles close to the true mean of ₹6,000. For 10,000 policies the average typically lands within a few hundred rupees of ₹6,000, so a premium a little above ₹6,000 covers the claims with high probability.
+
+        The insurer is not predicting who will crash. It is relying on the average, and averages over many independent policies are predictable even when the individual outcomes are not. This needs the claims to be roughly independent; a flood that damages many cars at once breaks that.
+
+    - title: "Find the error in a probability for a sample mean"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [standard-error, sample-mean, common-mistakes]
+      problem: |
+        Heights of students in a school have mean 160 cm and standard deviation 8 cm. A student is asked for the probability that the mean height of a random sample of 25 students exceeds 162 cm. She writes:
+
+        > "$z = (162 - 160)/8 = 0.25$, so the probability is $1 - \Phi(0.25) = 0.4013$."
+
+        Find the error and give the correct probability. Use $\Phi(1.25) = 0.8944$.
+      hint: |
+        Which standard deviation belongs to a sample mean?
+      answer: |
+        She used $\sigma = 8$ instead of the standard error $8/\sqrt{25} = 1.6$. The correct probability is $1 - \Phi(1.25) = 0.1056$.
+      solution: |
+        **The error.** Her calculation gives the probability that one student is taller than 162 cm. The question is about the mean of 25 students, which varies much less than a single height.
+
+        **The correct standard error.**
+
+        $$\operatorname{SE}(\bar X) = \frac{8}{\sqrt{25}} = 1.6 \text{ cm}$$
+
+        **The correct z-score and probability.**
+
+        $$z = \frac{162 - 160}{1.6} = 1.25, \qquad P(\bar X > 162) \approx 1 - \Phi(1.25) = 1 - 0.8944 = 0.1056$$
+
+        An individual above 162 cm is common, about 40% of students, but a class average above 162 cm happens only about 11% of the time, because tall and short students in a sample partly cancel.
+
+  practice:
+    - title: "Standard error of a sample mean from 25 observations"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [standard-error, sample-mean]
+      problem: |
+        A population has standard deviation $\sigma = 15$. What is the standard deviation of the sample mean $\bar X$ for a random sample of size $n = 25$?
+      choices:
+        - '0.6'
+        - '3'
+        - '9'
+        - '15'
+      correct: [B]
+      hint: |
+        Divide $\sigma$ by the square root of $n$.
+      answer: |
+        B: $\sigma/\sqrt n = 15/5 = 3$.
+      solution: |
+        The standard error of the mean is
+
+        $$\frac{\sigma}{\sqrt n} = \frac{15}{\sqrt{25}} = \frac{15}{5} = 3$$
+
+        so the answer is B.
+
+        The other choices come from common slips. Dividing by $n$ instead of $\sqrt n$ gives $15/25 = 0.6$. Computing the variance $\sigma^2/n = 225/25 = 9$ and forgetting the square root gives 9. Using $\sigma$ itself gives 15, the spread of a single observation, not of the mean.
+
+    - title: "Chance that a battery sample averages above 515 hours"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [clt, sample-mean]
+      problem: |
+        Battery lifetimes have mean 500 hours and standard deviation 60 hours, with a right-skewed distribution. A random sample of 36 batteries is tested. Find the approximate probability that the sample mean lifetime exceeds 515 hours. Use $\Phi(1.5) = 0.9332$, and give your answer to three decimal places.
+      numeric:
+        value: 0.067
+        tolerance: 0.0005
+      hint: |
+        The standard error is $60/\sqrt{36}$.
+      answer: |
+        $P(\bar X > 515) \approx 1 - \Phi(1.5) = 0.0668 \approx 0.067$.
+      solution: |
+        **Standard error.** $60/\sqrt{36} = 60/6 = 10$ hours.
+
+        **z-score.** $z = (515 - 500)/10 = 1.5$.
+
+        **Probability.** By the central limit theorem,
+
+        $$P(\bar X > 515) \approx 1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$$
+
+        which is 0.067 to three decimal places.
+
+        The skewness of single lifetimes does not stop you using the normal curve here, because the question is about the mean of 36 batteries.
+
+    - title: "The normal curve that approximates a binomial count"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [binomial, normal-approximation]
+      problem: |
+        Let $X \sim B(100, 0.2)$. Writing $N(m, v)$ for a normal distribution with mean $m$ and variance $v$, which normal distribution approximates $X$?
+      choices:
+        - '$N(80, 16)$'
+        - '$N(20, 4)$'
+        - '$N(20, 20)$'
+        - '$N(20, 16)$'
+      correct: [D]
+      hint: |
+        A binomial count has mean $np$ and variance $np(1-p)$.
+      answer: |
+        D: mean $np = 20$ and variance $np(1-p) = 16$.
+      solution: |
+        **The mean.** $np = 100 \times 0.2 = 20$.
+
+        **The variance.** $np(1-p) = 100 \times 0.2 \times 0.8 = 16$.
+
+        So $X \approx N(20, 16)$, choice D. The approximation is workable because $np = 20$ and $n(1-p) = 80$ are both at least 5.
+
+        **The distractors.** A uses $n(1-p) = 80$ as the mean, which is the mean number of failures, not of successes. B writes the standard deviation 4 where the variance belongs. C uses $np$ as the variance, forgetting the factor $1-p$.
+
+    - title: "Which fact each statement relies on, averaging or shape"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [lln, clt]
+      problem: |
+        For each statement, say whether it rests on the law of large numbers or on the central limit theorem, and give a one-line reason.
+
+        1. "Over a million bets, a casino's average profit per bet will be very close to its house edge."
+        2. "The probability that the mean lifetime of 50 bulbs is below 950 hours is about 0.08."
+        3. "If you record the mean of each of 1000 samples of size 40 from a skewed population, a histogram of those means is bell-shaped."
+      hint: |
+        One theorem says where the average goes; the other says what shape its distribution has.
+      answer: |
+        1 uses the law of large numbers; 2 and 3 use the central limit theorem.
+      solution: |
+        **Statement 1: the law of large numbers.** It says only that the average settles close to the true mean as the number of bets grows. No probability for a specific range is claimed, so no shape is needed.
+
+        **Statement 2: the central limit theorem.** Putting a number such as 0.08 on the chance that $\bar X$ falls below a value needs the approximately normal shape of $\bar X$, together with $\mu$ and $\sigma/\sqrt n$.
+
+        **Statement 3: the central limit theorem.** The histogram of many sample means shows the distribution of $\bar X$, and the theorem says that distribution is approximately normal for large $n$, whatever the population's shape.
+
+        The law of large numbers tells you where $\bar X$ ends up; the central limit theorem tells you how it is spread around that point on the way.
+
+    - title: "What happens to the standard error when n is multiplied by 4"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [standard-error, sample-size]
+      problem: |
+        A survey increases its sample size from 25 to 100, with the population unchanged. What happens to the standard error of the sample mean?
+      choices:
+        - 'It is divided by 4.'
+        - 'It does not change, because $\sigma$ does not change.'
+        - 'It is halved.'
+        - 'It doubles.'
+      correct: [C]
+      hint: |
+        The standard error is $\sigma/\sqrt n$, and $\sqrt{100}/\sqrt{25} = 2$.
+      answer: |
+        C. The standard error goes from $\sigma/5$ to $\sigma/10$, so it is halved.
+      solution: |
+        At $n = 25$ the standard error is $\sigma/\sqrt{25} = \sigma/5$. At $n = 100$ it is $\sigma/\sqrt{100} = \sigma/10$. So it is halved, choice C.
+
+        A would be right if the standard error were $\sigma/n$, but the square root means four times the data buys only twice the precision. B confuses the spread of the population, which does not change, with the spread of the sample mean, which does. D has the direction backwards.
+
+        This square-root law is why halving a survey's margin of error costs four times as much.
+
+    - title: "Normal approximation for at most 15 successes in 50 trials"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [binomial, normal-approximation, continuity-correction]
+      problem: |
+        Each item from a production line is defective with probability 0.4, independently. In a batch of 50 items, let $X$ be the number of defectives. Use the normal approximation with a continuity correction to estimate $P(X \le 15)$. Use $\Phi(1.30) = 0.9032$, and give your answer to three decimal places.
+      numeric:
+        value: 0.097
+        tolerance: 0.0005
+      hint: |
+        $X \le 15$ includes 15, so the boundary on the continuous scale is 15.5.
+      answer: |
+        $P(X \le 15) \approx \Phi(-1.30) = 0.0968 \approx 0.097$.
+      solution: |
+        **Mean and standard deviation.** $np = 50 \times 0.4 = 20$ and $np(1-p) = 50 \times 0.4 \times 0.6 = 12$, so the standard deviation is $\sqrt{12} \approx 3.464$. Both $np = 20$ and $n(1-p) = 30$ are at least 5.
+
+        **The continuity correction.** $X \le 15$ covers the whole numbers up to 15, which on the continuous scale ends at 15.5.
+
+        **The z-score.**
+
+        $$z = \frac{15.5 - 20}{3.464} = -1.299 \approx -1.30$$
+
+        **The probability.**
+
+        $$P(X \le 15) \approx \Phi(-1.30) = 1 - 0.9032 = 0.0968$$
+
+        which is 0.097 to three decimal places.
+
+        Without the correction, $z = (15 - 20)/3.464 = -1.443$ and the estimate is about 0.074, well below the exact binomial value of about 0.096.
+
+    - title: "Reading the spread and shape of sample means from a table"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [clt, lln, standard-error, data-interpretation]
+      problem: |
+        Waiting times at a clinic are strongly right-skewed. The table describes the distribution of the sample mean $\bar X$ for random samples of size $n$. The lopsidedness score is 0 for a perfectly symmetric distribution and larger for a more lopsided one.
+
+        | Sample size $n$ | Standard deviation of $\bar X$ (minutes) | Lopsidedness score of $\bar X$ |
+        |---|---|---|
+        | 1 | 12.0 | 2.00 |
+        | 4 | 6.0 | 1.00 |
+        | 16 | 3.0 | 0.50 |
+        | 64 | 1.5 | 0.25 |
+
+        1. What is the standard deviation $\sigma$ of a single waiting time? How can you tell?
+        2. Describe the pattern in each column when $n$ is multiplied by 4.
+        3. Predict both columns for $n = 256$.
+        4. Which column shows the law of large numbers at work, and which shows the central limit theorem?
+      hint: |
+        A sample of size 1 is a single waiting time.
+      answer: |
+        $\sigma = 12$ minutes, read from the $n = 1$ row. Each time $n$ is multiplied by 4, both columns halve, so at $n = 256$ they are 0.75 and 0.125. The shrinking spread shows the law of large numbers; the vanishing lopsidedness shows the central limit theorem.
+      solution: |
+        **Part 1.** When $n = 1$, the sample mean is a single waiting time, so its standard deviation is the population's: $\sigma = 12$ minutes.
+
+        **Part 2.** Multiplying $n$ by 4 halves the standard deviation: 12, 6, 3, 1.5. This matches $\sigma/\sqrt n$, since $\sqrt 4 = 2$: for example $12/\sqrt{64} = 12/8 = 1.5$. The lopsidedness score also halves each time: 2, 1, 0.5, 0.25.
+
+        **Part 3.** At $n = 256$, the standard deviation is $12/\sqrt{256} = 12/16 = 0.75$ minutes, and the lopsidedness score halves again to 0.125.
+
+        **Part 4.** The standard deviation column shows the law of large numbers: the spread of $\bar X$ shrinks towards 0, so the sample mean settles on $\mu$. The lopsidedness column shows the central limit theorem: the shape of the distribution of $\bar X$ becomes more symmetric as $n$ grows, heading for the bell curve.
+
+        Notice that the shape improves slowly. At $n = 16$ the score is still 0.5, a quarter of the population's lopsidedness, which is why a strongly skewed population needs a larger sample than the $n \ge 30$ rule of thumb suggests.
+
+    - title: "How much larger a survey must be to cut its margin to a quarter"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [sample-size, standard-error]
+      problem: |
+        A survey of 100 households estimates mean monthly electricity use with a 95% margin of error of $\pm 4$ units. The margin is proportional to $\sigma/\sqrt n$. How many households are needed, with the same population, to bring the margin down to $\pm 1$ unit? Enter a whole number.
+      numeric:
+        value: 1600
+        tolerance: 0
+      hint: |
+        Cutting the margin to a quarter needs $\sqrt n$ to grow by a factor of 4.
+      answer: |
+        $n = 100 \times 4^2 = 1600$ households.
+      solution: |
+        **The margin.** The margin is $1.96\,\sigma/\sqrt n$, so it is proportional to $1/\sqrt n$.
+
+        **The factor.** Going from $\pm 4$ to $\pm 1$ divides the margin by 4. That needs $\sqrt n$ to be multiplied by 4, so $n$ must be multiplied by $4^2 = 16$.
+
+        **The answer.** $100 \times 16 = 1600$ households.
+
+        The tempting answer 400, four times the sample, only halves the margin to $\pm 2$. Precision grows with the square root of the sample size.
+
+    - title: "Sixes in 180 rolls of a die, with and without a correction"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [binomial, normal-approximation, continuity-correction]
+      problem: |
+        A fair die is rolled 180 times. Using the normal approximation with a continuity correction, what is the approximate probability of at least 40 sixes? Use $\Phi(1.9) = 0.9713$, $\Phi(2.0) = 0.9772$, and $\Phi(2.1) = 0.9821$.
+      choices:
+        - '0.0287'
+        - '0.0228'
+        - '0.0179'
+        - '0.9713'
+      correct: [A]
+      hint: |
+        "At least 40" starts at 40, so the boundary is 39.5.
+      answer: |
+        A: the count has mean 30 and standard deviation 5, and $P(X \ge 40) \approx 1 - \Phi(1.9) = 0.0287$.
+      solution: |
+        **Mean and standard deviation.** $X \sim B(180, 1/6)$, so $np = 30$ and $np(1-p) = 180 \times \tfrac16 \times \tfrac56 = 25$, a standard deviation of 5.
+
+        **The correction.** At least 40 means 40, 41, and so on, so the boundary is 39.5:
+
+        $$z = \frac{39.5 - 30}{5} = 1.9, \qquad P(X \ge 40) \approx 1 - \Phi(1.9) = 1 - 0.9713 = 0.0287$$
+
+        This is choice A.
+
+        **The distractors.** B skips the correction and uses $z = (40 - 30)/5 = 2$. C shifts the wrong way, to 40.5, giving $z = 2.1$. D is $\Phi(1.9)$, the probability of fewer than 40 sixes.
+
+        The exact binomial value is about 0.032, so the approximation is close but not perfect, because $p = 1/6$ makes the count slightly right-skewed.
+
+    - title: "Find the error in applying the CLT to one household"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [clt, common-mistakes, sample-mean]
+      problem: |
+        Monthly household incomes in a city are strongly right-skewed, with mean ₹48,000 and standard deviation ₹30,000. A student samples 36 households and writes:
+
+        > "Since $n = 36 \ge 30$, household incomes are approximately normal with mean ₹48,000 and standard deviation ₹30,000. So the probability that one household earns more than ₹1,08,000 is $P(Z > 2) = 0.0228$."
+
+        Explain what is wrong, and use the central limit theorem correctly to find the probability that the sample mean income exceeds ₹58,000. Use $\Phi(2) = 0.9772$.
+      hint: |
+        What does the central limit theorem make approximately normal?
+      answer: |
+        The central limit theorem says nothing about one household's income, which stays skewed. The sample mean has standard error ₹5,000, so $P(\bar X > 58{,}000) \approx 1 - \Phi(2) = 0.0228$.
+      solution: |
+        **The error.** The central limit theorem is about the sample mean $\bar X$, not about single values. Taking a sample of 36 does not change the shape of the income distribution: it is still right-skewed, and a skewed distribution with these numbers need not put 2.28% of households above ₹1,08,000. With only the mean and standard deviation known, that probability cannot be found.
+
+        **The correct use.** The standard error is
+
+        $$\frac{30{,}000}{\sqrt{36}} = 5{,}000$$
+
+        in rupees. So
+
+        $$z = \frac{58{,}000 - 48{,}000}{5{,}000} = 2, \qquad P(\bar X > 58{,}000) \approx 1 - \Phi(2) = 0.0228$$
+
+        The number 0.0228 appears in both, but it answers different questions: the student's version is unjustified, and the correct version is about the average of 36 households.
+
+    - title: "Chance that a van of 50 parcels exceeds its limit"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [clt, sums]
+      problem: |
+        Parcels at a depot have mean weight 2.4 kg and standard deviation 0.5 kg. A van is loaded with 50 randomly chosen parcels, and its load limit is 125 kg. Find the approximate probability that the total weight exceeds 125 kg. Use $\Phi(1.41) = 0.9207$, and give your answer to three decimal places.
+      numeric:
+        value: 0.079
+        tolerance: 0.0005
+      hint: |
+        The standard deviation of a total of 50 independent weights is $0.5\sqrt{50}$.
+      answer: |
+        The total has mean 120 kg and standard deviation about 3.54 kg, so $P(T > 125) \approx 1 - \Phi(1.41) = 0.0793 \approx 0.079$.
+      solution: |
+        **The total.** $T$ has mean $50 \times 2.4 = 120$ kg and standard deviation $0.5\sqrt{50} \approx 0.5 \times 7.071 = 3.536$ kg.
+
+        **The z-score.**
+
+        $$z = \frac{125 - 120}{3.536} = 1.414 \approx 1.41$$
+
+        **The probability.**
+
+        $$P(T > 125) \approx 1 - \Phi(1.41) = 1 - 0.9207 = 0.0793$$
+
+        which is 0.079 to three decimal places.
+
+        A common slip is to use the standard deviation $0.5 \times 50 = 25$ kg, as if the parcel weights moved together; for independent parcels the spread of the total grows with $\sqrt{50}$, not 50.
+
+    - title: "True statements about averaging and the bell curve"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [lln, clt, standard-error]
+      problem: |
+        Which statements are true? Select all that apply.
+      choices:
+        - 'For a population with a finite mean, the sample mean gets closer to the population mean as the sample size grows.'
+        - 'The central limit theorem says that the histogram of the values in one large sample looks like a normal curve.'
+        - 'For a Cauchy population, the mean of 1000 observations locates the centre much more precisely than a single observation does.'
+        - 'The standard error of the sample mean is proportional to $1/\sqrt n$.'
+      correct: [A, D]
+      hint: |
+        Separate statements about the sample's own values from statements about the sample mean.
+      answer: |
+        A and D.
+      solution: |
+        **A is true.** This is the law of large numbers.
+
+        **B is false.** A histogram of one sample shows the population's shape, skewed or not. The central limit theorem is about the distribution of the sample mean across many samples.
+
+        **C is false.** The Cauchy distribution has no finite average, and the mean of any number of Cauchy observations is exactly as spread out as a single observation. Averaging does not help at all.
+
+        **D is true.** The standard error is $\sigma/\sqrt n$.
+
+        Both theorems need conditions on the population: a finite mean for the law of large numbers, and a finite spread as well for the central limit theorem.
+
+    - title: "When the normal approximation to a binomial is workable"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [binomial, normal-approximation]
+      problem: |
+        Using the rule that $np$ and $n(1-p)$ should both be at least 5, for which of these binomial distributions is the normal approximation workable? Select all that apply.
+      choices:
+        - '$B(40, 0.5)$'
+        - '$B(100, 0.03)$'
+        - '$B(60, 0.1)$'
+        - '$B(200, 0.99)$'
+      correct: [A, C]
+      hint: |
+        Check both $np$ and $n(1-p)$, not only $n$.
+      answer: |
+        A and C.
+      solution: |
+        Compute both expected counts.
+
+        - $B(40, 0.5)$: $np = 20$ and $n(1-p) = 20$. Workable.
+        - $B(100, 0.03)$: $np = 3$, which is below 5. Not workable.
+        - $B(60, 0.1)$: $np = 6$ and $n(1-p) = 54$. Workable, though barely.
+        - $B(200, 0.99)$: $np = 198$, but $n(1-p) = 2$, which is below 5. Not workable.
+
+        A large $n$ is not enough. When $p$ is close to 0 or to 1, one of the two counts stays small and the binomial is too lopsided for a bell curve; $B(200, 0.99)$ has the largest $n$ here and still fails.
+
+    - title: "Probability that a sample mean falls in an uneven range"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [clt, sample-mean]
+      problem: |
+        Scores on a long aptitude test have mean 80 and standard deviation 16. For a random sample of 64 candidates, find the approximate probability that the sample mean score lies between 79 and 84. Use $\Phi(0.5) = 0.6915$ and $\Phi(2) = 0.9772$, and give your answer to three decimal places.
+      numeric:
+        value: 0.669
+        tolerance: 0.0005
+      hint: |
+        Convert both ends to z-scores using the standard error $16/\sqrt{64}$.
+      answer: |
+        $P(79 < \bar X < 84) \approx \Phi(2) - \Phi(-0.5) = 0.9772 - 0.3085 = 0.6687 \approx 0.669$.
+      solution: |
+        **Standard error.** $16/\sqrt{64} = 16/8 = 2$.
+
+        **z-scores.**
+
+        $$z_1 = \frac{79 - 80}{2} = -0.5, \qquad z_2 = \frac{84 - 80}{2} = 2$$
+
+        **Probability.**
+
+        $$P(79 < \bar X < 84) \approx \Phi(2) - \Phi(-0.5) = 0.9772 - (1 - 0.6915) = 0.9772 - 0.3085 = 0.6687$$
+
+        which is 0.669 to three decimal places.
+
+        The interval is not symmetric about 80, so you need both ends separately; doubling one tail does not work here.
+
+    - title: "An election poll that could call the wrong winner"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [binomial, normal-approximation, continuity-correction, sample-size]
+      problem: |
+        In a large city, 52% of voters support candidate A. A pollster asks a random sample of 400 voters.
+
+        1. Using the normal approximation with a continuity correction, estimate the probability that fewer than half of the sample, that is, at most 199 voters, support A. Use $\Phi(0.85) = 0.8023$.
+        2. Repeat for a sample of 1600 voters, where "fewer than half" means at most 799. Use $\Phi(1.63) = 0.9484$.
+        3. What do the two answers say about poll size?
+      hint: |
+        The number of supporters in the sample is $B(n, 0.52)$.
+      answer: |
+        For 400 voters the probability is about $\Phi(-0.85) = 0.198$; for 1600 voters it is about $\Phi(-1.63) = 0.052$. Quadrupling the sample cuts the chance of a misleading poll from about 1 in 5 to about 1 in 20.
+      solution: |
+        **Part 1.** $X \sim B(400, 0.52)$, with mean $400 \times 0.52 = 208$ and variance $400 \times 0.52 \times 0.48 = 99.84$, a standard deviation of about 9.992. With the continuity correction, the boundary for $X \le 199$ is 199.5:
+
+        $$z = \frac{199.5 - 208}{9.992} = -0.851 \approx -0.85, \qquad P(X \le 199) \approx 1 - 0.8023 = 0.1977$$
+
+        **Part 2.** For $n = 1600$ the mean is 832 and the variance is $1600 \times 0.52 \times 0.48 = 399.36$, a standard deviation of about 19.984. The boundary is 799.5:
+
+        $$z = \frac{799.5 - 832}{19.984} = -1.626 \approx -1.63, \qquad P(X \le 799) \approx 1 - 0.9484 = 0.0516$$
+
+        **Part 3.** With 400 voters, roughly one poll in five would show A losing, although A is ahead. With 1600 voters that falls to about one in twenty. Because the margin is only 2 percentage points, the poll needs a standard error well below 2 points; quadrupling the sample halves the standard error, from about 2.5 points to about 1.25 points.
+
+        The exact binomial values, 0.197 and 0.052, agree with these approximations to about two decimal places.
+
+    - title: "Recover the population mean and spread from two probabilities"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [clt, standard-error, sample-mean]
+      problem: |
+        Random samples of size 25 are taken from a population with unknown mean $\mu$ and unknown standard deviation $\sigma$. It is known that, approximately, $P(\bar X > 54) = 0.0228$ and $P(\bar X < 48) = 0.1587$. Using $\Phi(2) = 0.9772$ and $\Phi(1) = 0.8413$, find $\mu$ and $\sigma$.
+      hint: |
+        Turn each probability into a z-score, then write two equations in $\mu$ and $\sigma/5$.
+      answer: |
+        $\mu = 50$ and $\sigma = 10$.
+      solution: |
+        **Step 1: z-scores from the probabilities.** $P(Z > 2) = 1 - 0.9772 = 0.0228$, so 54 sits 2 standard errors above $\mu$. $P(Z < -1) = 1 - 0.8413 = 0.1587$, so 48 sits 1 standard error below $\mu$.
+
+        **Step 2: the equations.** The standard error is $\sigma/\sqrt{25} = \sigma/5$. So
+
+        $$\frac{54 - \mu}{\sigma/5} = 2, \qquad \frac{48 - \mu}{\sigma/5} = -1$$
+
+        that is, $54 - \mu = 2\sigma/5$ and $48 - \mu = -\sigma/5$.
+
+        **Step 3: solve.** Subtract the second equation from the first: $6 = 3\sigma/5$, so $\sigma = 10$. Then $\mu = 48 + \sigma/5 = 48 + 2 = 50$.
+
+        **Check.** With $\mu = 50$ and standard error 2: $(54 - 50)/2 = 2$ and $(48 - 50)/2 = -1$. Both match.
+
+        The distance between 48 and 54 is 3 standard errors, which fixes the standard error at 2 and hence $\sigma$ at 10.
+
+    - title: "Chance that 100 dice rolls total at least 371"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [clt, sums, continuity-correction]
+      problem: |
+        A fair die is rolled 100 times and the scores are added. Using the central limit theorem with a continuity correction, estimate the probability that the total is at least 371. Use $\Phi(1.20) = 0.8849$, and give your answer to three decimal places.
+      numeric:
+        value: 0.115
+        tolerance: 0.0005
+      hint: |
+        One roll has mean $7/2$ and variance $35/12$; the total takes whole-number values.
+      answer: |
+        The total has mean 350 and standard deviation about 17.08, and $P(\text{total} \ge 371) \approx 1 - \Phi(1.20) = 0.1151 \approx 0.115$.
+      solution: |
+        **One roll.** The mean is $(1 + 2 + \dots + 6)/6 = 3.5$. The mean of the square is $(1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6$, so the variance is
+
+        $$\frac{91}{6} - 3.5^2 = \frac{91}{6} - \frac{49}{4} = \frac{182 - 147}{12} = \frac{35}{12}$$
+
+        **The total of 100 rolls.** Mean $100 \times 3.5 = 350$, variance $100 \times 35/12 = 291.67$, standard deviation $\sqrt{291.67} \approx 17.08$.
+
+        **The continuity correction.** The total is a whole number, and "at least 371" starts at 371, so the boundary is 370.5:
+
+        $$z = \frac{370.5 - 350}{17.08} = 1.200 \approx 1.20$$
+
+        **The probability.**
+
+        $$P(\text{total} \ge 371) \approx 1 - \Phi(1.20) = 1 - 0.8849 = 0.1151$$
+
+        which is 0.115 to three decimal places. The exact value, found by computer, is also about 0.115.
+
+        A single die has a flat distribution, far from a bell, yet the total of 100 rolls is almost perfectly normal.
+
+    - title: "Find the error in reasoning that heads are due"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [lln, common-mistakes]
+      problem: |
+        A fair coin lands tails 10 times in a row. A friend says:
+
+        > "By the law of large numbers the proportion of heads must come back to one half, so the next tosses are more likely to be heads."
+
+        1. Explain the error.
+        2. Suppose the next 990 tosses behave exactly as expected for a fair coin, giving 495 heads. What is the proportion of heads after all 1000 tosses? After 100,000 tosses, with the extra 99,990 tosses giving exactly half heads?
+        3. Use the answers to explain how the law of large numbers really works.
+      hint: |
+        The coin has no memory; count the heads in each case and divide.
+      answer: |
+        Each toss is still heads with probability 1/2. The proportions are $495/1000 = 0.495$ and $49{,}995/100{,}000 = 0.49995$: the early run is swamped by later tosses, not cancelled by extra heads.
+      solution: |
+        **Part 1.** Tosses are independent, so after any run the next toss is still heads with probability 1/2. The law of large numbers is a statement about long-run proportions. It does not say that the coin corrects itself.
+
+        **Part 2.** After 1000 tosses there are $0 + 495 = 495$ heads, a proportion of $495/1000 = 0.495$. After 100,000 tosses there are $0 + 49{,}995 = 49{,}995$ heads, a proportion of $49{,}995/100{,}000 = 0.49995$.
+
+        **Part 3.** The proportion moves towards 1/2 even though the coin never produces extra heads. The 10 early tails are a fixed shortfall of 5 heads compared with expectation, and dividing a fixed shortfall by a growing number of tosses sends its effect to 0: $5/1000 = 0.005$, then $5/100{,}000 = 0.00005$.
+
+        The law of large numbers works by swamping, not by compensation: the gap in the count of heads need not close, but the gap in the proportion does.
+
+    - title: "A population for which averaging does not help"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [clt, cauchy, assumptions]
+      problem: |
+        For which of these populations would you not rely on the central limit theorem to describe the mean of 100 observations?
+      choices:
+        - 'Board exam marks out of 100'
+        - 'Waiting times at a bus stop, which are right-skewed'
+        - 'Measurement errors that follow a Cauchy distribution'
+        - 'The result of a coin toss, recorded as 1 for heads and 0 for tails'
+      correct: [C]
+      hint: |
+        The theorem needs a finite average and a finite spread.
+      answer: |
+        C. A Cauchy distribution has no finite average or spread, so the mean of 100 observations is as spread out as a single one.
+      solution: |
+        The central limit theorem needs the population to have a genuine, finite average and a finite spread.
+
+        - A: marks are bounded between 0 and 100, so the mean and spread are finite.
+        - B: skewness slows the approach to normality, but 100 observations is a reasonable sample for a moderately skewed waiting time.
+        - C: the Cauchy distribution has no finite average, so the theorem does not apply. The mean of any number of Cauchy observations has the same spread as one observation.
+        - D: a 0-or-1 variable has mean $p$ and a finite spread; the mean of 100 tosses is the sample proportion, and its normal approximation is the binomial one.
+
+        So the answer is C. Skewness is a reason for caution; an infinite spread is a reason to stop.
+
+    - title: "False alarms and missed shifts in a bottling control chart"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [clt, sample-mean, quality-control]
+      problem: |
+        A machine fills bottles with mean 500 ml and standard deviation 4 ml. Every hour an inspector measures 16 bottles and stops the machine if the sample mean is below 498 ml or above 502 ml.
+
+        1. When the machine is working correctly, what is the probability that it is stopped in a given hour?
+        2. The machine drifts so that its mean becomes 501 ml, with the same standard deviation. What is the probability that it is stopped in a given hour?
+        3. Comment on the two answers.
+
+        Use $\Phi(1) = 0.8413$, $\Phi(2) = 0.9772$, and $\Phi(3) = 0.9987$.
+      hint: |
+        The standard error is $4/\sqrt{16}$; in part 2, recompute both z-scores around the drifted mean.
+      answer: |
+        With a standard error of 1 ml, a false alarm has probability $2(1 - 0.9772) = 0.0456$. After the drift, the stop probability is $(1 - 0.8413) + (1 - 0.9987) = 0.1600$.
+      solution: |
+        **Standard error.** $4/\sqrt{16} = 1$ ml. By the central limit theorem, $\bar X$ is approximately normal with standard deviation 1.
+
+        **Part 1.** With $\mu = 500$, the limits 498 and 502 are at $z = -2$ and $z = 2$:
+
+        $$P(\text{stop}) \approx P(Z < -2) + P(Z > 2) = 2(1 - 0.9772) = 0.0456$$
+
+        **Part 2.** With $\mu = 501$, the upper limit is at $z = (502 - 501)/1 = 1$ and the lower one at $z = (498 - 501)/1 = -3$:
+
+        $$P(\text{stop}) \approx (1 - 0.8413) + (1 - 0.9987) = 0.1587 + 0.0013 = 0.1600$$
+
+        **Part 3.** A correctly working machine is stopped about 4.6% of the time, roughly once every 22 hours, which is the price of the check. A drift of 1 ml is caught in only 16% of hours, so on average it runs for about 6 hours before a stop. A larger sample each hour would shrink the standard error and catch the drift faster, at the cost of more measuring.
+
+        None of this needed the fill volumes to be normal: the check uses the mean of 16 bottles.
