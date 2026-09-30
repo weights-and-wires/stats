@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Poisson approximation to a count of rare defects"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [binomial, poisson-approximation]
       problem: |
         A wafer carries $n = 400$ chips, and each chip is defective independently with probability $p = 0.005$. Let $X$ be the number of defective chips.
 
@@ -24,6 +28,10 @@ undergrad:
         The approximation needs only $\lambda = np$, so you never compute $\binom{400}{k}$; it is accurate here because $p$ is small, which also makes the binomial variance $np(1-p) = 1.99$ nearly equal to the Poisson variance $\lambda = 2$.
 
     - title: "Remaining life of a memoryless component"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential, memorylessness, uniform]
       problem: |
         A server's time to failure $X$, in hours, is exponential with mean $500$.
 
@@ -50,6 +58,10 @@ undergrad:
         Memorylessness means the age carries no information about the remaining life, so the exponential is the right model only for failures with a constant hazard, not for parts that wear out.
 
     - title: "Recognise gamma and beta integrals"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [gamma-function, beta-function, integrals]
       problem: |
         Use $\Gamma(\alpha) = \int_0^\infty x^{\alpha-1}e^{-x}\,dx$, $\Gamma(n) = (n-1)!$ for positive integers $n$, $\Gamma(1/2) = \sqrt{\pi}$, and $B(\alpha, \beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\,dx = \Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)$ to evaluate the following integrals:
 
@@ -83,6 +95,11 @@ undergrad:
 
   homework:
     - title: "Flaws across several sheets of glass"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [poisson, sums-of-independent]
+      correct: [A]
       problem: |
         The number of flaws on a sheet of glass is Poisson with mean $0.8$, independently from sheet to sheet. An order contains $5$ sheets. What is the probability that the order contains at least $2$ flaws in total?
       choices:
@@ -108,6 +125,10 @@ undergrad:
         Adding the means is the whole calculation, and the common error is to compute a per-sheet probability and then combine sheets as if they were binomial trials.
 
     - title: "Waiting for the third sale"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [negative-binomial, mean-and-variance]
       problem: |
         A sales agent closes each call independently with probability $0.4$. Let $X$ be the number of calls up to and including the third sale.
 
@@ -129,6 +150,10 @@ undergrad:
         The binomial coefficient is $\binom{6}{2}$, not $\binom{7}{3}$, because the last call must be a sale; counting it among the free positions is the usual mistake.
 
     - title: "Sampling a small lot without replacement"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [hypergeometric, finite-population-correction]
       problem: |
         A lot of $40$ circuit boards contains $6$ faulty boards. An inspector draws $5$ boards without replacement. Let $X$ be the number of faulty boards drawn.
 
@@ -152,6 +177,11 @@ undergrad:
         The mean ignores the dependence between draws and the variance does not: here the sample is $1/8$ of the lot, which is too large a fraction for the binomial variance $0.6375$ to be accurate.
 
     - title: "True statements about a normal measurement"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [normal, standardising, linear-combinations]
+      correct: [A, C]
       problem: |
         A fill volume $X$, in millilitres, is $N(50, 100)$, so $\sigma = 10$. Let $Y$ be an independent copy of $X$. Use $\Phi(1) = 0.8413$, $\Phi(1.5) = 0.9332$, and $\Phi(2) = 0.9772$. Which of the following statements are true? Select all that apply.
       choices:
@@ -175,6 +205,11 @@ undergrad:
         Both false statements come from one slip each: forgetting to square the scale factor, and confusing one standard deviation with two.
 
     - title: "A total of exponential waits as a chi-square variable"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [gamma, chi-square, exponential]
+      correct: [A]
       problem: |
         Five independent service times $X_1, \dots, X_5$ are each exponential with mean $2$ minutes, and $S = X_1 + \dots + X_5$. Use the fact that $\chi^2_k$ is Gamma($k/2$, $1/2$) in the rate parameterisation, and the table value $\chi^2_{10,0.05} = 18.31$. Which value $c$ satisfies $P(S > c) = 0.05$?
       choices:
@@ -197,9 +232,549 @@ undergrad:
 
         Exponentials with mean $2$ are exactly $\chi^2_2$ variables, which is why a sum of $n$ of them is $\chi^2_{2n}$ with no rescaling at all.
 
+  practice:
+    - title: "Geometric mean from a survival probability"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [geometric, survival-function]
+      problem: |
+        $X$ counts the independent Bernoulli($p$) trials up to and including the first success, and $P(X > 3) = 0.343$. What is $\mathbb{E}[X]$?
+      choices:
+        - '$7/3$'
+        - '$10/7$'
+        - '$70/9$'
+        - '$10/3$'
+      correct: [D]
+      hint: |
+        $X > 3$ means the first three trials all fail.
+      answer: |
+        D. $(1-p)^3 = 0.343$ gives $p = 0.3$, so $\mathbb{E}[X] = 1/p = 10/3$.
+      solution: |
+        $P(X > 3) = (1-p)^3$, because the event means three failures in a row. So $1 - p = 0.343^{1/3} = 0.7$ and $p = 0.3$. For the geometric on $\{1, 2, \dots\}$, $\mathbb{E}[X] = 1/p = 10/3$.
+
+        Choice A is $(1-p)/p = 7/3$, the mean number of failures before the first success, which is the geometric on $\{0, 1, \dots\}$. Choice B is $1/(1-p)$, which swaps $p$ and $1-p$. Choice C is the variance $(1-p)/p^2 = 0.7/0.09 = 70/9$.
+
+        Two geometric conventions are in common use, and their means differ by exactly $1$; read the support before you use a formula.
+
+    - title: "A Poisson probability from its second moment"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [poisson, moments]
+      problem: |
+        $X \sim \text{Poisson}(\lambda)$ and $\mathbb{E}[X^2] = 6$. Find $P(X \le 1)$. Enter the probability to three decimal places.
+      numeric:
+        value: 0.4060
+        tolerance: 0.0005
+      hint: |
+        $\mathbb{E}[X^2] = \operatorname{Var}(X) + (\mathbb{E}[X])^2 = \lambda + \lambda^2$.
+      answer: |
+        $\lambda = 2$, so $P(X \le 1) = 3e^{-2} \approx 0.406$.
+      solution: |
+        $\mathbb{E}[X^2] = \lambda + \lambda^2 = 6$, so $\lambda^2 + \lambda - 6 = (\lambda + 3)(\lambda - 2) = 0$. A Poisson mean is positive, so $\lambda = 2$. Then
+
+        $$P(X \le 1) = e^{-2}(1 + 2) = 3e^{-2} \approx 0.4060$$
+
+        which is $0.406$ to three decimal places.
+
+        Setting $\lambda^2 = 6$, forgetting the variance term, gives $\lambda \approx 2.449$ and the wrong answer $0.298$.
+
+    - title: "True statements about a gamma variable"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [gamma, chi-square, scaling]
+      problem: |
+        Let $X \sim \text{Gamma}(3, 2)$ in the shape-rate parameterisation, with density $f(x) = \frac{2^3}{\Gamma(3)}x^2e^{-2x}$ for $x > 0$. Use the fact that $\chi^2_k$ is Gamma($k/2$, $1/2$). Which of the following statements are true? Select all that apply.
+      choices:
+        - '$\mathbb{E}[X] = 3/2$.'
+        - '$\operatorname{Var}(X) = 12$.'
+        - '$4X \sim \chi^2_6$.'
+        - '$X$ has the distribution of a sum of three independent exponential variables, each with mean $2$.'
+      correct: [A, C]
+      hint: |
+        With rate $\lambda$, the mean is $\alpha/\lambda$, the variance is $\alpha/\lambda^2$, and $cX$ has rate $\lambda/c$.
+      answer: |
+        A and C.
+      solution: |
+        **A.** $\mathbb{E}[X] = \alpha/\lambda = 3/2$. True.
+
+        **B.** $\operatorname{Var}(X) = \alpha/\lambda^2 = 3/4$. The value $12 = 3 \times 2^2$ treats $2$ as a scale instead of a rate. False.
+
+        **C.** For $c > 0$, $P(cX \le y) = P(X \le y/c)$, and differentiating shows $cX \sim \text{Gamma}(\alpha, \lambda/c)$. With $c = 4$, $4X \sim \text{Gamma}(3, 1/2)$, which is $\chi^2_6$. True.
+
+        **D.** $X$ is a sum of three independent Exponential($2$) variables, each with rate $2$ and so with mean $1/2$, not $2$. A sum of three exponentials with mean $2$ has mean $6$, but $\mathbb{E}[X] = 3/2$. False.
+
+        B and D make the same mistake: they read the second parameter as a scale. Checking the mean against $\alpha/\lambda$ catches it.
+
+    - title: "Variance of the number of women on a committee"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [hypergeometric, finite-population-correction]
+      problem: |
+        A committee of $4$ is chosen at random from $7$ women and $5$ men. Let $X$ be the number of women on the committee. Find $\operatorname{Var}(X)$. Enter the variance to three decimal places.
+      numeric:
+        value: 0.7071
+        tolerance: 0.0005
+      hint: |
+        $X$ is hypergeometric with $N = 12$, $K = 7$, and $n = 4$, and its variance carries the factor $(N-n)/(N-1)$.
+      answer: |
+        $\operatorname{Var}(X) = 4 \cdot \frac{7}{12} \cdot \frac{5}{12} \cdot \frac{8}{11} = \frac{70}{99} \approx 0.707$.
+      solution: |
+        Choosing without replacement makes $X$ hypergeometric with $N = 12$, $K = 7$, and $n = 4$. The variance is
+
+        $$\operatorname{Var}(X) = n\frac{K}{N}\left(1 - \frac{K}{N}\right)\frac{N - n}{N - 1} = 4 \times \frac{7}{12} \times \frac{5}{12} \times \frac{8}{11} = \frac{1120}{1584} = \frac{70}{99} \approx 0.7071$$
+
+        which is $0.707$ to three decimal places. The mean is $4 \times 7/12 = 7/3$, and $P(X = 2) = \binom{7}{2}\binom{5}{2}/\binom{12}{4} = 210/495 = 14/33$.
+
+        Without the correction factor $8/11$, the binomial variance $35/36 \approx 0.972$ overstates the spread by more than a third, because the committee is a third of the whole group.
+
+    - title: "Rounding an exponential lifetime up gives a geometric"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential, geometric, discretisation]
+      problem: |
+        A component's lifetime $X$, in years, is Exponential($\lambda$). Let $Y = \lceil X \rceil$, the number of the year in which it fails.
+
+        1. Show that $Y$ is geometric on $\{1, 2, \dots\}$, and find its success probability.
+        2. For $\lambda = \ln 2$, find $\mathbb{E}[Y]$ and compare it with $\mathbb{E}[X]$.
+      hint: |
+        $Y = k$ exactly when $k - 1 < X \le k$.
+      answer: |
+        $P(Y = k) = (e^{-\lambda})^{k-1}(1 - e^{-\lambda})$, geometric with $p = 1 - e^{-\lambda}$; for $\lambda = \ln 2$, $p = 1/2$, $\mathbb{E}[Y] = 2$, and $\mathbb{E}[X] = 1/\ln 2 \approx 1.443$.
+      solution: |
+        **Part 1.** For $k = 1, 2, \dots$,
+
+        $$P(Y = k) = P(k - 1 < X \le k) = e^{-\lambda(k-1)} - e^{-\lambda k} = \left(e^{-\lambda}\right)^{k-1}\left(1 - e^{-\lambda}\right)$$
+
+        This is the geometric pmf $(1-p)^{k-1}p$ with $p = 1 - e^{-\lambda}$, the probability that the component fails within any one year, given that it has lasted to the start of that year.
+
+        **Part 2.** With $\lambda = \ln 2$, $e^{-\lambda} = 1/2$, so $p = 1/2$ and $\mathbb{E}[Y] = 1/p = 2$. The exponential mean is $\mathbb{E}[X] = 1/\lambda = 1/\ln 2 \approx 1.443$. Rounding up can only increase the value, and here it adds about $0.557$ years on average.
+
+        The two memoryless families are linked exactly, not only in a limit: the exponential observed once a year is geometric.
+
+    - title: "Memorylessness characterises the geometric"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [geometric, memorylessness, characterisation]
+      problem: |
+        Let $X$ take values in $\{1, 2, 3, \dots\}$, and write $q = P(X > 1)$. Suppose that
+
+        $$P(X > m + n) = P(X > m)\,P(X > n) \quad \text{for all integers } m, n \ge 0$$
+
+        Prove that $X$ is geometric: $P(X = k) = (1-p)^{k-1}p$ for $k \ge 1$ with $p = 1 - q$. Prove also that the geometric distribution has this property, and say which values of $p$ can occur.
+      hint: |
+        Show $P(X > n) = q^n$ by induction on $n$.
+      answer: |
+        Induction gives $P(X > n) = q^n$, so $P(X = k) = q^{k-1} - q^k = q^{k-1}(1-q)$; $q = 1$ is impossible, so $p = 1 - q \in (0, 1]$, with $p = 1$ the case $X \equiv 1$.
+      solution: |
+        **Survival function.** Write $S(n) = P(X > n)$. Then $S(0) = 1$ because $X \ge 1$, and $S(1) = q$. Suppose $S(n) = q^n$. The property with $m = 1$ gives $S(n + 1) = S(1)S(n) = q^{n+1}$. By induction, $S(n) = q^n$ for every $n \ge 0$.
+
+        **The pmf.** For $k \ge 1$,
+
+        $$P(X = k) = S(k - 1) - S(k) = q^{k-1} - q^k = q^{k-1}(1 - q)$$
+
+        which is the geometric pmf with $p = 1 - q$.
+
+        **Which $q$ can occur.** If $q = 1$, then $S(n) = 1$ for every $n$, so $P(X > n) = 1$ for all $n$. But $X$ is finite, so $S(n) \to 0$ as $n \to \infty$, a contradiction. So $0 \le q < 1$ and $0 < p \le 1$. The edge case $q = 0$ gives $X = 1$ with probability $1$, the geometric with $p = 1$; the property holds there because both sides are $0$ unless $m = n = 0$.
+
+        **The converse.** For a geometric, $S(n) = (1-p)^n$, so $S(m+n) = (1-p)^{m+n} = S(m)S(n)$.
+
+        The discrete proof needs only induction, where the continuous proof for the exponential needs a limit argument over the rationals. Both say the same thing: a lifetime whose age carries no information about its remaining life has only one possible shape.
+
+    - title: "Probability that a linear combination of normals exceeds 3"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [normal, linear-combinations]
+      problem: |
+        $X \sim N(1, 4)$ and $Y \sim N(2, 9)$ are independent, where the second argument is the variance. What is $P(2X - Y > 3)$?
+      choices:
+        - '$1 - \Phi(3/\sqrt{17})$'
+        - '$1 - \Phi(0.6)$'
+        - '$1 - \Phi(3/\sqrt{7})$'
+        - '$1 - \Phi(3/\sqrt{13})$'
+      correct: [B]
+      hint: |
+        Find the mean and variance of $2X - Y$, remembering that $\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$.
+      answer: |
+        B. $2X - Y \sim N(0, 25)$, so $P(2X - Y > 3) = 1 - \Phi(0.6) \approx 0.274$.
+      solution: |
+        A linear combination of independent normals is normal. Its mean is $2 \times 1 - 2 = 0$ and its variance is $2^2 \times 4 + (-1)^2 \times 9 = 16 + 9 = 25$. So $2X - Y \sim N(0, 25)$, and
+
+        $$P(2X - Y > 3) = P\left(Z > \frac{3}{5}\right) = 1 - \Phi(0.6) \approx 0.274$$
+
+        Choice A multiplies the variance by $2$ instead of $4$. Choice C subtracts the variances because of the minus sign. Choice D ignores the coefficient $2$ altogether.
+
+        Variances add for a difference as well as a sum, because the coefficient $-1$ is squared.
+
+    - title: "A beta upper-tail probability"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [beta, beta-function]
+      problem: |
+        $X \sim \text{Beta}(2, 3)$. Find $P(X > 1/2)$. Enter the probability to four decimal places.
+      numeric:
+        value: 0.3125
+        tolerance: 0.00005
+      hint: |
+        $B(2, 3) = \Gamma(2)\Gamma(3)/\Gamma(5) = 1/12$, so the density is $12x(1-x)^2$.
+      answer: |
+        $P(X > 1/2) = 5/16 = 0.3125$.
+      solution: |
+        $B(2, 3) = 1!\,2!/4! = 2/24 = 1/12$, so $f(x) = 12x(1-x)^2$ on $(0, 1)$. Substitute $u = 1 - x$:
+
+        $$P\left(X > \tfrac{1}{2}\right) = \int_{1/2}^1 12x(1-x)^2\,dx = \int_0^{1/2} 12(1-u)u^2\,du = 12\left[\frac{u^3}{3} - \frac{u^4}{4}\right]_0^{1/2} = 12\left(\frac{1}{24} - \frac{1}{64}\right) = \frac{5}{16}$$
+
+        So $P(X > 1/2) = 0.3125$.
+
+        The mean is $2/5 = 0.4$, below $1/2$, so a tail probability under $1/2$ is what you should expect; an answer above $1/2$ signals that the exponents were swapped.
+
+    - title: "Free throws until the fourth basket"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [negative-binomial, binomial]
+      problem: |
+        A basketball player makes each free throw with probability $0.7$, independently. Let $X$ be the number of throws up to and including her fourth basket.
+
+        1. Find $P(X = 6)$.
+        2. Find $P(X > 5)$ by relating it to a binomial count.
+        3. Find $\mathbb{E}[X]$.
+
+        Give probabilities to four decimal places.
+      hint: |
+        $X > 5$ means that the first five throws contain at most three baskets.
+      answer: |
+        $P(X = 6) = \binom{5}{3}(0.7)^4(0.3)^2 \approx 0.2161$, $P(X > 5) \approx 0.4718$, and $\mathbb{E}[X] = 4/0.7 \approx 5.714$.
+      solution: |
+        **Part 1.** $X$ is negative binomial with $r = 4$ and $p = 0.7$. The sixth throw must score, and exactly $3$ of the first $5$ must score:
+
+        $$P(X = 6) = \binom{5}{3}(0.7)^4(0.3)^2 = 10 \times 0.2401 \times 0.09 = 0.21609$$
+
+        **Part 2.** The fourth basket comes after throw $5$ exactly when the first $5$ throws contain at most $3$ baskets. With $B \sim \text{Binomial}(5, 0.7)$,
+
+        $$P(X > 5) = P(B \le 3) = 1 - \binom{5}{4}(0.7)^4(0.3) - (0.7)^5 = 1 - 0.36015 - 0.16807 = 0.47178$$
+
+        **Part 3.** $X$ is a sum of $4$ independent geometric waits with mean $1/0.7$ each, so $\mathbb{E}[X] = 4/0.7 \approx 5.714$.
+
+        The identity $P(X > n) = P(B_n \le r - 1)$ turns any negative binomial tail into a binomial sum, and it saves adding infinitely many terms.
+
+    - title: "Weekly accidents and a Poisson model that fails"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [poisson, overdispersion, data-interpretation]
+      problem: |
+        A road junction records the number of accidents in each of $50$ weeks:
+
+        | Accidents in a week | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+        |---|---|---|---|---|---|---|
+        | Number of weeks | $21$ | $12$ | $7$ | $5$ | $3$ | $2$ |
+
+        1. Find the sample mean and the sample variance $S^2$ of the weekly count.
+        2. Fit a Poisson model with $\lambda$ equal to the sample mean, and find the expected number of weeks with $0$, $1$, and $2$ accidents, to one decimal place.
+        3. Say whether the Poisson model fits, and give a reason the data might depart from it.
+      hint: |
+        Compare $S^2$ with $\bar x$; for a Poisson they estimate the same number.
+      answer: |
+        $\bar x = 1.26$ and $S^2 \approx 2.11$. The Poisson($1.26$) model expects about $14.2$, $17.9$, and $11.3$ weeks with $0$, $1$, and $2$ accidents, against $21$, $12$, and $7$ observed. The variance is about $1.7$ times the mean and zeros are far too common, so the counts are overdispersed and the Poisson does not fit.
+      solution: |
+        **Part 1.** The total count is $\sum k f_k = 0 + 12 + 14 + 15 + 12 + 10 = 63$, so $\bar x = 63/50 = 1.26$. The sum of squares is $\sum k^2 f_k = 0 + 12 + 28 + 45 + 48 + 50 = 183$, so
+
+        $$S^2 = \frac{183 - 50 \times 1.26^2}{49} = \frac{183 - 79.38}{49} = \frac{103.62}{49} \approx 2.115$$
+
+        **Part 2.** With $\lambda = 1.26$, the expected number of weeks with $k$ accidents is $50e^{-1.26}1.26^k/k!$:
+
+        | $k$ | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ or more |
+        |---|---|---|---|---|---|---|
+        | Expected | $14.2$ | $17.9$ | $11.3$ | $4.7$ | $1.5$ | $0.5$ |
+        | Observed | $21$ | $12$ | $7$ | $5$ | $3$ | $2$ |
+
+        **Part 3.** The model fits badly. A Poisson has variance equal to its mean, and here $S^2/\bar x \approx 1.68$. The data have too many quiet weeks and too many bad weeks, and too few weeks in the middle, which is the signature of overdispersion. A plausible cause is a rate that changes from week to week: bad weather, roadworks, or a school term raises the rate for a spell, and a mixture of Poisson counts with different rates has a variance larger than its mean.
+
+        A single Poisson rate cannot produce this pattern, whatever value of $\lambda$ you choose, because every Poisson has variance equal to its mean.
+
+    - title: "Factorial moments of the Poisson"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [poisson, factorial-moments, moments]
+      problem: |
+        Let $X \sim \text{Poisson}(\lambda)$.
+
+        1. Prove that $\mathbb{E}[X(X-1)\cdots(X-k+1)] = \lambda^k$ for every integer $k \ge 1$.
+        2. Deduce $\operatorname{Var}(X) = \lambda$ and $\mathbb{E}[X^3] = \lambda^3 + 3\lambda^2 + \lambda$.
+      hint: |
+        The product $x(x-1)\cdots(x-k+1)$ cancels the first $k$ factors of $x!$.
+      answer: |
+        Shifting the index shows the $k$th factorial moment is $\lambda^k$; then $\mathbb{E}[X^2] = \lambda^2 + \lambda$ and, from $x^3 = x(x-1)(x-2) + 3x(x-1) + x$, $\mathbb{E}[X^3] = \lambda^3 + 3\lambda^2 + \lambda$.
+      solution: |
+        **Part 1.** Write $x^{\underline{k}} = x(x-1)\cdots(x-k+1)$. It is $0$ for $x = 0, 1, \dots, k-1$, and for $x \ge k$ it equals $x!/(x-k)!$. So
+
+        $$\mathbb{E}\big[X^{\underline{k}}\big] = \sum_{x=k}^\infty \frac{x!}{(x-k)!}\cdot\frac{e^{-\lambda}\lambda^x}{x!} = \lambda^k\sum_{x=k}^\infty \frac{e^{-\lambda}\lambda^{x-k}}{(x-k)!} = \lambda^k\sum_{j=0}^\infty \frac{e^{-\lambda}\lambda^j}{j!} = \lambda^k$$
+
+        The last sum is the total Poisson probability, $1$.
+
+        **Part 2.** $x^2 = x(x-1) + x$, so $\mathbb{E}[X^2] = \lambda^2 + \lambda$ and $\operatorname{Var}(X) = \lambda^2 + \lambda - \lambda^2 = \lambda$.
+
+        For the cube, expand: $x(x-1)(x-2) = x^3 - 3x^2 + 2x$ and $3x(x-1) = 3x^2 - 3x$, so $x(x-1)(x-2) + 3x(x-1) + x = x^3$. Taking expectations,
+
+        $$\mathbb{E}[X^3] = \lambda^3 + 3\lambda^2 + \lambda$$
+
+        Factorial moments suit the Poisson because $x^{\underline{k}}$ cancels against $x!$, the way ordinary powers do not; the same trick works for the binomial, where $\mathbb{E}[X^{\underline{k}}] = n^{\underline{k}}p^k$.
+
+    - title: "Statements about an exponential lifetime"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [exponential, memorylessness, minimum]
+      problem: |
+        $X$ and $X'$ are independent, each Exponential($\lambda$) with rate $\lambda > 0$. Which of the following statements are true? Select all that apply.
+      choices:
+        - '$P(X > s + t \mid X > s) = P(X > t)$ for all $s, t \ge 0$.'
+        - 'The median of $X$ is $1/\lambda$.'
+        - '$\min(X, X^\prime)$ is Exponential($2\lambda$).'
+        - '$\mathbb{E}[X \mid X > 5] = 5 + 1/\lambda$.'
+      correct: [A, C, D]
+      hint: |
+        Work with survival functions: $P(X > x) = e^{-\lambda x}$.
+      answer: |
+        A, C, and D.
+      solution: |
+        **A.** $P(X > s+t)/P(X > s) = e^{-\lambda(s+t)}/e^{-\lambda s} = e^{-\lambda t}$. True.
+
+        **B.** The median $m$ solves $e^{-\lambda m} = 1/2$, so $m = \ln 2/\lambda \approx 0.693/\lambda$, not the mean $1/\lambda$. False.
+
+        **C.** The minimum exceeds $t$ exactly when both do: $P(\min > t) = e^{-\lambda t}e^{-\lambda t} = e^{-2\lambda t}$, the Exponential($2\lambda$) survival function. True.
+
+        **D.** Given $X > 5$, the excess $X - 5$ is Exponential($\lambda$) by memorylessness, with mean $1/\lambda$. So $\mathbb{E}[X \mid X > 5] = 5 + 1/\lambda$. True.
+
+        The exponential is right-skewed, so its median lies below its mean; B confuses the two.
+
+    - title: "A gamma tail through a Poisson count"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [gamma, poisson, survival-function]
+      problem: |
+        $X \sim \text{Gamma}(4, 1)$, with density $x^3e^{-x}/3!$ for $x > 0$. Find $P(X > 2)$. Enter the probability to four decimal places.
+      numeric:
+        value: 0.8571
+        tolerance: 0.00005
+      hint: |
+        For a whole-number shape $n$, $P(X > x) = \sum_{k=0}^{n-1} e^{-\lambda x}(\lambda x)^k/k!$, which you can check by differentiating.
+      answer: |
+        $P(X > 2) = e^{-2}\left(1 + 2 + 2 + \tfrac{4}{3}\right) = \tfrac{19}{3}e^{-2} \approx 0.8571$.
+      solution: |
+        **The identity.** For $X \sim \text{Gamma}(n, \lambda)$ with $n$ a positive integer, let
+
+        $$G(x) = \sum_{k=0}^{n-1} \frac{e^{-\lambda x}(\lambda x)^k}{k!}$$
+
+        Differentiate term by term. The term for $k$ gives $\lambda e^{-\lambda x}\left[\frac{(\lambda x)^{k-1}}{(k-1)!} - \frac{(\lambda x)^k}{k!}\right]$, with the first part absent for $k = 0$. The sum telescopes to $G'(x) = -\lambda e^{-\lambda x}(\lambda x)^{n-1}/(n-1)!$, which is minus the Gamma($n, \lambda$) density. With $G(0) = 1$ and $G(x) \to 0$ as $x \to \infty$, $G$ is the survival function $P(X > x)$.
+
+        **The number.** With $n = 4$, $\lambda = 1$, and $x = 2$,
+
+        $$P(X > 2) = e^{-2}\left(1 + 2 + \frac{4}{2} + \frac{8}{6}\right) = \frac{19}{3}e^{-2} \approx 0.8571$$
+
+        **Why it holds.** $X$ is the time of the fourth event when events occur at rate $1$, and the fourth event comes after time $2$ exactly when fewer than $4$ events happen by time $2$. That count is Poisson($2$), and $P(\text{Poisson}(2) \le 3)$ is the sum above.
+
+        The identity turns a gamma integral into a finite Poisson sum, but only for a whole-number shape; for a shape such as $2.5$ you need the incomplete gamma function.
+
+    - title: "Identify a binomial from its generating function"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [binomial, moment-generating-function]
+      problem: |
+        A random variable $X$ has moment generating function $M_X(t) = (0.3 + 0.7e^t)^8$ for all real $t$. What is $P(X = 7)$?
+      choices:
+        - '$8(0.7)^7(0.3)$'
+        - '$(0.7)^7(0.3)$'
+        - '$8(0.3)^7(0.7)$'
+        - '$(0.7)^7$'
+      correct: [A]
+      hint: |
+        Compare with $[(1-p) + pe^t]^n$.
+      answer: |
+        A. $X \sim \text{Binomial}(8, 0.7)$, so $P(X = 7) = 8(0.7)^7(0.3) \approx 0.198$.
+      solution: |
+        The binomial moment generating function is $[(1-p) + pe^t]^n$. Matching gives $n = 8$ and $p = 0.7$, and a moment generating function determines its distribution, so $X \sim \text{Binomial}(8, 0.7)$. Then
+
+        $$P(X = 7) = \binom{8}{7}(0.7)^7(0.3) = 8(0.7)^7(0.3) \approx 0.198$$
+
+        Choice B drops the $\binom{8}{7}$. Choice C swaps $p$ and $1 - p$, reading $0.3$ as the success probability. Choice D is the probability that seven named trials all succeed; it drops both the failure on the eighth trial and the $8$ orders.
+
+        The coefficient of $e^t$ in the bracket is $p$, not the constant term; that is the only step where the two readings differ.
+
+    - title: "The geometric limit that gives the exponential"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [geometric, exponential, limits]
+      problem: |
+        For each $n > \lambda$, let $X_n$ be geometric on $\{1, 2, \dots\}$ with success probability $p_n = \lambda/n$, where $\lambda > 0$ is fixed. Think of $X_n$ as a number of trials run at $n$ trials per unit time, so that $X_n/n$ is a waiting time. Prove that for every $x > 0$,
+
+        $$P\left(\frac{X_n}{n} > x\right) \to e^{-\lambda x} \quad \text{as } n \to \infty$$
+      hint: |
+        $P(X_n > m) = (1 - p_n)^m$ for whole numbers $m$, and $X_n > nx$ exactly when $X_n > \lfloor nx \rfloor$.
+      answer: |
+        $P(X_n/n > x) = (1 - \lambda/n)^{\lfloor nx \rfloor}$, and writing $\lfloor nx \rfloor = nx - \delta_n$ with $0 \le \delta_n < 1$ shows the limit is $e^{-\lambda x} \cdot 1$.
+      solution: |
+        **Reduce to a whole number.** $X_n$ takes whole-number values, so $X_n > nx$ exactly when $X_n > \lfloor nx \rfloor$. The first $m$ trials all fail with probability $(1 - p_n)^m$, so
+
+        $$P\left(\frac{X_n}{n} > x\right) = \left(1 - \frac{\lambda}{n}\right)^{\lfloor nx \rfloor}$$
+
+        **Take the limit.** Write $\lfloor nx \rfloor = nx - \delta_n$ with $0 \le \delta_n < 1$. Then
+
+        $$\left(1 - \frac{\lambda}{n}\right)^{\lfloor nx \rfloor} = \left[\left(1 - \frac{\lambda}{n}\right)^n\right]^x\left(1 - \frac{\lambda}{n}\right)^{-\delta_n}$$
+
+        The bracket tends to $e^{-\lambda}$, so the first factor tends to $e^{-\lambda x}$. The second factor lies between $1$ and $(1 - \lambda/n)^{-1}$, which tends to $1$. So the product tends to $e^{-\lambda x}$, the Exponential($\lambda$) survival function.
+
+        The condition $n > \lambda$ keeps $p_n$ below $1$. The argument is the one that turns the binomial into the Poisson: $p_n \to 0$ while $n p_n = \lambda$ stays fixed, and $(1 - \lambda/n)^n \to e^{-\lambda}$ does the work in both.
+
+    - title: "Find the error in the variance of the aces in a hand"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [hypergeometric, finite-population-correction]
+      problem: |
+        Five cards are dealt from a well-shuffled pack of $52$, and $X$ is the number of aces. A student writes: "Each card is an ace with probability $1/13$, so $X \sim \text{Binomial}(5, 1/13)$, with mean $5/13$ and variance $5 \cdot \frac{1}{13} \cdot \frac{12}{13} = \frac{60}{169} \approx 0.355$."
+
+        Say which parts of the argument are right and which are wrong, and give the correct variance to four decimal places.
+      hint: |
+        The cards are dealt without replacement, so the right model is hypergeometric.
+      answer: |
+        The mean $5/13$ is right, because each card is an ace with marginal probability $1/13$. The variance is wrong: the hypergeometric variance is $\frac{60}{169}\cdot\frac{47}{51} = \frac{940}{2873} \approx 0.3272$.
+      solution: |
+        **What is right.** Each card, taken on its own, is equally likely to be any of the $52$, so it is an ace with probability $4/52 = 1/13$. Linearity of expectation needs no independence, so $\mathbb{E}[X] = 5/13 \approx 0.385$.
+
+        **What is wrong.** The cards are dealt without replacement, so the draws are dependent and $X$ is not binomial. It is hypergeometric with $N = 52$, $K = 4$, and $n = 5$:
+
+        $$\operatorname{Var}(X) = 5 \cdot \frac{4}{52} \cdot \frac{48}{52} \cdot \frac{52 - 5}{52 - 1} = \frac{60}{169} \cdot \frac{47}{51} = \frac{940}{2873} \approx 0.3272$$
+
+        The student's value is too large by the factor $51/47 \approx 1.085$. Dealing without replacement makes the aces repel each other: once one ace appears, the next card is less likely to be an ace, so the count varies less than under independent draws.
+
+    - title: "A uniform variable fixed by its mean and variance"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [uniform, mean-and-variance]
+      problem: |
+        $X$ is uniform on $[a, b]$ with mean $3$ and variance $12$. Find $P(X < 0)$. Enter the probability to two decimal places.
+      numeric:
+        value: 0.25
+        tolerance: 0.005
+      hint: |
+        $(b - a)^2/12 = 12$ fixes the width, and $(a + b)/2 = 3$ fixes the centre.
+      answer: |
+        $X$ is uniform on $[-3, 9]$, so $P(X < 0) = 3/12 = 0.25$.
+      solution: |
+        The variance is $(b - a)^2/12 = 12$, so $(b - a)^2 = 144$ and $b - a = 12$. The mean is $(a + b)/2 = 3$, so $a + b = 6$. Solving, $a = -3$ and $b = 9$. Then
+
+        $$P(X < 0) = \frac{0 - (-3)}{12} = \frac{3}{12} = 0.25$$
+
+        Using $(b - a)^2/12 = 12$ with $12$ read as the standard deviation would give a width of about $41.6$; always check which of the two a problem gives you.
+
+    - title: "Binomial tails as beta integrals"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [binomial, beta, identities]
+      problem: |
+        Let $1 \le k \le n$ be integers and $0 < p < 1$.
+
+        1. Prove that
+        $$P(\text{Binomial}(n, p) \ge k) = \frac{1}{B(k, n-k+1)}\int_0^p x^{k-1}(1-x)^{n-k}\,dx$$
+        so the binomial upper tail equals the Beta($k, n-k+1$) distribution function at $p$.
+        2. Use it to find $P(\text{Beta}(2, 5) \le 0.25)$ to four decimal places.
+      hint: |
+        Both sides vanish at $p = 0$; differentiate the left side in $p$ and watch it telescope.
+      answer: |
+        The derivative of the binomial tail telescopes to $\frac{n!}{(k-1)!(n-k)!}p^{k-1}(1-p)^{n-k}$, which is the Beta($k, n-k+1$) density; with $n = 6$, $k = 2$, $P(\text{Beta}(2,5) \le 0.25) = 1 - 0.75^6 - 6(0.25)(0.75)^5 \approx 0.4661$.
+      solution: |
+        **Part 1.** Let $L(p) = \sum_{j=k}^n \binom{n}{j}p^j(1-p)^{n-j}$. Differentiate each term:
+
+        $$\frac{d}{dp}\binom{n}{j}p^j(1-p)^{n-j} = \binom{n}{j}\left[jp^{j-1}(1-p)^{n-j} - (n-j)p^j(1-p)^{n-j-1}\right]$$
+
+        Use $\binom{n}{j}j = n\binom{n-1}{j-1}$ and $\binom{n}{j}(n-j) = n\binom{n-1}{j}$. Writing $a_j = n\binom{n-1}{j}p^j(1-p)^{n-1-j}$ for $0 \le j \le n-1$ and $a_n = 0$, the derivative of term $j$ is $a_{j-1} - a_j$. Summing from $j = k$ to $n$ telescopes:
+
+        $$L'(p) = a_{k-1} - a_n = n\binom{n-1}{k-1}p^{k-1}(1-p)^{n-k}$$
+
+        The constant is $n\binom{n-1}{k-1} = \frac{n!}{(k-1)!(n-k)!} = \frac{\Gamma(n+1)}{\Gamma(k)\Gamma(n-k+1)} = \frac{1}{B(k, n-k+1)}$. The right side $R(p)$ of the identity has the same derivative. Since $k \ge 1$, both $L(0) = 0$ and $R(0) = 0$, so $L = R$ on $[0, 1]$.
+
+        **Part 2.** Beta($2, 5$) is Beta($k, n-k+1$) with $k = 2$ and $n = 6$. So
+
+        $$P(\text{Beta}(2,5) \le 0.25) = P(\text{Binomial}(6, 0.25) \ge 2) = 1 - 0.75^6 - 6(0.25)(0.75)^5 \approx 1 - 0.17798 - 0.35596 = 0.4661$$
+
+        The identity has a direct reading: if $U_1, \dots, U_n$ are independent Uniform($0, 1$), the $k$th smallest is at most $p$ exactly when at least $k$ of them fall below $p$, a binomial event.
+
+    - title: "Which sums stay in their family"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [sums-of-independent, moment-generating-function]
+      problem: |
+        In each statement the two variables are independent. Which statements are true? Select all that apply.
+      choices:
+        - '$\text{Binomial}(10, 0.3) + \text{Binomial}(15, 0.3) \sim \text{Binomial}(25, 0.3)$.'
+        - '$\text{Poisson}(2) + \text{Poisson}(3) \sim \text{Poisson}(5)$.'
+        - 'If $X \sim$ Exponential with rate $1$ and $Y \sim$ Exponential with rate $2$, then $X + Y \sim \text{Gamma}(2, 3/2)$.'
+        - 'If $X, Y \sim N(0, 1)$, then $X - Y \sim N(0, 2)$.'
+      correct: [A, B, D]
+      hint: |
+        Multiply moment generating functions and see whether the product is one of the family's own.
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** $(0.7 + 0.3e^t)^{10}(0.7 + 0.3e^t)^{15} = (0.7 + 0.3e^t)^{25}$, the Binomial($25, 0.3$) moment generating function. True. It needs the same $p$ in both.
+
+        **B.** $e^{2(e^t - 1)}e^{3(e^t - 1)} = e^{5(e^t - 1)}$. True.
+
+        **C.** $\mathbb{E}[X + Y] = 1 + 1/2 = 3/2$, but Gamma($2, 3/2$) has mean $2/(3/2) = 4/3$. False. The product $\frac{1}{1-t}\cdot\frac{2}{2-t}$ is not of the form $\left(\frac{\lambda}{\lambda - t}\right)^\alpha$, so the sum is not gamma for any parameters; a sum of exponentials is gamma only when the rates are equal.
+
+        **D.** $X - Y$ is normal with mean $0$ and variance $1 + 1 = 2$. True.
+
+        Each family is closed under sums only when the parameter that sets the shape of one trial or one wait, $p$ for the binomial or the rate for the exponential, is shared.
+
+    - title: "Name a density from its shape"
+      type: short
+      difficulty: 1
+      style: jam
+      topics: [gamma, chi-square, normalising-constant]
+      problem: |
+        A random variable $X$ has density $f(x) = c\,x^3e^{-x/2}$ for $x > 0$, and $0$ otherwise.
+
+        1. Identify the distribution of $X$ and find $c$.
+        2. Find $\mathbb{E}[X]$ and $\operatorname{Var}(X)$.
+        3. Name the chi-square distribution that $X$ follows.
+      hint: |
+        Match $x^{\alpha-1}e^{-\lambda x}$ with the gamma density.
+      answer: |
+        $X \sim \text{Gamma}(4, 1/2)$ with $c = 1/96$; $\mathbb{E}[X] = 8$ and $\operatorname{Var}(X) = 16$; $X \sim \chi^2_8$.
+      solution: |
+        **Part 1.** The Gamma($\alpha, \lambda$) density is $\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}$. Matching $x^3e^{-x/2}$ gives $\alpha = 4$ and $\lambda = 1/2$. So
+
+        $$c = \frac{(1/2)^4}{\Gamma(4)} = \frac{1/16}{6} = \frac{1}{96}$$
+
+        **Part 2.** $\mathbb{E}[X] = \alpha/\lambda = 8$ and $\operatorname{Var}(X) = \alpha/\lambda^2 = 16$.
+
+        **Part 3.** $\chi^2_k$ is Gamma($k/2, 1/2$), so $k = 8$ and $X \sim \chi^2_8$. The mean $k = 8$ and variance $2k = 16$ agree with Part 2.
+
+        Recognising the kernel $x^{\alpha-1}e^{-\lambda x}$ gives the constant without any integration, which is the purpose of naming the family.
+
 postgrad:
   classwork:
     - title: "Memorylessness characterises the exponential distribution"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [exponential, memorylessness, functional-equation]
       problem: |
         Let $X$ take values in $(0, \infty)$ with survival function $S(x) = P(X > x)$. Suppose that $S(s + t) = S(s)S(t)$ for all $s, t \ge 0$. Prove that $X$ is exponential: $S(x) = e^{-\lambda x}$ for some $\lambda > 0$.
       answer: |
@@ -220,6 +795,10 @@ postgrad:
         The proof uses only the functional equation and the two limits that every survival function has, which is why memorylessness pins the exponential down among all distributions on $(0, \infty)$, not only among those with densities.
 
     - title: "A gamma ratio is beta and independent of the gamma sum"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [gamma, beta, change-of-variables]
       problem: |
         Let $X \sim \text{Gamma}(\alpha, \lambda)$ and $Y \sim \text{Gamma}(\beta, \lambda)$ be independent, with a common rate $\lambda$. Define $U = X/(X+Y)$ and $V = X + Y$.
 
@@ -251,6 +830,11 @@ postgrad:
         The common rate is essential: with different rates the joint density does not factor, $U$ is no longer beta, and the proportion depends on the total.
 
     - title: "Which families are one-parameter exponential families"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [exponential-family, cumulants]
+      correct: [A, C]
       problem: |
         Which of the following families are one-parameter exponential families, with support not depending on $\theta$? Select all that apply. For each family that is one, give $\eta$, $T(x)$, and $A(\eta)$; for the family in choice C, use $A$ to find $\mathbb{E}[\log X]$ and $\operatorname{Var}(\log X)$.
       choices:
@@ -285,6 +869,10 @@ postgrad:
 
   homework:
     - title: "Negative binomial moments from the log-partition function"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential-family, negative-binomial, log-partition]
       problem: |
         Let $X$ count the trials up to and including the $r$th success, with $r$ known and success probability $p \in (0, 1)$, so $P(X = k) = \binom{k-1}{r-1}p^r(1-p)^{k-r}$ for $k = r, r+1, \dots$.
 
@@ -316,6 +904,10 @@ postgrad:
         The identities need $r$ fixed and $\eta$ in the interior of the natural parameter space; with $r$ unknown, the $\binom{k-1}{r-1}$ factor depends on the parameter and the family is no longer of this form.
 
     - title: "Thinning a Poisson stream of calls"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [poisson, thinning]
       problem: |
         Calls reach a help line as $N \sim \text{Poisson}(\lambda)$ in an hour. Each call is a sales enquiry with probability $p$, independently of the others and of $N$. Let $K$ be the number of sales enquiries.
 
@@ -343,6 +935,10 @@ postgrad:
         The independence is the surprise: $K$ and $N - K$ add up to $N$ and still carry no information about each other, which holds only because $N$ is Poisson; with a fixed $n$ they are perfectly negatively dependent.
 
     - title: "The uniform maximum and a rate faster than root n"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [uniform, order-statistics, beta]
       problem: |
         Let $X_1, \dots, X_n$ be independent Uniform($0, \theta$), and let $X_{(n)} = \max_i X_i$.
 
@@ -369,6 +965,11 @@ postgrad:
         The variance falls like $1/n^2$ rather than $1/n$, so the error falls like $1/n$ rather than $1/\sqrt{n}$; a support that moves with $\theta$ is what puts this family outside the regular exponential family theory.
 
     - title: "A chi-square pivot for exponential lifetimes"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [chi-square, pivot, exponential]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_n$ be independent Exponential($\lambda$) with rate $\lambda$, and $S = \sum_i X_i$. Prove that $2\lambda S \sim \chi^2_{2n}$. Then, for $n = 4$ and $\lambda = 2$, use $\chi^2_{8,0.05} = 15.51$ to find the value $c$ with $P(S \le c) = 0.95$.
       choices:
@@ -394,6 +995,10 @@ postgrad:
         Because $2\lambda S$ has a distribution free of $\lambda$, it is a pivot, and inverting it gives an exact confidence interval for an exponential rate at any sample size.
 
     - title: "Competing exponential failures"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [exponential, competing-risks, memorylessness]
       problem: |
         A device has $k$ components with independent Exponential($\lambda_j$) lifetimes $T_1, \dots, T_k$, and it fails when the first component fails. Let $T = \min_j T_j$, let $J$ be the index of the component that fails first, and let $\Lambda = \sum_j \lambda_j$.
 
@@ -414,3 +1019,1335 @@ postgrad:
         **Part 3.** $\Lambda = 1 + 2 + 3 = 6$, so $\mathbb{E}[T] = 1/6$ year, which is 2 months, and $P(J = 3) = 3/6 = 1/2$.
 
         The independence of $T$ and $J$ is a consequence of memorylessness: knowing how long the device lasted tells you nothing about which component failed, a property that most other lifetime distributions lack.
+  practice:
+    - title: "Which families are exponential families in their parameter"
+      type: msq
+      difficulty: 1
+      style: textbook
+      topics: [exponential-family, support, laplace, truncation]
+      problem: |
+        In each family, $\theta$ is the only unknown parameter. Which are one-parameter exponential families? Select all that apply.
+      choices:
+        - 'The gamma shape family $f(x \mid \theta) = x^{\theta - 1}e^{-x}/\Gamma(\theta)$ on $x > 0$, $\theta > 0$.'
+        - '$N(0, \theta)$, with variance $\theta > 0$.'
+        - 'The Poisson($\theta$) distribution conditioned on $X \ge 1$, $\theta > 0$.'
+        - 'The Laplace location family $f(x \mid \theta) = \tfrac{1}{2}e^{-\lvert x - \theta\rvert}$, $\theta \in \mathbb{R}$.'
+      correct: [A, B, C]
+      hint: |
+        In an exponential family, every log-likelihood ratio $\log f(x \mid \theta) - \log f(x \mid \theta_0)$ is an affine function of one statistic $T(x)$.
+      answer: |
+        A, B, and C. All four supports are fixed, and D fails the affine test.
+      solution: |
+        **A is one.** $\frac{x^{\theta-1}e^{-x}}{\Gamma(\theta)} = \frac{e^{-x}}{x}\exp\{\theta\log x - \log\Gamma(\theta)\}$ on the fixed support $x > 0$, with $T(x) = \log x$, $\eta = \theta$, and $A(\eta) = \log\Gamma(\eta)$.
+
+        **B is one.** $\frac{1}{\sqrt{2\pi\theta}}e^{-x^2/(2\theta)} = \frac{1}{\sqrt{2\pi}}\exp\left\{-\frac{1}{2\theta}x^2 - \frac{1}{2}\log\theta\right\}$, with $T(x) = x^2$ and $\eta = -1/(2\theta)$.
+
+        **C is one.** For $x = 1, 2, \dots$,
+
+        $$P(X = x) = \frac{e^{-\theta}\theta^x}{x!\,(1 - e^{-\theta})} = \frac{1}{x!}\exp\{x\log\theta - \log(e^\theta - 1)\}$$
+
+        with $T(x) = x$, $\eta = \log\theta$, and $A(\eta) = \log\left(e^{e^\eta} - 1\right)$. Conditioning removes the point $0$ for every $\theta$ alike, so the support $\{1, 2, \dots\}$ stays fixed.
+
+        **D is not.** If it were, then $\ell_\theta(x) = \log f(x \mid \theta) - \log f(x \mid 0) = (\eta(\theta) - \eta(0))T(x) - (A(\theta) - A(0))$. Here $\ell_\theta(x) = \lvert x\rvert - \lvert x - \theta\rvert$. $\ell_1$ is not constant, so $\eta(1) \ne \eta(0)$, and solving for $T$ shows $\ell_2 = a\ell_1 + b$ for some constants $a, b$. For $x \le 0$, $\ell_1 = -1$ and $\ell_2 = -2$; for $x \ge 2$, $\ell_1 = 1$ and $\ell_2 = 2$. These force $a = 2$ and $b = 0$. But at $x = 1/2$, $\ell_1 = 0$ while $\ell_2 = 1/2 - 3/2 = -1 \ne 0$. So no such $T$ exists.
+
+        A fixed support is necessary but not sufficient. Truncation keeps the exponential form because it cuts the same set for every $\theta$, while the Laplace family fails because the kink in $\lvert x - \theta\rvert$ moves with $\theta$, so no single statistic carries every log-likelihood ratio.
+
+    - title: "Expected log of a beta variable from the log-partition function"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [exponential-family, beta, log-partition, digamma]
+      problem: |
+        Write the Beta($\alpha, \beta$) density as a two-parameter exponential family with natural parameter $(\alpha, \beta)$ and sufficient statistic $(\log x, \log(1-x))$. Use its log-partition function to find $\mathbb{E}[\log X]$ for $X \sim \text{Beta}(3, 2)$. You may use the digamma function $\psi = \Gamma'/\Gamma$ and its recursion $\psi(z + 1) = \psi(z) + 1/z$. Enter the value to four decimal places.
+      numeric:
+        value: -0.58333
+        tolerance: 0.00005
+      hint: |
+        The log-partition function is $\log\Gamma(\alpha) + \log\Gamma(\beta) - \log\Gamma(\alpha + \beta)$.
+      answer: |
+        $\mathbb{E}[\log X] = \psi(3) - \psi(5) = -\left(\tfrac{1}{3} + \tfrac{1}{4}\right) = -\tfrac{7}{12} \approx -0.5833$.
+      solution: |
+        **Canonical form.** On $(0, 1)$,
+
+        $$\frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)} = \frac{1}{x(1-x)}\exp\{\alpha\log x + \beta\log(1-x) - A(\alpha, \beta)\}$$
+
+        with $A(\alpha, \beta) = \log B(\alpha, \beta) = \log\Gamma(\alpha) + \log\Gamma(\beta) - \log\Gamma(\alpha + \beta)$ on the open set $\alpha, \beta > 0$.
+
+        **The cumulant identity.** The gradient of $A$ is the mean of the sufficient statistic, so
+
+        $$\mathbb{E}[\log X] = \frac{\partial A}{\partial\alpha} = \psi(\alpha) - \psi(\alpha + \beta)$$
+
+        With $\alpha = 3$, $\beta = 2$, the recursion gives $\psi(5) = \psi(3) + \frac{1}{3} + \frac{1}{4}$, so $\mathbb{E}[\log X] = -\frac{7}{12} \approx -0.5833$.
+
+        **A direct check.** $B(3, 2) = 1/12$, and $\int_0^1 x^k\log x\,dx = -1/(k+1)^2$, so
+
+        $$\mathbb{E}[\log X] = 12\int_0^1 (x^2 - x^3)\log x\,dx = 12\left(-\frac{1}{9} + \frac{1}{16}\right) = -\frac{7}{12}$$
+
+        The log-partition route needs no integral, only the recursion; it is the same shortcut that gives a Poisson mean as $A'(\eta) = e^\eta$.
+
+    - title: "Variance of the squared Rayleigh variable"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [exponential-family, cumulants, rayleigh]
+      problem: |
+        The Rayleigh family has density $f(x \mid \theta) = \dfrac{x}{\theta}\exp\left\{-\dfrac{x^2}{2\theta}\right\}$ for $x > 0$, with $\theta > 0$. Write it in canonical exponential family form, and use the log-partition function to find $\operatorname{Var}(X^2)$ when $\theta = 3$. Enter $\operatorname{Var}(X^2)$ as an exact number.
+      numeric:
+        value: 36
+        tolerance: 0
+      hint: |
+        Take $T(x) = x^2$ and $\eta = -1/(2\theta)$.
+      answer: |
+        $\eta = -1/(2\theta)$, $T(x) = x^2$, $h(x) = x$, $A(\eta) = -\log(-2\eta)$; $\operatorname{Var}(X^2) = A''(\eta) = 1/\eta^2 = 4\theta^2 = 36$.
+      solution: |
+        **Canonical form.**
+
+        $$f(x \mid \theta) = x\exp\left\{-\frac{1}{2\theta}x^2 - \log\theta\right\}$$
+
+        so $h(x) = x$ on $x > 0$, $T(x) = x^2$, and $\eta = -1/(2\theta)$, which ranges over the open set $(-\infty, 0)$. Then $\theta = -1/(2\eta)$ and $A(\eta) = \log\theta = -\log(-2\eta)$.
+
+        **Cumulants.**
+
+        $$A'(\eta) = -\frac{1}{\eta} = 2\theta, \qquad A''(\eta) = \frac{1}{\eta^2} = 4\theta^2$$
+
+        So $\mathbb{E}[X^2] = 2\theta$ and $\operatorname{Var}(X^2) = 4\theta^2$. At $\theta = 3$, $\operatorname{Var}(X^2) = 36$.
+
+        In fact $X^2$ is exponential with mean $2\theta$, whose variance is $(2\theta)^2$, which confirms the answer. The identities give moments of $T(X) = X^2$, not of $X$; the mean of $X$ itself needs a separate integral.
+
+    - title: "The log-partition function is convex"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [exponential-family, convexity, maximum-likelihood]
+      problem: |
+        Let $f(x \mid \eta) = h(x)\exp\{\eta T(x) - A(\eta)\}$ be a one-parameter exponential family with open natural parameter space $\mathcal{N}$, and assume the identities $A' = \mathbb{E}_\eta[T]$ and $A'' = \operatorname{Var}_\eta(T)$ on $\mathcal{N}$.
+
+        1. Prove that $A$ is convex on $\mathcal{N}$, and strictly convex unless $T(X)$ is almost surely constant.
+        2. For an independent sample $x_1, \dots, x_n$, show that the log-likelihood equation $A'(\eta) = \frac{1}{n}\sum_i T(x_i)$ has at most one solution in $\mathcal{N}$ when $A$ is strictly convex, and that a solution is the maximum likelihood estimate.
+      hint: |
+        A variance is never negative, and it is zero only for a constant.
+      answer: |
+        $A'' = \operatorname{Var}_\eta(T) \ge 0$, with equality only if $T$ is a.s. constant, so $A$ is (strictly) convex; the log-likelihood $\eta\sum T(x_i) - nA(\eta)$ is then strictly concave, so a stationary point is unique and is the global maximum.
+      solution: |
+        **Part 1.** For every $\eta \in \mathcal{N}$, $A''(\eta) = \operatorname{Var}_\eta(T(X)) \ge 0$, so $A$ is convex. If $A''(\eta_0) = 0$ at some $\eta_0$, then $T(X) = c$ almost surely under $\eta_0$. All members of the family are positive on the same set $\{h > 0\}$ and have densities with respect to the same measure, so they share their null sets, and $T(X) = c$ almost surely under every $\eta$. Then $A''(\eta) = 0$ everywhere. So either $A'' > 0$ on all of $\mathcal{N}$, which gives strict convexity, or $T$ is almost surely constant.
+
+        **The degenerate case.** If $T \equiv c$, then $f(x \mid \eta) = h(x)e^{\eta c - A(\eta)}$ and normalisation forces $e^{\eta c - A(\eta)}$ to be constant in $\eta$. Every $\eta$ gives the same distribution, so the parameter is not identifiable and the question of estimating it has no answer.
+
+        **Part 2.** The log-likelihood is $\ell(\eta) = \eta\sum_i T(x_i) - nA(\eta) + \sum_i\log h(x_i)$, with $\ell''(\eta) = -nA''(\eta) < 0$. A strictly concave function on an interval has at most one stationary point, and if it has one, that point is its global maximum. Setting $\ell'(\eta) = 0$ gives $A'(\eta) = \frac{1}{n}\sum_i T(x_i)$.
+
+        Uniqueness is not existence: when $\bar T$ falls outside the range of $A'$, such as a Bernoulli sample of all zeros, the equation has no solution in $\mathcal{N}$ and the likelihood has no maximiser.
+
+    - title: "Classify the normal families with mean and variance tied"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [curved-exponential-family, normal, sufficiency]
+      problem: |
+        Consider two one-parameter normal families, both with $\theta > 0$:
+
+        1. $N(\theta, \theta^2)$, with variance $\theta^2$.
+        2. $N(\theta, \theta)$, with variance $\theta$.
+
+        For each, decide whether it is a full one-parameter exponential family or a curved exponential family. Give the natural parameter and the sufficient statistic, and for the full family give $A(\eta)$ and check $A'(\eta)$ against a known moment.
+      hint: |
+        Expand $-(x - \theta)^2/(2\sigma^2)$ and see which terms keep a factor that depends on $\theta$.
+      answer: |
+        $N(\theta, \theta^2)$ is curved, with $\eta = (1/\theta, -1/(2\theta^2))$ on the parabola $\eta_2 = -\eta_1^2/2$ and $T = (x, x^2)$. $N(\theta, \theta)$ is a full one-parameter family: $e^x$ moves into $h$, leaving $\eta = -1/(2\theta)$, $T(x) = x^2$, and $A(\eta) = -\frac{1}{4\eta} - \frac{1}{2}\log(-2\eta)$, whose derivative is $\theta^2 + \theta = \mathbb{E}[X^2]$.
+      solution: |
+        **$N(\theta, \theta^2)$.** The exponent is $-\frac{(x-\theta)^2}{2\theta^2} = \frac{1}{\theta}x - \frac{1}{2\theta^2}x^2 - \frac{1}{2}$. Both $x$ and $x^2$ keep a coefficient that depends on $\theta$, so $T = (x, x^2)$ and $\eta = (1/\theta, -1/(2\theta^2))$. As $\theta$ varies, $\eta_2 = -\eta_1^2/2$: the natural parameter traces a curve in the plane, so the family is curved.
+
+        **$N(\theta, \theta)$.** The exponent is $-\frac{(x-\theta)^2}{2\theta} = -\frac{1}{2\theta}x^2 + x - \frac{\theta}{2}$. The coefficient of $x$ is the constant $1$, so $e^x$ belongs to the base measure:
+
+        $$f(x \mid \theta) = \frac{e^x}{\sqrt{2\pi}}\exp\left\{-\frac{1}{2\theta}x^2 - \frac{\theta}{2} - \frac{1}{2}\log\theta\right\}$$
+
+        So $h(x) = e^x/\sqrt{2\pi}$, $T(x) = x^2$, and $\eta = -1/(2\theta)$, which fills the open interval $(-\infty, 0)$. The family is a full one-parameter exponential family. With $\theta = -1/(2\eta)$,
+
+        $$A(\eta) = \frac{\theta}{2} + \frac{1}{2}\log\theta = -\frac{1}{4\eta} - \frac{1}{2}\log(-2\eta)$$
+
+        **Check.** $A'(\eta) = \frac{1}{4\eta^2} - \frac{1}{2\eta} = \theta^2 + \theta$, which is $\mathbb{E}[X^2] = \operatorname{Var}(X) + (\mathbb{E}[X])^2 = \theta + \theta^2$.
+
+        For a sample of size $n$, $N(\theta, \theta)$ needs only $\sum X_i^2$, while $N(\theta, \theta^2)$ needs $(\sum X_i, \sum X_i^2)$. Counting parameters does not settle whether a family is curved; you have to expand the exponent.
+
+    - title: "A Cauchy tail after standardising"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [location-scale, cauchy, standardising]
+      problem: |
+        $X$ has the Cauchy distribution with location $3$ and scale $2$, with density $f(x) = \dfrac{1}{2\pi\left(1 + \left(\frac{x-3}{2}\right)^2\right)}$. What is $P(X > 5)$?
+      choices:
+        - '$1 - \Phi(1)$'
+        - '$\dfrac{1}{2} - \dfrac{\arctan 2}{\pi}$'
+        - '$\dfrac{1}{4}$'
+        - '$\dfrac{1}{2} - \dfrac{\arctan 5}{\pi}$'
+      correct: [C]
+      hint: |
+        $(X - 3)/2$ is standard Cauchy, with distribution function $\tfrac{1}{2} + \arctan(z)/\pi$.
+      answer: |
+        C. $P(X > 5) = P(Z > 1) = \tfrac{1}{2} - \tfrac{\arctan 1}{\pi} = \tfrac{1}{4}$.
+      solution: |
+        The Cauchy family is a location-scale family, so $Z = (X - 3)/2$ has the standard Cauchy density $1/(\pi(1 + z^2))$, with distribution function $F_0(z) = \frac{1}{2} + \frac{\arctan z}{\pi}$. Then
+
+        $$P(X > 5) = P(Z > 1) = \frac{1}{2} - \frac{\arctan 1}{\pi} = \frac{1}{2} - \frac{1}{4} = \frac{1}{4}$$
+
+        Choice A uses the normal table for a Cauchy variable and gives $0.159$, too small because the Cauchy tails are much heavier. Choice B subtracts the location but forgets to divide by the scale. Choice D standardises nothing.
+
+        The standardisation step is the same for every location-scale family; only the base distribution function $F_0$ changes.
+
+    - title: "A conjugate update written in the natural parameter"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [conjugacy, exponential-family, poisson, change-of-variables]
+      problem: |
+        Counts $X_1, \dots, X_n$ are independent Poisson($\lambda$). Write $\eta = \log\lambda$, so the likelihood is proportional to $\exp\{\eta\sum_i x_i - ne^\eta\}$. A prior density for $\eta$ on $\mathbb{R}$ is proportional to $\exp\{\tau_0\eta - n_0e^\eta\}$ with $\tau_0 = 4$ and $n_0 = 2$. You observe $n = 6$ counts with $\sum_i x_i = 17$. Find the posterior mean of $\lambda$. Enter the value to three decimal places.
+      numeric:
+        value: 2.625
+        tolerance: 0.0005
+      hint: |
+        Update $(\tau_0, n_0)$, then change variables from $\eta$ to $\lambda = e^\eta$, remembering the Jacobian.
+      answer: |
+        The posterior density of $\eta$ is proportional to $\exp\{21\eta - 8e^\eta\}$, so $\lambda$ has posterior Gamma($21$, $8$) and posterior mean $21/8 = 2.625$.
+      solution: |
+        **Update.** Multiplying prior and likelihood gives a posterior density for $\eta$ proportional to
+
+        $$\exp\{(\tau_0 + \textstyle\sum_i x_i)\eta - (n_0 + n)e^\eta\} = \exp\{21\eta - 8e^\eta\}$$
+
+        which is the prior's form with $(\tau_0, n_0)$ updated to $(21, 8)$.
+
+        **Change variables.** Put $\lambda = e^\eta$, so $\eta = \log\lambda$ and $d\eta = d\lambda/\lambda$. The posterior density of $\lambda$ on $(0, \infty)$ is proportional to
+
+        $$\exp\{21\log\lambda - 8\lambda\}\cdot\frac{1}{\lambda} = \lambda^{20}e^{-8\lambda}$$
+
+        which is the Gamma($21$, $8$) kernel in the shape-rate form. Its mean is $21/8 = 2.625$.
+
+        **The trap.** Reading $\exp\{21\log\lambda - 8\lambda\} = \lambda^{21}e^{-8\lambda}$ as a density in $\lambda$ skips the Jacobian and gives Gamma($22$, $8$), with mean $2.75$. A density in the natural parameter and a density in the mean parameter differ by the factor $|d\eta/d\lambda|$.
+
+        The prior itself is proper: in $\lambda$ it is Gamma($4$, $2$). Conjugacy is closure under multiplication in $\eta$, and the familiar Gamma form in $\lambda$ appears only after the change of variables.
+
+    - title: "Completeness of the Poisson total and a family where it fails"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [completeness, poisson, counterexample]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent Poisson($\lambda$) and $T = \sum_i X_i$.
+
+        1. Prove that $T$ is complete for the family $\lambda \in (0, \infty)$: if $\mathbb{E}_\lambda[g(T)] = 0$ for every $\lambda > 0$, with $\mathbb{E}_\lambda\lvert g(T)\rvert < \infty$, then $g(t) = 0$ for every $t = 0, 1, 2, \dots$.
+        2. Show that completeness fails when the parameter space is $\{1, 2\}$, by giving a function $g$, not identically zero, with $\mathbb{E}_1[g(X_1)] = \mathbb{E}_2[g(X_1)] = 0$ for $n = 1$.
+      hint: |
+        For Part 1, $e^{n\lambda}\mathbb{E}_\lambda[g(T)]$ is a power series in $\lambda$. For Part 2, look for $g$ supported on $\{0, 1, 2\}$.
+      answer: |
+        $T \sim \text{Poisson}(n\lambda)$, and a power series that vanishes on $(0, \infty)$ has all coefficients zero, so $g \equiv 0$. For $\lambda \in \{1, 2\}$, $g(0) = 2$, $g(1) = -3$, $g(2) = 2$, and $g = 0$ elsewhere has mean zero under both values.
+      solution: |
+        **Part 1.** $T \sim \text{Poisson}(n\lambda)$, so
+
+        $$0 = e^{n\lambda}\mathbb{E}_\lambda[g(T)] = \sum_{t=0}^\infty \frac{g(t)n^t}{t!}\lambda^t \quad \text{for every } \lambda > 0$$
+
+        The series converges absolutely for every $\lambda > 0$ because $\mathbb{E}_\lambda\lvert g(T)\rvert < \infty$, so it defines a power series with infinite radius of convergence. A power series that vanishes on an interval has every coefficient zero. So $g(t)n^t/t! = 0$, and $g(t) = 0$ for every $t$.
+
+        **Part 2.** With $n = 1$, try $g$ supported on $\{0, 1, 2\}$. The conditions are
+
+        $$e^{-1}\left(g_0 + g_1 + \tfrac{1}{2}g_2\right) = 0, \qquad e^{-2}\left(g_0 + 2g_1 + 2g_2\right) = 0$$
+
+        Two linear equations in three unknowns have a non-zero solution. Subtracting gives $g_1 + \frac{3}{2}g_2 = 0$. Take $g_2 = 2$, so $g_1 = -3$ and $g_0 = 3 - 1 = 2$. Check: $2 - 3 + 1 = 0$ and $2 - 6 + 4 = 0$. So $g(X_1)$ is an unbiased estimator of zero that is not zero, and $X_1$ is not complete for $\{1, 2\}$.
+
+        Completeness is a property of the family, not of the statistic alone: a two-point parameter space gives only two equations, and any statistic with three or more values can dodge them. The full-rank condition supplies the open interval of $\lambda$ that the power-series argument needs.
+
+    - title: "Statements about where the regular theory breaks"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [exponential-family, mixtures, curved-exponential-family, uniform]
+      problem: |
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - 'The Cauchy location family has a support that does not depend on $\theta$, and it is not an exponential family.'
+        - 'For a sample of size $n$ from Uniform($0, \theta$), $n(\theta - X_{(n)})$ converges in distribution to an exponential law with mean $\theta$.'
+        - 'The mixture family $(1-p)N(0, 1) + pN(1, 1)$, $0 < p < 1$, is a one-parameter exponential family in $p$.'
+        - '$N(\theta, \theta^2)$, $\theta > 0$, is a curved exponential family.'
+      correct: [A, B, D]
+      hint: |
+        For C, test whether $\log f_p(x) - \log f_{1/2}(x)$ can be an affine function of one fixed statistic for every $p$.
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** The support is $\mathbb{R}$ for every $\theta$, and the log-likelihood ratios $\log(1+x^2) - \log(1+(x-\theta)^2)$ are not affine functions of one common statistic, as the classwork problem on one-parameter families shows. True.
+
+        **B.** For $y \ge 0$ and $n > y/\theta$, $P(n(\theta - X_{(n)}) > y) = (1 - y/(n\theta))^n \to e^{-y/\theta}$, the survival function of an exponential with mean $\theta$. True.
+
+        **C.** Write $\phi$ for the standard normal density and $r(x) = \phi(x-1)/\phi(x) = e^{x - 1/2}$, which takes every value in $(0, \infty)$. Then $f_p(x) = \phi(x)(1 + p s)$ with $s = r(x) - 1 \in (-1, \infty)$. If the family were exponential, every $\ell_p(x) = \log f_p(x) - \log f_{1/2}(x)$ would be affine in one statistic $T(x)$. Pick $p_1 \ne 1/2$; then $\ell_{p_1}$ is not constant, and for every other $p$ there are constants $a, b$ with
+
+        $$\log(1 + ps) - \log\left(1 + \tfrac{s}{2}\right) = a\left[\log(1 + p_1s) - \log\left(1 + \tfrac{s}{2}\right)\right] + b \quad \text{for all } s > -1$$
+
+        Differentiate in $s$: $\frac{p}{1+ps} - \frac{1/2}{1+s/2} = a\left[\frac{p_1}{1+p_1s} - \frac{1/2}{1+s/2}\right]$. Both sides are rational functions that agree on an interval, so they agree everywhere. For $p \notin \{p_1, 1/2\}$, the left side has a pole at $s = -1/p$ and the right side does not. So no such $a$ exists. False.
+
+        **D.** The natural parameter $(1/\theta, -1/(2\theta^2))$ lies on the curve $\eta_2 = -\eta_1^2/2$. True.
+
+        C is the instructive one: mixing two exponential family members is linear in $p$ on the density scale, but exponential families are linear in the parameter on the log scale, and the two do not meet.
+
+    - title: "Third central moment of a binomial from its log-partition function"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [cumulants, exponential-family, binomial]
+      problem: |
+        For a one-parameter exponential family in canonical form, show that the cumulant generating function of $T(X)$ is $K(t) = A(\eta + t) - A(\eta)$ for $t$ near $0$, so that the $k$th cumulant of $T(X)$ is $A^{(k)}(\eta)$. Use this to find $\mathbb{E}[(X - \mathbb{E}X)^3]$ for $X \sim \text{Binomial}(10, 0.2)$. Enter the value to three decimal places.
+      numeric:
+        value: 0.96
+        tolerance: 0.0005
+      hint: |
+        With $A(\eta) = n\log(1 + e^\eta)$, differentiate $A' = np$ using $dp/d\eta = p(1-p)$.
+      answer: |
+        $\kappa_3 = A'''(\eta) = np(1-p)(1-2p) = 10 \times 0.2 \times 0.8 \times 0.6 = 0.960$.
+      solution: |
+        **The generating function.** For $\eta$ in the open natural parameter space $\mathcal{N}$ and $t$ small enough that $\eta + t \in \mathcal{N}$,
+
+        $$\mathbb{E}[e^{tT(X)}] = \int h(x)e^{(\eta + t)T(x) - A(\eta)}\,dx = e^{A(\eta + t) - A(\eta)}$$
+
+        because $\int h(x)e^{(\eta+t)T(x)}\,dx = e^{A(\eta + t)}$. So $K(t) = A(\eta + t) - A(\eta)$, and its $k$th derivative at $t = 0$, the $k$th cumulant, is $A^{(k)}(\eta)$.
+
+        **The binomial.** With $n$ known, $\binom{n}{x}p^x(1-p)^{n-x} = \binom{n}{x}\exp\{\eta x - n\log(1 + e^\eta)\}$ with $\eta = \log\frac{p}{1-p}$ and $A(\eta) = n\log(1 + e^\eta)$. Then $A'(\eta) = np$, where $p = e^\eta/(1 + e^\eta)$ has $dp/d\eta = p(1-p)$. So
+
+        $$A''(\eta) = np(1-p), \qquad A'''(\eta) = n(1 - 2p)\,p(1-p)$$
+
+        The third cumulant equals the third central moment, so with $n = 10$ and $p = 0.2$,
+
+        $$\mathbb{E}[(X - 2)^3] = 10 \times 0.2 \times 0.8 \times 0.6 = 0.96$$
+
+        The sign of $1 - 2p$ gives the direction of skew: positive for $p < 1/2$, zero at $p = 1/2$, negative above. From the fourth cumulant on, cumulants and central moments differ, so read higher derivatives of $A$ as cumulants, not moments.
+
+    - title: "The shifted exponential as a location-scale family"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [location-scale, exponential, support]
+      problem: |
+        Let $f(x \mid \mu, \sigma) = \frac{1}{\sigma}e^{-(x-\mu)/\sigma}$ for $x > \mu$, with $\mu \in \mathbb{R}$ and $\sigma > 0$.
+
+        1. Show that this is a location-scale family, and name its base density $f_0$.
+        2. Find $\mathbb{E}[X]$, $\operatorname{Var}(X)$, and $P(X > \mu + 2\sigma)$.
+        3. Is it an exponential family when $\mu$ is known? When $\mu$ is unknown?
+      hint: |
+        Put $Z = (X - \mu)/\sigma$.
+      answer: |
+        $f_0(z) = e^{-z}$ on $z > 0$; $\mathbb{E}[X] = \mu + \sigma$, $\operatorname{Var}(X) = \sigma^2$, and $P(X > \mu + 2\sigma) = e^{-2} \approx 0.1353$; it is an exponential family in $\sigma$ when $\mu$ is known, and not one when $\mu$ is unknown, because the support moves.
+      solution: |
+        **Part 1.** With $f_0(z) = e^{-z}$ for $z > 0$, $\frac{1}{\sigma}f_0\left(\frac{x - \mu}{\sigma}\right) = \frac{1}{\sigma}e^{-(x-\mu)/\sigma}$ for $x > \mu$, which is the given density. So $Z = (X - \mu)/\sigma$ is Exponential($1$).
+
+        **Part 2.** $X = \mu + \sigma Z$ with $\mathbb{E}[Z] = 1$ and $\operatorname{Var}(Z) = 1$, so $\mathbb{E}[X] = \mu + \sigma$ and $\operatorname{Var}(X) = \sigma^2$. Also $P(X > \mu + 2\sigma) = P(Z > 2) = e^{-2} \approx 0.1353$.
+
+        **Part 3.** With $\mu$ known, $f = \mathbf{1}\{x > \mu\}\exp\{-\frac{1}{\sigma}(x - \mu) - \log\sigma\}$, an exponential family with $T(x) = x - \mu$, $\eta = -1/\sigma$, and $A(\eta) = -\log(-\eta)$. With $\mu$ unknown, the support $(\mu, \infty)$ moves with the parameter, and no exponential family has a moving support.
+
+        The location parameter is what breaks the form here, as it does for Uniform($0, \theta$): the maximum likelihood estimate of $\mu$ is the sample minimum, which converges at rate $n$.
+
+    - title: "Sufficiency of the natural statistic from the conditional law"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [sufficiency, exponential-family]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with pmf $f(x \mid \eta) = h(x)\exp\{\eta^\top T(x) - A(\eta)\}$, a $k$-parameter exponential family on a countable set. Prove, from the definition of sufficiency, that $\mathbf{T} = \sum_i T(X_i)$ is sufficient for $\eta$, and note what stays fixed as $n$ grows.
+      hint: |
+        Compute $P(\mathbf{X} = \mathbf{x} \mid \mathbf{T} = \mathbf{t})$ and look for $\eta$ in the ratio.
+      answer: |
+        $P(\mathbf{X} = \mathbf{x} \mid \mathbf{T} = \mathbf{t}) = \prod_i h(x_i)\big/\sum_{\mathbf{y}:\,\sum_i T(y_i) = \mathbf{t}}\prod_i h(y_i)$ when $\sum_i T(x_i) = \mathbf{t}$, and $0$ otherwise, which is free of $\eta$; the dimension $k$ of $\mathbf{T}$ does not change with $n$.
+      solution: |
+        **Joint pmf.** By independence,
+
+        $$P(\mathbf{X} = \mathbf{x}) = \prod_i h(x_i)\cdot\exp\left\{\eta^\top\sum_i T(x_i) - nA(\eta)\right\}$$
+
+        **Law of $\mathbf{T}$.** Summing over all $\mathbf{y}$ with $\sum_i T(y_i) = \mathbf{t}$,
+
+        $$P(\mathbf{T} = \mathbf{t}) = e^{\eta^\top\mathbf{t} - nA(\eta)}\sum_{\mathbf{y}:\,\sum_i T(y_i) = \mathbf{t}}\ \prod_i h(y_i)$$
+
+        **Conditional law.** Take $\mathbf{t}$ with $P(\mathbf{T} = \mathbf{t}) > 0$. If $\sum_i T(x_i) \ne \mathbf{t}$, the conditional probability is $0$. Otherwise the factor $e^{\eta^\top\mathbf{t} - nA(\eta)}$ cancels:
+
+        $$P(\mathbf{X} = \mathbf{x} \mid \mathbf{T} = \mathbf{t}) = \frac{\prod_i h(x_i)}{\sum_{\mathbf{y}:\,\sum_i T(y_i) = \mathbf{t}}\prod_i h(y_i)}$$
+
+        Neither case involves $\eta$, so $\mathbf{T}$ is sufficient.
+
+        **What stays fixed.** $\mathbf{T}$ has $k$ coordinates whatever $n$ is. The Pitman-Koopman-Darmois theorem says that, among families with fixed support, only exponential families have this property; for the Cauchy location family, nothing smaller than the full set of order statistics is sufficient.
+
+    - title: "The canonical link for a gamma response"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [canonical-link, generalised-linear-models, gamma]
+      problem: |
+        A response $Y$ is Gamma with known shape $\alpha$ and unknown rate $\lambda$, so its mean is $\mu = \alpha/\lambda$. Which link function $g(\mu)$ is canonical, up to a constant multiple?
+      choices:
+        - '$g(\mu) = \log\mu$'
+        - '$g(\mu) = -1/\mu$'
+        - '$g(\mu) = \mu$'
+        - '$g(\mu) = \log\{\mu/(1 - \mu)\}$'
+      correct: [B]
+      hint: |
+        The canonical link sets the linear predictor equal to the natural parameter; for this gamma family, $\eta = -\lambda$.
+      answer: |
+        B. $\eta = -\lambda = -\alpha/\mu$, which is $-1/\mu$ up to the known factor $\alpha$.
+      solution: |
+        The density is $\frac{y^{\alpha-1}}{\Gamma(\alpha)}\exp\{-\lambda y + \alpha\log\lambda\}$, so $T(y) = y$ and $\eta = -\lambda$. Writing $\lambda = \alpha/\mu$ gives $\eta = -\alpha/\mu$. The canonical link sets $\eta$ equal to the linear predictor, and the constant $\alpha$ can be absorbed into the coefficients, so the canonical link is $g(\mu) = -1/\mu$, the negative reciprocal.
+
+        Choice A, the log link, is often used for gamma models because it keeps $\mu$ positive for every value of the predictor, but it is not canonical. Choice C is canonical for the normal family, and choice D for the Bernoulli.
+
+        With the canonical link the log-likelihood is concave in the coefficients; the reciprocal link pays for this by allowing predictors that give a negative mean, which is why practice often trades it for the log link.
+
+    - title: "An exponential family whose variance blows up at the boundary"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [natural-parameter-space, boundary, cumulants]
+      problem: |
+        Let $h(x) = (1 + x)^{-3}$ on $x > 0$ and $T(x) = x$, and consider the family $f(x \mid \eta) = h(x)\exp\{\eta x - A(\eta)\}$ with $A(\eta) = \log\int_0^\infty h(x)e^{\eta x}\,dx$.
+
+        1. Show that the natural parameter space $\{\eta : A(\eta) < \infty\}$ is $(-\infty, 0]$.
+        2. Show that at $\eta = 0$ the distribution has mean $1$ and infinite variance.
+        3. Show that $\operatorname{Var}_\eta(X) \to \infty$ as $\eta \uparrow 0$, and explain why this does not contradict $A''(\eta) = \operatorname{Var}_\eta(X)$.
+      hint: |
+        As $\eta \uparrow 0$, $e^{\eta x}$ increases to $1$ for each $x > 0$, so monotone convergence applies.
+      answer: |
+        $\int h e^{\eta x}$ diverges for $\eta > 0$ and converges for $\eta \le 0$; at $\eta = 0$ the density is $2(1+x)^{-3}$, with mean $1$ and $\int x^2(1+x)^{-3}\,dx = \infty$; monotone convergence sends $\mathbb{E}_\eta[X] \to 1$ and $\mathbb{E}_\eta[X^2] \to \infty$. The identity holds only on the open interior $(-\infty, 0)$, where $A''$ is finite but unbounded.
+      solution: |
+        **Part 1.** For $\eta > 0$, $e^{\eta x}(1+x)^{-3} \to \infty$ as $x \to \infty$, so the integral diverges. For $\eta \le 0$, $e^{\eta x}(1+x)^{-3} \le (1+x)^{-3}$, and $\int_0^\infty (1+x)^{-3}\,dx = \frac{1}{2}$. So the natural parameter space is $(-\infty, 0]$, which contains its boundary point $0$.
+
+        **Part 2.** At $\eta = 0$, $e^{A(0)} = 1/2$ and the density is $2(1+x)^{-3}$. Writing $x = (1+x) - 1$,
+
+        $$\mathbb{E}_0[X] = 2\int_0^\infty\left[(1+x)^{-2} - (1+x)^{-3}\right]dx = 2\left(1 - \frac{1}{2}\right) = 1$$
+
+        But $x^2(1+x)^{-3} \sim 1/x$ as $x \to \infty$, so $\mathbb{E}_0[X^2] = \infty$ and the variance is infinite.
+
+        **Part 3.** For $x > 0$, $e^{\eta x} \uparrow 1$ as $\eta \uparrow 0$. By monotone convergence, $e^{A(\eta)} \uparrow \frac{1}{2}$, $\int x\,h(x)e^{\eta x}\,dx \uparrow \frac{1}{2}$, and $\int x^2h(x)e^{\eta x}\,dx \uparrow \infty$. Dividing, $\mathbb{E}_\eta[X] \to 1$ and $\mathbb{E}_\eta[X^2] \to \infty$, so $\operatorname{Var}_\eta(X) \to \infty$.
+
+        For each $\eta < 0$, the factor $e^{\eta x}$ makes every moment finite, the differentiation under the integral is justified, and $A''(\eta) = \operatorname{Var}_\eta(X)$ is a finite number. It grows without bound near the boundary. At $\eta = 0$ itself there is no open neighbourhood inside the parameter space, so the identities were never claimed there, and indeed $A$ has no finite second derivative at $0$.
+
+        The cumulant identities are statements about the interior. A family whose natural parameter space is closed, like this one, has members at the edge that the identities do not describe.
+
+    - title: "A gamma proportion exceeding one half"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [gamma, beta, independence]
+      problem: |
+        $X \sim \text{Gamma}(2, \lambda)$ and $Y \sim \text{Gamma}(4, \lambda)$ are independent, with a common rate $\lambda > 0$. Find $P\left(\frac{X}{X+Y} > \frac{1}{2}\right)$. Enter the probability to four decimal places.
+      numeric:
+        value: 0.1875
+        tolerance: 0.00005
+      hint: |
+        $X/(X+Y)$ is Beta($2, 4$) whatever $\lambda$ is.
+      answer: |
+        $X/(X+Y) \sim \text{Beta}(2, 4)$, and $P(\text{Beta}(2,4) > 1/2) = 3/16 = 0.1875$.
+      solution: |
+        With a common rate, $U = X/(X+Y) \sim \text{Beta}(2, 4)$, independent of $X + Y$ and free of $\lambda$. $B(2, 4) = 1!\,3!/5! = 1/20$, so $U$ has density $20u(1-u)^3$. Substitute $v = 1 - u$:
+
+        $$P\left(U > \tfrac{1}{2}\right) = \int_0^{1/2} 20(1-v)v^3\,dv = 20\left[\frac{v^4}{4} - \frac{v^5}{5}\right]_0^{1/2} = 20\left(\frac{1}{64} - \frac{1}{160}\right) = \frac{3}{16}$$
+
+        So the probability is $0.1875$. The event $U > 1/2$ is the event $X > Y$.
+
+        **A check.** The binomial-beta identity $P(\text{Beta}(k, n-k+1) \le p) = P(\text{Binomial}(n, p) \ge k)$ with $k = 2$, $n = 5$, $p = 1/2$ gives $P(U \le 1/2) = 1 - \frac{1 + 5}{32} = \frac{26}{32}$, so $P(U > 1/2) = 6/32 = 3/16$.
+
+        When the rates differ, the proportion is no longer beta and its law depends on both rates.
+
+    - title: "Location-scale or not"
+      type: msq
+      difficulty: 2
+      style: cmi
+      topics: [location-scale, gamma, poisson]
+      problem: |
+        A family is location-scale if, for some fixed distribution $F_0$, its members are exactly the laws of $\mu + \sigma Z$ with $Z \sim F_0$, $\mu \in \mathbb{R}$, and $\sigma > 0$. Which of the following are location-scale families? Select all that apply.
+      choices:
+        - '$\{N(\mu, \sigma^2) : \mu \in \mathbb{R}, \sigma > 0\}$'
+        - '$\{\text{Uniform}(\mu - \sigma, \mu + \sigma) : \mu \in \mathbb{R}, \sigma > 0\}$'
+        - '$\{\text{Gamma}(\alpha, \lambda) : \alpha > 0, \lambda > 0\}$'
+        - '$\{\text{Poisson}(\lambda) : \lambda > 0\}$'
+      correct: [A, B]
+      hint: |
+        An affine map $z \mapsto \mu + \sigma z$ with $\sigma > 0$ leaves skewness unchanged and maps a support onto a shifted, stretched copy.
+      answer: |
+        A and B. The gamma family contains laws of different skewness, and the Poisson family would have to consist of a single law.
+      solution: |
+        **A.** $N(\mu, \sigma^2)$ is the law of $\mu + \sigma Z$ with $Z \sim N(0, 1)$. Yes.
+
+        **B.** Uniform($\mu - \sigma, \mu + \sigma$) is the law of $\mu + \sigma Z$ with $Z \sim \text{Uniform}(-1, 1)$. Yes.
+
+        **C.** In a location-scale family every member is an affine image $\mu + \sigma Z$, $\sigma > 0$, of one law, and such maps leave skewness $\mathbb{E}[(X - \mathbb{E}X)^3]/\operatorname{Var}(X)^{3/2}$ unchanged. Gamma($\alpha, \lambda$) has skewness $2/\sqrt{\alpha}$, which changes with $\alpha$. No. For each fixed $\alpha$ the gamma laws form a scale family, but not a location-scale one, since shifts are missing.
+
+        **D.** If it were, any two members would be affine images of each other: Poisson($\lambda_2$) would be the law of $a + b X_1$ with $X_1 \sim \text{Poisson}(\lambda_1)$ and $b > 0$. Both supports are $\{0, 1, 2, \dots\}$, so $\{a + bk : k \ge 0\} = \{0, 1, 2, \dots\}$. Comparing the two smallest points gives $a = 0$ and $b = 1$, so $\lambda_2 = \lambda_1$. The family would hold one law only. No.
+
+        The Poisson and gamma families are exponential families that are not location-scale, while the Cauchy is location-scale and not exponential: the two structures are independent.
+
+    - title: "Find the error in an argument that the logistic MLE always exists"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [maximum-likelihood, bernoulli, boundary]
+      problem: |
+        For independent Bernoulli($p$) observations $x_1, \dots, x_n$, a student argues: "In the natural parameter $\eta = \log\frac{p}{1-p}$, the log-likelihood is $\eta\sum x_i - n\log(1 + e^\eta)$. Its second derivative is $-nA''(\eta) < 0$, so it is strictly concave, and so it has a unique maximiser $\hat\eta$."
+
+        1. Find the flaw, and say exactly when $\hat\eta$ exists.
+        2. For $n = 10$ and $p = 0.1$, find the probability that $\hat\eta$ fails to exist, to four decimal places.
+      hint: |
+        A strictly concave function on $\mathbb{R}$ need not attain its supremum; think of $-e^\eta$.
+      answer: |
+        Strict concavity gives at most one maximiser, not one; $\hat\eta$ exists exactly when $0 < \bar x < 1$. The probability that it fails is $0.9^{10} + 0.1^{10} \approx 0.3487$.
+      solution: |
+        **Part 1.** Strict concavity rules out two maximisers, but a strictly concave function on $\mathbb{R}$ may increase or decrease forever. The score is
+
+        $$\ell'(\eta) = \sum_i x_i - n\frac{e^\eta}{1 + e^\eta}$$
+
+        and $e^\eta/(1 + e^\eta)$ takes every value in $(0, 1)$ and no others. So $\ell'(\eta) = 0$ has a solution exactly when $0 < \bar x < 1$, and then $\hat\eta = \log\frac{\bar x}{1 - \bar x}$. If $\bar x = 0$, then $\ell'(\eta) < 0$ for every $\eta$, and the likelihood increases towards its supremum only as $\eta \to -\infty$; if $\bar x = 1$, the same happens as $\eta \to +\infty$. In both cases no finite $\hat\eta$ exists.
+
+        **Part 2.** $\hat\eta$ fails to exist when all ten observations are $0$ or all are $1$:
+
+        $$0.9^{10} + 0.1^{10} \approx 0.34868 + 0.0000000001 \approx 0.3487$$
+
+        With a rare outcome and a small sample, more than a third of samples have no finite estimate. The same failure, called separation, is what makes a logistic regression coefficient run off to infinity; the estimate $\hat p = \bar x$ exists, but it sits on the boundary where $\eta = \pm\infty$.
+
+    - title: "Stein's identity for the normal and its even moments"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [normal, stein-identity, moments]
+      problem: |
+        Let $X \sim N(\mu, \sigma^2)$, and let $g$ be differentiable with $\mathbb{E}\lvert g'(X)\rvert < \infty$, $\mathbb{E}\lvert (X - \mu)g(X)\rvert < \infty$, and $g(x)e^{-(x-\mu)^2/(2\sigma^2)} \to 0$ as $x \to \pm\infty$.
+
+        1. Prove that $\mathbb{E}[g(X)(X - \mu)] = \sigma^2\,\mathbb{E}[g'(X)]$.
+        2. Deduce $\mathbb{E}[(X - \mu)^4] = 3\sigma^4$ and $\mathbb{E}[(X - \mu)^6] = 15\sigma^6$.
+      hint: |
+        The normal density $f$ satisfies $f'(x) = -\frac{x - \mu}{\sigma^2}f(x)$; integrate by parts.
+      answer: |
+        Integration by parts with $(x - \mu)f(x) = -\sigma^2f'(x)$ gives the identity; $g(x) = (x-\mu)^3$ gives $3\sigma^4$, and $g(x) = (x-\mu)^5$ gives $5\sigma^2 \cdot 3\sigma^4 = 15\sigma^6$.
+      solution: |
+        **Part 1.** Let $f$ be the $N(\mu, \sigma^2)$ density. Differentiating the exponent gives $f'(x) = -\frac{x - \mu}{\sigma^2}f(x)$, so $(x - \mu)f(x) = -\sigma^2f'(x)$. Then, integrating by parts on $[-M, M]$ and letting $M \to \infty$,
+
+        $$\mathbb{E}[g(X)(X - \mu)] = -\sigma^2\int g(x)f'(x)\,dx = -\sigma^2\Big[g(x)f(x)\Big]_{-\infty}^{\infty} + \sigma^2\int g'(x)f(x)\,dx = \sigma^2\,\mathbb{E}[g'(X)]$$
+
+        The boundary term vanishes by the decay condition, and the two integrals converge absolutely by the moment conditions.
+
+        **Part 2.** Polynomials satisfy all three conditions. With $g(x) = (x - \mu)^3$, $g'(x) = 3(x - \mu)^2$, so
+
+        $$\mathbb{E}[(X - \mu)^4] = 3\sigma^2\,\mathbb{E}[(X - \mu)^2] = 3\sigma^4$$
+
+        With $g(x) = (x - \mu)^5$, $g'(x) = 5(x - \mu)^4$, so $\mathbb{E}[(X - \mu)^6] = 5\sigma^2 \cdot 3\sigma^4 = 15\sigma^6$.
+
+        The recursion $\mathbb{E}[(X-\mu)^{2m}] = (2m-1)\sigma^2\,\mathbb{E}[(X-\mu)^{2m-2}]$ gives every even moment as $(2m-1)(2m-3)\cdots 1 \cdot \sigma^{2m}$. The decay condition matters: without it the boundary term can survive and the identity fails.
+
+    - title: "The log-partition function of a geometric count"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [exponential-family, geometric, log-partition]
+      problem: |
+        $X$ counts the failures before the first success, with pmf $p(1-p)^x$ for $x = 0, 1, 2, \dots$ and $0 < p < 1$. In canonical form with $T(x) = x$ and $\eta = \log(1-p)$, what is $A(\eta)$?
+      choices:
+        - '$\log(1 + e^\eta)$'
+        - '$e^\eta$'
+        - '$-\log(-\eta)$'
+        - '$-\log(1 - e^\eta)$'
+      correct: [D]
+      hint: |
+        $p(1-p)^x = \exp\{x\log(1-p) + \log p\}$, and $p = 1 - e^\eta$.
+      answer: |
+        D. $A(\eta) = -\log p = -\log(1 - e^\eta)$, which gives $\mathbb{E}[X] = A'(\eta) = (1-p)/p$.
+      solution: |
+        Write $p(1-p)^x = \exp\{\eta x - (-\log p)\}$ with $\eta = \log(1-p) < 0$ and $h(x) = 1$. So $A(\eta) = -\log p = -\log(1 - e^\eta)$. As a check,
+
+        $$A'(\eta) = \frac{e^\eta}{1 - e^\eta} = \frac{1-p}{p}$$
+
+        which is the mean number of failures before the first success.
+
+        Choice A is the Bernoulli log-partition function, choice B the Poisson one, and choice C the exponential one with $\eta = -\lambda$. Each fits a different $h$ and support, which is why $A$ identifies the family once $h$ is fixed.
+
+    - title: "An unbiased estimator of a zero probability, improved"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [poisson, conditioning, completeness, umvue]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent Poisson($\lambda$), with $n \ge 2$, and $T = \sum_i X_i$. The target is $\theta = P(X_1 = 0) = e^{-\lambda}$.
+
+        1. Show that, given $T = t$, $X_1 \sim \text{Binomial}(t, 1/n)$, and deduce $\mathbb{E}[\mathbf{1}\{X_1 = 0\} \mid T] = (1 - 1/n)^T$.
+        2. Prove directly that $(1 - 1/n)^T$ is unbiased for $e^{-\lambda}$.
+        3. Explain why it is the unique minimum-variance unbiased estimator, and evaluate it for $n = 5$ and $T = 8$ to four decimal places, comparing it with the plug-in estimate $e^{-\bar X}$.
+      hint: |
+        For Part 2, use the probability generating function $\mathbb{E}[s^T] = e^{n\lambda(s - 1)}$ of $T \sim \text{Poisson}(n\lambda)$.
+      answer: |
+        The conditional law is Binomial($t, 1/n$), so the conditional probability of $X_1 = 0$ is $(1 - 1/n)^T$; its mean is $e^{n\lambda(-1/n)} = e^{-\lambda}$; $T$ is complete and sufficient, so Lehmann-Scheffé makes it the UMVUE. For $n = 5$, $T = 8$ it is $0.8^8 \approx 0.1678$, against $e^{-1.6} \approx 0.2019$.
+      solution: |
+        **Part 1.** $X_1 \sim \text{Poisson}(\lambda)$ and $S = \sum_{i \ge 2}X_i \sim \text{Poisson}((n-1)\lambda)$ are independent. For $0 \le k \le t$,
+
+        $$P(X_1 = k \mid T = t) = \frac{\frac{e^{-\lambda}\lambda^k}{k!}\cdot\frac{e^{-(n-1)\lambda}((n-1)\lambda)^{t-k}}{(t-k)!}}{\frac{e^{-n\lambda}(n\lambda)^t}{t!}} = \binom{t}{k}\left(\frac{1}{n}\right)^k\left(1 - \frac{1}{n}\right)^{t-k}$$
+
+        so $X_1 \mid T = t \sim \text{Binomial}(t, 1/n)$, and $P(X_1 = 0 \mid T = t) = (1 - 1/n)^t$. The law is free of $\lambda$, as sufficiency requires.
+
+        **Part 2.** With $s = 1 - 1/n$,
+
+        $$\mathbb{E}[(1 - 1/n)^T] = e^{n\lambda(s - 1)} = e^{n\lambda(-1/n)} = e^{-\lambda}$$
+
+        **Part 3.** The Poisson is a full-rank exponential family in $\eta = \log\lambda$, so $T$ is complete and sufficient; the completeness problem in this pool proves it directly. The estimator is an unbiased function of $T$, and the Lehmann-Scheffé theorem says that such a function is the unique minimum-variance unbiased estimator. For $n = 5$ and $T = 8$,
+
+        $$(1 - 1/5)^8 = 0.8^8 \approx 0.1678, \qquad e^{-\bar X} = e^{-1.6} \approx 0.2019$$
+
+        The plug-in estimate is biased upwards: by Jensen's inequality, $\mathbb{E}[e^{-\bar X}] > e^{-\mathbb{E}[\bar X]} = e^{-\lambda}$, because $e^{-x}$ is strictly convex and $\bar X$ is not constant.
+
+        The case $n = 1$ is left out only because it is degenerate: the formula becomes $0^T = \mathbf{1}\{T = 0\}$, which is still unbiased and still the UMVUE, but the conditioning step has nothing to average over.
+
+school:
+  classwork:
+    - title: "Recover n and p from a binomial mean and variance"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [binomial, mean-and-variance]
+      problem: |
+        A binomial random variable $X$ has mean $6$ and variance $4.2$.
+
+        1. Find $n$ and $p$.
+        2. Find $P(X = 0)$.
+        3. Find $P(X \ge 2)$.
+
+        Give probabilities to four decimal places.
+      answer: |
+        $n = 20$ and $p = 0.3$. $P(X = 0) = 0.7^{20} \approx 0.0008$, and $P(X \ge 2) = 1 - 0.7^{20} - 20(0.3)(0.7)^{19} \approx 0.9924$.
+      solution: |
+        **Part 1.** For a binomial, the mean is $np$ and the variance is $np(1-p)$. Divide the variance by the mean:
+
+        $$1 - p = \frac{np(1-p)}{np} = \frac{4.2}{6} = 0.7$$
+
+        So $p = 0.3$, and $n = 6/0.3 = 20$.
+
+        **Part 2.** $P(X = 0) = (1-p)^{20} = 0.7^{20} \approx 0.000798$, which is $0.0008$ to four decimal places.
+
+        **Part 3.** Use the complement, because "at least 2" covers 19 values and "fewer than 2" covers only two:
+
+        $$P(X = 1) = \binom{20}{1}(0.3)(0.7)^{19} = 20 \times 0.3 \times 0.0011399 \approx 0.006839$$
+
+        $$P(X \ge 2) = 1 - P(X = 0) - P(X = 1) \approx 1 - 0.000798 - 0.006839 = 0.992363$$
+
+        which is $0.9924$ to four decimal places.
+
+        The ratio of variance to mean is always $1 - p$, so it must lie between $0$ and $1$. A question that gives a variance larger than the mean does not describe a binomial variable at all.
+
+    - title: "Complaint calls counted with the Poisson model"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson, rate-scaling]
+      problem: |
+        A helpline receives complaint calls at an average rate of $2.5$ per hour, and the number of calls in an hour is modelled as Poisson.
+
+        1. Find the probability of no calls in a given hour.
+        2. Find the probability of at least $3$ calls in a given hour.
+        3. Find the probability of exactly $4$ calls in a two-hour shift.
+        4. State the mean and the variance of the number of calls in a two-hour shift.
+
+        Give probabilities to four decimal places.
+      answer: |
+        $e^{-2.5} \approx 0.0821$; $1 - 6.625e^{-2.5} \approx 0.4562$; with $\lambda = 5$ for two hours, $P(X = 4) = 625e^{-5}/24 \approx 0.1755$; the mean and the variance are both $5$.
+      solution: |
+        **Part 1.** With $\lambda = 2.5$, $P(X = 0) = e^{-2.5} \approx 0.0821$.
+
+        **Part 2.** Use the complement:
+
+        $$P(X \le 2) = e^{-2.5}\left(1 + 2.5 + \frac{2.5^2}{2}\right) = 6.625e^{-2.5} \approx 0.5438$$
+
+        so $P(X \ge 3) \approx 1 - 0.5438 = 0.4562$.
+
+        **Part 3.** The rate is $2.5$ per hour, so a two-hour shift has an average of $\lambda = 5$ calls. Then
+
+        $$P(X = 4) = \frac{e^{-5}5^4}{4!} = \frac{625}{24}e^{-5} \approx 0.1755$$
+
+        **Part 4.** A Poisson variable has mean and variance both equal to $\lambda$, so both are $5$.
+
+        The rate must match the span you count over. Using $\lambda = 2.5$ for a two-hour shift is the usual slip, and it gives $P(X = 4) \approx 0.1336$ instead.
+
+    - title: "Exam marks, a tail, a middle band, and a cut-off"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [normal, standard-score, percentiles]
+      problem: |
+        Marks in an entrance test are normally distributed with mean $62$ and standard deviation $8$. Use $\Phi(1) = 0.8413$ and $\Phi(1.5) = 0.9332$, and the fact that $\Phi(1.28) \approx 0.90$.
+
+        1. What percentage of candidates score above $74$?
+        2. What percentage score between $50$ and $70$?
+        3. The top $10\%$ of candidates get a scholarship. What is the lowest mark that earns one?
+      answer: |
+        About $6.68\%$ score above $74$, about $77.45\%$ score between $50$ and $70$, and the scholarship cut-off is about $72.24$ marks.
+      solution: |
+        **Part 1.** Standardise: $Z = (74 - 62)/8 = 1.5$. So
+
+        $$P(X > 74) = 1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$$
+
+        About $6.68\%$ of candidates score above $74$.
+
+        **Part 2.** The two standard scores are $(50 - 62)/8 = -1.5$ and $(70 - 62)/8 = 1$. By symmetry, $\Phi(-1.5) = 1 - \Phi(1.5) = 0.0668$. So
+
+        $$P(50 < X < 70) = \Phi(1) - \Phi(-1.5) = 0.8413 - 0.0668 = 0.7745$$
+
+        About $77.45\%$ score between $50$ and $70$.
+
+        **Part 3.** The cut-off $c$ has $10\%$ of marks above it, so $P(Z < (c - 62)/8) = 0.90$. The table gives $(c - 62)/8 = 1.28$, so
+
+        $$c = 62 + 1.28 \times 8 = 72.24$$
+
+        A candidate needs about $72.24$ marks.
+
+        Part 3 runs the table backwards: you start from a probability, read off a standard score, and then undo the standardisation with $x = \mu + z\sigma$.
+
+  homework:
+    - title: "Guessing on a ten-question quiz"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [binomial, at-least]
+      problem: |
+        A quiz has $10$ questions, each with $4$ options of which one is right. A student guesses every answer at random, independently. What is the probability that the student gets at least $8$ answers right?
+      choices:
+        - '$\dfrac{405}{4^{10}}$'
+        - '$\dfrac{56}{4^{10}}$'
+        - '$\dfrac{436}{4^{10}}$'
+        - '$1 - \dfrac{436}{4^{10}}$'
+      correct: [C]
+      hint: |
+        Add the binomial probabilities for $8$, $9$, and $10$ right answers, with $p = 1/4$.
+      answer: |
+        C. $P(X \ge 8) = 436/4^{10} \approx 0.000416$.
+      solution: |
+        The number of right answers is $X \sim \text{Binomial}(10, 1/4)$. Each term has denominator $4^{10}$, because $(1/4)^k(3/4)^{10-k} = 3^{10-k}/4^{10}$:
+
+        $$P(X = 8) = \binom{10}{8}\frac{3^2}{4^{10}} = \frac{405}{4^{10}}, \quad P(X = 9) = \binom{10}{9}\frac{3}{4^{10}} = \frac{30}{4^{10}}, \quad P(X = 10) = \frac{1}{4^{10}}$$
+
+        The sum is $436/4^{10} \approx 0.000416$.
+
+        Choice A counts only exactly $8$. Choice B drops the factors of $3$ that the wrong answers contribute, leaving $45 + 10 + 1 = 56$. Choice D is the probability of at most $7$ right. The chance of passing by guessing is about $4$ in $10{,}000$.
+
+    - title: "Poisson approximation for defective bolts in a box"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [poisson-approximation, binomial]
+      problem: |
+        A machine makes bolts, and $1.5\%$ of them are defective, independently. A box holds $200$ bolts. Use the Poisson approximation to find the probability that a box contains at most $2$ defective bolts. Enter the probability to three decimal places.
+      numeric:
+        value: 0.4232
+        tolerance: 0.0005
+      hint: |
+        The Poisson approximation uses $\lambda = np$.
+      answer: |
+        With $\lambda = 3$, $P(X \le 2) \approx 8.5e^{-3} \approx 0.423$.
+      solution: |
+        The exact count is $\text{Binomial}(200, 0.015)$. Here $n$ is large and $p$ is small, so use the Poisson with $\lambda = np = 200 \times 0.015 = 3$:
+
+        $$P(X \le 2) \approx e^{-3}\left(1 + 3 + \frac{3^2}{2}\right) = 8.5e^{-3} \approx 0.4232$$
+
+        To three decimal places, the answer is $0.423$. The exact binomial value is about $0.4215$, so the approximation is off by less than $0.002$.
+
+        The approximation needs only the average number of defects per box, which is why it is the tool of choice when $n$ is in the hundreds.
+
+    - title: "Choose the model for five situations"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [model-choice, binomial, poisson, normal]
+      problem: |
+        For each situation, say whether the binomial, Poisson, or normal distribution is a sensible model, or none of the three. Give the parameters where you can.
+
+        1. The number of heads in $25$ tosses of a coin that lands heads $60\%$ of the time.
+        2. The number of emails that reach an inbox between $9$ and $10$ a.m., which averages $12$.
+        3. The weight of a bag of rice filled by a machine, with mean $5.02$ kg and standard deviation $0.03$ kg.
+        4. The number of aces among $3$ cards dealt from a well-shuffled pack of $52$.
+        5. The number of rolls of a die up to and including the first six.
+      hint: |
+        Ask of each one whether it counts successes in a fixed number of independent trials, counts events at a rate, or measures a quantity.
+      answer: |
+        1 is Binomial($25$, $0.6$); 2 is Poisson($12$); 3 is normal with $\mu = 5.02$ and $\sigma = 0.03$; 4 and 5 are none of the three.
+      solution: |
+        1. A fixed number of independent tosses, each heads with probability $0.6$, so $X \sim \text{Binomial}(25, 0.6)$.
+        2. Emails arrive at random moments at an average rate, with no fixed number of trials, so the count is Poisson with $\lambda = 12$.
+        3. A weight is a measurement on a continuous scale, affected by many small sources of variation, so a normal model with $\mu = 5.02$ and $\sigma = 0.03$ is sensible.
+        4. The cards are dealt without replacement, so the chance of an ace changes after each card and the trials are not independent. The binomial does not apply; you count with combinations instead.
+        5. The number of rolls is not fixed in advance; it is the count you are measuring. The binomial needs a fixed $n$, so none of the three fits. The undergraduate tier calls this the geometric distribution.
+
+        The deciding question is always what is fixed and what is random: a fixed $n$ points to the binomial, a rate points to the Poisson, and a measurement points to the normal.
+
+    - title: "Heights between one standard deviation below and two above"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [normal, empirical-rule]
+      problem: |
+        Heights of adult women in a town are normally distributed with mean $165$ cm and standard deviation $6$ cm. Use the $68$–$95$–$99.7$ rule to estimate the percentage of women whose height is between $159$ cm and $177$ cm. Enter the percentage to one decimal place.
+      numeric:
+        value: 81.5
+        tolerance: 0.05
+      hint: |
+        Split the interval at the mean, and use the symmetry of the normal curve to halve each band.
+      answer: |
+        About $81.5\%$.
+      solution: |
+        In standard scores, $159$ cm is $(159 - 165)/6 = -1$ and $177$ cm is $(177 - 165)/6 = 2$.
+
+        Split the interval at the mean. The rule puts $68\%$ within one standard deviation, so by symmetry $34\%$ lies between $-1$ and $0$. It puts $95\%$ within two, so $47.5\%$ lies between $0$ and $2$. The total is
+
+        $$34\% + 47.5\% = 81.5\%$$
+
+        The interval is not symmetric about the mean, so you cannot read it off as a single band. Halving each band first is what makes the rule work for lopsided intervals.
+
+    - title: "How many throws make a six likely"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [binomial, at-least-one, logarithms]
+      problem: |
+        A fair die is thrown $n$ times. Find the smallest $n$ for which the probability of at least one six is greater than $0.9$. Enter the value of $n$.
+      numeric:
+        value: 13
+        tolerance: 0
+      hint: |
+        The complement of "at least one six" is "no six in $n$ throws".
+      answer: |
+        $n = 13$.
+      solution: |
+        The number of sixes is $\text{Binomial}(n, 1/6)$, and
+
+        $$P(\text{at least one six}) = 1 - \left(\frac{5}{6}\right)^n$$
+
+        This exceeds $0.9$ exactly when $(5/6)^n < 0.1$. Taking logarithms, and remembering that $\log(5/6) < 0$ flips the inequality,
+
+        $$n > \frac{\log 0.1}{\log(5/6)} \approx 12.63$$
+
+        so the smallest whole number is $n = 13$. As a check, $(5/6)^{12} \approx 0.1122$, which is too big, and $(5/6)^{13} \approx 0.0935$, which is below $0.1$.
+
+        The common error is to divide by a negative logarithm without flipping the inequality, which leads to the nonsense $n < 12.63$.
+
+  practice:
+    - title: "Which count is binomial"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [binomial, model-choice]
+      problem: |
+        Which of the following random variables has a binomial distribution?
+      choices:
+        - 'The number of tosses of a fair coin needed to get the first head.'
+        - 'The number of red cards among $5$ cards dealt from a pack without replacement.'
+        - 'The number of cars that pass a toll booth in an hour.'
+        - 'The number of heads in $12$ tosses of a fair coin.'
+      correct: [D]
+      hint: |
+        A binomial count needs a fixed number of independent trials with the same success probability.
+      answer: |
+        D. Twelve independent tosses, each heads with probability $1/2$, give $\text{Binomial}(12, 1/2)$.
+      solution: |
+        **A** has no fixed number of trials: the number of tosses is the thing being counted. Not binomial.
+
+        **B** deals without replacement, so the chance of a red card changes after each card. The trials are not independent. Not binomial.
+
+        **C** counts events at a rate over a span of time, with no fixed number of trials. This is a Poisson count, not a binomial one.
+
+        **D** has $n = 12$ independent tosses, each heads with probability $1/2$. This is $\text{Binomial}(12, 1/2)$.
+
+        Check the three conditions in order, fixed $n$, independence, and constant $p$, and each wrong choice fails exactly one of them.
+
+    - title: "Exactly two successes in six trials"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [binomial, pmf]
+      problem: |
+        A game is won with probability $1/3$ each time it is played, independently. It is played $6$ times. Find the probability of exactly $2$ wins. Enter the probability to three decimal places.
+      numeric:
+        value: 0.3292
+        tolerance: 0.0005
+      hint: |
+        Use $\binom{6}{2}p^2(1-p)^4$ with $p = 1/3$.
+      answer: |
+        $P(X = 2) = 80/243 \approx 0.329$.
+      solution: |
+        The number of wins is $X \sim \text{Binomial}(6, 1/3)$. So
+
+        $$P(X = 2) = \binom{6}{2}\left(\frac{1}{3}\right)^2\left(\frac{2}{3}\right)^4 = 15 \times \frac{1}{9} \times \frac{16}{81} = \frac{240}{729} = \frac{80}{243} \approx 0.3292$$
+
+        which is $0.329$ to three decimal places.
+
+        The coefficient $\binom{6}{2} = 15$ counts the positions of the two wins among the six games; leaving it out gives $0.0219$, the probability of one particular order.
+
+    - title: "Find n and p from a mean of 6 and a variance of 2.4"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [binomial, mean-and-variance]
+      problem: |
+        The mean and variance of a binomial random variable are $6$ and $2.4$. Which pair gives its parameters?
+      choices:
+        - '$n = 15$, $p = 0.4$'
+        - '$n = 10$, $p = 0.6$'
+        - '$n = 10$, $p = 0.4$'
+        - '$n = 150$, $p = 0.04$'
+      correct: [B]
+      hint: |
+        Divide the variance by the mean to get $1 - p$.
+      answer: |
+        B. $1 - p = 2.4/6 = 0.4$, so $p = 0.6$ and $n = 6/0.6 = 10$.
+      solution: |
+        From $np = 6$ and $np(1-p) = 2.4$, dividing gives $1 - p = 0.4$. So $p = 0.6$ and $n = 6/0.6 = 10$. Check: $10 \times 0.6 = 6$ and $10 \times 0.6 \times 0.4 = 2.4$.
+
+        Choice A takes $0.4$ as $p$ instead of $1 - p$, and then $n = 6/0.4 = 15$; its variance is $15 \times 0.4 \times 0.6 = 3.6$, not $2.4$. Choice C has mean $4$. Choice D reads $2.4$ as the standard deviation, so the variance would be $5.76$ and $1 - p = 0.96$; its mean is $6$ but its variance is $5.76$.
+
+        Always check both conditions with the pair you find; a slip between $p$ and $1-p$ keeps one of them true.
+
+    - title: "A Poisson variable with two equal probabilities"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [poisson, mode]
+      problem: |
+        A Poisson random variable $X$ satisfies $P(X = 1) = P(X = 2)$. Which of the following statements are true? Select all that apply.
+      choices:
+        - 'The mean of $X$ is $2$.'
+        - 'The variance of $X$ is $4$.'
+        - '$P(X = 0) = e^{-2}$.'
+        - '$1$ and $2$ are the two most likely values of $X$.'
+      correct: [A, C, D]
+      hint: |
+        Write both probabilities with the Poisson formula and cancel what they share.
+      answer: |
+        A, C, and D. The equation forces $\lambda = 2$.
+      solution: |
+        $P(X = 1) = P(X = 2)$ means $e^{-\lambda}\lambda = e^{-\lambda}\lambda^2/2$. Cancel $e^{-\lambda}\lambda$, which is positive: $1 = \lambda/2$, so $\lambda = 2$.
+
+        **A.** The mean is $\lambda = 2$. True.
+
+        **B.** The variance of a Poisson equals its mean, so it is $2$, not $4$. False.
+
+        **C.** $P(X = 0) = e^{-2}$. True.
+
+        **D.** The probabilities are $P(0) = e^{-2}$, $P(1) = 2e^{-2}$, $P(2) = 2e^{-2}$, and $P(3) = \frac{4}{3}e^{-2}$. Each step from $k$ to $k+1$ multiplies by $\frac{2}{k+1}$, which is below $1$ from $k = 2$ on, so the values keep falling. The largest probability, $2e^{-2} \approx 0.271$, is shared by $1$ and $2$. True.
+
+        B is the slip of squaring the mean, a habit carried over from standard deviations; for the Poisson, the variance and the mean are the same number.
+
+    - title: "At least one defective in a sample of eight"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [binomial, at-least-one]
+      problem: |
+        Ten per cent of the items from a machine are defective, independently of one another. An inspector picks $8$ items. Find the probability that at least one of them is defective. Enter the probability to three decimal places.
+      numeric:
+        value: 0.56953
+        tolerance: 0.0005
+      hint: |
+        Find the probability that none is defective, and subtract it from $1$.
+      answer: |
+        $1 - 0.9^8 \approx 0.570$.
+      solution: |
+        The number of defective items is $\text{Binomial}(8, 0.1)$. The only outcome that fails "at least one" is $X = 0$, with probability $0.9^8 \approx 0.4305$. So
+
+        $$P(X \ge 1) = 1 - 0.9^8 \approx 0.5695$$
+
+        which is $0.570$ to three decimal places.
+
+        Adding up $P(X = 1)$ to $P(X = 8)$ gives the same answer with eight terms; the complement needs one.
+
+    - title: "The distribution of sixes in three throws"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [binomial, probability-distribution, mean-and-variance]
+      problem: |
+        A fair die is thrown $3$ times, and $X$ is the number of sixes.
+
+        1. Write the probability distribution of $X$ as a table.
+        2. Find the mean and variance of $X$ from the table.
+        3. Check both against $np$ and $np(1-p)$.
+      hint: |
+        Each value $k$ has probability $\binom{3}{k}(1/6)^k(5/6)^{3-k}$.
+      answer: |
+        $P(X = 0, 1, 2, 3) = 125/216, 75/216, 15/216, 1/216$; the mean is $1/2$ and the variance is $5/12$, matching $np$ and $np(1-p)$.
+      solution: |
+        **Table.** With $n = 3$ and $p = 1/6$, the probabilities of $0, 1, 2, 3$ sixes are:
+
+        | $k$ | $0$ | $1$ | $2$ | $3$ |
+        |---|---|---|---|---|
+        | $P(X = k)$ | $125/216$ | $75/216$ | $15/216$ | $1/216$ |
+
+        They add up to $216/216 = 1$.
+
+        **Mean.** $\mathbb{E}[X] = (0 \times 125 + 1 \times 75 + 2 \times 15 + 3 \times 1)/216 = 108/216 = 1/2$.
+
+        **Variance.** $\mathbb{E}[X^2] = (0 + 75 + 4 \times 15 + 9 \times 1)/216 = 144/216 = 2/3$, so $\operatorname{Var}(X) = 2/3 - (1/2)^2 = 5/12$.
+
+        **Check.** $np = 3 \times 1/6 = 1/2$ and $np(1-p) = 3 \times \frac{1}{6} \times \frac{5}{6} = \frac{15}{36} = \frac{5}{12}$. Both agree.
+
+        The formulas $np$ and $np(1-p)$ are shortcuts for exactly this table calculation, which is why they give the same numbers.
+
+    - title: "Do calls per minute look Poisson"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson, data-interpretation, expected-frequencies]
+      problem: |
+        A call centre records the number of calls arriving in each of $100$ one-minute intervals:
+
+        | Calls in a minute | $0$ | $1$ | $2$ | $3$ | $4$ | $5$ |
+        |---|---|---|---|---|---|---|
+        | Number of minutes | $13$ | $27$ | $28$ | $18$ | $9$ | $5$ |
+
+        1. Find the mean and the variance of the number of calls per minute.
+        2. Explain why a Poisson model is plausible.
+        3. Using a Poisson model with $\lambda = 2$, find the expected number of minutes, out of $100$, with $0$, $1$, $2$, $3$, and $4$ calls, to one decimal place, and compare them with the table.
+      hint: |
+        Compute $\sum f_k k/100$ and $\sum f_k k^2/100 - (\text{mean})^2$.
+      answer: |
+        The mean is $1.98$ and the variance is about $1.78$. They are close, as a Poisson model requires, and the expected counts $13.5, 27.1, 27.1, 18.0, 9.0$ sit close to the observed $13, 27, 28, 18, 9$.
+      solution: |
+        **Part 1.** The total of the counts is $0 + 27 + 56 + 54 + 36 + 25 = 198$, so the mean is $198/100 = 1.98$. The total of the squared counts is $0 + 27 + 112 + 162 + 144 + 125 = 570$, so
+
+        $$\text{variance} = \frac{570}{100} - 1.98^2 = 5.70 - 3.9204 = 1.7796$$
+
+        **Part 2.** Calls arrive at random moments at a steady rate, which is the situation the Poisson describes. The Poisson also has equal mean and variance, and here $1.98$ and $1.78$ are close.
+
+        **Part 3.** With $\lambda = 2$, the expected number of minutes with $k$ calls is $100 \times e^{-2}2^k/k!$:
+
+        | $k$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+        |---|---|---|---|---|---|
+        | Expected | $13.5$ | $27.1$ | $27.1$ | $18.0$ | $9.0$ |
+        | Observed | $13$ | $27$ | $28$ | $18$ | $9$ |
+
+        Every expected count is within one minute of the observed count, so the Poisson model fits these data well.
+
+        Equal mean and variance is a quick first check. If the variance had come out well above the mean, the calls would be clustering, and the Poisson would understate how often busy minutes happen.
+
+    - title: "Find the error in a certain defect"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [binomial, at-least-one, expected-value]
+      problem: |
+        Two per cent of the bulbs a factory makes are defective, independently. A student argues: "A box holds $50$ bulbs, and $50 \times 0.02 = 1$, so every box is certain to contain a defective bulb."
+
+        1. What has the student calculated?
+        2. Find the correct probability that a box contains at least one defective bulb, to three decimal places.
+        3. Compare it with the Poisson approximation.
+      hint: |
+        A probability of "at least one" comes from the complement, "none".
+      answer: |
+        $50 \times 0.02 = 1$ is the expected number of defective bulbs, not a probability. The probability is $1 - 0.98^{50} \approx 0.636$, and the Poisson approximation gives $1 - e^{-1} \approx 0.632$.
+      solution: |
+        **Part 1.** $np = 50 \times 0.02 = 1$ is the mean of $\text{Binomial}(50, 0.02)$: on average, a box holds one defective bulb. A mean of $1$ does not mean that every box holds one. Some boxes hold none and some hold two or more.
+
+        **Part 2.** The probability that no bulb is defective is $0.98^{50} \approx 0.3642$, so
+
+        $$P(\text{at least one}) = 1 - 0.98^{50} \approx 0.636$$
+
+        **Part 3.** With $\lambda = np = 1$, the Poisson gives $1 - e^{-1} \approx 0.632$, close to the exact value.
+
+        Multiplying $n$ by $p$ adds the chances of the separate bulbs as if a box could never hold two defective ones. That overcounts, and with $n = 100$ it would give the impossible "probability" $2$.
+
+    - title: "Below two standard deviations from the mean"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [normal, empirical-rule]
+      problem: |
+        Scores on a test are normally distributed with mean $70$ and variance $25$. Using the $68$–$95$–$99.7$ rule, what percentage of scores are below $60$?
+      choices:
+        - '$5\%$'
+        - '$97.5\%$'
+        - '$2.5\%$'
+        - '$47.5\%$'
+      correct: [C]
+      hint: |
+        The variance is $25$, so the standard deviation is $5$.
+      answer: |
+        C. $60$ is two standard deviations below the mean, and $2.5\%$ of a normal distribution lies below that point.
+      solution: |
+        The standard deviation is $\sqrt{25} = 5$, so $60$ has standard score $(60 - 70)/5 = -2$. The rule puts $95\%$ within two standard deviations, which leaves $5\%$ outside, split equally between the two tails. So $2.5\%$ lies below $60$.
+
+        Choice A forgets to split the $5\%$ between the tails. Choice B is the percentage above $60$, the right number for the wrong side of the curve. Choice D is the band between $60$ and the mean.
+
+        The variance and the standard deviation are easy to confuse when a problem gives the variance; the standard score always divides by the standard deviation.
+
+    - title: "The share of marks within a lopsided band"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [normal, standard-score]
+      problem: |
+        Marks are normally distributed with mean $55$ and standard deviation $10$. Using $\Phi(1) = 0.8413$ and $\Phi(2) = 0.9772$, find the proportion of marks between $45$ and $75$. Enter the proportion to three decimal places.
+      numeric:
+        value: 0.81859
+        tolerance: 0.0005
+      hint: |
+        Standardise both ends, and use $\Phi(-z) = 1 - \Phi(z)$.
+      answer: |
+        $\Phi(2) - \Phi(-1) = 0.9772 - 0.1587 = 0.8185$, which is $0.819$ to three decimal places.
+      solution: |
+        The standard scores are $(45 - 55)/10 = -1$ and $(75 - 55)/10 = 2$. By symmetry, $\Phi(-1) = 1 - 0.8413 = 0.1587$. So
+
+        $$P(45 < X < 75) = \Phi(2) - \Phi(-1) = 0.9772 - 0.1587 = 0.8185$$
+
+        To three decimal places, the proportion is $0.819$. The four-figure table values carry rounding of their own, and the exact value is $0.81859$.
+
+        This agrees with the rough rule: $34\% + 47.5\% = 81.5\%$. The table gives the extra decimal places the rule rounds away.
+
+    - title: "Find p when two binomial probabilities are linked"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [binomial, solving-for-p]
+      problem: |
+        For a binomial random variable $X$ with $n = 7$ and $0 < p < 1$, $P(X = 3) = 2P(X = 4)$. Find $p$ and the mean of $X$, and then find $P(X \le 1)$ to four decimal places.
+      hint: |
+        Both sides carry the factor $\binom{7}{3} = \binom{7}{4} = 35$.
+      answer: |
+        $p = 1/3$, the mean is $7/3$, and $P(X \le 1) = 576/2187 \approx 0.2634$.
+      solution: |
+        Write $q = 1 - p$. The condition is
+
+        $$\binom{7}{3}p^3q^4 = 2\binom{7}{4}p^4q^3$$
+
+        Both coefficients are $35$. Divide both sides by $35p^3q^3$, which is positive for $0 < p < 1$: $q = 2p$. So $1 - p = 2p$, which gives $p = 1/3$ and $q = 2/3$. The mean is $np = 7/3$.
+
+        Then
+
+        $$P(X \le 1) = q^7 + 7pq^6 = \frac{2^7}{3^7} + 7 \cdot \frac{2^6}{3^7} = \frac{128 + 448}{2187} = \frac{576}{2187} \approx 0.2634$$
+
+        As a check, $P(X = 3) = 35 \cdot \frac{2^4}{3^7} = \frac{560}{2187}$ and $P(X = 4) = 35 \cdot \frac{2^3}{3^7} = \frac{280}{2187}$, so the first is twice the second.
+
+        The usual slip is to divide the wrong way and get $p = 2q$, so $p = 2/3$. That makes $P(X = 4)$ the larger of the two, which contradicts the condition; checking the two probabilities catches it.
+
+    - title: "The most likely number of sixes in twenty throws"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [binomial, mode, ratio-of-probabilities]
+      problem: |
+        A fair die is thrown $20$ times, and $X$ is the number of sixes.
+
+        1. Show that $\dfrac{P(X = k+1)}{P(X = k)} = \dfrac{20 - k}{5(k+1)}$.
+        2. Use this ratio to find the most likely value of $X$.
+        3. Find that most likely probability to four decimal places, and compare the most likely value with the mean.
+      hint: |
+        The most likely value is where the ratio stops being greater than $1$.
+      answer: |
+        The ratio exceeds $1$ only for $k \le 2$, so the most likely value is $3$, with $P(X = 3) \approx 0.2379$; the mean is $20/6 \approx 3.33$.
+      solution: |
+        **Part 1.** With $p = 1/6$ and $q = 5/6$,
+
+        $$\frac{P(X = k+1)}{P(X = k)} = \frac{\binom{20}{k+1}p^{k+1}q^{19-k}}{\binom{20}{k}p^kq^{20-k}} = \frac{20 - k}{k + 1}\cdot\frac{p}{q} = \frac{20 - k}{5(k+1)}$$
+
+        because $\binom{20}{k+1}/\binom{20}{k} = (20-k)/(k+1)$ and $p/q = 1/5$.
+
+        **Part 2.** The ratio is greater than $1$ when $20 - k > 5k + 5$, which is $k < 2.5$. So the probabilities rise from $k = 0$ to $k = 3$, and fall from $k = 3$ onward. It never equals $1$ for a whole number $k$, so there is no tie. The most likely value is $3$.
+
+        **Part 3.**
+
+        $$P(X = 3) = \binom{20}{3}\left(\frac{1}{6}\right)^3\left(\frac{5}{6}\right)^{17} = 1140 \times \frac{5^{17}}{6^{20}} \approx 0.2379$$
+
+        The mean is $np = 20/6 \approx 3.33$, and the most likely value is the whole number $3$ next to it.
+
+        The mean need not be a possible value, and the most likely value is not always the rounded mean, which is why the ratio test is the reliable method.
+
+    - title: "Pairs of mean and variance and the family they fit"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [binomial, poisson, mean-and-variance]
+      problem: |
+        Three count variables all have mean $4$. Their variances are $4$, $3.2$, and $6$. For each one, decide whether it could be Poisson, could be binomial (and if so with which $n$ and $p$), or could be neither, and justify your answer.
+      hint: |
+        A Poisson has variance equal to its mean, and a binomial has variance smaller than its mean.
+      answer: |
+        Variance $4$: could be Poisson($4$), not binomial. Variance $3.2$: binomial with $n = 20$ and $p = 0.2$, not Poisson. Variance $6$: neither.
+      solution: |
+        A Poisson has variance equal to its mean. A binomial has variance $np(1-p)$, which is $(1-p)$ times its mean and so strictly less than its mean for $0 < p < 1$.
+
+        **Variance $4$.** Equal to the mean, so Poisson($4$) fits. A binomial would need $1 - p = 1$, so $p = 0$ and a mean of $0$. Not binomial.
+
+        **Variance $3.2$.** Smaller than the mean, so not Poisson. For a binomial, $1 - p = 3.2/4 = 0.8$, so $p = 0.2$ and $n = 4/0.2 = 20$.
+
+        **Variance $6$.** Larger than the mean, so neither family fits. Counts like this arise when events cluster, and the undergraduate tier calls this overdispersion.
+
+        Comparing the variance with the mean is a one-line test that tells the three cases apart before you compute anything else.
+
+    - title: "Pages with misprints in a book"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson, rate-scaling]
+      problem: |
+        A book of $200$ pages contains $150$ misprints, scattered at random. Model the number of misprints on a page as Poisson.
+
+        1. Find the probability that a page has no misprints.
+        2. Find the probability that a page has at least $2$ misprints.
+        3. About how many pages in the book have no misprints?
+
+        Give probabilities to four decimal places.
+      hint: |
+        The average number of misprints per page is $150/200$.
+      answer: |
+        With $\lambda = 0.75$: $e^{-0.75} \approx 0.4724$, $1 - 1.75e^{-0.75} \approx 0.1734$, and about $94$ pages have no misprints.
+      solution: |
+        The average per page is $\lambda = 150/200 = 0.75$.
+
+        **Part 1.** $P(X = 0) = e^{-0.75} \approx 0.4724$.
+
+        **Part 2.** $P(X \le 1) = e^{-0.75}(1 + 0.75) = 1.75e^{-0.75} \approx 0.8266$, so $P(X \ge 2) \approx 1 - 0.8266 = 0.1734$.
+
+        **Part 3.** The expected number of pages with no misprint is $200 \times 0.4724 \approx 94.5$, so about $94$ or $95$ pages.
+
+        The rate here is per page, so $\lambda$ comes from dividing the total count by the number of pages, not from any trial count.
+
+    - title: "A Poisson variable fixed by its zero probability"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [poisson, logarithms]
+      problem: |
+        A Poisson random variable $X$ has $P(X = 0) = 0.2$. Find $P(X \ge 2)$. Enter the probability to three decimal places.
+      numeric:
+        value: 0.4781
+        tolerance: 0.0005
+      hint: |
+        $e^{-\lambda} = 0.2$ gives $\lambda = \ln 5$.
+      answer: |
+        $\lambda = \ln 5$, and $P(X \ge 2) = 1 - 0.2(1 + \ln 5) \approx 0.478$.
+      solution: |
+        $P(X = 0) = e^{-\lambda} = 0.2$, so $\lambda = \ln 5 \approx 1.6094$. Then $P(X = 1) = e^{-\lambda}\lambda = 0.2\ln 5 \approx 0.3219$, and
+
+        $$P(X \ge 2) = 1 - 0.2 - 0.2\ln 5 \approx 1 - 0.2 - 0.3219 = 0.4781$$
+
+        which is $0.478$ to three decimal places.
+
+        You never need $\lambda$ as a decimal until the end: $e^{-\lambda}$ is given, and each Poisson term is $e^{-\lambda}$ times a power of $\lambda$.
+
+    - title: "Mean and standard deviation from two tail percentages"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [normal, standard-score, simultaneous-equations]
+      problem: |
+        The time a courier takes to deliver a parcel is normally distributed. Ten per cent of parcels take less than $40$ minutes, and five per cent take more than $80$ minutes. Using $\Phi(1.28) \approx 0.90$ and $\Phi(1.645) \approx 0.95$, find the mean and the standard deviation of the delivery time, to two decimal places.
+      hint: |
+        Each percentage gives a standard score, and each standard score gives one linear equation in $\mu$ and $\sigma$.
+      answer: |
+        $\sigma \approx 13.68$ minutes and $\mu \approx 57.50$ minutes.
+      solution: |
+        **Lower tail.** $10\%$ lie below $40$, so $40$ has standard score $-1.28$: $\dfrac{40 - \mu}{\sigma} = -1.28$, which is $\mu - 1.28\sigma = 40$.
+
+        **Upper tail.** $5\%$ lie above $80$, so $80$ has standard score $1.645$: $\mu + 1.645\sigma = 80$.
+
+        **Solve.** Subtract the first equation from the second: $2.925\sigma = 40$, so $\sigma = 40/2.925 \approx 13.675$. Then $\mu = 40 + 1.28 \times 13.675 \approx 57.504$.
+
+        To two decimal places, $\mu \approx 57.50$ minutes and $\sigma \approx 13.68$ minutes. As a check, $57.504 + 1.645 \times 13.675 \approx 80.0$.
+
+        The sign of each standard score comes from which side of the mean the value lies: a lower tail gives a negative score. Using $+1.28$ for both is the usual slip.
+
+    - title: "Find the error in a normal model for battery life"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [normal, model-checking]
+      problem: |
+        Battery lifetimes have mean $10$ hours and standard deviation $8$ hours. A student models them as normal and reports that about $16\%$ of batteries last less than $2$ hours, because $(2 - 10)/8 = -1$ and $\Phi(-1) = 0.1587$.
+
+        1. Use the same model to find the proportion of batteries it says last less than $0$ hours. Use $\Phi(1.25) = 0.8944$.
+        2. Explain what this says about the model.
+        3. Explain why the normal model is safe for bulbs with mean $800$ hours and standard deviation $50$ hours.
+      hint: |
+        Standardise $0$ hours, and ask whether a lifetime can be negative.
+      answer: |
+        The model puts $\Phi(-1.25) = 0.1056$, about $10.6\%$, of lifetimes below zero, which is impossible, so the normal model is wrong for these batteries and its $16\%$ is not trustworthy. For the bulbs, zero is $16$ standard deviations below the mean, so the impossible region carries no practical probability.
+      solution: |
+        **Part 1.** $0$ hours has standard score $(0 - 10)/8 = -1.25$, so the model gives
+
+        $$P(X < 0) = \Phi(-1.25) = 1 - 0.8944 = 0.1056$$
+
+        about $10.6\%$ of batteries.
+
+        **Part 2.** A lifetime cannot be negative, so a model that puts over a tenth of its probability there does not describe these batteries. With a standard deviation almost as large as the mean, the true distribution must be skewed: bunched near zero with a long right tail. The student's $16\%$ comes from a model that is wrong in exactly the region the question asks about.
+
+        **Part 3.** For the bulbs, $0$ hours has standard score $(0 - 800)/50 = -16$. The normal probability below that point is far smaller than one in a billion, so the impossible region does no harm.
+
+        A normal model for a positive quantity is reasonable only when the mean sits many standard deviations above zero. Checking the standard score of zero takes one line and catches the problem.
+
+    - title: "Two balls drawn without replacement"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [without-replacement, model-choice]
+      problem: |
+        A bag holds $5$ red and $3$ blue balls. Two balls are drawn without replacement. What is the probability that both are red?
+      choices:
+        - '$\dfrac{25}{64}$'
+        - '$\dfrac{5}{14}$'
+        - '$\dfrac{5}{16}$'
+        - '$\dfrac{15}{28}$'
+      correct: [B]
+      hint: |
+        After one red ball is drawn, the bag holds $4$ red balls out of $7$.
+      answer: |
+        B. $\dfrac{5}{8} \times \dfrac{4}{7} = \dfrac{5}{14}$.
+      solution: |
+        The first ball is red with probability $5/8$. Given that, the bag holds $4$ red balls among $7$, so the second is red with probability $4/7$. So
+
+        $$P(\text{both red}) = \frac{5}{8} \times \frac{4}{7} = \frac{20}{56} = \frac{5}{14}$$
+
+        Counting gives the same result: $\binom{5}{2}/\binom{8}{2} = 10/28 = 5/14$.
+
+        Choice A treats the draws as independent with $p = 5/8$ each time, the binomial mistake. Choice C keeps $8$ in the second denominator. Choice D is the probability of one red and one blue, $2 \times \frac{5}{8} \times \frac{3}{7} = \frac{15}{28}$.
+
+        The binomial answer $25/64 \approx 0.391$ is close to the right one $5/14 \approx 0.357$ here, but the gap grows as the bag gets smaller relative to the number drawn.
+
+    - title: "Winning a best-of-five series"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [binomial, stopping-rules]
+      problem: |
+        Two players play a series of games that stops as soon as one of them has won $3$ games. Player A wins each game with probability $2/3$, independently. Find the probability that A wins the series. Enter the probability to three decimal places.
+      numeric:
+        value: 0.7901
+        tolerance: 0.0005
+      hint: |
+        Pretend all five games are played even after the series is decided; A wins the series exactly when A wins at least $3$ of the $5$.
+      answer: |
+        $P(\text{A wins}) = 64/81 \approx 0.790$.
+      solution: |
+        **The trick.** Imagine the players always play all $5$ games. A wins the real series exactly when A wins at least $3$ of the $5$, because whoever reaches $3$ first ends with more wins than the other, who can then have at most $2$. The number of A's wins in $5$ games is $\text{Binomial}(5, 2/3)$:
+
+        $$P(X \ge 3) = \binom{5}{3}\frac{2^3}{3^5} + \binom{5}{4}\frac{2^4}{3^5} + \frac{2^5}{3^5} = \frac{80 + 80 + 32}{243} = \frac{192}{243} = \frac{64}{81}$$
+
+        **A check by cases.** A wins in $3$ games with probability $(2/3)^3 = 8/27$. In $4$ games, A wins the fourth and two of the first three: $3 \times (2/3)^3(1/3) = 8/27$. In $5$ games, A wins the fifth and two of the first four: $6 \times (2/3)^3(1/3)^2 = 16/81$. The total is $24/81 + 24/81 + 16/81 = 64/81 \approx 0.790$.
+
+        The series has no fixed number of games, so the binomial does not apply to it directly. Extending it to a fixed $5$ games changes nothing about who wins, and restores the binomial.
+
+    - title: "A binomial mean and variance, true or false"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [binomial, mean-and-variance]
+      problem: |
+        Let $X \sim \text{Binomial}(n, p)$ with $n \ge 1$ and $0 < p < 1$. Which of the following statements are true? Select all that apply.
+      choices:
+        - 'The variance of $X$ is always less than its mean.'
+        - 'For a fixed $n$, the variance of $X$ is largest when $p = 1/2$.'
+        - 'A binomial variable can have mean $4$ and variance $5$.'
+        - '$\text{Binomial}(n, p)$ and $\text{Binomial}(n, 1-p)$ have the same variance.'
+      correct: [A, B, D]
+      hint: |
+        Write the variance as the mean times $1 - p$.
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** $\operatorname{Var}(X) = np(1-p) = (1-p) \times \text{mean}$, and $0 < 1 - p < 1$, so the variance is less than the mean. True.
+
+        **B.** $p(1-p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2$, which is largest at $p = 1/2$. True.
+
+        **C.** By A, the variance must be less than the mean, and $5 > 4$. False.
+
+        **D.** Swapping $p$ and $1 - p$ leaves $np(1-p)$ unchanged. True.
+
+        Statement A settles C at once, and it gives a quick test of any claimed binomial: if the variance is not less than the mean, it is not a binomial.
