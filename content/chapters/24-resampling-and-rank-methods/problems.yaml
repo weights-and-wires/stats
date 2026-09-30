@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "The exact null distribution of the signed-rank statistic for five pairs"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [signed-rank-test, exact-null-distribution, attainable-level]
       problem: |
         Five volunteers each sleep one night with a weighted blanket and one
         night without. The differences in hours slept (with minus without)
@@ -50,6 +54,10 @@ undergrad:
         can detect.
 
     - title: "An exact rank-sum test for two small samples"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [rank-sum-test, exact-null-distribution]
       problem: |
         A workshop times how long it takes to assemble a unit, in minutes,
         under two layouts. Layout A: $12.1$, $14.3$, $15.0$. Layout B: $15.8$,
@@ -85,6 +93,10 @@ undergrad:
         observations is $1/35 \approx 0.029$.
 
     - title: "Counting bootstrap resamples and the bootstrap standard error of a mean"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [bootstrap, resampling, standard-error]
       problem: |
         A sample of $n = 4$ values is $2, 4, 6, 12$. A bootstrap resample
         draws $4$ values from these with replacement.
@@ -130,6 +142,11 @@ undergrad:
 
   homework:
     - title: "A sign test for a taste preference"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [sign-test, binomial, p-value]
+      correct: [B]
       problem: |
         Ten tasters each compare a dark roast and a light roast of the same
         coffee. Eight prefer the dark roast and two prefer the light roast,
@@ -160,6 +177,11 @@ undergrad:
         there is no magnitude to rank.
 
     - title: "A distribution-free confidence interval for a median"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [order-statistics, confidence-interval, median]
+      correct: [B]
       problem: |
         Ten independent measurements of the time to failure of a component,
         in hundreds of hours, from a continuous distribution with median
@@ -200,6 +222,10 @@ undergrad:
         interval with $n = 10$: the levels jump from $0.979$ to $0.891$.
 
     - title: "An exact permutation test for a difference in means"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [permutation-test, exact-test]
       problem: |
         Six seedlings are split at random into two groups of three. The
         treated group gets a growth supplement. Their heights after two weeks,
@@ -236,6 +262,11 @@ undergrad:
         the 5% level at all, however large the effect.
 
     - title: "How often a bootstrap resample keeps the sample maximum"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [bootstrap-failure, sample-maximum]
+      correct: [D]
       problem: |
         A sample holds $n = 10$ distinct values. You draw a bootstrap resample
         of size $10$ with replacement. What is the probability that the
@@ -265,6 +296,10 @@ undergrad:
         the continuous limit of $n(\theta - X_{(n)})$ for a uniform sample.
 
     - title: "Bootstrap bias correction for the plug-in variance"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [bootstrap-bias, plug-in-variance]
       problem: |
         The plug-in variance
         $\hat\sigma^2 = \frac1n\sum_{i=1}^n (X_i - \bar X)^2$ is biased for
@@ -306,9 +341,806 @@ undergrad:
         estimates the bias from $\hat F_n$ in place of $F$, so it inherits a
         smaller bias of its own.
 
+  practice:
+    - title: "The null mean of the rank-sum statistic"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [rank-sum-test, null-distribution]
+      problem: |
+        Two independent samples of sizes $n_1 = 4$ and $n_2 = 6$ come from the
+        same continuous distribution. Let $W$ be the sum of the pooled ranks
+        of the first sample. What is $\mathbb{E}[W]$?
+      choices:
+        - '$12$'
+        - '$22$'
+        - '$27.5$'
+        - '$10$'
+      correct: [B]
+      hint: |
+        Under the null, each pooled rank is equally likely to be any of $1, \dots, 10$.
+      answer: "B: $\\mathbb{E}[W] = n_1(N+1)/2 = 22$."
+      solution: |
+        With $N = 10$, each of the four ranks in the first sample is marginally
+        uniform on $\{1, \dots, 10\}$, with mean $11/2$. By linearity,
+
+        $$\mathbb{E}[W] = n_1 \cdot \frac{N + 1}{2} = 4 \cdot \frac{11}{2} = 22,$$
+
+        which is choice B.
+
+        Choice A is $n_1 n_2/2$, the null mean of the Mann-Whitney count $U$,
+        which differs from $W$ by $n_1(n_1 + 1)/2 = 10$. Choice C is
+        $N(N + 1)/4$, half the total of all ranks, which would be right only
+        with equal group sizes. Choice D is the smallest possible value of
+        $W$, from ranks $1, 2, 3, 4$.
+
+    - title: "An exact signed-rank p-value for six paired differences"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [signed-rank-test, exact-null-distribution, p-value]
+      problem: |
+        Six patients have their resting heart rate measured before and after
+        a breathing exercise. The differences (before minus after), in beats
+        per minute, are
+
+        $$1.2, \quad -0.4, \quad 2.1, \quad 0.9, \quad 1.7, \quad -0.6.$$
+
+        Let $T^+$ be the sum of the ranks of $|D_i|$ over the positive
+        differences. Test $H_0$: the differences are symmetric about $0$,
+        against the alternative that they tend to be positive. Enter the
+        exact one-sided p-value to four decimal places.
+      numeric:
+        value: 0.0781
+        tolerance: 0.00005
+      hint: |
+        A signed-rank sum of at least $t$ is the same as a sum of at most $21 - t$ over the ranks that get a minus sign.
+      answer: "$T^+ = 18$ and $P(T^+ \\ge 18) = 5/64 \\approx 0.0781$."
+      solution: |
+        Ranking $|D_i|$: $0.4 \to 1$, $0.6 \to 2$, $0.9 \to 3$, $1.2 \to 4$,
+        $1.7 \to 5$, and $2.1 \to 6$. The negative differences hold ranks $1$
+        and $2$, so $T^+ = 21 - 3 = 18$.
+
+        Under $H_0$, the $2^6 = 64$ sign patterns are equally likely. Since
+        the ranks add up to $21$, $T^+ \ge 18$ exactly when the ranks with a
+        minus sign add up to at most $3$. The sets of ranks doing that are
+        $\varnothing$, $\{1\}$, $\{2\}$, $\{3\}$, and $\{1, 2\}$, so
+
+        $$P(T^+ \ge 18) = \frac{5}{64} \approx 0.0781.$$
+
+        The p-value is above $0.05$. Counting through the complement, the
+        ranks given a minus sign, is the quick way to get an upper tail of
+        the signed-rank distribution.
+
+    - title: "The normal approximation to a rank-sum p-value"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [rank-sum-test, normal-approximation, p-value]
+      problem: |
+        Two independent samples of sizes $n_1 = 8$ and $n_2 = 10$ come from
+        continuous distributions. The sum of the pooled ranks of the first
+        sample is $W = 100$. Under $H_0$ that both samples share one
+        distribution,
+
+        $$\mathbb{E}[W] = \frac{n_1(N+1)}{2}, \qquad \operatorname{Var}(W) = \frac{n_1 n_2 (N+1)}{12}, \qquad N = n_1 + n_2.$$
+
+        Use the normal approximation with a continuity correction to find the
+        one-sided p-value $P(W \ge 100)$, against the alternative that the
+        first population tends to give larger values. Enter it to three
+        decimal places.
+      numeric:
+        value: 0.018
+        tolerance: 0.0005
+      hint: |
+        With the continuity correction, $P(W \ge 100)$ becomes the normal probability above $99.5$.
+      answer: "$z = (99.5 - 76)/11.255 \\approx 2.088$, so $p \\approx 0.018$."
+      solution: |
+        With $N = 18$,
+
+        $$\mathbb{E}[W] = \frac{8 \times 19}{2} = 76, \qquad \operatorname{Var}(W) = \frac{8 \times 10 \times 19}{12} = 126.67,$$
+
+        so the standard deviation is $11.255$. With the continuity
+        correction,
+
+        $$z = \frac{99.5 - 76}{11.255} = 2.088, \qquad p \approx 1 - \Phi(2.088) = 0.0184.$$
+
+        Rounded, $p \approx 0.018$. Without the continuity correction,
+        $z = 2.132$ and $p \approx 0.016$; the exact null probability, from
+        all $\binom{18}{8} = 43{,}758$ equally likely rank sets, is $0.0171$.
+        The corrected approximation is already close at these sample sizes.
+
+    - title: "Building a basic bootstrap interval from its quantiles"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [bootstrap, basic-interval, percentile-interval]
+      problem: |
+        An estimate is $\hat\theta = 10$. From $B = 5000$ bootstrap
+        replicates, the mean of the replicates is $\bar\theta^* = 10.5$, the
+        $2.5$th percentile is $8.1$, and the $97.5$th percentile is $13.4$.
+        What is the $95\%$ basic bootstrap interval,
+        $\left(2\hat\theta - \hat\theta^{*}_{(0.975)},\ 2\hat\theta - \hat\theta^{*}_{(0.025)}\right)$?
+      choices:
+        - '$(8.1, \ 13.4)$'
+        - '$(7.35, \ 12.65)$'
+        - '$(7.6, \ 12.9)$'
+        - '$(6.6, \ 11.9)$'
+      correct: [D]
+      hint: |
+        The reflection is through $\hat\theta$, not through the mean of the replicates.
+      answer: |
+        D: $(20 - 13.4,\ 20 - 8.1) = (6.6, 11.9)$.
+      solution: |
+        With $2\hat\theta = 20$, the basic interval is
+
+        $$(20 - 13.4,\ 20 - 8.1) = (6.6,\ 11.9),$$
+
+        which is choice D.
+
+        Choice A is the percentile interval, which uses the quantiles
+        directly. Choice B is $\hat\theta \pm (13.4 - 8.1)/2$, a symmetric
+        interval that throws away the skew the bootstrap found. Choice C
+        reflects through $\bar\theta^* = 10.5$ instead of $\hat\theta$. The
+        replicates sit further above $\hat\theta$ ($3.4$) than below it
+        ($1.9$), and the basic interval reverses that skew: it reaches
+        $3.4$ below $\hat\theta$ and $1.9$ above.
+
+    - title: "True statements about a permutation test's level"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [permutation-test, exchangeability, exact-test]
+      problem: |
+        A permutation test compares two groups using the difference in
+        means. Which statements are true? Select all that apply.
+      choices:
+        - 'Under the sharp null of no effect on any unit, $P_{H_0}(p \le \alpha) \le \alpha$ for every sample size.'
+        - 'If the two populations have equal means but different variances, the test still has exact level $\alpha$.'
+        - 'When the $\binom{n}{n_1}$ relabellings are too many to list, the fraction of $M$ random relabellings at least as extreme estimates the exact p-value, with an error that shrinks as $M$ grows.'
+        - 'The test is exact only when the responses are normally distributed.'
+      correct: [A, C]
+      hint: |
+        The exactness comes from exchangeability under the null, not from any distributional shape.
+      answer: "A and C."
+      solution: |
+        **A is true.** Under the sharp null, the data are exchangeable, so
+        every relabelling is equally likely and the p-value is a uniform
+        count over a finite set. This gives exact validity for every $n$.
+
+        **B is false.** Equal means with unequal variances is not
+        exchangeability: swapping a label moves an observation between
+        distributions with different spreads. The actual level can then
+        exceed $\alpha$, which is the Behrens-Fisher problem.
+
+        **C is true.** Each random relabelling is a draw from the uniform
+        distribution over all relabellings, so the fraction that is extreme
+        is a binomial proportion whose mean is the exact p-value and whose
+        standard error is $\sqrt{p(1-p)/M}$.
+
+        **D is false.** Normality plays no part in the argument. That is the
+        point of a permutation test.
+
+    - title: "True statements about the nonparametric bootstrap"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [bootstrap, standard-error, number-of-resamples]
+      problem: |
+        Let $X_1, \dots, X_n$ be an i.i.d. sample, and consider the
+        nonparametric bootstrap with $B$ resamples. Which statements are
+        true? Select all that apply.
+      choices:
+        - 'Raising $B$ from $1000$ to $100{,}000$ makes the percentile interval shrink toward a single point.'
+        - 'The ideal bootstrap standard error of $\bar X$ is $\hat\sigma/\sqrt n$, where $\hat\sigma^2 = \frac1n\sum_i (X_i - \bar X)^2$.'
+        - 'For a $\operatorname{Uniform}(0, \theta)$ sample, the bootstrap distribution of $n(X_{(n)} - X^*_{(n)})$ converges to the true limit of $n(\theta - X_{(n)})$.'
+        - 'The Monte Carlo error in a bootstrap standard error shrinks like $1/\sqrt B$.'
+      correct: [B, D]
+      hint: |
+        Separate what depends on $n$ and the data from what depends only on the number of resamples.
+      answer: "B and D."
+      solution: |
+        **A is false.** The percentile interval converges, as $B \to \infty$,
+        to the quantiles of the ideal bootstrap distribution, which has a
+        fixed, nonzero width set by $n$ and the data.
+
+        **B is true.** Each resampled value has variance $\hat\sigma^2$ under
+        $\hat F_n$, and the $n$ draws are independent, so
+        $\operatorname{Var}^*(\bar X^*) = \hat\sigma^2/n$.
+
+        **C is false.** With probability $1 - (1 - 1/n)^n \to 1 - e^{-1}$ the
+        resample contains $X_{(n)}$, which puts an atom of about $0.632$ at
+        $0$. The true limit is exponential, with no atom.
+
+        **D is true.** $B$ controls only the simulation error, which follows
+        the usual square-root law for averages of i.i.d. draws.
+
+    - title: "Enough random relabellings to pin down a p-value"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [monte-carlo, permutation-test, number-of-resamples]
+      problem: |
+        An analyst estimates a permutation p-value by $\hat p$, the fraction
+        of $B$ random relabellings that are at least as extreme as the
+        observed data. The standard error of $\hat p$ is
+        $\sqrt{p(1-p)/B}$, where $p$ is the exact p-value. If the exact
+        p-value is near $0.05$, what is the smallest $B$ for which the
+        standard error is at most $0.005$? Enter the whole number.
+      numeric:
+        value: 1900
+        tolerance: 0.5
+      hint: |
+        Square both sides of $\sqrt{p(1-p)/B} \le 0.005$.
+      answer: "$B \\ge 0.05 \\times 0.95/0.005^2 = 1900$."
+      solution: |
+        The condition $\sqrt{0.05 \times 0.95/B} \le 0.005$ is
+
+        $$B \ge \frac{0.0475}{0.000025} = 1900.$$
+
+        So $B = 1900$ is the smallest number of relabellings. With it, an
+        estimate of $0.05$ is typically off by about $0.005$, which is
+        enough to tell $0.04$ from $0.06$ but not $0.048$ from $0.052$. Each
+        halving of the standard error costs four times as many
+        relabellings, and none of this needs fresh data.
+
+    - title: "The rank-sum statistic with tied values"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [rank-sum-test, ties, midranks]
+      problem: |
+        Two small samples of test scores are
+
+        $$\text{A: } 3, \ 5, \ 5, \ 9 \qquad \text{B: } 2, \ 5, \ 7, \ 8, \ 10.$$
+
+        Three scores equal $5$. Using midranks for ties, compute $W$, the
+        sum of the pooled ranks of sample A, and its null mean. Say which
+        part of the rank-sum test the ties affect.
+      hint: |
+        Tied values share the average of the ranks they would occupy.
+      answer: |
+        $W = 18$, against a null mean of $4 \times 10/2 = 20$. Ties leave the null mean unchanged but lower the null variance, so the normal approximation needs a tie correction and exact tables no longer apply directly.
+      solution: |
+        Pool and sort the nine scores: $2$ (B), $3$ (A), $5$, $5$, $5$ (A, A,
+        B), $7$ (B), $8$ (B), $9$ (A), $10$ (B). The three $5$s would occupy
+        ranks $3$, $4$, and $5$, so each gets the midrank $4$. Sample A holds
+        ranks $2$, $4$, $4$, and $8$, so
+
+        $$W = 2 + 4 + 4 + 8 = 18.$$
+
+        As a check, sample B holds $1 + 4 + 6 + 7 + 9 = 27$, and
+        $18 + 27 = 45 = 9 \times 10/2$.
+
+        With $n_1 = 4$ and $N = 9$, the null mean is
+        $n_1(N + 1)/2 = 20$, because midranks keep the average rank at
+        $(N + 1)/2$. Midranks do reduce the spread of the ranks, so the null
+        variance is smaller than $n_1 n_2(N + 1)/12$. The normal
+        approximation then needs a tie-corrected variance, and an exact
+        p-value must come from permuting the midranks themselves.
+
+    - title: "The range and symmetry of the rank-sum null distribution"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [rank-sum-test, null-distribution, symmetry]
+      problem: |
+        Let $W$ be the sum of the pooled ranks of the first of two samples, of
+        sizes $n_1$ and $n_2$, from one continuous distribution, with
+        $N = n_1 + n_2$.
+
+        **(a)** Show that $W$ takes values between $n_1(n_1 + 1)/2$ and
+        $n_1(2N - n_1 + 1)/2$.
+
+        **(b)** Prove that the null distribution of $W$ is symmetric about
+        $n_1(N + 1)/2$.
+      hint: |
+        Map each rank $r$ to $N + 1 - r$.
+      answer: |
+        (a) The extremes are the ranks $1, \dots, n_1$ and $N - n_1 + 1, \dots, N$. (b) The map $r \mapsto N + 1 - r$ sends the rank set of the first sample to another equally likely rank set, and sends $W$ to $n_1(N+1) - W$.
+      solution: |
+        **(a)** The first sample holds $n_1$ distinct ranks from
+        $\{1, \dots, N\}$. The smallest sum uses the ranks $1, \dots, n_1$,
+        giving $n_1(n_1 + 1)/2$. The largest uses $N - n_1 + 1, \dots, N$,
+        giving
+
+        $$\sum_{r = N - n_1 + 1}^{N} r = n_1 N - \frac{n_1(n_1 - 1)}{2} = \frac{n_1(2N - n_1 + 1)}{2}.$$
+
+        **(b)** Under $H_0$, the $N$ observations are i.i.d. and continuous,
+        so ties have probability zero and the set $R$ of ranks held by the
+        first sample is uniform over the $\binom{N}{n_1}$ subsets of size
+        $n_1$. The map $\rho(r) = N + 1 - r$ is a bijection of
+        $\{1, \dots, N\}$, so $R \mapsto \rho(R)$ is a bijection of the
+        subsets of size $n_1$, and $\rho(R)$ is again uniform. Its rank sum
+        is
+
+        $$\sum_{r \in R}(N + 1 - r) = n_1(N + 1) - W.$$
+
+        So $W$ and $n_1(N + 1) - W$ have the same distribution, which says
+        $P(W = n_1(N+1)/2 + k) = P(W = n_1(N+1)/2 - k)$ for every $k$.
+
+        Symmetry is why a two-sided rank-sum p-value is twice the smaller
+        tail. The same map reverses the order of the data, which is why the
+        argument needs the null of one common distribution and nothing about
+        its shape.
+
+    - title: "The bootstrap distribution of a sample maximum"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [bootstrap-failure, sample-maximum, standard-error]
+      problem: |
+        A sample from $\operatorname{Uniform}(0, \theta)$ is $1, 2, 3, 4$. Let
+        $M^*$ be the maximum of a bootstrap resample of size $4$.
+
+        **(a)** Show that $P^*(M^* \le k) = (k/4)^4$ for $k = 1, 2, 3, 4$, and
+        find the distribution of $M^*$.
+
+        **(b)** Find the ideal bootstrap standard error of the maximum.
+
+        **(c)** Explain why this distribution describes the variability of
+        $X_{(n)}$ as an estimator of $\theta$ badly.
+      hint: |
+        The resample maximum is at most $k$ exactly when all four draws are at most $k$.
+      answer: |
+        (a) $P^*(M^* = 1, 2, 3, 4) = (1, 15, 65, 175)/256$. (b) The mean is $463/128 \approx 3.617$ and the standard error is about $0.614$. (c) $68\%$ of the mass sits at the observed maximum, and none lies above it, while $X_{(n)} < \theta$ with probability one.
+      solution: |
+        **(a)** The resample maximum is at most $k$ exactly when every draw
+        is at most $k$, which has probability $(k/4)^4$ since each draw is
+        uniform over the four values. Differencing,
+
+        | $k$ | $1$ | $2$ | $3$ | $4$ |
+        |---|---|---|---|---|
+        | $P^*(M^* \le k)$ | $1/256$ | $16/256$ | $81/256$ | $1$ |
+        | $P^*(M^* = k)$ | $1/256$ | $15/256$ | $65/256$ | $175/256$ |
+
+        **(b)** The mean is
+        $(1 + 30 + 195 + 700)/256 = 926/256 = 463/128 \approx 3.617$, and
+        the mean square is $(1 + 60 + 585 + 2800)/256 = 3446/256 \approx 13.461$.
+        The variance is $13.461 - 3.617^2 \approx 0.377$, so the standard
+        error is about $0.614$.
+
+        **(c)** The true sampling distribution of $X_{(n)}$ is continuous and
+        lies entirely below $\theta$, and the error $\theta - X_{(n)}$ is
+        positive with probability one. The bootstrap distribution puts
+        $175/256 \approx 0.684$ of its mass exactly at the observed maximum
+        and can never exceed it. So a bootstrap interval centred on its
+        quantiles ignores the one direction in which the estimator is always
+        wrong. This atom, $1 - (1 - 1/n)^n$, tends to $1 - e^{-1}$ rather than
+        vanishing, so a larger sample doesn't fix it.
+
+    - title: "Find the error: equal means do not make labels exchangeable"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [permutation-test, exchangeability, behrens-fisher]
+      problem: |
+        An analyst compares a small group of $n_1 = 5$ measurements with a
+        larger group of $n_2 = 20$. The small group comes from a
+        population with standard deviation $3$, the large one from a
+        population with standard deviation $1$, and she wants to test only
+        whether the two means are equal. She argues:
+
+        *"Under $H_0$ the means are equal, so the labels carry no
+        information about the mean. Every relabelling is therefore equally
+        likely, and a permutation test on $\bar X_1 - \bar X_2$ has exact
+        level $5\%$."*
+
+        Find the flaw, say which way the level errs, and name a repair.
+      hint: |
+        Ask whether swapping a label between the two groups leaves the joint distribution of the data unchanged.
+      answer: |
+        Equal means is not exchangeability: relabelling moves observations between populations with different spreads. With the smaller group more variable, the permutation distribution is too narrow and the test rejects too often; a simulation with normal data gives an actual level of about $25\%$. A studentised statistic such as Welch's $t$ restores the level asymptotically.
+      solution: |
+        **The flaw.** A permutation test is exact when the joint
+        distribution of the data is unchanged by relabelling, which is the
+        sharp null. Here the null only fixes the means. An observation from
+        the first group has standard deviation $3$, and one from the second
+        has standard deviation $1$, so swapping labels changes the joint
+        distribution. The relabellings are not equally likely given the
+        data, and the exactness argument breaks down.
+
+        **The direction.** The permutation distribution mixes all $25$
+        values, so it behaves as if every observation had the pooled
+        variance, $(5 \cdot 9 + 20 \cdot 1)/25 = 2.6$. It spreads
+        $\bar X_1 - \bar X_2$ over a variance of about
+        $2.6(1/5 + 1/20) = 0.65$, while the true variance is
+        $9/5 + 1/20 = 1.85$. The reference distribution is too narrow, so
+        the test rejects too often. The limiting level is
+        $2\{1-\Phi(1.96\sqrt{0.65/1.85})\}\approx 0.245$, so a
+        nominal $5\%$ test has actual level about $25\%$.
+
+        **A repair.** Use a studentised statistic, such as Welch's
+        $t = (\bar X_1 - \bar X_2)/\sqrt{S_1^2/n_1 + S_2^2/n_2}$, inside the
+        permutation test. Its level is then correct in large samples for the
+        null of equal means, and still exact under the sharp null. The
+        error runs the other way when the larger group is the more variable
+        one: the test becomes conservative.
+
+    - title: "Proving that a permutation p-value is valid"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [permutation-test, exact-test, exchangeability]
+      problem: |
+        Condition on the multiset of observed values, and suppose that under
+        $H_0$ the observed labelling is equally likely to be any of the $M$
+        relabellings. Let $t_1, \dots, t_M$ be the values of the statistic
+        over the $M$ relabellings (with repeats allowed), let $T$ be its
+        observed value, and let
+
+        $$p = \frac{1}{M}\#\{i : t_i \ge T\}.$$
+
+        Prove that $P_{H_0}(p \le \alpha) \le \alpha$ for every
+        $\alpha \in (0, 1)$, even when some $t_i$ are tied.
+      hint: |
+        Show that the set of relabellings whose p-value is at most $\alpha$ is closed upward in $t$, and bound its size.
+      answer: |
+        Let $N(t) = \#\{i : t_i \ge t\}$ and $S = \{i : N(t_i) \le \alpha M\}$. If $i \in S$ and $t_l \ge t_i$, then $l \in S$; so, taking $i \in S$ with the smallest $t_i$, $|S| \le N(t_i) \le \alpha M$, and $P(p \le \alpha) = |S|/M \le \alpha$.
+      solution: |
+        Write $N(t) = \#\{i : t_i \ge t\}$, so $p = N(T)/M$. Given the
+        multiset, $T = t_I$ where $I$ is uniform on $\{1, \dots, M\}$, so
+
+        $$P(p \le \alpha) = \frac{|S|}{M}, \qquad S = \{i : N(t_i) \le \alpha M\}.$$
+
+        **$S$ is closed upward.** $N$ is non-increasing in $t$. If $i \in S$
+        and $t_l \ge t_i$, then $N(t_l) \le N(t_i) \le \alpha M$, so
+        $l \in S$.
+
+        **$S$ is small.** If $S$ is empty there is nothing to prove.
+        Otherwise pick $i_0 \in S$ with the smallest value $t_{i_0}$. Every
+        $l \in S$ has $t_l \ge t_{i_0}$, so $S \subseteq \{l : t_l \ge t_{i_0}\}$,
+        and
+
+        $$|S| \le N(t_{i_0}) \le \alpha M.$$
+
+        So $P(p \le \alpha \mid \text{multiset}) \le \alpha$. The bound holds
+        for every multiset, so averaging over the multiset gives
+        $P_{H_0}(p \le \alpha) \le \alpha$.
+
+        Ties only help: a tie makes $N(t)$ jump by more than one, so fewer
+        indices satisfy $N(t_i) \le \alpha M$. Equality $|S| = \alpha M$
+        holds only when $\alpha M$ is an integer and the top $\alpha M$ values
+        are distinct from the rest, which is why discrete tests usually have
+        level strictly below $\alpha$.
+
+    - title: "An exact sign test for fifteen patients"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [sign-test, binomial, p-value]
+      problem: |
+        Fifteen patients rate their pain before and after a physiotherapy
+        session. Twelve report less pain and three report more, with no
+        ties. Test $H_0$: an improvement and a worsening are equally likely,
+        against the alternative that improvement is more likely. Enter the
+        exact one-sided sign-test p-value to four decimal places.
+      numeric:
+        value: 0.0176
+        tolerance: 0.00005
+      hint: |
+        Under $H_0$ the number of improvements is $\operatorname{Binomial}(15, 1/2)$.
+      answer: "$P(K \\ge 12) = 576/32768 \\approx 0.0176$."
+      solution: |
+        Let $K$ be the number of improvements, so under $H_0$,
+        $K \sim \operatorname{Binomial}(15, 1/2)$. Then
+
+        $$P(K \ge 12) = \frac{\binom{15}{12} + \binom{15}{13} + \binom{15}{14} + \binom{15}{15}}{2^{15}} = \frac{455 + 105 + 15 + 1}{32768} = \frac{576}{32768} \approx 0.0176.$$
+
+        The evidence for improvement is significant at the 5% level. The
+        sign test uses only the direction of each change, so it needs no
+        assumption about the size or the shape of the changes, and it
+        applies to ratings that can't be ranked by size.
+
+    - title: "A permutation test for a correlation"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [permutation-test, correlation, exact-test]
+      problem: |
+        Four students record hours of revision $x$ and a test score $y$:
+
+        | $x$ | $1$ | $2$ | $3$ | $4$ |
+        |---|---|---|---|---|
+        | $y$ | $52$ | $48$ | $61$ | $57$ |
+
+        To test $H_0$: $x$ and $y$ are independent, against a positive
+        association, permute the $y$ values over the four students.
+
+        **(a)** Explain why the statistic $\sum x_i y_i$ gives the same test
+        as the sample correlation $r$.
+
+        **(b)** Find the exact one-sided permutation p-value.
+      hint: |
+        Permuting $y$ leaves $\bar x$, $\bar y$, and both standard deviations unchanged.
+      answer: |
+        (a) Under every permutation of $y$, $r$ is an increasing linear function of $\sum x_i y_i$. (b) The observed $\sum x_i y_i = 559$, and $5$ of the $24$ permutations reach at least $559$, so $p = 5/24 \approx 0.208$.
+      solution: |
+        **(a)** The correlation is
+
+        $$r = \frac{\sum x_i y_i - n\bar x\bar y}{\sqrt{\sum (x_i - \bar x)^2 \sum (y_i - \bar y)^2}}.$$
+
+        Permuting the $y$ values changes neither $\bar y$ nor
+        $\sum(y_i - \bar y)^2$, so across the permutations $r$ is an
+        increasing linear function of $\sum x_i y_i$. Both statistics order
+        the $24$ permutations the same way and give the same p-value.
+
+        **(b)** The observed value is
+        $1(52) + 2(48) + 3(61) + 4(57) = 52 + 96 + 183 + 228 = 559$. Under
+        $H_0$, all $4! = 24$ assignments of $\{48, 52, 57, 61\}$ to
+        $x = 1, 2, 3, 4$ are equally likely. The ones with
+        $\sum x_i y_i \ge 559$, listing $y$ in order of $x$, are:
+
+        | $y$ in order of $x$ | $\sum x_i y_i$ |
+        |---|---|
+        | $48, 52, 57, 61$ | $567$ |
+        | $48, 52, 61, 57$ | $563$ |
+        | $52, 48, 57, 61$ | $563$ |
+        | $48, 57, 52, 61$ | $562$ |
+        | $52, 48, 61, 57$ | $559$ |
+
+        Every other assignment gives at most $554$. So
+        $p = 5/24 \approx 0.208$, and four students give no real evidence of
+        an association. No normality assumption was needed, only that under
+        independence every pairing is equally likely.
+
+    - title: "The largest attainable level of a signed-rank test"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [signed-rank-test, attainable-level, exact-null-distribution]
+      problem: |
+        A one-sided Wilcoxon signed-rank test with $n = 6$ pairs rejects
+        $H_0$ when $T^+ \ge c$. Among the tests of this form, which is the
+        largest exact level that does not exceed $0.05$?
+      choices:
+        - '$1/64 \approx 0.0156$'
+        - '$2/64 \approx 0.0313$'
+        - '$3/64 \approx 0.0469$'
+        - '$5/64 \approx 0.0781$'
+      correct: [C]
+      hint: |
+        The ranks add up to $21$; count the sets of negative ranks with a small sum.
+      answer: "C: $P(T^+ \\ge 19) = 3/64$."
+      solution: |
+        Under $H_0$ all $64$ sign patterns are equally likely, and
+        $T^+ \ge c$ exactly when the ranks with a minus sign sum to at most
+        $21 - c$. Counting those sets:
+
+        | $c$ | Negative-rank sets | $P(T^+ \ge c)$ |
+        |---|---|---|
+        | $21$ | $\varnothing$ | $1/64 \approx 0.0156$ |
+        | $20$ | $\varnothing$, $\{1\}$ | $2/64 \approx 0.0313$ |
+        | $19$ | $\varnothing$, $\{1\}$, $\{2\}$ | $3/64 \approx 0.0469$ |
+        | $18$ | also $\{3\}$, $\{1, 2\}$ | $5/64 \approx 0.0781$ |
+
+        The largest level at most $0.05$ is $3/64$, with $c = 19$, which is
+        choice C. Choice D is the next attainable level, above $0.05$.
+        Choices A and B are valid but needlessly strict. A test "at level
+        $0.05$" with $n = 6$ really runs at $0.0469$.
+
+    - title: "How dependence breaks the ordinary bootstrap of a mean"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [bootstrap, dependence, block-bootstrap]
+      problem: |
+        Daily readings $X_1, \dots, X_{50}$ from a sensor have common variance
+        $\sigma^2$. Neighbouring days have correlation $0.4$, and readings two
+        or more days apart are uncorrelated.
+
+        **(a)** Find $\operatorname{Var}(\bar X)$.
+
+        **(b)** The ordinary bootstrap resamples individual days. For large
+        $n$ its standard error of $\bar X$ is close to $\sigma/\sqrt n$. By
+        what factor does it understate the true standard error here?
+
+        **(c)** Name a resampling scheme that repairs this, and say why it
+        works.
+      hint: |
+        Expand $\operatorname{Var}(\sum X_i)$ into variances and covariances, and count the neighbouring pairs.
+      answer: |
+        (a) $\frac{\sigma^2}{50}(1 + 2 \times 0.4 \times 49/50) = 1.784\,\sigma^2/50$. (b) By a factor of $\sqrt{1.784} \approx 1.34$. (c) A block bootstrap, which resamples runs of consecutive days and so keeps the neighbour correlation inside each block.
+      solution: |
+        **(a)** There are $49$ neighbouring pairs, each with covariance
+        $0.4\sigma^2$, and each appears twice in the double sum. So
+
+        $$\operatorname{Var}\left(\sum_{i=1}^{50} X_i\right) = 50\sigma^2 + 2 \times 49 \times 0.4\sigma^2 = 89.2\,\sigma^2,$$
+
+        and
+
+        $$\operatorname{Var}(\bar X) = \frac{89.2\,\sigma^2}{2500} = \frac{\sigma^2}{50}\left(1 + 2 \times 0.4 \times \frac{49}{50}\right) = 1.784\,\frac{\sigma^2}{50}.$$
+
+        **(b)** Resampling days one at a time makes the resampled values
+        independent, so the bootstrap sees only the variance $\sigma^2$ and
+        returns about $\sigma/\sqrt{50}$. The true standard error is
+        $\sqrt{1.784}\,\sigma/\sqrt{50}$, so the bootstrap is too small by
+        the factor $\sqrt{1.784} \approx 1.34$. An interval built from it
+        would be about $25\%$ too narrow.
+
+        **(c)** A block bootstrap resamples blocks of consecutive days, say
+        of length $5$, and strings them together. Inside each block the
+        neighbour correlation survives, so the resampled mean carries most
+        of the covariance terms. Only the pairs that straddle a block
+        boundary are lost, and those become a small fraction as the block
+        length grows.
+
+    - title: "Spot the wrong step in a rank-sum calculation"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [rank-sum-test, pooled-ranks]
+      problem: |
+        Assembly times under layout A are $3.1, 4.6, 5.2$ and under layout B
+        are $2.8, 3.9, 6.0, 6.4$. A student runs a rank-sum test as follows.
+
+        - Step 1: rank the A times among themselves as $1, 2, 3$, and the B
+          times among themselves as $1, 2, 3, 4$.
+        - Step 2: take $W$ as the sum of the A ranks, $W = 6$.
+        - Step 3: under $H_0$, $\mathbb{E}[W] = n_1(N + 1)/2 = 12$.
+        - Step 4: since $6$ is the smallest possible value of $W$, the
+          one-sided p-value is $1/35$.
+
+        Which step contains the error?
+      choices:
+        - 'Step 1: the ranks must come from all seven times pooled together.'
+        - 'Step 2: $W$ must be the sum of the B ranks, because B is the larger group.'
+        - 'Step 3: under $H_0$, $\mathbb{E}[W]$ depends on the shape of the distribution.'
+        - 'Step 4: the p-value for the smallest $W$ is $1/7!$, not $1/35$.'
+      correct: [A]
+      hint: |
+        What value of $W$ would Step 1 give for any data at all?
+      answer: "A. Pooled ranks give $W = 11$."
+      solution: |
+        Ranking each sample separately always gives A the ranks $1, 2, 3$,
+        so Step 1 makes $W = 6$ whatever the data. The rank-sum test
+        compares the samples by pooling them. Sorted, the seven times are
+        $2.8$ (B), $3.1$ (A), $3.9$ (B), $4.6$ (A), $5.2$ (A), $6.0$ (B), and
+        $6.4$ (B), so A holds ranks $2$, $4$, and $5$ and $W = 11$, slightly
+        below the null mean of $12$. That is choice A.
+
+        Choice B is wrong because either group's rank sum works: the two sums
+        add up to $N(N + 1)/2 = 28$. Choice C is wrong because the null
+        distribution of $W$ depends only on $n_1$ and $n_2$. Choice D is
+        wrong because all $\binom{7}{3} = 35$ rank sets are equally likely,
+        so the smallest $W$ has probability $1/35$; that part of the
+        student's reasoning was right.
+
+    - title: "The exact bootstrap bias of a median of three values"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [bootstrap-bias, median, exact-bootstrap]
+      problem: |
+        The sample $1, 4, 10$ has median $M = 4$. Let $M^*$ be the median of a
+        bootstrap resample of size $3$, and define the bootstrap bias
+        estimate as $\mathbb{E}^*[M^*] - M$, where $\mathbb{E}^*$ averages over
+        all $27$ equally likely ordered resamples. Enter the bias estimate to
+        three decimal places.
+      numeric:
+        value: 0.778
+        tolerance: 0.0005
+      hint: |
+        The resample median equals the smallest value exactly when at least two of the three draws are the smallest value.
+      answer: "$\\mathbb{E}^*[M^*] = 43/9$, so the bias estimate is $7/9 \\approx 0.778$."
+      solution: |
+        The median of three draws is $x_{(1)} = 1$ exactly when at least two
+        draws equal $1$, with probability
+        $3(1/3)^2(2/3) + (1/3)^3 = 7/27$. By the same argument
+        $P^*(M^* = 10) = 7/27$, and so $P^*(M^* = 4) = 13/27$. Then
+
+        $$\mathbb{E}^*[M^*] = \frac{7(1) + 13(4) + 7(10)}{27} = \frac{129}{27} = \frac{43}{9} \approx 4.778,$$
+
+        and the bias estimate is $43/9 - 4 = 7/9 \approx 0.778$.
+
+        In general, for $n = 3$ the bias estimate is
+        $7(x_{(1)} + x_{(3)} - 2x_{(2)})/27$. It is positive here because
+        the gap above the median ($6$) is larger than the gap below it
+        ($3$), which is the bootstrap's way of reading skewness. The
+        bias-corrected estimate $2M - \mathbb{E}^*[M^*] = 29/9 \approx 3.222$
+        moves the median away from the long tail.
+
+    - title: "A signed-rank test fails for a skewed distribution with median zero"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [signed-rank-test, symmetry, counterexample]
+      problem: |
+        The signed-rank test is often described as a test of "median zero".
+        Let $U \sim \operatorname{Uniform}(0, 1)$ and define $D = -U$ with
+        probability $1/2$ and $D = 2U$ with probability $1/2$.
+
+        **(a)** Show that $D$ is continuous with median $0$, but not
+        symmetric about $0$.
+
+        **(b)** For $n = 2$ i.i.d. copies of $D$, find the distribution of
+        $T^+$, and compare it with the null distribution the test uses.
+
+        **(c)** What does the test actually assume?
+      hint: |
+        When one difference is positive and one negative, $T^+ = 2$ exactly when the positive one is larger in absolute value.
+      answer: |
+        (b) $P(T^+ = 0, 1, 2, 3) = 1/4, 1/8, 3/8, 1/4$, against the null $1/4$ each. (c) Symmetry about $0$, not only a zero median.
+      solution: |
+        **(a)** $D$ has density $1/2$ on $(-1, 0)$ and $1/4$ on $(0, 2)$, so
+        it is continuous, and $P(D < 0) = P(D > 0) = 1/2$, so its median is
+        $0$. It is not symmetric: $P(D > 1) = 1/4$ but $P(D < -1) = 0$.
+
+        **(b)** Let $D_1, D_2$ be i.i.d. copies. Both negative, with
+        probability $1/4$, gives $T^+ = 0$. Both positive, with probability
+        $1/4$, gives $T^+ = 1 + 2 = 3$. With one of each, which happens with
+        probability $1/2$, $T^+$ is the rank of the positive one: $2$ if its
+        absolute value is larger, $1$ otherwise. Write the positive one as
+        $2U_1$ and the negative one as $-U_2$ with $U_1, U_2$ i.i.d. uniform.
+        Then
+
+        $$P(2U_1 > U_2) = 1 - P(U_1 < U_2/2) = 1 - \int_0^1 \frac{u}{2}\,du = \frac34.$$
+
+        So $P(T^+ = 2) = \frac12 \cdot \frac34 = \frac38$ and
+        $P(T^+ = 1) = \frac12 \cdot \frac14 = \frac18$.
+
+        Under the null distribution the test uses, the four sign patterns
+        are equally likely and each value $0, 1, 2, 3$ has probability
+        $1/4$. The test "reject when $T^+ \ge 2$" has nominal level $1/2$
+        but actual level $3/8 + 1/4 = 5/8$.
+
+        **(c)** The null distribution needs the sign of each difference to be
+        independent of its absolute value, which is what symmetry about $0$
+        gives. A zero median fixes only $P(D > 0) = 1/2$. For a test of the
+        median alone, use the sign test, which uses only the signs.
+
+    - title: "Sign test against signed-rank test on the same pairs"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [sign-test, signed-rank-test, data-interpretation]
+      problem: |
+        Eight runners are timed on a hilly course before and after a
+        training block. The improvements, in minutes, are
+
+        $$2.3, \ 1.8, \ -0.4, \ 3.1, \ 0.9, \ -0.2, \ 2.7, \ 1.5.$$
+
+        **(a)** Find the exact one-sided p-value of the sign test for the
+        alternative that training helps.
+
+        **(b)** Find the exact one-sided p-value of the Wilcoxon signed-rank
+        test for the same alternative.
+
+        **(c)** Explain why the two p-values differ so much, and what each test
+        assumes.
+      hint: |
+        For the signed-rank test, note which ranks the two negative differences hold.
+      answer: |
+        (a) $P(K \ge 6) = 37/256 \approx 0.145$. (b) $T^+ = 33$ and $P(T^+ \ge 33) = 5/256 \approx 0.0195$. (c) The two losses are the two smallest changes, which only the signed-rank test sees; it assumes symmetry, and the sign test assumes only a continuous distribution.
+      solution: |
+        **(a)** Six of eight changes are positive. Under $H_0$,
+        $K \sim \operatorname{Binomial}(8, 1/2)$, so
+
+        $$P(K \ge 6) = \frac{\binom86 + \binom87 + \binom88}{256} = \frac{28 + 8 + 1}{256} = \frac{37}{256} \approx 0.145.$$
+
+        **(b)** The absolute values rank as $0.2 \to 1$, $0.4 \to 2$,
+        $0.9 \to 3$, $1.5 \to 4$, $1.8 \to 5$, $2.3 \to 6$, $2.7 \to 7$, and
+        $3.1 \to 8$. The negative changes hold ranks $1$ and $2$, so
+        $T^+ = 36 - 3 = 33$. $T^+ \ge 33$ exactly when the negative ranks
+        sum to at most $3$: the sets $\varnothing$, $\{1\}$, $\{2\}$, $\{3\}$,
+        and $\{1, 2\}$. So
+
+        $$P(T^+ \ge 33) = \frac{5}{256} \approx 0.0195.$$
+
+        **(c)** The sign test counts two losses and six gains and ignores
+        that the losses are the two smallest changes of all. The signed-rank
+        test uses that fact, so it finds the data much less compatible with
+        no effect. The price is an extra assumption: its null distribution
+        needs the changes to be symmetric about $0$ under $H_0$. The sign test
+        needs only a continuous distribution with median $0$.
+
 postgrad:
   classwork:
     - title: "Moments and the generating function of the signed-rank statistic"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [signed-rank-test, generating-function, normal-approximation]
       problem: |
         Let $D_1, \dots, D_n$ be i.i.d. from a continuous distribution
         symmetric about $0$. Let $R_i$ be the rank of $|D_i|$ among
@@ -360,6 +1192,10 @@ postgrad:
         distribution with median $0$.
 
     - title: "Moments of the Mann-Whitney statistic under the null"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [mann-whitney, rank-sum-test, null-moments]
       problem: |
         Let $X_1, \dots, X_{n_1}$ and $Y_1, \dots, Y_{n_2}$ be independent
         samples from continuous distributions $F$ and $G$. Define
@@ -413,6 +1249,10 @@ postgrad:
         $1/2$, not against every difference between $F$ and $G$.
 
     - title: "Counting resamples and the observations a bootstrap leaves out"
+      type: proof
+      difficulty: 1
+      style: isi
+      topics: [bootstrap, combinatorics, resampling]
       problem: |
         Let $x_1, \dots, x_n$ be distinct, and let a bootstrap resample be $n$
         i.i.d. draws from $\hat F_n$.
@@ -459,6 +1299,10 @@ postgrad:
 
   homework:
     - title: "The Kolmogorov-Smirnov statistic is distribution-free"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [kolmogorov-smirnov, distribution-free]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. with continuous distribution function
         $F$, and let $D_n = \sup_x |\hat F_n(x) - F(x)|$.
@@ -507,6 +1351,11 @@ postgrad:
         table's critical values make the test conservative.
 
     - title: "Efficiency of the rank-sum test against the t test"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [pitman-efficiency, rank-sum-test]
+      correct: [A, D]
       problem: |
         Consider testing for a location shift between two populations with a
         continuous density $f$ and finite variance, and compare the Wilcoxon
@@ -545,6 +1394,11 @@ postgrad:
         get heavier.
 
     - title: "Sample size for a distribution-free tolerance interval"
+      type: mcq
+      difficulty: 3
+      style: isi
+      topics: [tolerance-interval, order-statistics]
+      correct: [C]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. from an unknown continuous
         distribution $F$. You want the interval $(X_{(1)}, X_{(n)})$ to
@@ -583,6 +1437,10 @@ postgrad:
         coverage, which costs about $17$ extra observations here.
 
     - title: "The exact bootstrap distribution of a sample median"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [bootstrap, median, percentile-interval]
       problem: |
         Let $x_{(1)} < \dots < x_{(n)}$ be distinct ordered data with $n$
         odd, and let $M^*$ be the median of a bootstrap resample of size $n$.
@@ -635,6 +1493,10 @@ postgrad:
         carries mass $0.058 > 0.025$.
 
     - title: "The exact null distribution of the number of runs"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [runs-test, permutation-test, exact-null-distribution]
       problem: |
         A sequence holds $n_1$ symbols of type D and $n_2$ of type N. Under
         $H_0$, all $\binom{n_1 + n_2}{n_1}$ orderings are equally likely. Let
@@ -682,3 +1544,1997 @@ postgrad:
         the same permutation argument that makes any randomisation test
         exact, so it needs no model for the defect process beyond
         exchangeability under $H_0$.
+  
+  practice:
+    - title: "Efficiency of the rank-sum test under a logistic population"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [pitman-efficiency, rank-sum-test]
+      problem: |
+        For shift alternatives, the Pitman ARE of the Wilcoxon rank-sum test
+        relative to the two-sample $t$ test is
+        $12\sigma^2\left(\int f(x)^2\,dx\right)^2$, where $f$ is the common
+        density and $\sigma^2$ its variance. Evaluate it for the standard
+        logistic density $f(x) = e^{-x}/(1 + e^{-x})^2$, whose variance is
+        $\pi^2/3$. Enter the ARE to three decimal places.
+      numeric:
+        value: 1.097
+        tolerance: 0.0005
+      hint: |
+        Write $f = F(1 - F)$ and substitute $u = F(x)$.
+      answer: "$\\int f^2 = 1/6$, so the ARE is $12(\\pi^2/3)(1/36) = \\pi^2/9 \\approx 1.097$."
+      solution: |
+        The logistic distribution function is $F(x) = 1/(1 + e^{-x})$, and
+        $f = F(1 - F)$. So, with $u = F(x)$ and $du = f(x)\,dx$,
+
+        $$\int f(x)^2\,dx = \int F(x)\bigl(1 - F(x)\bigr) f(x)\,dx = \int_0^1 u(1 - u)\,du = \frac16.$$
+
+        Then
+
+        $$\text{ARE} = 12 \cdot \frac{\pi^2}{3} \cdot \frac{1}{36} = \frac{\pi^2}{9} \approx 1.097.$$
+
+        The logistic has slightly heavier tails than the normal, and the
+        rank test already beats the $t$ test there, needing about $9\%$
+        fewer observations for the same local power.
+
+    - title: "Efficiency of the rank-sum test under a t distribution with 3 df"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [pitman-efficiency, rank-sum-test, heavy-tails]
+      problem: |
+        Using $\text{ARE} = 12\sigma^2\left(\int f^2\right)^2$ for the
+        Wilcoxon rank-sum test relative to the $t$ test, evaluate the ARE
+        when $f$ is the $t$ density with $3$ degrees of freedom,
+
+        $$f(x) = \frac{2}{\pi\sqrt3}\left(1 + \frac{x^2}{3}\right)^{-2},$$
+
+        which has variance $3$. Enter the ARE to three decimal places.
+      numeric:
+        value: 1.900
+        tolerance: 0.0005
+      hint: |
+        Substitute $x = \sqrt3\,u$ and use $\int_{-\infty}^{\infty}(1 + u^2)^{-4}\,du = 5\pi/16$.
+      answer: "$\\int f^2 = 5\\sqrt3/(12\\pi)$, so the ARE is $18.75/\\pi^2 \\approx 1.900$."
+      solution: |
+        Squaring the density,
+
+        $$\int f^2 = \frac{4}{3\pi^2}\int\left(1 + \frac{x^2}{3}\right)^{-4} dx = \frac{4}{3\pi^2}\cdot\sqrt3\int(1 + u^2)^{-4}\,du = \frac{4\sqrt3}{3\pi^2}\cdot\frac{5\pi}{16} = \frac{5\sqrt3}{12\pi}.$$
+
+        The last integral follows from
+        $\int(1 + u^2)^{-m}\,du = \pi\,\frac{(2m-3)!!}{(2m-2)!!}$, which for
+        $m = 4$ is $\pi \cdot 15/48 = 5\pi/16$. So
+        $\int f^2 \approx 0.2297$, and
+
+        $$\text{ARE} = 12 \cdot 3 \cdot \frac{25 \cdot 3}{144\pi^2} = \frac{2700}{144\pi^2} = \frac{18.75}{\pi^2} \approx 1.900.$$
+
+        With tails this heavy, the $t$ test needs almost twice as many
+        observations as the rank test for the same local power. The $t_3$
+        still has a finite variance, so the $t$ test is valid in large samples;
+        it is only
+        inefficient, because a few large observations dominate $\bar X$ and
+        $S$.
+
+    - title: "Coverage error of a one-sided bootstrap-t bound"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [second-order-accuracy, bootstrap-t, edgeworth-expansion]
+      problem: |
+        Under the smoothness conditions that give an Edgeworth expansion, what
+        is the order of the coverage error of a one-sided bootstrap-$t$
+        (studentised) confidence bound for a mean?
+      choices:
+        - '$O(n^{-1/2})$'
+        - '$O(n^{-1})$'
+        - '$O(n^{-3/2})$'
+        - '$O(1)$: it does not tend to zero'
+      correct: [B]
+      hint: |
+        Studentising removes the $n^{-1/2}$ term in each tail but leaves the next one.
+      answer: "B: $O(n^{-1})$."
+      solution: |
+        Studentising makes the bootstrap distribution of the pivot match the
+        $n^{-1/2}$ term $p_1(z)\phi(z)/\sqrt n$ of the true distribution's
+        Edgeworth expansion, so that term cancels. The $n^{-1}$ term does not
+        cancel in general, so the one-sided error is $O(n^{-1})$, choice B.
+
+        Choice A is the order for a one-sided percentile bound, which
+        carries the uncorrected $n^{-1/2}$ term. Choice C would need the
+        $n^{-1}$ term to cancel as well, which studentising does not do for
+        a one-sided bound. Choice D is the behaviour of an inconsistent
+        bootstrap, such as for the sample maximum.
+
+    - title: "True statements about bootstrap interval accuracy"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [second-order-accuracy, percentile-interval, bca]
+      problem: |
+        Let $\hat\theta$ be a smooth function of sample means, so the
+        Edgeworth expansion of its standardised distribution holds with an
+        even polynomial $p_1$. Which statements are true? Select all that
+        apply.
+      choices:
+        - 'Studentising makes the one-sided coverage error of the bootstrap bound $O(n^{-3/2})$.'
+        - 'An equal-tailed two-sided percentile interval has coverage error $O(n^{-1})$, because the $n^{-1/2}$ terms of the two tails cancel.'
+        - 'A one-sided percentile bound has coverage error of order $n^{-1/2}$ in general, when the distribution of $\hat\theta$ is skewed.'
+        - 'The BCa interval gains its extra order of accuracy by drawing more resamples in the tails.'
+      correct: [B, C]
+      hint: |
+        Ask which term of the expansion each method corrects, and what an even $p_1$ does to the difference of two tails.
+      answer: "B and C."
+      solution: |
+        **A is false.** Studentising removes the $n^{-1/2}$ term but not the
+        $n^{-1}$ term, so the one-sided error is $O(n^{-1})$.
+
+        **B is true.** The two-sided coverage is
+        $P(Z_n \le z) - P(Z_n \le -z)$. The $n^{-1/2}$ terms are
+        $p_1(z)\phi(z)/\sqrt n$ and $p_1(-z)\phi(-z)/\sqrt n$. Since $p_1$ and
+        $\phi$ are both even, the two terms are equal and cancel.
+
+        **C is true.** The percentile bound treats the bootstrap law of
+        $\hat\theta^*$ as if it were the law of $\hat\theta$ reflected about
+        $\theta$, which gets the sign of the skewness term wrong. A nonzero
+        $p_1$ then leaves an error of order $n^{-1/2}$.
+
+        **D is false.** BCa changes the percentiles at which the bootstrap
+        distribution is read, through the bias correction $z_0$ and the
+        acceleration $a$. The resampling itself is unchanged, and $B$ only
+        controls Monte Carlo error.
+
+    - title: "Consistency of the bootstrap for the mean"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [bootstrap-consistency, lindeberg-clt, mean]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and variance
+        $\sigma^2 \in (0, \infty)$. Given $X_1, \dots, X_n$, let
+        $X_1^*, \dots, X_n^*$ be i.i.d. from $\hat F_n$. Prove that, for
+        almost every sample sequence,
+
+        $$\sup_x\left|P^*\left(\sqrt n(\bar X^* - \bar X) \le x\right) - \Phi(x/\sigma)\right| \to 0.$$
+
+        Explain why the functional delta method with the sup-norm does not
+        give this directly.
+      hint: |
+        Apply the Lindeberg central limit theorem to the triangular array $X_i^* - \bar X$, and control the Lindeberg term with the strong law.
+      answer: |
+        Conditionally, the $X_i^* - \bar X$ are i.i.d. with mean $0$ and variance $\hat\sigma^2 \to \sigma^2$ almost surely; the Lindeberg condition reduces to $\frac1n\sum_i (X_i - \bar X)^2\mathbf 1\{|X_i - \bar X| > \varepsilon\sqrt n\hat\sigma\} \to 0$ almost surely, and Pólya's theorem upgrades convergence in distribution to uniform convergence. The mean is not continuous in the sup-norm, so the Hadamard route needs a different argument.
+      solution: |
+        **Conditional moments.** Given the data, the $Y_i = X_i^* - \bar X$
+        are i.i.d. with $\mathbb{E}^*[Y_i] = 0$ and
+        $\mathbb{E}^*[Y_i^2] = \hat\sigma^2 = \frac1n\sum_i (X_i - \bar X)^2$.
+        By the strong law, $\hat\sigma^2 \to \sigma^2 > 0$ almost surely.
+
+        **Lindeberg condition.** For $\varepsilon > 0$, the Lindeberg ratio
+        for the row $Y_1, \dots, Y_n$ is
+
+        $$L_n = \frac{1}{\hat\sigma^2}\,\mathbb{E}^*\left[Y_1^2\,\mathbf 1\{|Y_1| > \varepsilon\sqrt n\,\hat\sigma\}\right] = \frac{1}{n\hat\sigma^2}\sum_{i=1}^n (X_i - \bar X)^2\,\mathbf 1\{|X_i - \bar X| > \varepsilon\sqrt n\,\hat\sigma\}.$$
+
+        Fix $K > 0$. Almost surely, for large $n$, $\varepsilon\sqrt n\,\hat\sigma > 2K$
+        and $|\bar X - \mu| < K$. Then $|X_i - \bar X| > \varepsilon\sqrt n\hat\sigma$
+        forces $|X_i - \mu| > K$, and $(X_i - \bar X)^2 \le 2(X_i - \mu)^2 + 2(\bar X - \mu)^2$. So
+
+        $$\limsup_n L_n \le \frac{2}{\sigma^2}\,\mathbb{E}\left[(X - \mu)^2\mathbf 1\{|X - \mu| > K\}\right]$$
+
+        almost surely, by the strong law applied to
+        $(X_i - \mu)^2\mathbf 1\{|X_i - \mu| > K\}$ and to the indicator alone
+        (the $(\bar X - \mu)^2$ part vanishes). Letting $K \to \infty$ along
+        the integers, dominated convergence sends the right side to $0$.
+
+        **Conclusion.** By the Lindeberg-Feller theorem,
+        $\sqrt n(\bar X^* - \bar X)/\hat\sigma \xrightarrow{d} N(0, 1)$
+        conditionally, for almost every sequence, and since
+        $\hat\sigma \to \sigma$ the limit of $\sqrt n(\bar X^* - \bar X)$ is
+        $N(0, \sigma^2)$. The limit distribution function is continuous, so
+        Pólya's theorem makes the convergence uniform in $x$.
+
+        **Why not the functional delta method.** $T(F) = \int x\,dF(x)$ is
+        not continuous in the sup-norm: moving mass $\delta$ to a point at
+        distance $1/\delta^2$ changes $F$ by at most $\delta$ in sup-norm but
+        changes the mean by about $1/\delta$. So $T$ is not Hadamard
+        differentiable tangentially to the space the Donsker theorem
+        provides, and the direct argument above is the one Bickel and
+        Freedman used.
+
+    - title: "The bootstrap of a uniform maximum converges to the wrong law"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bootstrap-failure, sample-maximum, kolmogorov-distance]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $\operatorname{Uniform}(0, \theta)$,
+        let $G_n$ be the distribution function of
+        $n(\theta - X_{(n)})/\theta$, and let $G_n^*$ be the conditional
+        distribution function of $n(X_{(n)} - X_{(n)}^*)/X_{(n)}$, where
+        $X_{(n)}^*$ is the maximum of a bootstrap resample of size $n$.
+
+        **(a)** Show that $G_n(x) \to 1 - e^{-x}$ for $x \ge 0$.
+
+        **(b)** Show that $G_n^*(0) = 1 - (1 - 1/n)^n$ for every sample with
+        distinct values.
+
+        **(c)** Deduce that $\sup_x |G_n^*(x) - G_n(x)|$ does not tend to $0$,
+        and name the condition of the bootstrap consistency theorem that
+        fails.
+      hint: |
+        Compare the two distribution functions at $x = 0$.
+      answer: |
+        (a) $1 - G_n(x) = (1 - x/n)^n \to e^{-x}$. (b) $G_n^*(0) = P^*(X^*_{(n)} = X_{(n)})$. (c) $\sup_x |G_n^* - G_n| \ge G_n^*(0) - G_n(0) \to 1 - e^{-1} \approx 0.632$; the maximum is not Hadamard differentiable at this $F$.
+      solution: |
+        **(a)** For $0 \le x \le n$,
+
+        $$1 - G_n(x) = P\left(X_{(n)} < \theta(1 - x/n)\right) = \left(1 - \frac{x}{n}\right)^n \to e^{-x}.$$
+
+        So $G_n$ converges to the $\operatorname{Exp}(1)$ distribution
+        function, which is continuous at $0$ with value $0$. Indeed
+        $G_n(0) = P(X_{(n)} = \theta) = 0$ for every $n$.
+
+        **(b)** $n(X_{(n)} - X^*_{(n)})/X_{(n)} \ge 0$ always, and it equals $0$
+        exactly when the resample contains $X_{(n)}$. Each draw misses it with
+        probability $1 - 1/n$, independently, so
+
+        $$G_n^*(0) = 1 - \left(1 - \frac1n\right)^n \to 1 - e^{-1}.$$
+
+        **(c)** At $x = 0$,
+
+        $$\sup_x |G_n^*(x) - G_n(x)| \ge G_n^*(0) - G_n(0) = 1 - \left(1 - \frac1n\right)^n \to 1 - e^{-1} \approx 0.632.$$
+
+        The bound holds for every sample, not only with high probability, so
+        the bootstrap is inconsistent almost surely. The consistency theorem
+        needs $T(F) = F^{-1}(1)$ to be Hadamard differentiable at $F$. The
+        maximum depends on the extreme right tail of $\hat F_n$, where
+        $\sqrt n(\hat F_n - F)$ gives no control at rate $n$, and the
+        derivative does not exist. Resampling $m = o(n)$ points instead of
+        $n$ is one known repair.
+
+    - title: "The bootstrap fails for the absolute mean at zero"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [bootstrap-failure, non-differentiable-functional, delta-method]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with mean $\mu$ and variance
+        $\sigma^2 \in (0, \infty)$, and let $\hat\theta = |\bar X|$ estimate
+        $\theta = |\mu|$. Take $\mu = 0$.
+
+        **(a)** Find the limit law of $\sqrt n(\hat\theta - \theta)$.
+
+        **(b)** Show that the bootstrap law of $\sqrt n(|\bar X^*| - |\bar X|)$
+        does not converge in probability to that limit. You may use the
+        conditional central limit theorem for $\sqrt n(\bar X^* - \bar X)$.
+
+        **(c)** Say why this does not contradict the functional delta method.
+      hint: |
+        Write the bootstrap statistic as $|\sqrt n(\bar X^* - \bar X) + \sqrt n\bar X| - |\sqrt n\bar X|$, and notice that $\sqrt n\bar X$ stays random.
+      answer: |
+        (a) $\sigma|Z|$ with $Z \sim N(0, 1)$, which is non-negative. (b) On the event $\sqrt n\bar X > \sigma$, of probability tending to $1 - \Phi(1) \approx 0.159$, the bootstrap law puts mass of about $\Phi(0) - \Phi(-2) \approx 0.477$ or more below zero. (c) $g(\mu) = |\mu|$ is not differentiable at $0$.
+      solution: |
+        **(a)** With $\mu = 0$, $\sqrt n(|\bar X| - 0) = |\sqrt n\bar X|$. By
+        the central limit theorem and the continuous mapping theorem it
+        converges to $\sigma|Z|$, which has no mass below $0$.
+
+        **(b)** Write $A_n = \sqrt n(\bar X^* - \bar X)$ and $V_n = \sqrt n\bar X$,
+        so the bootstrap statistic is $|A_n + V_n| - |V_n|$. Given the data,
+        $A_n$ is approximately $N(0, \sigma^2)$, by the conditional central
+        limit theorem, while $V_n$ is a fixed number that does not settle
+        down: $V_n \xrightarrow{d} \sigma Z$ but not in probability.
+
+        Take a sample with $V_n = \sigma v$ and $v \ge 1$. The statistic is
+        negative exactly when $|A_n + \sigma v| < \sigma v$, that is, when
+        $-2\sigma v < A_n < 0$. So its conditional probability of being
+        negative tends to $\Phi(0) - \Phi(-2v) \ge 1/2 - \Phi(-2) \approx 0.477$.
+        The event $V_n > \sigma$ has probability tending to
+        $1 - \Phi(1) \approx 0.159$. So with probability bounded away from
+        $0$, the bootstrap law puts mass at least about $0.477$ on the
+        negative half-line, where the target $\sigma|Z|$ puts none, and the
+        bootstrap law can't converge to $\sigma|Z|$ in probability.
+
+        **(c)** The functional is $T(F) = g\left(\int x\,dF\right)$ with
+        $g(\mu) = |\mu|$, and the delta method needs $g$ differentiable at
+        the true $\mu$. At $\mu = 0$, $g$ has a kink: its one-sided
+        derivatives are $\pm 1$. The limit in (a) is $g'_0(\sigma Z)$ for the
+        directional derivative $g'_0(h) = |h|$, which is not linear, and a
+        non-linear derivative is exactly where the bootstrap's "same
+        diagram twice" argument breaks. At any $\mu \ne 0$, $g$ is
+        differentiable and the bootstrap is consistent.
+
+    - title: "An exact sign-flip test for paired differences"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [randomisation-test, sign-flip, exact-test]
+      problem: |
+        Eight subjects are timed on a task with and without background
+        music. The differences (without minus with), in seconds, are
+
+        $$0.3, \ 1.2, \ -0.5, \ 2.0, \ 0.8, \ 1.5, \ -0.2, \ 0.9.$$
+
+        Under $H_0$ the differences are independent and each is symmetric
+        about $0$, so, given $|D_1|, \dots, |D_8|$, all $2^8$ sign patterns
+        are equally likely. Using the statistic $\sum_i D_i$, find the exact
+        one-sided randomisation p-value for the alternative that music
+        slows people down. Enter it to four decimal places.
+      numeric:
+        value: 0.0234
+        tolerance: 0.00005
+      hint: |
+        A sign pattern lowers the sum by twice the total of the absolute values it makes negative.
+      answer: "$6/256 \\approx 0.0234$."
+      solution: |
+        The absolute values add up to $7.4$, and the observed sum is
+        $7.4 - 2(0.5 + 0.2) = 6.0$. A sign pattern that makes the set $A$ of
+        absolute values negative has sum $7.4 - 2\sum_{a \in A} a$, so it is
+        at least $6.0$ exactly when $\sum_{a \in A} a \le 0.7$.
+
+        The absolute values sorted are $0.2, 0.3, 0.5, 0.8, 0.9, 1.2, 1.5, 2.0$.
+        The sets with total at most $0.7$ are $\varnothing$, $\{0.2\}$,
+        $\{0.3\}$, $\{0.5\}$, $\{0.2, 0.3\}$, and $\{0.2, 0.5\}$; the next
+        candidate, $\{0.3, 0.5\}$, totals $0.8$. So
+
+        $$p = \frac{6}{256} \approx 0.0234.$$
+
+        The test conditions on the absolute values, the part of the data
+        whose law is unknown under $H_0$, and randomises only the signs,
+        whose law $H_0$ fixes. It doesn't need the differences to share a
+        distribution, only each to be symmetric.
+
+    - title: "Exactness of a randomisation test under a group of transformations"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [randomisation-test, group-invariance, exact-test]
+      problem: |
+        Let $G$ be a finite group acting on the sample space, and suppose
+        that under $H_0$, $gX \overset{d}{=} X$ for every $g \in G$. For a
+        statistic $T$, define
+
+        $$p(x) = \frac{1}{|G|}\#\{h \in G : T(hx) \ge T(x)\}.$$
+
+        Prove that $P_{H_0}(p(X) \le \alpha) \le \alpha$ for every
+        $\alpha \in (0, 1)$. Then name the group for the two-sample
+        permutation test and for the paired sign-flip test.
+      hint: |
+        Draw $g$ uniformly from $G$ independently of $X$; then $gX \overset{d}{=} X$, and $p(gx)$ is computed from the same orbit as $p(x)$.
+      answer: |
+        With $g$ uniform on $G$ and independent of $X$, $P(p(X) \le \alpha) = \mathbb{E}\left[\frac{1}{|G|}\#\{g : p(gX) \le \alpha\}\right] \le \alpha$, because for fixed $x$ at most $\alpha|G|$ elements $g$ have $p(gx) \le \alpha$. The groups are the permutations of the $N$ pooled observations, and $\{\pm 1\}^n$ acting by coordinatewise sign changes.
+      solution: |
+        **Step 1: the orbit is shared.** For fixed $x$ and $g$,
+
+        $$p(gx) = \frac{1}{|G|}\#\{h : T(hgx) \ge T(gx)\} = \frac{1}{|G|}\#\{h' : T(h'x) \ge T(gx)\},$$
+
+        since $h \mapsto hg$ is a bijection of $G$. So the values
+        $p(gx)$, $g \in G$, are the p-values of the $|G|$ numbers
+        $t_g = T(gx)$ within the one list $\{t_h : h \in G\}$.
+
+        **Step 2: counting.** For a fixed list $t_1, \dots, t_M$ with
+        $M = |G|$, let $N(t) = \#\{h : t_h \ge t\}$. The set
+        $S = \{g : N(t_g) \le \alpha M\}$ is closed upward in $t$, since $N$
+        is non-increasing. If $S$ is non-empty, its element with the smallest
+        $t_g$ has at least $|S|$ values at or above it, so
+        $|S| \le N(t_g) \le \alpha M$. Hence, for every $x$,
+
+        $$\frac{1}{|G|}\#\{g \in G : p(gx) \le \alpha\} \le \alpha.$$
+
+        **Step 3: averaging.** Let $g$ be uniform on $G$, independent of $X$.
+        Under $H_0$, $gX \overset{d}{=} X$ conditionally on $g$, so
+        $gX \overset{d}{=} X$ unconditionally, and
+
+        $$P(p(X) \le \alpha) = P(p(gX) \le \alpha) = \mathbb{E}\left[\frac{1}{|G|}\#\{g' : p(g'X) \le \alpha\}\right] \le \alpha.$$
+
+        **The groups.** For two samples under $F = G$, $G$ is the symmetric
+        group of the $N$ pooled positions; $T$ depends only on which values
+        sit in the first $n_1$ positions, so the count reduces to the
+        $\binom{N}{n_1}$ relabellings, each repeated $n_1!\,n_2!$ times. For
+        paired differences symmetric about $0$, $G = \{\pm 1\}^n$, acting by
+        $x \mapsto (\varepsilon_1 x_1, \dots, \varepsilon_n x_n)$. Invariance
+        of the null law under $G$ is the whole assumption; nothing about the
+        shape of the distribution enters.
+
+    - title: "Conditioning on the order statistic makes permutation tests exact"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [randomisation-test, order-statistic, rank-sum-test]
+      problem: |
+        Let $X_1, \dots, X_{n_1}$ and $Y_1, \dots, Y_{n_2}$ be independent
+        samples from continuous $F$ and $G$, with $N = n_1 + n_2$, and let
+        $Z = (X_1, \dots, X_{n_1}, Y_1, \dots, Y_{n_2})$.
+
+        **(a)** Under $H_0: F = G$, show that given the pooled order statistic
+        $Z_{(\cdot)} = (Z_{(1)}, \dots, Z_{(N)})$, the set of values that
+        belong to the $X$ sample is uniform over the $\binom{N}{n_1}$ subsets
+        of size $n_1$.
+
+        **(b)** Deduce that a permutation test with any statistic has
+        conditional, and so unconditional, level at most $\alpha$.
+
+        **(c)** Explain why the conditional null distribution of
+        $\bar X - \bar Y$ changes from sample to sample, while that of the
+        rank-sum $W$ does not.
+      hint: |
+        Under $H_0$, $Z$ is i.i.d., so $Z$ and $\pi Z$ have the same law for every permutation $\pi$ of the coordinates, and $Z_{(\cdot)}$ is unchanged by $\pi$.
+      answer: |
+        (a) Exchangeability of $Z$ and invariance of $Z_{(\cdot)}$ give $P(\pi Z \in A \mid Z_{(\cdot)}) = P(Z \in A \mid Z_{(\cdot)})$, so the $N!$ orderings, and hence the $\binom{N}{n_1}$ subsets, are equally likely. (c) The mean difference depends on the observed values, while the ranks of any $N$ distinct values are $1, \dots, N$.
+      solution: |
+        **(a)** Under $H_0$, the coordinates of $Z$ are i.i.d., so
+        $\pi Z \overset{d}{=} Z$ for each of the $N!$ coordinate permutations
+        $\pi$, and $Z_{(\cdot)}$ is a function of $Z$ with
+        $(\pi Z)_{(\cdot)} = Z_{(\cdot)}$. So for any events $A$ and $B$,
+
+        $$P(Z \in A,\ Z_{(\cdot)} \in B) = P(\pi Z \in A,\ Z_{(\cdot)} \in B),$$
+
+        which says $P(Z \in A \mid Z_{(\cdot)}) = P(\pi Z \in A \mid Z_{(\cdot)})$
+        almost surely. By continuity, the $N$ values are distinct with
+        probability one, so given $Z_{(\cdot)} = z$, $Z$ is one of the $N!$
+        orderings of $z$, and these are equally likely. Each subset of $n_1$
+        values arises as the $X$ sample from $n_1!\,n_2!$ orderings, so the
+        subsets are equally likely too.
+
+        **(b)** Given $Z_{(\cdot)} = z$, the permutation p-value is computed
+        from the uniform distribution over the $\binom{N}{n_1}$ subsets, which
+        by (a) is the true conditional law of the observed subset. The
+        counting argument for a uniform draw from a finite list gives
+        $P(p \le \alpha \mid Z_{(\cdot)}) \le \alpha$, and taking expectations
+        gives the unconditional bound. $Z_{(\cdot)}$ is sufficient for the
+        null model of i.i.d. data, which is why conditioning on it removes
+        the unknown $F$.
+
+        **(c)** The statistic $\bar X - \bar Y$ is computed from the values in
+        $z$, so its permutation distribution depends on $z$ and must be
+        recomputed for every dataset. The rank-sum $W$ uses only ranks, and
+        the ranks of any $N$ distinct values are $1, \dots, N$. So $W$ has the
+        same conditional law for every $z$, which is therefore also its
+        unconditional law, and one table serves every continuous $F$. Ties
+        break this: with tied values, the midranks depend on $z$ and the
+        table no longer applies.
+
+    - title: "The efficiency of the rank-sum test under a uniform population"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [pitman-efficiency, rank-sum-test]
+      problem: |
+        Using $\text{ARE} = 12\sigma^2\left(\int f^2\right)^2$, what is the
+        Pitman ARE of the Wilcoxon rank-sum test relative to the two-sample
+        $t$ test when $f$ is the $\operatorname{Uniform}(0, 1)$ density?
+      choices:
+        - '$3/\pi \approx 0.955$'
+        - '$108/125 = 0.864$'
+        - '$3/2$'
+        - '$1$'
+      correct: [D]
+      hint: |
+        The uniform on $(0, 1)$ has variance $1/12$.
+      answer: "D: $12 \\cdot \\frac{1}{12} \\cdot 1^2 = 1$."
+      solution: |
+        For the uniform density on $(0, 1)$, $\int f^2 = \int_0^1 1\,dx = 1$
+        and $\sigma^2 = 1/12$, so
+
+        $$\text{ARE} = 12 \cdot \frac{1}{12} \cdot 1 = 1,$$
+
+        which is choice D.
+
+        Choice A is the normal value. Choice B is the Hodges-Lehmann lower
+        bound, attained by a parabolic density, not the uniform one. Choice C
+        is the Laplace value. The uniform is a light-tailed case where the
+        two tests are equally efficient, so light tails alone do not reach
+        the bound.
+
+    - title: "The Hodges-Lehmann lower bound for the rank-sum test"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [pitman-efficiency, hodges-lehmann-bound, rank-sum-test]
+      problem: |
+        For a density $f$ with variance $\sigma^2$, the ARE of the rank-sum
+        test relative to the $t$ test is $e(f) = 12\sigma^2\left(\int f^2\right)^2$.
+
+        **(a)** Show that $e(f)$ is unchanged by location and scale changes,
+        so you may assume $\int x f = 0$ and $\int x^2 f = 1$.
+
+        **(b)** Let $f_0(x) = c(b^2 - x^2)$ for $|x| < b$, and $0$ otherwise,
+        with $c$ and $b$ chosen so that $\int f_0 = 1$ and $\int x^2 f_0 = 1$.
+        Prove that $\int f^2 \ge \int f_0^2$ for every density with
+        $\int x^2 f = 1$.
+
+        **(c)** Deduce that $e(f) \ge 108/125$ for every $f$.
+      hint: |
+        Show that $\int f f_0 \ge \int f_0^2$, then apply the Cauchy-Schwarz inequality.
+      answer: |
+        (b) $\int f f_0 \ge c\int f(b^2 - x^2) = c(b^2 - 1) = \int f_0^2$, and Cauchy-Schwarz gives $\int f_0^2 \le \left(\int f^2\right)^{1/2}\left(\int f_0^2\right)^{1/2}$. (c) $b^2 = 5$, $c = 3/(20\sqrt5)$, and $\int f_0^2 = 3/(5\sqrt5)$, so $e(f) \ge 12 \cdot 9/125 = 108/125$.
+      solution: |
+        **(a)** If $g(x) = f((x - a)/s)/s$, then $\sigma_g^2 = s^2\sigma_f^2$
+        and $\int g^2 = \int f^2/s$, so
+        $\sigma_g^2\left(\int g^2\right)^2 = \sigma_f^2\left(\int f^2\right)^2$.
+        Shift to mean $0$ and scale to variance $1$.
+
+        **(b)** First, $\int f_0^2 = c\int_{|x| < b} f_0(x)(b^2 - x^2)\,dx = c(b^2\cdot 1 - 1) = c(b^2 - 1)$,
+        using $\int f_0 = 1$ and $\int x^2 f_0 = 1$. For any density $f$
+        with $\int x^2 f = 1$, since $(b^2 - x^2) < 0$ outside $|x| < b$,
+
+        $$\int f f_0 = c\int_{|x| < b} f(x)(b^2 - x^2)\,dx \ge c\int f(x)(b^2 - x^2)\,dx = c(b^2 - 1) = \int f_0^2.$$
+
+        By Cauchy-Schwarz, $\int f f_0 \le \left(\int f^2\right)^{1/2}\left(\int f_0^2\right)^{1/2}$.
+        Combining, $\int f_0^2 \le \left(\int f^2\right)^{1/2}\left(\int f_0^2\right)^{1/2}$,
+        so $\int f^2 \ge \int f_0^2$.
+
+        **(c)** The constraints give
+        $\int f_0 = c \cdot 4b^3/3 = 1$ and
+        $\int x^2 f_0 = c(2b^5/3 - 2b^5/5) = 4cb^5/15 = 1$. Dividing,
+        $b^2/5 = 1$, so $b = \sqrt5$ and $c = 3/(4b^3) = 3/(20\sqrt5)$. Then
+
+        $$\int f_0^2 = c(b^2 - 1) = 4c = \frac{3}{5\sqrt5}, \qquad \left(\int f_0^2\right)^2 = \frac{9}{125}.$$
+
+        With $\sigma^2 = 1$, every $f$ has
+        $e(f) = 12\left(\int f^2\right)^2 \ge 12 \cdot 9/125 = 108/125 = 0.864$,
+        with equality at $f_0$. The bound says the rank test can never lose
+        more than $13.6\%$ of the $t$ test's efficiency, whatever the shape.
+
+    - title: "How much the ordinary bootstrap understates an AR(1) standard error"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [bootstrap, dependence, block-bootstrap]
+      problem: |
+        A stationary series follows $X_t = 0.5X_{t-1} + \varepsilon_t$ with
+        i.i.d. errors of finite variance. You resample the $n$ observations
+        individually, with replacement, and use the bootstrap standard error
+        of $\bar X$. For large $n$, how does it compare with the true
+        standard error of $\bar X$?
+      choices:
+        - 'It is too small by a factor of about $3$.'
+        - 'It is too large by a factor of about $\sqrt 3 \approx 1.73$.'
+        - 'It is too small by a factor of about $\sqrt 3 \approx 1.73$.'
+        - 'It is consistent, because the stationary variance is estimated consistently.'
+      correct: [C]
+      hint: |
+        For an AR(1) with coefficient $\rho$, $n\operatorname{Var}(\bar X) \to \gamma_0(1 + \rho)/(1 - \rho)$, where $\gamma_0$ is the stationary variance.
+      answer: "C: the ratio of variances tends to $(1 + 0.5)/(1 - 0.5) = 3$, so the standard error is too small by $\\sqrt3$."
+      solution: |
+        The autocovariances are $\gamma_k = \gamma_0\rho^{|k|}$, so
+
+        $$n\operatorname{Var}(\bar X) \to \sum_{k=-\infty}^{\infty}\gamma_k = \gamma_0\,\frac{1 + \rho}{1 - \rho} = 3\gamma_0$$
+
+        at $\rho = 0.5$. Resampling single observations makes the draws
+        independent with variance $\hat\gamma_0 \to \gamma_0$, so
+        $n\operatorname{Var}^*(\bar X^*) \to \gamma_0$. The variances differ by
+        a factor of $3$, and the standard errors by $\sqrt3 \approx 1.73$,
+        with the bootstrap too small. That is choice C.
+
+        Choice A confuses the variance ratio with the standard error ratio.
+        Choice B has the direction wrong: positive correlation inflates the
+        variance of a mean. Choice D is the tempting error: estimating
+        $\gamma_0$ consistently is not enough, because the covariances are
+        what the i.i.d. bootstrap destroys. A block bootstrap with block
+        length growing with $n$ recovers them.
+
+    - title: "The sample median when the density vanishes at the median"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [quantile, non-differentiable-functional, rate-of-convergence]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with distribution function
+        $F(x) = (1 + x^3)/2$ on $[-1, 1]$, so the median is $0$ and the
+        density $f(x) = \tfrac32 x^2$ vanishes there. Let $\hat m$ be the
+        sample median, with $n$ odd.
+
+        **(a)** Show that $P(n^{1/6}\hat m \le s) \to \Phi(s^3)$ for every real
+        $s$, and identify the limit law.
+
+        **(b)** Explain why $\sqrt n\,\hat m$ has no non-degenerate limit, and
+        how this connects with the bootstrap theory of this chapter.
+      hint: |
+        $\hat m \le t$ exactly when at least $(n+1)/2$ observations are at most $t$; apply the normal approximation to that binomial count with $t = s\,n^{-1/6}$.
+      answer: |
+        (a) $n^{1/6}\hat m \xrightarrow{d} Z^{1/3}$, the real cube root of a standard normal. (b) $\sqrt n\,\hat m = n^{1/3}(n^{1/6}\hat m)$ is not tight; the median functional has derivative $1/f(m)$, which is infinite here, so the Hadamard differentiability the bootstrap theorem needs fails.
+      solution: |
+        **(a)** Fix $s$ and set $t_n = s\,n^{-1/6}$, small for large $n$. Let
+        $K_n \sim \operatorname{Binomial}(n, p_n)$ with $p_n = F(t_n)$. Then
+        $\hat m \le t_n$ exactly when $K_n \ge (n+1)/2$, and
+
+        $$p_n - \frac12 = \frac{t_n^3}{2} = \frac{s^3}{2\sqrt n}.$$
+
+        Standardising, with $p_n(1 - p_n) \to 1/4$,
+
+        $$\frac{(n+1)/2 - np_n}{\sqrt{np_n(1 - p_n)}} = \frac{-s^3\sqrt n/2 + 1/2}{\sqrt n/2\,(1 + o(1))} \to -s^3.$$
+
+        The binomial central limit theorem holds uniformly for $p_n \to 1/2$
+        (Berry-Esseen), so
+
+        $$P(n^{1/6}\hat m \le s) = P(K_n \ge (n+1)/2) \to 1 - \Phi(-s^3) = \Phi(s^3).$$
+
+        Since $P(Z^{1/3} \le s) = P(Z \le s^3) = \Phi(s^3)$, the limit law is
+        that of $Z^{1/3}$ with $Z \sim N(0, 1)$. It is not normal: its
+        density $3s^2\phi(s^3)$ vanishes at $0$ and it is bimodal.
+
+        **(b)** $\sqrt n\,\hat m = n^{1/3}\cdot n^{1/6}\hat m$, and
+        $n^{1/6}\hat m$ converges to a law with no atom at $0$, so
+        $|\sqrt n\,\hat m| \to \infty$ in probability. The usual
+        $\sqrt n$ theory for quantiles gives the asymptotic variance
+        $1/(4f(m)^2)$, which is infinite here. In the language of the
+        chapter, the median functional has Hadamard derivative
+        $h \mapsto -h(m)/f(m)$, which does not exist when $f(m) = 0$, so the
+        bootstrap consistency theorem does not apply. A simulation with
+        $n = 101$, $1001$, and $10001$ shows the spread of $\sqrt n\,\hat m$
+        growing roughly like $n^{1/3}$.
+
+    - title: "The limiting level of a permutation test with unequal variances"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [permutation-test, behrens-fisher, asymptotic-level]
+      problem: |
+        Two independent normal samples have equal means, sizes $n_1 = \lambda n$
+        and $n_2 = (1 - \lambda)n$ with $\lambda = 0.2$, and variances
+        $\sigma_1^2 = 4$ and $\sigma_2^2 = 1$. A two-sided permutation test at
+        nominal level $0.05$ uses $\bar X_1 - \bar X_2$.
+
+        You may use the fact that, conditionally on the data, the permutation
+        distribution of $\sqrt n(\bar X_1 - \bar X_2)$ is asymptotically
+        normal with mean $0$ and variance $\tau^2/(\lambda(1 - \lambda))$,
+        where $\tau^2$ is the variance of the pooled population
+        $\lambda F_1 + (1 - \lambda)F_2$.
+
+        Find the limiting probability, as $n \to \infty$, that the test
+        rejects. Enter it to three decimal places.
+      numeric:
+        value: 0.179
+        tolerance: 0.0005
+      hint: |
+        Compare the permutation variance with the true variance $\sigma_1^2/\lambda + \sigma_2^2/(1 - \lambda)$ of $\sqrt n(\bar X_1 - \bar X_2)$.
+      answer: "The variance ratio is $21.25/10 = 2.125$, so the limit is $2\\{1 - \\Phi(1.96/\\sqrt{2.125})\\} = 2\\{1 - \\Phi(1.345)\\} \\approx 0.179$."
+      solution: |
+        With equal means, $\tau^2 = \lambda\sigma_1^2 + (1 - \lambda)\sigma_2^2 = 0.8 + 0.8 = 1.6$,
+        so the permutation variance is
+
+        $$\frac{\tau^2}{\lambda(1 - \lambda)} = \frac{1.6}{0.16} = 10.$$
+
+        The true variance of $\sqrt n(\bar X_1 - \bar X_2)$ is
+
+        $$\frac{\sigma_1^2}{\lambda} + \frac{\sigma_2^2}{1 - \lambda} = \frac{4}{0.2} + \frac{1}{0.8} = 21.25.$$
+
+        The test rejects when $|\sqrt n(\bar X_1 - \bar X_2)| > 1.96\sqrt{10}$
+        in the limit. Since $\sqrt n(\bar X_1 - \bar X_2) \approx N(0, 21.25)$,
+
+        $$P(\text{reject}) \to P\left(|Z| > 1.96\sqrt{10/21.25}\right) = 2\left\{1 - \Phi(1.345)\right\} \approx 0.179.$$
+
+        The nominal $5\%$ test rejects a true null about $18\%$ of the time,
+        and more data does not help. The cause is that the smaller group has
+        the larger variance; with $\lambda = 1/2$ the two variances agree,
+        $\tau^2/(1/4) = 2(\sigma_1^2 + \sigma_2^2)$, and the level is correct
+        in the limit. A seeded simulation with $n_1 = 100$, $n_2 = 400$, and
+        $999$ relabellings per dataset gives a rejection rate near $0.17$.
+
+    - title: "Where the bootstrap is and is not consistent"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [bootstrap-consistency, bootstrap-failure, delta-method]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. For which of the following does the
+        ordinary nonparametric bootstrap fail to be consistent for the
+        stated root? Select all that apply.
+      choices:
+        - '$\sqrt n(\bar X - \mu)$, when $\operatorname{Var}(X_1) < \infty$.'
+        - '$n(\theta - X_{(n)})$, when $X_1 \sim \operatorname{Uniform}(0, \theta)$.'
+        - '$\sqrt n(|\bar X| - |\mu|)$, when $\mu = 0$ and $0 < \operatorname{Var}(X_1) < \infty$.'
+        - '$\sqrt n(g(\bar X) - g(\mu))$, when $\operatorname{Var}(X_1) < \infty$ and $g$ is continuously differentiable with $g''(\mu) \ne 0$.'
+      correct: [B, C]
+      hint: |
+        Look for a functional without a linear derivative at the true distribution.
+      answer: "B and C."
+      solution: |
+        **A: consistent.** The conditional Lindeberg argument gives
+        $\sqrt n(\bar X^* - \bar X) \xrightarrow{d} N(0, \sigma^2)$ almost
+        surely.
+
+        **B: inconsistent.** The bootstrap law of $n(X_{(n)} - X^*_{(n)})$
+        has an atom of size $1 - (1 - 1/n)^n \to 1 - e^{-1}$ at $0$, while the
+        true limit is a continuous exponential law.
+
+        **C: inconsistent.** At $\mu = 0$, $|\cdot|$ has a kink, and the
+        bootstrap law of $\sqrt n(|\bar X^*| - |\bar X|)$ depends on the random
+        $\sqrt n\bar X$, so it does not settle on the target $\sigma|Z|$.
+
+        **D: consistent.** A differentiable $g$ has a linear derivative
+        $h \mapsto g'(\mu)h$, and the bootstrap delta method gives
+        $\sqrt n(g(\bar X^*) - g(\bar X)) \xrightarrow{d} N(0, g'(\mu)^2\sigma^2)$
+        conditionally, the same limit as the root. The condition
+        $g'(\mu) \ne 0$ only keeps the limit non-degenerate.
+
+        The two failures share a cause: the functional lacks a linear
+        derivative at the true $F$, so the resample does not reproduce the
+        sample's relation to the population.
+
+    - title: "Fisher's exact test as a randomisation test"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [randomisation-test, fisher-exact-test, hypergeometric]
+      problem: |
+        Sixteen patients are split at random into two groups of eight. In the
+        treated group $7$ recover, and in the control group $3$ recover.
+
+        **(a)** Under the sharp null that treatment changes no patient's
+        outcome, show that the number of recoveries $X$ in the treated group
+        is hypergeometric given the total of $10$ recoveries.
+
+        **(b)** Find the exact one-sided p-value for the alternative that
+        treatment helps, and the two-sided p-value.
+
+        **(c)** Explain in what sense this test is exact, and what it
+        conditions on.
+      hint: |
+        Under the sharp null the $16$ outcomes are fixed, and only the random assignment of $8$ patients to treatment varies.
+      answer: |
+        (a) $P(X = k) = \binom{10}{k}\binom{6}{8-k}/\binom{16}{8}$. (b) $P(X \ge 7) = 765/12870 \approx 0.0594$, and the two-sided p-value is $2 \times 0.0594 \approx 0.119$ by symmetry about $5$. (c) Its level is at most $\alpha$ for every sample size, conditional on the observed outcomes.
+      solution: |
+        **(a)** Under the sharp null each patient's outcome is the same
+        whichever group they join, so the $16$ outcomes, $10$ recoveries and
+        $6$ non-recoveries, are fixed. The randomisation picks $8$ of the
+        $16$ patients for treatment, each subset with probability
+        $1/\binom{16}{8}$. The number of recoveries among the chosen $8$ is
+        then hypergeometric:
+
+        $$P(X = k) = \frac{\binom{10}{k}\binom{6}{8 - k}}{\binom{16}{8}}, \qquad \binom{16}{8} = 12870.$$
+
+        **(b)** The one-sided p-value is
+
+        $$P(X \ge 7) = \frac{\binom{10}{7}\binom{6}{1} + \binom{10}{8}\binom{6}{0}}{12870} = \frac{120 \cdot 6 + 45}{12870} = \frac{765}{12870} \approx 0.0594.$$
+
+        Here the distribution is symmetric about its mean $8 \cdot 10/16 = 5$,
+        because $\binom{6}{8-k} = \binom{6}{k-2}$ makes $P(X = k) = P(X = 10 - k)$.
+        So the two-sided p-value is $2 \times 0.0594 \approx 0.119$.
+
+        **(c)** This is a permutation test with the number of treated
+        recoveries as its statistic, which is a one-to-one function of the
+        difference in recovery proportions once the margins are fixed. It
+        conditions on the observed outcomes, the multiset of the data, and
+        uses only the known randomisation, so its level is at most $\alpha$
+        for every sample size. The price is discreteness: a gap in
+        recovery rates of $50$ percentage points narrowly misses the 5% level with
+        eight per group.
+
+    - title: "The percentile interval respects transformations; the basic does not"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [percentile-interval, basic-interval, transformation-invariance]
+      problem: |
+        Define the bootstrap $q$ quantile $\hat\theta^*_{(q)}$ as the smallest
+        $v$ with $P^*(\hat\theta^* \le v) \ge q$.
+
+        **(a)** Let $g$ be continuous and strictly increasing. Prove that the
+        percentile interval for $g(\theta)$, built from the replicates
+        $g(\hat\theta^*)$, is $\left(g(\hat\theta^*_{(\alpha/2)}),\ g(\hat\theta^*_{(1-\alpha/2)})\right)$.
+
+        **(b)** Suppose $\hat\theta = 1$, $\hat\theta^*_{(0.025)} = 0.5$, and
+        $\hat\theta^*_{(0.975)} = 2$, for a positive parameter. Compute the
+        basic interval for $\theta$ directly, and the basic interval for
+        $\log\theta$ mapped back by $\exp$. Comment.
+      hint: |
+        For strictly increasing $g$, $g(\hat\theta^*) \le g(v)$ exactly when $\hat\theta^* \le v$.
+      answer: |
+        (a) $P^*(g(\hat\theta^*) \le g(v)) = P^*(\hat\theta^* \le v)$, so the quantiles of $g(\hat\theta^*)$ are $g$ of those of $\hat\theta^*$. (b) The basic interval for $\theta$ is $(0, 1.5)$; on the log scale and back it is $(0.5, 2)$. The basic interval depends on the scale, and here reaches the boundary of the parameter space.
+      solution: |
+        **(a)** For strictly increasing $g$, $g(\hat\theta^*) \le g(v)$ exactly
+        when $\hat\theta^* \le v$, so
+        $P^*(g(\hat\theta^*) \le g(v)) = P^*(\hat\theta^* \le v)$ for every
+        $v$. Let $v_q = \hat\theta^*_{(q)}$. Then $g(v_q)$ satisfies the
+        defining inequality for the $q$ quantile of $g(\hat\theta^*)$. Any
+        $w < g(v_q)$ in the range of $g$ is $g(v)$ with $v < v_q$, so
+        $P^*(g(\hat\theta^*) \le w) = P^*(\hat\theta^* \le v) < q$; a $w$
+        below the range of $g$ has probability $0$. So the $q$ quantile of
+        $g(\hat\theta^*)$ is $g(v_q)$, and the percentile interval for
+        $g(\theta)$ is $g$ applied to the percentile interval for $\theta$.
+
+        **(b)** On the original scale,
+        $(2\hat\theta - 2,\ 2\hat\theta - 0.5) = (0, 1.5)$. On the log scale,
+        $\log\hat\theta = 0$ and the quantiles are $\log 0.5 = -0.693$ and
+        $\log 2 = 0.693$, so the basic interval is
+        $(0 - 0.693,\ 0 + 0.693)$, which maps back to $(0.5, 2)$.
+
+        The two answers disagree, so the basic interval depends on the scale
+        chosen, while the percentile interval, $(0.5, 2)$ on either scale,
+        does not. On the original scale the basic interval also reaches $0$,
+        the edge of the parameter space, although no replicate below $0.5$
+        was needed to build it. Invariance alone does not make
+        the percentile interval accurate: it is still only first-order
+        accurate in one-sided coverage.
+
+    - title: "Edgeworth approximation to the coverage of a normal bound"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [edgeworth-expansion, coverage, skewness]
+      problem: |
+        Let $X_1, \dots, X_{20}$ be i.i.d. $\operatorname{Exp}(1)$, so
+        $\mu = \sigma = 1$ and the skewness is $\gamma = 2$. The normal-theory
+        lower confidence bound with known $\sigma$ is
+        $\bar X - 1.645\,\sigma/\sqrt n$. Its coverage is
+        $P(Z_n \le 1.645)$, where $Z_n = \sqrt n(\bar X - \mu)/\sigma$, and
+        the one-term Edgeworth expansion for the mean is
+
+        $$P(Z_n \le z) \approx \Phi(z) - \frac{\gamma(z^2 - 1)}{6\sqrt n}\,\phi(z).$$
+
+        Using $\Phi(1.645) = 0.9500$ and $\phi(1.645) = 0.1031$, find the
+        approximate coverage. Enter it to three decimal places.
+      numeric:
+        value: 0.937
+        tolerance: 0.0005
+      hint: |
+        Only the $n^{-1/2}$ correction term needs computing.
+      answer: "$0.9500 - 2(1.706)(0.1031)/(6\\sqrt{20}) \\approx 0.9500 - 0.0131 = 0.937$."
+      solution: |
+        With $z^2 - 1 = 2.706 - 1 = 1.706$ and $\sqrt{20} = 4.472$, the
+        correction is
+
+        $$\frac{2 \times 1.706}{6 \times 4.472} \times 0.1031 = 0.1272 \times 0.1031 \approx 0.0131.$$
+
+        So the approximate coverage is $0.9500 - 0.0131 = 0.9369$, which
+        rounds to $0.937$.
+
+        The exact coverage, from $\bar X \sim \operatorname{Gamma}(20, \text{rate } 20)$,
+        is $P(\bar X \le 1 + 1.645/\sqrt{20}) \approx 0.939$, so the one-term
+        expansion accounts for most of the shortfall below $0.95$. The right
+        skew of the exponential makes large $\bar X$ more common than the
+        normal suggests, so the lower bound misses more often. That
+        $n^{-1/2}$ shortfall is the error a one-sided percentile bound
+        inherits and a studentised bound removes.
+
+    - title: "Reporting a Monte Carlo permutation p-value with no exceedances"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [randomisation-test, monte-carlo, p-value]
+      problem: |
+        A two-sample permutation test has $n_1 = n_2 = 10$, so there are
+        $\binom{20}{10} = 184{,}756$ relabellings. An analyst draws $M = 999$
+        relabellings at random, and none gives a statistic at least as
+        extreme as the observed one. Which p-value keeps the test valid,
+        with $P_{H_0}(p \le \alpha) \le \alpha$?
+      choices:
+        - '$1/1000 = 0.001$'
+        - '$0$'
+        - '$1/184{,}756 \approx 5.4 \times 10^{-6}$'
+        - '$2/184{,}756 \approx 1.1 \times 10^{-5}$'
+      correct: [A]
+      hint: |
+        Count the observed labelling as one of the draws.
+      answer: "A: $(1 + 0)/(1 + 999) = 0.001$."
+      solution: |
+        Under $H_0$, the observed labelling and the $M$ random ones are
+        $M + 1$ exchangeable draws from the uniform distribution over
+        relabellings. So the rank of the observed statistic among all
+        $M + 1$ values is uniform, and
+
+        $$p = \frac{1 + \#\{\text{random relabellings at least as extreme}\}}{1 + M} = \frac{1}{1000} = 0.001$$
+
+        satisfies $P_{H_0}(p \le \alpha) \le \alpha$ exactly. That is choice A.
+
+        Choice B is never a valid p-value: the observed labelling is always
+        at least as extreme as itself. Choices C and D are the smallest exact
+        p-values over all $184{,}756$ relabellings, but the analyst only
+        knows that none of $999$ random draws reached the observed value,
+        not that no relabelling does. Reporting them would claim far more
+        than the simulation shows.
+
+school:
+  classwork:
+    - title: "Counting the splits and the smallest p-value a design allows"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [permutation-test, counting, p-value]
+      problem: |
+        A teacher compares two ways of revising for a quiz. Eight students
+        take part. Four of them, chosen at random, revise with flashcards,
+        and the other four re-read their notes. All eight quiz scores turn
+        out different. The teacher plans a permutation test on the gap
+        between the two group means.
+
+        **(a)** In how many ways can the eight students be split into a
+        flashcard group of four and a notes group of four?
+
+        **(b)** Find the smallest two-sided p-value this experiment can
+        produce, and say which pattern of scores produces it.
+
+        **(c)** Could a design with three students in each group ever give a
+        two-sided p-value below $0.05$?
+      answer: |
+        (a) $\binom{8}{4} = 70$. (b) $2/70 = 1/35 \approx 0.029$, when the four highest scores all fall in one group. (c) No: its smallest two-sided p-value is $2/20 = 0.10$.
+      solution: |
+        **(a)** A split is fixed once you choose which four of the eight
+        students form the flashcard group, so the number of splits is
+
+        $$\binom{8}{4} = \frac{8!}{4!\,4!} = \frac{40320}{24 \times 24} = 70.$$
+
+        **(b)** The gap between the group means is largest when one group
+        holds the four highest scores. Because the scores are all different,
+        only one split does that. Its mirror image, with the four highest
+        scores in the other group, gives the same gap with the opposite
+        sign. With equal group sizes these two splits share the largest
+        value of $|T|$, and every other split gives a smaller $|T|$. So at
+        best $2$ of the $70$ splits are at least as extreme as the observed
+        one:
+
+        $$p_{\min} = \frac{2}{70} = \frac{1}{35} \approx 0.029.$$
+
+        This happens when the four highest scores all belong to one group.
+
+        **(c)** With three students in each group there are
+        $\binom{6}{3} = 20$ splits, and the same argument gives
+        $p_{\min} = 2/20 = 0.10$. That is above $0.05$, so no data from such
+        a design can ever reach the 5% level.
+
+        Check the smallest attainable p-value before you run an experiment.
+        Here, adding one student to each group moves it from $0.10$ to
+        $0.029$.
+
+    - title: "A full permutation test by listing all twenty splits"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [permutation-test, randomisation-distribution, p-value]
+      problem: |
+        Six volunteers try to memorise a list of words. Three, chosen at
+        random, use a memory technique, and three do not. The numbers of
+        words recalled are:
+
+        | Group | Words recalled |
+        |---|---|
+        | Technique | $9, \ 11, \ 13$ |
+        | No technique | $4, \ 5, \ 12$ |
+
+        Let $T$ be the mean of the technique group minus the mean of the
+        other group. Find the two-sided permutation p-value for the claim
+        that the technique makes no difference, and state your conclusion
+        at the 5% level.
+      answer: |
+        $T_{\text{obs}} = 4$, and $6$ of the $20$ splits give $|T| \ge 4$, so $p = 6/20 = 0.30$. You can't reject the claim of no difference at the 5% level.
+      solution: |
+        **Step 1.** The observed means are $(9 + 11 + 13)/3 = 11$ and
+        $(4 + 5 + 12)/3 = 7$, so $T_{\text{obs}} = 11 - 7 = 4$.
+
+        **Step 2.** The six numbers add up to $54$. If a split puts numbers
+        with sum $s$ in the technique group, the other group has sum
+        $54 - s$, and
+
+        $$T = \frac{s}{3} - \frac{54 - s}{3} = \frac{2s - 54}{3}.$$
+
+        So $|T| \ge 4$ exactly when $|2s - 54| \ge 12$, which means $s \ge 33$
+        or $s \le 21$.
+
+        **Step 3.** List all $\binom{6}{3} = 20$ choices for the technique
+        group, with their sums and gaps:
+
+        | Technique group | $s$ | $T$ | Technique group | $s$ | $T$ |
+        |---|---|---|---|---|---|
+        | $11, 12, 13$ | $36$ | $6$ | $5, 9, 13$ | $27$ | $0$ |
+        | $9, 12, 13$ | $34$ | $14/3$ | $4, 11, 12$ | $27$ | $0$ |
+        | $9, 11, 13$ | $33$ | $4$ | $4, 9, 13$ | $26$ | $-2/3$ |
+        | $9, 11, 12$ | $32$ | $10/3$ | $5, 9, 12$ | $26$ | $-2/3$ |
+        | $5, 12, 13$ | $30$ | $2$ | $5, 9, 11$ | $25$ | $-4/3$ |
+        | $5, 11, 13$ | $29$ | $4/3$ | $4, 9, 12$ | $25$ | $-4/3$ |
+        | $4, 12, 13$ | $29$ | $4/3$ | $4, 9, 11$ | $24$ | $-2$ |
+        | $4, 11, 13$ | $28$ | $2/3$ | $4, 5, 13$ | $22$ | $-10/3$ |
+        | $5, 11, 12$ | $28$ | $2/3$ | $4, 5, 12$ | $21$ | $-4$ |
+        | $4, 5, 11$ | $20$ | $-14/3$ | $4, 5, 9$ | $18$ | $-6$ |
+
+        **Step 4.** Three splits have $s \ge 33$ (sums $36$, $34$, and $33$)
+        and three have $s \le 21$ (sums $21$, $20$, and $18$). So
+
+        $$p = \frac{6}{20} = 0.30.$$
+
+        **Conclusion.** A gap of $4$ words or more, in either direction,
+        turns up in $30\%$ of relabellings even if the technique does
+        nothing. That is far above $0.05$, so these six volunteers give no
+        real evidence for the technique. The mirror-image splits come in
+        pairs because the groups have equal size, which is why the count is
+        even.
+
+    - title: "The exact bootstrap distribution of a median of three values"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [bootstrap, median, standard-error]
+      problem: |
+        Three measurements of a plant's height, in centimetres, are $3$,
+        $5$, and $10$. A bootstrap resample draws three values from these,
+        one at a time, with replacement, and $M^*$ is the median of the
+        resample.
+
+        **(a)** How many ordered resamples are there, and are they equally
+        likely?
+
+        **(b)** Find the probability that $M^* = 3$, that $M^* = 10$, and that
+        $M^* = 5$.
+
+        **(c)** Find the mean and the standard deviation of $M^*$. This
+        standard deviation is the value the bootstrap standard error settles
+        at when the number of resamples is very large.
+      answer: |
+        (a) $3^3 = 27$ equally likely ordered resamples. (b) $P(M^* = 3) = P(M^* = 10) = 7/27$ and $P(M^* = 5) = 13/27$. (c) The mean is $52/9 \approx 5.78$ and the standard deviation is $\sqrt{560/81} \approx 2.63$ cm.
+      solution: |
+        **(a)** Each of the three draws can be any of the three values, so
+        there are $3 \times 3 \times 3 = 27$ ordered resamples. Each draw
+        picks every value with probability $1/3$, independently, so each
+        ordered resample has probability $1/27$.
+
+        **(b)** The median of three values is the middle one. The median is
+        $3$ exactly when at least two of the three draws are $3$. The number
+        of $3$s drawn is binomial with $n = 3$ and $p = 1/3$, so
+
+        $$P(M^* = 3) = \binom{3}{2}\left(\frac13\right)^2\frac23 + \left(\frac13\right)^3 = \frac{6}{27} + \frac{1}{27} = \frac{7}{27}.$$
+
+        In the same way, the median is $10$ exactly when at least two draws
+        are $10$, so $P(M^* = 10) = 7/27$. The remaining probability goes to
+        the middle value: $P(M^* = 5) = 1 - 14/27 = 13/27$.
+
+        **(c)** The mean is
+
+        $$\mathbb{E}[M^*] = \frac{7 \times 3 + 13 \times 5 + 7 \times 10}{27} = \frac{156}{27} = \frac{52}{9} \approx 5.778.$$
+
+        The mean of the squares is
+        $(7 \times 9 + 13 \times 25 + 7 \times 100)/27 = 1088/27 \approx 40.296$,
+        so the variance is
+
+        $$\frac{1088}{27} - \left(\frac{52}{9}\right)^2 = \frac{3264 - 2704}{81} = \frac{560}{81} \approx 6.914,$$
+
+        and the standard deviation is $\sqrt{6.914} \approx 2.63$ cm.
+
+        A computer running the bootstrap with thousands of resamples would
+        report a standard error very close to $2.63$ cm. With only three
+        measurements the resampled median can take only the three observed
+        values, which is why its distribution is so lumpy.
+
+  homework:
+    - title: "The smallest two-sided p-value with five in each group"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [permutation-test, counting, p-value]
+      problem: |
+        Ten patients are split at random into two groups of five, and all
+        ten measurements come out different. A two-sided permutation test
+        compares the group means. What is the smallest p-value this design
+        can produce?
+      choices:
+        - '$1/252 \approx 0.0040$'
+        - '$2/252 \approx 0.0079$'
+        - '$2/1024 \approx 0.0020$'
+        - '$2/120 \approx 0.0167$'
+      correct: [B]
+      hint: |
+        Count the splits with a binomial coefficient, then count how many splits share the largest possible gap.
+      answer: "B: $2/252 \\approx 0.0079$."
+      solution: |
+        There are $\binom{10}{5} = 252$ ways to choose which five patients
+        form the first group. The largest possible gap comes from putting
+        the five highest measurements in one group. That split and its
+        mirror image, with the groups swapped, are the only two with the
+        largest $|T|$, so
+
+        $$p_{\min} = \frac{2}{252} \approx 0.0079,$$
+
+        which is choice B.
+
+        Choice A forgets the mirror image, so it is the smallest one-sided
+        p-value. Choice C divides by $2^{10} = 1024$, the number of ways to
+        give each of ten people a yes or a no, which is not the number of
+        splits into two groups of five. Choice D divides by $5! = 120$, the
+        number of orders of five people.
+
+    - title: "Probability that a resample includes a chosen measurement"
+      type: nat
+      difficulty: 1
+      style: jee
+      topics: [bootstrap, resampling, probability]
+      problem: |
+        A sample holds six different measurements. A bootstrap resample
+        draws six values from them, one at a time, with replacement. Find
+        the probability that the smallest measurement appears at least once
+        in the resample. Give your answer to three decimal places.
+      numeric:
+        value: 0.665
+        tolerance: 0.0005
+      hint: |
+        Find the probability that the smallest measurement is missed on all six draws first.
+      answer: "$1 - (5/6)^6 \\approx 0.665$."
+      solution: |
+        On a single draw, each of the six values is picked with probability
+        $1/6$, so the smallest one is missed with probability $5/6$. The
+        draws are independent, so the probability of missing it on all six
+        draws is
+
+        $$\left(\frac56\right)^6 = \frac{15625}{46656} \approx 0.3349.$$
+
+        The probability that it appears at least once is
+        $1 - 0.3349 = 0.6651$, which rounds to $0.665$.
+
+        So about a third of all resamples leave out any particular
+        measurement. That is the reason resamples differ from one another,
+        and from the original sample.
+
+    - title: "A one-sided permutation test for extra tutoring"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [permutation-test, one-sided-test, p-value]
+      problem: |
+        Six students are split at random into two groups of three. One group
+        gets extra tutoring for a month. Their improvements in test marks
+        are:
+
+        | Group | Improvement in marks |
+        |---|---|
+        | Tutored | $10, \ 12, \ 14$ |
+        | Not tutored | $4, \ 7, \ 13$ |
+
+        The school wants to know whether tutoring raises the improvement,
+        so a large positive gap $T$ (tutored mean minus other mean) counts
+        as extreme. Find the one-sided permutation p-value.
+      hint: |
+        Write the gap in terms of the sum $s$ of the three numbers labelled tutored.
+      answer: |
+        $T_{\text{obs}} = 4$, and $3$ of the $20$ splits give $T \ge 4$, so $p = 3/20 = 0.15$.
+      solution: |
+        The tutored mean is $36/3 = 12$ and the other mean is $24/3 = 8$, so
+        $T_{\text{obs}} = 4$.
+
+        The six numbers add up to $60$. If the three numbers labelled
+        tutored have sum $s$, then
+
+        $$T = \frac{s}{3} - \frac{60 - s}{3} = \frac{2s - 60}{3},$$
+
+        so $T \ge 4$ exactly when $2s - 60 \ge 12$, which means $s \ge 36$.
+
+        The groups of three from $4, 7, 10, 12, 13, 14$ with a sum of at
+        least $36$ are $\{12, 13, 14\}$ (sum $39$), $\{10, 13, 14\}$ (sum
+        $37$), and $\{10, 12, 14\}$ (sum $36$, the observed one). The next
+        largest sums are $\{10, 12, 13\}$ with $35$ and $\{7, 13, 14\}$ with
+        $34$, which fall short. Out of $\binom{6}{3} = 20$ splits, $3$ are at
+        least as extreme, so
+
+        $$p = \frac{3}{20} = 0.15.$$
+
+        This is above $0.05$, so the data don't show that tutoring helps.
+        A one-sided test counts only one tail, so its p-value here is half
+        the two-sided one.
+
+    - title: "The bootstrap standard error from a short list of medians"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [bootstrap, standard-error, median]
+      problem: |
+        To practise the formula, a student draws only $B = 8$ bootstrap
+        resamples from a dataset and records the median of each:
+
+        $$12, \ 14, \ 13, \ 15, \ 16, \ 13, \ 14, \ 15.$$
+
+        Using
+
+        $$\operatorname{SE}_{\text{boot}} = \sqrt{\frac{1}{B-1}\sum_{b=1}^{B}\left(\hat\theta_b^* - \bar\theta^*\right)^2},$$
+
+        find the bootstrap standard error of the median. Give your answer to
+        two decimal places.
+      numeric:
+        value: 1.31
+        tolerance: 0.005
+      hint: |
+        Find the average of the eight medians before you find the squared deviations.
+      answer: "$\\operatorname{SE}_{\\text{boot}} = \\sqrt{12/7} \\approx 1.31$."
+      solution: |
+        The average of the eight medians is
+
+        $$\bar\theta^* = \frac{12 + 14 + 13 + 15 + 16 + 13 + 14 + 15}{8} = \frac{112}{8} = 14.$$
+
+        The squared deviations from $14$ are $4, 0, 1, 1, 4, 1, 0, 1$, which
+        add up to $12$. Dividing by $B - 1 = 7$ gives $12/7 \approx 1.714$,
+        and
+
+        $$\operatorname{SE}_{\text{boot}} = \sqrt{1.714} \approx 1.31.$$
+
+        Eight resamples are far too few for a trustworthy answer: a second
+        run with eight different resamples could give a noticeably
+        different value. Real bootstraps use thousands.
+
+    - title: "Find the errors in a report of a permutation test"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [permutation-test, p-value, interpretation]
+      problem: |
+        A student analyses the fertiliser experiment from the chapter: three
+        fertilised plants grew $10$, $11$, and $12$ cm, and three untreated
+        plants grew $1$, $2$, and $3$ cm. The student gets the correct
+        two-sided p-value of $2/20 = 0.10$ and then writes:
+
+        *"The p-value is $0.10$, so there is a $90\%$ chance that the
+        fertiliser works. Also, listing only $20$ splits is crude. If I let a
+        computer shuffle the labels $10{,}000$ times, I will get a more
+        precise and smaller p-value that might be below $0.05$."*
+
+        Find the two errors in this reasoning and correct each one.
+      hint: |
+        Ask what the p-value is a probability of, and what $10{,}000$ random shuffles of six numbers can produce.
+      answer: |
+        A p-value is not the probability that the fertiliser works; it is the chance of a gap this extreme if the fertiliser did nothing. Random shuffles only estimate the same $2/20 = 0.10$, so they can't push it below $0.05$; only more plants can.
+      solution: |
+        **Error 1.** The p-value $0.10$ is the probability, *assuming the
+        fertiliser does nothing*, that a random relabelling gives a gap at
+        least as extreme as $9$ cm. It is not the probability that the
+        fertiliser has no effect, and $1 - 0.10$ is not the probability that
+        it works. The correct reading: a gap this large would appear in
+        $10\%$ of relabellings by chance alone, which is not rare enough to
+        rule out chance at the 5% level.
+
+        **Error 2.** Each random shuffle of six numbers produces one of the
+        same $20$ splits, each with probability $1/20$. The fraction of
+        $10{,}000$ shuffles with $|T| \ge 9$ therefore settles near
+        $2/20 = 0.10$, the exact value the student already has. Random
+        shuffles are a way to *approximate* the full list when it is too
+        long to write out; they can't beat it. Listing all $20$ splits gave
+        the exact answer.
+
+        The only way to make a p-value below $0.05$ possible is a bigger
+        experiment. With four plants per group the smallest two-sided
+        p-value becomes $2/70 \approx 0.029$.
+
+  practice:
+    - title: "Number of ways to split seven plants into groups of four and three"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [permutation-test, counting]
+      problem: |
+        Seven plants are to be split into a group of four that gets a
+        fertiliser and a group of three that does not. How many different
+        splits are there?
+      choices:
+        - '$35$'
+        - '$210$'
+        - '$128$'
+        - '$5040$'
+      correct: [A]
+      hint: |
+        Once you choose the four fertilised plants, the other three are fixed.
+      answer: "A: $\\binom{7}{4} = 35$."
+      solution: |
+        A split is fixed by choosing which four plants get the fertiliser,
+        so the count is
+
+        $$\binom{7}{4} = \frac{7!}{4!\,3!} = \frac{5040}{24 \times 6} = 35.$$
+
+        Choice B, $7 \times 6 \times 5 = 210$, counts ordered choices of three
+        plants, so it counts each group $3! = 6$ times. Choice C,
+        $2^7 = 128$, counts every subset of any size, not only groups of
+        four. Choice D, $7! = 5040$, counts the orders of all seven plants.
+
+    - title: "Which list cannot be a bootstrap resample"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [bootstrap, resampling]
+      problem: |
+        A sample of four measurements is $3, 8, 9, 14$. Which of the following
+        can **not** be a bootstrap resample of this sample?
+      choices:
+        - '$3, \ 3, \ 3, \ 3$'
+        - '$14, \ 3, \ 9, \ 8$'
+        - '$3, \ 8, \ 9, \ 15$'
+        - '$14, \ 14, \ 9, \ 8$'
+      correct: [C]
+      hint: |
+        A resample draws four values from the original four, with replacement.
+      answer: "C: $15$ is not one of the measurements."
+      solution: |
+        A bootstrap resample consists of four draws, each one of the values
+        $3$, $8$, $9$, or $14$, with repeats allowed. Choice A repeats $3$
+        four times, which is possible, though unlikely. Choice B is the
+        original sample in a different order. Choice D repeats $14$ and
+        leaves out $3$. Choice C contains $15$, which is not in the sample,
+        so it can't be a resample.
+
+        The bootstrap never invents values: every resample is built from
+        the measurements you already have.
+
+    - title: "Counting the ordered bootstrap resamples of five values"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [bootstrap, counting]
+      problem: |
+        A sample holds five different values. A bootstrap resample draws
+        five values from them, one at a time, with replacement, and the
+        order of the draws is recorded. How many different ordered
+        resamples are possible? Enter the whole number.
+      numeric:
+        value: 3125
+        tolerance: 0.5
+      hint: |
+        Each of the five draws has five possible outcomes.
+      answer: "$5^5 = 3125$."
+      solution: |
+        The first draw can be any of the $5$ values, and so can each of the
+        other four draws, because each value is put back. By the
+        multiplication rule, the number of ordered resamples is
+
+        $$5 \times 5 \times 5 \times 5 \times 5 = 5^5 = 3125.$$
+
+        Only $5! = 120$ of these use each value exactly once. Even for five
+        numbers the list is long, which is why a computer draws resamples at
+        random instead of listing them.
+
+    - title: "Probability that a resample is a rearrangement of the sample"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [bootstrap, probability, counting]
+      problem: |
+        A sample holds five different values. A bootstrap resample draws five
+        values from them with replacement. Find the probability that the
+        resample contains each of the five values exactly once. Give your
+        answer to three decimal places.
+      numeric:
+        value: 0.038
+        tolerance: 0.0005
+      hint: |
+        Count the ordered resamples that are arrangements of the five values, and divide by the number of all ordered resamples.
+      answer: "$5!/5^5 = 120/3125 = 0.0384 \\approx 0.038$."
+      solution: |
+        All $5^5 = 3125$ ordered resamples are equally likely. Those that use
+        each value exactly once are the arrangements of the five values, and
+        there are $5! = 120$ of them. So the probability is
+
+        $$\frac{120}{3125} = 0.0384 \approx 0.038.$$
+
+        Fewer than $4\%$ of resamples reproduce the original sample, even up
+        to order. Almost every resample repeats at least one value and
+        leaves at least one out.
+
+    - title: "Probability that a resample holds exactly four distinct values"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [bootstrap, probability, counting]
+      problem: |
+        A sample holds five different values. A bootstrap resample draws five
+        values from them with replacement. Find the probability that exactly
+        four different values appear in the resample. Give your answer to
+        three decimal places.
+      numeric:
+        value: 0.384
+        tolerance: 0.0005
+      hint: |
+        Exactly four distinct values means one value is missing and one value appears twice.
+      answer: "$1200/3125 = 0.384$."
+      solution: |
+        With five draws and exactly four distinct values, one value must be
+        missing and one of the remaining four must appear twice, while the
+        other three appear once. Count the ordered resamples of this kind:
+
+        - choose the missing value: $5$ ways;
+        - choose which of the other four appears twice: $4$ ways;
+        - arrange the five draws, two of which are equal:
+          $\frac{5!}{2!} = 60$ ways.
+
+        That gives $5 \times 4 \times 60 = 1200$ ordered resamples out of
+        $5^5 = 3125$, so the probability is
+
+        $$\frac{1200}{3125} = 0.384.$$
+
+        A resample with one value repeated and one left out is ten times as
+        likely as a rearrangement of the original five values, which has
+        probability $0.038$. Most resamples leave out at least one value.
+
+    - title: "A one-sided permutation test with four in each group"
+      type: short
+      difficulty: 3
+      style: cbse
+      topics: [permutation-test, one-sided-test, p-value]
+      problem: |
+        Eight office workers are split at random into two groups of four.
+        One group takes a typing course. A month later their typing speeds,
+        in words per minute, are:
+
+        | Group | Typing speed |
+        |---|---|
+        | Course | $27, \ 28, \ 35, \ 38$ |
+        | No course | $20, \ 23, \ 24, \ 29$ |
+
+        Test the claim that the course makes no difference against the
+        alternative that it raises typing speed. Use the gap $T$ between the
+        course mean and the other mean, and find the one-sided permutation
+        p-value. State your conclusion at the 5% level.
+      hint: |
+        With $70$ splits, don't list them all: write $T$ in terms of the sum of the course group and count the sums that are large enough.
+      answer: |
+        $T_{\text{obs}} = 8$, and $3$ of the $70$ splits give $T \ge 8$, so $p = 3/70 \approx 0.043$. The result is significant at the 5% level (one-sided).
+      solution: |
+        **Step 1.** The course mean is $128/4 = 32$ and the other mean is
+        $96/4 = 24$, so $T_{\text{obs}} = 8$.
+
+        **Step 2.** The eight speeds add up to $224$. If the four speeds
+        labelled course have sum $s$, then
+
+        $$T = \frac{s}{4} - \frac{224 - s}{4} = \frac{s - 112}{2},$$
+
+        so $T \ge 8$ exactly when $s \ge 128$.
+
+        **Step 3.** Count the groups of four with $s \ge 128$. The largest
+        possible sum takes the four fastest speeds:
+        $\{28, 29, 35, 38\}$, with $s = 130$. Swapping $28$ for $27$ gives
+        $\{27, 29, 35, 38\}$ with $129$, and swapping $29$ for $27$ gives the
+        observed $\{27, 28, 35, 38\}$ with $128$. No other group reaches
+        $128$. A group without $35$ or without $38$ sums to at most
+        $38 + 29 + 28 + 27 = 122$. A group with both $35$ and $38$ needs its
+        other two values to sum to at least $128 - 73 = 55$, and only
+        $28 + 29$, $27 + 29$, and $27 + 28$ do; the next pair, $24 + 29$, gives
+        $126$.
+
+        **Step 4.** There are $\binom{8}{4} = 70$ splits, so
+
+        $$p = \frac{3}{70} \approx 0.043.$$
+
+        **Conclusion.** Since $0.043 < 0.05$, the data give evidence at the
+        5% level that the course raises typing speed. A two-sided test would
+        double the count to $6/70 \approx 0.086$ and would not reject, which
+        is why you choose the direction before you look at the data.
+
+    - title: "Reading a p-value from a table of relabelled gaps"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [randomisation-distribution, p-value, data-interpretation]
+      problem: |
+        A randomised experiment with three people in each group gives an
+        observed gap of $T_{\text{obs}} = 4$ between the group means. The
+        table lists every value of $T$ over the $20$ possible splits, with
+        the number of splits giving each value:
+
+        | $T$ | $-6$ | $-\frac{16}{3}$ | $-4$ | $-\frac{10}{3}$ | $-2$ | $-\frac{4}{3}$ | $-\frac{2}{3}$ |
+        |---|---|---|---|---|---|---|---|
+        | Splits | $1$ | $1$ | $1$ | $2$ | $1$ | $2$ | $2$ |
+
+        | $T$ | $\frac{2}{3}$ | $\frac{4}{3}$ | $2$ | $\frac{10}{3}$ | $4$ | $\frac{16}{3}$ | $6$ |
+        |---|---|---|---|---|---|---|---|
+        | Splits | $2$ | $2$ | $1$ | $2$ | $1$ | $1$ | $1$ |
+
+        What is the two-sided permutation p-value?
+      choices:
+        - '$0.15$'
+        - '$0.20$'
+        - '$0.30$'
+        - '$0.43$'
+      correct: [C]
+      hint: |
+        Two-sided means you count the splits with $|T| \ge 4$, including the observed one.
+      answer: "C: $6/20 = 0.30$."
+      solution: |
+        The splits with $|T| \ge 4$ are those with $T = 4$, $16/3$, or $6$
+        ($1 + 1 + 1 = 3$ splits) and those with $T = -4$, $-16/3$, or $-6$
+        (another $3$). So the p-value is
+
+        $$p = \frac{6}{20} = 0.30,$$
+
+        which is choice C.
+
+        Choice A, $3/20$, counts only the positive tail, which is the
+        one-sided p-value. Choice B, $4/20$, uses $|T| > 4$ and so leaves out
+        the observed split and its mirror image; "at least as extreme"
+        includes them. Choice D, $6/14$, divides by the $14$ columns of the
+        table instead of the $20$ splits, which ignores that some values
+        come from two splits.
+
+    - title: "Find the error in a claim about more resamples"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [bootstrap, standard-error, number-of-resamples]
+      problem: |
+        A student measures the time $12$ phones take to charge and wants the
+        bootstrap standard error of the median. With $B = 1000$ resamples she
+        gets $\operatorname{SE}_{\text{boot}} = 2.4$ minutes. She then
+        writes:
+
+        *"Standard errors shrink like one over a square root. If I use
+        $B = 100{,}000$ resamples, $100$ times as many, the standard error
+        will drop to $2.4/10 = 0.24$ minutes."*
+
+        Explain what is wrong, and say what will happen to
+        $\operatorname{SE}_{\text{boot}}$ with $100{,}000$ resamples.
+      hint: |
+        Ask what $\operatorname{SE}_{\text{boot}}$ is trying to measure, and whether that depends on $B$.
+      answer: |
+        $\operatorname{SE}_{\text{boot}}$ estimates how much the median of $12$ phones varies from sample to sample, which depends on the $12$ measurements, not on $B$. With $100{,}000$ resamples it will stay close to $2.4$ minutes, only computed more precisely.
+      solution: |
+        The bootstrap standard error estimates how much the median of $12$
+        charging times would vary if you measured a fresh set of $12$
+        phones. That spread is set by the sample size, $12$, and by how
+        spread out the charging times are. The number of resamples $B$ is
+        not part of it.
+
+        Raising $B$ does two things. It makes the list of resampled medians
+        longer, and so it makes the estimate of the spread more stable from
+        one run to the next. It does not make the resampled medians
+        themselves any less spread out. With $B = 100{,}000$ the student
+        will get a value close to $2.4$ minutes, perhaps $2.38$ or $2.43$,
+        and a second run will agree with it more closely than two runs
+        with $B = 1000$ do.
+
+        The "one over a square root" rule applies to the sample size. To
+        halve the standard error of the median she needs about four times
+        as many phones, not more resamples of the same $12$.
+
+    - title: "True statements about a permutation test"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [permutation-test, p-value, interpretation]
+      problem: |
+        Which of the following statements about a two-group permutation test
+        are true? Select all that apply.
+      choices:
+        - 'The randomisation distribution is built only from the numbers measured in the experiment.'
+        - 'A p-value of $0.10$ means there is a $10\%$ chance that the treatment has no effect.'
+        - 'The permutation test needs the measurements to follow a normal distribution.'
+        - 'With two groups of three and all six values different, no data can give a two-sided p-value below $0.10$.'
+      correct: [A, D]
+      hint: |
+        Think about what the test shuffles, and what the smallest possible count of extreme splits is.
+      answer: "A and D."
+      solution: |
+        **A is true.** The test relabels the measured numbers in every
+        possible way and recomputes the gap. No table or formula enters.
+
+        **B is false.** A p-value is computed assuming the treatment has no
+        effect. It is the chance of a gap at least this extreme under that
+        assumption, not the chance that the assumption is true.
+
+        **C is false.** Nothing in the test uses a normal shape. It uses only
+        the fact that, if the treatment does nothing, every split is equally
+        likely.
+
+        **D is true.** There are $\binom{6}{3} = 20$ splits, and at least two
+        of them (the observed one and its mirror image) are as extreme as
+        the observed split, so $p \ge 2/20 = 0.10$.
+
+    - title: "True statements about bootstrap resamples"
+      type: msq
+      difficulty: 2
+      style: applied
+      topics: [bootstrap, resampling]
+      problem: |
+        A researcher has $20$ blood-pressure readings and uses the bootstrap
+        to find a standard error for their median. Which of the following
+        statements are true? Select all that apply.
+      choices:
+        - 'Each resample is drawn without replacement, so it holds each of the $20$ readings once.'
+        - 'Each resample holds $20$ values, the same number as the original sample.'
+        - 'A particular resample can leave out some of the original readings.'
+        - 'If the $20$ patients were not chosen at random, bootstrapping many times removes that bias.'
+      correct: [B, C]
+      hint: |
+        Recall how a resample is drawn, and what it can and cannot know about patients who were never measured.
+      answer: "B and C."
+      solution: |
+        **A is false.** Drawing $20$ values from $20$ without replacement
+        gives back the same readings in a different order, so every resample would
+        have the same median. The bootstrap draws *with* replacement.
+
+        **B is true.** A resample has the same size as the original sample,
+        so its median varies by about as much as the median of a real
+        sample of $20$.
+
+        **C is true.** Because values are put back, some readings are picked
+        twice or more and others are missed. On average a resample misses
+        about a third of the original readings.
+
+        **D is false.** Every resample is built from the same $20$ readings.
+        If those readings came from an unusual group of patients, every
+        resample inherits the same problem. The bootstrap measures the
+        spread of an estimate, not its bias from a poor sample.
+
+    - title: "A bootstrap standard error from five resample means"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [bootstrap, standard-error]
+      problem: |
+        A student draws $B = 5$ bootstrap resamples and records the mean of
+        each: $5.2$, $4.8$, $5.6$, $5.0$, and $5.4$. Using
+
+        $$\operatorname{SE}_{\text{boot}} = \sqrt{\frac{1}{B-1}\sum_{b=1}^{B}\left(\hat\theta_b^* - \bar\theta^*\right)^2},$$
+
+        find the bootstrap standard error. Give your answer to three decimal
+        places.
+      numeric:
+        value: 0.316
+        tolerance: 0.0005
+      hint: |
+        The average of the five means is $5.2$.
+      answer: "$\\sqrt{0.4/4} = \\sqrt{0.1} \\approx 0.316$."
+      solution: |
+        The average is $\bar\theta^* = (5.2 + 4.8 + 5.6 + 5.0 + 5.4)/5 = 26/5 = 5.2$.
+        The deviations are $0$, $-0.4$, $0.4$, $-0.2$, and $0.2$, with
+        squares $0$, $0.16$, $0.16$, $0.04$, and $0.04$, adding up to $0.4$.
+        Dividing by $B - 1 = 4$ gives $0.1$, so
+
+        $$\operatorname{SE}_{\text{boot}} = \sqrt{0.1} \approx 0.316.$$
+
+        The formula is the ordinary sample standard deviation, applied to
+        the resampled statistics instead of to the data.
+
+    - title: "Probability that a resample keeps the largest value"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [bootstrap, sample-maximum, probability]
+      problem: |
+        A sample holds five different values. A bootstrap resample draws five
+        values from them with replacement. Find the probability that the
+        largest value in the resample equals the largest value in the
+        original sample. Give your answer to three decimal places.
+      numeric:
+        value: 0.672
+        tolerance: 0.0005
+      hint: |
+        The resample's largest value equals the sample's largest value exactly when that value is drawn at least once.
+      answer: "$1 - (4/5)^5 = 2101/3125 \\approx 0.672$."
+      solution: |
+        The resample can't contain anything larger than the original
+        maximum, so its maximum equals the original maximum exactly when the
+        original maximum is drawn at least once. Each draw misses it with
+        probability $4/5$, so
+
+        $$P = 1 - \left(\frac45\right)^5 = 1 - \frac{1024}{3125} = \frac{2101}{3125} \approx 0.672.$$
+
+        More than two resamples in three give exactly the original maximum,
+        and none can ever give a larger value. So the bootstrap badly
+        describes how a sample maximum varies, which the undergraduate tier
+        takes up.
+
+    - title: "How many subjects a design needs to reach the 1% level"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [permutation-test, counting, study-design]
+      problem: |
+        A researcher plans a randomised experiment with $k$ subjects in each
+        of two groups and a two-sided permutation test on the gap between
+        the group means. All measurements will be different.
+
+        **(a)** Show that the smallest p-value the design can give is
+        $2/\binom{2k}{k}$.
+
+        **(b)** Find the smallest $k$ for which a p-value of $0.01$ or less is
+        possible, and the smallest $k$ for which $0.05$ or less is possible.
+      hint: |
+        Compute $\binom{2k}{k}$ for $k = 3, 4, 5$.
+      answer: |
+        (b) $k = 5$ (so $10$ subjects) for $0.01$, since $2/252 \approx 0.0079$; $k = 4$ for $0.05$, since $2/70 \approx 0.029$.
+      solution: |
+        **(a)** There are $\binom{2k}{k}$ splits. The largest possible gap
+        comes from the split with the $k$ largest values in one group, and
+        its mirror image gives the same gap with the opposite sign. With
+        equal groups, these two share the largest $|T|$, so at least $2$
+        splits are always as extreme as the most extreme one, and the
+        smallest p-value is $2/\binom{2k}{k}$.
+
+        **(b)** The values are:
+
+        | $k$ | $\binom{2k}{k}$ | Smallest p-value |
+        |---|---|---|
+        | $3$ | $20$ | $0.100$ |
+        | $4$ | $70$ | $0.029$ |
+        | $5$ | $252$ | $0.0079$ |
+
+        A p-value of at most $0.05$ first becomes possible at $k = 4$, and a
+        p-value of at most $0.01$ first becomes possible at $k = 5$, that is,
+        $10$ subjects in total.
+
+        Being *possible* is not the same as being likely: the smallest
+        p-value needs the groups not to overlap at all. A real study plans
+        for more subjects than this minimum.
+
+    - title: "A sign-flip permutation test for paired measurements"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [permutation-test, paired-data, p-value]
+      problem: |
+        Four runners each run a mile once in their usual shoes and once in
+        cushioned shoes, in a random order. The time saved with the cushioned
+        shoes, in
+        seconds, is
+
+        $$3, \quad 5, \quad -1, \quad 4.$$
+
+        If the shoes make no difference, each saving is equally likely to be
+        positive or negative, because which run came out faster is down to
+        chance. So each of the four signs can be flipped, independently,
+        with probability $1/2$.
+
+        **(a)** How many sign patterns are there, and are they equally
+        likely under no difference?
+
+        **(b)** Using the total saving as the statistic, find the one-sided
+        p-value for the alternative that the cushioned shoes save time.
+
+        **(c)** Find the two-sided p-value.
+      hint: |
+        Flipping the signs of a set of savings lowers the total by twice the sum of their sizes.
+      answer: |
+        (a) $2^4 = 16$ equally likely patterns. (b) $2/16 = 0.125$. (c) $4/16 = 0.25$.
+      solution: |
+        **(a)** Each of the four savings can be $+$ or $-$, so there are
+        $2^4 = 16$ sign patterns, each with probability
+        $(1/2)^4 = 1/16$.
+
+        **(b)** The sizes of the savings are $3$, $5$, $1$, and $4$, which add
+        up to $13$. If the savings in a set $A$ are negative and the others
+        positive, the total is $13 - 2 \times (\text{sum of sizes in } A)$. The
+        observed total is $3 + 5 - 1 + 4 = 11$, from $A = \{1\}$. A pattern
+        has total at least $11$ exactly when the sizes in $A$ add up to at
+        most $1$. That leaves $A$ empty (total $13$) or $A = \{1\}$ (total
+        $11$), so the one-sided p-value is
+
+        $$p = \frac{2}{16} = 0.125.$$
+
+        **(c)** By symmetry, totals of $-13$ and $-11$ are equally extreme in
+        the other direction, from $A = \{3, 5, 1, 4\}$ and $A = \{3, 5, 4\}$.
+        That makes $4$ patterns, so the two-sided p-value is
+        $4/16 = 0.25$.
+
+        Three of four runners were faster in the cushioned shoes, but with only
+        four pairs the smallest possible one-sided p-value is
+        $1/16 \approx 0.063$, so this design can never reach the 5% level.
+
+    - title: "Reading a bootstrap standard error from a frequency table"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [bootstrap, standard-error, data-interpretation]
+      problem: |
+        A researcher draws $B = 100$ bootstrap resamples from a sample of
+        heights and records the median of each. The medians, in centimetres,
+        are summarised below.
+
+        | Resample median $x$ | $10$ | $11$ | $12$ | $13$ | $14$ |
+        |---|---|---|---|---|---|
+        | Frequency $f$ | $8$ | $22$ | $40$ | $22$ | $8$ |
+
+        **(a)** Find the mean of the resampled medians and
+        $\operatorname{SE}_{\text{boot}}$, dividing by $B - 1$.
+
+        **(b)** What percentage of the resampled medians lie within $1$ cm of
+        the mean?
+      hint: |
+        Treat the table as grouped data: multiply each squared deviation by its frequency.
+      answer: |
+        (a) The mean is $12$ cm and $\operatorname{SE}_{\text{boot}} = \sqrt{108/99} \approx 1.04$ cm. (b) $84\%$.
+      solution: |
+        **(a)** The mean is
+
+        $$\bar\theta^* = \frac{8(10) + 22(11) + 40(12) + 22(13) + 8(14)}{100} = \frac{1200}{100} = 12.$$
+
+        The squared deviations from $12$ are $4, 1, 0, 1, 4$. Weighting by
+        frequency,
+
+        $$\sum f(x - 12)^2 = 8(4) + 22(1) + 40(0) + 22(1) + 8(4) = 108.$$
+
+        So
+
+        $$\operatorname{SE}_{\text{boot}} = \sqrt{\frac{108}{99}} = \sqrt{1.0909} \approx 1.04 \text{ cm}.$$
+
+        **(b)** The medians within $1$ cm of $12$ are $11$, $12$, and $13$, with
+        frequency $22 + 40 + 22 = 84$ out of $100$, so $84\%$.
+
+        The standard error says a median from a fresh sample of the same
+        size would typically land about $1$ cm from the one you observed.
+        The table is symmetric about $12$, so a shift in either direction is
+        equally likely here.
+
+    - title: "Deciding at the 5% level from a count of extreme splits"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [permutation-test, p-value, significance]
+      problem: |
+        In a randomised experiment with four subjects in each of two groups,
+        $5$ of the $70$ possible splits give a gap at least as extreme, in
+        either direction, as the observed gap. Which statement is correct?
+      choices:
+        - '$p \approx 0.929$, and the result is not significant at the 5% level.'
+        - '$p \approx 0.071$, and the result is significant at the 5% level.'
+        - '$p \approx 0.036$, and the result is significant at the 5% level.'
+        - '$p \approx 0.071$, and the result is not significant at the 5% level.'
+      correct: [D]
+      hint: |
+        The count already covers both directions.
+      answer: "D: $p = 5/70 \\approx 0.071 > 0.05$."
+      solution: |
+        The p-value is the fraction of splits at least as extreme as the one
+        observed:
+
+        $$p = \frac{5}{70} \approx 0.071.$$
+
+        This is above $0.05$, so the result is not significant at the 5%
+        level. That is choice D.
+
+        Choice B compares correctly computed numbers the wrong way. Choice C
+        halves the p-value, as if the count were one-sided, although the
+        question says it already covers both directions. Choice A reports
+        $65/70$, the fraction of splits that are *less* extreme.
+
+    - title: "A permutation test when some measurements are tied"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [permutation-test, ties, p-value]
+      problem: |
+        Six pots of herbs are split at random into two groups of three. Three
+        get a peat-free compost. The numbers of leaves after two weeks are:
+
+        | Group | Leaves |
+        |---|---|
+        | Peat-free compost | $5, \ 7, \ 7$ |
+        | Ordinary compost | $2, \ 3, \ 7$ |
+
+        Three pots have $7$ leaves. Treat the six pots as different objects,
+        so there are still $\binom{6}{3} = 20$ equally likely splits, even
+        though some splits give the same numbers. Find the two-sided
+        permutation p-value for the gap between the group means.
+      hint: |
+        Write the gap in terms of the sum $s$ of the peat-free group, then count splits by choosing pots, not numbers.
+      answer: |
+        $T_{\text{obs}} = 7/3$, and $8$ of the $20$ splits give $|T| \ge 7/3$, so $p = 8/20 = 0.40$.
+      solution: |
+        **Step 1.** The means are $19/3$ and $12/3 = 4$, so
+        $T_{\text{obs}} = 19/3 - 4 = 7/3$.
+
+        **Step 2.** The six counts add up to $31$. If the peat-free group
+        has sum $s$, then $T = (2s - 31)/3$, and $|T| \ge 7/3$ exactly when
+        $|2s - 31| \ge 7$, that is, $s \ge 19$ or $s \le 12$.
+
+        **Step 3.** Count the splits by choosing pots. Call the three pots
+        with $7$ leaves $A$, $B$, and $C$.
+
+        - $s = 21$: all three $7$-leaf pots, $1$ way.
+        - $s = 19$: the $5$-leaf pot and two of $A$, $B$, $C$, in
+          $\binom{3}{2} = 3$ ways.
+        - $s = 10$: the pots with $2$, $3$, and $5$ leaves, $1$ way.
+        - $s = 12$: the pots with $2$ and $3$ leaves and one of $A$, $B$, $C$,
+          in $3$ ways.
+
+        No other group gives $s \ge 19$ or $s \le 12$: the next values are
+        $s = 17$ (the $3$-leaf pot with two $7$s) and $s = 14$ (the $2$-leaf
+        and $5$-leaf pots with one $7$). So $1 + 3 + 1 + 3 = 8$ splits are at
+        least as extreme, and
+
+        $$p = \frac{8}{20} = 0.40.$$
+
+        Ties make several splits give exactly the observed gap. Counting
+        numbers instead of pots would find only $4$ distinct groups and give
+        the wrong p-value.
+
+    - title: "Probability that a resample mean exceeds the sample mean"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [bootstrap, probability, skewness]
+      problem: |
+        A sample of three values is $1, 2, 9$, with mean $4$. A bootstrap
+        resample draws three values from it with replacement. What is the
+        probability that the mean of the resample is greater than $4$?
+      choices:
+        - '$1/2$'
+        - '$10/27$'
+        - '$7/27$'
+        - '$19/27$'
+      correct: [B]
+      hint: |
+        The resample mean exceeds $4$ exactly when the three draws add up to more than $12$; sort the $27$ ordered resamples by how many $9$s they contain.
+      answer: "B: $10/27$."
+      solution: |
+        All $27$ ordered resamples are equally likely. The mean exceeds $4$
+        exactly when the sum of the three draws exceeds $12$. Sort by the
+        number of $9$s drawn:
+
+        - No $9$: the sum is at most $2 + 2 + 2 = 6$. None qualify.
+        - One $9$: the sum is $9 + a + b$ with $a, b \in \{1, 2\}$, which
+          exceeds $12$ only when $a = b = 2$ (sum $13$). The $9$ can sit in
+          any of $3$ positions, so $3$ resamples.
+        - Two $9$s: the sum is at least $19$. There are $3$ positions for the
+          other value and $2$ choices for it, so $6$ resamples.
+        - Three $9$s: $1$ resample.
+
+        That makes $3 + 6 + 1 = 10$ resamples, so the probability is
+        $10/27 \approx 0.37$, choice B.
+
+        Choice A assumes the resample mean is as likely to be above the
+        sample mean as below it, which fails for skewed data like these.
+        Choice C counts only resamples with at least two $9$s and misses
+        $9, 2, 2$. Choice D is the probability of drawing at least one $9$.
+
+    - title: "Why resampling without replacement gives a zero standard error"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [bootstrap, resampling, standard-error]
+      problem: |
+        A student "bootstraps" the mean of the five values $4, 7, 8, 10, 11$
+        by drawing five values *without* replacement, $1000$ times. Every
+        resample gives a mean of $8$, so the student reports a standard
+        error of $0$. Explain why this happened, and what the student should
+        have done.
+      hint: |
+        List what a draw of five values from five, without replacement, can produce.
+      answer: |
+        Drawing five from five without replacement always returns the same five values in some order, so the mean is always $8$. The bootstrap must draw with replacement.
+      solution: |
+        Without replacement, each value can be drawn only once. Drawing
+        five values from a set of five therefore picks every value exactly
+        once, so every resample is the original sample in a different order.
+        The mean of $4, 7, 8, 10, 11$ is $40/5 = 8$, whatever the order, so
+        all $1000$ means are $8$ and their standard deviation is $0$.
+
+        The bootstrap draws *with* replacement: after each draw, the value
+        goes back, so it can be drawn again. Resamples then repeat some
+        values and leave others out, their means vary, and that variation is
+        what estimates the standard error. A reported standard error of
+        exactly $0$ is a sign that the resampling step is wrong.
+
+    - title: "Estimating a permutation p-value from random shuffles"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [randomisation-distribution, p-value, monte-carlo]
+      problem: |
+        A clinic compares two exercise plans with $10$ patients in each
+        group. There are too many splits to list, so the analyst lets a
+        computer shuffle the group labels $2000$ times at random and
+        recompute the gap each time. $36$ of the shuffles give a gap at
+        least as extreme, in either direction, as the observed gap.
+
+        **(a)** How many splits of $20$ patients into two groups of $10$ are
+        there?
+
+        **(b)** Estimate the two-sided p-value and state your conclusion at
+        the 5% level.
+
+        **(c)** Why is a random sample of shuffles good enough here?
+      hint: |
+        Each random shuffle is equally likely to be any of the splits.
+      answer: |
+        (a) $\binom{20}{10} = 184{,}756$. (b) $p \approx 36/2000 = 0.018$, below $0.05$, so the plans appear to differ. (c) The fraction of random shuffles that are extreme estimates the fraction of all splits that are extreme.
+      solution: |
+        **(a)** Choosing $10$ of the $20$ patients for the first plan can be
+        done in
+
+        $$\binom{20}{10} = 184{,}756$$
+
+        ways, far too many to list by hand.
+
+        **(b)** The estimated p-value is the fraction of shuffles at least as
+        extreme as the observed gap:
+
+        $$p \approx \frac{36}{2000} = 0.018.$$
+
+        This is below $0.05$, so the data give evidence at the 5% level that
+        the two plans lead to different results.
+
+        **(c)** Each random shuffle lands on one of the $184{,}756$ splits,
+        each with the same chance. The fraction of shuffles that are extreme
+        is then like the fraction of heads in many coin tosses: it settles
+        close to the true fraction of extreme splits, which is the exact
+        p-value. With $2000$ shuffles the estimate is close enough to tell
+        that $p$ is well below $0.05$; more shuffles would pin it down
+        further, at the cost of computer time only.
