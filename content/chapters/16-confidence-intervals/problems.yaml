@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "A t interval for mean battery run time"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [t-interval, pivot, normal-mean]
       problem: |
         A laboratory runs eight phone batteries of one model until they die and
         records the run times, in hours:
@@ -37,6 +41,10 @@ undergrad:
         because $\sigma$ was estimated from only eight values.
 
     - title: "An asymmetric interval for a filling machine's variance"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [variance-interval, chi-square, asymmetry]
       problem: |
         A bottling plant weighs $n = 12$ bottles from one filling head and finds
         a sample variance of $s^2 = 4.8\ \text{g}^2$. Assume the fill weights are
@@ -67,6 +75,11 @@ undergrad:
         $s^2 \pm$ a margin as if the interval were symmetric.
 
     - title: "Choosing the multiplier for a uniform endpoint interval"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [pivot, uniform, order-statistics]
+      correct: [A]
       problem: |
         Parcels arrive at a depot at uniformly random times in $(0, \theta)$
         minutes after opening, where $\theta > 0$ is unknown. From a random
@@ -106,6 +119,10 @@ undergrad:
         belongs in the upper tail.
   homework:
     - title: "Wald and Wilson intervals for a rare defect"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [wald-interval, wilson-interval, proportion]
       problem: |
         An inspector checks $n = 40$ circuit boards and finds $x = 4$ with a
         soldering defect. Compute the 95% Wald interval and the 95% Wilson
@@ -139,6 +156,10 @@ undergrad:
         of $0.007$ reflects the badly estimated standard error, not the data.
 
     - title: "A one-sided interval for a shifted exponential threshold"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [pivot, shifted-exponential, one-sided-interval]
       problem: |
         A sensor has a dead time $\theta$ before it can register a signal, after
         which the waiting time is exponential. Each response time has density
@@ -169,6 +190,10 @@ undergrad:
         since $\theta$ can never exceed the smallest observation.
 
     - title: "Sample size for a target margin of error"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [sample-size, margin-of-error]
       problem: |
         A dietitian wants to estimate mean daily sodium intake, in milligrams,
         with a 95% confidence interval whose half-width is at most 2 mg. A pilot
@@ -194,6 +219,11 @@ undergrad:
         a half-width of $2.002$, which misses the target.
 
     - title: "Reading tests from a reported confidence interval"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [duality, interpretation, t-interval]
+      correct: [A, B]
       problem: |
         A report states that a 95% confidence interval for the mean commute
         time $\mu$, in minutes, is $(18.2,\ 23.6)$. The interval came from the
@@ -225,6 +255,11 @@ undergrad:
         chapter warns about.
 
     - title: "An interval for a variance when the mean is known"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [variance-interval, chi-square, degrees-of-freedom]
+      correct: [A]
       problem: |
         A calibrated gauge has a known true mean reading $\mu = 50$ on a
         reference block. You take $n = 10$ readings and find
@@ -258,9 +293,767 @@ undergrad:
         replaced by $\bar X$. Choice C uses the 90% critical values. Choice D
         writes the endpoints in the wrong order. The trap is reflexively
         subtracting a degree of freedom when the mean is known.
+
+  practice:
+    - title: "Which quantity is a pivot for a uniform endpoint"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [pivot, uniform, order-statistics]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$
+        with $\theta > 0$ unknown, and let $X_{(n)} = \max_i X_i$. Which of the
+        following is a pivotal quantity for $\theta$?
+      choices:
+        - '$X_{(n)} - \theta$'
+        - '$\theta\, X_{(n)}$'
+        - '$X_{(n)}/\theta$'
+        - '$X_{(n)}$'
+      correct: [C]
+      hint: |
+        A pivot's distribution must be the same for every $\theta$; write $X_i = \theta U_i$ with $U_i \sim \text{Uniform}(0,1)$.
+      answer: |
+        C. $X_{(n)}/\theta$ has distribution function $q^n$ on $[0, 1]$ for every $\theta$.
+      solution: |
+        Write $X_i = \theta U_i$, where $U_1, \dots, U_n$ are i.i.d.
+        $\text{Uniform}(0, 1)$. Then $X_{(n)} = \theta U_{(n)}$, and
+
+        - A: $X_{(n)} - \theta = \theta(U_{(n)} - 1)$ takes values in
+          $(-\theta, 0)$, so its distribution depends on $\theta$.
+        - B: $\theta X_{(n)} = \theta^2 U_{(n)}$ ranges over $(0, \theta^2)$.
+        - C: $X_{(n)}/\theta = U_{(n)}$, with $P(U_{(n)} \le q) = q^n$ on
+          $[0, 1]$. No $\theta$ appears, so C is a pivot.
+        - D: $X_{(n)}$ is a statistic, and its distribution scales with $\theta$.
+
+        Choice D is the common slip of calling a sufficient statistic a
+        pivot. A pivot must involve the parameter, and its distribution must
+        not; $\theta$ is a scale parameter here, so the natural pivot is a
+        ratio, not a difference.
+
+    - title: "The formula for a one-sided upper bound on a normal mean"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [one-sided-interval, normal-mean, z-interval]
+      problem: |
+        Let $X_1, \dots, X_n$ be a random sample from $N(\mu, \sigma^2)$ with
+        $\sigma$ known, and let $z_\alpha$ satisfy $P(Z > z_\alpha) = \alpha$
+        for $Z \sim N(0,1)$. Which interval is a $100(1-\alpha)\%$ confidence
+        interval of the form $(-\infty, U)$ for $\mu$?
+      choices:
+        - '$\left(-\infty,\ \bar X + z_{\alpha/2}\,\sigma/\sqrt n\right)$'
+        - '$\left(-\infty,\ \bar X - z_{\alpha}\,\sigma/\sqrt n\right)$'
+        - '$\left(-\infty,\ \bar X + z_{\alpha}\,\sigma/n\right)$'
+        - '$\left(-\infty,\ \bar X + z_{\alpha}\,\sigma/\sqrt n\right)$'
+      correct: [D]
+      hint: |
+        Start from $P(Z \ge -z_\alpha) = 1 - \alpha$ with $Z = (\bar X - \mu)/(\sigma/\sqrt n)$.
+      answer: |
+        D. $\mu < \bar X + z_\alpha\,\sigma/\sqrt n$ with probability $1 - \alpha$.
+      solution: |
+        The pivot $Z = (\bar X - \mu)/(\sigma/\sqrt n)$ is standard normal.
+        An upper bound on $\mu$ comes from a lower bound on $Z$:
+
+        $$P\left(\frac{\bar X - \mu}{\sigma/\sqrt n} > -z_\alpha\right) = 1 - \alpha \iff P\left(\mu < \bar X + z_\alpha\frac{\sigma}{\sqrt n}\right) = 1 - \alpha$$
+
+        So the interval is D. Choice A splits $\alpha$ between two tails when
+        only one tail is used, so its confidence is $1 - \alpha/2$. Choice B
+        has the sign reversed and covers $\mu$ with probability only
+        $\alpha$. Choice C divides by $n$ instead of $\sqrt n$, which gives
+        the wrong standard error.
+
+    - title: "Upper endpoint of a t interval from summary statistics"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [t-interval, normal-mean]
+      problem: |
+        A random sample of $n = 16$ observations from a normal population
+        with unknown mean and variance gives $\bar x = 24.3$ and $s = 2.4$.
+        Using $t_{15,0.025} = 2.131$, find the upper endpoint of the 95%
+        confidence interval for $\mu$. Give your answer to two decimal places.
+      numeric:
+        value: 25.58
+        tolerance: 0.005
+      hint: |
+        The standard error is $s/\sqrt n$.
+      answer: |
+        The upper endpoint is $24.3 + 2.131 \times 0.6 \approx 25.58$.
+      solution: |
+        With $\sigma$ unknown and a normal population, the pivot is
+        $T = (\bar X - \mu)/(S/\sqrt n) \sim t_{15}$, and the interval is
+        $\bar x \pm t_{15,0.025}\, s/\sqrt n$.
+
+        The standard error is $2.4/\sqrt{16} = 2.4/4 = 0.6$. The half-width
+        is $2.131 \times 0.6 = 1.2786$, so the interval is
+        $(23.0214,\ 25.5786)$, and the upper endpoint is $25.58$.
+
+        Using $z_{0.025} = 1.96$ instead gives $25.476$, an interval that is
+        too short because it ignores the uncertainty in $s$.
+
+    - title: "An interval for a normal standard deviation"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [variance-interval, chi-square, standard-deviation]
+      problem: |
+        A random sample of $n = 15$ from $N(\mu, \sigma^2)$, with both
+        parameters unknown, has sample variance $s^2 = 9$. Using the
+        upper-tail critical values $\chi^2_{14,0.025} = 26.119$ and
+        $\chi^2_{14,0.975} = 5.629$, build the equal-tailed 95% confidence
+        interval for $\sigma$. Enter its upper endpoint to two decimal
+        places.
+      numeric:
+        value: 4.73
+        tolerance: 0.005
+      hint: |
+        Build the interval for $\sigma^2$ first, then take square roots of both endpoints.
+      answer: |
+        $\sigma^2 \in (4.824,\ 22.384)$, so $\sigma \in (2.20,\ 4.73)$; the upper endpoint is $4.73$.
+      solution: |
+        The pivot $(n-1)S^2/\sigma^2 \sim \chi^2_{14}$ gives
+
+        $$P\left(5.629 \le \frac{14 S^2}{\sigma^2} \le 26.119\right) = 0.95 \iff \frac{14 S^2}{26.119} \le \sigma^2 \le \frac{14 S^2}{5.629}$$
+
+        With $14 s^2 = 126$, the interval for $\sigma^2$ is
+        $(126/26.119,\ 126/5.629) = (4.824,\ 22.384)$.
+
+        The square root is increasing, so the event
+        $4.824 \le \sigma^2 \le 22.384$ is the same event as
+        $\sqrt{4.824} \le \sigma \le \sqrt{22.384}$, and the interval for
+        $\sigma$ has the same 95% coverage: $(2.196,\ 4.731)$.
+
+        The upper endpoint is $4.73$. It sits $1.73$ above $s = 3$,
+        while the lower endpoint sits only $0.80$ below. That is the skew of
+        the chi-square pivot carried through the transformation.
+
+    - title: "The Wilson interval when no defects are seen"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [wilson-interval, wald-interval, proportion]
+      problem: |
+        An auditor inspects $n = 25$ invoices and finds no errors, so
+        $x = 0$. Compute the 95% Wald interval and the 95% Wilson interval
+        for the error rate $p$, using $z_{0.025} = 1.96$. Explain what the
+        Wald interval gets wrong here.
+      hint: |
+        With $\hat p = 0$, the Wilson half-width reduces to $\dfrac{z}{1 + z^2/n}\cdot\dfrac{z}{2n}$.
+      answer: |
+        Wald gives the single point $\{0\}$. Wilson gives $(0,\ 0.133)$.
+      solution: |
+        **Wald.** $\hat p = 0$, so $\hat p(1 - \hat p)/n = 0$, the half-width
+        is 0, and the interval is the single point $\{0\}$. It claims 95%
+        confidence that the error rate is exactly zero, from 25 invoices.
+
+        **Wilson.** Here $z^2 = 3.8416$ and $z^2/n = 0.153664$. The centre is
+
+        $$\tilde p = \frac{0 + z^2/(2n)}{1 + z^2/n} = \frac{0.076832}{1.153664} = 0.06660$$
+
+        The half-width is
+
+        $$\frac{1.96}{1.153664}\sqrt{0 + \frac{3.8416}{4 \times 625}} = 1.69893 \times 0.0392 = 0.06660$$
+
+        So the interval is $(0.06660 - 0.06660,\ 0.06660 + 0.06660) = (0,\ 0.1332)$.
+
+        The lower endpoint is exactly 0 because $p = 0$ solves
+        $(\hat p - p)^2 = z^2 p(1-p)/n$ when $\hat p = 0$. The Wald interval
+        fails because it estimates the standard error at $\hat p = 0$, where
+        the estimated standard error vanishes; Wilson keeps the unknown $p$
+        in the standard error and so still reports real uncertainty. The
+        rule of thumb $n\hat p \ge 10$ fails badly here, since $n\hat p = 0$.
+
+    - title: "True statements about exact and approximate intervals"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [exact-coverage, wald-interval, variance-interval, normality]
+      problem: |
+        Select all statements that are true. All intervals are equal-tailed
+        and built from the pivots in this chapter.
+      choices:
+        - 'For a normal sample, the interval $\bar X \pm t_{n-1,\alpha/2}\,S/\sqrt n$ has coverage exactly $1 - \alpha$ for every $n \ge 2$.'
+        - 'For any population with a finite fourth moment, the chi-square interval for $\sigma^2$ has coverage tending to $1 - \alpha$ as $n \to \infty$.'
+        - 'The Wald interval for a binomial proportion can have coverage well below its nominal level.'
+        - 'From the same normal sample, the 99% $t$ interval for $\mu$ contains the 95% $t$ interval.'
+      correct: [A, C, D]
+      hint: |
+        The CLT rescues $\bar X$ from non-normality; ask whether it rescues $S^2$ in the same way.
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is true.** $T = (\bar X - \mu)/(S/\sqrt n)$ has an exact $t_{n-1}$
+        distribution for a normal sample at every $n \ge 2$, so the coverage
+        is exact.
+
+        **B is false.** The asymptotic variance of $S^2$ is
+        $(\mu_4 - \sigma^4)/n$, which equals the $2\sigma^4/n$ the chi-square
+        interval assumes only when the kurtosis is 3. For an exponential
+        population a simulation at $n = 40$ gives coverage about $0.71$ for a
+        nominal 95% interval, and more data does not repair it.
+
+        **C is true.** At $n = 15$ and $p = 0.1$ the exact coverage of the
+        nominal 95% Wald interval is $0.792$.
+
+        **D is true.** Both intervals are centred at $\bar x$, and
+        $t_{n-1,0.005} > t_{n-1,0.025}$, so the 99% half-width is larger.
+
+    - title: "Exact confidence of a doubled-maximum interval"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [pivot, uniform, coverage]
+      problem: |
+        Let $X_1, \dots, X_4$ be a random sample from
+        $\text{Uniform}(0, \theta)$. Find the confidence coefficient of the
+        interval $(X_{(4)},\ 2X_{(4)})$ for $\theta$. Give your answer to four
+        decimal places.
+      numeric:
+        value: 0.9375
+        tolerance: 0.00005
+      hint: |
+        Rewrite the event $X_{(4)} \le \theta \le 2X_{(4)}$ in terms of $Q = X_{(4)}/\theta$.
+      answer: |
+        $1 - 2^{-4} = 0.9375$.
+      solution: |
+        With $Q = X_{(4)}/\theta$, $P(Q \le q) = q^4$ on $[0, 1]$. The
+        interval covers $\theta$ exactly when $X_{(4)} \le \theta$, which
+        always holds, and $\theta \le 2X_{(4)}$, which is $Q \ge 1/2$. So the
+        coverage is
+
+        $$P(Q \ge 1/2) = 1 - (1/2)^4 = 1 - 0.0625 = 0.9375$$
+
+        The coverage is the same for every $\theta$, which is what makes it a
+        confidence coefficient rather than a function to be minimised.
+
+    - title: "An interval for an exponential failure rate and a reliability"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [pivot, exponential, chi-square, transformation]
+      problem: |
+        The lifetimes, in years, of $n = 6$ pumps are independent
+        exponential with rate $\lambda$, so $f(x) = \lambda e^{-\lambda x}$
+        for $x > 0$. Their total lifetime is $\sum x_i = 30$ years.
+
+        1. Show that $2\lambda \sum X_i \sim \chi^2_{12}$.
+        2. Build a 90% equal-tailed confidence interval for $\lambda$, using
+           $\chi^2_{12,0.05} = 21.026$ and $\chi^2_{12,0.95} = 5.226$.
+        3. Deduce a 90% interval for the probability $e^{-2\lambda}$ that a
+           pump lasts more than two years.
+      hint: |
+        Find the moment generating function of $2\lambda X_1$ and compare it with that of $\chi^2_2$.
+      answer: |
+        $\lambda \in (0.0871,\ 0.3504)$ per year, and $P(X > 2) \in (0.496,\ 0.840)$.
+      solution: |
+        **Part 1.** $2\lambda X_1$ has mgf
+        $\mathbb{E}[e^{t \cdot 2\lambda X_1}] = \lambda/(\lambda - 2\lambda t) = (1 - 2t)^{-1}$
+        for $t < 1/2$, the mgf of $\chi^2_2$. The six terms are independent,
+        so $2\lambda \sum X_i$ has mgf $(1 - 2t)^{-6}$, which is $\chi^2_{12}$.
+        Its distribution is free of $\lambda$, so it is a pivot.
+
+        **Part 2.**
+
+        $$P\left(5.226 \le 2\lambda \sum X_i \le 21.026\right) = 0.90 \iff \frac{5.226}{2\sum X_i} \le \lambda \le \frac{21.026}{2\sum X_i}$$
+
+        With $2\sum x_i = 60$, the interval is
+        $(5.226/60,\ 21.026/60) = (0.0871,\ 0.3504)$. The point estimate
+        $\hat\lambda = 6/30 = 0.2$ lies inside, nearer the lower end.
+
+        **Part 3.** $g(\lambda) = e^{-2\lambda}$ is strictly decreasing, so
+        $0.0871 \le \lambda \le 0.3504$ is the same event as
+        $e^{-0.7008} \le e^{-2\lambda} \le e^{-0.1742}$. The interval
+        $(0.496,\ 0.840)$ therefore has the same 90% coverage. The endpoints
+        swap places because $g$ is decreasing.
+
+    - title: "Inverting the Poisson pivot without plugging in the estimate"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [poisson, asymptotic-pivot, wilson-interval]
+      problem: |
+        The number of calls reaching a help desk per minute is Poisson with
+        mean $\lambda$. Over $n = 40$ independent minutes the mean count is
+        $\bar x = 2.5$.
+
+        1. Use the approximate pivot $(\bar X - \lambda)/\sqrt{\lambda/n}$,
+           which is close to $N(0,1)$ for large $n$, and solve
+           $|\bar X - \lambda| \le 1.96\sqrt{\lambda/n}$ for $\lambda$
+           directly, as the Wilson interval does for a proportion.
+        2. Compare the result with the plug-in interval
+           $\bar x \pm 1.96\sqrt{\bar x/n}$.
+      hint: |
+        Square both sides to get a quadratic inequality in $\lambda$.
+      answer: |
+        The inverted interval is $(2.056,\ 3.040)$. The plug-in interval is $(2.010,\ 2.990)$, symmetric about $2.5$.
+      solution: |
+        **Part 1.** Squaring, $(\bar x - \lambda)^2 \le z^2\lambda/n$ with
+        $z^2/n = 3.8416/40 = 0.09604$:
+
+        $$\lambda^2 - \left(2\bar x + \frac{z^2}{n}\right)\lambda + \bar x^2 \le 0 \iff \lambda^2 - 5.09604\,\lambda + 6.25 \le 0$$
+
+        The discriminant is $5.09604^2 - 4 \times 6.25 = 25.96962 - 25 = 0.96962$,
+        with square root $0.98469$. The roots are
+
+        $$\lambda = \frac{5.09604 \pm 0.98469}{2} = 2.0557 \text{ and } 3.0404$$
+
+        The quadratic has positive leading coefficient, so it is negative
+        between its roots, and the interval is $(2.056,\ 3.040)$.
+
+        **Part 2.** The plug-in interval is
+        $2.5 \pm 1.96\sqrt{2.5/40} = 2.5 \pm 1.96 \times 0.25 = (2.01,\ 2.99)$.
+
+        The inverted interval is shifted right and slightly wider, $0.985$
+        against $0.980$. Its centre, $2.548$, is pulled away from 0 in the same way the
+        Wilson centre is pulled towards 1/2. It is the better choice when
+        $\lambda$ is small, since the plug-in interval can then have a
+        negative lower endpoint, while the inverted one never does.
+
+    - title: "What a reported interval says about nearby tests"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [duality, t-interval, hypothesis-test]
+      problem: |
+        A one-sample $t$ procedure on a normal sample of unstated size gives
+        the 90% confidence interval $(4.2,\ 7.8)$ for $\mu$. Which statement
+        must be true?
+      choices:
+        - 'The two-sided $t$ test of $H_0: \mu = 5$ at level $0.10$ rejects $H_0$.'
+        - 'The two-sided $t$ test of $H_0: \mu = 8$ at level $0.10$ rejects $H_0$.'
+        - 'The two-sided $t$ test of $H_0: \mu = 7.5$ at level $0.05$ rejects $H_0$.'
+        - 'The two-sided $t$ test of $H_0: \mu = 8.3$ at level $0.05$ rejects $H_0$.'
+      correct: [B]
+      hint: |
+        The 95% interval has the same centre as the 90% one and is wider; ask how much wider it must be.
+      answer: |
+        B. The value 8 lies outside the 90% interval.
+      solution: |
+        The two-sided level-$\alpha$ test rejects $\mu_0$ exactly when
+        $\mu_0$ lies outside the $1 - \alpha$ interval from the same pivot.
+
+        **A** is false: 5 is inside, so the test does not reject.
+
+        **B** is true: 8 is outside $(4.2,\ 7.8)$.
+
+        **C** is false. The 95% interval has the same centre, 6, and a larger
+        multiplier, so it contains $(4.2,\ 7.8)$ and in particular 7.5. The
+        test does not reject.
+
+        **D** is not determined. The 95% half-width is
+        $1.8 \times t_{n-1,0.025}/t_{n-1,0.05}$, and the 95% interval reaches
+        8.3 exactly when that ratio is at least $2.3/1.8 = 1.278$. The ratio is $1.302$ for 4
+        degrees of freedom and $1.276$ for 5, so the answer depends on
+        $n$, which is not given.
+
+    - title: "Find the error in a chi-square interval for a variance"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [variance-interval, chi-square, error-analysis]
+      problem: |
+        From $n = 8$ normal observations, a student finds
+        $\sum (x_i - \bar x)^2 = 28$ and writes the following.
+
+        "The sample variance is $s^2 = 28/8 = 3.5$. Since
+        $(n-1)S^2/\sigma^2 \sim \chi^2_7$, the 95% interval for $\sigma^2$
+        is $(7 \times 3.5/16.013,\ 7 \times 3.5/1.690) = (1.530,\ 14.497)$."
+
+        Here $\chi^2_{7,0.025} = 16.013$ and $\chi^2_{7,0.975} = 1.690$. Find
+        the error, and give the correct interval.
+      hint: |
+        Check which divisor the $S^2$ in the pivot uses.
+      answer: |
+        The student divided by $n$ but used the pivot for $S^2$ with divisor $n - 1$. The correct interval is $(1.749,\ 16.568)$.
+      solution: |
+        The pivot $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ uses
+        $S^2 = \sum(X_i - \bar X)^2/(n-1)$, so $(n-1)S^2$ is the sum of
+        squares itself, 28. The student's $s^2 = 3.5$ divides by $n = 8$, and
+        multiplying it by $n - 1 = 7$ gives $24.5$, not 28.
+
+        The correct interval is
+
+        $$\left(\frac{28}{16.013},\ \frac{28}{1.690}\right) = (1.749,\ 16.568)$$
+
+        The student's interval is shifted down by the factor $7/8$ at both
+        ends, so its true coverage is $P(1.690 \times 8/7 \le \chi^2_7 \le 16.013 \times 8/7)$,
+        not 95%. The safest habit is to write the pivot with the sum of
+        squares, $\sum(X_i - \bar X)^2/\sigma^2 \sim \chi^2_{n-1}$, which
+        leaves no divisor to get wrong.
+
+    - title: "Exact coverage of the Wald interval at a fair coin"
+      type: nat
+      difficulty: 3
+      style: gate
+      topics: [wald-interval, exact-coverage, binomial]
+      problem: |
+        Let $X \sim \text{Binomial}(10, p)$ and consider the nominal 95% Wald
+        interval $\hat p \pm 1.96\sqrt{\hat p(1 - \hat p)/10}$ with
+        $\hat p = X/10$. Find its exact coverage probability at $p = 0.5$.
+        Give your answer to three decimal places.
+      numeric:
+        value: 0.891
+        tolerance: 0.0005
+      hint: |
+        Find which of the 11 possible counts give an interval containing 0.5, then add their binomial probabilities.
+      answer: |
+        Coverage is $P(3 \le X \le 7) = 912/1024 \approx 0.891$.
+      solution: |
+        The interval from $X = k$ is $k/10 \pm 1.96\sqrt{(k/10)(1 - k/10)/10}$.
+        By symmetry about $k = 5$, check $k \le 5$:
+
+        - $k = 2$: $0.2 \pm 1.96 \times 0.1265 = (-0.048,\ 0.448)$, which
+          misses 0.5.
+        - $k = 3$: $0.3 \pm 1.96 \times 0.1449 = (0.016,\ 0.584)$, which
+          contains 0.5.
+        - $k = 0$ and $k = 1$ give intervals ending at $0$ and $0.286$, which
+          miss.
+
+        So the interval covers exactly when $3 \le X \le 7$. At $p = 0.5$,
+
+        $$P(3 \le X \le 7) = \frac{120 + 210 + 252 + 210 + 120}{1024} = \frac{912}{1024} = 0.890625$$
+
+        The coverage is $0.891$, below the nominal $0.95$ even at $p = 0.5$,
+        the value most favourable to the normal approximation. The loss comes
+        from the counts 2 and 8, each with probability $45/1024$, whose
+        intervals stop short of 0.5.
+
+    - title: "Sample size for a proportion with a planning value"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [sample-size, proportion, margin-of-error]
+      problem: |
+        A health survey wants a 95% Wald interval for the proportion $p$ of
+        adults who smoke, with half-width at most $0.02$. An earlier survey
+        suggests $p \approx 0.3$. Using $z_{0.025} = 1.96$ and the planning
+        value $0.3$, find the smallest sample size that meets the target.
+        Enter a whole number.
+      numeric:
+        value: 2017
+        tolerance: 0.5
+      hint: |
+        Solve $1.96\sqrt{0.3 \times 0.7/n} \le 0.02$ for $n$ and round up.
+      answer: |
+        $n = 2017$. Without the planning value, the cautious choice $p = 0.5$ would need $2401$.
+      solution: |
+        The half-width condition is
+
+        $$1.96\sqrt{\frac{0.21}{n}} \le 0.02 \iff n \ge \frac{1.96^2 \times 0.21}{0.02^2} = \frac{3.8416 \times 0.21}{0.0004} = 2016.84$$
+
+        Rounding up gives $n = 2017$. Rounding down to 2016 misses the target
+        by a hair.
+
+        Since $p(1 - p) \le 1/4$, the planning value $p = 0.5$ gives the
+        largest requirement, $3.8416 \times 0.25/0.0004 = 2401$. If the true
+        $p$ is far from 0.3, for example 0.45, the sample of 2017 gives a
+        half-width of $1.96\sqrt{0.2475/2017} = 0.0217$, a little above
+        target, which is the risk a planning value carries.
+
+    - title: "Joint coverage of two intervals"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [simultaneous-coverage, bonferroni, independence]
+      problem: |
+        Let $C_1$ be a $1 - \alpha_1$ confidence interval for $\theta_1$ and
+        $C_2$ a $1 - \alpha_2$ confidence interval for $\theta_2$, built from
+        the same data.
+
+        1. Prove that $P(\theta_1 \in C_1 \text{ and } \theta_2 \in C_2) \ge 1 - \alpha_1 - \alpha_2$.
+        2. Prove that if $C_1$ and $C_2$ are built from independent samples,
+           the joint coverage is $(1 - \alpha_1)(1 - \alpha_2)$ when each
+           coverage is exact.
+        3. How would you choose $\alpha_1 = \alpha_2$ to guarantee joint
+           coverage of at least 95% in part 1?
+      hint: |
+        Bound the probability that at least one interval misses by the sum of the two miss probabilities.
+      answer: |
+        Part 1 follows from the union bound, part 2 from independence, and part 3 needs $\alpha_1 = \alpha_2 = 0.025$, so two 97.5% intervals.
+      solution: |
+        **Part 1.** Let $M_j$ be the event that $C_j$ misses $\theta_j$, so
+        $P(M_j) \le \alpha_j$. The joint event fails exactly when $M_1$ or
+        $M_2$ happens, and
+
+        $$P(M_1 \cup M_2) \le P(M_1) + P(M_2) \le \alpha_1 + \alpha_2$$
+
+        so the joint coverage is at least $1 - \alpha_1 - \alpha_2$.
+
+        **Part 2.** If $C_1$ is a function of one sample and $C_2$ of an
+        independent sample, the events $\{\theta_1 \in C_1\}$ and
+        $\{\theta_2 \in C_2\}$ are independent, so the joint coverage is the
+        product $(1 - \alpha_1)(1 - \alpha_2)$.
+
+        **Part 3.** Set $\alpha_1 + \alpha_2 = 0.05$, so each is $0.025$ and
+        each interval is at the 97.5% level.
+
+        Two separate 95% intervals guarantee only 90% joint coverage in
+        general, and have $0.95^2 = 0.9025$ under independence. Reporting
+        several 95% intervals and reading them together as a 95% statement is
+        the error this problem guards against.
+
+    - title: "The Wilson interval never leaves the unit interval"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [wilson-interval, proportion, quadratic]
+      problem: |
+        For $n \ge 1$, $z > 0$, and an observed $\hat p \in [0, 1]$, the
+        Wilson interval is the set of $p$ satisfying
+        $g(p) = (\hat p - p)^2 - \dfrac{z^2}{n}p(1-p) \le 0$.
+
+        1. Show that the Wilson centre is a weighted average of $\hat p$ and
+           $1/2$, and find the weights.
+        2. Prove that the Wilson interval always lies inside $[0, 1]$ and
+           always contains $\hat p$.
+        3. Show by example that the Wald interval can extend below 0.
+      hint: |
+        Evaluate the quadratic $g$ at $0$, $1$, and $\hat p$.
+      answer: |
+        The centre is $\frac{n}{n+z^2}\hat p + \frac{z^2}{n+z^2}\cdot\frac12$. Since $g(0), g(1) \ge 0 \ge g(\hat p)$ and $g$ opens upwards, both roots lie in $[0,1]$ around $\hat p$.
+      solution: |
+        **Part 1.** Expanding, with $k = z^2/n$,
+
+        $$g(p) = (1 + k)p^2 - (2\hat p + k)p + \hat p^2$$
+
+        The midpoint of the roots is
+
+        $$\frac{2\hat p + k}{2(1 + k)} = \frac{\hat p + z^2/(2n)}{1 + z^2/n} = \frac{n}{n + z^2}\,\hat p + \frac{z^2}{n + z^2}\cdot\frac12$$
+
+        The weights $n/(n + z^2)$ and $z^2/(n + z^2)$ are positive and sum
+        to 1, so the centre lies between $\hat p$ and $1/2$.
+
+        **Part 2.** The leading coefficient $1 + k$ is positive, so $g$ is
+        a parabola opening upwards, and the set $\{g \le 0\}$ is the closed
+        interval between its roots. The values at three points are
+
+        $$g(0) = \hat p^2 \ge 0, \qquad g(1) = (1 - \hat p)^2 \ge 0, \qquad g(\hat p) = -k\,\hat p(1 - \hat p) \le 0$$
+
+        Because $g(\hat p) \le 0$, $g$ has real roots $r_1 \le r_2$ and
+        $r_1 \le \hat p \le r_2$, so $\hat p$ lies in the interval.
+
+        Suppose $r_1 < 0$. Since $r_1 < 0 \le \hat p \le r_2$, the point 0
+        lies in $[r_1, r_2]$, so $g(0) \le 0$. With $g(0) = \hat p^2 \ge 0$
+        this forces $\hat p = 0$. Then
+        $g(p) = (1 + k)p^2 - kp = p\big((1 + k)p - k\big)$, whose roots are
+        $0$ and $k/(1 + k)$, both non-negative. This contradicts $r_1 < 0$,
+        so $r_1 \ge 0$.
+
+        The same argument with $1 - p$ in place of $p$, using
+        $g(1) = (1 - \hat p)^2$, shows $r_2 \le 1$.
+
+        **Part 3.** For $n = 20$ and $x = 1$, the Wald interval is
+        $0.05 \pm 1.96\sqrt{0.05 \times 0.95/20} = 0.05 \pm 0.0955$, with
+        lower endpoint $-0.0455$, an impossible value for a proportion.
+
+    - title: "A lower confidence bound and a manufacturer's claim"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [one-sided-interval, duality, z-interval]
+      problem: |
+        A manufacturer claims its LED bulbs last at least 1480 hours on
+        average. Lifetimes are normal with known $\sigma = 100$ hours. A
+        random sample of $n = 25$ bulbs has mean $\bar x = 1500$ hours.
+
+        1. Build a 95% lower confidence bound for $\mu$, using
+           $z_{0.05} = 1.645$.
+        2. A consumer group tests $H_0: \mu = 1480$ against
+           $H_1: \mu < 1480$ at level $0.05$. Which one-sided confidence bound
+           is this test equivalent to? Use that bound to decide the test.
+        3. Why is $z_{0.025} = 1.96$ the wrong multiplier in part 1?
+      hint: |
+        Write down when the test rejects $\mu_0$, and solve that inequality for $\mu_0$ instead of $\bar x$.
+      answer: |
+        The lower bound is $\mu \ge 1467.1$ hours. The test against $\mu < 1480$ matches the upper bound $\mu \le 1532.9$; 1480 lies below it, so the test does not reject.
+      solution: |
+        **Part 1.** $P\big((\bar X - \mu)/(\sigma/\sqrt n) \le 1.645\big) = 0.95$,
+        so $\mu \ge \bar X - 1.645\,\sigma/\sqrt n$ with probability 0.95.
+        Here $\sigma/\sqrt n = 100/5 = 20$, and the bound is
+        $1500 - 1.645 \times 20 = 1500 - 32.9 = 1467.1$ hours.
+
+        **Part 2.** The level-$0.05$ test of $H_0: \mu = \mu_0$ against
+        $\mu < \mu_0$ rejects when $\bar x < \mu_0 - 32.9$, that is, when
+        $\mu_0 > \bar x + 32.9$. So the values it does not reject form the set
+        $\{\mu_0 \le \bar x + 32.9\}$, which is the 95% **upper** bound
+        $\mu \le 1532.9$, not the lower bound from part 1. The value 1480 lies
+        below 1532.9, so the test does not reject. As a check,
+        $\bar x = 1500$ is not below $1480 - 32.9 = 1447.1$.
+
+        The trap is to compare 1480 with the lower bound. The lower bound
+        matches the test against $\mu > \mu_0$, the direction that would
+        support the manufacturer rather than challenge it.
+
+        **Part 3.** The multiplier 1.96 puts $0.025$ in each of two tails.
+        A one-sided bound uses one tail, so all of $\alpha = 0.05$ goes
+        there. Using 1.96 gives the bound $1460.8$, which is a 97.5% bound,
+        not a 95% one.
+
+    - title: "Which of these quantities are pivots"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [pivot, scale-family, location-family]
+      problem: |
+        In each case $X_1, \dots, X_n$ is a random sample, $n \ge 2$. Select
+        all quantities that are pivotal for the stated parameter.
+      choices:
+        - '$\bar X - \lambda$, for a Poisson distribution with mean $\lambda$.'
+        - '$\bar X/\theta$, for an exponential distribution with mean $\theta$.'
+        - '$(\bar X - \mu)/S$, for $N(\mu, \sigma^2)$ with both parameters unknown.'
+        - '$X_{(1)} - \theta$, for the density $e^{-(x - \theta)}$ on $x > \theta$.'
+      correct: [B, C, D]
+      hint: |
+        Write each observation as a location or scale transformation of a variable whose distribution has no parameter.
+      answer: |
+        B, C, and D.
+      solution: |
+        **A is not.** $\bar X - \lambda$ has mean 0 but variance $\lambda/n$,
+        which depends on $\lambda$. The Poisson family is neither a location
+        nor a scale family, so no exact pivot of this simple kind exists.
+
+        **B is a pivot.** Write $X_i = \theta E_i$ with $E_i$ standard
+        exponential. Then $\bar X/\theta = \bar E$, which has a gamma
+        distribution with shape $n$ and rate $n$, free of $\theta$.
+
+        **C is a pivot.** $\sqrt n(\bar X - \mu)/S \sim t_{n-1}$ for every
+        $(\mu, \sigma)$, and $(\bar X - \mu)/S$ is that variable divided by
+        $\sqrt n$.
+
+        **D is a pivot.** Write $X_i = \theta + E_i$. Then
+        $X_{(1)} - \theta = \min_i E_i$, which is exponential with rate $n$
+        for every $\theta$.
+
+    - title: "Interpreting a coverage simulation"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [coverage, simulation, normality, wald-interval]
+      problem: |
+        A class estimates the long-run coverage of seven nominal 95%
+        procedures. Rows 1, 2, 6, and 7 are exact calculations; rows 3, 4,
+        and 5 come from 200,000 simulated samples each, so they carry a
+        simulation error of about $\pm 0.001$. The table shows the results.
+
+        | Row | Procedure | Population | $n$ | Coverage |
+        |---|---|---|---|---|
+        | 1 | $\bar x \pm t_{n-1,0.025}\,s/\sqrt n$ | Normal | 5 | 0.950 |
+        | 2 | $\bar x \pm 1.96\,s/\sqrt n$ | Normal | 5 | 0.878 |
+        | 3 | $\bar x \pm t_{n-1,0.025}\,s/\sqrt n$ | Exponential | 5 | 0.882 |
+        | 4 | $\bar x \pm t_{n-1,0.025}\,s/\sqrt n$ | Exponential | 40 | 0.931 |
+        | 5 | Chi-square interval for $\sigma^2$ | Exponential | 40 | 0.708 |
+        | 6 | Wald interval | Bernoulli, $p = 0.1$ | 15 | 0.792 |
+        | 7 | Wilson interval | Bernoulli, $p = 0.1$ | 15 | 0.944 |
+
+        For each pair of rows (1, 2), (3, 4), (4, 5), and (6, 7), say what
+        the comparison shows, and name the cause: a wrong formula or a failed
+        assumption.
+      hint: |
+        Ask for each row whether the pivot's claimed distribution is exact, approximate, or wrong for that population.
+      answer: |
+        Row 2 uses the wrong multiplier; rows 3 to 5 show normality failing, rescued by the CLT for the mean but not for the variance; row 6 shows the Wald approximation failing where Wilson holds up.
+      solution: |
+        **Rows 1 and 2: a wrong formula.** Both samples are normal. With
+        $\sigma$ estimated, the pivot is $t_4$, not $N(0,1)$. Using 1.96
+        gives coverage $P(|T_4| \le 1.96) = 0.878$, a loss that no
+        assumption failure explains.
+
+        **Rows 3 and 4: a failed assumption, repaired by sample size.** The
+        $t$ pivot is exact only for normal data. For skewed exponential data
+        at $n = 5$ it covers only 88% of the time. At $n = 40$ the CLT pushes
+        the coverage up to 93%, and it keeps approaching 95% as $n$ grows.
+
+        **Rows 4 and 5: the CLT helps the mean, not the variance.** The same
+        exponential samples of 40 give a variance interval with coverage
+        about 71%. The chi-square interval assumes $\operatorname{Var}(S^2) \approx 2\sigma^4/n$,
+        but for the exponential $\operatorname{Var}(S^2) \approx 8\sigma^4/n$,
+        so the interval is about half as wide as it should be, and a larger
+        $n$ does not fix it.
+
+        **Rows 6 and 7: an approximation failing.** With $np = 1.5$, far
+        below the rule of thumb of 10, the normal approximation and the plug-in standard error
+        both fail, and the Wald interval covers only 79% of the time. The
+        Wilson interval, which keeps $p$ in the standard error, reaches 94%
+        at the same $n$.
+
+    - title: "Choosing the right chi-square interval for a variance"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [variance-interval, chi-square, degrees-of-freedom]
+      problem: |
+        A random sample of $n = 10$ from $N(\mu, \sigma^2)$, both unknown,
+        has $s^2 = 5$. Which is the equal-tailed 90% confidence interval for
+        $\sigma^2$? Use $\chi^2_{9,0.05} = 16.919$, $\chi^2_{9,0.95} = 3.325$,
+        $\chi^2_{10,0.05} = 18.307$, and $\chi^2_{10,0.95} = 3.940$.
+      choices:
+        - '$(2.660,\ 13.534)$'
+        - '$(2.458,\ 11.421)$'
+        - '$(2.955,\ 15.038)$'
+        - '$(1.123,\ 8.877)$'
+      correct: [A]
+      hint: |
+        The pivot is $(n-1)S^2/\sigma^2$, and it has $n - 1$ degrees of freedom when $\mu$ is estimated.
+      answer: |
+        A. $(45/16.919,\ 45/3.325) = (2.660,\ 13.534)$.
+      solution: |
+        $(n-1)s^2 = 9 \times 5 = 45$, and the pivot is $\chi^2_9$, so the
+        interval is $(45/16.919,\ 45/3.325) = (2.660,\ 13.534)$.
+
+        Each distractor is a common slip:
+
+        - C uses $n s^2 = 50$ in place of $(n-1)s^2$.
+        - B uses 10 degrees of freedom, which is right only when $\mu$ is
+          known and the sum of squares is taken about $\mu$.
+        - D is the symmetric normal-approximation interval
+          $s^2 \pm 1.645\,s^2\sqrt{2/(n-1)}$, which ignores the skew of the
+          chi-square pivot.
+
+    - title: "Coverage of a naive interval for clustered data"
+      type: nat
+      difficulty: 3
+      style: applied
+      topics: [independence, coverage, design-effect]
+      problem: |
+        A survey measures $n = 50$ pupils: 5 pupils from each of 10 classes.
+        Scores have variance $\sigma^2$, pupils in different classes are
+        independent, and any two pupils in the same class have correlation
+        $\rho = 0.2$. An analyst ignores the clustering and reports
+        $\bar x \pm 1.96\,\sigma/\sqrt{50}$ as a 95% interval for the mean
+        $\mu$. Assuming $\bar X$ is normal, find the true coverage of this
+        interval. Give your answer to three decimal places.
+      numeric:
+        value: 0.856
+        tolerance: 0.0005
+      hint: |
+        Compute $\operatorname{Var}(\bar X)$ by summing all the covariances within a class.
+      answer: |
+        $\operatorname{Var}(\bar X) = 1.8\,\sigma^2/50$, so the coverage is $2\Phi(1.96/\sqrt{1.8}) - 1 \approx 0.856$.
+      solution: |
+        Within a class of $m = 5$, the sum of scores has variance
+        $m\sigma^2 + m(m-1)\rho\sigma^2 = 5\sigma^2 + 20 \times 0.2\,\sigma^2 = 9\sigma^2$.
+        Classes are independent, so the total over 10 classes has variance
+        $90\sigma^2$, and
+
+        $$\operatorname{Var}(\bar X) = \frac{90\sigma^2}{50^2} = \frac{\sigma^2}{50}\,\big(1 + (m-1)\rho\big) = 1.8\,\frac{\sigma^2}{50}$$
+
+        The interval covers when $|\bar X - \mu| \le 1.96\,\sigma/\sqrt{50}$.
+        Dividing by the true standard deviation $\sqrt{1.8}\,\sigma/\sqrt{50}$,
+        this is $|Z| \le 1.96/\sqrt{1.8} = 1.4609$, so the coverage is
+
+        $$2\Phi(1.4609) - 1 = 0.856$$
+
+        The factor $1 + (m-1)\rho = 1.8$ is the design effect. The interval
+        should be $\sqrt{1.8} = 1.34$ times as wide. With $\rho = 0$ the
+        naive interval is exact, and the loss grows with both the cluster
+        size and the correlation.
 postgrad:
   classwork:
     - title: "The shortest interval for a uniform endpoint"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [shortest-interval, uniform, pivot]
       problem: |
         Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$
         and let $Q = X_{(n)}/\theta$.
@@ -302,6 +1095,10 @@ postgrad:
         waste about 28% more length.
 
     - title: "Equal density at the endpoints gives the shortest pivot interval"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [shortest-interval, unimodal, normal-mean]
       problem: |
         Let $f$ be a unimodal density with mode $x^\ast$. Suppose $[a, b]$
         satisfies $\int_a^b f(x)\,dx = 1 - \alpha$, $f(a) = f(b) > 0$, and
@@ -347,6 +1144,10 @@ postgrad:
         proportional to $b - a$, as for a variance, the optimal condition changes.
 
     - title: "Inverting an exact test for an exponential mean"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [test-inversion, exponential, chi-square]
       problem: |
         Lifetimes $X_1, \dots, X_n$ of a component are independent exponential
         with mean $\theta$. For each $\theta_0$, consider the equal-tailed
@@ -389,6 +1190,11 @@ postgrad:
         inverted test family separately.
   homework:
     - title: "The exact coverage of the Wald interval at a small proportion"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [wald-interval, exact-coverage, binomial]
+      correct: [A]
       problem: |
         Let $X \sim \text{Binomial}(20, p)$ and consider the nominal 95% Wald
         interval $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/20}$ with
@@ -425,6 +1231,10 @@ postgrad:
         see how far below nominal the interval falls.
 
     - title: "Pivots in any location-scale family"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [location-scale, pivot, cauchy]
       problem: |
         Let $X_1, \dots, X_n$, $n \ge 2$, be a random sample from a
         location-scale family with density $\sigma^{-1} f((x - \mu)/\sigma)$,
@@ -465,6 +1275,10 @@ postgrad:
         shorter exact interval.
 
     - title: "Conditional coverage for a unit-width uniform"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [conditional-coverage, uniform, ancillary]
       problem: |
         Let $X_1, \dots, X_n$ be a random sample from
         $\text{Uniform}(\theta, \theta + 1)$, and let $R = X_{(n)} - X_{(1)}$.
@@ -509,6 +1323,10 @@ postgrad:
         the sample in hand.
 
     - title: "The shortest chi-square interval for a normal variance"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [shortest-interval, chi-square, variance-interval]
       problem: |
         For a normal sample of size $n$, consider intervals
         $\left((n-1)S^2/b,\ (n-1)S^2/a\right)$ with $F(b) - F(a) = 1 - \alpha$,
@@ -544,6 +1362,11 @@ postgrad:
         which is the upper tail for $\sigma^2$.
 
     - title: "Comparing two exact intervals for a uniform endpoint"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [uniform, test-inversion, expected-length]
+      correct: [A, B, C]
       problem: |
         Let $X_1, \dots, X_n$ be a random sample from $\text{Uniform}(0, \theta)$,
         and fix $0 < \alpha < 1$. Interval 1 is
@@ -583,3 +1406,1800 @@ postgrad:
 
         Both intervals are exact, so coverage alone cannot choose between them;
         length, and its link to the power of the inverted test, does.
+
+  practice:
+    - title: "A confidence set defines a family of level-alpha tests"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [test-inversion, duality, coverage]
+      problem: |
+        Let $C(X)$ be a confidence set for $\theta$ with
+        $P_\theta(\theta \in C(X)) \ge 1 - \alpha$ for every $\theta \in \Theta$.
+        For each $\theta_0$, define $A(\theta_0) = \{x : \theta_0 \in C(x)\}$
+        and the test that rejects $H_0: \theta = \theta_0$ when
+        $X \notin A(\theta_0)$. Prove that every test in this family has level
+        $\alpha$. When is the size exactly $\alpha$?
+      hint: |
+        Write the rejection probability under $\theta_0$ in terms of the event $\theta_0 \notin C(X)$.
+      answer: |
+        $P_{\theta_0}(X \notin A(\theta_0)) = P_{\theta_0}(\theta_0 \notin C(X)) \le \alpha$. The size is exactly $\alpha$ when the coverage at $\theta_0$ is exactly $1 - \alpha$.
+      solution: |
+        Fix $\theta_0$. By the definition of $A(\theta_0)$, the events
+        $\{X \in A(\theta_0)\}$ and $\{\theta_0 \in C(X)\}$ are the same event.
+        So the probability of rejecting a true $H_0$ is
+
+        $$P_{\theta_0}\big(X \notin A(\theta_0)\big) = P_{\theta_0}\big(\theta_0 \notin C(X)\big) = 1 - P_{\theta_0}\big(\theta_0 \in C(X)\big) \le 1 - (1 - \alpha) = \alpha$$
+
+        The null is the single point $\theta_0$, so this rejection probability
+        is the size, and the test has level $\alpha$. The size equals $\alpha$
+        exactly when $P_{\theta_0}(\theta_0 \in C(X)) = 1 - \alpha$. A
+        conservative set, such as one built from discrete data, gives
+        conservative tests.
+
+        This is the converse of the inversion theorem in the chapter, and the
+        proof is the same identity of events read in the other direction.
+        Measurability of $A(\theta_0)$ is part of what it means for $C$ to be
+        a confidence set, since its coverage must be defined.
+
+    - title: "How often a uniformly most accurate bound covers a false value"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [uniformly-most-accurate, one-sided-interval, power]
+      problem: |
+        Let $X_1, \dots, X_{25}$ be i.i.d. $N(\mu, 10^2)$. The UMP level-$0.05$
+        test of $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$ rejects when
+        $\bar X > \mu_0 + z_{0.05}\cdot 10/5$, with $z_{0.05} = 1.645$.
+
+        1. Invert this family to get a 95% lower confidence bound for $\mu$.
+        2. When the true mean is $\mu$, find the probability that the bound's
+           interval $[L, \infty)$ contains the false value $\mu' = \mu - 3$.
+
+        Enter the probability in part 2 to three decimal places.
+      numeric:
+        value: 0.558
+        tolerance: 0.0005
+      hint: |
+        The interval contains $\mu'$ exactly when the test of $H_0: \mu = \mu'$ accepts.
+      answer: |
+        $L = \bar X - 3.29$, and $P_\mu(\mu - 3 \ge L) = \Phi(1.645 - 1.5) = \Phi(0.145) \approx 0.558$.
+      solution: |
+        **Part 1.** The test accepts $\mu_0$ when
+        $\bar X \le \mu_0 + 1.645 \times 2 = \mu_0 + 3.29$. The set of
+        accepted values is $\{\mu_0 : \mu_0 \ge \bar X - 3.29\}$, so the
+        bound is $L = \bar X - 3.29$, with coverage
+        $P_\mu(\bar X \le \mu + 3.29) = \Phi(1.645) = 0.95$.
+
+        **Part 2.** $\mu' \in [L, \infty)$ exactly when $\bar X \le \mu' + 3.29$.
+        Under the true $\mu$, $\bar X \sim N(\mu, 4)$, so
+
+        $$P_\mu(\bar X \le \mu - 3 + 3.29) = \Phi\left(\frac{0.29}{2}\right) = \Phi(0.145) = 0.558$$
+
+        Equivalently, this is one minus the power of the UMP test of
+        $H_0: \mu = \mu'$ at the alternative $\mu = \mu' + 3$, which is
+        $1 - \Phi(0.145)$. Because the test is UMP against every alternative
+        above $\mu'$, no other 95% lower bound covers $\mu'$ less often, which
+        is the sense in which $L$ is uniformly most accurate. The false
+        coverage falls to 0.05 at $\mu - \mu' = 6.58$, twice $3.29$.
+
+    - title: "Expected length equals integrated false coverage"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [expected-length, false-coverage, fubini]
+      problem: |
+        Let $C(X) \subseteq \mathbb{R}$ be a confidence set for a real
+        parameter $\theta$ such that $\{(x, t) : t \in C(x)\}$ is jointly
+        measurable, and let $\lambda$ denote Lebesgue measure.
+
+        1. Prove Pratt's identity:
+           $$\mathbb{E}_\theta\big[\lambda(C(X))\big] = \int_{t \ne \theta} P_\theta\big(t \in C(X)\big)\,dt$$
+        2. Deduce that among $1 - \alpha$ confidence sets, one that minimises
+           $P_\theta(t \in C(X))$ for every $t \ne \theta$ also minimises the
+           expected length at $\theta$.
+        3. Check the identity for $X \sim N(\theta, 1)$ and
+           $C(X) = [X - z,\ X + z]$.
+      hint: |
+        Write the length as $\int \mathbf 1\{t \in C(X)\}\,dt$ and exchange the expectation and the integral.
+      answer: |
+        Tonelli's theorem swaps $\mathbb{E}_\theta$ and $\int dt$; the point $t = \theta$ has measure zero. For the normal interval, $\int [\Phi(z - d) - \Phi(-z - d)]\,dd = 2z$.
+      solution: |
+        **Part 1.** For each $x$, $\lambda(C(x)) = \int_{\mathbb{R}} \mathbf 1\{t \in C(x)\}\,dt$.
+        The integrand $(x, t) \mapsto \mathbf 1\{t \in C(x)\}$ is non-negative
+        and jointly measurable, so Tonelli's theorem allows the exchange:
+
+        $$\mathbb{E}_\theta\big[\lambda(C(X))\big] = \mathbb{E}_\theta \int \mathbf 1\{t \in C(X)\}\,dt = \int \mathbb{E}_\theta\big[\mathbf 1\{t \in C(X)\}\big]\,dt = \int P_\theta\big(t \in C(X)\big)\,dt$$
+
+        Both sides may be $+\infty$. Removing the single point $t = \theta$
+        changes the integral by nothing, because a point has Lebesgue
+        measure zero, which gives the stated form.
+
+        **Part 2.** If $C^\star$ satisfies
+        $P_\theta(t \in C^\star(X)) \le P_\theta(t \in C(X))$ for every
+        $t \ne \theta$ and every competitor $C$, integrating over $t \ne \theta$
+        and applying part 1 to each set gives
+        $\mathbb{E}_\theta[\lambda(C^\star(X))] \le \mathbb{E}_\theta[\lambda(C(X))]$.
+        So a uniformly most accurate set, or a uniformly most accurate
+        unbiased set within the unbiased class, has the smallest expected
+        length. The converse fails: small expected length does not imply
+        small false coverage at each $t$.
+
+        **Part 3.** $t \in [X - z, X + z]$ exactly when $|X - t| \le z$.
+        With $d = t - \theta$ and $X - \theta \sim N(0, 1)$,
+        $P_\theta(t \in C) = \Phi(z + d) - \Phi(-z + d)$, which by the
+        symmetry of $\Phi$ equals $\Phi(z - d) - \Phi(-z - d)$. Then
+
+        $$\int_{-\infty}^{\infty} \big[\Phi(z - d) - \Phi(-z - d)\big]\,dd = \int_{-\infty}^{\infty} P(d - z \le W \le d + z)\,dd = \mathbb{E}\big[\lambda([W - z, W + z])\big] = 2z$$
+
+        where $W \sim N(0,1)$ and the middle step is Tonelli again. The
+        length is $2z$ for every sample, so the identity holds. Numerical
+        integration at $z = 1.96$ gives $3.92$.
+
+    - title: "A variance-stabilised interval for a Poisson mean"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [poisson, variance-stabilising, asymptotic-pivot, delta-method]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. Poisson with mean $\lambda > 0$.
+
+        1. Use the delta method to show that
+           $2\sqrt n\big(\sqrt{\bar X} - \sqrt\lambda\big) \xrightarrow{d} N(0, 1)$.
+        2. Invert this approximate pivot to get an approximate 95% interval
+           for $\lambda$.
+        3. For $n = 30$ and $\bar x = 4.0$, compute the interval with
+           $z_{0.025} = 1.96$.
+
+        Enter the upper endpoint in part 3 to three decimal places.
+      numeric:
+        value: 4.748
+        tolerance: 0.0005
+      hint: |
+        With $g(u) = \sqrt u$, the delta method gives asymptotic variance $g'(\lambda)^2\lambda = 1/4$.
+      answer: |
+        The interval is $\big(\sqrt{\bar x} \mp 1.96/(2\sqrt n)\big)^2$, which for the data is $(3.316,\ 4.748)$.
+      solution: |
+        **Part 1.** By the CLT, $\sqrt n(\bar X - \lambda) \xrightarrow{d} N(0, \lambda)$.
+        With $g(u) = \sqrt u$, $g'(\lambda) = 1/(2\sqrt\lambda)$, and the delta
+        method gives
+
+        $$\sqrt n\big(\sqrt{\bar X} - \sqrt\lambda\big) \xrightarrow{d} N\left(0,\ \frac{\lambda}{4\lambda}\right) = N\left(0, \tfrac14\right)$$
+
+        Multiplying by 2 gives the standard normal limit. The limit law does
+        not involve $\lambda$, which is what makes this an approximate pivot.
+
+        **Part 2.** $|2\sqrt n(\sqrt{\bar X} - \sqrt\lambda)| \le z$ is the
+        same as $\sqrt\lambda \in [\sqrt{\bar X} - z/(2\sqrt n),\ \sqrt{\bar X} + z/(2\sqrt n)]$.
+        When the lower end is non-negative, squaring is increasing on it, and
+        the interval for $\lambda$ is
+        $\big((\sqrt{\bar X} - z/(2\sqrt n))^2,\ (\sqrt{\bar X} + z/(2\sqrt n))^2\big)$.
+        If the lower end is negative, the lower endpoint for $\lambda$ is 0.
+
+        **Part 3.** $z/(2\sqrt{30}) = 1.96/10.954 = 0.17892$, so the interval
+        for $\sqrt\lambda$ is $(1.82108,\ 2.17892)$ and the interval for
+        $\lambda$ is $(3.3163,\ 4.7477)$.
+
+        The upper endpoint is $4.748$. The interval is not symmetric about
+        $\bar x = 4$: it runs $0.684$ below and $0.748$ above, which matches
+        the right skew of the Poisson distribution.
+
+    - title: "Frequentist coverage of a normal credible interval"
+      type: nat
+      difficulty: 3
+      style: textbook
+      topics: [credible-set, coverage, normal-prior]
+      problem: |
+        Let $X \sim N(\theta, 1)$ with prior $\theta \sim N(0, 1)$. The
+        posterior is $N(x/2,\ 1/2)$, and the 95% equal-tailed credible
+        interval is $x/2 \pm 1.96/\sqrt 2$.
+
+        Treat this as a frequentist procedure and find its coverage
+        probability $P_\theta(\theta \in C(X))$ when the true value is
+        $\theta = 2$. Give your answer to three decimal places.
+      numeric:
+        value: 0.780
+        tolerance: 0.0005
+      hint: |
+        Rewrite $|X/2 - \theta| \le 1.386$ as an interval for $X - \theta$.
+      answer: |
+        Coverage is $\Phi(\theta + 2.772) - \Phi(\theta - 2.772)$, which is $0.780$ at $\theta = 2$.
+      solution: |
+        Write $h = 1.96/\sqrt 2 = 1.38593$. The interval covers $\theta$
+        when $|X/2 - \theta| \le h$, that is, when
+        $2\theta - 2h \le X \le 2\theta + 2h$. Subtracting $\theta$, with
+        $X - \theta \sim N(0, 1)$,
+
+        $$P_\theta(\theta \in C) = \Phi(\theta + 2h) - \Phi(\theta - 2h) = \Phi(\theta + 2.7719) - \Phi(\theta - 2.7719)$$
+
+        At $\theta = 2$ this is $\Phi(4.7719) - \Phi(-0.7719) = 1.0000 - 0.2201 = 0.780$.
+        A simulation of $10^6$ draws gives $0.780$.
+
+        At $\theta = 0$ the coverage is $2\Phi(2.772) - 1 = 0.994$, above
+        nominal, and at $\theta = 5$ it is $0.013$. The prior pulls the
+        interval towards 0, which helps when $\theta$ is near 0 and ruins the
+        coverage when it is far away. The posterior probability of 0.95 is a
+        statement conditional on $x$, averaged over the prior; the coverage is
+        a statement at a fixed $\theta$, averaged over $X$.
+
+    - title: "Statements about a normal credible interval as a procedure"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [credible-set, coverage, confidence-set]
+      problem: |
+        Let $X \sim N(\theta, 1)$ with prior $\theta \sim N(0, 4)$, where 4 is
+        the prior variance, and let $C(X)$ be the 95% highest posterior
+        density interval for $\theta$. Select all statements that are true.
+      choices:
+        - 'The posterior mean of $\theta$ is $0.8X$.'
+        - '$P_\theta(\theta \in C(X)) = 0.95$ for every $\theta$.'
+        - '$P_\theta(\theta \in C(X)) \to 0$ as $|\theta| \to \infty$.'
+        - '$C(X)$ is shorter than the 95% confidence interval $X \pm 1.96$.'
+      correct: [A, C, D]
+      hint: |
+        Find the posterior first, then write the coverage of $C(X)$ as a function of $\theta$.
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is true.** The prior precision is $1/4$ and the data precision is
+        1, so the posterior precision is $1.25$ and the posterior variance is
+        $0.8$. The posterior mean is $(0 \cdot \tfrac14 + x \cdot 1)/1.25 = 0.8x$.
+        The posterior is normal, so the HPD interval is equal-tailed:
+        $C(X) = 0.8X \pm 1.96\sqrt{0.8} = 0.8X \pm 1.753$.
+
+        **B is false.** $C(X)$ covers $\theta$ when $|0.8X - \theta| \le 1.753$,
+        that is, when $X - \theta$ lies in
+        $[0.25\theta - 2.191,\ 0.25\theta + 2.191]$. With
+        $X - \theta \sim N(0, 1)$ the coverage is
+
+        $$\Phi(0.25\theta + 2.191) - \Phi(0.25\theta - 2.191)$$
+
+        It is $0.972$ at $\theta = 0$ and $0.883$ at $\theta = 4$, so it is
+        not constant.
+
+        **C is true.** As $\theta \to \infty$, $0.25\theta - 2.191 \to \infty$
+        and both $\Phi$ terms tend to 1, so the difference tends to 0; the
+        case $\theta \to -\infty$ is symmetric.
+
+        **D is true.** The length is $2 \times 1.753 = 3.506$, against $3.92$
+        for $X \pm 1.96$. The prior adds information, so the credible
+        interval is shorter; the price is that its coverage is not uniform
+        in $\theta$. A vaguer prior shrinks the effect: as the prior
+        variance grows, the posterior tends to $N(x, 1)$ and the two
+        intervals coincide.
+
+    - title: "A valid confidence set that is worse than useless"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [counterexample, test-inversion, unbiased-set]
+      problem: |
+        Let $X \sim N(\theta, 1)$ and fix $0 < \alpha < 1$. Let $c > 0$
+        satisfy $P(|Z| \le c) = \alpha$ for $Z \sim N(0,1)$, and define
+        $C(X) = \{t : |X - t| \ge c\}$, the real line with a short open
+        interval removed.
+
+        1. Prove that $C(X)$ has coverage exactly $1 - \alpha$ at every
+           $\theta$.
+        2. Prove that $P_\theta(t \in C(X)) \ge 1 - \alpha$ for every
+           $t \ne \theta$, so the set covers false values at least as often
+           as the true one.
+        3. Which family of tests does $C$ invert, and what is wrong with it?
+      hint: |
+        For part 2, differentiate $\Phi(c - d) - \Phi(-c - d)$ with respect to $d$.
+      answer: |
+        Coverage is $P(|Z| \ge c) = 1 - \alpha$. The false coverage is $1 - [\Phi(c - d) - \Phi(-c - d)] \ge 1 - \alpha$, with equality only at $d = 0$. The tests reject when $X$ is close to $\theta_0$, so their power is below $\alpha$.
+      solution: |
+        **Part 1.** $\theta \in C(X)$ exactly when $|X - \theta| \ge c$. Since
+        $X - \theta \sim N(0,1)$, the coverage is $P(|Z| \ge c) = 1 - \alpha$
+        for every $\theta$.
+
+        **Part 2.** Let $d = t - \theta$. Then $t \in C(X)$ when
+        $|X - \theta - d| \ge c$, with probability
+        $1 - h(d)$ where $h(d) = P(|Z - d| < c) = \Phi(c + d) - \Phi(-c + d)$.
+        By the symmetry of $\phi$, $h(d) = h(-d)$, so take $d > 0$. Then
+
+        $$h'(d) = \phi(c + d) - \phi(d - c) < 0$$
+
+        because $|c + d| > |d - c|$ for $c, d > 0$ and $\phi$ decreases in
+        $|u|$. So $h$ is strictly largest at $d = 0$, where $h(0) = \alpha$,
+        and $P_\theta(t \in C(X)) = 1 - h(d) > 1 - \alpha$ for every
+        $t \ne \theta$.
+
+        For $\alpha = 0.05$, $c = 0.0627$, and the false coverage at
+        $d = 1$ is $0.970$, against $0.830$ for the usual interval
+        $X \pm 1.96$.
+
+        **Part 3.** $C$ inverts the tests that reject $H_0: \theta = \theta_0$
+        when $|X - \theta_0| < c$. Each has size exactly $\alpha$, but its
+        power at every alternative is $h(d) < \alpha$, so each test is biased
+        and rejects the null more often than any false value. Coverage alone
+        is satisfied; the set has infinite length and fails the unbiasedness
+        requirement $P_\theta(t \in C(X)) \le 1 - \alpha$ that a sensible set
+        meets.
+
+    - title: "An exact upper bound for a proportion after zero successes"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [test-inversion, binomial, one-sided-interval, discrete-data]
+      problem: |
+        Let $X \sim \text{Binomial}(30, p)$ and suppose $x = 0$ is observed.
+        For each $p_0$, the level-$0.05$ test of $H_0: p = p_0$ against
+        $H_1: p < p_0$ rejects when $P_{p_0}(X \le x) \le 0.05$. Inverting this
+        family gives an upper confidence bound for $p$. What is it?
+      choices:
+        - '$0.1157$'
+        - '$0.0950$'
+        - '$0.1000$'
+        - '$0.0017$'
+      correct: [B]
+      hint: |
+        With $x = 0$, $P_{p_0}(X \le 0) = (1 - p_0)^{30}$.
+      answer: |
+        B. $p_0$ is accepted when $(1 - p_0)^{30} > 0.05$, that is, $p_0 < 1 - 0.05^{1/30} = 0.0950$.
+      solution: |
+        With $x = 0$ the test rejects $p_0$ when $(1 - p_0)^{30} \le 0.05$.
+        The function $(1 - p_0)^{30}$ decreases in $p_0$, so the accepted
+        values are
+
+        $$p_0 < 1 - 0.05^{1/30} = 1 - e^{\ln(0.05)/30} = 1 - e^{-0.09986} = 0.0950$$
+
+        The confidence set is $[0,\ 0.0950)$.
+
+        The distractors come from familiar slips:
+
+        - $0.1157 = 1 - 0.025^{1/30}$ splits $\alpha$ as if the bound were
+          one end of a two-sided interval.
+        - $0.1000 = 3/30$ is the rule of three, the approximation
+          $-\ln(0.05)/n = 2.996/n$. It is close but not the exact bound.
+        - $0.0017 = 1 - 0.95^{1/30}$ swaps $\alpha$ and $1 - \alpha$: it
+          solves $(1 - p_0)^{30} = 0.95$, the value of $p_0$ at which $x = 0$
+          has probability $0.95$ rather than $0.05$.
+
+        The Wald interval at $x = 0$ is the single point $\{0\}$; test
+        inversion gives a sensible answer from the same data.
+
+    - title: "The Wald interval has infimum coverage zero at every n"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [wald-interval, exact-coverage, uniform-convergence]
+      problem: |
+        Let $X \sim \text{Binomial}(n, p)$ and let $I(X)$ be the nominal
+        $1 - \alpha$ Wald interval $\hat p \pm z_{\alpha/2}\sqrt{\hat p(1-\hat p)/n}$.
+
+        1. Prove that $\inf_{0 < p < 1} P_p(p \in I(X)) = 0$ for every $n$.
+        2. Explain why this does not contradict the CLT-based statement that
+           the coverage tends to $1 - \alpha$ for each fixed $p$.
+        3. For $n = 50$, find the range of $p$ where your bound from part 1
+           forces the coverage below $0.5$.
+      hint: |
+        Look at the interval produced by $X = 0$.
+      answer: |
+        $P_p(p \in I) \le 1 - (1 - p)^n \to 0$ as $p \to 0$. The CLT limit is pointwise, not uniform in $p$. For $n = 50$ the coverage is below $0.5$ for all $p < 0.01377$.
+      solution: |
+        **Part 1.** When $X = 0$, $\hat p = 0$ and the interval is $\{0\}$,
+        which does not contain any $p \in (0, 1)$. So
+
+        $$P_p(p \in I(X)) \le 1 - P_p(X = 0) = 1 - (1 - p)^n$$
+
+        As $p \downarrow 0$, $(1 - p)^n \to 1$, so the right side tends to 0.
+        Coverage is non-negative, so the infimum is 0.
+
+        **Part 2.** For each fixed $p \in (0, 1)$, the coverage at $p$ tends
+        to $1 - \alpha$. The rate depends on $p$: to get coverage near
+        $1 - \alpha$ you need $np$ and $n(1-p)$ large. No single $n$ works for
+        all $p$ at once, so the convergence is not uniform, and
+        $\lim_n \inf_p$ differs from $\inf_p \lim_n$. An asymptotic
+        guarantee is a statement about a fixed $p$.
+
+        **Part 3.** $1 - (1 - p)^{50} < 0.5$ exactly when
+        $(1 - p)^{50} > 0.5$, that is, $p < 1 - 0.5^{1/50} = 0.01377$. The
+        exact coverage at $p = 0.013$ is $0.4797$, slightly under the bound
+        $1 - 0.987^{50} = 0.4802$. The gap is the small probability that a
+        count of 1 or more also gives an interval that misses.
+
+        The same argument at $X = n$, where the interval is $\{1\}$, gives the
+        mirror range: the coverage is also below $0.5$ for all
+        $p > 0.5^{1/50} = 0.98623$.
+
+    - title: "An F pivot for the location of a two-parameter exponential"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [pivot, location-scale, exponential, f-distribution]
+      problem: |
+        Let $X_1, \dots, X_n$, $n \ge 2$, be i.i.d. with density
+        $\sigma^{-1} e^{-(x - \mu)/\sigma}$ for $x > \mu$, both parameters
+        unknown. Let $T = \sum_{i=1}^n (X_i - X_{(1)})$.
+
+        1. Prove that $n(X_{(1)} - \mu)/\sigma$ is standard exponential,
+           that $2T/\sigma \sim \chi^2_{2(n-1)}$, and that the two are
+           independent. You may use the fact that the normalised spacings
+           $(n - k + 1)(X_{(k)} - X_{(k-1)})$, $k = 1, \dots, n$, with
+           $X_{(0)} = \mu$, are i.i.d. exponential with mean $\sigma$.
+        2. Deduce that $Q = n(n-1)(X_{(1)} - \mu)/T \sim F_{2,\,2(n-1)}$.
+        3. Build a 95% interval for $\mu$ of the form $(X_{(1)} - c,\ X_{(1)})$.
+           For $n = 6$, $x_{(1)} = 3.0$, and $t = 5.0$, compute it, using
+           $F_{2,10,0.05} = 4.103$.
+      hint: |
+        Write $T$ as the sum of the last $n - 1$ normalised spacings.
+      answer: |
+        $Q = \dfrac{2n(X_{(1)} - \mu)/\sigma\,/\,2}{(2T/\sigma)/(2(n-1))} \sim F_{2, 2n-2}$, and the interval is $\big(X_{(1)} - F_{2,2n-2,\alpha}\,T/(n(n-1)),\ X_{(1)}\big) = (2.316,\ 3.0)$.
+      solution: |
+        **Part 1.** Let $D_k = (n - k + 1)(X_{(k)} - X_{(k-1)})$, i.i.d.
+        exponential with mean $\sigma$. Then $D_1 = n(X_{(1)} - \mu)$, so
+        $n(X_{(1)} - \mu)/\sigma$ is standard exponential. Next,
+
+        $$T = \sum_{i=2}^n (X_{(i)} - X_{(1)}) = \sum_{i=2}^n \sum_{k=2}^{i} (X_{(k)} - X_{(k-1)}) = \sum_{k=2}^n (n - k + 1)(X_{(k)} - X_{(k-1)}) = \sum_{k=2}^n D_k$$
+
+        because the gap $X_{(k)} - X_{(k-1)}$ appears once for each
+        $i \ge k$, which is $n - k + 1$ times. Each $2D_k/\sigma$ is
+        $\chi^2_2$, so $2T/\sigma \sim \chi^2_{2(n-1)}$. It is a function of
+        $D_2, \dots, D_n$, independent of $D_1$.
+
+        **Part 2.** $2n(X_{(1)} - \mu)/\sigma = 2D_1/\sigma \sim \chi^2_2$.
+        The ratio of independent chi-squares over their degrees of freedom is
+
+        $$\frac{\big(2D_1/\sigma\big)/2}{\big(2T/\sigma\big)/\big(2(n-1)\big)} = \frac{(n-1)D_1}{T} = \frac{n(n-1)(X_{(1)} - \mu)}{T} \sim F_{2,\,2(n-1)}$$
+
+        Both $\mu$ and $\sigma$ cancel from the law, so $Q$ is a pivot. This
+        is the location-scale invariance of the chapter: $X_{(1)} - \mu$ is
+        location-free and dividing by $T$ removes the scale.
+
+        **Part 3.** $X_{(1)} > \mu$ always, so the upper endpoint $X_{(1)}$
+        always covers, and the interval covers exactly when
+        $Q \le F_{2,2n-2,\alpha}$. Then $c = F_{2,2n-2,\alpha}\,T/(n(n-1))$.
+        For the data, $c = 4.103 \times 5.0/30 = 0.6838$, and the interval is
+        $(2.316,\ 3.0)$. A simulation of $400{,}000$ samples gives coverage
+        $0.950$. Since $F_{2,m}$ has the closed-form quantile
+        $\tfrac m2(\alpha^{-2/m} - 1)$, the value $4.103 = 5(0.05^{-0.2} - 1)$
+        needs no table.
+
+    - title: "Which quantity is a pivot in the normal location-scale model"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [pivot, location-scale, normal]
+      problem: |
+        Let $X_1, \dots, X_n$, $n \ge 2$, be i.i.d. $N(\mu, \sigma^2)$ with
+        both parameters unknown. Which quantity is pivotal for
+        $(\mu, \sigma)$?
+      choices:
+        - '$\bar X/\sigma$'
+        - '$S/\mu$'
+        - '$(\bar X - \mu)/\sigma^2$'
+        - '$(\bar X - \mu)/S$'
+      correct: [D]
+      hint: |
+        Write $X_i = \mu + \sigma Z_i$ and see which expressions lose both parameters.
+      answer: |
+        D. It equals $\bar Z/S_Z$, a function of standard normals only.
+      solution: |
+        With $X_i = \mu + \sigma Z_i$, $\bar X = \mu + \sigma\bar Z$ and
+        $S = \sigma S_Z$.
+
+        - A: $\bar X/\sigma = \mu/\sigma + \bar Z \sim N(\mu/\sigma, 1/n)$,
+          which depends on $\mu/\sigma$. It would be a pivot in a pure scale
+          family with $\mu = 0$.
+        - B: $S/\mu = (\sigma/\mu)S_Z$, which depends on $\sigma/\mu$.
+        - C: $(\bar X - \mu)/\sigma^2 = \bar Z/\sigma \sim N(0, 1/(n\sigma^2))$.
+          Dividing by the variance instead of the standard deviation leaves a
+          $\sigma$ behind.
+        - D: $(\bar X - \mu)/S = \bar Z/S_Z$, free of both parameters.
+
+    - title: "Evaluating a confidence distribution for a normal mean"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [confidence-distribution, p-value, normal-mean]
+      problem: |
+        Let $X_1, \dots, X_{16}$ be i.i.d. $N(\mu, 1)$ with observed
+        $\bar x = 3.2$. The confidence distribution for $\mu$ is
+        $H(\mu) = \Phi\big(\sqrt n(\mu - \bar x)\big)$. What is $H(3.5)$, to
+        three decimal places? Then say which p-value it equals.
+      choices:
+        - '$0.885$'
+        - '$0.115$'
+        - '$0.230$'
+        - '$0.618$'
+      correct: [A]
+      hint: |
+        $\sqrt{16}\,(3.5 - 3.2) = 1.2$.
+      answer: |
+        A. $H(3.5) = \Phi(1.2) \approx 0.885$, the p-value of the test of $H_0: \mu \le 3.5$ against $H_1: \mu > 3.5$.
+      solution: |
+        $H(3.5) = \Phi(4 \times 0.3) = \Phi(1.2) = 0.885$.
+
+        The distractors come from common slips:
+
+        - $0.115 = 1 - \Phi(1.2)$ is the other tail, the p-value for the
+          opposite one-sided test.
+        - $0.230 = 2\big(1 - \Phi(1.2)\big)$ is the two-sided p-value of
+          $H_0: \mu = 3.5$.
+        - $0.618 = \Phi(0.3)$ forgets the factor $\sqrt n = 4$.
+
+        The test of $H_0: \mu \le 3.5$ against $\mu > 3.5$ rejects for large
+        $\bar X$, and its p-value is
+
+        $$P_{3.5}(\bar X \ge 3.2) = P\big(Z \ge 4(3.2 - 3.5)\big) = P(Z \ge -1.2) = \Phi(1.2) = 0.885$$
+
+        So $H(\mu_0)$ is this one-sided p-value, and its quantiles are
+        confidence bounds: $H^{-1}(0.975) = 3.2 + 1.96/4 = 3.69$ is the
+        upper end of the 95% interval. $H$ is a data-dependent distribution
+        on the parameter space, and it is read as a summary of all
+        confidence intervals at once, not as a posterior.
+
+    - title: "Limiting coverage of the chi-square interval under non-normal kurtosis"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [variance-interval, robustness, kurtosis, asymptotic-coverage]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with finite fourth moment, variance
+        $\sigma^2$, and kurtosis $\kappa = \mu_4/\sigma^4$, where $\mu_4$ is
+        the fourth central moment. Let $C_n$ be the nominal 95% chi-square
+        interval $\big((n-1)S^2/\chi^2_{n-1,0.025},\ (n-1)S^2/\chi^2_{n-1,0.975}\big)$.
+
+        1. Show that $P(\sigma^2 \in C_n) \to 2\Phi\big(1.96\sqrt{2/(\kappa - 1)}\big) - 1$.
+        2. Evaluate the limit for an exponential population, which has
+           $\kappa = 9$.
+
+        Enter the limit in part 2 to three decimal places.
+      numeric:
+        value: 0.673
+        tolerance: 0.0005
+      hint: |
+        Use $\chi^2_{m,\alpha} = m + z_\alpha\sqrt{2m} + o(\sqrt m)$ and $\sqrt m(S^2/\sigma^2 - 1) \xrightarrow{d} N(0, \kappa - 1)$.
+      answer: |
+        The limit is $2\Phi(1.96\sqrt{2/(\kappa-1)}) - 1$, which for $\kappa = 9$ is $2\Phi(0.98) - 1 \approx 0.673$.
+      solution: |
+        **Part 1.** Let $m = n - 1$. A $\chi^2_m$ variable is a sum of $m$
+        i.i.d. $\chi^2_1$ terms with mean 1 and variance 2, so by the CLT its
+        quantiles satisfy $\chi^2_{m,0.025} = m + 1.96\sqrt{2m} + o(\sqrt m)$
+        and $\chi^2_{m,0.975} = m - 1.96\sqrt{2m} + o(\sqrt m)$. The interval
+        covers when $\chi^2_{m,0.975} \le mS^2/\sigma^2 \le \chi^2_{m,0.025}$.
+        Subtracting $m$ and dividing by $\sqrt m$,
+
+        $$-1.96\sqrt 2 + o(1) \le \sqrt m\left(\frac{S^2}{\sigma^2} - 1\right) \le 1.96\sqrt 2 + o(1)$$
+
+        For a population with finite fourth moment,
+        $\sqrt m(S^2 - \sigma^2) \xrightarrow{d} N(0, \mu_4 - \sigma^4)$, so
+        $\sqrt m(S^2/\sigma^2 - 1) \xrightarrow{d} N(0, \kappa - 1)$. The
+        limit law is continuous, so by Slutsky's theorem the coverage tends to
+
+        $$P\left(|W| \le 1.96\sqrt 2\right) = 2\Phi\left(\frac{1.96\sqrt 2}{\sqrt{\kappa - 1}}\right) - 1, \qquad W \sim N(0, \kappa - 1)$$
+
+        **Part 2.** For $\kappa = 9$, $1.96\sqrt{2/8} = 0.98$ and the limit is
+        $2\Phi(0.98) - 1 = 0.673$. A simulation at $n = 2000$ gives about
+        $0.68$.
+
+        At $\kappa = 3$, the normal value, the limit is $0.95$. A uniform
+        population, $\kappa = 1.8$, gives $0.998$, so the interval is too
+        wide instead. The error does not shrink with $n$, which is the
+        failure the chapter describes: the CLT fixes the shape of $\bar X$,
+        but the chi-square interval builds in the normal value of
+        $\operatorname{Var}(S^2)$.
+
+    - title: "Coverage of a transformed confidence interval"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [transformation, coverage, counterexample]
+      problem: |
+        Let $C(X)$ be a $1 - \alpha$ confidence set for $\theta$ and
+        $g : \Theta \to \mathbb{R}$ any function. Let
+        $g(C(X)) = \{g(t) : t \in C(X)\}$.
+
+        1. Prove that $g(C(X))$ is a confidence set for $g(\theta)$ with
+           coverage at least $1 - \alpha$, and exactly $1 - \alpha$ when $g$
+           is injective and $C$ has exact coverage.
+        2. Let $X \sim N(\theta, 1)$, $C(X) = [X - 1.96,\ X + 1.96]$, and
+           $g(\theta) = \theta^2$. Compute the coverage of $g(C(X))$ at
+           $\theta = 1$ and show it exceeds $0.95$.
+      hint: |
+        For $g(\theta) = \theta^2$, the set $g(C)$ contains $1$ whenever $C$ contains $1$ or $-1$.
+      answer: |
+        $\theta \in C \Rightarrow g(\theta) \in g(C)$ gives the bound. At $\theta = 1$ the coverage is $P(|X| \le 2.96) = 0.975$.
+      solution: |
+        **Part 1.** If $\theta \in C(X)$ then $g(\theta) \in g(C(X))$, so
+
+        $$P_\theta\big(g(\theta) \in g(C(X))\big) \ge P_\theta\big(\theta \in C(X)\big) \ge 1 - \alpha$$
+
+        If $g$ is injective, $g(\theta) \in g(C(X))$ forces $\theta \in C(X)$,
+        so the two events coincide and the coverage equals that of $C$.
+
+        **Part 2.** With $g(\theta) = \theta^2$ and $\theta = 1$,
+        $1 \in g(C)$ exactly when $C$ contains $1$ or $-1$, since these are
+        the only points that square to 1. That happens when
+        $|X - 1| \le 1.96$ or $|X + 1| \le 1.96$, that is, when
+        $X \in [-0.96, 2.96] \cup [-2.96, 0.96] = [-2.96, 2.96]$. With
+        $X \sim N(1, 1)$,
+
+        $$P(-2.96 \le X \le 2.96) = \Phi(1.96) - \Phi(-3.96) = 0.97500 - 0.00004 = 0.975$$
+
+        A simulation of $10^6$ draws gives $0.975$. The set $g(C)$ is valid
+        but conservative, because a non-injective $g$ merges the event for
+        $+1$ with the event for $-1$. For a monotone $g$, such as
+        $\sigma^2 \mapsto \sigma$, nothing is merged and the coverage is
+        exact, which is why the interval for $\sigma$ in the undergraduate
+        tier inherits its 95% unchanged.
+
+    - title: "Coverage of an order-statistic interval for a median"
+      type: nat
+      difficulty: 2
+      style: cmi
+      topics: [median, order-statistics, distribution-free, binomial]
+      problem: |
+        Let $X_1, \dots, X_{10}$ be i.i.d. from a continuous distribution
+        with median $m$. Find the exact coverage probability
+        $P(X_{(2)} \le m \le X_{(9)})$, and explain why it is the same for
+        every continuous distribution. Give your answer to four decimal
+        places.
+      numeric:
+        value: 0.9785
+        tolerance: 0.00005
+      hint: |
+        Let $K$ count the observations below $m$; the event is $2 \le K \le 8$.
+      answer: |
+        $\sum_{k=2}^{8} \binom{10}{k}/2^{10} = 1002/1024 \approx 0.9785$ for every continuous distribution.
+      solution: |
+        Let $K = \#\{i : X_i < m\}$. Each $X_i < m$ with probability $1/2$,
+        independently, and ties have probability 0 for a continuous law, so
+        $K \sim \text{Binomial}(10, 1/2)$.
+
+        $X_{(2)} \le m$ means at least 2 observations are at most $m$, that
+        is, $K \ge 2$. $m \le X_{(9)}$ means at most 8 observations are below
+        $m$, that is, $K \le 8$. So
+
+        $$P(X_{(2)} \le m \le X_{(9)}) = P(2 \le K \le 8) = \frac{1024 - 2(1 + 10)}{1024} = \frac{1002}{1024} = 0.97852$$
+
+        The binomial law of $K$ involves only $F(m) = 1/2$, so the coverage
+        is the same for every continuous $F$. The quantity $K$ is a pivot in
+        the fully nonparametric model: the structural reason is that $F(X_i)$
+        is uniform whatever $F$ is. The price is discreteness, since the
+        available coverages jump between the values $P(j \le K \le 10 - j)$,
+        so an exact 95% is not attainable at $n = 10$.
+
+    - title: "A confidence distribution reproduces the t interval"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [confidence-distribution, t-interval, p-value]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\mu, \sigma^2)$ with both unknown,
+        and let $F_{n-1}$ be the $t_{n-1}$ distribution function. Define
+        $H(\mu) = F_{n-1}\big(\sqrt n(\mu - \bar x)/s\big)$.
+
+        1. Show that $H$ is a distribution function in $\mu$ and that its
+           $\alpha/2$ and $1 - \alpha/2$ quantiles are the endpoints of the
+           $1 - \alpha$ $t$ interval.
+        2. Show that $H(\mu)$, evaluated at the true $\mu$ with $\bar X$ and
+           $S$ random, is $\text{Uniform}(0,1)$.
+      hint: |
+        Use the symmetry $F_{n-1}(-u) = 1 - F_{n-1}(u)$.
+      answer: |
+        $H^{-1}(q) = \bar x + t_{n-1,1-q}\,s/\sqrt n$, and $H(\mu) = F_{n-1}(-T) = 1 - F_{n-1}(T)$ with $T \sim t_{n-1}$, which is uniform.
+      solution: |
+        **Part 1.** $u \mapsto \sqrt n(u - \bar x)/s$ is increasing and maps
+        $\mathbb{R}$ onto $\mathbb{R}$, and $F_{n-1}$ is a continuous,
+        strictly increasing distribution function, so $H$ is too. Solving
+        $H(\mu) = q$ gives $\sqrt n(\mu - \bar x)/s = F_{n-1}^{-1}(q)$, so
+
+        $$H^{-1}(q) = \bar x + F_{n-1}^{-1}(q)\,\frac{s}{\sqrt n}$$
+
+        With $F_{n-1}^{-1}(1 - \alpha/2) = t_{n-1,\alpha/2}$ and, by symmetry,
+        $F_{n-1}^{-1}(\alpha/2) = -t_{n-1,\alpha/2}$, the two quantiles are
+        $\bar x \mp t_{n-1,\alpha/2}\,s/\sqrt n$, the $t$ interval.
+
+        **Part 2.** At the true $\mu$, $\sqrt n(\mu - \bar X)/S = -T$ with
+        $T = \sqrt n(\bar X - \mu)/S \sim t_{n-1}$. So
+        $H(\mu) = F_{n-1}(-T) = 1 - F_{n-1}(T)$. Since $F_{n-1}$ is continuous,
+        $F_{n-1}(T) \sim \text{Uniform}(0,1)$ by the probability integral
+        transform, and so is one minus it.
+
+        Part 2 is what makes every quantile interval valid:
+        $P(\alpha/2 \le H(\mu) \le 1 - \alpha/2) = 1 - \alpha$. It is also why
+        $H$ is not a posterior: its uniformity is a statement over repeated
+        samples at a fixed $\mu$.
+
+    - title: "Properties that test inversion does and does not guarantee"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [test-inversion, uniformly-most-accurate, unbiased-set]
+      problem: |
+        For each $\theta_0 \in \Theta \subseteq \mathbb{R}$, let $A(\theta_0)$
+        be the acceptance region of a test of $H_0: \theta = \theta_0$, and let
+        $C(x) = \{\theta_0 : x \in A(\theta_0)\}$. Select all statements that
+        are true.
+      choices:
+        - 'If each test has level $\alpha$, then $C(x)$ is an interval for every $x$.'
+        - 'If each test has level $\alpha$ and is unbiased, then $P_\theta(\theta'' \in C(X)) \le 1 - \alpha$ for all $\theta'' \ne \theta$.'
+        - 'If each test is UMP of level $\alpha$ against $H_1: \theta > \theta_0$, then $C$ is a uniformly most accurate $1 - \alpha$ lower confidence set.'
+        - 'If each test has size exactly $\alpha$, then $C$ has coverage exactly $1 - \alpha$ at every $\theta$.'
+      correct: [B, C, D]
+      hint: |
+        Every statement reduces to the identity $\{\theta' \in C(X)\} = \{X \in A(\theta')\}$.
+      answer: |
+        B, C, and D.
+      solution: |
+        Everything follows from $\{\theta' \in C(X)\} = \{X \in A(\theta')\}$.
+
+        **A is false.** Level-$\alpha$ tests can have acceptance regions
+        whose inversion is not an interval. The set that removes a short
+        interval around $X$ for $X \sim N(\theta, 1)$ inverts size-$\alpha$
+        tests and is the complement of an interval.
+
+        **B is true.** $P_\theta(\theta' \in C(X)) = P_\theta(X \in A(\theta'))$
+        is one minus the power of the test of $\theta'$ at $\theta$. An
+        unbiased level-$\alpha$ test has power at least $\alpha$ there, so the
+        false coverage is at most $1 - \alpha$.
+
+        **C is true.** This is the chapter's theorem: covering a false
+        $\theta' < \theta$ under $\theta$ is accepting $H_0: \theta = \theta'$
+        when $\theta > \theta'$, and a UMP test minimises that probability
+        for every such pair.
+
+        **D is true.** $P_\theta(\theta \in C(X)) = P_\theta(X \in A(\theta)) = 1 - \alpha$
+        when the test of $\theta$ has size exactly $\alpha$.
+
+    - title: "A likelihood-ratio interval for a binomial proportion"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [likelihood-ratio, binomial, asymptotic-pivot, wilson-interval]
+      problem: |
+        A trial gives $x = 4$ successes in $n = 20$ independent attempts with
+        success probability $p$. The likelihood-ratio interval is
+        $\{p : 2[\ell(\hat p) - \ell(p)] \le \chi^2_{1,0.05}\}$, with
+        $\chi^2_{1,0.05} = 3.841$, where $\ell$ is the binomial
+        log-likelihood.
+
+        1. Explain why this set has approximate coverage 95%.
+        2. Find its endpoints numerically to three decimal places.
+        3. Compare them with the Wald interval $(0.025,\ 0.375)$ and the
+           Wilson interval $(0.081,\ 0.416)$.
+      hint: |
+        The endpoints solve $\ell(p) = \ell(0.2) - 1.9207$; the function $\ell$ is concave, so each side has one root.
+      answer: |
+        The interval is about $(0.067,\ 0.405)$: like Wilson, it is skewed to the right of $\hat p = 0.2$ and stays inside $(0, 1)$.
+      solution: |
+        **Part 1.** Under $H_0: p = p_0$, Wilks' theorem gives
+        $2[\ell(\hat p) - \ell(p_0)] \xrightarrow{d} \chi^2_1$. The test that
+        rejects when the statistic exceeds $3.841$ has asymptotic level
+        $0.05$, and the set is its inversion, so its coverage tends to 95%.
+
+        **Part 2.** $\ell(p) = 4\ln p + 16\ln(1 - p)$, and
+        $\ell(0.2) = 4\ln 0.2 + 16\ln 0.8 = -6.4378 - 3.5703 = -10.0080$.
+        The endpoints solve $\ell(p) = -10.0080 - 3.841/2 = -11.9288$.
+        Because $\ell$ is strictly concave with its maximum at $0.2$, there
+        is one root on each side. Bisection gives
+
+        $$p_L = 0.0668, \qquad p_U = 0.4054$$
+
+        and substituting back gives $\ell(0.0668) = \ell(0.4054) = -11.929$.
+
+        **Part 3.** The Wald interval, $0.2 \pm 0.175$, is symmetric and
+        reaches nearly to 0. The likelihood-ratio and Wilson intervals are
+        both shifted right, with lower ends near $0.07$ to $0.08$ and upper
+        ends near $0.41$ to $0.42$. Both use the shape of the likelihood, or
+        the true-$p$ standard error, rather than a quadratic approximation at
+        $\hat p$, which is why they respect the boundary and cover better at
+        small $n$. All three agree to first order as $n \to \infty$.
+
+    - title: "The shape of Fieller's confidence set for a ratio of means"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [fieller, ratio, pivot, unbounded-set]
+      problem: |
+        Let $X \sim N(\mu_1, 1)$ and $Y \sim N(\mu_2, 1)$ be independent, with
+        $\mu_2 \ne 0$, and let $\theta = \mu_1/\mu_2$. At the true $\theta$,
+        $(X - \theta Y)/\sqrt{1 + \theta^2} \sim N(0, 1)$, so Fieller's set
+
+        $$C = \left\{\theta : (X - \theta Y)^2 \le 1.96^2\,(1 + \theta^2)\right\}$$
+
+        has coverage exactly 95% for every $(\mu_1, \mu_2)$. You observe
+        $x = 1$ and $y = 0.5$. What is $C$?
+      choices:
+        - 'A bounded interval containing $x/y = 2$.'
+        - 'The union of two disjoint unbounded intervals.'
+        - 'The whole real line.'
+        - 'The empty set.'
+      correct: [C]
+      hint: |
+        Write the defining inequality as a quadratic in $\theta$ and look at the sign of its leading coefficient and its discriminant.
+      answer: |
+        C. The quadratic $-3.5916\,\theta^2 - \theta - 2.8416$ has negative discriminant and negative leading coefficient, so it is negative for every $\theta$.
+      solution: |
+        With $z = 1.96$, the inequality is $q(\theta) \le 0$, where
+
+        $$q(\theta) = (y^2 - z^2)\,\theta^2 - 2xy\,\theta + (x^2 - z^2)$$
+
+        Its discriminant simplifies to
+
+        $$4x^2y^2 - 4(y^2 - z^2)(x^2 - z^2) = 4z^2\,(x^2 + y^2 - z^2)$$
+
+        For $x = 1$ and $y = 0.5$, $y^2 - z^2 = 0.25 - 3.8416 = -3.5916$ and
+        $x^2 + y^2 - z^2 = 1.25 - 3.8416 = -2.5916$, so the discriminant is
+        $4 \times 3.8416 \times (-2.5916) = -39.82 < 0$. The parabola opens
+        downwards and never crosses zero, so $q(\theta) < 0$ for every
+        $\theta$, and $C = \mathbb{R}$.
+
+        The three cases are:
+
+        - $y^2 > z^2$: the leading coefficient is positive and the
+          discriminant is positive, so $C$ is a bounded interval (A). This
+          needs $|y| > 1.96$, so the data must place $\mu_2$ well away
+          from 0.
+        - $y^2 < z^2 < x^2 + y^2$: $C$ is the complement of a bounded
+          interval, two unbounded rays (B).
+        - $x^2 + y^2 < z^2$: $C$ is the whole line (C), as here.
+
+        The set is never empty (D), because a positive leading coefficient
+        forces a positive discriminant.
+
+        The whole line is not a failure of the method. The data cannot rule
+        out $\mu_2$ near 0, and then every ratio is plausible. The event
+        $|Y| < 1.96$ has positive probability for every $\mu_2$, so $C$ is
+        unbounded with positive probability and has infinite expected length.
+        Gleser and Hwang (1987) showed that this is unavoidable: in this
+        problem, any confidence procedure that always gives a bounded set has
+        infimum coverage 0. A delta-method interval around $x/y = 2$ is
+        always bounded, so its coverage is only asymptotic and can be far
+        below nominal.
+
+    - title: "An interval for a correlation through Fisher's transformation"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [correlation, variance-stabilising, asymptotic-pivot, transformation]
+      problem: |
+        For a bivariate normal sample of $n = 28$ pairs, the sample
+        correlation is $r = 0.6$. The correlation $\rho$ is neither a location
+        nor a scale parameter, so no exact pivot of the chapter's kind exists.
+        Use the approximation
+        $\sqrt{n - 3}\,\big(\operatorname{artanh} r - \operatorname{artanh}\rho\big) \approx N(0, 1)$,
+        where $\operatorname{artanh} u = \tfrac12\ln\frac{1+u}{1-u}$, to build an
+        approximate 95% interval for $\rho$. Explain why the interval is not
+        symmetric about $0.6$.
+      hint: |
+        Build the interval on the transformed scale, then map both endpoints back with $\tanh$.
+      answer: |
+        On the transformed scale $0.6931 \pm 0.392$; back-transformed, $\rho \in (0.292,\ 0.795)$.
+      solution: |
+        $\operatorname{artanh}(0.6) = \tfrac12\ln 4 = 0.6931$, and the
+        standard error is $1/\sqrt{25} = 0.2$. The 95% interval for
+        $\operatorname{artanh}\rho$ is $0.6931 \pm 1.96 \times 0.2 = (0.3011,\ 1.0851)$.
+
+        $\tanh$ is strictly increasing, so by the transformation result the
+        interval for $\rho$ is
+        $(\tanh 0.3011,\ \tanh 1.0851) = (0.292,\ 0.795)$, with the same
+        approximate coverage.
+
+        The interval runs $0.308$ below $0.6$ and $0.195$ above it. The
+        sampling distribution of $r$ is skewed towards 0 when $\rho$ is far
+        from 0, because $r$ cannot exceed 1. The transformation makes the
+        variance nearly constant, so a symmetric interval is appropriate on
+        that scale, and mapping back restores the skew. A symmetric Wald
+        interval $r \pm 1.96(1 - r^2)/\sqrt n$ ignores this and can pass 1
+        for large $r$. The coverage is approximate, and it relies on
+        bivariate normality: for non-normal data the variance of
+        $\operatorname{artanh} r$ need not be close to $1/(n-3)$.
+school:
+  classwork:
+    - title: "A 95% interval for the mean life of light bulbs"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [z-interval, standard-error, margin-of-error]
+      problem: |
+        A factory tests a random sample of 64 light bulbs. Their mean life is
+        $\bar x = 1200$ hours. From long experience the factory knows that the
+        standard deviation of bulb life is $\sigma = 80$ hours. Using
+        $z_{0.025} = 1.96$, build a 95% confidence interval for the mean life
+        $\mu$ of all bulbs the factory makes. Enter the lower endpoint, in
+        hours, to one decimal place.
+      numeric:
+        value: 1180.4
+        tolerance: 0.05
+      answer: |
+        The interval is $1200 \pm 19.6$, or $(1180.4,\ 1219.6)$ hours; the lower endpoint is $1180.4$.
+      solution: |
+        **Step 1. Standard error.** With $\sigma$ known,
+
+        $$\frac{\sigma}{\sqrt n} = \frac{80}{\sqrt{64}} = \frac{80}{8} = 10 \text{ hours}$$
+
+        **Step 2. Margin of error.** $1.96 \times 10 = 19.6$ hours.
+
+        **Step 3. Interval.** $1200 \pm 19.6$, which runs from $1180.4$ to
+        $1219.6$ hours.
+
+        **Step 4. Meaning.** If the factory repeated this sampling many times
+        and built an interval the same way each time, about 95% of those
+        intervals would contain the true mean life. This one interval either
+        contains it or does not. A common slip is to use $\sigma = 80$ in
+        place of the standard error 10. That gives $1200 \pm 156.8$, an
+        interval eight times too wide, because $\sqrt{64} = 8$.
+
+    - title: "How many students walk to school, with a margin of error"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [proportion-interval, interpretation]
+      problem: |
+        A random sample of 400 students from a large city is surveyed, and
+        88 of them walk to school.
+
+        1. Find the sample proportion $\hat p$ and its standard error.
+        2. Build a 95% confidence interval for the proportion $p$ of all the
+           city's students who walk to school, using $z_{0.025} = 1.96$.
+        3. A newspaper claims that "a quarter of the city's students walk to
+           school". Is the claim consistent with the survey?
+      answer: |
+        $\hat p = 0.22$, the standard error is about $0.0207$, and the interval is about $(0.179,\ 0.261)$. The claim $p = 0.25$ lies inside, so the survey does not contradict it.
+      solution: |
+        **Part 1.** $\hat p = 88/400 = 0.22$. The standard error is
+
+        $$\sqrt{\frac{\hat p(1 - \hat p)}{n}} = \sqrt{\frac{0.22 \times 0.78}{400}} = \sqrt{0.000429} = 0.0207$$
+
+        **Part 2.** The margin of error is $1.96 \times 0.0207 = 0.0406$, so
+        the interval is $0.22 \pm 0.0406$, from $0.179$ to $0.261$. Between
+        about 18% and 26% of the city's students walk to school.
+
+        **Part 3.** A quarter is $0.25$, which lies inside the interval. The
+        survey's data are consistent with the claim. That does not prove the
+        claim: values such as 0.20 are also inside the interval, and the
+        survey cannot tell these apart.
+
+        The standard error uses $\hat p$ because the true $p$ is unknown.
+        That substitution is reasonable here, since $n\hat p = 88$ and
+        $n(1 - \hat p) = 312$ are both large.
+
+    - title: "A t interval for waiting times from six patients"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [t-interval, sample-standard-deviation, small-sample]
+      problem: |
+        A clinic records the waiting times, in minutes, of six randomly
+        chosen patients:
+
+        $$12,\ 15,\ 11,\ 14,\ 13,\ 13$$
+
+        Assume the waiting times are normally distributed. The population
+        standard deviation is unknown.
+
+        1. Find the sample mean $\bar x$ and the sample standard deviation
+           $s$.
+        2. Build a 95% confidence interval for the mean waiting time, using
+           $t_{5,0.025} = 2.571$.
+        3. What interval would you get by wrongly using $z_{0.025} = 1.96$?
+      answer: |
+        $\bar x = 13$, $s = \sqrt 2 \approx 1.414$, and the $t$ interval is $13 \pm 1.48 = (11.52,\ 14.48)$ minutes. Using $z$ gives the too-narrow $(11.87,\ 14.13)$.
+      solution: |
+        **Part 1.** The total is $78$, so $\bar x = 78/6 = 13$. The
+        deviations from 13 are $-1, 2, -2, 1, 0, 0$, whose squares add to
+        $1 + 4 + 4 + 1 + 0 + 0 = 10$. Dividing by $n - 1 = 5$,
+
+        $$s^2 = \frac{10}{5} = 2, \qquad s = \sqrt 2 = 1.414$$
+
+        **Part 2.** The standard error is $s/\sqrt n = 1.414/\sqrt 6 = 1.414/2.449 = 0.577$.
+        The margin of error is $2.571 \times 0.577 = 1.484$, so the interval is
+
+        $$13 \pm 1.484 = (11.52,\ 14.48) \text{ minutes}$$
+
+        **Part 3.** With 1.96, the margin is $1.96 \times 0.577 = 1.132$ and
+        the interval is $(11.87,\ 14.13)$.
+
+        The $z$ interval is narrower, but it is wrong. With only six
+        patients, $s$ is itself a rough estimate of $\sigma$, and the $t$
+        value with $n - 1 = 5$ degrees of freedom widens the interval to
+        account for that. Dividing by $n = 6$ instead of $n - 1 = 5$ when
+        computing $s$ is the other common slip here.
+  homework:
+    - title: "The correct reading of a 95% confidence interval"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [interpretation, confidence-level]
+      problem: |
+        A random sample of 50 families gives a 95% confidence interval of
+        (₹18,200, ₹21,800) for the mean monthly grocery bill of all families
+        in a town. Which statement is correct?
+      choices:
+        - 'There is a 95% probability that the true mean bill lies between ₹18,200 and ₹21,800.'
+        - 'About 95% of families in the town have a monthly grocery bill between ₹18,200 and ₹21,800.'
+        - 'If many samples of 50 were taken and an interval built from each in the same way, about 95% of the intervals would contain the true mean bill.'
+        - 'About 95% of all possible sample means lie between ₹18,200 and ₹21,800.'
+      correct: [C]
+      hint: |
+        Ask what is random: the true mean, the families' bills, or the interval.
+      answer: |
+        C. The 95% describes how often the method captures the true mean.
+      solution: |
+        The true mean is one fixed number, so A is wrong: once the interval
+        is computed, the mean is either in it or not. The 95% belongs to the
+        method, which is statement C.
+
+        B confuses the mean of the population with the spread of individual
+        bills. Individual bills vary far more than the average does, so many
+        more than 5% of families fall outside this interval.
+
+        D is also wrong. The sample means are centred at the true mean, not
+        at this sample's mean, so a fixed interval built around one sample's
+        mean does not hold 95% of them.
+
+    - title: "Sample size for a 99% interval with a target margin"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sample-size, margin-of-error]
+      problem: |
+        A coach wants to estimate the mean number of minutes of daily
+        exercise that teenagers in a district take, to within $2.5$ minutes,
+        with 99% confidence. A past study gives $\sigma = 15$ minutes. Using
+        $z_{0.005} = 2.576$, find the smallest sample size needed. Enter a
+        whole number.
+      numeric:
+        value: 239
+        tolerance: 0.5
+      hint: |
+        Use $n = (z\sigma/E)^2$ and round up.
+      answer: |
+        $n = (2.576 \times 15/2.5)^2 = 238.9$, so the coach needs 239 teenagers.
+      solution: |
+        With $E = 2.5$, $\sigma = 15$, and $z = 2.576$,
+
+        $$n = \left(\frac{2.576 \times 15}{2.5}\right)^2 = (15.456)^2 = 238.89$$
+
+        Rounding down to 238 would give a margin slightly larger than 2.5,
+        so round up: $n = 239$.
+
+        At 95% confidence, with $z = 1.96$, the requirement would be
+        $(1.96 \times 6)^2 = 138.3$, so 139. The extra confidence costs about
+        100 more teenagers.
+
+    - title: "Intervals at three confidence levels from one sample"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [confidence-level, margin-of-error, z-interval]
+      problem: |
+        A random sample of 100 students has a mean score of $\bar x = 52$ on
+        a reading test, with a sample standard deviation of $s = 10$.
+        Treat the sample as large enough to use $s$ in place of $\sigma$.
+        Build the 90%, 95%, and 99% confidence intervals for the mean, using
+        $z = 1.645$, $1.96$, and $2.576$. What happens to the width as the
+        confidence level rises, and why?
+      hint: |
+        The standard error is the same for all three; only the $z$ value changes.
+      answer: |
+        90%: $(50.36,\ 53.65)$; 95%: $(50.04,\ 53.96)$; 99%: $(49.42,\ 54.58)$. Higher confidence gives a wider interval.
+      solution: |
+        The standard error is $s/\sqrt n = 10/\sqrt{100} = 1$. So each margin
+        of error is the $z$ value itself:
+
+        - 90%: $52 \pm 1.645 = (50.355,\ 53.645)$.
+        - 95%: $52 \pm 1.96 = (50.04,\ 53.96)$.
+        - 99%: $52 \pm 2.576 = (49.424,\ 54.576)$.
+
+        The intervals are nested, and the width grows from $3.29$ to $3.92$
+        to $5.15$. To be caught more often, the method has to cast a wider
+        net. With the same data, you trade precision for confidence; only a
+        larger sample improves both at once.
+
+    - title: "Recover the sample result from a reported poll"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [proportion-interval, margin-of-error, sample-size]
+      problem: |
+        A news channel reports that "between 46% and 54% of voters favour the
+        proposed metro line", calling this a 95% confidence interval from a
+        simple random sample, and using the formula
+        $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}$.
+
+        1. What were the sample proportion and the margin of error?
+        2. About how many voters were sampled?
+      hint: |
+        The sample proportion is the midpoint of the interval.
+      answer: |
+        $\hat p = 0.50$ and the margin of error is $0.04$. Solving $1.96\sqrt{0.25/n} = 0.04$ gives $n \approx 600$.
+      solution: |
+        **Part 1.** The interval is symmetric about $\hat p$, so
+        $\hat p = (0.46 + 0.54)/2 = 0.50$, and the margin of error is half the
+        width, $(0.54 - 0.46)/2 = 0.04$.
+
+        **Part 2.** Solve
+
+        $$1.96\sqrt{\frac{0.5 \times 0.5}{n}} = 0.04 \quad\Longrightarrow\quad n = \frac{1.96^2 \times 0.25}{0.04^2} = \frac{0.9604}{0.0016} = 600.25$$
+
+        So about 600 voters were sampled. As a check, with $n = 600$ the
+        margin is $1.96\sqrt{0.25/600} = 0.0400$.
+
+        The endpoints were rounded to whole percentages, so the true sample
+        size could be a little different; "about 600" is the honest answer.
+
+    - title: "Find the errors in a student's confidence interval"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [error-analysis, standard-error, t-interval, interpretation]
+      problem: |
+        A random sample of 9 packets of biscuits has a mean mass of 40 g and a
+        sample standard deviation of 6 g. The masses are normally
+        distributed. A student writes the following.
+
+        "The 95% interval is $40 \pm 1.96 \times 6 = (28.24,\ 51.76)$ g. So
+        there is a 95% chance that the true mean mass is between 28.24 g and
+        51.76 g."
+
+        Find all three errors, and give the correct interval, using
+        $t_{8,0.025} = 2.306$.
+      hint: |
+        Check the spread that was used, the multiplier, and the final sentence separately.
+      answer: |
+        The student used $s$ instead of $s/\sqrt n$, used $z$ instead of $t_8$, and misread the confidence level. The correct interval is $40 \pm 4.61 = (35.39,\ 44.61)$ g.
+      solution: |
+        **Error 1: the spread.** The interval for a mean uses the standard
+        error $s/\sqrt n = 6/\sqrt 9 = 2$ g, not the standard deviation of
+        single packets, 6 g. This error alone makes the interval three times
+        too wide.
+
+        **Error 2: the multiplier.** With only 9 packets and $\sigma$
+        unknown, the multiplier is $t_{8,0.025} = 2.306$, not $1.96$.
+
+        **Error 3: the reading.** The true mean is fixed, so it has no
+        "95% chance" of being in a particular interval. The 95% describes how
+        often the method works over repeated samples.
+
+        The correct interval is
+
+        $$40 \pm 2.306 \times 2 = 40 \pm 4.612 = (35.39,\ 44.61) \text{ g}$$
+
+        The two numerical errors pull in opposite directions, since the
+        first widens the interval and the second narrows it, but the first is
+        far larger.
+  practice:
+    - title: "Standard error of a sample mean"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [standard-error]
+      problem: |
+        Heights of adult men in a city have standard deviation $\sigma = 18$
+        cm. A random sample of 36 men is measured. What is the standard error
+        of the sample mean height?
+      choices:
+        - '0.5 cm'
+        - '3 cm'
+        - '5.88 cm'
+        - '18 cm'
+      correct: [B]
+      hint: |
+        Divide $\sigma$ by the square root of the sample size.
+      answer: |
+        B. $18/\sqrt{36} = 3$ cm.
+      solution: |
+        The standard error is $\sigma/\sqrt n = 18/6 = 3$ cm.
+
+        The other choices come from common slips. 0.5 cm divides by $n$
+        instead of $\sqrt n$. 5.88 cm is $1.96 \times 3$, the 95% margin of
+        error, not the standard error. 18 cm is the spread of individual
+        heights, not of the average.
+
+    - title: "Margin of error for a 90% interval"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [margin-of-error, z-interval]
+      problem: |
+        A random sample of 100 packets of rice from one machine has mean mass
+        1004 g. The machine's standard deviation is known to be
+        $\sigma = 20$ g. Using
+        $z_{0.05} = 1.645$, find the margin of error of a 90% confidence
+        interval for the mean mass, in grams. Give your answer to two decimal
+        places.
+      numeric:
+        value: 3.29
+        tolerance: 0.005
+      hint: |
+        Margin of error is $z \times \sigma/\sqrt n$.
+      answer: |
+        $1.645 \times 20/10 = 3.29$ g.
+      solution: |
+        The standard error is $\sigma/\sqrt n = 20/\sqrt{100} = 2$ g. For 90%
+        confidence the margin of error is $1.645 \times 2 = 3.29$ g.
+
+        For a 90% interval, 5% is left in each tail, so the multiplier is
+        $z_{0.05} = 1.645$, not $z_{0.10} = 1.282$.
+
+    - title: "What happens when the confidence level is raised"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [confidence-level, margin-of-error]
+      problem: |
+        A researcher computes a 95% confidence interval for a mean from a
+        sample. Using the same data, she then computes a 99% interval. How
+        does the 99% interval compare with the 95% interval?
+      choices:
+        - 'It is narrower, with the same centre.'
+        - 'It has the same width, shifted to the right.'
+        - 'It is identical, since the data have not changed.'
+        - 'It is wider, with the same centre.'
+      correct: [D]
+      hint: |
+        Compare $z_{0.005} = 2.576$ with $z_{0.025} = 1.96$.
+      answer: |
+        D. The centre stays at $\bar x$ and the multiplier grows from 1.96 to 2.576.
+      solution: |
+        Both intervals are $\bar x \pm z \times$ (standard error), so they
+        share the centre $\bar x$. The multiplier rises from $1.96$ to
+        $2.576$, so the 99% interval is about $2.576/1.96 = 1.31$ times as
+        wide.
+
+        Choice A is the common reversal: more confidence feels like it should
+        mean more precision, but to be right more often, the interval must
+        cover more values.
+
+    - title: "Cutting the margin of error to one third"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [sample-size, margin-of-error]
+      problem: |
+        A survey with a random sample of 150 people gives a margin of error
+        of 6 percentage points at 95% confidence. The organisers want a
+        margin of 2 percentage points at the same confidence level. Assuming
+        the spread of answers stays about the same, by what factor must the
+        sample size be multiplied?
+      choices:
+        - '9'
+        - '3'
+        - '$\sqrt 3$'
+        - '6'
+      correct: [A]
+      hint: |
+        The margin of error is proportional to $1/\sqrt n$.
+      answer: |
+        A. To divide the margin by 3, $\sqrt n$ must triple, so $n$ is multiplied by 9, to 1350.
+      solution: |
+        The margin of error is $z \times \text{(spread)}/\sqrt n$. Dividing it
+        by 3 means $\sqrt n$ must be multiplied by 3, so $n$ is multiplied by
+        $3^2 = 9$. The sample must grow from 150 to $1350$.
+
+        Choice B treats the margin as proportional to $1/n$, which is the most
+        common slip. Choice C has the square root the wrong way round.
+
+    - title: "Upper end of an interval for a proportion"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [proportion-interval]
+      problem: |
+        In a random sample of 600 households, 150 own an electric scooter.
+        Using $z_{0.025} = 1.96$, build a 95% confidence interval for the
+        proportion of all households that own one. Enter the upper endpoint
+        to three decimal places.
+      numeric:
+        value: 0.285
+        tolerance: 0.0005
+      hint: |
+        Start with $\hat p = 150/600$.
+      answer: |
+        $\hat p = 0.25$, the margin is $0.0346$, and the interval is $(0.215,\ 0.285)$.
+      solution: |
+        $\hat p = 150/600 = 0.25$. The standard error is
+
+        $$\sqrt{\frac{0.25 \times 0.75}{600}} = \sqrt{0.0003125} = 0.01768$$
+
+        The margin of error is $1.96 \times 0.01768 = 0.0346$, so the
+        interval is $0.25 \pm 0.0346 = (0.2154,\ 0.2846)$.
+
+        The upper endpoint is $0.285$. Between about 21.5% and 28.5% of
+        households own an electric scooter.
+
+    - title: "Comparing three hospitals' reported intervals"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [data-interpretation, margin-of-error, sample-size]
+      problem: |
+        Three hospitals each report a 95% confidence interval for the mean
+        waiting time in their emergency department, built as
+        $\bar x \pm 1.96\,s/\sqrt n$. The table shows the reports.
+
+        | Hospital | Patients sampled, $n$ | 95% interval (minutes) |
+        |---|---|---|
+        | A | 36 | (38, 46) |
+        | B | 144 | (40, 44) |
+        | C | 576 | (41.2, 42.8) |
+
+        1. Find the sample mean and the margin of error for each hospital.
+        2. Find each hospital's sample standard deviation $s$.
+        3. The director of hospital A says: "Our interval is the widest, so
+           our waiting times must be the worst." Explain what is wrong with
+           this reasoning.
+      hint: |
+        The margin of error is $1.96\,s/\sqrt n$, so $s = \text{margin} \times \sqrt n/1.96$.
+      answer: |
+        Every mean is 42 minutes. The margins are 4, 2, and 0.8, giving $s \approx 12.2$, $12.2$, and $9.8$ minutes. A's interval is widest mainly because it sampled the fewest patients, not because its waits are longer.
+      solution: |
+        **Part 1.** Each mean is the midpoint and each margin is half the
+        width:
+
+        - A: mean $(38 + 46)/2 = 42$, margin 4.
+        - B: mean 42, margin 2.
+        - C: mean 42, margin 0.8.
+
+        **Part 2.** $s = \text{margin} \times \sqrt n/1.96$:
+
+        - A: $4 \times 6/1.96 = 12.24$ minutes.
+        - B: $2 \times 12/1.96 = 12.24$ minutes.
+        - C: $0.8 \times 24/1.96 = 9.80$ minutes.
+
+        Going from A to B the sample is four times larger and the margin
+        halves, exactly as $1/\sqrt n$ predicts with the same spread. Going
+        from B to C the sample is again four times larger, but the margin
+        drops by more than half, so C's waiting times are also less variable.
+
+        **Part 3.** All three hospitals have the same estimated mean wait, 42
+        minutes. The width of an interval measures how precisely the mean is
+        known, not how large it is. A's interval is wide because it sampled
+        only 36 patients. Its waits are no worse on average; they are
+        less precisely measured.
+
+    - title: "Which changes make an interval narrower"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [margin-of-error, confidence-level, sample-size]
+      problem: |
+        A 95% confidence interval for a mean is built as
+        $\bar x \pm z\,\sigma/\sqrt n$. Keeping everything else the same,
+        which of the following changes make the interval narrower? Select
+        all that apply.
+      choices:
+        - 'Increasing the sample size from 50 to 200.'
+        - 'Lowering the confidence level from 95% to 90%.'
+        - 'Studying a population with a larger standard deviation.'
+        - 'Raising the confidence level from 95% to 99%.'
+      correct: [A, B]
+      hint: |
+        Ask how each change affects $z$, $\sigma$, or $\sqrt n$.
+      answer: |
+        A and B.
+      solution: |
+        The half-width is $z\,\sigma/\sqrt n$.
+
+        - **A narrows it.** $\sqrt n$ doubles from $\sqrt{50}$ to
+          $\sqrt{200}$, so the half-width halves.
+        - **B narrows it.** $z$ falls from $1.96$ to $1.645$.
+        - **C widens it.** A larger $\sigma$ means more variable data and a
+          less precise mean.
+        - **D widens it.** $z$ rises to $2.576$.
+
+        Only A gives a narrower interval without giving anything up. B buys
+        its narrower interval by being right less often.
+
+    - title: "A t interval for marks from sixteen students"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [t-interval, small-sample]
+      problem: |
+        A random sample of 16 students scores a mean of 72 marks on a test,
+        with sample standard deviation 8 marks. The marks are roughly
+        normal, and the population standard deviation is unknown. Using
+        $t_{15,0.025} = 2.131$, build a 95% confidence interval for the mean
+        mark of all students who took the test.
+      hint: |
+        The degrees of freedom are $n - 1 = 15$.
+      answer: |
+        $72 \pm 2.131 \times 2 = (67.74,\ 76.26)$ marks.
+      solution: |
+        The standard error is $s/\sqrt n = 8/\sqrt{16} = 2$ marks. With
+        $n - 1 = 15$ degrees of freedom the multiplier is $2.131$, so the
+        margin of error is $2.131 \times 2 = 4.262$ and the interval is
+
+        $$72 \pm 4.262 = (67.74,\ 76.26)$$
+
+        The $t$ value is used because the sample is small and $\sigma$ is
+        estimated by $s$. With $z = 1.96$ the interval would be
+        $(68.08,\ 75.92)$, too narrow by about 0.34 marks at each end.
+
+    - title: "Sample size for estimating a proportion"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [sample-size, proportion-interval]
+      problem: |
+        A company wants to estimate the proportion of customers who would buy
+        a planned product, to within $0.035$ with 90% confidence. It has no idea
+        what the proportion is, so it uses $\hat p = 0.5$ in the formula
+        $z\sqrt{\hat p(1 - \hat p)/n}$. Using $z_{0.05} = 1.645$, find the
+        smallest sample size needed. Enter a whole number.
+      numeric:
+        value: 553
+        tolerance: 0.5
+      hint: |
+        Set $1.645\sqrt{0.25/n} = 0.035$, solve for $n$, and round up.
+      answer: |
+        $n = 1.645^2 \times 0.25/0.035^2 = 552.25$, so 553 customers.
+      solution: |
+        Squaring $1.645\sqrt{0.25/n} \le 0.035$ and solving for $n$,
+
+        $$n \ge \frac{1.645^2 \times 0.25}{0.035^2} = \frac{2.706025 \times 0.25}{0.001225} = \frac{0.67650625}{0.001225} = 552.25$$
+
+        A sample of 552 falls short, so $n = 553$.
+
+        Using $\hat p = 0.5$ is the cautious choice, because
+        $\hat p(1 - \hat p)$ is largest at $0.5$. Whatever the true
+        proportion turns out to be, 553 customers will be enough.
+
+    - title: "Why 0.5 is the cautious guess for a proportion"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [sample-size, proportion-interval, algebra]
+      problem: |
+        1. Show that $p(1 - p) \le \tfrac14$ for every $p$ between 0 and 1,
+           with equality only at $p = \tfrac12$.
+        2. A pollster wants a 95% margin of error of at most $0.03$ for a
+           proportion. Using $z_{0.025} = 1.96$, find the smallest sample size
+           if she plans with $p = 0.5$, and if she plans with $p = 0.1$.
+        3. If she plans with $p = 0.1$ and the true proportion is 0.3, is her
+           margin of error still at most 0.03?
+      hint: |
+        Write $\tfrac14 - p(1 - p)$ as a perfect square.
+      answer: |
+        $\tfrac14 - p(1-p) = (p - \tfrac12)^2 \ge 0$. The sample sizes are 1068 and 385. With $n = 385$ and $p = 0.3$ the margin is $0.046$, above target.
+      solution: |
+        **Part 1.**
+
+        $$\frac14 - p(1 - p) = p^2 - p + \frac14 = \left(p - \frac12\right)^2 \ge 0$$
+
+        so $p(1 - p) \le \tfrac14$, with equality only when $p = \tfrac12$.
+
+        **Part 2.** From $1.96\sqrt{p(1-p)/n} \le 0.03$,
+        $n \ge 1.96^2\,p(1 - p)/0.03^2 = 3.8416\,p(1-p)/0.0009$.
+
+        - With $p = 0.5$: $n \ge 3.8416 \times 0.25/0.0009 = 1067.1$, so $n = 1068$.
+        - With $p = 0.1$: $n \ge 3.8416 \times 0.09/0.0009 = 384.16$, so $n = 385$.
+
+        **Part 3.** With $n = 385$ and $p = 0.3$, the margin is
+        $1.96\sqrt{0.21/385} = 1.96 \times 0.02335 = 0.0458$, above the
+        target of 0.03. Planning with a small $p$ saves money only if the
+        guess is right. Planning with $p = 0.5$ can never fall short, by
+        part 1.
+
+    - title: "A 99% interval from a reported 95% interval"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [confidence-level, margin-of-error, z-interval]
+      problem: |
+        A report gives a 95% confidence interval of $(24.6,\ 27.4)$ for a
+        mean, built as $\bar x \pm 1.96\,\sigma/\sqrt n$ with $\sigma$ known.
+        Using the same data and $z_{0.005} = 2.576$, which is the 99%
+        interval?
+      choices:
+        - '$(24.16,\ 27.84)$'
+        - '$(24.34,\ 27.66)$'
+        - '$(24.93,\ 27.07)$'
+        - '$(24.60,\ 27.40)$'
+      correct: [A]
+      hint: |
+        Find $\bar x$ and the standard error from the 95% interval first.
+      answer: |
+        A. $\bar x = 26$, the standard error is $1.4/1.96 = 0.714$, and $26 \pm 2.576 \times 0.714 = (24.16,\ 27.84)$.
+      solution: |
+        The centre is $\bar x = (24.6 + 27.4)/2 = 26$ and the 95% margin is
+        $1.4$. So the standard error is $1.4/1.96 = 0.7143$. The 99% margin
+        is $2.576 \times 0.7143 = 1.84$, and the interval is
+        $(24.16,\ 27.84)$.
+
+        The distractors come from common slips:
+
+        - B uses $2.326$, the one-tailed 99% value, in place of $2.576$.
+        - C scales the margin by $1.96/2.576$ instead of $2.576/1.96$, which
+          makes the 99% interval narrower.
+        - D assumes the confidence level does not change the interval.
+
+    - title: "What an interval for a mean does not say about individuals"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [interpretation, standard-error, error-analysis]
+      problem: |
+        From a random sample of 400 students, a 95% confidence interval for
+        the mean height of all students in a state is (164.2, 165.8) cm. A
+        teacher concludes: "So 95% of students in the state are between
+        164.2 cm and 165.8 cm tall."
+
+        Explain the error. If the sample had been four times as large, what
+        would happen to the interval, and what would happen to the spread of
+        students' heights?
+      hint: |
+        Compare the standard deviation of heights with the standard error of the mean.
+      answer: |
+        The interval is for the mean, not for individual heights, which spread far more widely. Quadrupling the sample would halve the interval's width; the spread of heights would not change.
+      solution: |
+        The interval has width $1.6$ cm, so its margin of error is $0.8$ cm.
+        With $n = 400$, the standard error is $0.8/1.96 = 0.41$ cm, and so
+        the standard deviation of heights is about $0.41 \times \sqrt{400} = 8.2$ cm.
+        Individual heights spread over tens of centimetres, far wider than a
+        range of 1.6 cm. The interval describes where the average height
+        plausibly lies, not where most students lie.
+
+        With 1600 students, the standard error would halve, since
+        $\sqrt{1600} = 2\sqrt{400}$, and the interval would be about half as
+        wide. The heights of the students themselves would spread as
+        much as before: a bigger sample measures the average more precisely
+        but does not change the population.
+
+    - title: "Sample size from a pilot interval's width"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [sample-size, margin-of-error, confidence-level]
+      problem: |
+        A pilot study of 25 randomly chosen workers gives a 95% confidence
+        interval of width 8 minutes for the mean commuting time, using
+        $\bar x \pm 1.96\,\sigma/\sqrt n$ with $\sigma$ known. How many
+        workers are needed for a 99% interval of width 2 minutes? Use
+        $z_{0.005} = 2.576$, and enter a whole number.
+      numeric:
+        value: 691
+        tolerance: 0.5
+      hint: |
+        Find $\sigma$ from the pilot interval, then solve for the required $n$.
+      answer: |
+        $\sigma = 40/3.92 = 10.20$ minutes, and $n = (2.576 \times 10.20/1)^2 = 690.9$, so 691 workers.
+      solution: |
+        The width is $2 \times 1.96\,\sigma/\sqrt n$. From the pilot,
+
+        $$8 = \frac{2 \times 1.96\,\sigma}{5} \quad\Longrightarrow\quad \sigma = \frac{40}{3.92} = 10.204 \text{ minutes}$$
+
+        A width of 2 means a margin of error $E = 1$. Then
+
+        $$n = \left(\frac{2.576 \times 10.204}{1}\right)^2 = (26.286)^2 = 690.94$$
+
+        so 691 workers are needed. Two changes act together: the width falls
+        by a factor of 4, which alone needs 16 times the sample, and the
+        confidence rises, which multiplies that by
+        $(2.576/1.96)^2 = 1.727$. So $25 \times 16 \times 1.727 = 691$.
+
+    - title: "How much the t value matters at small and large samples"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [t-interval, degrees-of-freedom, small-sample]
+      problem: |
+        Two researchers each build a 95% interval for a mean from a normal
+        population with unknown standard deviation. One has $n = 5$ and uses
+        $t_{4,0.025} = 2.776$; the other has $n = 50$ and uses
+        $t_{49,0.025} = 2.010$. For each, find how many times wider the $t$
+        interval is than an interval that wrongly uses $z = 1.96$ with the
+        same $s$. What does this say about when the choice between $t$ and
+        $z$ matters?
+      hint: |
+        With the same $s$ and $n$, the ratio of widths is the ratio of the multipliers.
+      answer: |
+        At $n = 5$ the $t$ interval is $1.42$ times as wide; at $n = 50$ only $1.03$ times. The choice matters a lot for small samples and very little for large ones.
+      solution: |
+        Both intervals are (multiplier) $\times\ s/\sqrt n$, so the ratio of
+        their widths is the ratio of multipliers:
+
+        - $n = 5$: $2.776/1.96 = 1.416$, so the $t$ interval is about 42%
+          wider.
+        - $n = 50$: $2.010/1.96 = 1.026$, so it is only about 3% wider.
+
+        With 5 observations, $s$ can be far from $\sigma$, and the $t$ value
+        widens the interval a great deal to cover that. With 50, $s$ is a
+        good estimate of $\sigma$, and $t$ and $z$ nearly agree. Using $z$ for
+        a sample of 5 would give an interval that captures the mean
+        noticeably less than 95% of the time.
+
+    - title: "True statements about standard deviation and standard error"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [standard-error, sample-size, sampling-bias]
+      problem: |
+        A random sample of 25 households has a mean electricity bill of
+        ₹1800 and a sample standard deviation of ₹500. Select all statements
+        that are true.
+      choices:
+        - 'About 95% of the households in the town have bills within ₹1800 ± 1.96 × 100.'
+        - 'The standard error of the sample mean is about ₹100.'
+        - 'If the sample size were 100 instead of 25, the standard error would be about half as large.'
+        - 'If the households had been volunteers instead of a random sample, the interval would still be trustworthy because its width would be the same.'
+      correct: [B, C]
+      hint: |
+        Keep separate the spread of single bills and the spread of the average.
+      answer: |
+        B and C.
+      solution: |
+        **A is false.** The interval $1800 \pm 196$ is about the average bill.
+        Individual bills vary with standard deviation about ₹500, so far
+        fewer than 95% of households fall in that narrow range.
+
+        **B is true.** $500/\sqrt{25} = 100$.
+
+        **C is true.** $500/\sqrt{100} = 50$, half of 100.
+
+        **D is false.** A confidence interval accounts only for the luck of a
+        random draw. Volunteers may differ systematically from the town, and
+        no width repairs that bias.
+
+    - title: "A huge online poll that a small random sample beats"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [sampling-bias, proportion-interval, interpretation]
+      problem: |
+        A website asks its visitors whether they support a proposed rule, and
+        1400 of 2000 respondents say yes.
+
+        1. Compute the 95% interval $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}$.
+        2. A later random sample of 500 residents finds 55% support. Explain
+           why the second result is more believable, even though its sample
+           is smaller.
+      hint: |
+        Ask what the formula assumes about how the respondents were chosen.
+      answer: |
+        The web poll's interval is $0.70 \pm 0.020 = (0.680,\ 0.720)$. It is narrow but not trustworthy, because the respondents chose themselves; the random sample's 55% has honest uncertainty.
+      solution: |
+        **Part 1.** $\hat p = 1400/2000 = 0.70$. The standard error is
+        $\sqrt{0.7 \times 0.3/2000} = \sqrt{0.000105} = 0.01025$, so the
+        margin is $1.96 \times 0.01025 = 0.0201$ and the interval is
+        $(0.680,\ 0.720)$.
+
+        **Part 2.** The formula assumes a random sample. Visitors who choose
+        to answer a web poll are likely to be people who care strongly, and
+        the website's readers may not be typical residents. The interval
+        measures only chance error, and it cannot see this bias. The random
+        sample of 500 has a margin of about
+        $1.96\sqrt{0.55 \times 0.45/500} = 0.044$, wider than the web poll's,
+        but it is centred on an honest estimate.
+
+        A narrow interval around a biased estimate is precisely wrong. A
+        larger biased sample only makes the interval narrower around the same
+        wrong value.
+
+    - title: "Recover the sample size from a proportion interval"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [proportion-interval, sample-size, margin-of-error]
+      problem: |
+        A random survey reports a 95% confidence interval of
+        $(0.32864,\ 0.39136)$ for the proportion of adults who read a
+        newspaper daily, built as $\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}$.
+        The endpoints are exact, not rounded. Find the sample size used.
+      numeric:
+        value: 900
+        tolerance: 0.5
+      hint: |
+        The midpoint gives $\hat p$ and half the width gives the margin.
+      answer: |
+        $\hat p = 0.36$, the margin is $0.03136$, and $n = 1.96^2 \times 0.36 \times 0.64/0.03136^2 = 900$.
+      solution: |
+        The midpoint is $\hat p = (0.32864 + 0.39136)/2 = 0.36$, and the
+        margin is $(0.39136 - 0.32864)/2 = 0.03136$. Squaring
+        $1.96\sqrt{0.36 \times 0.64/n} = 0.03136$,
+
+        $$n = \frac{1.96^2 \times 0.2304}{0.03136^2} = \frac{3.8416 \times 0.2304}{0.0009834496} = \frac{0.88510464}{0.0009834496} = 900$$
+
+        so the survey asked 900 adults, of whom $0.36 \times 900 = 324$ said
+        yes. As a check, with $n = 900$ the margin is
+        $1.96 \times 0.48/30 = 0.03136$.
+
+        The exact endpoints matter. If the survey had rounded them to
+        $(0.329,\ 0.391)$, many sample sizes near 900 would give endpoints
+        that round to the same values, and the size could not be recovered
+        exactly.
+
+    - title: "The z value for a 90% interval"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [confidence-level, z-interval]
+      problem: |
+        Which value of $z$ should be used in $\bar x \pm z\,\sigma/\sqrt n$ for
+        a 90% confidence interval?
+      choices:
+        - '1.282'
+        - '1.960'
+        - '2.326'
+        - '1.645'
+      correct: [D]
+      hint: |
+        A 90% interval leaves 5% in each tail.
+      answer: |
+        D. $z = 1.645$ cuts off 5% in each tail.
+      solution: |
+        A 90% interval leaves $10\%$ outside, split as $5\%$ in each tail, so
+        $z$ is the value with $P(Z > z) = 0.05$, which is $1.645$.
+
+        Choice A, $1.282$, puts the whole 10% in one tail. Choice B is the 95%
+        value. Choice C, $2.326$, puts only 1% in one tail.
+
+    - title: "Chance that several 95% intervals all capture the truth"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [coverage, binomial, interpretation]
+      problem: |
+        Twenty research groups each build a 95% confidence interval for a
+        different quantity, using independent random samples. Each interval
+        captures its true value with probability 0.95, independently of the
+        others. Find the probability that at least two of the twenty
+        intervals miss their true values. Give your answer to three decimal
+        places.
+      numeric:
+        value: 0.264
+        tolerance: 0.0005
+      hint: |
+        The number of misses is binomial with $n = 20$ and $p = 0.05$; use the complement.
+      answer: |
+        $1 - 0.95^{20} - 20(0.05)(0.95)^{19} \approx 1 - 0.3585 - 0.3774 = 0.264$.
+      solution: |
+        Let $M$ be the number of intervals that miss. Then
+        $M \sim \text{Binomial}(20, 0.05)$, and
+
+        $$P(M = 0) = 0.95^{20} = 0.3585, \qquad P(M = 1) = 20 \times 0.05 \times 0.95^{19} = 0.3774$$
+
+        So $P(M \ge 2) = 1 - 0.3585 - 0.3774 = 0.2642$.
+
+        On average one interval in twenty misses, since
+        $\mathbb{E}[M] = 20 \times 0.05 = 1$. Only about 36% of the time do
+        all twenty succeed. Nobody can tell from the intervals themselves
+        which ones missed, which is why 95% describes the method, not any one
+        interval.
+
+    - title: "Planning a study from a pilot, and what happens after"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [sample-size, margin-of-error, standard-error]
+      problem: |
+        A school wants to estimate the mean number of hours its students
+        study each week, with a 95% margin of error of 0.5 hours. A pilot
+        study of 10 students gives $s = 3$ hours.
+
+        1. Using $s = 3$ in place of $\sigma$ and $z_{0.025} = 1.96$, find the
+           sample size needed.
+        2. The school surveys that many randomly chosen students and finds
+           $s = 3.6$ hours. What is the actual margin of error?
+        3. Why might this happen, and what could the school have done
+           differently?
+      hint: |
+        For part 2, recompute $1.96\,s/\sqrt n$ with the survey's $s$ and the $n$ from part 1.
+      answer: |
+        $n = (1.96 \times 3/0.5)^2 = 138.3$, so 139. With $s = 3.6$ the margin is $1.96 \times 3.6/\sqrt{139} = 0.60$ hours, above target.
+      solution: |
+        **Part 1.**
+
+        $$n = \left(\frac{1.96 \times 3}{0.5}\right)^2 = (11.76)^2 = 138.3$$
+
+        so 139 students.
+
+        **Part 2.** The margin is $1.96 \times 3.6/\sqrt{139} = 1.96 \times 3.6/11.79 = 0.598$
+        hours, about 0.6 hours instead of 0.5.
+
+        **Part 3.** A standard deviation from only 10 students is itself very
+        uncertain, and it happened to be too small. The margin of error grows
+        in proportion to $s$, so if $s$ turns out 20% larger than planned,
+        the margin is 20% larger: $0.598$ against the $0.499$ that $s = 3$
+        gives with 139 students. The school could
+        have planned with a more cautious value of $s$, such as the largest
+        plausible value from past years, or used a larger pilot. With
+        $s = 3.6$ in the plan, it would have needed
+        $(1.96 \times 3.6/0.5)^2 = 14.112^2 = 199.1$, so 200 students.
