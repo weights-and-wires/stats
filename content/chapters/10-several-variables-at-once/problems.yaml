@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Marginals and a conditional from a density on a triangle"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [joint-density, marginal, conditional-density, independence]
       problem: |
         The pair $(X, Y)$ has joint density $f(x, y) = kx$ on the triangle $0 < x < y < 1$, and zero elsewhere.
 
@@ -36,6 +40,11 @@ undergrad:
         The formula $f(x, y) = 6x$ has no $y$ in it, which tempts you to call the variables independent; the region, not the formula, decides.
 
     - title: "Reading a joint mass function for marginals, conditionals, and independence"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [joint-pmf, marginal, conditional, independence]
+      correct: [A, C]
       problem: |
         A small workshop records $X$, the number of rush orders on a day ($X \in \{0, 1, 2\}$), and $Y$, the number of staff on shift ($Y \in \{1, 2\}$). The joint mass function is $p(x, y) = (x + 2y)/c$ on those six points and zero elsewhere.
 
@@ -60,6 +69,10 @@ undergrad:
         A single cell where the joint mass differs from the product of the marginals settles independence; you do not need to check all six.
 
     - title: "The density of a ratio by a change of variables"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [change-of-variables, jacobian, ratio, exponential]
       problem: |
         Two independent processes finish after times $X$ and $Y$, each $\text{Exponential}(\lambda = 1)$. Let $Z = X/Y$.
 
@@ -89,6 +102,11 @@ undergrad:
 
   homework:
     - title: "A probability from a density above the diagonal"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [joint-density, double-integral, support]
+      correct: [A]
       problem: |
         The joint density of $(X, Y)$ is $f(x, y) = e^{-y}$ for $0 < x < y$, and zero elsewhere. Find $P(X + Y < 3)$.
       choices:
@@ -117,6 +135,10 @@ undergrad:
         The event concerns both coordinates at once, so no single marginal can deliver it.
 
     - title: "Mean and variance of a count with a random rate"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [law-of-total-expectation, law-of-total-variance, poisson]
       problem: |
         A cable manufacturer cuts lengths $X$, in hundreds of metres, that are uniform on $(1, 3)$. Given $X = x$, the number of flaws $Y$ in the length is Poisson with mean $3x$.
 
@@ -137,6 +159,11 @@ undergrad:
         A Poisson count has variance equal to its mean, but this $Y$ has mean 6 and variance 9: the extra 3 is the spread contributed by the random length, and ignoring it understates the variability.
 
     - title: "Deciding independence from the form of a joint density"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [independence, factorisation, support]
+      correct: [A, C]
       problem: |
         Each of the following is a valid joint density of $(X, Y)$, equal to zero outside the stated region. For which of them are $X$ and $Y$ independent?
 
@@ -160,6 +187,10 @@ undergrad:
         Choice B is the trap: a factorable formula on a coupled region never gives independence.
 
     - title: "Sum of two binomials and the conditional count given the total"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mgf, binomial, conditional-distribution]
       problem: |
         A clinic runs two sessions. In the morning 5 patients each fail to attend with probability 0.3, and in the afternoon 7 patients each fail to attend with probability 0.3, all independently. Let $X$ and $Y$ be the morning and afternoon no-shows.
 
@@ -184,6 +215,10 @@ undergrad:
         Every power of 0.3 and 0.7 cancels, so given the total, $X$ is hypergeometric: the 3 no-shows are equally likely to be any 3 of the 12 patients. The mgf method works here only because the two success probabilities are equal; with different probabilities the product is not a binomial mgf.
 
     - title: "Covariance inside a multinomial classification"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [multinomial, covariance, variance-of-sum]
       problem: |
         An inspector classifies each of 20 castings, independently, as good with probability 0.7, repairable with probability 0.2, or scrap with probability 0.1. Let $X$ be the number good and $Y$ the number repairable.
 
@@ -206,9 +241,712 @@ undergrad:
 
         Adding the two variances without the covariance term gives 7.4, four times too large, which is the error this problem is designed to catch.
 
+  practice:
+    - title: "Normalising a joint density and the chance that X is below Y"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [joint-density, normalising-constant, double-integral]
+      problem: |
+        The pair $(X, Y)$ has joint density $f(x, y) = c(x + 2y)$ on the unit
+        square $0 < x < 1$, $0 < y < 1$, and zero elsewhere.
+
+        Find $c$ and then $P(X < Y)$. Enter $P(X < Y)$ to three decimal places.
+      numeric:
+        value: 0.556
+        tolerance: 0.0005
+      hint: "For $P(X < Y)$, integrate $x$ from 0 to $y$ first."
+      answer: "$c = 2/3$ and $P(X < Y) = 5/9 \\approx 0.556$."
+      solution: |
+        **The constant.** $\int_0^1\int_0^1 (x + 2y)\,dx\,dy = \frac12 + 1 = \frac32$,
+        so $c = 2/3$.
+
+        **The probability.** For fixed $y$, $x$ runs over $(0, y)$:
+
+        $$\int_0^y (x + 2y)\,dx = \frac{y^2}{2} + 2y^2 = \frac52 y^2$$
+
+        so
+
+        $$P(X < Y) = \frac23 \int_0^1 \frac52 y^2\,dy = \frac23 \cdot \frac56 = \frac59 \approx 0.556$$
+
+        The answer exceeds $1/2$ because the density puts more weight on large
+        $y$ than on large $x$.
+
+    - title: "A marginal density on a triangle"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [marginal, joint-density, support]
+      problem: |
+        The joint density of $(X, Y)$ is $f(x, y) = 8xy$ for $0 < x < y < 1$, and
+        zero elsewhere. Which is the marginal density of $X$ on $(0, 1)$?
+      choices:
+        - "$4x^3$"
+        - "$4x$"
+        - "$4x(1 - x^2)$"
+        - "$4x(1 - x)$"
+      correct: [C]
+      hint: "For fixed $x$, $y$ runs from $x$ to 1."
+      answer: "C: $f_X(x) = 4x(1 - x^2)$."
+      solution: |
+        For fixed $x \in (0, 1)$, the density is positive for $x < y < 1$, so
+
+        $$f_X(x) = \int_x^1 8xy\,dy = 4x(1 - x^2)$$
+
+        It integrates to $4(\frac12 - \frac14) = 1$, as a density must.
+
+        The distractors: $4x^3$ is the marginal of $Y$ written in $x$, from
+        integrating over $(0, y)$. $4x$ integrates $y$ over the whole of
+        $(0, 1)$, ignoring the triangle. $4x(1 - x)$ drops the square when
+        evaluating $y^2/2$ at the limits.
+
+    - title: "Variance of the later time by total variance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [conditional-density, law-of-total-variance, exponential]
+      problem: |
+        The joint density of $(X, Y)$ is $f(x, y) = 2e^{-x-y}$ for
+        $0 < x < y$, and zero elsewhere.
+
+        Find the marginal of $X$, the conditional density of $Y$ given
+        $X = x$, and $\mathbb{E}[Y \mid X = x]$. Then use the law of total
+        variance to find $\operatorname{Var}(Y)$. Enter $\operatorname{Var}(Y)$
+        to two decimal places.
+      numeric:
+        value: 1.25
+        tolerance: 0.005
+      hint: "Given $X = x$, the conditional density of $Y$ is proportional to $e^{-y}$ on $(x, \\infty)$."
+      answer: "$X \\sim \\text{Exponential}(2)$, $Y \\mid X = x$ is $x$ plus an $\\text{Exponential}(1)$, $\\mathbb{E}[Y \\mid X = x] = x + 1$, and $\\operatorname{Var}(Y) = 1.25$."
+      solution: |
+        **The marginal of $X$.** $f_X(x) = \int_x^\infty 2e^{-x-y}\,dy = 2e^{-2x}$
+        for $x > 0$, an exponential with rate 2, mean $1/2$, and variance $1/4$.
+
+        **The conditional.** $f_{Y \mid X}(y \mid x) = 2e^{-x-y}/(2e^{-2x}) = e^{-(y - x)}$
+        for $y > x$. So given $X = x$, $Y - x$ is exponential with rate 1, and
+
+        $$\mathbb{E}[Y \mid X = x] = x + 1, \qquad \operatorname{Var}(Y \mid X = x) = 1$$
+
+        **Total variance.**
+
+        $$\operatorname{Var}(Y) = \mathbb{E}\big[\operatorname{Var}(Y \mid X)\big] + \operatorname{Var}\big(\mathbb{E}[Y \mid X]\big) = 1 + \operatorname{Var}(X + 1) = 1 + \frac14 = 1.25$$
+
+        **A check.** The marginal of $Y$ is
+        $f_Y(y) = \int_0^y 2e^{-x-y}\,dx = 2e^{-y}(1 - e^{-y})$, the density of
+        the larger of two independent $\text{Exponential}(1)$ times. Its mean is
+        $2 - \frac12 = 1.5$ and its second moment is $4 - \frac12 = 3.5$, so
+        its variance is $3.5 - 2.25 = 1.25$.
+
+    - title: "A uniform variable and its square"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [covariance, independence, zero-covariance]
+      problem: |
+        Let $X$ be uniform on $(-1, 1)$ and $Y = X^2$. Select all that apply.
+      choices:
+        - "$\\operatorname{Cov}(X, Y) = 0$."
+        - "$X$ and $Y$ are independent."
+        - "$\\mathbb{E}[Y \\mid X] = X^2$."
+        - "$\\operatorname{Var}(X + Y) = 19/45$."
+      correct: [A, C, D]
+      hint: "$\\mathbb{E}[X^3] = 0$ by symmetry."
+      answer: "A, C, and D."
+      solution: |
+        **A.** $\operatorname{Cov}(X, Y) = \mathbb{E}[X^3] - \mathbb{E}[X]\,\mathbb{E}[X^2] = 0 - 0 = 0$,
+        because the density of $X$ is symmetric about 0. True.
+
+        **B.** $P(|X| < \frac12,\ Y > \frac14) = 0$, since $|X| < \frac12$ forces
+        $Y < \frac14$. But $P(|X| < \frac12) = \frac12$ and
+        $P(Y > \frac14) = P(|X| > \frac12) = \frac12$, whose product is
+        $\frac14$. False.
+
+        **C.** $Y$ is a function of $X$, so once $X$ is known $Y$ is known:
+        $\mathbb{E}[Y \mid X] = X^2$. True.
+
+        **D.** $\operatorname{Var}(X) = \frac13$, and
+        $\operatorname{Var}(Y) = \mathbb{E}[X^4] - (\mathbb{E}[X^2])^2 = \frac15 - \frac19 = \frac4{45}$.
+        With zero covariance,
+        $\operatorname{Var}(X + Y) = \frac{15}{45} + \frac{4}{45} = \frac{19}{45}$. True.
+
+        The variance of a sum needs only zero covariance, which is weaker than
+        independence; this pair has the first without the second.
+
+    - title: "The distribution of a product of two uniforms"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [cdf-method, product, uniform]
+      problem: |
+        Let $X$ and $Y$ be independent, each uniform on $(0, 1)$, and let
+        $W = XY$. Use the cdf method to find the cdf and the density of $W$.
+        Check your density by computing $\mathbb{E}[W]$ from it.
+      hint: "For $0 < w < 1$, the region $xy \\le w$ inside the square is everything except the part where $x > w$ and $y > w/x$."
+      answer: |
+        $F_W(w) = w - w\ln w$ and $f_W(w) = -\ln w$ for $0 < w < 1$, with $\mathbb{E}[W] = 1/4 = \mathbb{E}[X]\,\mathbb{E}[Y]$.
+      solution: |
+        **The region.** For $0 < w < 1$, the complement of $\{xy \le w\}$ in the
+        unit square is $\{x > w,\ y > w/x\}$. Its area is
+
+        $$\int_w^1 \left(1 - \frac wx\right)dx = (1 - w) + w\ln w$$
+
+        **The cdf.** $F_W(w) = 1 - (1 - w) - w\ln w = w - w\ln w$. It rises from
+        0 at $w = 0$ (since $w\ln w \to 0$) to 1 at $w = 1$.
+
+        **The density.** Differentiate:
+        $f_W(w) = 1 - (\ln w + 1) = -\ln w$, which is positive on $(0, 1)$.
+
+        **The check.** Integration by parts gives
+
+        $$\mathbb{E}[W] = \int_0^1 -w\ln w\,dw = \left[-\frac{w^2}{2}\ln w\right]_0^1 + \int_0^1 \frac w2\,dw = \frac14$$
+
+        which matches $\mathbb{E}[X]\,\mathbb{E}[Y] = \frac12 \cdot \frac12$, as
+        independence requires. The density is unbounded near 0: a product of
+        two numbers in $(0, 1)$ is smaller than either.
+
+    - title: "The median of three uniform readings"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [order-statistics, median, uniform]
+      problem: |
+        Three independent readings are each uniform on $(0, 1)$. Let $X_{(2)}$
+        be their median. Find $P(X_{(2)} \le 0.3)$. Enter the answer to three
+        decimal places.
+      numeric:
+        value: 0.216
+        tolerance: 0.0005
+      hint: "The median is at most 0.3 exactly when at least two of the three readings are."
+      answer: "$P(X_{(2)} \\le 0.3) = 3(0.3)^2(0.7) + (0.3)^3 = 0.216$."
+      solution: |
+        The number of readings at most 0.3 is binomial with 3 trials and
+        success probability 0.3. The median is at most 0.3 exactly when that
+        count is 2 or 3, so
+
+        $$P(X_{(2)} \le 0.3) = \binom32(0.3)^2(0.7) + (0.3)^3 = 0.189 + 0.027 = 0.216$$
+
+        The same count gives the cdf of any order statistic:
+        $P(X_{(k)} \le x) = \sum_{j \ge k}\binom nj F(x)^j[1 - F(x)]^{n-j}$.
+        For $k = n$ it reduces to $F(x)^n$, the formula for the maximum.
+
+    - title: "One Poisson count given the total of two"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [poisson, conditional-distribution, mgf]
+      problem: |
+        Calls reach two desks independently: $X \sim \text{Poisson}(2)$ and
+        $Y \sim \text{Poisson}(3)$ in an hour. Given that the desks received 5
+        calls in total, what is the probability that the first desk received
+        exactly 2?
+      choices:
+        - "$e^{-2}\\,2^2/2! \\approx 0.2707$"
+        - "$0.4$"
+        - "$\\binom52(0.4)^3(0.6)^2 = 0.2304$"
+        - "$\\binom52(0.4)^2(0.6)^3 = 0.3456$"
+      correct: [D]
+      hint: "The total is $\\text{Poisson}(5)$ by the mgf method."
+      answer: "D: $X \\mid X + Y = 5 \\sim \\text{Binomial}(5, 0.4)$, so the probability is $0.3456$."
+      solution: |
+        **The total.** $M_{X+Y}(t) = e^{2(e^t - 1)}e^{3(e^t - 1)} = e^{5(e^t - 1)}$,
+        so $X + Y \sim \text{Poisson}(5)$.
+
+        **The conditional.** By independence,
+
+        $$P(X = 2 \mid X + Y = 5) = \frac{P(X = 2)\,P(Y = 3)}{P(X + Y = 5)} = \frac{\frac{e^{-2}2^2}{2!}\cdot\frac{e^{-3}3^3}{3!}}{\frac{e^{-5}5^5}{5!}} = \binom52\left(\frac25\right)^2\left(\frac35\right)^3 = 0.3456$$
+
+        Given the total, the count at the first desk is binomial with 5 trials
+        and success probability $2/(2 + 3) = 0.4$.
+
+        The distractors: A is the unconditional $P(X = 2)$. B is the success
+        probability, not a probability of 2 calls. C swaps the exponents.
+
+    - title: "Sum and difference of two uniforms by a Jacobian"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [change-of-variables, jacobian, zero-covariance, support]
+      problem: |
+        Let $X$ and $Y$ be independent, each uniform on $(0, 1)$, and set
+        $U = X + Y$ and $V = X - Y$.
+
+        1. Find the joint density of $(U, V)$ and sketch its support.
+        2. Find the marginal density of $V$.
+        3. Show that $\operatorname{Cov}(U, V) = 0$ but that $U$ and $V$ are
+           dependent.
+      hint: "The inverse map is $x = (u + v)/2$, $y = (u - v)/2$."
+      answer: |
+        $f_{U,V}(u, v) = 1/2$ on the square with corners $(0, 0), (1, 1), (2, 0), (1, -1)$; $f_V(v) = 1 - |v|$ on $(-1, 1)$; the covariance is $\operatorname{Var}(X) - \operatorname{Var}(Y) = 0$, yet the support is not a rectangle, so $U$ and $V$ are dependent.
+      solution: |
+        **1. The joint density.** The inverse map is $x = (u + v)/2$ and
+        $y = (u - v)/2$, with Jacobian
+
+        $$J = \det\begin{bmatrix} 1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = -\frac12, \qquad |J| = \frac12$$
+
+        The constraints $0 < x < 1$ and $0 < y < 1$ become
+        $0 < u + v < 2$ and $0 < u - v < 2$: a square tilted by 45 degrees with
+        corners $(0, 0)$, $(1, 1)$, $(2, 0)$, and $(1, -1)$ in the $(u, v)$
+        plane. On it, $f_{U,V}(u, v) = 1 \cdot \frac12 = \frac12$.
+
+        **2. The marginal of $V$.** For fixed $v \in (-1, 1)$, $u$ runs from
+        $|v|$ to $2 - |v|$, an interval of length $2 - 2|v|$. So
+        $f_V(v) = \frac12(2 - 2|v|) = 1 - |v|$, a triangular density.
+
+        **3. Covariance and dependence.**
+        $\operatorname{Cov}(X + Y, X - Y) = \operatorname{Var}(X) - \operatorname{Var}(Y) = 0$.
+        But the support is not a rectangle: at $u = 0.1$, $v$ can only lie in
+        $(-0.1, 0.1)$. Concretely $P(U < 0.5,\ V > 0.5) = 0$, while both
+        $P(U < 0.5) = 1/8$ and $P(V > 0.5) = 1/8$ are positive. So $U$ and $V$
+        are dependent.
+
+    - title: "Expected maximum of three uniforms given the minimum"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [order-statistics, conditional-expectation, uniform]
+      problem: |
+        Let $X_1, X_2, X_3$ be independent, each uniform on $(0, 1)$, with
+        minimum $X_{(1)}$ and maximum $X_{(3)}$. Find
+        $\mathbb{E}\big[X_{(3)} \mid X_{(1)} = 0.3\big]$. Enter the answer to
+        three decimal places.
+      numeric:
+        value: 0.767
+        tolerance: 0.0005
+      hint: "The joint density of $(X_{(1)}, X_{(3)})$ is $6(M - m)$ on $0 < m < M < 1$."
+      answer: "$\\mathbb{E}[X_{(3)} \\mid X_{(1)} = m] = m + \\frac23(1 - m)$, which is $23/30 \\approx 0.767$ at $m = 0.3$."
+      solution: |
+        **The joint density.** For the minimum to be near $m$ and the maximum
+        near $M$, one reading lands at $m$, one at $M$, and the third in
+        $(m, M)$. There are $3 \times 2 = 6$ ways to assign the roles, so
+
+        $$f_{X_{(1)}, X_{(3)}}(m, M) = 6(M - m), \qquad 0 < m < M < 1$$
+
+        **The marginal of the minimum.** From the order statistic formula,
+        $f_{X_{(1)}}(m) = 3(1 - m)^2$. You can check it by integrating
+        $6(M - m)$ over $M \in (m, 1)$.
+
+        **The conditional.** $f(M \mid m) = 6(M - m)/[3(1 - m)^2] = 2(M - m)/(1 - m)^2$
+        for $m < M < 1$. Writing $s = M - m$,
+
+        $$\mathbb{E}[X_{(3)} \mid X_{(1)} = m] = \int_0^{1-m} (m + s)\frac{2s}{(1 - m)^2}\,ds = m + \frac23(1 - m)$$
+
+        At $m = 0.3$ this is $0.3 + \frac23(0.7) = \frac{23}{30} \approx 0.767$.
+
+        **The idea behind it.** Given the minimum is $m$, the other two
+        readings are independent uniforms on $(m, 1)$, and the larger of two
+        uniforms on an interval sits two thirds of the way along it.
+
+    - title: "Variance of a sum and the bound on correlation"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [variance-of-sum, covariance, correlation]
+      problem: |
+        Let $X$ and $Y$ have finite, positive variances $\sigma_X^2$ and
+        $\sigma_Y^2$, and let $\rho = \operatorname{Cov}(X, Y)/(\sigma_X\sigma_Y)$.
+
+        1. Prove that $\operatorname{Var}(aX + bY) = a^2\sigma_X^2 + b^2\sigma_Y^2 + 2ab\operatorname{Cov}(X, Y)$
+           for constants $a$ and $b$.
+        2. Deduce that $-1 \le \rho \le 1$.
+        3. Show that $\rho = 1$ exactly when $Y = \alpha + \beta X$ with
+           probability 1 for some $\beta > 0$.
+      answer: |
+        Expand the square of $a(X - \mu_X) + b(Y - \mu_Y)$ and take expectations. Applying the formula with $a = 1/\sigma_X$ and $b = \pm 1/\sigma_Y$ gives $0 \le 2(1 \pm \rho)$. Equality at $\rho = 1$ forces $X/\sigma_X - Y/\sigma_Y$ to be constant.
+      solution: |
+        **1. The formula.** Write $\tilde X = X - \mu_X$ and $\tilde Y = Y - \mu_Y$.
+        Then $aX + bY - \mathbb{E}[aX + bY] = a\tilde X + b\tilde Y$, and
+
+        $$\operatorname{Var}(aX + bY) = \mathbb{E}\big[(a\tilde X + b\tilde Y)^2\big] = a^2\mathbb{E}[\tilde X^2] + 2ab\,\mathbb{E}[\tilde X\tilde Y] + b^2\mathbb{E}[\tilde Y^2]$$
+
+        by linearity of expectation. The three expectations are
+        $\sigma_X^2$, $\operatorname{Cov}(X, Y)$, and $\sigma_Y^2$. Every term
+        is finite, because $|\tilde X\tilde Y| \le \frac12(\tilde X^2 + \tilde Y^2)$.
+
+        **2. The bound.** Take $a = 1/\sigma_X$ and $b = 1/\sigma_Y$:
+
+        $$0 \le \operatorname{Var}\left(\frac X{\sigma_X} + \frac Y{\sigma_Y}\right) = 1 + 1 + 2\rho = 2(1 + \rho)$$
+
+        so $\rho \ge -1$. With $b = -1/\sigma_Y$, the same step gives
+        $0 \le 2(1 - \rho)$, so $\rho \le 1$.
+
+        **3. The equality case.** $\rho = 1$ exactly when
+        $\operatorname{Var}(X/\sigma_X - Y/\sigma_Y) = 0$, which happens
+        exactly when $X/\sigma_X - Y/\sigma_Y$ equals a constant $k$ with
+        probability 1. Rearranging, $Y = -k\sigma_Y + (\sigma_Y/\sigma_X)X$,
+        so $\beta = \sigma_Y/\sigma_X > 0$. Conversely, if
+        $Y = \alpha + \beta X$ with $\beta > 0$, then
+        $\operatorname{Cov}(X, Y) = \beta\sigma_X^2$ and $\sigma_Y = \beta\sigma_X$,
+        so $\rho = 1$.
+
+        The positive-variance assumption matters: if $X$ is constant,
+        $\rho$ is not defined at all.
+
+    - title: "Pairwise independent but not independent"
+      type: short
+      difficulty: 2
+      style: cmi
+      topics: [independence, pairwise-independence, counterexample]
+      problem: |
+        Let $X$ and $Y$ be independent, each equal to $+1$ or $-1$ with
+        probability $1/2$, and let $Z = XY$.
+
+        1. Show that each pair among $X, Y, Z$ is independent.
+        2. Show that $X, Y, Z$ are not mutually independent.
+        3. Compute $\operatorname{Var}(X + Y + Z)$ and compare it with the sum
+           of the three variances.
+      hint: "Mutual independence would need $P(X = 1, Y = 1, Z = -1) = 1/8$."
+      answer: |
+        Each pair takes its four sign patterns with probability $1/4$ each, so each pair is independent; but $Z$ is determined by $X$ and $Y$, so $P(X = 1, Y = 1, Z = -1) = 0 \ne 1/8$. $\operatorname{Var}(X + Y + Z) = 3$, equal to the sum of the variances.
+      solution: |
+        **1. The pairs.** $X$ and $Y$ are independent by assumption. For $X$
+        and $Z$: $P(X = x, Z = z) = P(X = x, Y = xz) = \frac14$ for each of the
+        four sign pairs $(x, z)$, since $Y = xz$ is a condition on $Y$ alone.
+        $Z$ is $\pm 1$ with probability $\frac12$ each, so
+        $P(X = x)P(Z = z) = \frac14$ and the pair is independent. The pair
+        $(Y, Z)$ works the same way.
+
+        **2. Not mutually independent.** $Z = XY$, so $X = 1$ and $Y = 1$ force
+        $Z = 1$. Then $P(X = 1, Y = 1, Z = -1) = 0$, while the product of the
+        three marginals is $\frac18$.
+
+        **3. The variance.** Each variable has mean 0 and variance 1. The
+        covariances are $\mathbb{E}[XY] = 0$, $\mathbb{E}[XZ] = \mathbb{E}[X^2Y] = \mathbb{E}[Y] = 0$,
+        and $\mathbb{E}[YZ] = 0$ likewise. So
+        $\operatorname{Var}(X + Y + Z) = 1 + 1 + 1 + 0 = 3$.
+
+        Pairwise independence is enough to make variances add, because the
+        variance of a sum only looks at pairs. It is not enough for statements
+        about all three variables at once.
+
+    - title: "Statements about the density x plus y on the unit square"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [marginal, conditional-expectation, covariance, independence]
+      problem: |
+        The pair $(X, Y)$ has joint density $f(x, y) = x + y$ on
+        $0 < x < 1$, $0 < y < 1$, and zero elsewhere. Select all that apply.
+      choices:
+        - "$X$ and $Y$ are independent, because the support is a rectangle."
+        - "$f_X(x) = x + \\frac12$ on $(0, 1)$."
+        - "$\\mathbb{E}[Y \\mid X = x] = \\dfrac{3x + 2}{6x + 3}$."
+        - "$\\operatorname{Cov}(X, Y) = -\\dfrac{1}{144}$."
+      correct: [B, C, D]
+      hint: "A rectangular support is necessary for independence, not sufficient."
+      answer: "B, C, and D."
+      solution: |
+        **A.** The support is a rectangle, but $x + y$ does not factor. At
+        $(0, 0)$ the joint density is 0 while $f_X(0)f_Y(0) = \frac14$. False.
+
+        **B.** $f_X(x) = \int_0^1 (x + y)\,dy = x + \frac12$. True.
+
+        **C.** $\int_0^1 y(x + y)\,dy = \frac x2 + \frac13$, so
+
+        $$\mathbb{E}[Y \mid X = x] = \frac{x/2 + 1/3}{x + 1/2} = \frac{3x + 2}{6x + 3}$$
+
+        True. It falls from $2/3$ at $x = 0$ to $5/9$ at $x = 1$.
+
+        **D.** $\mathbb{E}[X] = \int_0^1 x(x + \frac12)\,dx = \frac13 + \frac14 = \frac7{12}$,
+        and $\mathbb{E}[Y] = \frac7{12}$ by symmetry.
+        $\mathbb{E}[XY] = \int_0^1\int_0^1 xy(x + y)\,dx\,dy = \frac16 + \frac16 = \frac13$.
+        So $\operatorname{Cov}(X, Y) = \frac13 - \frac{49}{144} = -\frac1{144}$. True.
+
+        The negative covariance and the falling conditional mean in C tell the
+        same story: large $x$ goes with slightly smaller $y$ on average.
+
+    - title: "Variance of a linear combination with correlation"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [variance-of-sum, covariance, correlation]
+      problem: |
+        $X$ and $Y$ have $\operatorname{Var}(X) = 4$, $\operatorname{Var}(Y) = 1$,
+        and correlation $0.5$. Find $\operatorname{Var}(2X - 3Y + 1)$. The
+        answer is a whole number; enter it exactly.
+      numeric:
+        value: 13
+        tolerance: 0
+      hint: "$\\operatorname{Cov}(X, Y) = \\rho\\,\\sigma_X\\sigma_Y$."
+      answer: "$\\operatorname{Var}(2X - 3Y + 1) = 13$."
+      solution: |
+        The covariance is $0.5 \times 2 \times 1 = 1$. The constant does not
+        affect the variance, so
+
+        $$\operatorname{Var}(2X - 3Y) = 4(4) + 9(1) + 2(2)(-3)(1) = 16 + 9 - 12 = 13$$
+
+        Forgetting the sign of the $-3$ gives $16 + 9 + 12 = 37$, and dropping
+        the covariance term gives 25.
+
+    - title: "A binomial count with a uniform success probability"
+      type: short
+      difficulty: 3
+      style: jam
+      topics: [law-of-total-variance, mixture, binomial]
+      problem: |
+        A machine's defect rate $P$ is uniform on $(0, 1)$, and, given
+        $P = p$, the number of defective items $Y$ in a batch of 10 is
+        $\text{Binomial}(10, p)$.
+
+        1. Find $\mathbb{E}[Y]$ and $\operatorname{Var}(Y)$.
+        2. Show that $P(Y = k) = 1/11$ for every $k = 0, 1, \dots, 10$.
+        3. Compare $\operatorname{Var}(Y)$ with the variance of a
+           $\text{Binomial}(10, \frac12)$ count, and explain the difference.
+      hint: "For part 2, use $\\int_0^1 p^k(1 - p)^{n-k}\\,dp = \\dfrac{k!\\,(n - k)!}{(n + 1)!}$."
+      answer: |
+        $\mathbb{E}[Y] = 5$ and $\operatorname{Var}(Y) = 10$; $Y$ is uniform on $\{0, \dots, 10\}$. A $\text{Binomial}(10, \frac12)$ count has variance 2.5, and the extra 7.5 comes from not knowing $P$.
+      solution: |
+        **1. The moments.** Given $P$, $\mathbb{E}[Y \mid P] = 10P$ and
+        $\operatorname{Var}(Y \mid P) = 10P(1 - P)$. With
+        $\mathbb{E}[P] = \frac12$, $\mathbb{E}[P^2] = \frac13$, and
+        $\operatorname{Var}(P) = \frac1{12}$:
+
+        $$\mathbb{E}[Y] = 10 \cdot \frac12 = 5$$
+
+        $$\operatorname{Var}(Y) = \mathbb{E}\big[10P(1 - P)\big] + \operatorname{Var}(10P) = 10\left(\frac12 - \frac13\right) + \frac{100}{12} = \frac53 + \frac{25}3 = 10$$
+
+        **2. The distribution.** Integrate the joint over $p$:
+
+        $$P(Y = k) = \int_0^1 \binom{10}{k}p^k(1 - p)^{10-k}\,dp = \binom{10}{k}\frac{k!\,(10 - k)!}{11!} = \frac{1}{11}$$
+
+        So $Y$ is uniform on $\{0, 1, \dots, 10\}$, whose variance is
+        $(11^2 - 1)/12 = 10$, agreeing with part 1.
+
+        **3. The comparison.** A $\text{Binomial}(10, \frac12)$ count has
+        variance $10 \cdot \frac14 = 2.5$. The first term of the total
+        variance, $\frac53$, is smaller than 2.5, but the second term,
+        $\frac{25}{3}$, is the spread of the conditional mean $10P$ across
+        machines, and it dominates. Averaging over an unknown rate makes the
+        count far more variable than any single binomial.
+
+    - title: "An mgf product that names the distribution of a sum"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [mgf, gamma, chi-square, sums]
+      problem: |
+        $X_1, X_2, X_3$ are independent with moment generating functions
+        $(1 - 2t)^{-1}$, $(1 - 2t)^{-2}$, and $(1 - 2t)^{-3/2}$ for $t < 1/2$.
+        What is the distribution of $X_1 + X_2 + X_3$?
+      choices:
+        - "Gamma with shape $9/2$ and scale 6."
+        - "Chi-square with 9 degrees of freedom."
+        - "No named family, because the three shapes differ."
+        - "Chi-square with $4.5$ degrees of freedom."
+      correct: [B]
+      hint: "Multiply the three mgfs."
+      answer: "B: the mgf is $(1 - 2t)^{-9/2}$, the mgf of $\\chi^2_9$."
+      solution: |
+        By independence the mgf of the sum is the product,
+
+        $$(1 - 2t)^{-1}(1 - 2t)^{-2}(1 - 2t)^{-3/2} = (1 - 2t)^{-9/2}, \qquad t < \tfrac12$$
+
+        This is the mgf of a gamma with shape $9/2$ and scale 2, which is
+        $\chi^2_k$ with $k/2 = 9/2$, so $k = 9$. The mgf determines the
+        distribution, so the sum is $\chi^2_9$.
+
+        The distractors: A adds the scales as well as the shapes. D confuses
+        the shape with the degrees of freedom. C is wrong because gammas with a
+        common scale add for any shapes; it is a common scale, not a common
+        shape, that the method needs.
+
+    - title: "Find the error: a Jacobian taken in the wrong direction"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [change-of-variables, jacobian, find-the-error]
+      problem: |
+        Let $X$ and $Y$ be independent $\text{Exponential}(1)$ times, and set
+        $U = 2X + Y$ and $V = Y$. A student writes:
+
+        "The map is $u = 2x + y$, $v = y$, with Jacobian
+        $\det\begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix} = 2$. So
+        $f_{U,V}(u, v) = 2e^{-(u - v)/2}e^{-v}$ for $0 < v < u$."
+
+        Find the error, give the correct joint density, and find the density of
+        $U$. Show how a quick check would have caught the mistake.
+      hint: "The formula multiplies by the Jacobian of the inverse map, from $(u, v)$ back to $(x, y)$."
+      answer: |
+        The student used the forward Jacobian, 2, instead of the inverse one, $1/2$. The correct density is $f_{U,V}(u, v) = \frac12 e^{-u/2}e^{-v/2}$ on $0 < v < u$, and $f_U(u) = e^{-u/2}(1 - e^{-u/2})$ for $u > 0$. The student's density integrates to 4.
+      solution: |
+        **The error.** The change-of-variables formula uses
+        $J = \partial(x, y)/\partial(u, v)$, the Jacobian of the inverse map.
+        The inverse is $x = (u - v)/2$, $y = v$, so
+
+        $$J = \det\begin{bmatrix} 1/2 & -1/2 \\ 0 & 1 \end{bmatrix} = \frac12$$
+
+        which is the reciprocal of the student's 2.
+
+        **The correct joint density.** The constraints $x > 0$ and $y > 0$
+        become $0 < v < u$. So
+
+        $$f_{U,V}(u, v) = e^{-(u - v)/2}e^{-v} \cdot \frac12 = \frac12 e^{-u/2}e^{-v/2}, \qquad 0 < v < u$$
+
+        **The density of $U$.**
+
+        $$f_U(u) = \frac12 e^{-u/2}\int_0^u e^{-v/2}\,dv = e^{-u/2}\big(1 - e^{-u/2}\big), \qquad u > 0$$
+
+        It integrates to $2 - 1 = 1$.
+
+        **The check.** The student's joint density is 4 times the correct one,
+        so it integrates to 4. Checking that a derived density integrates to 1
+        catches a Jacobian taken the wrong way round.
+
+    - title: "Which conditions force independence"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [independence, conditional-density, zero-covariance]
+      problem: |
+        $(X, Y)$ has a joint density $f$ with marginals $f_X$ and $f_Y$. Which
+        of the following conditions, on its own, implies that $X$ and $Y$ are
+        independent? Select all that apply.
+      choices:
+        - "$f(x, y) = g(x)h(y)$ for all $x, y$, for some non-negative functions $g$ and $h$."
+        - "$\\operatorname{Cov}(X, Y) = 0$."
+        - "$\\mathbb{E}[Y \\mid X = x]$ is the same for every $x$."
+        - "The conditional density $f_{Y \\mid X}(y \\mid x)$ does not depend on $x$, for every $x$ with $f_X(x) > 0$."
+      correct: [A, D]
+      hint: "For C, look for a pair where the spread of $Y$ changes with $x$ but its centre does not."
+      answer: "A and D."
+      solution: |
+        **A.** If $f = gh$ everywhere, the support is automatically a product
+        set. Integrating gives $f_X = g\int h$ and $f_Y = h\int g$, with
+        $\int g \int h = 1$, so $f = f_Xf_Y$. True. The condition must hold for
+        all $(x, y)$, including where $f = 0$; a formula that factors only
+        inside a triangle does not count.
+
+        **B.** $X$ uniform on $(-1, 1)$ and $Y = X^2 + Z$, with $Z$ an independent
+        standard normal, has $\operatorname{Cov}(X, Y) = \mathbb{E}[X^3] = 0$,
+        yet $\mathbb{E}[Y \mid X = x] = x^2$ depends on $x$, so the two are
+        dependent. False.
+
+        **C.** Take $X$ uniform on $(1, 2)$ and, given $X = x$, $Y$ normal with
+        mean 0 and standard deviation $x$. Then $\mathbb{E}[Y \mid X = x] = 0$
+        for every $x$, but $P(|Y| > 3 \mid X = x)$ grows with $x$. Mean
+        independence is weaker than independence. False.
+
+        **D.** If $f_{Y \mid X}(y \mid x) = k(y)$ for every such $x$, then
+        $f(x, y) = f_X(x)k(y)$, and integrating over $x$ gives $f_Y = k$. So
+        $f = f_Xf_Y$. True.
+
+    - title: "Correlation between spam and all email"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [law-of-total-variance, covariance, correlation, poisson]
+      problem: |
+        The number of emails $N$ that reach an inbox in a day is
+        $\text{Poisson}(10)$. Each email is spam with probability 0.3,
+        independently of the others and of $N$. Let $S$ be the number of spam
+        emails.
+
+        Find $\operatorname{Var}(S)$, $\operatorname{Cov}(S, N)$, and the
+        correlation between $S$ and $N$. Enter the correlation to three decimal
+        places.
+      numeric:
+        value: 0.548
+        tolerance: 0.0005
+      hint: "Given $N$, $S$ is $\\text{Binomial}(N, 0.3)$, so $\\mathbb{E}[S \\mid N] = 0.3N$."
+      answer: "$\\operatorname{Var}(S) = 3$, $\\operatorname{Cov}(S, N) = 3$, and the correlation is $3/\\sqrt{30} = \\sqrt{0.3} \\approx 0.548$."
+      solution: |
+        **The variance of $S$.** Given $N$, $S$ is $\text{Binomial}(N, 0.3)$,
+        so $\mathbb{E}[S \mid N] = 0.3N$ and $\operatorname{Var}(S \mid N) = 0.21N$.
+        By total variance,
+
+        $$\operatorname{Var}(S) = \mathbb{E}[0.21N] + \operatorname{Var}(0.3N) = 2.1 + 0.09 \times 10 = 3$$
+
+        **The covariance.** By total expectation,
+        $\mathbb{E}[SN] = \mathbb{E}\big[N\,\mathbb{E}[S \mid N]\big] = 0.3\,\mathbb{E}[N^2] = 0.3(10 + 100) = 33$,
+        and $\mathbb{E}[S]\,\mathbb{E}[N] = 3 \times 10 = 30$. So
+        $\operatorname{Cov}(S, N) = 3$.
+
+        **The correlation.**
+
+        $$\frac{3}{\sqrt{3 \times 10}} = \frac{3}{\sqrt{30}} = \sqrt{0.3} \approx 0.548$$
+
+        The covariance equals $\operatorname{Var}(S)$. That is a sign of a
+        stronger fact: $S$ and the non-spam count $N - S$ are independent
+        Poisson counts, so $\operatorname{Cov}(S, N) = \operatorname{Cov}(S, S) + \operatorname{Cov}(S, N - S) = 3 + 0$.
+
+    - title: "Sum of a uniform and an exponential"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [convolution, cdf-method, sums]
+      problem: |
+        $X$ is uniform on $(0, 1)$ and $Y$ is $\text{Exponential}(1)$,
+        independently. Find the density of $Z = X + Y$ and compute $P(Z < 1)$.
+      hint: "For fixed $z$, integrate $f_Y(z - x)$ over the values of $x$ in $(0, 1)$ with $z - x > 0$."
+      answer: |
+        $f_Z(z) = 1 - e^{-z}$ for $0 < z \le 1$ and $f_Z(z) = (e - 1)e^{-z}$ for $z > 1$; $P(Z < 1) = e^{-1} \approx 0.368$.
+      solution: |
+        **The convolution.** For independent $X$ and $Y$,
+        $f_Z(z) = \int f_X(x)f_Y(z - x)\,dx$. The integrand is $e^{-(z - x)}$
+        where $0 < x < 1$ and $x < z$.
+
+        **Case $0 < z \le 1$.** $x$ runs over $(0, z)$:
+
+        $$f_Z(z) = \int_0^z e^{-(z - x)}\,dx = 1 - e^{-z}$$
+
+        **Case $z > 1$.** $x$ runs over $(0, 1)$:
+
+        $$f_Z(z) = \int_0^1 e^{-(z - x)}\,dx = e^{-z}(e - 1)$$
+
+        The two pieces agree at $z = 1$, where both equal $1 - e^{-1}$.
+
+        **The probability.**
+        $P(Z < 1) = \int_0^1 (1 - e^{-z})\,dz = 1 - (1 - e^{-1}) = e^{-1} \approx 0.368$.
+        As a check, $\int_1^\infty (e - 1)e^{-z}\,dz = (e - 1)e^{-1} = 1 - e^{-1}$,
+        and the two parts add to 1.
+
+    - title: "The last observation is the maximum, and the maximum's value"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [order-statistics, independence, exchangeability]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent with a common continuous cdf $F$
+        and density $f$, and let $M = X_{(n)}$ be the maximum. Let $A$ be the
+        event that $X_n$ is the maximum.
+
+        Prove that $P(A) = 1/n$, and that $A$ is independent of $M$, in the
+        sense that $P(A,\ M \le t) = P(A)\,P(M \le t)$ for every $t$.
+      hint: "Condition on $X_n = x$: the event needs the other $n - 1$ values below $x$."
+      answer: |
+        $P(A,\ M \le t) = \int_{-\infty}^t F(x)^{n-1}f(x)\,dx = F(t)^n/n$, which is $\frac1n \cdot F(t)^n = P(A)\,P(M \le t)$; letting $t \to \infty$ gives $P(A) = 1/n$.
+      solution: |
+        **Ties.** Because $F$ is continuous, $P(X_i = X_j) = 0$ for $i \ne j$,
+        so with probability 1 there is exactly one maximum.
+
+        **The joint probability.** On $A$, $M = X_n$. So $A \cap \{M \le t\}$ is
+        the event that $X_n \le t$ and $X_i < X_n$ for every $i < n$.
+        Conditioning on $X_n = x$ and using independence,
+
+        $$P(A,\ M \le t) = \int_{-\infty}^t P(X_1 < x, \dots, X_{n-1} < x)\,f(x)\,dx = \int_{-\infty}^t F(x)^{n-1}f(x)\,dx = \frac{F(t)^n}{n}$$
+
+        with the substitution $w = F(x)$ in the last step.
+
+        **The probability of $A$.** Let $t \to \infty$: $F(t) \to 1$, so
+        $P(A) = 1/n$. This is also what symmetry says, since each of the $n$
+        indices is equally likely to hold the maximum.
+
+        **Independence.** $P(M \le t) = F(t)^n$, so
+
+        $$P(A,\ M \le t) = \frac1n F(t)^n = P(A)\,P(M \le t)$$
+
+        for every $t$. Knowing which observation was largest tells you nothing
+        about how large it was. The argument needs the $X_i$ to be identically
+        distributed. If $X_n$ were uniform on $(0, 2)$ and the others uniform on
+        $(0, 1)$, then $M > 1$ would force $A$, so $A$ and $M$ would be
+        dependent.
+
 postgrad:
   classwork:
     - title: "Conditional distribution in a bivariate normal by an affine argument"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bivariate-normal, conditional-normal, affine-transformation]
       problem: |
         Let $(X, Y)$ be jointly normal with $\mu_X = 10$, $\mu_Y = 20$, $\operatorname{Var}(X) = 4$, $\operatorname{Var}(Y) = 9$, and $\operatorname{Cov}(X, Y) = 3$.
 
@@ -233,6 +971,10 @@ postgrad:
         The conditional variance $6.75$ does not depend on $x$, and it equals $\operatorname{Var}(Y)(1 - \rho^2)$ with $\rho = 0.5$; both facts come from the decomposition, not from completing a square in the density.
 
     - title: "Normal marginals, zero covariance, and no joint normality"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [counterexample, zero-covariance, joint-normality]
       problem: |
         Let $X \sim N(0, 1)$ and, for a constant $c > 0$, define $Y = X$ when $|X| \le c$ and $Y = -X$ when $|X| > c$.
 
@@ -259,6 +1001,10 @@ postgrad:
         Zero covariance implies independence only for a jointly normal vector, and two normal marginals do not make one.
 
     - title: "Sum and proportion of independent gamma variables"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [jacobian, gamma, beta, independence]
       problem: |
         Let $X \sim \text{Gamma}(\alpha, 1)$ and $Y \sim \text{Gamma}(\beta, 1)$ be independent, with $\alpha, \beta > 0$. Set $U = X + Y$ and $V = X/(X + Y)$.
 
@@ -288,6 +1034,10 @@ postgrad:
 
   homework:
     - title: "Mean and variance of a random sum by conditioning"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [random-sum, law-of-total-variance, poisson]
       problem: |
         Let $N$ be Poisson with mean $\lambda$, and let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and variance $\sigma^2$, independent of $N$. Define $S = \sum_{i=1}^{N} X_i$, with $S = 0$ when $N = 0$.
 
@@ -311,6 +1061,11 @@ postgrad:
         The independence of $N$ and the $X_i$ is essential: if the number of claims and their sizes are linked, $\mathbb{E}[S \mid N] = N\mu$ fails and so does the formula.
 
     - title: "Properties of a standard bivariate normal pair"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [bivariate-normal, conditional-normal, independence]
+      correct: [A, B, C]
       problem: |
         Let $(X, Y)$ be jointly normal with $\mathbb{E}[X] = \mathbb{E}[Y] = 0$, $\operatorname{Var}(X) = \operatorname{Var}(Y) = 1$, and correlation $\rho \in (-1, 1)$.
 
@@ -331,6 +1086,10 @@ postgrad:
         Choice C depends on joint normality; for two uncorrelated variables in general, zero covariance of $X + Y$ and $X - Y$ gives no independence at all.
 
     - title: "A double series whose iterated sums disagree"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [fubini-tonelli, double-series, integrability]
       problem: |
         Define $a_{mn}$ for $m, n \ge 1$ by $a_{mm} = 1$, $a_{m,m+1} = -1$, and $a_{mn} = 0$ otherwise.
 
@@ -348,6 +1107,10 @@ postgrad:
         **The lesson for expectations.** For a joint mass function $p(x, y)$, computing $\mathbb{E}[g(X, Y)] = \sum_x \sum_y g(x, y)\,p(x, y)$ in either order is justified when $g \ge 0$ or when $\mathbb{E}|g(X, Y)| < \infty$. Otherwise the expectation is undefined and an iterated sum can return any answer the order happens to give.
 
     - title: "Sum and difference of two exponentials are uncorrelated but dependent"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [zero-covariance, dependence, exponential, support]
       problem: |
         Let $X$ and $Y$ be i.i.d. $\text{Exponential}(\lambda = 1)$, and set $U = X + Y$ and $V = X - Y$.
 
@@ -372,6 +1135,11 @@ postgrad:
         For normal $X$ and $Y$ the same zero covariance would give independence, because $(U, V)$ would be jointly normal; for exponentials the coupled support $|v| \le u$ rules it out.
 
     - title: "Conditioning in a normal vector with a singular covariance matrix"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [singular-covariance, conditional-normal, multivariate-normal]
+      correct: [A]
       problem: |
         Let $Z_1, Z_2$ be i.i.d. $N(0, 1)$ and $\mathbf{X} = (X_1, X_2, X_3) = (Z_1,\ Z_2,\ Z_1 + Z_2)$. Show that $\mathbf{X}$ is multivariate normal with a singular covariance matrix, so it has no density on $\mathbb{R}^3$. Which is the conditional distribution of $X_1$ given $X_3 = s$?
       choices:
@@ -395,3 +1163,1839 @@ postgrad:
         so the answer is A. By symmetry $X_2 \mid X_3 = s$ has the same law, and the two conditional means add to $s$, as the constraint $X_1 + X_2 = X_3$ requires.
 
         **The distractors.** B keeps the unconditional variance, C uses the wrong regression coefficient $\operatorname{Cov}/\operatorname{Var}(X_1)$, and D rescales by a standard deviation instead of a variance. A singular $\Sigma$ blocks the density formula, not the affine and conditioning arguments, which only need the relevant sub-block to be invertible.
+
+  practice:
+    - title: "Variance of a linear combination of a normal vector"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [multivariate-normal, affine-transformation, quadratic-form]
+      problem: |
+        Let $\mathbf{X} = (X_1, X_2, X_3) \sim N(\mathbf{0}, \Sigma)$ with
+
+        $$\Sigma = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}$$
+
+        What is the distribution of $X_1 - X_2 + X_3$?
+      choices:
+        - "$N(0, 6)$"
+        - "$N(0, 10)$"
+        - "$N(0, 2)$"
+        - "$N(0, 4)$"
+      correct: [C]
+      hint: "For $a = (1, -1, 1)^\\top$, the variance is $a^\\top\\Sigma a$."
+      answer: "C: $X_1 - X_2 + X_3 \\sim N(0, 2)$."
+      solution: |
+        With $a = (1, -1, 1)^\top$, the affine property gives
+        $a^\top\mathbf{X} \sim N(0, a^\top\Sigma a)$. Here
+        $\Sigma a = (2 - 1 + 0,\ 1 - 2 + 1,\ 0 - 1 + 2)^\top = (1, 0, 1)^\top$,
+        so $a^\top\Sigma a = 1 + 0 + 1 = 2$.
+
+        Term by term: the variances contribute $2 + 2 + 2 = 6$, and the
+        cross terms contribute
+        $2[a_1a_2\sigma_{12} + a_1a_3\sigma_{13} + a_2a_3\sigma_{23}] = 2[(-1)(1) + (1)(0) + (-1)(1)] = -4$,
+        giving 2.
+
+        The distractors: 6 ignores the covariances, 10 adds them with the wrong
+        sign, and 4 forgets the factor 2 on the cross terms.
+
+    - title: "The positive-quadrant probability of a bivariate normal"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [bivariate-normal, polar-coordinates, orthant-probability]
+      problem: |
+        Let $(X, Y)$ be bivariate normal with zero means, unit variances, and
+        correlation $\rho \in (-1, 1)$.
+
+        Prove that $P(X > 0,\ Y > 0) = \dfrac14 + \dfrac{\arcsin\rho}{2\pi}$,
+        and evaluate it at $\rho = 0.6$. Enter the value to three decimal places.
+      numeric:
+        value: 0.352
+        tolerance: 0.0005
+      hint: "Write $X = Z_1$ and $Y = \\rho Z_1 + \\sqrt{1 - \\rho^2}\\,Z_2$, and use the polar angle of $(Z_1, Z_2)$."
+      answer: "$P(X > 0, Y > 0) = \\frac14 + \\frac{\\arcsin\\rho}{2\\pi}$, which is $0.25 + 0.6435/(2\\pi) \\approx 0.352$ at $\\rho = 0.6$."
+      solution: |
+        **A representation.** Let $Z_1, Z_2$ be i.i.d. $N(0, 1)$ and set
+        $X = Z_1$, $Y = \rho Z_1 + \sqrt{1 - \rho^2}\,Z_2$. This pair is an
+        affine image of $(Z_1, Z_2)$ with the right means, variances, and
+        covariance, so it has the required law.
+
+        **Polar coordinates.** Write $Z_1 = R\cos\Theta$ and $Z_2 = R\sin\Theta$.
+        The polar Jacobian shows that $\Theta$ is uniform on an interval of
+        length $2\pi$ and independent of $R$. Take the interval to be
+        $(-\pi, \pi]$. Let $\varphi = \arcsin\rho \in (-\pi/2, \pi/2)$, so
+        $\sin\varphi = \rho$ and $\cos\varphi = \sqrt{1 - \rho^2}$. Then
+
+        $$Y = R(\sin\varphi\cos\Theta + \cos\varphi\sin\Theta) = R\sin(\Theta + \varphi)$$
+
+        **The event.** Since $R > 0$ almost surely, $X > 0$ means
+        $\cos\Theta > 0$, that is $\Theta \in (-\pi/2, \pi/2)$, and $Y > 0$
+        means $\sin(\Theta + \varphi) > 0$. Within $\Theta \in (-\pi/2, \pi/2)$,
+        the angle $\Theta + \varphi$ lies in $(-\pi, \pi)$, because
+        $|\varphi| < \pi/2$, and there $\sin(\Theta + \varphi) > 0$ exactly when
+        $\Theta + \varphi > 0$, that is $\Theta > -\varphi$. So both events
+        hold exactly when $\Theta \in (-\varphi, \pi/2)$, an arc of length
+        $\pi/2 + \varphi$, and
+
+        $$P(X > 0, Y > 0) = \frac{\pi/2 + \varphi}{2\pi} = \frac14 + \frac{\arcsin\rho}{2\pi}$$
+
+        **The number.** $\arcsin 0.6 \approx 0.6435$, so the probability is
+        $0.25 + 0.1024 \approx 0.352$.
+
+        The formula gives $1/4$ at $\rho = 0$, as independence requires, and
+        tends to $1/2$ as $\rho \to 1$ and to 0 as $\rho \to -1$.
+
+    - title: "An expectation that factorises because the mean and variance are independent"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [sample-mean-sample-variance, independence, normal-sample]
+      problem: |
+        $X_1, \dots, X_{10}$ are i.i.d. $N(2, 9)$, with sample mean $\bar X$ and
+        sample variance $S^2$. Find $\mathbb{E}[\bar X^2 S^2]$. Enter the value
+        to one decimal place.
+      numeric:
+        value: 44.1
+        tolerance: 0.05
+      hint: "$\\bar X$ and $S^2$ are independent for a normal sample, so the expectation of the product splits."
+      answer: "$\\mathbb{E}[\\bar X^2 S^2] = \\mathbb{E}[\\bar X^2]\\,\\mathbb{E}[S^2] = (4 + 0.9) \\times 9 = 44.1$."
+      solution: |
+        For a normal sample, $\bar X$ and $S^2$ are independent, so $\bar X^2$
+        and $S^2$ are too, and both are non-negative, so
+
+        $$\mathbb{E}[\bar X^2 S^2] = \mathbb{E}[\bar X^2]\,\mathbb{E}[S^2]$$
+
+        $\bar X \sim N(2, 9/10)$, so $\mathbb{E}[\bar X^2] = 0.9 + 2^2 = 4.9$,
+        and $\mathbb{E}[S^2] = \sigma^2 = 9$. The product is $44.1$.
+
+        For a non-normal population the factorisation can fail, because
+        $\bar X$ and $S^2$ are then generally dependent.
+
+    - title: "Independence makes a product integrable"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [fubini-tonelli, product-measure, independence]
+      problem: |
+        Let $X$ and $Y$ be independent real random variables with
+        $\mathbb{E}|X| < \infty$ and $\mathbb{E}|Y| < \infty$.
+
+        1. Prove that $\mathbb{E}|XY| < \infty$ and
+           $\mathbb{E}[XY] = \mathbb{E}[X]\,\mathbb{E}[Y]$, saying which of
+           Tonelli's and Fubini's theorems each step uses.
+        2. Show by example that without independence, $X$ and $Y$ can both be
+           integrable while $XY$ is not.
+      hint: "Apply Tonelli to $|x||y|$ under the product measure first; only then is Fubini available for $xy$."
+      answer: |
+        Tonelli applied to $|xy| \ge 0$ under $P_X \times P_Y$ gives $\mathbb{E}|XY| = \mathbb{E}|X|\,\mathbb{E}|Y| < \infty$; Fubini then licenses splitting $\int xy$. Without independence, $X = Y$ with $\mathbb{E}|X| < \infty = \mathbb{E}[X^2]$ gives an integrable pair with $XY$ not integrable.
+      solution: |
+        **The joint law.** Independence means the law of $(X, Y)$ on
+        $\mathbb{R}^2$ is the product measure $P_X \times P_Y$. So for any
+        measurable $g \ge 0$ or $g$ with $\mathbb{E}|g(X, Y)| < \infty$,
+        $\mathbb{E}[g(X, Y)] = \int g\,d(P_X \times P_Y)$. Both factors are
+        probability measures, hence $\sigma$-finite.
+
+        **Step 1, Tonelli.** The function $|xy| = |x||y|$ is non-negative and
+        measurable, so Tonelli lets you integrate one variable at a time with
+        no further condition:
+
+        $$\mathbb{E}|XY| = \int\!\!\int |x||y|\,P_X(dx)\,P_Y(dy) = \int |x|\,P_X(dx)\int |y|\,P_Y(dy) = \mathbb{E}|X|\,\mathbb{E}|Y| < \infty$$
+
+        **Step 2, Fubini.** Step 1 shows $xy$ is integrable under the product
+        measure. That is exactly Fubini's hypothesis, so the iterated integral
+        of the signed function $xy$ is valid in either order:
+
+        $$\mathbb{E}[XY] = \int x\left(\int y\,P_Y(dy)\right)P_X(dx) = \mathbb{E}[X]\,\mathbb{E}[Y]$$
+
+        Applying Fubini first would be circular, because its hypothesis is the
+        integrability that Tonelli supplies.
+
+        **The example.** Let $X$ have density $\tfrac32 x^{-5/2}$ on
+        $(1, \infty)$, a Pareto law with $\mathbb{E}[X] = 3 < \infty$ but
+        $\mathbb{E}[X^2] = \int_1^\infty \tfrac32 x^{-1/2}\,dx = \infty$. Take
+        $Y = X$. Both are integrable, and $XY = X^2$ is not. The pair is as
+        dependent as possible, so the product-measure argument is unavailable.
+
+    - title: "Normal linear combinations characterise the multivariate normal"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [multivariate-normal, characteristic-function, cramer-wold]
+      problem: |
+        Let $\mathbf{X}$ be a random vector in $\mathbb{R}^k$ such that
+        $a^\top\mathbf{X}$ has a univariate normal distribution for every
+        $a \in \mathbb{R}^k$, where a point mass counts as a normal law with
+        variance 0.
+
+        Prove that $\mathbf{X}$ is multivariate normal. Then explain why the
+        conclusion fails if "every $a$" is weakened to "every coordinate
+        vector $a = e_j$".
+      hint: "Compute the characteristic function of $\\mathbf{X}$ at $t$ as the characteristic function of $t^\\top\\mathbf{X}$ at 1."
+      answer: |
+        Each $X_j$ is normal, so $\mu = \mathbb{E}\mathbf{X}$ and $\Sigma = \operatorname{Cov}(\mathbf{X})$ exist, and $t^\top\mathbf{X} \sim N(t^\top\mu, t^\top\Sigma t)$; hence $\varphi_{\mathbf{X}}(t) = \exp(it^\top\mu - \frac12 t^\top\Sigma t)$, the $N(\mu, \Sigma)$ characteristic function. Normal coordinates alone are not enough, as the pair $(X, WX)$ with an independent random sign $W$ shows.
+      solution: |
+        **Moments exist.** Taking $a = e_j$ shows each coordinate $X_j$ is
+        normal, so $\mathbb{E}[X_j^2] < \infty$. Hence the mean vector $\mu$
+        and covariance matrix $\Sigma$ of $\mathbf{X}$ exist, with $\Sigma$
+        symmetric and positive semi-definite.
+
+        **The law of each combination.** For fixed $t$, $t^\top\mathbf{X}$ is
+        normal by hypothesis, with mean $t^\top\mu$ and variance
+        $\operatorname{Var}(t^\top\mathbf{X}) = t^\top\Sigma t$. A normal law is
+        determined by its mean and variance, so
+        $t^\top\mathbf{X} \sim N(t^\top\mu,\ t^\top\Sigma t)$.
+
+        **The characteristic function.**
+
+        $$\varphi_{\mathbf{X}}(t) = \mathbb{E}\big[e^{i t^\top\mathbf{X}}\big] = \varphi_{t^\top\mathbf{X}}(1) = \exp\left(i t^\top\mu - \tfrac12 t^\top\Sigma t\right)$$
+
+        This is the characteristic function of $N(\mu, \Sigma)$, and a
+        characteristic function determines the law, so $\mathbf{X} \sim N(\mu, \Sigma)$.
+        Nothing here needs $\Sigma$ to be invertible.
+
+        **Coordinates are not enough.** Let $X \sim N(0, 1)$ and $W = \pm 1$
+        with probability $\frac12$ each, independent of $X$, and set $Y = WX$.
+        Both coordinates are $N(0, 1)$, but $X + Y = (1 + W)X$ equals 0 with
+        probability $\frac12$ and is not a point mass, so it is not normal. The
+        combination $a = (1, 1)$ fails, and the pair is not bivariate normal.
+
+        Allowing variance 0 matters: for $\mathbf{X} = (Z, Z)$, the combination
+        $X_1 - X_2$ is the point mass at 0, and $\mathbf{X}$ is a singular
+        multivariate normal.
+
+    - title: "Statements about a standard bivariate normal with correlation"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [bivariate-normal, whitening, singular-covariance]
+      problem: |
+        Let $\mathbf{X} = (X_1, X_2) \sim N(\mathbf{0}, \Sigma)$ with
+        $\Sigma = \begin{bmatrix} 1 & \rho \\ \rho & 1 \end{bmatrix}$ and
+        $\rho \in [-1, 1]$. Select all that apply.
+      choices:
+        - "For $\\rho = 1$, $\\mathbf{X}$ is not multivariate normal, because $\\Sigma$ is singular."
+        - "For $|\\rho| < 1$, $\\Sigma^{-1/2}\\mathbf{X}$ has i.i.d. $N(0, 1)$ coordinates."
+        - "For some $\\rho \\in (-1, 1)$, $\\max(X_1, X_2)$ is normally distributed."
+        - "$\\operatorname{Cov}(X_1^2, X_2^2) = 2\\rho^2$."
+      correct: [B, D]
+      hint: "For D, write $X_2 = \\rho X_1 + W$ with $W$ independent of $X_1$."
+      answer: "B and D."
+      solution: |
+        **A.** At $\rho = 1$, $\mathbf{X} = (Z, Z)$ with $Z \sim N(0, 1)$, which
+        is multivariate normal by the affine definition with $A = (1, 1)^\top$.
+        It has no density on $\mathbb{R}^2$, but that is a different property.
+        False.
+
+        **B.** For $|\rho| < 1$, $\Sigma$ is invertible and
+        $\Sigma^{-1/2}\mathbf{X}$ is normal with covariance
+        $\Sigma^{-1/2}\Sigma\Sigma^{-1/2} = I$. A normal vector with identity
+        covariance has independent standard normal coordinates. True.
+
+        **C.** For $|\rho| < 1$, the density of $M = \max(X_1, X_2)$ is the
+        derivative of $P(X_1 \le m, X_2 \le m)$, which by symmetry is
+        $2\phi(m)\,P(X_2 \le m \mid X_1 = m)$:
+
+        $$f_M(m) = 2\phi(m)\,\Phi(cm), \qquad c = \sqrt{\frac{1 - \rho}{1 + \rho}} > 0$$
+
+        As $m \to \infty$,
+        $\log f_M(m) = -\frac12 m^2 + O(1)$, but as $m \to -\infty$,
+        $\log\Phi(cm) \approx -\frac12 c^2m^2$, so
+        $\log f_M(m) \approx -\frac12(1 + c^2)m^2$. A normal log-density is one
+        quadratic with the same leading coefficient on both sides, so $M$ is
+        not normal. False. (At $\rho = 1$,
+        $M = Z$ is normal, but that value is excluded.)
+
+        **D.** Write $X_2 = \rho X_1 + W$, with $W \sim N(0, 1 - \rho^2)$
+        independent of $X_1$. Then
+
+        $$\mathbb{E}[X_1^2X_2^2] = \rho^2\mathbb{E}[X_1^4] + 2\rho\,\mathbb{E}[X_1^3]\mathbb{E}[W] + \mathbb{E}[X_1^2]\mathbb{E}[W^2] = 3\rho^2 + (1 - \rho^2) = 1 + 2\rho^2$$
+
+        so $\operatorname{Cov}(X_1^2, X_2^2) = 1 + 2\rho^2 - 1 = 2\rho^2$. True.
+
+    - title: "Conditioning one coordinate of an equicorrelated normal vector"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [conditional-normal, partial-correlation, multivariate-normal]
+      problem: |
+        Let $\mathbf{X} = (X_1, X_2, X_3) \sim N(\mathbf{0}, \Sigma)$, where
+        $\Sigma$ has 1 on the diagonal and $\frac12$ everywhere else.
+
+        1. Find the conditional distribution of $X_1$ given
+           $(X_2, X_3) = (x_2, x_3)$.
+        2. Find the conditional correlation of $X_1$ and $X_2$ given
+           $X_3 = x_3$, and compare it with their unconditional correlation.
+      hint: "Use $\\Sigma_{12}\\Sigma_{22}^{-1}$ with $\\Sigma_{22} = \\begin{bmatrix} 1 & 1/2 \\\\ 1/2 & 1 \\end{bmatrix}$."
+      answer: |
+        $X_1 \mid (x_2, x_3) \sim N\big((x_2 + x_3)/3,\ 2/3\big)$. Given $X_3$, the pair $(X_1, X_2)$ has covariance matrix $\begin{bmatrix} 3/4 & 1/4 \\ 1/4 & 3/4 \end{bmatrix}$, so the conditional correlation is $1/3$, below the unconditional $1/2$.
+      solution: |
+        **1. The regression coefficients.** With $\Sigma_{12} = (\frac12, \frac12)$ and
+
+        $$\Sigma_{22}^{-1} = \frac{1}{3/4}\begin{bmatrix} 1 & -1/2 \\ -1/2 & 1 \end{bmatrix} = \frac43\begin{bmatrix} 1 & -1/2 \\ -1/2 & 1 \end{bmatrix}$$
+
+        you get $\Sigma_{12}\Sigma_{22}^{-1} = \frac43(\frac14, \frac14) = (\frac13, \frac13)$.
+        The conditional mean is $(x_2 + x_3)/3$, and the conditional variance is
+
+        $$1 - \left(\tfrac13, \tfrac13\right)\left(\tfrac12, \tfrac12\right)^\top = 1 - \tfrac13 = \tfrac23$$
+
+        So $X_1 \mid (x_2, x_3) \sim N\big((x_2 + x_3)/3,\ 2/3\big)$.
+
+        **2. The conditional correlation.** Condition the pair $(X_1, X_2)$ on
+        $X_3$. The cross-covariance is $(\frac12, \frac12)^\top$ and
+        $\operatorname{Var}(X_3) = 1$, so the conditional covariance matrix is
+
+        $$\begin{bmatrix} 1 & 1/2 \\ 1/2 & 1 \end{bmatrix} - \begin{bmatrix} 1/2 \\ 1/2 \end{bmatrix}\begin{bmatrix} 1/2 & 1/2 \end{bmatrix} = \begin{bmatrix} 3/4 & 1/4 \\ 1/4 & 3/4 \end{bmatrix}$$
+
+        and the conditional correlation is $\frac{1/4}{3/4} = \frac13$. It does
+        not depend on $x_3$. Part of the correlation of $X_1$ and $X_2$ runs
+        through their shared link to $X_3$, and conditioning removes that part.
+
+    - title: "A quadratic form recognised as a chi-square"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [quadratic-form, whitening, chi-square]
+      problem: |
+        Let $\mathbf{X} = (X_1, X_2) \sim N(\mathbf{0}, \Sigma)$ with
+        $\Sigma = \begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}$. Find
+
+        $$P\big(3X_1^2 - 4X_1X_2 + 4X_2^2 \le 16\big)$$
+
+        Enter the value to three decimal places.
+      numeric:
+        value: 0.632
+        tolerance: 0.0005
+      hint: "Compute $\\Sigma^{-1}$ and compare it with the quadratic form."
+      answer: "The event is $\\mathbf{X}^\\top\\Sigma^{-1}\\mathbf{X} \\le 2$, and $\\mathbf{X}^\\top\\Sigma^{-1}\\mathbf{X} \\sim \\chi^2_2$, so the probability is $1 - e^{-1} \\approx 0.632$."
+      solution: |
+        **The inverse.** $\det\Sigma = 12 - 4 = 8$, so
+
+        $$\Sigma^{-1} = \frac18\begin{bmatrix} 3 & -2 \\ -2 & 4 \end{bmatrix}, \qquad \mathbf{X}^\top\Sigma^{-1}\mathbf{X} = \frac{3X_1^2 - 4X_1X_2 + 4X_2^2}{8}$$
+
+        The event is $\mathbf{X}^\top\Sigma^{-1}\mathbf{X} \le 2$.
+
+        **Whitening.** $\mathbf{Z} = \Sigma^{-1/2}\mathbf{X}$ has i.i.d.
+        $N(0, 1)$ coordinates, and
+        $\mathbf{X}^\top\Sigma^{-1}\mathbf{X} = \mathbf{Z}^\top\mathbf{Z} = Z_1^2 + Z_2^2$.
+        By the polar calculation, $Z_1^2 + Z_2^2$ is exponential with rate
+        $\frac12$, which is $\chi^2_2$.
+
+        **The probability.** $P(Z_1^2 + Z_2^2 \le 2) = 1 - e^{-2/2} = 1 - e^{-1} \approx 0.632$.
+
+        The ellipse $\mathbf{x}^\top\Sigma^{-1}\mathbf{x} \le c$ is the region a
+        normal vector falls in with probability $1 - e^{-c/2}$ in two
+        dimensions, for every invertible $\Sigma$.
+
+    - title: "The Box-Muller transform produces independent normals"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [jacobian, polar-coordinates, box-muller]
+      problem: |
+        Let $U_1, U_2$ be i.i.d. uniform on $(0, 1)$, and set
+
+        $$Z_1 = \sqrt{-2\ln U_1}\,\cos(2\pi U_2), \qquad Z_2 = \sqrt{-2\ln U_1}\,\sin(2\pi U_2)$$
+
+        Prove that $Z_1$ and $Z_2$ are independent $N(0, 1)$ variables.
+      hint: "Find the law of $R = \\sqrt{-2\\ln U_1}$ first, then change variables from $(R, \\Theta)$ to $(Z_1, Z_2)$."
+      answer: |
+        $R = \sqrt{-2\ln U_1}$ has density $re^{-r^2/2}$ on $(0, \infty)$ and is independent of $\Theta = 2\pi U_2 \sim U(0, 2\pi)$. The polar map has inverse Jacobian $1/r$, so $f_{Z_1, Z_2}(z_1, z_2) = \frac{1}{2\pi}e^{-(z_1^2 + z_2^2)/2}$, the product of two standard normal densities.
+      solution: |
+        **The radius.** For $r > 0$,
+        $P(R > r) = P(-2\ln U_1 > r^2) = P(U_1 < e^{-r^2/2}) = e^{-r^2/2}$,
+        so $R$ has density $re^{-r^2/2}$ on $(0, \infty)$.
+
+        **The angle.** $\Theta = 2\pi U_2$ is uniform on $(0, 2\pi)$, and it is
+        independent of $R$ because $U_1$ and $U_2$ are. So
+
+        $$f_{R,\Theta}(r, \theta) = \frac{1}{2\pi}\,re^{-r^2/2}, \qquad r > 0,\ 0 < \theta < 2\pi$$
+
+        **The change of variables.** The map $(r, \theta) \mapsto (r\cos\theta, r\sin\theta)$
+        is a smooth bijection from $(0, \infty) \times (0, 2\pi)$ onto
+        $\mathbb{R}^2$ minus the ray $\{(z_1, 0) : z_1 \ge 0\}$, which has
+        Lebesgue measure 0. Its Jacobian is
+        $\partial(z_1, z_2)/\partial(r, \theta) = r$, so the inverse map has
+        Jacobian $1/r$. Hence, off that ray,
+
+        $$f_{Z_1, Z_2}(z_1, z_2) = \frac{1}{2\pi}\,re^{-r^2/2}\cdot\frac1r = \frac{1}{2\pi}e^{-(z_1^2 + z_2^2)/2} = \phi(z_1)\,\phi(z_2)$$
+
+        with $r^2 = z_1^2 + z_2^2$. A joint density that is the product of two
+        $N(0, 1)$ densities on all of $\mathbb{R}^2$ (up to a null set) makes
+        $Z_1$ and $Z_2$ independent standard normals.
+
+    - title: "Covariance of the sample mean and the sample variance"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [sample-mean-sample-variance, third-moment, covariance]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with $\mathbb{E}|X_1|^3 < \infty$,
+        mean $\mu$, and third central moment $\mu_3 = \mathbb{E}[(X_1 - \mu)^3]$,
+        with $n \ge 2$.
+
+        1. Prove that $\operatorname{Cov}(\bar X, S^2) = \mu_3/n$.
+        2. Evaluate it for an $\text{Exponential}(1)$ sample with $n = 5$.
+        3. What does part 1 say about whether $\bar X$ and $S^2$ can be
+           independent for a skewed population?
+      hint: "Both $S^2$ and $\\operatorname{Cov}(\\bar X, S^2)$ are unchanged by shifting every $X_i$, so assume $\\mu = 0$."
+      answer: |
+        With $\mu = 0$, $\mathbb{E}[\bar X\sum X_j^2] = \mu_3$ and $\mathbb{E}[n\bar X^3] = \mu_3/n$, so $\mathbb{E}[\bar XS^2] = (\mu_3 - \mu_3/n)/(n - 1) = \mu_3/n$. For $\text{Exponential}(1)$, $\mu_3 = 2$ and the covariance is $0.4$. A population with $\mu_3 \ne 0$ always has $\bar X$ and $S^2$ dependent.
+      solution: |
+        **Reduction.** Replacing each $X_i$ by $X_i - \mu$ shifts $\bar X$ by
+        $\mu$ and leaves $S^2$ unchanged, so the covariance is unchanged.
+        Assume $\mu = 0$. Then $\mathbb{E}[\bar X] = 0$ and
+        $\operatorname{Cov}(\bar X, S^2) = \mathbb{E}[\bar X S^2]$. Every
+        product below is a sum of terms $X_iX_jX_k$, each integrable by the
+        third-moment assumption and Hölder's inequality.
+
+        **The algebra.** $(n - 1)S^2 = \sum_j X_j^2 - n\bar X^2$, so
+
+        $$(n - 1)\,\mathbb{E}[\bar XS^2] = \mathbb{E}\Big[\bar X\sum_j X_j^2\Big] - n\,\mathbb{E}[\bar X^3]$$
+
+        **The first term.** $\mathbb{E}[\bar X\sum_j X_j^2] = \frac1n\sum_i\sum_j\mathbb{E}[X_iX_j^2]$.
+        For $i \ne j$, independence gives $\mathbb{E}[X_i]\mathbb{E}[X_j^2] = 0$.
+        The $n$ terms with $i = j$ give $\mu_3$ each, so the first term is
+        $\frac1n \cdot n\mu_3 = \mu_3$.
+
+        **The second term.** $\mathbb{E}[\bar X^3] = \frac1{n^3}\sum_{i,j,k}\mathbb{E}[X_iX_jX_k]$.
+        A term vanishes unless $i = j = k$, since otherwise some index appears
+        exactly once and contributes a factor $\mathbb{E}[X] = 0$. So
+        $\mathbb{E}[\bar X^3] = n\mu_3/n^3 = \mu_3/n^2$, and
+        $n\,\mathbb{E}[\bar X^3] = \mu_3/n$.
+
+        **The result.**
+
+        $$\operatorname{Cov}(\bar X, S^2) = \frac{\mu_3 - \mu_3/n}{n - 1} = \frac{\mu_3(n - 1)/n}{n - 1} = \frac{\mu_3}{n}$$
+
+        **2. The exponential case.** For $\text{Exponential}(1)$, $\mu_3 = 2$, so
+        $\operatorname{Cov}(\bar X, S^2) = 2/5 = 0.4$.
+
+        **3. The consequence.** Independence forces zero covariance, so any
+        population with $\mu_3 \ne 0$ has $\bar X$ and $S^2$ dependent.
+        The converse fails: $\mu_3 = 0$ gives zero covariance, but the two are
+        still dependent for every population that is neither normal nor
+        constant (a constant population has $S^2 = 0$, trivially independent
+        of everything). That the normal family is the only non-degenerate one
+        with independent $\bar X$ and $S^2$ is a theorem of Geary and Lukacs,
+        which this problem does not prove.
+
+    - title: "Choosing a matrix that whitens a correlated pair"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [whitening, spectral-decomposition, multivariate-normal]
+      problem: |
+        Let $\mathbf{X} = (X_1, X_2) \sim N(\mathbf{0}, \Sigma)$ with
+        $\Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$. Which of the
+        following pairs has i.i.d. $N(0, 1)$ coordinates?
+      choices:
+        - "$\\left(\\dfrac{X_1 + X_2}{\\sqrt3},\\ X_1 - X_2\\right)$"
+        - "$\\left(\\dfrac{X_1}{\\sqrt2},\\ \\dfrac{X_2}{\\sqrt2}\\right)$"
+        - "$\\left(\\dfrac{X_1 + X_2}{2},\\ \\dfrac{X_1 - X_2}{2}\\right)$"
+        - "$\\left(\\dfrac{X_1 + X_2}{\\sqrt6},\\ \\dfrac{X_1 - X_2}{\\sqrt2}\\right)$"
+      correct: [D]
+      hint: "The eigenvectors of $\\Sigma$ are $(1, 1)/\\sqrt2$ and $(1, -1)/\\sqrt2$, with eigenvalues 3 and 1."
+      answer: "D."
+      solution: |
+        **The spectral form.** $\Sigma = Q\Lambda Q^\top$ with eigenvalue 3 on
+        $(1, 1)/\sqrt2$ and eigenvalue 1 on $(1, -1)/\sqrt2$. The map
+        $\mathbf{X} \mapsto \Lambda^{-1/2}Q^\top\mathbf{X}$ gives the
+        coordinates
+
+        $$\frac{1}{\sqrt3}\cdot\frac{X_1 + X_2}{\sqrt2} = \frac{X_1 + X_2}{\sqrt6}, \qquad \frac{1}{\sqrt1}\cdot\frac{X_1 - X_2}{\sqrt2} = \frac{X_1 - X_2}{\sqrt2}$$
+
+        which is choice D.
+
+        **A direct check.** $\operatorname{Var}(X_1 + X_2) = 2 + 2 + 2 = 6$,
+        $\operatorname{Var}(X_1 - X_2) = 2 + 2 - 2 = 2$, and
+        $\operatorname{Cov}(X_1 + X_2, X_1 - X_2) = 2 - 2 = 0$. So D has
+        identity covariance, and being jointly normal, it has independent
+        coordinates.
+
+        **The distractors.** A has variances $6/3 = 2$ and 2: it divides by
+        $\sqrt\lambda$ but forgets to normalise the eigenvectors. B keeps the
+        correlation $\frac12$. C has variances $\frac32$ and $\frac12$.
+
+        A whitening matrix is not unique: any $W$ with $W\Sigma W^\top = I$
+        works, including the symmetric $\Sigma^{-1/2} = Q\Lambda^{-1/2}Q^\top$
+        and $O\Sigma^{-1/2}$ for any orthogonal $O$. Only D among these four
+        satisfies the condition.
+
+    - title: "Sample mean and variance from two observations"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [sample-mean-sample-variance, independence, counterexample]
+      problem: |
+        Let $X_1, X_2$ be i.i.d., and write $\bar X$ and $S^2$ for the sample
+        mean and variance of the two observations.
+
+        1. Show that $\bar X = (X_1 + X_2)/2$ and $S^2 = (X_1 - X_2)^2/2$.
+        2. For i.i.d. $N(\mu, \sigma^2)$ observations, prove that $\bar X$ and
+           $S^2$ are independent without using an orthogonal matrix.
+        3. For i.i.d. uniform observations on $(0, 1)$, show that $\bar X$ and
+           $S^2$ are dependent by computing a joint probability and the
+           product of the two marginal probabilities.
+      hint: "For part 3, a small mean forces both observations to be small, so they cannot be far apart."
+      answer: |
+        $S^2 = 2\big((X_1 - X_2)/2\big)^2 = (X_1 - X_2)^2/2$. For normals, $X_1 + X_2$ and $X_1 - X_2$ are jointly normal and uncorrelated, hence independent. For uniforms, $P(\bar X < \frac14,\ S^2 > \frac18) = 0$, while $P(\bar X < \frac14)P(S^2 > \frac18) = \frac18 \cdot \frac14 = \frac1{32}$.
+      solution: |
+        **1. The formulas.** $X_1 - \bar X = (X_1 - X_2)/2$ and
+        $X_2 - \bar X = -(X_1 - X_2)/2$. With $n - 1 = 1$,
+
+        $$S^2 = \left(\frac{X_1 - X_2}{2}\right)^2 + \left(\frac{X_1 - X_2}{2}\right)^2 = \frac{(X_1 - X_2)^2}{2}$$
+
+        **2. The normal case.** $(X_1 + X_2, X_1 - X_2)$ is a linear image of
+        the normal vector $(X_1, X_2)$, so it is jointly normal, and
+        $\operatorname{Cov}(X_1 + X_2, X_1 - X_2) = \sigma^2 - \sigma^2 = 0$.
+        For a jointly normal pair, zero covariance gives independence. $\bar X$
+        is a function of $X_1 + X_2$ and $S^2$ a function of $X_1 - X_2$, so
+        they are independent.
+
+        **3. The uniform case.** $\bar X < \frac14$ means $X_1 + X_2 < \frac12$,
+        which forces both observations below $\frac12$ and so
+        $|X_1 - X_2| < \frac12$, that is $S^2 < \frac18$. So
+        $P(\bar X < \frac14,\ S^2 > \frac18) = 0$. But
+        $P(X_1 + X_2 < \frac12) = \frac12\left(\frac12\right)^2 = \frac18$, and
+        $P(|X_1 - X_2| > \frac12) = 2 \cdot \frac12\left(\frac12\right)^2 = \frac14$.
+        The product $\frac1{32}$ is positive, so $\bar X$ and $S^2$ are
+        dependent.
+
+        The uniform pair $(X_1 + X_2, X_1 - X_2)$ is also uncorrelated. What
+        the normal case adds is joint normality, which turns zero covariance
+        into independence.
+
+    - title: "Two iterated integrals of one function over the unit square"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [fubini-tonelli, iterated-integrals, integrability]
+      problem: |
+        Let $g(x, y) = \dfrac{x^2 - y^2}{(x^2 + y^2)^2}$ on $(0, 1)^2$. Which
+        statement is true?
+      choices:
+        - "Both iterated integrals equal 0, because $g(x, y) = -g(y, x)$."
+        - "$\\int_0^1\\!\\left(\\int_0^1 g\\,dy\\right)dx = \\frac\\pi4$ and $\\int_0^1\\!\\left(\\int_0^1 g\\,dx\\right)dy = -\\frac\\pi4$, so $g$ is not integrable on the square."
+        - "$\\int_0^1\\!\\left(\\int_0^1 g\\,dy\\right)dx = -\\frac\\pi4$ and $\\int_0^1\\!\\left(\\int_0^1 g\\,dx\\right)dy = \\frac\\pi4$."
+        - "Both iterated integrals equal $\\frac\\pi4$, by Tonelli's theorem."
+      correct: [B]
+      hint: "$\\dfrac{\\partial}{\\partial y}\\,\\dfrac{y}{x^2 + y^2} = \\dfrac{x^2 - y^2}{(x^2 + y^2)^2}$."
+      answer: "B."
+      solution: |
+        **$y$ first.** By the hint, for fixed $x > 0$,
+
+        $$\int_0^1 g(x, y)\,dy = \left[\frac{y}{x^2 + y^2}\right]_0^1 = \frac{1}{1 + x^2}, \qquad \int_0^1 \frac{dx}{1 + x^2} = \frac\pi4$$
+
+        **$x$ first.** Since $\partial_x\,[x/(x^2 + y^2)] = (y^2 - x^2)/(x^2 + y^2)^2 = -g$,
+        the inner integral is $-1/(1 + y^2)$ and the outer one is $-\pi/4$.
+        So B is true and C has the signs reversed.
+
+        **Integrability.** In polar coordinates $|g| = |\cos 2\theta|/r^2$, and
+        the area element is $r\,dr\,d\theta$, so $\int|g|$ over a quarter disc
+        near 0 contains $\int_0 dr/r = \infty$. Fubini's hypothesis fails.
+        Tonelli needs $g \ge 0$, which fails too, so D has no theorem behind
+        it. A uses the antisymmetry, which would give 0 for an integrable $g$;
+        here it only shows the two iterated integrals are negatives of each
+        other.
+
+    - title: "Statements about normality of random vectors"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [multivariate-normal, counterexample, singular-covariance, pairwise-normal]
+      problem: |
+        Let $\mathbf{X} = (X_1, \dots, X_k)$ be a random vector. Select all that
+        apply.
+      choices:
+        - "If every pair $(X_i, X_j)$ is bivariate normal, then $\\mathbf{X}$ is multivariate normal."
+        - "If $\\mathbf{X}$ is multivariate normal and $\\operatorname{Cov}(X_i, X_j) = 0$ for all $i \\ne j$, then $X_1, \\dots, X_k$ are mutually independent."
+        - "If $\\mathbf{X} \\sim N(\\mu, \\Sigma)$ with $\\Sigma$ singular, then some non-zero $a$ makes $a^\\top\\mathbf{X}$ constant almost surely."
+        - "If $\\mathbf{X} \\sim N(\\mathbf{0}, \\Sigma)$ with $\\Sigma$ invertible, then $\\mathbf{X}^\\top\\mathbf{X} \\sim \\chi^2_k$."
+      correct: [B, C]
+      hint: "For A, try $X_1, X_2$ i.i.d. $N(0, 1)$ and $X_3 = |Z|\\,\\operatorname{sign}(X_1X_2)$ with $Z$ an independent $N(0, 1)$."
+      answer: "B and C."
+      solution: |
+        **A is false.** Take $X_1, X_2, Z$ i.i.d. $N(0, 1)$ and
+        $X_3 = |Z|\operatorname{sign}(X_1X_2)$. Given $X_1 = x \ne 0$, the sign
+        $\operatorname{sign}(x)\operatorname{sign}(X_2)$ is a fair $\pm 1$
+        independent of $Z$, so $X_3 \mid X_1 = x$ has the law of $\pm|Z|$, which
+        is $N(0, 1)$ and does not depend on $x$. So $(X_1, X_3)$ are
+        independent standard normals, and likewise $(X_2, X_3)$ and
+        $(X_1, X_2)$. Every pair is bivariate normal with identity covariance.
+        If the triple were normal it would be $N(\mathbf{0}, I)$, and
+        $X_1X_2X_3$ would be negative with probability $\frac12$. But
+        $X_1X_2X_3 = |X_1X_2|\,|Z| \ge 0$.
+
+        **B is true.** A diagonal $\Sigma$ makes the characteristic function
+        $\exp(it^\top\mu - \frac12\sum_j\sigma_{jj}t_j^2)$ a product of
+        functions of one $t_j$ each, which is mutual independence.
+
+        **C is true.** A singular $\Sigma$ has a non-zero $a$ with $\Sigma a = 0$.
+        Then $\operatorname{Var}(a^\top\mathbf{X}) = a^\top\Sigma a = 0$, so
+        $a^\top\mathbf{X} = a^\top\mu$ almost surely.
+
+        **D is false.** With $\Sigma = 2I$, $\mathbf{X}^\top\mathbf{X}/2 \sim \chi^2_k$,
+        so $\mathbf{X}^\top\mathbf{X}$ has mean $2k$, not $k$. The statement
+        that holds is $\mathbf{X}^\top\Sigma^{-1}\mathbf{X} \sim \chi^2_k$.
+
+    - title: "A normal pair inside a disc and above the diagonals"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [polar-coordinates, independence, standard-normal]
+      problem: |
+        $Z_1$ and $Z_2$ are i.i.d. $N(0, 1)$. Find
+        $P\big(Z_1^2 + Z_2^2 \le 1,\ Z_2 > |Z_1|\big)$. Enter the value to
+        three decimal places.
+      numeric:
+        value: 0.098
+        tolerance: 0.0005
+      hint: "In polar coordinates the radius and angle are independent, and $Z_2 > |Z_1|$ is a condition on the angle alone."
+      answer: "$\\frac14\\big(1 - e^{-1/2}\\big) \\approx 0.098$."
+      solution: |
+        Write $Z_1 = R\cos\Theta$ and $Z_2 = R\sin\Theta$. The polar Jacobian
+        shows that $R$ and $\Theta$ are independent, with $\Theta$ uniform on
+        $[0, 2\pi)$ and $R^2 \sim \text{Exponential}(\text{rate } \frac12)$.
+
+        The condition $Z_2 > |Z_1|$ is $\Theta \in (\pi/4, 3\pi/4)$, which has
+        probability $\frac{\pi/2}{2\pi} = \frac14$. The condition
+        $Z_1^2 + Z_2^2 \le 1$ is $R^2 \le 1$, with probability $1 - e^{-1/2}$.
+        By independence,
+
+        $$P = \frac14\left(1 - e^{-1/2}\right) \approx \frac14(0.3935) \approx 0.098$$
+
+    - title: "The ratio of two normals and its independence from the radius"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [polar-coordinates, cauchy, independence, ratio]
+      problem: |
+        $Z_1$ and $Z_2$ are i.i.d. $N(0, 1)$. Let $C = Z_2/Z_1$ and
+        $R^2 = Z_1^2 + Z_2^2$.
+
+        1. Show that $C$ has the standard Cauchy density $\dfrac{1}{\pi(1 + c^2)}$.
+        2. Show that $C$ and $R^2$ are independent.
+        3. Explain why $\mathbb{E}|C| = \infty$ even though $Z_1$ and $Z_2$
+           have every moment.
+      hint: "In polar coordinates, $C = \\tan\\Theta$ is a function of the angle alone."
+      answer: |
+        $C = \tan\Theta$ with $\Theta$ uniform, so $P(C \le c) = \frac12 + \frac1\pi\arctan c$, the standard Cauchy cdf. $C$ depends only on $\Theta$ and $R^2$ only on $R$, which are independent. $\mathbb{E}|C| = \int \frac{|c|}{\pi(1 + c^2)}dc$ diverges like $\int dc/c$.
+      solution: |
+        **Polar form.** With $Z_1 = R\cos\Theta$ and $Z_2 = R\sin\Theta$, $R$ and
+        $\Theta$ are independent and $\Theta$ is uniform on $[0, 2\pi)$. Then
+        $C = \tan\Theta$ wherever $\cos\Theta \ne 0$, which has probability 1.
+
+        **1. The law of $C$.** $\tan$ has period $\pi$, and $\Theta$ reduced
+        modulo $\pi$ into $(-\pi/2, \pi/2)$ is uniform there. On that interval
+        $\tan$ is increasing, so
+
+        $$P(C \le c) = P\big(\Theta' \le \arctan c\big) = \frac{\arctan c + \pi/2}{\pi} = \frac12 + \frac1\pi\arctan c$$
+
+        where $\Theta'$ is the reduced angle. Differentiating gives
+        $f_C(c) = 1/[\pi(1 + c^2)]$.
+
+        **2. Independence.** $C$ is a function of $\Theta$ and $R^2$ a function
+        of $R$. Functions of independent variables are independent.
+
+        **3. No mean.** $\int_{-\infty}^\infty |c|/[\pi(1 + c^2)]\,dc = \frac2\pi\int_0^\infty c/(1 + c^2)\,dc = \frac1\pi[\ln(1 + c^2)]_0^\infty = \infty$.
+        The ratio is large whenever $Z_1$ is near 0, and $Z_1$ has positive
+        density at 0, so large values of $C$ are too likely for a finite mean.
+
+        Part 2 is a statement about direction and length: the direction of a
+        standard normal vector in the plane is uniform and carries no
+        information about its length. It fails for a correlated pair: there
+        the polar density is proportional to $r\exp\big(-\frac12 r^2 q(\theta)\big)$,
+        with $q(\theta) = (\cos\theta, \sin\theta)\,\Sigma^{-1}(\cos\theta, \sin\theta)^\top$
+        not constant, and that does not factor into a function of $r$ times a
+        function of $\theta$.
+
+    - title: "Expected maximum of a correlated normal pair"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [bivariate-normal, maximum, expectation]
+      problem: |
+        $(X, Y)$ is bivariate normal with zero means, unit variances, and
+        correlation $\rho$. Prove that
+        $\mathbb{E}[\max(X, Y)] = \sqrt{(1 - \rho)/\pi}$, and evaluate it at
+        $\rho = 0.5$. Enter the value to three decimal places.
+      numeric:
+        value: 0.399
+        tolerance: 0.0005
+      hint: "$\\max(a, b) = \\frac{a + b}{2} + \\frac{|a - b|}{2}$."
+      answer: "$\\mathbb{E}[\\max(X, Y)] = \\frac12\\mathbb{E}|X - Y| = \\sqrt{(1 - \\rho)/\\pi}$, which is $\\sqrt{1/(2\\pi)} \\approx 0.399$ at $\\rho = 0.5$."
+      solution: |
+        **The identity.** $\max(X, Y) = \frac12(X + Y) + \frac12|X - Y|$, and
+        $\mathbb{E}[X + Y] = 0$, so $\mathbb{E}[\max(X, Y)] = \frac12\mathbb{E}|X - Y|$.
+
+        **The difference.** $X - Y$ is a linear image of a normal vector, so it
+        is normal with mean 0 and variance $1 + 1 - 2\rho = 2(1 - \rho)$.
+
+        **The absolute mean.** For $W \sim N(0, s^2)$,
+        $\mathbb{E}|W| = s\sqrt{2/\pi}$. So
+
+        $$\mathbb{E}[\max(X, Y)] = \frac12\sqrt{2(1 - \rho)}\sqrt{\frac2\pi} = \sqrt{\frac{1 - \rho}{\pi}}$$
+
+        **The number.** At $\rho = 0.5$ this is $\sqrt{0.5/\pi} = 1/\sqrt{2\pi} \approx 0.399$.
+
+        The mean falls to 0 as $\rho \to 1$, where the two coincide, and rises
+        to $\sqrt{2/\pi} \approx 0.798$ as $\rho \to -1$, where $Y \approx -X$
+        and the maximum is $|X|$.
+
+    - title: "The sample mean is independent of the residual vector"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [singular-covariance, sample-mean-sample-variance, independence, multivariate-normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\mu, \sigma^2)$ with $n \ge 2$, and
+        let $\mathbf{D} = (X_1 - \bar X, \dots, X_n - \bar X)$ be the vector of
+        residuals.
+
+        1. Show that $(\bar X, \mathbf{D})$ is multivariate normal in
+           $\mathbb{R}^{n+1}$ and that its covariance matrix is singular.
+        2. Prove that $\bar X$ is independent of $\mathbf{D}$.
+        3. Deduce that $\bar X$ is independent of both $S^2$ and the sample
+           range $X_{(n)} - X_{(1)}$.
+      hint: "Compute $\\operatorname{Cov}(\\bar X, X_i - \\bar X)$, and use the characteristic-function form of the block-diagonal argument, which does not need a density."
+      answer: |
+        $(\bar X, \mathbf{D})$ is a linear image of $(X_1, \dots, X_n)$, and its residual block has covariance $\sigma^2(I - \frac1n J)$ of rank $n - 1$ because the residuals sum to 0. $\operatorname{Cov}(\bar X, X_i - \bar X) = 0$, so the covariance is block-diagonal and the characteristic function factors, giving independence. $S^2$ and the range are functions of $\mathbf{D}$.
+      solution: |
+        **1. Normality and singularity.** Each coordinate of $(\bar X, \mathbf{D})$
+        is a linear combination of $X_1, \dots, X_n$, so the vector is
+        $B\mathbf{X}$ for an $(n + 1) \times n$ matrix $B$ and is multivariate
+        normal by the affine definition. Its rank is at most $n < n + 1$, so its
+        covariance is singular. The residual block alone is singular too, since
+        $\sum_i (X_i - \bar X) = 0$: with $J$ the all-ones matrix,
+        $\operatorname{Cov}(\mathbf{D}) = \sigma^2(I - \frac1n J)$, which has
+        rank $n - 1$ and annihilates $(1, \dots, 1)^\top$.
+
+        **2. Zero cross-covariance.** For each $i$,
+
+        $$\operatorname{Cov}(\bar X, X_i - \bar X) = \operatorname{Cov}(\bar X, X_i) - \operatorname{Var}(\bar X) = \frac{\sigma^2}{n} - \frac{\sigma^2}{n} = 0$$
+
+        So the covariance of $(\bar X, \mathbf{D})$ is block-diagonal with blocks
+        $\sigma^2/n$ and $\sigma^2(I - \frac1n J)$. The characteristic function
+        of a normal vector is $\exp(is^\top m - \frac12 s^\top\Sigma s)$, and
+        with $s = (s_0, \mathbf{s})$ and a block-diagonal $\Sigma$ it factors as
+
+        $$\exp\!\left(is_0\mu - \tfrac12\tfrac{\sigma^2}{n}s_0^2\right)\cdot\exp\!\left(-\tfrac12\sigma^2\,\mathbf{s}^\top(I - \tfrac1n J)\mathbf{s}\right)$$
+
+        using $\mathbb{E}\mathbf{D} = \mathbf{0}$. A joint characteristic
+        function that factors into a function of $s_0$ times a function of
+        $\mathbf{s}$ is the characteristic function of the product of the two
+        marginal laws, so $\bar X$ and $\mathbf{D}$ are independent. At no point
+        does the argument need a density, which the singular $\mathbf{D}$ does
+        not have.
+
+        **3. The consequences.** $S^2 = \frac1{n-1}\sum_i D_i^2$ is a function
+        of $\mathbf{D}$. The range is
+        $X_{(n)} - X_{(1)} = \max_i D_i - \min_i D_i$, because subtracting
+        $\bar X$ from every observation does not change the ordering or the
+        differences. Functions of independent vectors are independent, so
+        $\bar X$ is independent of $S^2$ and of the range.
+
+    - title: "Variance of the sample mean plus the sample variance"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [sample-mean-sample-variance, independence, chi-square]
+      problem: |
+        $X_1, \dots, X_{16}$ are i.i.d. $N(\mu, 4)$. What is
+        $\operatorname{Var}(\bar X + S^2)$?
+      choices:
+        - "$\\frac14 + \\frac{32}{15}$"
+        - "$\\frac14 + 2$"
+        - "$\\frac{32}{15}$"
+        - "It cannot be found without $\\operatorname{Cov}(\\bar X, S^2)$, which is not given."
+      correct: [A]
+      hint: "$(n - 1)S^2/\\sigma^2 \\sim \\chi^2_{n-1}$, whose variance is $2(n - 1)$."
+      answer: "A: $\\operatorname{Var}(\\bar X + S^2) = \\frac14 + \\frac{32}{15} \\approx 2.383$."
+      solution: |
+        **The two variances.** $\operatorname{Var}(\bar X) = \sigma^2/n = 4/16 = \frac14$.
+        Since $15S^2/4 \sim \chi^2_{15}$, with variance 30,
+
+        $$\operatorname{Var}(S^2) = \left(\frac{4}{15}\right)^2 \times 30 = \frac{480}{225} = \frac{32}{15}$$
+
+        This is the general formula $2\sigma^4/(n - 1)$.
+
+        **The covariance.** For a normal sample $\bar X$ and $S^2$ are
+        independent, so $\operatorname{Cov}(\bar X, S^2) = 0$ and the variances
+        add: $\frac14 + \frac{32}{15} \approx 2.383$.
+
+        The distractors: B uses $n$ in place of $n - 1$, giving $2\sigma^4/n = 2$.
+        C forgets $\operatorname{Var}(\bar X)$. D misses the independence of
+        $\bar X$ and $S^2$ that holds for normal samples.
+
+    - title: "Expectation as an integral of the tail, by Tonelli"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [fubini-tonelli, tail-integral, maximum]
+      problem: |
+        1. Let $X \ge 0$ be a random variable. Prove that
+           $\mathbb{E}[X] = \int_0^\infty P(X > t)\,dt$, where both sides may be
+           infinite, and name the theorem that justifies the key step.
+        2. Use it to find $\mathbb{E}[\max(X, Y)]$ for $X, Y$ i.i.d.
+           $\text{Exponential}(1)$.
+      hint: "Write $X = \\int_0^\\infty \\mathbf{1}\\{t < X\\}\\,dt$."
+      answer: |
+        $\mathbb{E}[X] = \mathbb{E}\int_0^\infty \mathbf{1}\{t < X\}\,dt = \int_0^\infty P(X > t)\,dt$ by Tonelli, since the integrand is non-negative. For the maximum, $P(\max > t) = 1 - (1 - e^{-t})^2 = 2e^{-t} - e^{-2t}$, which integrates to $3/2$.
+      solution: |
+        **1. The identity.** For each outcome $\omega$,
+        $X(\omega) = \int_0^\infty \mathbf{1}\{t < X(\omega)\}\,dt$. The map
+        $(\omega, t) \mapsto \mathbf{1}\{t < X(\omega)\}$ is measurable on the
+        product of the sample space with $[0, \infty)$ and non-negative. Both
+        $P$ and Lebesgue measure on $[0, \infty)$ are $\sigma$-finite, so
+        Tonelli's theorem lets you swap the expectation and the integral with
+        no integrability condition:
+
+        $$\mathbb{E}[X] = \mathbb{E}\int_0^\infty \mathbf{1}\{t < X\}\,dt = \int_0^\infty \mathbb{E}\,\mathbf{1}\{t < X\}\,dt = \int_0^\infty P(X > t)\,dt$$
+
+        If either side is infinite, so is the other. For a signed $X$ the same
+        argument applied to $X^+$ and $X^-$ needs Fubini, and so needs
+        $\mathbb{E}|X| < \infty$ before the two parts can be subtracted.
+
+        **2. The maximum.** $P(\max(X, Y) \le t) = (1 - e^{-t})^2$, so
+
+        $$\mathbb{E}[\max(X, Y)] = \int_0^\infty \big(2e^{-t} - e^{-2t}\big)\,dt = 2 - \frac12 = \frac32$$
+
+        This matches the memoryless argument: the first of the two failures
+        comes after a mean time $\frac12$, and the survivor then lasts a
+        further mean time 1.
+
+school:
+  classwork:
+    - title: "Cars and bicycles in a household survey"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [joint-table, marginal, conditional, independence]
+      problem: |
+        A survey of 60 households records $X$, the number of cars the household
+        owns, and $Y$, which is 1 if the household owns a bicycle and 0 if it
+        does not. The following table gives the counts.
+
+        | | $Y = 0$ | $Y = 1$ | Row total |
+        |---|---|---|---|
+        | $X = 0$ | 4 | 8 | 12 |
+        | $X = 1$ | 12 | 18 | 30 |
+        | $X = 2$ | 10 | 8 | 18 |
+        | Column total | 26 | 34 | 60 |
+
+        A household is picked at random.
+
+        1. Write down the joint distribution of $X$ and $Y$.
+        2. Find the marginal distribution of $X$, and $\mathbb{E}[X]$.
+        3. Find $P(Y = 1 \mid X = x)$ for $x = 0, 1, 2$, and compare each with $P(Y = 1)$.
+        4. Decide whether $X$ and $Y$ are independent.
+      answer: |
+        The marginal of $X$ is $0.2, 0.5, 0.3$ with $\mathbb{E}[X] = 1.1$. $P(Y = 1 \mid X = x)$ is $2/3$, $0.6$, and $4/9$ for $x = 0, 1, 2$, against $P(Y = 1) = 17/30 \approx 0.567$, so $X$ and $Y$ are not independent.
+      solution: |
+        **1. The joint distribution.** Divide every count by 60.
+
+        | | $Y = 0$ | $Y = 1$ |
+        |---|---|---|
+        | $X = 0$ | $4/60 \approx 0.067$ | $8/60 \approx 0.133$ |
+        | $X = 1$ | $12/60 = 0.2$ | $18/60 = 0.3$ |
+        | $X = 2$ | $10/60 \approx 0.167$ | $8/60 \approx 0.133$ |
+
+        The six entries add to $60/60 = 1$.
+
+        **2. The marginal of $X$.** Use the row totals:
+        $P(X = 0) = 12/60 = 0.2$, $P(X = 1) = 30/60 = 0.5$, and
+        $P(X = 2) = 18/60 = 0.3$. So
+
+        $$\mathbb{E}[X] = 0(0.2) + 1(0.5) + 2(0.3) = 1.1$$
+
+        The average household owns 1.1 cars.
+
+        **3. The conditionals.** Restrict to one row and divide by that row's total.
+
+        $$P(Y = 1 \mid X = 0) = \frac{8}{12} = \frac23, \quad P(Y = 1 \mid X = 1) = \frac{18}{30} = 0.6, \quad P(Y = 1 \mid X = 2) = \frac{8}{18} = \frac49$$
+
+        The marginal is $P(Y = 1) = 34/60 = 17/30 \approx 0.567$. Households
+        with no car are more likely than average to own a bicycle, and
+        households with two cars are less likely.
+
+        **4. Independence.** If $X$ and $Y$ were independent, every conditional
+        in part 3 would equal $P(Y = 1)$. They differ, so $X$ and $Y$ are not
+        independent. One cell confirms it with the product rule:
+        $P(X = 0, Y = 1) = 8/60 \approx 0.133$, while
+        $P(X = 0)\,P(Y = 1) = 0.2 \times 17/30 \approx 0.113$.
+
+        Comparing the conditional rows with the marginal is the same test as the
+        product rule, written in a form that says which way the connection runs.
+
+    - title: "The smaller and the larger score on two dice"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [joint-table, conditional, expectation-of-sum, dice]
+      problem: |
+        Two fair dice are rolled. Let $U$ be the smaller of the two scores and
+        $V$ the larger (if the scores are equal, $U = V$).
+
+        1. Find $P(U = 2, V = 5)$ and $P(U = 3, V = 3)$.
+        2. Find the distribution of $V$.
+        3. Find $P(U = 2 \mid V = 5)$.
+        4. Find $\mathbb{E}[U]$ and $\mathbb{E}[V]$, and explain why their sum
+           had to be 7.
+      answer: |
+        $P(U = 2, V = 5) = 2/36$, $P(U = 3, V = 3) = 1/36$, $P(V = v) = (2v - 1)/36$, $P(U = 2 \mid V = 5) = 2/9$, $\mathbb{E}[U] = 91/36$, and $\mathbb{E}[V] = 161/36$; they add to 7 because $U + V$ is the total of the two dice.
+      solution: |
+        **1. Two joint probabilities.** Of the 36 equally likely ordered
+        outcomes, $U = 2$ and $V = 5$ happens for $(2, 5)$ and $(5, 2)$, so
+        $P(U = 2, V = 5) = 2/36$. $U = V = 3$ happens only for $(3, 3)$, so
+        $P(U = 3, V = 3) = 1/36$. An unequal pair of values has two orders and
+        an equal pair has one.
+
+        **2. The distribution of $V$.** $V = v$ means one die shows $v$ and the
+        other shows at most $v$. The pairs with $V \le v$ number $v^2$, so the
+        pairs with $V = v$ number $v^2 - (v - 1)^2 = 2v - 1$. So
+
+        | $v$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $P(V = v)$ | $1/36$ | $3/36$ | $5/36$ | $7/36$ | $9/36$ | $11/36$ |
+
+        **3. The conditional.** $P(U = 2 \mid V = 5) = \dfrac{2/36}{9/36} = \dfrac29$.
+
+        **4. The means.**
+
+        $$\mathbb{E}[V] = \frac{1(1) + 2(3) + 3(5) + 4(7) + 5(9) + 6(11)}{36} = \frac{161}{36}$$
+
+        By the same count, $U = u$ for $2(6 - u) + 1 = 13 - 2u$ pairs, so
+
+        $$\mathbb{E}[U] = \frac{1(11) + 2(9) + 3(7) + 4(5) + 5(3) + 6(1)}{36} = \frac{91}{36}$$
+
+        Their sum is $252/36 = 7$. That is no accident: the smaller score plus
+        the larger score is the total of the two dice, and the expected total
+        is $3.5 + 3.5 = 7$. The expectation of a sum adds even though $U$ and
+        $V$ are far from independent (for instance $P(U = 6, V = 1) = 0$).
+
+    - title: "Completing a joint table when the variables are independent"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [independence, joint-table, marginal, expectation-of-sum]
+      problem: |
+        $X$ takes the values 0, 1, and 2, and $Y$ takes the values 0 and 1. You
+        are told that $X$ and $Y$ are independent, and that
+
+        $$P(X = 0, Y = 0) = 0.12, \quad P(X = 1, Y = 1) = 0.20, \quad P(X = 2) = 0.3, \quad P(Y = 1) = 0.4$$
+
+        1. Complete the joint table.
+        2. Find the distribution of $S = X + Y$ and its mean.
+        3. Check that $\mathbb{E}[S] = \mathbb{E}[X] + \mathbb{E}[Y]$.
+      answer: |
+        $P(X = 0) = 0.2$, $P(X = 1) = 0.5$, and the joint table has rows $0.12, 0.08$; $0.30, 0.20$; $0.18, 0.12$. $S$ takes 0, 1, 2, 3 with probabilities $0.12, 0.38, 0.38, 0.12$, and $\mathbb{E}[S] = 1.5 = 1.1 + 0.4$.
+      solution: |
+        **1. The marginals.** $P(Y = 0) = 1 - 0.4 = 0.6$. Independence says
+        each cell is a product of marginals, so
+
+        $$P(X = 0) = \frac{0.12}{P(Y = 0)} = \frac{0.12}{0.6} = 0.2, \qquad P(X = 1) = \frac{0.20}{P(Y = 1)} = \frac{0.20}{0.4} = 0.5$$
+
+        These agree with $P(X = 2) = 0.3$, because $0.2 + 0.5 + 0.3 = 1$.
+
+        **The table.** Multiply the marginals cell by cell.
+
+        | | $Y = 0$ | $Y = 1$ | Row total |
+        |---|---|---|---|
+        | $X = 0$ | 0.12 | 0.08 | 0.2 |
+        | $X = 1$ | 0.30 | 0.20 | 0.5 |
+        | $X = 2$ | 0.18 | 0.12 | 0.3 |
+        | Column total | 0.6 | 0.4 | 1 |
+
+        **2. The distribution of $S$.** Collect the cells with the same total.
+        $S = 0$ only at $(0, 0)$: 0.12. $S = 1$ at $(0, 1)$ and $(1, 0)$:
+        $0.08 + 0.30 = 0.38$. $S = 2$ at $(1, 1)$ and $(2, 0)$:
+        $0.20 + 0.18 = 0.38$. $S = 3$ only at $(2, 1)$: 0.12. So
+
+        $$\mathbb{E}[S] = 0(0.12) + 1(0.38) + 2(0.38) + 3(0.12) = 0.38 + 0.76 + 0.36 = 1.5$$
+
+        **3. The check.** $\mathbb{E}[X] = 0.5 + 2(0.3) = 1.1$ and
+        $\mathbb{E}[Y] = 0.4$, which add to 1.5.
+
+        Independence is what let two cells fix the whole table. Without it, the
+        same two marginals fit many different tables.
+
+  homework:
+    - title: "A constant and a conditional from a joint mass formula"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [joint-pmf, conditional, marginal]
+      problem: |
+        The joint distribution of $X$ and $Y$ is $P(X = x, Y = y) = k(x^2 + y)$
+        for $x \in \{0, 1, 2\}$ and $y \in \{1, 2\}$, and 0 otherwise.
+
+        Find $k$, the marginal distribution of $Y$, and $P(X = 2 \mid Y = 2)$.
+        Enter $P(X = 2 \mid Y = 2)$ to three decimal places.
+      numeric:
+        value: 0.545
+        tolerance: 0.0005
+      hint: "The six probabilities must add to 1."
+      answer: "$k = 1/19$, $P(Y = y) = (3y + 5)/19$, and $P(X = 2 \\mid Y = 2) = 6/11 \\approx 0.545$."
+      solution: |
+        **The constant.** The six values of $x^2 + y$ are $1, 2$ for $x = 0$,
+        $2, 3$ for $x = 1$, and $5, 6$ for $x = 2$. They add to
+        $3 + 5 + 11 = 19$, so $19k = 1$ and $k = 1/19$.
+
+        **The marginal of $Y$.** $P(Y = y) = k[(0 + y) + (1 + y) + (4 + y)] = (3y + 5)/19$,
+        which gives $8/19$ and $11/19$ for $y = 1, 2$. These add to 1.
+
+        **The conditional.**
+
+        $$P(X = 2 \mid Y = 2) = \frac{P(X = 2, Y = 2)}{P(Y = 2)} = \frac{6/19}{11/19} = \frac{6}{11} \approx 0.545$$
+
+        The $k$ cancels, so a conditional probability inside one column never
+        needs the constant.
+
+    - title: "Number of sixes and number of ones in two rolls"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [independence, conditional, dice]
+      problem: |
+        A fair die is rolled twice. Let $X$ be the number of sixes and $Y$ the
+        number of ones. Which statement is true?
+      choices:
+        - "$X$ and $Y$ are independent, because the two rolls are independent."
+        - "$P(X = 1, Y = 1) = 1/36$."
+        - "$P(X = 1 \\mid Y = 1) = 1/5$."
+        - "$P(X = 1 \\mid Y = 1) = 5/18$."
+      correct: [C]
+      hint: "Given exactly one roll shows a 1, the other roll is one of the five faces 2 to 6."
+      answer: "C: $P(X = 1 \\mid Y = 1) = 1/5$."
+      solution: |
+        **The joint probability.** $X = 1$ and $Y = 1$ means one roll is a six
+        and the other a one: the outcomes $(6, 1)$ and $(1, 6)$. So
+        $P(X = 1, Y = 1) = 2/36$, and B, which forgets the second order, is false.
+
+        **The marginal.** $Y = 1$ means exactly one roll is a one. There are
+        $2 \times 5 = 10$ such outcomes, so $P(Y = 1) = 10/36$. By the same
+        count, $P(X = 1) = 10/36 = 5/18$.
+
+        **The conditional.**
+
+        $$P(X = 1 \mid Y = 1) = \frac{2/36}{10/36} = \frac15$$
+
+        So C is true. D is the marginal $P(X = 1)$, which is what the
+        conditional would be under independence.
+
+        **Independence.** $P(X = 1)\,P(Y = 1) = (10/36)^2 \approx 0.077$, but
+        $P(X = 1, Y = 1) = 2/36 \approx 0.056$. So A is false. The rolls are
+        independent, but $X$ and $Y$ are counts on the same rolls: a roll that
+        shows a one cannot also show a six.
+
+    - title: "Marks by revision level and the average mark"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [conditional, conditional-expectation, data-interpretation]
+      problem: |
+        A teacher records, for 100 students, the revision level $X$ (1 for low,
+        2 for medium, 3 for high) and the mark $Y$ on a short test (0, 1, or 2).
+        The following table gives the counts.
+
+        | | $Y = 0$ | $Y = 1$ | $Y = 2$ | Row total |
+        |---|---|---|---|---|
+        | $X = 1$ | 10 | 12 | 3 | 25 |
+        | $X = 2$ | 8 | 20 | 12 | 40 |
+        | $X = 3$ | 2 | 13 | 20 | 35 |
+
+        1. For each revision level, find the average mark of the students at
+           that level.
+        2. Find the average mark of all 100 students, first from the column
+           totals and then by weighting the three averages from part 1.
+        3. Say in one sentence what the table suggests.
+      hint: "The average mark at level $x$ uses only the students in row $x$."
+      answer: |
+        The averages are $0.72$, $1.1$, and $53/35 \approx 1.51$ for levels 1, 2, and 3. The overall average is $1.15$ by both routes. Higher revision goes with higher marks.
+      solution: |
+        **1. Row averages.** Each is the mean of one conditional distribution.
+
+        $$\text{Level 1: } \frac{0(10) + 1(12) + 2(3)}{25} = \frac{18}{25} = 0.72$$
+
+        $$\text{Level 2: } \frac{0(8) + 1(20) + 2(12)}{40} = \frac{44}{40} = 1.1$$
+
+        $$\text{Level 3: } \frac{0(2) + 1(13) + 2(20)}{35} = \frac{53}{35} \approx 1.514$$
+
+        **2. The overall average.** The column totals are 20, 45, and 35, so the
+        average is $(0 + 45 + 70)/100 = 1.15$. Weighting the row averages by
+        the share of students at each level:
+
+        $$0.25(0.72) + 0.40(1.1) + 0.35\left(\tfrac{53}{35}\right) = 0.18 + 0.44 + 0.53 = 1.15$$
+
+        The two routes agree, because weighting each row's average by the row's
+        size adds up every student's mark exactly once.
+
+        **3. Interpretation.** The average mark rises from 0.72 to 1.1 to about
+        1.51 as revision rises, so in this class more revision goes with higher
+        marks. The table shows an association; it cannot by itself show that
+        revising caused the higher marks.
+
+    - title: "Two draws from a bag without replacement"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [joint-table, conditional, marginal, without-replacement]
+      problem: |
+        A bag holds 3 red and 2 blue balls. Two balls are drawn one after the
+        other without replacement. Let $X = 1$ if the first ball is red and 0
+        otherwise, and $Y = 1$ if the second ball is red and 0 otherwise.
+
+        Write down the joint table of $X$ and $Y$, find $P(Y = 1)$, and find
+        $P(X = 1 \mid Y = 1)$. Enter $P(X = 1 \mid Y = 1)$ to two decimal places.
+      numeric:
+        value: 0.50
+        tolerance: 0.005
+      hint: "Find $P(X = 1, Y = 1)$ as $P(\\text{first red}) \\times P(\\text{second red} \\mid \\text{first red})$."
+      answer: "$P(Y = 1) = 3/5$, the same as $P(X = 1)$, and $P(X = 1 \\mid Y = 1) = 1/2 = 0.50$."
+      solution: |
+        **The joint table.** Multiply along each order of draws.
+
+        | | $Y = 0$ | $Y = 1$ | Row total |
+        |---|---|---|---|
+        | $X = 0$ | $\frac25 \cdot \frac14 = \frac{1}{10}$ | $\frac25 \cdot \frac34 = \frac{3}{10}$ | $\frac25$ |
+        | $X = 1$ | $\frac35 \cdot \frac24 = \frac{3}{10}$ | $\frac35 \cdot \frac24 = \frac{3}{10}$ | $\frac35$ |
+        | Column total | $\frac25$ | $\frac35$ | 1 |
+
+        **The marginal of $Y$.** $P(Y = 1) = 3/10 + 3/10 = 3/5$. The second ball
+        is red with the same probability as the first, even though the draws
+        are dependent.
+
+        **The conditional.**
+
+        $$P(X = 1 \mid Y = 1) = \frac{3/10}{3/5} = \frac12 = 0.50$$
+
+        Learning that the second ball was red lowers the chance that the first
+        was red from $0.6$ to $0.5$. Dependence runs backwards in time as well
+        as forwards.
+
+    - title: "Statements about a joint table that factorises"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [independence, conditional, expectation-of-sum]
+      problem: |
+        $X$ and $Y$ each take the values 0 and 1, with
+
+        $$P(0, 0) = 0.3, \quad P(0, 1) = 0.2, \quad P(1, 0) = 0.3, \quad P(1, 1) = 0.2$$
+
+        where $P(x, y)$ means $P(X = x, Y = y)$. Select all that apply.
+      choices:
+        - "$X$ and $Y$ are independent."
+        - "$P(Y = 1 \\mid X = 1) = 0.2$."
+        - "$\\mathbb{E}[X + Y] = 0.9$."
+        - "If $P(1, 0)$ and $P(1, 1)$ were both changed to $0.25$, $X$ and $Y$ would still be independent."
+      correct: [A, C]
+      hint: "Find the two marginals first, then test every cell against their product."
+      answer: "A and C."
+      solution: |
+        **The marginals.** $P(X = 0) = 0.5$, $P(X = 1) = 0.5$,
+        $P(Y = 0) = 0.6$, and $P(Y = 1) = 0.4$.
+
+        **A.** The products are $0.5 \times 0.6 = 0.3$ and
+        $0.5 \times 0.4 = 0.2$, which match all four cells. True.
+
+        **B.** $P(Y = 1 \mid X = 1) = 0.2/0.5 = 0.4$. The value $0.2$ is the
+        joint probability $P(X = 1, Y = 1)$. False.
+
+        **C.** $\mathbb{E}[X] + \mathbb{E}[Y] = 0.5 + 0.4 = 0.9$. True.
+
+        **D.** With the change, $P(Y = 1) = 0.2 + 0.25 = 0.45$ and
+        $P(X = 1) = 0.5$, so the product is $0.225$, not $0.25$. False.
+
+        Independence depends on every cell, so changing a row can break it even
+        when the row's total stays the same.
+
+  practice:
+    - title: "Chance of lateness among bus commuters"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [conditional, joint-table]
+      problem: |
+        A survey of 80 commuters records how each travels and whether they were
+        late on the survey day.
+
+        | | Late | On time | Row total |
+        |---|---|---|---|
+        | Bus | 15 | 33 | 48 |
+        | Car | 5 | 27 | 32 |
+        | Column total | 20 | 60 | 80 |
+
+        A commuter is chosen at random. What is the probability that they were
+        late, given that they travelled by bus?
+      choices:
+        - "$3/16$"
+        - "$5/16$"
+        - "$1/4$"
+        - "$3/4$"
+      correct: [B]
+      hint: "Given bus means you look only at the bus row."
+      answer: "B: $15/48 = 5/16$."
+      solution: |
+        Restrict attention to the 48 bus commuters. Of those, 15 were late, so
+
+        $$P(\text{late} \mid \text{bus}) = \frac{15}{48} = \frac{5}{16} = 0.3125$$
+
+        The other choices come from dividing by the wrong total. $3/16$ is
+        $15/80$, the joint probability $P(\text{bus and late})$. $3/4$ is
+        $15/20$, which is $P(\text{bus} \mid \text{late})$, the reverse
+        conditional. $1/4$ is $20/80$, the marginal $P(\text{late})$.
+
+    - title: "A constant and a sum from a product-form mass function"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [joint-pmf, distribution-of-sum]
+      problem: |
+        The joint distribution of $X$ and $Y$ is $P(X = x, Y = y) = kxy$ for
+        $x \in \{1, 2, 3\}$ and $y \in \{1, 2\}$, and 0 otherwise.
+
+        Find $k$ and then $P(X + Y = 4)$. Enter $P(X + Y = 4)$ to three decimal
+        places.
+      numeric:
+        value: 0.389
+        tolerance: 0.0005
+      hint: "The sum of $xy$ over the six cells factors as $(1 + 2 + 3)(1 + 2)$."
+      answer: "$k = 1/18$ and $P(X + Y = 4) = 7/18 \\approx 0.389$."
+      solution: |
+        **The constant.** $\sum_x \sum_y xy = (1 + 2 + 3)(1 + 2) = 18$, so
+        $k = 1/18$.
+
+        **The event.** $X + Y = 4$ at the cells $(2, 2)$ and $(3, 1)$, since
+        $(1, 3)$ is not allowed. So
+
+        $$P(X + Y = 4) = \frac{2 \cdot 2 + 3 \cdot 1}{18} = \frac{7}{18} \approx 0.389$$
+
+        A common slip is to count $(1, 3)$ as well, which is outside the range
+        of $Y$.
+
+    - title: "Filling in a joint table from its margins"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [joint-table, marginal, conditional]
+      problem: |
+        $X$ takes the values 0, 1, and 2, and $Y$ takes the values 0 and 1. You
+        are given
+
+        $$P(X = 0) = 0.3, \quad P(X = 1) = 0.45, \quad P(Y = 1) = 0.5, \quad P(X = 0, Y = 1) = 0.1, \quad P(X = 2, Y = 0) = 0.05$$
+
+        Complete the joint table and find $P(Y = 1 \mid X = 2)$.
+      hint: "Each row must add to its marginal, and each column to its own."
+      answer: |
+        The rows are $0.2, 0.1$; $0.25, 0.2$; $0.05, 0.2$, and $P(Y = 1 \mid X = 2) = 0.8$.
+      solution: |
+        **Row $X = 0$.** $P(X = 0, Y = 0) = 0.3 - 0.1 = 0.2$.
+
+        **Row $X = 2$.** $P(X = 2) = 1 - 0.3 - 0.45 = 0.25$, so
+        $P(X = 2, Y = 1) = 0.25 - 0.05 = 0.2$.
+
+        **Row $X = 1$.** The column $Y = 0$ must total $1 - 0.5 = 0.5$, so
+        $P(X = 1, Y = 0) = 0.5 - 0.2 - 0.05 = 0.25$, and then
+        $P(X = 1, Y = 1) = 0.45 - 0.25 = 0.2$.
+
+        **Check.** The column $Y = 1$ totals $0.1 + 0.2 + 0.2 = 0.5$, as given.
+
+        | | $Y = 0$ | $Y = 1$ | Row total |
+        |---|---|---|---|
+        | $X = 0$ | 0.2 | 0.1 | 0.3 |
+        | $X = 1$ | 0.25 | 0.2 | 0.45 |
+        | $X = 2$ | 0.05 | 0.2 | 0.25 |
+
+        **The conditional.** $P(Y = 1 \mid X = 2) = 0.2/0.25 = 0.8$.
+
+        With three rows and two columns, the margins plus two well-placed cells
+        fix the table. The margins alone would not.
+
+    - title: "The larger score on two dice equals four"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [maximum, dice, joint-table]
+      problem: |
+        Two fair dice are rolled, and $V$ is the larger of the two scores. What
+        is $P(V = 4)$?
+      choices:
+        - "$1/6$"
+        - "$1/4$"
+        - "$4/9$"
+        - "$7/36$"
+      correct: [D]
+      hint: "Count the outcomes with both scores at most 4, then remove those with both at most 3."
+      answer: "D: $7/36$."
+      solution: |
+        Both scores are at most 4 in $4 \times 4 = 16$ outcomes, and both are at
+        most 3 in $3 \times 3 = 9$ outcomes. The larger score is exactly 4 in
+        the difference:
+
+        $$P(V = 4) = \frac{16 - 9}{36} = \frac{7}{36}$$
+
+        You can also list them: $(4, 1), (4, 2), (4, 3), (1, 4), (2, 4), (3, 4), (4, 4)$.
+
+        The distractors: $1/6$ treats the larger score as if it were one die.
+        $4/9 = 16/36$ is $P(V \le 4)$, and $1/4 = 9/36$ is $P(V \le 3)$.
+
+    - title: "First die given a high total"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [conditional, dice, distribution-of-sum]
+      problem: |
+        Two fair dice are rolled. Let $X$ be the score on the first die and $S$
+        the total of both. Find $P(X = 5 \mid S \ge 10)$. Enter the answer to
+        three decimal places.
+      numeric:
+        value: 0.333
+        tolerance: 0.0005
+      hint: "List the outcomes with a total of at least 10."
+      answer: "$P(X = 5 \\mid S \\ge 10) = 2/6 = 1/3 \\approx 0.333$."
+      solution: |
+        The outcomes with $S \ge 10$ are $(4, 6), (5, 5), (6, 4), (5, 6), (6, 5), (6, 6)$:
+        six equally likely outcomes. Two of them, $(5, 5)$ and $(5, 6)$, have
+        $X = 5$. So
+
+        $$P(X = 5 \mid S \ge 10) = \frac{2/36}{6/36} = \frac13 \approx 0.333$$
+
+        Unconditionally $P(X = 5) = 1/6$. Knowing the total is high doubles the
+        chance that the first die shows 5, and it makes $X = 1, 2, 3$
+        impossible.
+
+    - title: "Statements about an independent two-by-three table"
+      type: msq
+      difficulty: 1
+      style: cbse
+      topics: [independence, conditional, expectation-of-sum]
+      problem: |
+        The joint distribution of $X$ and $Y$ is given by the following table.
+
+        | | $Y = 1$ | $Y = 2$ | $Y = 3$ |
+        |---|---|---|---|
+        | $X = 0$ | 0.12 | 0.30 | 0.18 |
+        | $X = 1$ | 0.08 | 0.20 | 0.12 |
+
+        Select all that apply.
+      choices:
+        - "$X$ and $Y$ are independent."
+        - "$P(Y = 2 \\mid X = 1) = 0.5$."
+        - "$P(X = 1 \\mid Y = 3) = 0.12$."
+        - "$\\mathbb{E}[X + Y] = 2.5$."
+      correct: [A, B, D]
+      hint: "Find both marginals and compare every cell with the product of its margins."
+      answer: "A, B, and D."
+      solution: |
+        **The marginals.** $P(X = 0) = 0.6$ and $P(X = 1) = 0.4$.
+        $P(Y = 1) = 0.2$, $P(Y = 2) = 0.5$, and $P(Y = 3) = 0.3$.
+
+        **A.** The products $0.6 \times 0.2 = 0.12$, $0.6 \times 0.5 = 0.30$,
+        $0.6 \times 0.3 = 0.18$, $0.4 \times 0.2 = 0.08$, $0.4 \times 0.5 = 0.20$,
+        and $0.4 \times 0.3 = 0.12$ match all six cells. True.
+
+        **B.** $P(Y = 2 \mid X = 1) = 0.20/0.4 = 0.5$, which equals
+        $P(Y = 2)$, as independence requires. True.
+
+        **C.** $P(X = 1 \mid Y = 3) = 0.12/0.3 = 0.4$. The value 0.12 is the
+        joint probability. False.
+
+        **D.** $\mathbb{E}[X] = 0.4$ and
+        $\mathbb{E}[Y] = 1(0.2) + 2(0.5) + 3(0.3) = 2.1$, so
+        $\mathbb{E}[X + Y] = 2.5$. True.
+
+    - title: "Find the error: one matching cell as proof of independence"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [independence, joint-table, find-the-error]
+      problem: |
+        The joint distribution of $X$ and $Y$ is given by the following table.
+
+        | | $Y = 0$ | $Y = 1$ |
+        |---|---|---|
+        | $X = 0$ | 0.2 | 0.1 |
+        | $X = 1$ | 0.2 | 0.2 |
+        | $X = 2$ | 0.1 | 0.2 |
+
+        A student writes: "$P(X = 1) = 0.4$ and $P(Y = 1) = 0.5$, and
+        $0.4 \times 0.5 = 0.2 = P(X = 1, Y = 1)$. So $X$ and $Y$ are
+        independent."
+
+        Explain what is wrong, and settle whether $X$ and $Y$ are independent.
+      hint: "Test the cell $X = 0$, $Y = 1$."
+      answer: |
+        One matching cell is not enough: independence needs the product rule in every cell. Here $P(X = 0, Y = 1) = 0.1$ but $P(X = 0)P(Y = 1) = 0.15$, so $X$ and $Y$ are not independent.
+      solution: |
+        **The student's check.** The arithmetic is right: $P(X = 1) = 0.4$,
+        $P(Y = 1) = 0.1 + 0.2 + 0.2 = 0.5$, and the cell $(1, 1)$ does equal
+        $0.2$.
+
+        **The error.** Independence says
+        $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ for *every* pair $(x, y)$. One
+        pair that works proves nothing about the others.
+
+        **The other cells.** $P(X = 0) = 0.3$, so
+        $P(X = 0)P(Y = 1) = 0.3 \times 0.5 = 0.15$, but the table gives
+        $0.1$. That one failure settles it: $X$ and $Y$ are not independent.
+        Row by row, $P(Y = 1 \mid X = x)$ is $1/3$, $1/2$, and $2/3$ for
+        $x = 0, 1, 2$, so $Y = 1$ grows more likely as $X$ grows.
+
+        **When one cell is enough.** If both variables take only two values,
+        a single matching cell does force all four to match, because the other
+        three cells are fixed by the margins. With three or more values, as
+        here, it does not.
+
+    - title: "Price, units sold, and the average takings"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [expectation-of-product, joint-table, data-interpretation]
+      problem: |
+        A stall sells $X$ units of a snack in an hour at a price of $Y$ tens of
+        rupees, where the price is set each hour. The joint distribution is as
+        follows.
+
+        | | $Y = 2$ | $Y = 3$ |
+        |---|---|---|
+        | $X = 1$ | 0.10 | 0.25 |
+        | $X = 2$ | 0.20 | 0.15 |
+        | $X = 3$ | 0.20 | 0.10 |
+
+        The takings in an hour are $XY$ tens of rupees.
+
+        1. Find the expected takings $\mathbb{E}[XY]$.
+        2. Find $\mathbb{E}[X]\,\mathbb{E}[Y]$ and compare.
+        3. Explain in words why the two numbers differ.
+      hint: "Find $\\mathbb{E}[XY]$ by multiplying each cell's value of $xy$ by its probability."
+      answer: |
+        $\mathbb{E}[XY] = 4.75$ (₹47.50), while $\mathbb{E}[X]\mathbb{E}[Y] = 1.95 \times 2.5 = 4.875$. They differ because high prices go with low sales, so $X$ and $Y$ are not independent.
+      solution: |
+        **1. The expected takings.** Multiply each value of $xy$ by its cell
+        probability and add.
+
+        $$\mathbb{E}[XY] = 2(0.10) + 3(0.25) + 4(0.20) + 6(0.15) + 6(0.20) + 9(0.10)$$
+        $$= 0.20 + 0.75 + 0.80 + 0.90 + 1.20 + 0.90 = 4.75$$
+
+        So the stall takes ₹47.50 an hour on average.
+
+        **2. The product of the means.** The row totals are $0.35, 0.35, 0.30$,
+        so $\mathbb{E}[X] = 0.35 + 0.70 + 0.90 = 1.95$. The column totals are
+        $0.5$ and $0.5$, so $\mathbb{E}[Y] = 2.5$. The product is
+        $1.95 \times 2.5 = 4.875$, which is larger than 4.75.
+
+        **3. Why they differ.** Given $Y = 3$, the chance of selling only one
+        unit is $0.25/0.5 = 0.5$; given $Y = 2$, it is $0.10/0.5 = 0.2$. The
+        higher price goes with fewer sales, so the large values of $X$ tend to
+        meet the small values of $Y$. The average of a product equals the
+        product of the averages when the variables are independent, and these
+        are not. The average of a *sum* would have added regardless.
+
+    - title: "Sum of two cards drawn without replacement"
+      type: short
+      difficulty: 2
+      style: jee
+      topics: [distribution-of-sum, conditional, independence, without-replacement]
+      problem: |
+        Four cards numbered 1, 2, 3, and 4 are shuffled, and two are dealt in
+        order. Let $X$ be the first number and $Y$ the second.
+
+        1. Write down the joint distribution of $X$ and $Y$, and show they are
+           not independent.
+        2. Find the distribution of $S = X + Y$ and $\mathbb{E}[S]$.
+        3. Find $P(X = 1 \mid S = 5)$.
+      hint: "There are $4 \\times 3 = 12$ equally likely ordered pairs."
+      answer: |
+        Each ordered pair of different numbers has probability $1/12$. $S$ takes $3, 4, 5, 6, 7$ with probabilities $2/12, 2/12, 4/12, 2/12, 2/12$, $\mathbb{E}[S] = 5$, and $P(X = 1 \mid S = 5) = 1/4$.
+      solution: |
+        **1. The joint distribution.** Each of the 12 ordered pairs $(x, y)$
+        with $x \ne y$ has probability $1/12$, and pairs with $x = y$ have
+        probability 0. Each marginal is uniform on $\{1, 2, 3, 4\}$, so
+        $P(X = 1)P(Y = 1) = 1/16$, while $P(X = 1, Y = 1) = 0$. So $X$ and $Y$
+        are not independent.
+
+        **2. The sum.** The totals of the 12 pairs are: 3 from $\{1, 2\}$ in
+        two orders, 4 from $\{1, 3\}$, 5 from $\{1, 4\}$ and $\{2, 3\}$, 6 from
+        $\{2, 4\}$, and 7 from $\{3, 4\}$. So
+
+        | $s$ | 3 | 4 | 5 | 6 | 7 |
+        |---|---|---|---|---|---|
+        | $P(S = s)$ | $2/12$ | $2/12$ | $4/12$ | $2/12$ | $2/12$ |
+
+        $$\mathbb{E}[S] = \frac{3(2) + 4(2) + 5(4) + 6(2) + 7(2)}{12} = \frac{60}{12} = 5$$
+
+        This matches $\mathbb{E}[X] + \mathbb{E}[Y] = 2.5 + 2.5$, even though
+        the draws are dependent.
+
+        **3. The conditional.** $S = 5$ at $(1, 4), (4, 1), (2, 3), (3, 2)$.
+        Only $(1, 4)$ has $X = 1$, so $P(X = 1 \mid S = 5) = 1/4$.
+
+    - title: "Which ball was first, given one white in two draws"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [conditional, without-replacement, joint-table]
+      problem: |
+        A box holds 2 white and 3 black balls. Two balls are drawn without
+        replacement. Let $X$ be the number of white balls drawn, and let $Y = 1$
+        if the first ball is white and $Y = 0$ otherwise. What is
+        $P(Y = 1 \mid X = 1)$?
+      choices:
+        - "$2/5$"
+        - "$3/10$"
+        - "$1/2$"
+        - "$3/5$"
+      correct: [C]
+      hint: "Exactly one white ball can arrive as white-then-black or black-then-white."
+      answer: "C: $1/2$."
+      solution: |
+        **The two orders.** $P(\text{white, then black}) = \frac25 \cdot \frac34 = \frac{3}{10}$
+        and $P(\text{black, then white}) = \frac35 \cdot \frac24 = \frac{3}{10}$.
+        So $P(X = 1) = 6/10 = 3/5$.
+
+        **The conditional.** $\{Y = 1, X = 1\}$ is the white-then-black order,
+        so
+
+        $$P(Y = 1 \mid X = 1) = \frac{3/10}{3/5} = \frac12$$
+
+        The distractors: $2/5$ is the unconditional $P(Y = 1)$. $3/10$ is the
+        joint probability $P(Y = 1, X = 1)$. $3/5$ is $P(X = 1)$. Given exactly
+        one white ball, both orders are equally likely, which is why the answer
+        is $1/2$.
+
+    - title: "Hot drinks and the weather at a café"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [conditional, independence, data-interpretation, joint-table]
+      problem: |
+        A café logs 120 orders by the weather at the time and whether the drink
+        was hot or cold.
+
+        | | Hot | Cold | Row total |
+        |---|---|---|---|
+        | Sunny | 12 | 36 | 48 |
+        | Cloudy | 18 | 22 | 40 |
+        | Rainy | 24 | 8 | 32 |
+        | Column total | 54 | 66 | 120 |
+
+        1. Find $P(\text{hot} \mid \text{weather})$ for each kind of weather and
+           compare with $P(\text{hot})$.
+        2. For cloudy weather, $P(\text{hot} \mid \text{cloudy}) = P(\text{hot})$.
+           Does that make the weather and the drink independent?
+        3. Given that an order was hot, what is the probability it was rainy?
+      hint: "For part 3, divide by the total of the Hot column."
+      answer: |
+        $P(\text{hot} \mid \cdot)$ is $0.25$, $0.45$, and $0.75$ for sunny, cloudy, and rainy, against $P(\text{hot}) = 0.45$. One matching row does not give independence, because the other rows differ. $P(\text{rainy} \mid \text{hot}) = 24/54 = 4/9 \approx 0.444$.
+      solution: |
+        **1. The conditionals.** $12/48 = 0.25$ for sunny, $18/40 = 0.45$ for
+        cloudy, and $24/32 = 0.75$ for rainy. Overall, $P(\text{hot}) = 54/120 = 0.45$.
+        Hot drinks are three times as likely on a rainy day as on a sunny one.
+
+        **2. The cloudy row.** Independence needs every row to have the same
+        conditional distribution as the whole table. The cloudy row matches,
+        but the sunny and rainy rows do not, so the weather and the drink are
+        not independent. The cloudy row sits at the overall average only
+        because the other two rows pull in opposite directions.
+
+        **3. The reverse conditional.** Restrict to the 54 hot orders. Of those,
+        24 were on rainy days, so
+
+        $$P(\text{rainy} \mid \text{hot}) = \frac{24}{54} = \frac49 \approx 0.444$$
+
+        This is not $0.75$: $P(\text{hot} \mid \text{rainy})$ and
+        $P(\text{rainy} \mid \text{hot})$ divide the same count, 24, by
+        different totals.
+
+    - title: "Expected largest score on three dice"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [maximum, dice, expectation]
+      problem: |
+        Three fair dice are rolled and $M$ is the largest of the three scores.
+        Find $\mathbb{E}[M]$. Enter the answer to three decimal places.
+      numeric:
+        value: 4.958
+        tolerance: 0.0005
+      hint: "$P(M \\le m) = (m/6)^3$, because all three dice must show at most $m$."
+      answer: "$\\mathbb{E}[M] = 119/24 \\approx 4.958$."
+      solution: |
+        **The distribution.** All three dice show at most $m$ with probability
+        $(m/6)^3$, so
+
+        $$P(M = m) = \left(\frac m6\right)^3 - \left(\frac{m - 1}{6}\right)^3 = \frac{m^3 - (m - 1)^3}{216}$$
+
+        This gives the counts $1, 7, 19, 37, 61, 91$ out of 216 for
+        $m = 1, \dots, 6$, which add to 216.
+
+        **The mean.**
+
+        $$\mathbb{E}[M] = \frac{1(1) + 2(7) + 3(19) + 4(37) + 5(61) + 6(91)}{216} = \frac{1 + 14 + 57 + 148 + 305 + 546}{216} = \frac{1071}{216} = \frac{119}{24}$$
+
+        which is about 4.958. One die averages 3.5; the best of three averages
+        almost 5.
+
+    - title: "How many tables share the same margins"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [joint-table, marginal, independence]
+      problem: |
+        $X$ and $Y$ each take the values 0 and 1, and each has
+        $P(X = 1) = P(Y = 1) = 1/2$. Write $t = P(X = 1, Y = 1)$.
+
+        1. Express the other three cells in terms of $t$, and find every value
+           of $t$ that gives a valid table.
+        2. Which value of $t$ makes $X$ and $Y$ independent?
+        3. Show that $\mathbb{E}[X + Y]$ is the same for every valid $t$, but
+           $P(X = Y)$ is not. Find the range of $P(X = Y)$.
+      hint: "Every cell must lie between 0 and 1, and each row must add to $1/2$."
+      answer: |
+        The cells are $P(1, 1) = t$, $P(1, 0) = P(0, 1) = 1/2 - t$, and $P(0, 0) = t$, valid for $0 \le t \le 1/2$. Independence needs $t = 1/4$. $\mathbb{E}[X + Y] = 1$ always, while $P(X = Y) = 2t$ runs from 0 to 1.
+      solution: |
+        **1. The cells.** Row $X = 1$ adds to $1/2$, so $P(1, 0) = 1/2 - t$.
+        Column $Y = 1$ adds to $1/2$, so $P(0, 1) = 1/2 - t$. Row $X = 0$ then
+        gives $P(0, 0) = 1/2 - (1/2 - t) = t$. Every cell is at least 0 exactly
+        when $0 \le t \le 1/2$.
+
+        **2. Independence.** It needs $t = P(X = 1)P(Y = 1) = 1/4$. Then every
+        cell is $1/4$, and the product rule holds everywhere.
+
+        **3. The two quantities.** $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y] = 1/2 + 1/2 = 1$
+        for every $t$, because it uses only the margins. But
+        $P(X = Y) = P(0, 0) + P(1, 1) = 2t$, which is 0 at $t = 0$ (the
+        variables always disagree), $1/2$ at independence, and 1 at
+        $t = 1/2$ (they always agree).
+
+        The margins fix every average of a sum, but they leave the connection
+        between the variables completely open. That is why a joint table holds
+        more information than its two margins.
+
+    - title: "Average total from two averages"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [expectation-of-sum]
+      problem: |
+        In a family, $X$ is the number of phone calls the mother makes in a day
+        and $Y$ the number the father makes. Records show $\mathbb{E}[X] = 2.4$
+        and $\mathbb{E}[Y] = 3.1$. The two often call each other, so $X$ and $Y$
+        are not independent. What is $\mathbb{E}[X + Y]$?
+      choices:
+        - "7.44"
+        - "It cannot be found without knowing the joint distribution."
+        - "0.7"
+        - "5.5"
+      correct: [D]
+      answer: "D: $\\mathbb{E}[X + Y] = 5.5$."
+      solution: |
+        The expectation of a sum is the sum of the expectations, whether or not
+        the variables are independent:
+
+        $$\mathbb{E}[X + Y] = 2.4 + 3.1 = 5.5$$
+
+        Choice B is the tempting mistake: dependence changes other things about
+        $X + Y$, such as how much it varies from day to day, but not its mean.
+        7.44 is the product $2.4 \times 3.1$ and 0.7 is the difference.
+
+    - title: "Heads in overlapping pairs of three tosses"
+      type: msq
+      difficulty: 3
+      style: jee
+      topics: [independence, joint-table, conditional, coins]
+      problem: |
+        A fair coin is tossed three times. Let $X$ be the number of heads in the
+        first two tosses and $Y$ the number of heads in the last two tosses.
+        Select all that apply.
+      choices:
+        - "$X$ and $Y$ are independent."
+        - "$P(X = 1, Y = 1) = P(X = 1)\\,P(Y = 1)$."
+        - "$P(Y = 0 \\mid X = 2) = 1/4$."
+        - "$\\mathbb{E}[X + Y] = 2$."
+      correct: [B, D]
+      hint: "The middle toss counts in both $X$ and $Y$."
+      answer: "B and D."
+      solution: |
+        **The margins.** Each of $X$ and $Y$ counts heads in two fair tosses, so
+        each takes $0, 1, 2$ with probabilities $1/4, 1/2, 1/4$.
+
+        **A.** $P(X = 0, Y = 2) = 0$, because $X = 0$ needs the middle toss to
+        be tails and $Y = 2$ needs it to be heads. But
+        $P(X = 0)P(Y = 2) = 1/16$. False. The cell in B satisfies the product rule by coincidence.
+
+        **B.** Write the tosses as $T_1, T_2, T_3$. $X = 1$ and $Y = 1$ happens
+        for HTH (middle tails, both ends heads) and THT (middle heads, both
+        ends tails): 2 of the 8 outcomes. So $P(X = 1, Y = 1) = 1/4$, which
+        equals $\frac12 \times \frac12$. True.
+
+        **C.** $X = 2$ forces the middle toss to be heads, so $Y \ge 1$ and
+        $P(Y = 0 \mid X = 2) = 0$. The value $1/4$ is the marginal
+        $P(Y = 0)$. False.
+
+        **D.** $\mathbb{E}[X] + \mathbb{E}[Y] = 1 + 1 = 2$. True.
+
+    - title: "Conditional mean from a mass formula"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [joint-pmf, conditional, conditional-expectation]
+      problem: |
+        The joint distribution of $X$ and $Y$ is
+        $P(X = x, Y = y) = (2x + y)/27$ for $x, y \in \{0, 1, 2\}$.
+
+        Find the conditional distribution of $Y$ given $X = 2$, and its mean
+        $\mathbb{E}[Y \mid X = 2]$. Enter the mean to three decimal places.
+      numeric:
+        value: 1.133
+        tolerance: 0.0005
+      hint: "The row $x = 2$ has entries proportional to 4, 5, and 6."
+      answer: "Given $X = 2$, $Y$ takes $0, 1, 2$ with probabilities $4/15, 5/15, 6/15$, and $\\mathbb{E}[Y \\mid X = 2] = 17/15 \\approx 1.133$."
+      solution: |
+        **Check the constant.** $\sum_{x}\sum_{y}(2x + y) = 3 \cdot 2(0 + 1 + 2) + 3(0 + 1 + 2) = 18 + 9 = 27$,
+        so the table is valid.
+
+        **The row.** For $x = 2$ the entries are $4/27$, $5/27$, and $6/27$,
+        which add to $P(X = 2) = 15/27$. Dividing by it gives the conditional
+        probabilities $4/15$, $5/15$, and $6/15$.
+
+        **The conditional mean.**
+
+        $$\mathbb{E}[Y \mid X = 2] = \frac{0(4) + 1(5) + 2(6)}{15} = \frac{17}{15} \approx 1.133$$
+
+        For comparison, the marginal of $Y$ is $(6 + 3y)/27$, which gives
+        $\mathbb{E}[Y] = (0 + 9 + 24)/27 = 11/9 \approx 1.222$.
+
+    - title: "Coin tosses decided by a die roll"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [joint-table, conditional, expectation]
+      problem: |
+        A fair die is rolled, and its score $X$ decides how many times a fair
+        coin is then tossed. Let $Y$ be the number of heads.
+
+        1. Find $P(Y = 0)$.
+        2. Find $P(X = 1 \mid Y = 0)$.
+        3. Find $\mathbb{E}[Y]$.
+      hint: "Given $X = x$, the chance of no heads is $(1/2)^x$."
+      answer: |
+        $P(Y = 0) = 21/128 \approx 0.164$, $P(X = 1 \mid Y = 0) = 32/63 \approx 0.508$, and $\mathbb{E}[Y] = 1.75$.
+      solution: |
+        **1. No heads.** Add the joint probabilities over the six values of $X$:
+
+        $$P(Y = 0) = \sum_{x=1}^{6} P(X = x)\left(\frac12\right)^x = \frac16\left(\frac12 + \frac14 + \frac18 + \frac1{16} + \frac1{32} + \frac1{64}\right) = \frac16 \cdot \frac{63}{64} = \frac{21}{128}$$
+
+        **2. The reverse conditional.** $P(X = 1, Y = 0) = \frac16 \cdot \frac12 = \frac1{12}$, so
+
+        $$P(X = 1 \mid Y = 0) = \frac{1/12}{21/128} = \frac{128}{252} = \frac{32}{63} \approx 0.508$$
+
+        Seeing no heads makes a roll of 1 much more likely than its prior
+        chance of $1/6$, because one toss is the easiest way to see no heads.
+
+        **3. The mean.** Given $X = x$, $Y$ is binomial with $x$ tosses, so its
+        mean is $x/2$. Weighting by $P(X = x) = 1/6$:
+
+        $$\mathbb{E}[Y] = \sum_{x=1}^{6} \frac16 \cdot \frac x2 = \frac{21}{12} = 1.75$$
+
+        This is half the average die score, as you would guess.
+
+    - title: "A cell from independence and one margin"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [independence, joint-table, marginal]
+      problem: |
+        $X$ and $Y$ are independent, each taking the values 0 and 1. You know
+        $P(X = 1) = 0.4$ and $P(X = 1, Y = 1) = 0.12$. What is
+        $P(X = 0, Y = 0)$?
+      choices:
+        - "0.42"
+        - "0.88"
+        - "0.18"
+        - "0.28"
+      correct: [A]
+      hint: "Independence gives $P(Y = 1) = 0.12/0.4$."
+      answer: "A: $0.42$."
+      solution: |
+        Independence gives $P(Y = 1) = 0.12/0.4 = 0.3$, so $P(Y = 0) = 0.7$.
+        Then
+
+        $$P(X = 0, Y = 0) = P(X = 0)\,P(Y = 0) = 0.6 \times 0.7 = 0.42$$
+
+        The distractors: $0.88 = 1 - 0.12$ treats "$X = 0$ and $Y = 0$" as the
+        complement of "$X = 1$ and $Y = 1$", which it is not.
+        $0.18 = 0.6 \times 0.3$ is $P(X = 0, Y = 1)$, and
+        $0.28 = 0.4 \times 0.7$ is $P(X = 1, Y = 0)$.
+
+    - title: "Find the error: the spread of a total adds like its mean"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [variance-of-sum, find-the-error, distribution-of-sum]
+      problem: |
+        Two quiz questions are marked 0 or 1. For a random student, $X$ is the
+        mark on Q1 and $Y$ the mark on Q2, with
+
+        $$P(0, 0) = 0.4, \quad P(0, 1) = 0.1, \quad P(1, 0) = 0.1, \quad P(1, 1) = 0.4$$
+
+        where $P(x, y)$ means $P(X = x, Y = y)$. A student argues: "The mean of
+        $X + Y$ is the sum of the means, so the variance of $X + Y$ is the sum
+        of the variances, $0.25 + 0.25 = 0.5$."
+
+        Find the distribution of $S = X + Y$, compute $\operatorname{Var}(S)$
+        directly, and say where the argument goes wrong.
+      hint: "Build the distribution of $S$ from the table, then use $\\operatorname{Var}(S) = \\mathbb{E}[S^2] - (\\mathbb{E}[S])^2$."
+      answer: |
+        $S$ takes $0, 1, 2$ with probabilities $0.4, 0.2, 0.4$, so $\operatorname{Var}(S) = 0.8$, not $0.5$. Means of sums always add; variances add only under conditions this table fails, because the two marks tend to agree.
+      solution: |
+        **The margins.** $P(X = 1) = 0.5$ and $P(Y = 1) = 0.5$, so each mark has
+        mean $0.5$ and variance $0.5 - 0.25 = 0.25$. The student's numbers for
+        each question are right.
+
+        **The distribution of $S$.** $S = 0$ at $(0, 0)$: 0.4. $S = 1$ at
+        $(0, 1)$ and $(1, 0)$: 0.2. $S = 2$ at $(1, 1)$: 0.4.
+
+        **The variance.** $\mathbb{E}[S] = 0.2 + 0.8 = 1$ and
+        $\mathbb{E}[S^2] = 1(0.2) + 4(0.4) = 1.8$, so
+
+        $$\operatorname{Var}(S) = 1.8 - 1^2 = 0.8$$
+
+        **The error.** The rule $\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y]$
+        holds for every joint table, but it says nothing about variances. Here
+        the marks tend to agree (a student usually gets both right or both
+        wrong), so totals of 0 and 2 are common and the total is more spread
+        out than 0.5 suggests. If the two marks were independent, with the same
+        margins, the table would be $0.25$ in every cell and $\operatorname{Var}(S)$
+        would be $0.5$.
+
+    - title: "A die of random size and the number it shows"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [conditional, joint-table, reverse-conditional]
+      problem: |
+        A number $X$ is chosen at random from $\{1, 2, 3, 4\}$. Then a number
+        $Y$ is chosen at random from $\{1, \dots, X\}$. Find $P(X = 4 \mid Y = 2)$.
+        Enter the answer to three decimal places.
+      numeric:
+        value: 0.231
+        tolerance: 0.0005
+      hint: "$P(X = x, Y = 2) = \\frac14 \\cdot \\frac1x$ for $x \\ge 2$, and 0 for $x = 1$."
+      answer: "$P(Y = 2) = 13/48$ and $P(X = 4 \\mid Y = 2) = 3/13 \\approx 0.231$."
+      solution: |
+        **The joint probabilities.** $P(X = x, Y = y) = \frac14 \cdot \frac1x$
+        for $1 \le y \le x$. The event $Y = 2$ needs $X \ge 2$.
+
+        **The marginal.**
+
+        $$P(Y = 2) = \frac14\left(\frac12 + \frac13 + \frac14\right) = \frac14 \cdot \frac{13}{12} = \frac{13}{48}$$
+
+        **The conditional.** $P(X = 4, Y = 2) = \frac14 \cdot \frac14 = \frac{3}{48}$, so
+
+        $$P(X = 4 \mid Y = 2) = \frac{3/48}{13/48} = \frac{3}{13} \approx 0.231$$
+
+        Seeing $Y = 2$ rules out $X = 1$ and favours the smaller ranges: the
+        conditional probabilities of $X = 2, 3, 4$ are $6/13$, $4/13$, and
+        $3/13$.
