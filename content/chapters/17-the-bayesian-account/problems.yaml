@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Updating a beta prior for a click-through rate"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [beta-binomial, posterior-mean, conjugate-prior]
       problem: |
         A web team believes the click-through rate $\theta$ of a banner is
         around 30% and encodes this as a $\text{Beta}(3, 7)$ prior. They show
@@ -36,6 +40,10 @@ undergrad:
         less than a third of the weight.
 
     - title: "A normal prior and a credible interval for mean fill volume"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [normal-normal, credible-interval, confidence-interval]
       problem: |
         A quality engineer models the mean fill volume $\theta$ of a machine, in
         millilitres, with the prior $\theta \sim N(50, 16)$. Individual fills
@@ -68,6 +76,11 @@ undergrad:
         confidence interval's 95% describes repeated sampling.
 
     - title: "Bayes estimate of a uniform endpoint under squared error"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [bayes-estimator, squared-error-loss, uniform]
+      correct: [A]
       problem: |
         A delivery window closes at an unknown time $\theta$ hours after noon.
         Your prior is $\theta \sim \text{Uniform}(0, 2)$. Given $\theta$, a
@@ -103,6 +116,10 @@ undergrad:
         $0.5$.
   homework:
     - title: "A gamma prior for the rate of support tickets"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [gamma-poisson, credible-interval]
       problem: |
         Support tickets arrive at a help desk as Poisson counts with rate
         $\theta$ per hour. Your prior is $\text{Gamma}(4, 2)$, with shape 4 and
@@ -133,6 +150,11 @@ undergrad:
         posterior is right-skewed.
 
     - title: "Mean, median, and mode of a posterior after four successes"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [beta-binomial, posterior-median, posterior-mode]
+      correct: [A, B, D]
       problem: |
         A new vaccine vial design is tested for leaks. With a
         $\text{Uniform}(0, 1)$ prior on the probability $\theta$ that a vial
@@ -167,6 +189,10 @@ undergrad:
         the choice between them is a choice of loss function.
 
     - title: "A prior that rules out rates above one half"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [bayes-estimator, truncated-prior, beta-binomial]
       problem: |
         A machine's defect probability $\theta$ is known from its design to be
         at most $1/2$, and your prior is uniform on $(0, 1/2)$. You inspect
@@ -198,6 +224,10 @@ undergrad:
         $\theta = 2/3$, and the posterior median is about $0.379$.
 
     - title: "A Pareto prior for the upper limit of a uniform"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [conjugate-prior, pareto-uniform, posterior-median]
       problem: |
         Wind gusts at a site are modelled as $\text{Uniform}(0, \theta)$, in
         metres per second above a baseline, with $\theta$ unknown. Your prior
@@ -233,6 +263,11 @@ undergrad:
         data rule out every $\theta$ below $2.5$.
 
     - title: "How many observations a normal prior is worth"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [normal-normal, effective-sample-size]
+      correct: [A]
       problem: |
         A nutritionist's prior for mean resting heart rate $\theta$ is
         $N(70, 4)$. Individual readings are $N(\theta, 36)$ with known variance.
@@ -260,9 +295,789 @@ undergrad:
         the weight of $\sigma^2/\tau_0^2$ observations, here $36/4 = 9$. Choice
         D comes from confusing the data variance with the number of
         observations the prior is worth.
+  practice:
+    - title: "The posterior family for an exponential rate with a gamma prior"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [conjugate-prior, gamma-exponential]
+      problem: |
+        The times between arrivals at a counter are independent
+        $\text{Exponential}(\theta)$ with density $\theta e^{-\theta x}$ for
+        $x > 0$. The prior on the rate $\theta$ is $\text{Gamma}(2, 3)$, with
+        shape 2 and rate 3. Four observed gaps sum to $\sum x_i = 5$. What is
+        the posterior distribution of $\theta$?
+      choices:
+        - "$\\text{Gamma}(6, 8)$"
+        - "$\\text{Gamma}(7, 7)$"
+        - "$\\text{Gamma}(6, 7)$"
+        - "$\\text{Gamma}(7, 8)$"
+      correct: [A]
+      hint: "Write the likelihood as a power of $\\theta$ times an exponential in $\\theta$."
+      answer: |
+        A. The posterior is $\text{Gamma}(2 + 4,\ 3 + 5) = \text{Gamma}(6, 8)$.
+      solution: |
+        The likelihood of four gaps is
+
+        $$L(\theta \mid x) = \prod_{i=1}^4 \theta e^{-\theta x_i} = \theta^4 e^{-5\theta}$$
+
+        and the prior is proportional to $\theta^{2-1}e^{-3\theta}$. Their
+        product is
+
+        $$\pi(\theta \mid x) \propto \theta^{4 + 2 - 1} e^{-(5 + 3)\theta} = \theta^{6-1}e^{-8\theta}$$
+
+        the kernel of $\text{Gamma}(6, 8)$. In general the shape grows by the
+        number of observations $n$ and the rate by the total $\sum x_i$, so
+        the posterior mean is $6/8 = 0.75$ against the MLE $n/\sum x_i = 0.8$.
+
+        The distractors come from carrying over the gamma-Poisson rule, where
+        the shape grows by the total count and the rate by $n$. Choice B is
+        that rule applied as if 5 were a count, choice C adds $n$ to the rate,
+        and choice D adds the total to both parameters.
+
+    - title: "Posterior mean of a success rate with a Beta(2, 2) prior"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [beta-binomial, posterior-mean]
+      problem: |
+        A clinic's success probability $\theta$ for a procedure has prior
+        $\text{Beta}(2, 2)$. Of $n = 10$ procedures, $x = 7$ succeed. Find the
+        posterior mean of $\theta$, to three decimal places.
+      numeric:
+        value: 0.643
+        tolerance: 0.0005
+      hint: "Add the successes to the first parameter and the failures to the second."
+      answer: |
+        The posterior is $\text{Beta}(9, 5)$, with mean $9/14 \approx 0.643$.
+      solution: |
+        The posterior is $\text{Beta}(a + x,\ b + n - x) = \text{Beta}(2 + 7,\ 2 + 3) = \text{Beta}(9, 5)$,
+        whose mean is
+
+        $$\frac{9}{9 + 5} = \frac{9}{14} = 0.6429$$
+
+        As a weighted average, the prior mean $0.5$ gets weight
+        $4/14$ and the sample proportion $0.7$ gets weight $10/14$:
+        $\frac{4}{14}(0.5) + \frac{10}{14}(0.7) = \frac{2 + 7}{14} = 0.643$.
+        The prior acts as four earlier procedures, two of them successes.
+
+    - title: "Posterior probability that a normal mean exceeds a threshold"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [normal-normal, posterior-probability]
+      problem: |
+        The prior for a mean $\theta$ is $N(10, 4)$. Observations are
+        independent $N(\theta, 9)$ with known variance, and a sample of
+        $n = 9$ has $\bar x = 12$. Find $P(\theta > 11 \mid \bar x)$, to three
+        decimal places.
+      numeric:
+        value: 0.749
+        tolerance: 0.0005
+      hint: "The prior precision is $1/4$ and the data precision is $n/\\sigma^2 = 1$."
+      answer: |
+        $\theta \mid \bar x \sim N(11.6, 0.8)$, so $P(\theta > 11 \mid \bar x) = \Phi(0.671) \approx 0.749$.
+      solution: |
+        The prior precision is $1/4 = 0.25$ and the data precision is
+        $n/\sigma^2 = 9/9 = 1$. The posterior precision is $1.25$, so
+        $\tau_n^2 = 0.8$, and
+
+        $$\mu_n = \frac{0.25 \times 10 + 1 \times 12}{1.25} = \frac{14.5}{1.25} = 11.6$$
+
+        Then
+
+        $$P(\theta > 11 \mid \bar x) = P\!\left(Z > \frac{11 - 11.6}{\sqrt{0.8}}\right) = P(Z > -0.6708) = \Phi(0.6708) = 0.7488$$
+
+        To three decimal places it is $0.749$. Using the sample alone,
+        $P(Z > (11 - 12)/1) = \Phi(1) = 0.841$ would be the flat-prior
+        answer; the prior at 10 pulls the posterior down and lowers the
+        probability.
+
+    - title: "Chance of an accident-free month under a gamma posterior"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [gamma-poisson, predictive-distribution]
+      problem: |
+        Monthly accident counts at a junction are independent
+        $\text{Poisson}(\theta)$. The prior for $\theta$ is $\text{Gamma}(3, 1)$,
+        with shape 3 and rate 1. Four months give counts $2, 0, 1, 1$. Given
+        these data, what is the probability that next month has no
+        accidents?
+      choices:
+        - "$e^{-1.4} \\approx 0.247$"
+        - "$e^{-1} \\approx 0.368$"
+        - "$(5/6)^7 \\approx 0.279$"
+        - "$(1/2)^3 = 0.125$"
+      correct: [C]
+      hint: "Average $P(Y = 0 \\mid \\theta) = e^{-\\theta}$ over the posterior; the integral is a gamma integral."
+      answer: |
+        C. The posterior is $\text{Gamma}(7, 5)$, and $\mathbb{E}[e^{-\theta} \mid x] = (5/6)^7 \approx 0.279$.
+      solution: |
+        With $s = 4$ and $n = 4$ the posterior is
+        $\text{Gamma}(3 + 4,\ 1 + 4) = \text{Gamma}(7, 5)$. Next month's count
+        $Y$ is Poisson given $\theta$, so
+
+        $$P(Y = 0 \mid x) = \int_0^\infty e^{-\theta}\,\frac{5^7}{\Gamma(7)}\theta^{6}e^{-5\theta}\,d\theta = \frac{5^7}{\Gamma(7)}\cdot\frac{\Gamma(7)}{6^7} = \left(\frac56\right)^7 = 0.2791$$
+
+        Choice A plugs the posterior mean $7/5$ into $e^{-\theta}$. Because
+        $e^{-\theta}$ is convex, Jensen's inequality makes the average of
+        $e^{-\theta}$ larger than $e^{-1.4}$, so the plug-in understates the
+        chance. Choice B plugs in the MLE $\bar x = 1$ and ignores the prior.
+        Choice D is the same calculation with the prior instead of the
+        posterior, the forecast before any data.
+
+    - title: "Summaries of a gamma posterior for a count rate"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [gamma-poisson, posterior-mean, posterior-median, posterior-mode]
+      problem: |
+        Counts $X_1, X_2, X_3$ are independent $\text{Poisson}(\theta)$, and
+        the prior on $\theta$ is $\text{Gamma}(1, 1)$, the standard
+        exponential. The counts sum to $s = 2$. Select all that apply.
+      choices:
+        - "The posterior mode equals the maximum likelihood estimate $2/3$."
+        - "The posterior variance is $3/16$."
+        - "The posterior mean is $\\frac14(1) + \\frac34\\left(\\frac23\\right)$, a weighted average of the prior mean and the MLE."
+        - "The posterior mode, median, and mean satisfy mode $<$ median $<$ mean."
+      correct: [B, C, D]
+      hint: "The posterior is $\\text{Gamma}(3, 4)$; its mode is $(A-1)/B$."
+      answer: |
+        B, C, and D.
+      solution: |
+        The posterior is $\text{Gamma}(1 + 2,\ 1 + 3) = \text{Gamma}(3, 4)$.
+
+        **D is correct.** The mode is $(3 - 1)/4 = 0.5$ and the mean is
+        $3/4 = 0.75$. The median, computed numerically, is $0.6685$. A
+        right-skewed gamma has mode $<$ median $<$ mean.
+
+        **A is wrong.** The mode is $0.5$, not $\bar x = 2/3$. The posterior
+        mode equals the MLE under a flat prior, and the exponential prior is
+        not flat: it multiplies the likelihood by $e^{-\theta}$, which moves
+        the peak left.
+
+        **B is correct.** The variance of $\text{Gamma}(A, B)$ is
+        $A/B^2 = 3/16 = 0.1875$.
+
+        **C is correct.** The prior mean is $1/1 = 1$. The general form is
+        $\frac{a + s}{b + n} = \frac{b}{b + n}\cdot\frac{a}{b} + \frac{n}{b + n}\cdot\bar x$,
+        here $\frac14(1) + \frac34\left(\frac23\right) = 0.25 + 0.5 = 0.75$.
+
+    - title: "A beta prior is conjugate for a geometric success probability"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [conjugate-prior, beta-geometric, posterior-mean]
+      problem: |
+        A salesperson counts the calls needed to make the first sale each
+        day, so each count has the geometric pmf
+        $p(x \mid \theta) = \theta(1-\theta)^{x-1}$ for $x = 1, 2, \dots$. The
+        counts are independent given $\theta$.
+
+        1. Show that a $\text{Beta}(a, b)$ prior on $\theta$ gives a beta
+           posterior, and find its parameters for data $x_1, \dots, x_n$.
+        2. With a $\text{Beta}(2, 2)$ prior and five days of counts
+           $3, 1, 4, 2, 5$, find the posterior and its mean, and compare the
+           mean with the MLE.
+      hint: "The likelihood is $\\theta^n(1-\\theta)^{\\sum x_i - n}$."
+      answer: |
+        The posterior is $\text{Beta}(a + n,\ b + \sum x_i - n)$. Here it is $\text{Beta}(7, 12)$, with mean $7/19 \approx 0.368$, against the MLE $n/\sum x_i = 1/3$.
+      solution: |
+        **Part 1.** The likelihood is
+
+        $$L(\theta \mid x) = \prod_{i=1}^n \theta(1-\theta)^{x_i - 1} = \theta^n(1-\theta)^{\sum x_i - n}$$
+
+        Multiplying by the prior kernel $\theta^{a-1}(1-\theta)^{b-1}$ gives
+
+        $$\pi(\theta \mid x) \propto \theta^{a + n - 1}(1-\theta)^{b + \sum x_i - n - 1}$$
+
+        which is the kernel of $\text{Beta}(a + n,\ b + \sum x_i - n)$. Each
+        day adds one success, the sale, and $x_i - 1$ failures, the calls
+        before it.
+
+        **Part 2.** Here $n = 5$ and $\sum x_i = 15$, so the posterior is
+        $\text{Beta}(2 + 5,\ 2 + 10) = \text{Beta}(7, 12)$, with mean
+        $7/19 = 0.3684$.
+
+        The log-likelihood $n\log\theta + (\sum x_i - n)\log(1 - \theta)$ is
+        maximised at $\hat\theta = n/\sum x_i = 5/15 = 1/3$. The prior mean
+        is $0.5$, and the posterior mean lies between the two, pulled
+        towards the data because the 15 calls outweigh the prior's four
+        pseudo-trials.
+
+    - title: "The normal-normal posterior narrows and lies between its inputs"
+      type: proof
+      difficulty: 1
+      style: cmi
+      topics: [normal-normal, posterior-variance]
+      problem: |
+        Let $\theta \sim N(\mu_0, \tau_0^2)$ and, given $\theta$, let
+        $X_1, \dots, X_n$ be independent $N(\theta, \sigma^2)$ with $\sigma^2$
+        known. With $\mu_n$ and $\tau_n^2$ the posterior mean and variance,
+        prove that
+
+        1. $\tau_n^2 < \min(\tau_0^2,\ \sigma^2/n)$, and
+        2. $\mu_n$ lies between $\mu_0$ and $\bar x$, strictly between them
+           when $\bar x \ne \mu_0$.
+      hint: "Work with precisions, the reciprocals of variances."
+      answer: |
+        $1/\tau_n^2 = 1/\tau_0^2 + n/\sigma^2$ exceeds each term, so $\tau_n^2$ is below each variance. $\mu_n = w\bar x + (1 - w)\mu_0$ with $0 < w < 1$, a strict convex combination.
+      solution: |
+        **Part 1.** The posterior precision is
+        $1/\tau_n^2 = 1/\tau_0^2 + n/\sigma^2$. Both terms are positive, so
+        $1/\tau_n^2 > 1/\tau_0^2$ and $1/\tau_n^2 > n/\sigma^2$. Taking
+        reciprocals reverses the inequalities: $\tau_n^2 < \tau_0^2$ and
+        $\tau_n^2 < \sigma^2/n$.
+
+        **Part 2.** Write
+
+        $$\mu_n = \frac{\mu_0/\tau_0^2 + n\bar x/\sigma^2}{1/\tau_0^2 + n/\sigma^2} = w\bar x + (1 - w)\mu_0, \qquad w = \frac{n/\sigma^2}{1/\tau_0^2 + n/\sigma^2}$$
+
+        Both precisions are positive and finite, so $0 < w < 1$. Then
+        $\mu_n - \mu_0 = w(\bar x - \mu_0)$ and
+        $\bar x - \mu_n = (1 - w)(\bar x - \mu_0)$ have the same sign as
+        $\bar x - \mu_0$. When $\bar x \ne \mu_0$ both are nonzero, so $\mu_n$
+        lies strictly between $\mu_0$ and $\bar x$. When $\bar x = \mu_0$,
+        $\mu_n = \mu_0$.
+
+        The posterior is always more certain than either source alone, which
+        is special to this model: with a discrete or heavy-tailed prior a
+        surprising observation can widen the posterior. The bounds need
+        $\tau_0^2 < \infty$; under the flat prior the posterior variance is
+        exactly $\sigma^2/n$.
+
+    - title: "The marginal likelihood under a uniform prior, and Laplace's rule"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [marginal-likelihood, beta-binomial, predictive-distribution]
+      problem: |
+        Let $\theta \sim \text{Uniform}(0, 1)$ and
+        $X \mid \theta \sim \text{Binomial}(n, \theta)$.
+
+        1. Prove that the marginal probability $m(x) = P(X = x)$ equals
+           $1/(n + 1)$ for every $x = 0, 1, \dots, n$.
+        2. Given $X = x$, a further trial is run, independent of the first $n$
+           given $\theta$. Show that the probability it succeeds is
+           $(x + 1)/(n + 2)$.
+      hint: "Use $\\int_0^1 \\theta^{p}(1-\\theta)^{q}\\,d\\theta = \\frac{p!\\,q!}{(p+q+1)!}$ for whole numbers $p, q$."
+      answer: |
+        $m(x) = \binom{n}{x}\frac{x!(n-x)!}{(n+1)!} = \frac{1}{n+1}$, and the success probability is the posterior mean of $\text{Beta}(x + 1, n - x + 1)$, $(x + 1)/(n + 2)$.
+      solution: |
+        **Part 1.** By the definition of the marginal likelihood,
+
+        $$m(x) = \int_0^1 \binom{n}{x}\theta^x(1-\theta)^{n-x}\,d\theta = \binom{n}{x}\frac{x!\,(n-x)!}{(n+1)!} = \frac{n!}{x!\,(n-x)!}\cdot\frac{x!\,(n-x)!}{(n+1)!} = \frac{1}{n+1}$$
+
+        The beta integral used here is $B(x+1, n-x+1)$. So before the data,
+        every count from 0 to $n$ is equally likely.
+
+        **Part 2.** The posterior is $\text{Beta}(x + 1,\ n - x + 1)$. Given
+        $\theta$ the further trial succeeds with probability $\theta$, so by
+        conditioning on $\theta$,
+
+        $$P(\text{success} \mid X = x) = \mathbb{E}[\theta \mid X = x] = \frac{x + 1}{(x + 1) + (n - x + 1)} = \frac{x + 1}{n + 2}$$
+
+        This is Laplace's rule of succession. After $n$ successes in $n$
+        trials it gives $(n+1)/(n+2)$, never 1, which is how the uniform
+        prior keeps a failure possible. The result that $m(x)$ is uniform is
+        also a check on the prior: if you would not regard every count as
+        equally likely before the experiment, the uniform prior does not
+        describe your beliefs.
+
+    - title: "A mixture of two beta priors after a batch of trials"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [mixture-prior, beta-binomial, marginal-likelihood]
+      problem: |
+        An engineer is unsure whether a component comes from a poor line or a
+        good line, and encodes this as the mixture prior
+
+        $$\pi(\theta) = \tfrac12\,\text{Beta}(2, 8) + \tfrac12\,\text{Beta}(8, 2)$$
+
+        for its pass probability $\theta$. Of $n = 10$ tested components,
+        $x = 6$ pass.
+
+        1. Show that the posterior is again a mixture of two beta densities,
+           and find its components.
+        2. Find the posterior weights of the two components, and the
+           posterior mean of $\theta$.
+      hint: "Each component's weight is multiplied by its own marginal likelihood, $B(a_k + x, b_k + n - x)/B(a_k, b_k)$ up to a common factor."
+      answer: |
+        The posterior is $\frac{7}{33}\text{Beta}(8, 12) + \frac{26}{33}\text{Beta}(14, 6)$, with mean $\frac{7}{11} \approx 0.636$.
+      solution: |
+        **Part 1.** Write $\pi(\theta) = \sum_k w_k\, \theta^{a_k-1}(1-\theta)^{b_k-1}/B(a_k, b_k)$.
+        Multiplying by the likelihood $\binom{n}{x}\theta^x(1-\theta)^{n-x}$,
+
+        $$\pi(\theta \mid x) \propto \sum_k w_k\,\frac{B(a_k + x,\ b_k + n - x)}{B(a_k, b_k)}\cdot\frac{\theta^{a_k + x - 1}(1-\theta)^{b_k + n - x - 1}}{B(a_k + x,\ b_k + n - x)}$$
+
+        Each term is a weight times a proper beta density, so the posterior
+        is a mixture of $\text{Beta}(a_k + x,\ b_k + n - x)$, here
+        $\text{Beta}(8, 12)$ and $\text{Beta}(14, 6)$, with weights
+        proportional to $w_k B(a_k + x, b_k + n - x)/B(a_k, b_k)$.
+
+        **Part 2.** Using $B(p, q) = \frac{(p-1)!(q-1)!}{(p+q-1)!}$,
+
+        $$\frac{B(8, 12)}{B(2, 8)} = \frac{7!\,11!/19!}{1!\,7!/9!} = \frac{11!\,9!}{19!}, \qquad \frac{B(14, 6)}{B(8, 2)} = \frac{13!\,5!/19!}{7!\,1!/9!} = \frac{13!\,5!\,9!}{7!\,19!}$$
+
+        Their ratio, second to first, is $\frac{13!\,5!}{7!\,11!} = \frac{13 \times 12 \times 120}{5040} = \frac{18720}{5040} = \frac{26}{7}$.
+        With equal prior weights, the posterior weights are
+        $\frac{7}{33} \approx 0.212$ and $\frac{26}{33} \approx 0.788$.
+
+        The component means are $8/20 = 0.4$ and $14/20 = 0.7$, so
+
+        $$\mathbb{E}[\theta \mid x] = \frac{7}{33}(0.4) + \frac{26}{33}(0.7) = \frac{2.8 + 18.2}{33} = \frac{21}{33} = \frac{7}{11} \approx 0.636$$
+
+        Six passes in ten sits closer to the good line's prior mean $0.8$
+        than to the poor line's $0.2$, so the data shift weight to the good
+        line. The mixture is still conjugate in a wider sense: mixtures of
+        betas stay mixtures of betas, and only the weights need the marginal
+        likelihoods.
+
+    - title: "Choosing a beta prior from a stated mean and spread"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [prior-elicitation, beta-binomial, effective-sample-size]
+      problem: |
+        A marketing lead believes a campaign's response rate $\theta$ is
+        about $0.2$, give or take $0.1$. Encode this as a beta prior with mean
+        $0.2$ and standard deviation $0.1$.
+
+        1. Find the prior's parameters and its effective sample size.
+        2. In a pilot, 7 of 20 recipients respond. Find the posterior and its
+           mean, and state how much weight the data carry.
+      hint: "For $\\text{Beta}(a, b)$ with mean $m$, the variance is $m(1-m)/(a+b+1)$."
+      answer: |
+        The prior is $\text{Beta}(3, 12)$, worth 15 observations. The posterior is $\text{Beta}(10, 25)$, with mean $2/7 \approx 0.286$, and the data carry weight $20/35 = 4/7$.
+      solution: |
+        **Part 1.** With mean $m = a/(a+b) = 0.2$, the variance is
+        $m(1-m)/(a+b+1)$. Setting it to $0.1^2$,
+
+        $$a + b + 1 = \frac{0.2 \times 0.8}{0.01} = 16, \qquad a + b = 15$$
+
+        so $a = 0.2 \times 15 = 3$ and $b = 12$. The prior acts like 15
+        earlier recipients, 3 of whom responded.
+
+        **Part 2.** The posterior is
+        $\text{Beta}(3 + 7,\ 12 + 13) = \text{Beta}(10, 25)$, with mean
+        $10/35 = 0.2857$. As a weighted average,
+
+        $$\frac{15}{35}(0.2) + \frac{20}{35}(0.35) = 0.0857 + 0.2 = 0.2857$$
+
+        so the pilot carries weight $4/7 \approx 0.57$. The phrase "give or
+        take 0.1" did real work: a spread of $0.05$ would give
+        $a + b = 63$, and the same pilot would then carry weight only
+        $20/83 \approx 0.24$. Checking the prior's implied effective sample
+        size against how much you trust the belief is a quick sanity test.
+
+    - title: "Sample size for a target posterior standard deviation"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [normal-normal, sample-size, posterior-variance]
+      problem: |
+        A lab measures a quantity $\theta$ with independent $N(\theta, 100)$
+        readings, $\sigma = 10$ known. Its prior is $\theta \sim N(\mu_0, 25)$.
+        What is the smallest number of readings $n$ for which the posterior
+        standard deviation of $\theta$ is at most $0.8$? Enter a whole
+        number.
+      numeric:
+        value: 153
+        tolerance: 0.5
+      hint: "Require $1/25 + n/100 \\ge 1/0.8^2$."
+      answer: |
+        $n = 153$. Without the prior the same target would need $n = 157$.
+      solution: |
+        The posterior variance is $\tau_n^2 = 1/(1/25 + n/100)$, which does
+        not depend on the data. Requiring $\tau_n \le 0.8$ means
+
+        $$\frac{1}{25} + \frac{n}{100} \ge \frac{1}{0.64} = 1.5625 \quad\Longleftrightarrow\quad n \ge 100(1.5625 - 0.04) = 152.25$$
+
+        so the smallest whole number is $n = 153$, which gives
+        $\tau_n = 0.798$. With $n = 152$, $\tau_n = 0.8006$, slightly above the
+        target.
+
+        With a flat prior the posterior standard deviation is
+        $\sigma/\sqrt n$, and $10/\sqrt n \le 0.8$ needs $n \ge 156.25$,
+        so $n = 157$. The prior saves about $\sigma^2/\tau_0^2 = 100/25 = 4$
+        readings, the number of observations it is worth.
+
+    - title: "A 95% credible interval for a normal mean under a flat prior"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [credible-interval, improper-prior, normal-normal]
+      problem: |
+        Readings are independent $N(\theta, 16)$, with $\sigma = 4$ known. A
+        sample of $n = 16$ has $\bar x = 20$. Using the flat prior
+        $\pi(\theta) \propto 1$, which is the 95% equal-tailed credible
+        interval for $\theta$?
+      choices:
+        - "$(12.16,\\ 27.84)$"
+        - "$(19.51,\\ 20.49)$"
+        - "$(18.36,\\ 21.64)$"
+        - "$(18.04,\\ 21.96)$"
+      correct: [D]
+      hint: "Under the flat prior the posterior is $N(\\bar x, \\sigma^2/n)$."
+      answer: |
+        D. The posterior is $N(20, 1)$, so the interval is $20 \pm 1.96$.
+      solution: |
+        With $\pi(\theta) \propto 1$ the posterior is proportional to the
+        likelihood, which is the $N(\bar x, \sigma^2/n) = N(20, 1)$ kernel. The
+        95% equal-tailed credible interval is
+        $20 \pm 1.96 \times 1 = (18.04, 21.96)$.
+
+        Choice A uses $\sigma = 4$ as the posterior standard deviation,
+        forgetting to divide by $\sqrt n$. Choice B divides by $n$ instead of
+        $\sqrt n$, using $4/16 = 0.25$. Choice C uses $1.645$, the multiplier
+        for a 90% interval.
+
+        The interval coincides numerically with the 95% confidence
+        interval. The flat prior on a location parameter is the special case
+        where the two agree, and even then their interpretations differ.
+
+    - title: "The shortest 95% credible interval after zero successes"
+      type: nat
+      difficulty: 3
+      style: cmi
+      topics: [credible-interval, hpd-interval, beta-binomial]
+      problem: |
+        With a uniform prior on a defect probability $\theta$, you test 3
+        items and none is defective. Among all intervals with posterior
+        probability $0.95$, find the upper end of the shortest one, to three
+        decimal places. Compare its length with that of the equal-tailed
+        interval.
+      numeric:
+        value: 0.527
+        tolerance: 0.0005
+      hint: "The posterior density is decreasing, so the shortest interval starts at 0."
+      answer: |
+        The posterior is $\text{Beta}(1, 4)$ and the shortest interval is $[0,\ 1 - 0.05^{1/4}] = [0, 0.527]$, of length $0.527$, against the equal-tailed $(0.006, 0.602)$ of length $0.596$.
+      solution: |
+        The posterior is $\text{Beta}(1, 1 + 3) = \text{Beta}(1, 4)$, with
+        density $4(1-\theta)^3$ and distribution function
+        $G(\theta) = 1 - (1-\theta)^4$ on $(0, 1)$.
+
+        An interval $[l, u]$ with probability $0.95$ is shortest when the
+        density is at least as high inside as outside. The density is
+        strictly decreasing, so the shortest interval starts at $l = 0$, and
+        $G(u) = 0.95$ gives
+
+        $$(1 - u)^4 = 0.05, \qquad u = 1 - 0.05^{1/4} = 1 - 0.4729 = 0.5271$$
+
+        The equal-tailed interval solves $G(l) = 0.025$ and $G(u) = 0.975$:
+        $l = 1 - 0.975^{1/4} = 0.0063$ and $u = 1 - 0.025^{1/4} = 0.6024$,
+        a length of $0.5961$.
+
+        The equal-tailed interval excludes values near 0, which are the most
+        probable ones after three good items. For a skewed posterior the two
+        rules give different intervals; for a symmetric unimodal posterior
+        they coincide.
+
+    - title: "When improper priors give proper posteriors with a finite mean"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [improper-prior, posterior-propriety]
+      problem: |
+        Each statement pairs a model with an improper prior. Select all that
+        are true.
+      choices:
+        - "For independent $\\text{Exponential}(\\lambda)$ data with $\\pi(\\lambda) \\propto 1/\\lambda$, the posterior is proper for every $n \\ge 1$."
+        - "For independent $\\text{Poisson}(\\lambda)$ data with $\\pi(\\lambda) \\propto 1/\\lambda$, the posterior is proper for every data set."
+        - "For a single observation $X \\sim N(\\theta, 1)$ with $\\pi(\\theta) \\propto 1$, the posterior is proper."
+        - "Whenever an improper prior gives a proper posterior, the posterior mean is finite."
+      correct: [A, C]
+      hint: "For B, try the data set in which every count is zero; for D, try a uniform model with a $1/\\theta$ prior and one observation."
+      answer: |
+        A and C.
+      solution: |
+        **A is true.** The posterior kernel is
+        $\lambda^{-1}\cdot\lambda^n e^{-\lambda\sum x_i} = \lambda^{n-1}e^{-\lambda\sum x_i}$,
+        the $\text{Gamma}(n, \sum x_i)$ kernel. It is integrable for $n \ge 1$
+        because $\sum x_i > 0$ with probability one.
+
+        **B is false.** The kernel is $\lambda^{s - 1}e^{-n\lambda}$. If every
+        count is zero, $s = 0$, and $\int_0^\infty \lambda^{-1}e^{-n\lambda}\,d\lambda$
+        diverges at 0. The posterior is proper only when $s \ge 1$.
+
+        **C is true.** The kernel is $e^{-(\theta - x)^2/2}$, the
+        $N(x, 1)$ density up to a constant.
+
+        **D is false.** Take $X \mid \theta \sim \text{Uniform}(0, \theta)$
+        and $\pi(\theta) \propto 1/\theta$ on $(0, \infty)$, with one
+        observation $x$. The kernel is $\theta^{-2}$ on $\theta > x$, which
+        integrates to $1/x$, so the posterior $x/\theta^2$ is proper. Its
+        mean is $\int_x^\infty \theta \cdot x\theta^{-2}\,d\theta = x\int_x^\infty \theta^{-1}\,d\theta = \infty$.
+        With two observations the kernel becomes $\theta^{-3}$ and the mean
+        is finite, so both propriety and moments have to be checked for the
+        sample in hand.
+
+    - title: "Shrinking school pass rates towards a common prior"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [beta-binomial, shrinkage, posterior-mean]
+      problem: |
+        A district compares pass rates at four schools that sent different
+        numbers of students to an exam:
+
+        | School | Students | Passed |
+        |---|---|---|
+        | A | 10 | 9 |
+        | B | 50 | 45 |
+        | C | 5 | 5 |
+        | D | 40 | 30 |
+
+        Across the district, pass rates are well described by a
+        $\text{Beta}(16, 4)$ prior.
+
+        1. Find each school's posterior mean pass rate.
+        2. Rank the schools by raw pass rate and by posterior mean, and
+           explain the difference.
+      hint: "Each posterior is $\\text{Beta}(16 + x,\\ 4 + n - x)$."
+      answer: |
+        The posterior means are $0.833$ (A), $0.871$ (B), $0.840$ (C), and $0.767$ (D). The raw ranking is C, then A and B tied, then D. The posterior ranking is B, C, A, D.
+      solution: |
+        **Part 1.** The prior mean is $16/20 = 0.8$, worth 20 students.
+        Each school's posterior is $\text{Beta}(16 + x,\ 4 + n - x)$:
+
+        | School | Raw rate | Posterior | Posterior mean | Data weight $n/(n + 20)$ |
+        |---|---|---|---|---|
+        | A | 0.900 | $\text{Beta}(25, 5)$ | 0.833 | 0.33 |
+        | B | 0.900 | $\text{Beta}(61, 9)$ | 0.871 | 0.71 |
+        | C | 1.000 | $\text{Beta}(21, 4)$ | 0.840 | 0.20 |
+        | D | 0.750 | $\text{Beta}(46, 14)$ | 0.767 | 0.67 |
+
+        **Part 2.** By raw rate the order is C ($1.0$), then A and B
+        ($0.9$), then D ($0.75$). By posterior mean it is B ($0.871$),
+        C ($0.840$), A ($0.833$), D ($0.767$).
+
+        A school's estimate moves towards $0.8$ by an amount that depends on
+        how few students it has. School C's perfect record from five students
+        is weak evidence, so it shrinks from $1.0$ to $0.84$. School B has the
+        same raw rate as A but five times as many students, so it keeps more
+        of its advantage. Shrinkage is
+        the Bayesian answer to ranking by raw rates, which rewards small
+        schools for noise.
+
+    - title: "A confident prior that conflicts with the data"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [prior-sensitivity, normal-normal, credible-interval]
+      problem: |
+        A plant's mean output $\theta$ is modelled with the prior
+        $N(100, 1)$. Daily outputs are independent $N(\theta, 225)$, so
+        $\sigma = 15$. Nine days give $\bar x = 120$.
+
+        1. Find the posterior and its 95% credible interval.
+        2. Compare the interval with the flat-prior interval
+           $\bar x \pm 1.96\,\sigma/\sqrt n$. What does the comparison tell
+           you?
+        3. Repeat part 1 with the wider prior $N(100, 100)$.
+      hint: "The data precision is $9/225 = 0.04$."
+      answer: |
+        With the $N(100, 1)$ prior the posterior is $N(100.77, 0.962)$, with interval $(98.85, 102.69)$. The flat-prior interval is $(110.2, 129.8)$, disjoint from it, which signals prior-data conflict. With $N(100, 100)$ the posterior is $N(116, 20)$, with interval $(107.2, 124.8)$.
+      solution: |
+        **Part 1.** The prior precision is $1$ and the data precision is
+        $9/225 = 0.04$, so $1/\tau_n^2 = 1.04$ and $\tau_n^2 = 0.9615$. The
+        posterior mean is
+
+        $$\mu_n = \frac{1 \times 100 + 0.04 \times 120}{1.04} = \frac{104.8}{1.04} = 100.77$$
+
+        and the 95% interval is $100.77 \pm 1.96\sqrt{0.9615} = 100.77 \pm 1.92 = (98.85, 102.69)$.
+
+        **Part 2.** The flat-prior interval is
+        $120 \pm 1.96 \times 5 = (110.2, 129.8)$. The two intervals do not
+        overlap. The prior claimed to know $\theta$ to within about $\pm 2$,
+        and the data say it is about 20 away. The posterior averages two
+        sources that disagree and reports a narrow interval that neither
+        supports. That is a signal to question the prior, not to trust the
+        posterior.
+
+        **Part 3.** With prior precision $0.01$, $1/\tau_n^2 = 0.05$ and
+        $\tau_n^2 = 20$, and
+
+        $$\mu_n = \frac{0.01 \times 100 + 0.04 \times 120}{0.05} = \frac{5.8}{0.05} = 116$$
+
+        The interval is $116 \pm 1.96\sqrt{20} = 116 \pm 8.77 = (107.2, 124.8)$.
+        A sensitivity check of this kind, reporting the posterior under a
+        few reasonable priors, is standard whenever the sample is small.
+
+    - title: "Find the error in a normal-normal posterior mean"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [normal-normal, posterior-mean]
+      problem: |
+        The prior for a mean $\theta$ is $N(50, 25)$. Observations are
+        independent $N(\theta, 100)$ with known variance, and $n = 25$ of
+        them give $\bar x = 56$. A student computes the posterior mean as
+
+        $$\frac{50/25 + 56/100}{1/25 + 1/100} = 51.2$$
+
+        What is the correct posterior mean?
+      choices:
+        - "$51.20$"
+        - "$55.17$"
+        - "$50.83$"
+        - "$53.00$"
+      correct: [B]
+      hint: "The precision of $\\bar x$ is $n/\\sigma^2$, not $1/\\sigma^2$."
+      answer: |
+        B. With data precision $25/100 = 0.25$, the posterior mean is $(2 + 14)/0.29 \approx 55.17$.
+      solution: |
+        The student gave the sample mean the precision of a single
+        observation, $1/100$. The sample mean has variance
+        $\sigma^2/n = 100/25 = 4$, so its precision is $0.25$. With prior
+        precision $1/25 = 0.04$,
+
+        $$\mu_n = \frac{0.04 \times 50 + 0.25 \times 56}{0.04 + 0.25} = \frac{2 + 14}{0.29} = 55.17$$
+
+        Choice A is the student's value. Choice C weights each source by its
+        variance instead of its precision,
+        $(25 \times 50 + 4 \times 56)/29 = 50.83$, which gives more weight to
+        the noisier source. Choice D is the plain average of 50 and 56. With
+        25 observations the data carry weight $0.25/0.29 = 0.86$.
+
+    - title: "A two-point prior for a normal mean"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [discrete-prior, normal-likelihood, posterior-probability]
+      problem: |
+        A signal is either absent, $\theta = 0$, or present, $\theta = 1$,
+        each with prior probability $\frac12$. Given $\theta$, four readings
+        are independent $N(\theta, 1)$, and their mean is $\bar x = 0.9$. Find
+        $P(\theta = 1 \mid \text{data})$, to three decimal places.
+      numeric:
+        value: 0.832
+        tolerance: 0.0005
+      hint: "The ratio of the two likelihoods simplifies to $\\exp\\{n\\bar x - n/2\\}$."
+      answer: |
+        The likelihood ratio is $e^{1.6} \approx 4.953$, so $P(\theta = 1 \mid \text{data}) = 4.953/5.953 \approx 0.832$.
+      solution: |
+        The likelihood is proportional to
+        $\exp\{-\frac12\sum_i (x_i - \theta)^2\}$. Its ratio for $\theta = 1$
+        against $\theta = 0$ is
+
+        $$\frac{L(1)}{L(0)} = \exp\left\{-\tfrac12\sum_i (x_i - 1)^2 + \tfrac12\sum_i x_i^2\right\} = \exp\left\{\sum_i x_i - \frac n2\right\} = \exp\{n\bar x - n/2\}$$
+
+        With $n = 4$ and $\bar x = 0.9$ this is $e^{3.6 - 2} = e^{1.6} = 4.9530$.
+        The priors are equal, so
+
+        $$P(\theta = 1 \mid \text{data}) = \frac{4.9530}{1 + 4.9530} = 0.8320$$
+
+        To three decimal places it is $0.832$. The data enter only through
+        $\bar x$, which is sufficient, and through how far $\bar x$ lies
+        above the midpoint $\frac12$ of the two candidates. A value
+        $\bar x = 0.5$ would leave the prior unchanged.
+
+    - title: "Find the error in combining two days of posteriors"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [sequential-updating, beta-binomial, prior-sensitivity]
+      problem: |
+        An analyst uses a $\text{Beta}(2, 2)$ prior for a conversion rate
+        $\theta$. On day one, 3 of 10 visitors convert, and on day two, 5 of
+        10. She updates the prior separately with each day, getting
+        $\text{Beta}(5, 9)$ and $\text{Beta}(7, 7)$, and then multiplies the
+        two posterior densities to combine them, getting $\text{Beta}(11, 15)$.
+
+        1. Find the error, and give the correct posterior after both days.
+        2. For a general $\text{Beta}(a, b)$ prior and daily counts
+           $(x_1, n_1)$ and $(x_2, n_2)$, what does her method produce?
+        3. Compare the two posterior means here, and say when the error
+           matters most.
+      hint: "Each separate posterior already contains a copy of the prior."
+      answer: |
+        The correct posterior is $\text{Beta}(10, 14)$, with mean $0.417$. Her method gives $\text{Beta}(2a - 1 + x_1 + x_2,\ 2b - 1 + n_1 + n_2 - x_1 - x_2)$, counting the prior twice, with mean $0.423$ here; the error grows with the strength of the prior.
+      solution: |
+        **Part 1.** Each separate posterior is proportional to prior times
+        that day's likelihood. Multiplying them gives
+
+        $$\pi(\theta)L_1(\theta)\cdot\pi(\theta)L_2(\theta) = \pi(\theta)^2 L_1(\theta)L_2(\theta)$$
+
+        so the prior appears twice. The correct update uses day one's
+        posterior as the prior for day two:
+        $\text{Beta}(5 + 5,\ 9 + 5) = \text{Beta}(10, 14)$. This equals a
+        single update with 8 of 20:
+        $\text{Beta}(2 + 8,\ 2 + 12)$.
+
+        **Part 2.** The product of the kernels
+        $\theta^{a + x_1 - 1}(1-\theta)^{b + n_1 - x_1 - 1}$ and
+        $\theta^{a + x_2 - 1}(1-\theta)^{b + n_2 - x_2 - 1}$ is the kernel of
+
+        $$\text{Beta}(2a - 1 + x_1 + x_2,\ \ 2b - 1 + n_1 + n_2 - x_1 - x_2)$$
+
+        Here $a = b = 2$ gives $\text{Beta}(11, 15)$, her result.
+
+        **Part 3.** The correct mean is $10/24 = 0.4167$, and hers is
+        $11/26 = 0.4231$. The prior mean is $0.5$, so counting the prior twice
+        pulls the estimate further towards it. With $\text{Beta}(2, 2)$ the
+        effect is small. With a strong prior such as $\text{Beta}(50, 50)$ and
+        the same data, the correct posterior $\text{Beta}(58, 62)$ has mean
+        $0.483$, and her method gives $\text{Beta}(107, 111)$ with mean
+        $0.491$, while also reporting a posterior far narrower than the
+        evidence supports. Dividing the product by one copy of the prior
+        repairs the method.
+
+    - title: "When the Bayes estimate beats the sample proportion in MSE"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [mean-squared-error, beta-binomial, shrinkage]
+      problem: |
+        Let $X \sim \text{Binomial}(n, \theta)$. Under a uniform prior the
+        posterior mean is $\delta(X) = (X + 1)/(n + 2)$. Compare it with
+        $\hat\theta = X/n$ by mean squared error, treating $\theta$ as fixed.
+
+        1. Show that $\delta$ has smaller MSE than $\hat\theta$ exactly when
+           $\theta(1-\theta) > n/(8n + 4)$.
+        2. For $n = 10$, find the interval of $\theta$ where $\delta$ wins.
+        3. What happens to that interval as $n \to \infty$?
+      hint: "Write each MSE as variance plus squared bias, and set $u = \\theta(1-\\theta)$, using $(1 - 2\\theta)^2 = 1 - 4u$."
+      answer: |
+        $\delta$ wins when $\theta(1-\theta) > n/(8n+4)$. For $n = 10$ this is $0.138 < \theta < 0.862$, and as $n \to \infty$ the interval tends to $(0.146, 0.854)$.
+      solution: |
+        **Part 1.** Write $u = \theta(1-\theta)$. The estimator
+        $\hat\theta$ is unbiased with variance $u/n$. For $\delta$,
+
+        $$\operatorname{Var}(\delta) = \frac{nu}{(n+2)^2}, \qquad \text{bias} = \frac{n\theta + 1}{n + 2} - \theta = \frac{1 - 2\theta}{n + 2}$$
+
+        so, using $(1 - 2\theta)^2 = 1 - 4u$,
+
+        $$\text{MSE}(\delta) = \frac{nu + 1 - 4u}{(n+2)^2}$$
+
+        Then $\text{MSE}(\delta) < \text{MSE}(\hat\theta)$ exactly when
+        $n(nu + 1 - 4u) < (n+2)^2 u$, that is
+        $n < (n^2 + 4n + 4 - n^2 + 4n)u = (8n + 4)u$, or $u > n/(8n + 4)$.
+
+        **Part 2.** For $n = 10$ the condition is
+        $\theta(1-\theta) > 10/84 = 0.1190$. The roots of
+        $\theta^2 - \theta + 10/84 = 0$ are
+        $\theta = \frac12\left(1 \mp \sqrt{1 - 40/84}\right) = 0.1381$ and $0.8619$,
+        so $\delta$ wins on $(0.138, 0.862)$ and loses near the edges.
+
+        **Part 3.** As $n \to \infty$, $n/(8n+4) \to 1/8$, and
+        $\theta(1-\theta) > 1/8$ gives
+        $\theta \in \left(\frac{1 - 1/\sqrt2}{2},\ \frac{1 + 1/\sqrt2}{2}\right) = (0.146, 0.854)$.
+        The interval does not grow to $(0, 1)$: shrinking towards $\frac12$
+        always costs something for extreme $\theta$. Both MSEs shrink like
+        $1/n$, so the gain or loss is small for large $n$. Neither estimator
+        dominates the other, which is why a prior is a genuine input and not
+        a free improvement.
 postgrad:
   classwork:
     - title: "The posterior median minimises expected absolute error"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bayes-estimator, absolute-error-loss, posterior-median]
       problem: |
         Let $\theta$ have a posterior distribution with continuous distribution
         function $G$ and $\mathbb{E}[\,|\theta| \mid x\,] < \infty$. Prove that
@@ -298,6 +1113,10 @@ postgrad:
         insists on a unique Bayes rule: here several rules tie on Bayes risk.
 
     - title: "A weighted loss that makes the sample proportion minimax"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [minimax, weighted-loss, binomial]
       problem: |
         Let $X \sim \text{Binomial}(n, \theta)$ with a $\text{Uniform}(0,1)$
         prior on $\theta$, and use the loss
@@ -344,6 +1163,10 @@ postgrad:
         constant.
 
     - title: "Jeffreys' prior for a Poisson rate with no events observed"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [jeffreys-prior, improper-prior, gamma-poisson]
       problem: |
         Let $X_1, \dots, X_n$ be independent $\text{Poisson}(\lambda)$ and let
         $S = \sum X_i$.
@@ -387,6 +1210,10 @@ postgrad:
         for the data, as it was here for $s = 0$.
   homework:
     - title: "An unbiased Bayes estimator has zero Bayes risk"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bayes-risk, unbiasedness]
       problem: |
         Let $\pi$ be a proper prior with $\mathbb{E}_\pi[\theta^2] < \infty$,
         and let $\delta(X) = \mathbb{E}[\theta \mid X]$ be the Bayes estimator
@@ -428,6 +1255,11 @@ postgrad:
         under a proper prior are incompatible except in degenerate problems.
 
     - title: "The Bayes estimate of a zero-count probability"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [bayes-estimator, gamma-poisson, jensen-inequality]
+      correct: [A]
       problem: |
         Daily counts of server crashes are $\text{Poisson}(\lambda)$. With the
         prior density $\pi(\lambda) = 2e^{-2\lambda}$ for $\lambda > 0$ and
@@ -462,6 +1294,10 @@ postgrad:
         mean.
 
     - title: "A constant-risk Bayes rule for a binomial proportion"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [minimax, beta-binomial, constant-risk]
       problem: |
         Let $X \sim \text{Binomial}(n, \theta)$ and use squared error loss.
 
@@ -502,6 +1338,10 @@ postgrad:
         you expect.
 
     - title: "Frequentist coverage of a normal-normal credible interval"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [coverage, credible-interval, normal-normal]
       problem: |
         Let $X_1, \dots, X_n$ be independent $N(\theta, \sigma^2)$ with
         $\sigma^2$ known, and use the prior $\theta \sim N(\mu_0, \tau_0^2)$.
@@ -545,6 +1385,11 @@ postgrad:
         agreement with a confidence interval is only asymptotic.
 
     - title: "Properties of objective and improper priors"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [jeffreys-prior, improper-prior, posterior-median]
+      correct: [A, B, D]
       problem: |
         Consider Bernoulli, binomial, and normal models with the usual
         parameterisations. Select all that apply.
@@ -581,3 +1426,1975 @@ postgrad:
         Improper priors are a legitimate tool only after you check that the
         posterior integrates, and C shows that the check can fail at the
         boundary of the sample space.
+  practice:
+    - title: "The Bayes estimate of a Poisson rate under a relative squared loss"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [bayes-estimator, weighted-loss, gamma-poisson]
+      problem: |
+        Let $X_1, X_2, X_3$ be independent $\text{Poisson}(\theta)$ with prior
+        $\theta \sim \text{Gamma}(2, 1)$, shape 2 and rate 1, and let the
+        counts sum to $s = 5$. Under the loss
+        $L(\theta, a) = (\theta - a)^2/\theta$, what is the Bayes estimate of
+        $\theta$?
+      choices:
+        - "$1.75$"
+        - "$2.00$"
+        - "$1.667$"
+        - "$1.50$"
+      correct: [D]
+      hint: "For a loss $w(\\theta)(\\theta - a)^2$, the Bayes action is $\\mathbb{E}[\\theta w(\\theta) \\mid x]/\\mathbb{E}[w(\\theta) \\mid x]$."
+      answer: |
+        D. The posterior is $\text{Gamma}(7, 4)$, and the Bayes estimate is $1/\mathbb{E}[\theta^{-1} \mid x] = (7 - 1)/4 = 1.5$.
+      solution: |
+        The posterior is $\text{Gamma}(2 + 5,\ 1 + 3) = \text{Gamma}(7, 4)$.
+        The posterior expected loss is
+
+        $$\mathbb{E}\!\left[\frac{(\theta - a)^2}{\theta} \,\middle|\, x\right] = \mathbb{E}[\theta \mid x] - 2a + a^2\,\mathbb{E}[\theta^{-1} \mid x]$$
+
+        a quadratic in $a$ minimised at $a = 1/\mathbb{E}[\theta^{-1} \mid x]$.
+        For $\text{Gamma}(A, B)$ with $A > 1$,
+        $\mathbb{E}[\theta^{-1}] = B/(A - 1)$, so the Bayes estimate is
+        $(A - 1)/B = 6/4 = 1.5$. For the gamma family this equals the
+        posterior mode.
+
+        Choice A is the posterior mean $7/4$, the answer under unweighted
+        squared error. Choice B is $\mathbb{E}[\theta^2]/\mathbb{E}[\theta] = (A+1)/B$,
+        the answer under the loss $\theta(\theta - a)^2$, which weights the
+        other way. Choice C is the MLE $5/3$. Dividing by $\theta$ makes an
+        error at a small rate costly, which pulls the estimate down.
+
+    - title: "Bayes risk of the posterior mean for a normal mean"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [bayes-risk, normal-normal]
+      problem: |
+        Let $X_1, \dots, X_4$ be independent $N(\theta, 1)$ given $\theta$,
+        and $\theta \sim N(0, 4)$. Find the Bayes risk under squared error of
+        the Bayes estimator $\mathbb{E}[\theta \mid X]$, to three decimal
+        places.
+      numeric:
+        value: 0.235
+        tolerance: 0.0005
+      hint: "The Bayes risk of the posterior mean is the expected posterior variance."
+      answer: |
+        $r(\pi, \delta^\pi) = \tau_n^2 = 1/(1/4 + 4) = 4/17 \approx 0.235$, against $0.25$ for $\bar X$.
+      solution: |
+        By Fubini, $r(\pi, \delta) = \mathbb{E}_X\big[\mathbb{E}[(\theta - \delta(X))^2 \mid X]\big]$.
+        For $\delta = \mathbb{E}[\theta \mid X]$ the inner expectation is
+        $\operatorname{Var}(\theta \mid X)$. In the normal-normal model the
+        posterior variance does not depend on $X$:
+
+        $$\operatorname{Var}(\theta \mid X) = \left(\frac{1}{4} + \frac{4}{1}\right)^{-1} = \frac{4}{17} = 0.2353$$
+
+        so the Bayes risk is $0.235$.
+
+        The estimator $\bar X$ has constant risk $1/4$, so its Bayes risk is
+        $0.25$. The gain from the prior is $0.25 - 0.235 = 0.015$, small
+        because four observations already carry precision 4 against the
+        prior's $0.25$.
+
+    - title: "An asymmetric linear loss is minimised by a posterior quantile"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bayes-estimator, quantile-loss, posterior-quantile]
+      problem: |
+        Let $c_1, c_2 > 0$ and define the loss
+        $L(\theta, a) = c_1(\theta - a)$ if $\theta > a$ and
+        $L(\theta, a) = c_2(a - \theta)$ if $\theta \le a$. Suppose the
+        posterior of $\theta$ has a continuous distribution function $G$ and
+        a finite mean.
+
+        1. Prove that the Bayes action is any $a$ with
+           $G(a) = c_1/(c_1 + c_2)$.
+        2. A planner's posterior for next month's demand is
+           $N(500, 40^2)$, and under-forecasting costs three times as much
+           per unit as over-forecasting. Find the Bayes forecast.
+      hint: "Differentiate $h(a) = \\mathbb{E}[L(\\theta, a) \\mid x]$ using $\\mathbb{E}[(\\theta - a)^+] = \\int_a^\\infty (1 - G(t))\\,dt$."
+      answer: |
+        $h'(a) = -c_1(1 - G(a)) + c_2 G(a)$, which is increasing and vanishes where $G(a) = c_1/(c_1 + c_2)$. With $c_1 = 3$ and $c_2 = 1$ the forecast is the 75th percentile, $500 + 0.6745 \times 40 \approx 527$.
+      solution: |
+        **Part 1.** The posterior expected loss is
+
+        $$h(a) = c_1\,\mathbb{E}[(\theta - a)^+ \mid x] + c_2\,\mathbb{E}[(a - \theta)^+ \mid x] = c_1\int_a^\infty (1 - G(t))\,dt + c_2\int_{-\infty}^a G(t)\,dt$$
+
+        Both integrals are finite because the posterior mean is finite. Since
+        $G$ is continuous, the fundamental theorem of calculus gives
+
+        $$h'(a) = -c_1(1 - G(a)) + c_2\,G(a) = (c_1 + c_2)G(a) - c_1$$
+
+        This is non-decreasing in $a$, so $h$ is convex. It is negative where
+        $G(a) < c_1/(c_1 + c_2)$ and positive where
+        $G(a) > c_1/(c_1 + c_2)$, so $h$ is minimised exactly on the set
+        where $G(a) = c_1/(c_1 + c_2)$. With $c_1 = c_2$ this recovers the
+        posterior median.
+
+        **Part 2.** Under-forecasting means $\theta > a$, so $c_1 = 3$ and
+        $c_2 = 1$, and the Bayes forecast is the $3/4$ quantile:
+
+        $$a = 500 + z_{0.25} \times 40 = 500 + 0.6745 \times 40 = 526.98$$
+
+        The asymmetry moves the forecast about $0.67$ posterior standard
+        deviations above the mean. Reporting the posterior mean here would
+        ignore the loss the planner actually faces.
+
+    - title: "Statements about Bayes, minimax, and admissible rules"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [admissibility, minimax, bayes-estimator]
+      problem: |
+        Consider estimation under squared error loss. Select all statements
+        that are true in general.
+      choices:
+        - "Every minimax estimator is admissible."
+        - "A Bayes rule for a proper prior whose risk function is constant is minimax."
+        - "An admissible estimator whose risk function is constant is minimax."
+        - "If $\\delta$ is the unique Bayes rule for a proper prior and has finite Bayes risk, then $\\delta$ is admissible."
+      correct: [B, C, D]
+      hint: "For A, think about the sample mean of a normal vector in three or more dimensions."
+      answer: |
+        B, C, and D.
+      solution: |
+        **D is true.** This is the uniqueness theorem: a dominating rule
+        would have Bayes risk at most $r(\pi, \delta)$, so it would also be
+        Bayes, hence equal to $\delta$ almost surely, hence have the same
+        risk function, contradicting strict domination.
+
+        **A is false.** For $X \sim N_p(\theta, I)$ with $p \ge 3$, the
+        estimator $X$ has constant risk $p$. It is minimax, because the
+        Bayes risks of the $N(0, \tau^2 I)$ priors,
+        $p\tau^2/(1 + \tau^2)$, increase to $p$, so no rule has maximum risk
+        below $p$. Yet James-Stein dominates it, so it is inadmissible.
+
+        **B is true.** Let $\delta$ be Bayes for $\pi$ with risk $\equiv c$.
+        If some $\delta'$ had $\sup_\theta R(\theta, \delta') < c$, then
+        $r(\pi, \delta') < c = r(\pi, \delta)$, contradicting that $\delta$
+        is Bayes.
+
+        **C is true.** Let $\delta$ be admissible with risk $\equiv c$. If
+        some $\delta'$ had $\sup_\theta R(\theta, \delta') < c$, then
+        $R(\theta, \delta') < R(\theta, \delta)$ for every $\theta$, so
+        $\delta'$ would dominate $\delta$. So no rule has smaller maximum
+        risk, and $\delta$ is minimax.
+
+        The four statements show that minimaxity and admissibility are
+        separate properties: constant risk links them one way (B and C) but
+        not the other (A).
+
+    - title: "When a constant estimator is admissible, and when it is not"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [admissibility, dominated-family, counterexample]
+      problem: |
+        Let $\{P_\theta : \theta \in \Theta\}$, $\Theta \subseteq \mathbb{R}$,
+        be a statistical model, use squared error loss, fix
+        $\theta_0 \in \Theta$, and let $\delta_0(X) \equiv \theta_0$.
+
+        1. Prove that if $P_\theta \ll P_{\theta_0}$ for every $\theta$, then
+           $\delta_0$ is admissible.
+        2. Let $X \sim \text{Uniform}(0, \theta)$ with
+           $\Theta = (0, \infty)$ and $\theta_0 = 1$. Show that
+           $\delta'(X) = \max(1, X)$ dominates $\delta_0 \equiv 1$, and
+           compute both risks at $\theta = 2$.
+      hint: "In part 1, look at the risk of a competitor at $\\theta_0$ itself."
+      answer: |
+        A competitor with no larger risk must have risk 0 at $\theta_0$, so it equals $\theta_0$ almost surely under $P_{\theta_0}$, hence under every $P_\theta$. In the uniform model $P_\theta \not\ll P_1$ for $\theta > 1$, and $\max(1, X)$ has risk $2/3$ at $\theta = 2$ against $1$.
+      solution: |
+        **Part 1.** Suppose $R(\theta, \delta') \le R(\theta, \delta_0)$ for
+        every $\theta$. At $\theta_0$, $R(\theta_0, \delta_0) = 0$, so
+        $\mathbb{E}_{\theta_0}(\delta'(X) - \theta_0)^2 = 0$ and the event
+        $N = \{\delta'(X) \ne \theta_0\}$ has $P_{\theta_0}(N) = 0$. Because
+        $P_\theta \ll P_{\theta_0}$, also $P_\theta(N) = 0$ for every
+        $\theta$. So $\delta' = \delta_0$ almost surely under every
+        $P_\theta$, and $R(\theta, \delta') = R(\theta, \delta_0)$ for all
+        $\theta$. No rule is strictly better anywhere, so $\delta_0$ is
+        admissible.
+
+        **Part 2.** For $\theta \le 1$, $X < \theta \le 1$ almost surely, so
+        $\delta'(X) = 1$ and the two risks are both $(1 - \theta)^2$.
+
+        For $\theta > 1$, $\max(1, X)$ lies in $[1, \theta)$ almost surely,
+        so $|\max(1, X) - \theta| \le \theta - 1$, with strict inequality
+        on $\{X > 1\}$, which has probability $(\theta - 1)/\theta > 0$.
+        Hence $R(\theta, \delta') < (\theta - 1)^2 = R(\theta, \delta_0)$.
+        At $\theta = 2$,
+
+        $$R(2, \delta') = P(X \le 1)\cdot 1 + \int_1^2 (x - 2)^2\cdot\tfrac12\,dx = \tfrac12 + \tfrac16 = \tfrac23 < 1 = R(2, \delta_0)$$
+
+        So $\delta_0$ is inadmissible. Part 1 does not apply because for
+        $\theta > 1$, $P_\theta$ gives positive probability to $(1, \theta)$,
+        which is $P_1$-null: data that could not occur under $\theta_0$
+        reveal that $\theta_0$ is wrong, and a good rule uses them.
+
+    - title: "The James-Stein risk at the origin in ten dimensions"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [james-stein, stein-phenomenon]
+      problem: |
+        Let $X \sim N_{10}(\theta, I)$ and
+        $\delta_{JS}(X) = \left(1 - 8/\lVert X\rVert^2\right)X$. Find the
+        exact risk $\mathbb{E}\lVert\delta_{JS}(X) - \theta\rVert^2$ at
+        $\theta = 0$. Enter the exact value.
+      numeric:
+        value: 2
+        tolerance: 0.5
+      hint: "Use $R(\\theta, \\delta_{JS}) = p - (p-2)^2\\,\\mathbb{E}_\\theta[1/\\lVert X\\rVert^2]$ and $\\mathbb{E}[1/\\chi^2_p] = 1/(p-2)$."
+      answer: |
+        The risk at the origin is $10 - 64/8 = 2$, against the constant risk 10 of $X$.
+      solution: |
+        The risk formula from Stein's identity is
+        $R(\theta, \delta_{JS}) = p - (p-2)^2\,\mathbb{E}_\theta[\lVert X\rVert^{-2}]$.
+        At $\theta = 0$, $\lVert X\rVert^2 \sim \chi^2_{10}$, and for $p > 2$,
+
+        $$\mathbb{E}\left[\frac{1}{\chi^2_p}\right] = \frac{\Gamma(p/2 - 1)}{2\,\Gamma(p/2)} = \frac{1}{p - 2}$$
+
+        So $R(0, \delta_{JS}) = p - (p - 2)^2/(p - 2) = p - (p - 2) = 2$, for
+        every $p \ge 3$. With $p = 10$ this is $10 - 64/8 = 2$. A simulation
+        of $10^6$ draws gives $2.00$.
+
+        The gain is largest at the origin, where the shrinkage target is
+        right: risk 2 against 10. As $\lVert\theta\rVert \to \infty$ the risk
+        rises towards $p$ but never reaches it. A common slip is to expect a
+        risk of 0 at the origin; the estimator still pays for estimating how
+        much to shrink.
+
+    - title: "Empirical Bayes shrinkage of six school effects"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [empirical-bayes, james-stein, shrinkage]
+      problem: |
+        Six schools report standardised effects $X_i \sim N(\theta_i, 1)$,
+        independently:
+
+        | School | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $X_i$ | 2.1 | 0.4 | $-0.8$ | 1.5 | 3.0 | $-0.2$ |
+
+        Model $\theta_i \sim N(m, \tau^2)$ independently, with $m$ and
+        $\tau^2$ unknown.
+
+        1. Show that, with $S = \sum_i (X_i - \bar X)^2$ and $p = 6$, the
+           statistic $(p - 3)/S$ is an unbiased estimator of $1/(1 + \tau^2)$.
+        2. Compute the empirical Bayes estimates
+           $\hat\theta_i = \bar X + \left(1 - \frac{p-3}{S}\right)(X_i - \bar X)$.
+        3. Which schools move most, and why is the constant $p - 3$ rather
+           than $p - 2$?
+      hint: "Marginally the $X_i$ are independent $N(m, 1 + \\tau^2)$, so $S/(1 + \\tau^2) \\sim \\chi^2_{p-1}$."
+      answer: |
+        $\bar X = 1$, $S = 10.5$, and the shrinkage factor is $5/7$. The estimates are $1.786, 0.571, -0.286, 1.357, 2.429, 0.143$. Schools 5 and 3 move most, and one degree of freedom is spent on estimating $m$.
+      solution: |
+        **Part 1.** Marginally, $X_i = \theta_i + \varepsilon_i$ with
+        independent $\theta_i \sim N(m, \tau^2)$ and $\varepsilon_i \sim N(0, 1)$,
+        so the $X_i$ are independent $N(m, 1 + \tau^2)$. Then
+        $S/(1 + \tau^2) \sim \chi^2_{p-1}$, and since
+        $\mathbb{E}[1/\chi^2_k] = 1/(k - 2)$ for $k > 2$,
+
+        $$\mathbb{E}\left[\frac{p - 3}{S}\right] = \frac{p - 3}{1 + \tau^2}\cdot\frac{1}{p - 3} = \frac{1}{1 + \tau^2}$$
+
+        The Bayes rule with $m$ and $\tau^2$ known is
+        $m + \frac{\tau^2}{1 + \tau^2}(X_i - m)$, and replacing $m$ by
+        $\bar X$ and $1/(1 + \tau^2)$ by $(p-3)/S$ gives $\hat\theta_i$.
+
+        **Part 2.** $\bar X = 6.0/6 = 1.0$. The deviations are
+        $1.1, -0.6, -1.8, 0.5, 2.0, -1.2$, with squares summing to
+        $1.21 + 0.36 + 3.24 + 0.25 + 4.00 + 1.44 = 10.5$. The factor is
+        $1 - 3/10.5 = 5/7 = 0.714$, so
+
+        | School | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $\hat\theta_i$ | 1.786 | 0.571 | $-0.286$ | 1.357 | 2.429 | 0.143 |
+
+        The implied estimate of $\tau^2$ is $S/(p-3) - 1 = 2.5$.
+
+        **Part 3.** Each estimate moves by $\frac27|X_i - \bar X|$, so the
+        schools furthest from the mean move most: school 5 by $0.571$ and
+        school 3 by $0.514$. The constant is $p - 3$ because estimating $m$
+        by $\bar X$ uses one degree of freedom, leaving $\chi^2_{p-1}$ and
+        the expectation $1/(p - 3)$. The resulting estimator dominates $X$
+        under total squared error when $p \ge 4$, one dimension more than
+        James-Stein with a fixed target.
+
+    - title: "Jeffreys' prior for an exponential model in two parameterisations"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [jeffreys-prior, reparameterisation, improper-prior]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent exponential with rate
+        $\lambda$, density $\lambda e^{-\lambda x}$.
+
+        1. Derive Jeffreys' prior for $\lambda$.
+        2. Derive Jeffreys' prior directly for the mean $\mu = 1/\lambda$,
+           and check that it agrees with the change-of-variables transform
+           of part 1.
+        3. Find the posterior of $\lambda$ under Jeffreys' prior, state when
+           it is proper, and compare its mean with the MLE.
+      hint: "Compute $I(\\lambda) = -\\mathbb{E}[\\partial^2 \\log f/\\partial\\lambda^2]$ for one observation."
+      answer: |
+        $\pi_J(\lambda) \propto 1/\lambda$ and $\pi_J(\mu) \propto 1/\mu$, which agree. The posterior is $\text{Gamma}(n, \sum x_i)$, proper for $n \ge 1$, with mean $n/\sum x_i$, equal to the MLE.
+      solution: |
+        **Part 1.** For one observation $\log f = \log\lambda - \lambda x$,
+        so $-\partial^2 \log f/\partial\lambda^2 = 1/\lambda^2$, which does
+        not depend on $x$. So $I(\lambda) = 1/\lambda^2$ and
+        $\pi_J(\lambda) \propto 1/\lambda$, improper at both ends of
+        $(0, \infty)$.
+
+        **Part 2.** In terms of $\mu$, $\log f = -\log\mu - x/\mu$, and
+
+        $$\frac{\partial^2 \log f}{\partial \mu^2} = \frac{1}{\mu^2} - \frac{2x}{\mu^3}$$
+
+        With $\mathbb{E}[X] = \mu$, $I(\mu) = -1/\mu^2 + 2/\mu^2 = 1/\mu^2$,
+        so $\pi_J(\mu) \propto 1/\mu$. Transforming part 1 instead, with
+        $\lambda = 1/\mu$ and $|d\lambda/d\mu| = 1/\mu^2$,
+
+        $$\pi(\mu) \propto \frac{1}{\lambda(\mu)}\left|\frac{d\lambda}{d\mu}\right| = \mu \cdot \frac{1}{\mu^2} = \frac{1}{\mu}$$
+
+        The two agree, as the invariance of Jeffreys' prior requires.
+
+        **Part 3.** The posterior kernel is
+        $\lambda^{-1}\lambda^n e^{-\lambda\sum x_i} = \lambda^{n-1}e^{-\lambda\sum x_i}$,
+        so the posterior is $\text{Gamma}(n, \sum x_i)$. It is proper for
+        $n \ge 1$, since $\sum x_i > 0$ almost surely. Its mean
+        $n/\sum x_i = 1/\bar x$ equals the MLE. A flat prior on $\lambda$
+        would give $\text{Gamma}(n + 1, \sum x_i)$ instead, and a flat prior
+        on $\mu$ yet another answer, which is the arbitrariness Jeffreys'
+        rule removes.
+
+    - title: "A Jeffreys upper bound for a proportion after zero events"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [jeffreys-prior, credible-interval, beta-binomial]
+      problem: |
+        A safety test runs $n = 15$ trials with $x = 0$ failures. Using
+        Jeffreys' prior $\text{Beta}(\frac12, \frac12)$ for the failure
+        probability $\theta$, find the 95% upper credible bound for $\theta$,
+        the $0.95$ quantile of the posterior, to three decimal places. Compare
+        it with the exact frequentist bound $1 - 0.05^{1/15}$, which solves
+        $(1 - \theta)^{15} = 0.05$.
+      numeric:
+        value: 0.118
+        tolerance: 0.0005
+      hint: "The posterior is $\\text{Beta}(x + \\frac12,\\ n - x + \\frac12)$; its quantile needs software."
+      answer: |
+        The posterior is $\text{Beta}(0.5, 15.5)$, whose $0.95$ quantile is about $0.118$, against the exact bound $0.181$.
+      solution: |
+        The posterior kernel is
+        $\theta^{0}(1-\theta)^{15}\cdot\theta^{-1/2}(1-\theta)^{-1/2} = \theta^{-1/2}(1-\theta)^{15 - 1/2}$,
+        so the posterior is $\text{Beta}(0.5, 15.5)$, with mean
+        $0.5/16 = 0.03125$. Its $0.95$ quantile, computed numerically, is
+        $0.1183$, which is $0.118$ to three decimal places.
+
+        The exact bound is $1 - 0.05^{1/15} = 1 - 0.8190 = 0.1810$. The
+        Jeffreys bound is about a third smaller. The exact bound must
+        cover the truth with probability at least $0.95$ for every
+        $\theta$, so it is conservative; the Jeffreys bound is a posterior
+        statement under a prior that puts much of its mass near 0, and it is
+        not guaranteed to cover at $0.95$ for every $\theta$.
+
+    - title: "A prior that stops the posterior from finding the truth"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [bernstein-von-mises, posterior-consistency, prior-support]
+      problem: |
+        Coin tosses are independent $\text{Bernoulli}(\theta)$ with true
+        value $\theta_0 = 0.3$. Under which prior does the posterior fail to
+        concentrate around $0.3$ as the number of tosses grows?
+      choices:
+        - "$\\text{Beta}(50, 50)$"
+        - "The density $2\\theta$ on $(0, 1)$"
+        - "$\\text{Uniform}(0.5, 1)$"
+        - "$\\text{Beta}(\\frac12, \\frac12)$"
+      correct: [C]
+      hint: "Which prior gives zero density at, and near, the true value?"
+      answer: |
+        C. The prior $\text{Uniform}(0.5, 1)$ puts no mass near $0.3$, and its posterior concentrates at $0.5$.
+      solution: |
+        The posterior is proportional to prior times likelihood, so it has no
+        mass where the prior has none. Under $\text{Uniform}(0.5, 1)$ the
+        posterior lives on $[0.5, 1]$. The log-likelihood per toss,
+        $\bar x\log\theta + (1 - \bar x)\log(1 - \theta)$ with
+        $\bar x \to 0.3$, is decreasing on $[0.5, 1]$, so the posterior piles
+        up at the boundary $0.5$, the point of the support closest to the
+        truth in Kullback-Leibler divergence. **C is the answer.**
+
+        The other three priors have positive, continuous density at $0.3$,
+        which is the condition Bernstein-von Mises needs. Choice A is
+        concentrated around $0.5$, with standard deviation about $0.05$, so it
+        slows the posterior down for small samples, but as $n$ grows the
+        likelihood overwhelms it. Choice B vanishes only at 0, and Choice D is
+        unbounded at the endpoints, neither of which matters at $0.3$.
+
+    - title: "Comparing a beta posterior with its normal approximation"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [bernstein-von-mises, credible-interval, confidence-interval]
+      problem: |
+        With a uniform prior on a proportion $\theta$, a survey finds $x = 10$
+        successes in $n = 50$.
+
+        1. Find the posterior and its 95% equal-tailed credible interval.
+        2. Compare it with the Wald interval
+           $\hat\theta \pm 1.96\sqrt{\hat\theta(1-\hat\theta)/n}$.
+        3. Repeat with $x = 100$ and $n = 500$, and explain the change using
+           the Bernstein-von Mises theorem.
+      hint: "Beta quantiles need software; the Wald interval is the normal approximation to the posterior centred at the MLE."
+      answer: |
+        For $n = 50$, $\text{Beta}(11, 41)$ gives $(0.113, 0.331)$ and Wald gives $(0.089, 0.311)$. For $n = 500$, $\text{Beta}(101, 401)$ gives $(0.167, 0.237)$ and Wald gives $(0.165, 0.235)$: the gap in each endpoint shrinks from about $0.02$ to about $0.002$.
+      solution: |
+        **Part 1.** The posterior is $\text{Beta}(11, 41)$, with mean
+        $11/52 = 0.212$ and standard deviation $0.0561$. Its $0.025$ and
+        $0.975$ quantiles, computed numerically, are $0.113$ and $0.331$.
+
+        **Part 2.** With $\hat\theta = 0.2$,
+        $\sqrt{0.2 \times 0.8/50} = 0.0566$, so the Wald interval is
+        $0.2 \pm 0.111 = (0.089, 0.311)$. Both endpoints of the credible
+        interval are about $0.02$ higher, because the beta posterior is
+        right-skewed and centred at $0.212$ rather than $0.2$.
+
+        **Part 3.** The posterior $\text{Beta}(101, 401)$ has quantiles
+        $0.167$ and $0.237$, and the Wald interval is
+        $0.2 \pm 1.96 \times 0.0179 = (0.165, 0.235)$. The endpoint gap fell
+        from about $0.02$ to about $0.002$, roughly by the factor $1/10$ by
+        which $n$ grew.
+
+        Bernstein-von Mises says the posterior of
+        $\sqrt n(\theta - \hat\theta_n)$ tends in total variation to
+        $N(0, I(\theta_0)^{-1})$, with $I(\theta) = 1/[\theta(1-\theta)]$
+        here, which is the sampling distribution behind the Wald interval.
+        The widths are already close at $n = 50$ (both about $0.22$) because
+        both scale as $1/\sqrt n$; the centring difference, from the prior and
+        the skew, is of order $1/n$ and fades faster.
+
+    - title: "A normal Bayes rule is admissible but not minimax"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [admissibility, minimax, normal-normal]
+      problem: |
+        Let $X_1, \dots, X_n$ be independent $N(\theta, \sigma^2)$ with
+        $\sigma^2$ known, and use squared error loss. For the prior
+        $N(\mu_0, \tau^2)$ let $\delta_\tau = w\bar X + (1 - w)\mu_0$ with
+        $w = \tau^2/(\tau^2 + \sigma^2/n)$ be the Bayes estimator.
+
+        1. Prove that $\delta_\tau$ is admissible.
+        2. Find its risk function and show that it is not minimax.
+        3. Prove that $\bar X$ is minimax.
+      hint: "For part 3, let $\\tau \\to \\infty$ and compare the Bayes risks $r(\\pi_\\tau, \\delta_\\tau)$ with the constant risk of $\\bar X$."
+      answer: |
+        $\delta_\tau$ is the unique Bayes rule with finite Bayes risk, so it is admissible. Its risk $w^2\sigma^2/n + (1 - w)^2(\theta - \mu_0)^2$ is unbounded, while $\bar X$ has constant risk $\sigma^2/n$, the limit of the Bayes risks $r(\pi_\tau, \delta_\tau) = w\sigma^2/n$.
+      solution: |
+        **Part 1.** The Bayes risk of $\delta_\tau$ is the posterior
+        variance, $\tau_n^2 = (1/\tau^2 + n/\sigma^2)^{-1} = w\sigma^2/n < \infty$.
+        For each data vector $x$, the posterior expected loss
+        $\mathbb{E}[(\theta - a)^2 \mid x] = \operatorname{Var}(\theta \mid x) + (\mathbb{E}[\theta \mid x] - a)^2$
+        has the unique minimiser $a = \delta_\tau(x)$. So if $\delta'$ has
+        the same Bayes risk, it minimises the posterior expected loss for
+        almost every $x$ under the marginal distribution of the data,
+        so $\delta' = \delta_\tau$ except on a set $N$ with marginal
+        probability 0. The marginal of $(X_1, \dots, X_n)$ is multivariate
+        normal with a positive density on $\mathbb{R}^n$, so $N$ has Lebesgue
+        measure 0, and then $P_\theta(N) = 0$ for every $\theta$, because each
+        $P_\theta$ has a density. The Bayes rule is unique, and the
+        uniqueness theorem makes it admissible.
+
+        **Part 2.** $\delta_\tau$ has variance $w^2\sigma^2/n$ and bias
+        $(1 - w)(\mu_0 - \theta)$, so
+
+        $$R(\theta, \delta_\tau) = \frac{w^2\sigma^2}{n} + (1 - w)^2(\theta - \mu_0)^2$$
+
+        Since $0 < w < 1$, this tends to infinity as $|\theta| \to \infty$.
+        The estimator $\bar X$ has maximum risk $\sigma^2/n < \infty$, so
+        $\delta_\tau$ is not minimax.
+
+        **Part 3.** Suppose some $\delta$ had
+        $\sup_\theta R(\theta, \delta) = \sigma^2/n - \varepsilon$ with
+        $\varepsilon > 0$. For every $\tau$,
+
+        $$\frac{\sigma^2}{n} - \varepsilon \ge r(\pi_\tau, \delta) \ge r(\pi_\tau, \delta_\tau) = \frac{\tau^2\sigma^2/n}{\tau^2 + \sigma^2/n}$$
+
+        The right side tends to $\sigma^2/n$ as $\tau \to \infty$, a
+        contradiction. So no estimator has smaller maximum risk than $\bar X$,
+        and $\bar X$ is minimax.
+
+        Every proper-prior Bayes rule here is admissible and none is
+        minimax, while the minimax rule $\bar X$ is Bayes only for the
+        improper flat prior. Its admissibility in one dimension needs a
+        separate argument, such as Blyth's method.
+
+    - title: "The sample proportion is admissible under squared error"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [admissibility, weighted-loss, binomial]
+      problem: |
+        Let $X \sim \text{Binomial}(n, \theta)$ with $\theta \in [0, 1]$.
+        Take as known that, under the uniform prior and the weighted loss
+        $L_w(\theta, a) = (\theta - a)^2/[\theta(1 - \theta)]$, the estimator
+        $X/n$ is a Bayes rule with Bayes risk $1/n$, and that for each $x$ it
+        is the only action with finite posterior expected loss or, when
+        $1 \le x \le n - 1$, the unique minimiser of a strictly convex
+        quadratic.
+
+        Prove that $X/n$ is admissible under ordinary squared error loss.
+      hint: "Show that a rule dominating $X/n$ under squared error would also dominate it under $L_w$, then use uniqueness of the Bayes rule."
+      answer: |
+        A rule dominating $X/n$ under squared error would, after dividing by $\theta(1-\theta)$ on $(0,1)$, dominate it under $L_w$. But $X/n$ is the unique Bayes rule under $L_w$ with finite Bayes risk, so it is admissible under $L_w$, a contradiction.
+      solution: |
+        **Admissibility under $L_w$.** The Bayes risk of $X/n$ under $L_w$ and
+        the uniform prior is $1/n < \infty$. For each $x \in \{0, \dots, n\}$
+        the Bayes action is unique by the facts given. Every $x$ has positive
+        probability under $P_\theta$ for each $\theta \in (0, 1)$, so a rule
+        with the same Bayes risk must agree with $X/n$ at every $x$, and so
+        is the same rule. By the uniqueness theorem, $X/n$ is admissible
+        under $L_w$ on the parameter space $(0, 1)$.
+
+        **Transfer to squared error.** Suppose $\delta$ satisfies
+        $R(\theta, \delta) \le R(\theta, X/n) = \theta(1-\theta)/n$ for every
+        $\theta \in [0, 1]$, with strict inequality at some $\theta_1$. At
+        $\theta = 0$ and $\theta = 1$ the right side is 0, so strict
+        inequality there is impossible and $\theta_1 \in (0, 1)$. For
+        $\theta \in (0, 1)$, divide by $\theta(1 - \theta) > 0$:
+
+        $$R_w(\theta, \delta) = \frac{R(\theta, \delta)}{\theta(1-\theta)} \le \frac1n = R_w(\theta, X/n)$$
+
+        with strict inequality at $\theta_1$. So $\delta$ dominates $X/n$
+        under $L_w$ on $(0, 1)$, contradicting the first step. Hence no rule
+        dominates $X/n$ under squared error.
+
+        Under squared error with a uniform prior, $X/n$ is not Bayes: the
+        Bayes rule is $(X+1)/(n+2)$. The weighted loss is a device that makes
+        $X/n$ Bayes, and dividing by a positive weight does not change which
+        rules dominate which. The argument needs every $x$ to have positive
+        probability, which fails only at the endpoints $\theta = 0, 1$, where
+        it was handled directly.
+
+    - title: "How close James-Stein comes to the oracle Bayes rule"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [james-stein, empirical-bayes, bayes-risk]
+      problem: |
+        Let $\theta \sim N_p(0, \tau^2 I)$ and $X \mid \theta \sim N_p(\theta, I)$
+        with $p \ge 3$, under total squared error loss.
+
+        1. Find the Bayes risk of the Bayes rule
+           $\frac{\tau^2}{1 + \tau^2}X$.
+        2. Find the Bayes risk of $\delta_{JS}(X) = \left(1 - \frac{p-2}{\lVert X\rVert^2}\right)X$,
+           using the risk formula
+           $R(\theta, \delta_{JS}) = p - (p-2)^2\,\mathbb{E}_\theta\lVert X\rVert^{-2}$.
+        3. Show that the difference is $2/(1 + \tau^2)$, and evaluate all
+           three Bayes risks, including that of $X$, for $p = 10$ and
+           $\tau^2 = 1$.
+      hint: "Average the risk formula over the prior; marginally $\\lVert X\\rVert^2/(1 + \\tau^2) \\sim \\chi^2_p$."
+      answer: |
+        The Bayes rule has Bayes risk $p\tau^2/(1 + \tau^2)$ and James-Stein has $p - (p-2)/(1 + \tau^2)$, a difference of $2/(1+\tau^2)$. For $p = 10$ and $\tau^2 = 1$ these are 5 and 6, against 10 for $X$.
+      solution: |
+        **Part 1.** Each coordinate has posterior variance
+        $(1 + 1/\tau^2)^{-1} = \tau^2/(1 + \tau^2)$, which does not depend
+        on $X$, so the Bayes risk is the total posterior variance,
+        $p\tau^2/(1 + \tau^2)$.
+
+        **Part 2.** Averaging the risk formula over the prior and using
+        Fubini,
+
+        $$r(\pi, \delta_{JS}) = p - (p - 2)^2\,\mathbb{E}\left[\lVert X\rVert^{-2}\right]$$
+
+        where the expectation is over the marginal law of $X$, which is
+        $N_p(0, (1 + \tau^2)I)$. So $\lVert X\rVert^2 = (1 + \tau^2)Q$ with
+        $Q \sim \chi^2_p$, and
+        $\mathbb{E}\lVert X\rVert^{-2} = \frac{1}{(1 + \tau^2)(p - 2)}$. Hence
+
+        $$r(\pi, \delta_{JS}) = p - \frac{p - 2}{1 + \tau^2}$$
+
+        **Part 3.** The difference is
+
+        $$p - \frac{p-2}{1+\tau^2} - \frac{p\tau^2}{1+\tau^2} = \frac{p(1 + \tau^2) - (p - 2) - p\tau^2}{1 + \tau^2} = \frac{2}{1 + \tau^2}$$
+
+        For $p = 10$ and $\tau^2 = 1$: the Bayes rule has Bayes risk
+        $10/2 = 5$, James-Stein $10 - 8/2 = 6$, and $X$ has $10$. A
+        simulation of $10^5$ draws gives $5.0$, $6.0$, and $10.0$ to one decimal place.
+
+        James-Stein does not know $\tau^2$, yet its excess over the oracle is
+        at most 2, whatever $p$ is. Relative to the oracle's Bayes risk the
+        excess $2/(p\tau^2)$ vanishes as $p$ grows, which is the empirical
+        Bayes idea: with many coordinates, the data estimate the prior
+        almost as well as knowing it.
+
+    - title: "Jeffreys' priors in three models"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [jeffreys-prior, fisher-information, reparameterisation]
+      problem: |
+        Jeffreys' prior is $\pi_J(\theta) \propto \sqrt{\det I(\theta)}$.
+        Select all statements that are true.
+      choices:
+        - "For $N(\\mu, \\sigma^2)$ in the parameterisation $(\\mu, \\sigma)$, Jeffreys' prior is proportional to $1/\\sigma^2$."
+        - "For a geometric count of trials up to the first success, $p(x \\mid \\theta) = \\theta(1-\\theta)^{x-1}$, Jeffreys' prior is proportional to $\\theta^{-1}(1-\\theta)^{-1/2}$, and it is improper."
+        - "For a binomial success probability, Jeffreys' prior is the uniform prior on $(0, 1)$."
+        - "For an exponential rate $\\lambda$, Jeffreys' prior transformed to the mean $\\mu = 1/\\lambda$ is flat in $\\mu$."
+      correct: [A, B]
+      hint: "Compute the Fisher information for one observation in each model, and remember that a density transforms with a Jacobian."
+      answer: |
+        A and B.
+      solution: |
+        **A is true.** For one observation,
+        $\log f = -\log\sigma - (x - \mu)^2/(2\sigma^2)$. The information
+        matrix in $(\mu, \sigma)$ is $\operatorname{diag}(1/\sigma^2,\ 2/\sigma^2)$,
+        with determinant $2/\sigma^4$, so $\pi_J \propto 1/\sigma^2$. This
+        joint rule differs from the $1/\sigma$ that treating $\mu$ and
+        $\sigma$ separately gives, a known weakness of Jeffreys' rule in
+        several dimensions.
+
+        **B is true.** Here
+        $-\partial^2\log p/\partial\theta^2 = 1/\theta^2 + (x - 1)/(1-\theta)^2$,
+        and $\mathbb{E}[X - 1] = (1-\theta)/\theta$, so
+
+        $$I(\theta) = \frac{1}{\theta^2} + \frac{1}{\theta(1-\theta)} = \frac{1}{\theta^2(1-\theta)}$$
+
+        and $\pi_J \propto \theta^{-1}(1-\theta)^{-1/2}$. Its integral diverges
+        at 0, so it is improper, unlike the binomial case, although both
+        models give proportional likelihoods for the same data.
+
+        **C is false.** For the binomial, $I(\theta) = n/[\theta(1-\theta)]$
+        and $\pi_J$ is $\text{Beta}(\frac12, \frac12)$.
+
+        **D is false.** $\pi_J(\lambda) \propto 1/\lambda$ transforms to
+        $\pi(\mu) \propto \mu \cdot \mu^{-2} = 1/\mu$, not a flat prior.
+
+        B shows that Jeffreys' prior depends on the sampling design and not
+        only on the likelihood, so it can violate the likelihood principle.
+
+    - title: "Frequentist coverage of the Jeffreys interval near zero"
+      type: nat
+      difficulty: 3
+      style: applied
+      topics: [jeffreys-prior, coverage, credible-interval]
+      problem: |
+        For $X \sim \text{Binomial}(10, \theta)$, the Jeffreys interval is
+        the equal-tailed 95% credible interval from the posterior
+        $\text{Beta}(x + \frac12,\ 10 - x + \frac12)$. Its lower endpoints,
+        computed numerically, are about $0.00005$ for $x = 0$, $0.0110$ for
+        $x = 1$, and $0.0441$ for $x = 2$, and they increase with $x$. The
+        upper endpoint for $x = 0$ is about $0.217$. Find the frequentist
+        coverage $P_\theta(\theta \in C(X))$ at $\theta = 0.01$, to three
+        decimal places.
+      numeric:
+        value: 0.904
+        tolerance: 0.0005
+      hint: "Decide which values of $x$ give an interval containing $0.01$."
+      answer: |
+        Only $x = 0$ gives an interval containing $0.01$, so the coverage is $P(X = 0) = 0.99^{10} \approx 0.904$.
+      solution: |
+        For $x = 0$ the interval is about $(0.00005, 0.217)$, which contains
+        $0.01$. For $x \ge 1$ the lower endpoint is at least $0.0110 > 0.01$,
+        so the interval misses $0.01$. The coverage is therefore
+
+        $$P_{0.01}(X = 0) = 0.99^{10} = 0.9044$$
+
+        which is $0.904$ to three decimal places. A direct sum over all $x$,
+        computing every interval, gives the same value.
+
+        The nominal 95% fails here because a single success moves the lower
+        endpoint to slightly above $0.01$, and at least one success has probability
+        $1 - 0.99^{10} \approx 0.096$. The coverage of the Jeffreys interval
+        oscillates in $\theta$ and dips well below $0.95$ near the boundary. Brown, Cai, and
+        DasGupta (2001) document this behaviour and propose modifying the
+        interval near the boundary. Asymptotic agreement between
+        credible and confidence intervals says little at $n = 10$ near the
+        edge.
+
+    - title: "The posterior mean of a normal mean under a two-point prior"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [bayes-estimator, discrete-prior, normal-likelihood]
+      problem: |
+        Let $X \sim N(\theta, 1)$ with prior $P(\theta = 1) = P(\theta = -1) = \frac12$.
+        You observe $x = 0.5$. What is the Bayes estimate of $\theta$ under
+        squared error loss?
+      choices:
+        - "$0.731$"
+        - "$0.500$"
+        - "$0.462$"
+        - "$1.000$"
+      correct: [C]
+      hint: "The ratio of posterior probabilities is $e^{2x}$."
+      answer: |
+        C. $\mathbb{E}[\theta \mid x] = \tanh(x) = \tanh(0.5) \approx 0.462$.
+      solution: |
+        The ratio of likelihoods is
+
+        $$\frac{e^{-(x-1)^2/2}}{e^{-(x+1)^2/2}} = e^{2x}$$
+
+        so $P(\theta = 1 \mid x) = e^{2x}/(1 + e^{2x})$, and
+
+        $$\mathbb{E}[\theta \mid x] = \frac{e^{2x} - 1}{e^{2x} + 1} = \tanh(x) = \tanh(0.5) = 0.4621$$
+
+        Choice A is $P(\theta = 1 \mid x) = e/(1 + e) = 0.731$, a probability
+        and not an estimate. Choice B is the MLE over all of $\mathbb{R}$,
+        ignoring that the prior allows only $\pm 1$. Choice D is the
+        posterior mode, the Bayes rule under 0-1 loss.
+
+        The Bayes estimate is not in the parameter space $\{-1, 1\}$: under
+        squared error the best report can be a value $\theta$ cannot take. It
+        is bounded by 1 in absolute value however large $x$ is, and with $n$
+        observations it becomes $\tanh(n\bar x)$.
+
+    - title: "Bayes risk of Laplace's estimator under a uniform prior"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [bayes-risk, beta-binomial, posterior-variance]
+      problem: |
+        Let $\theta \sim \text{Uniform}(0, 1)$ and $X \mid \theta \sim \text{Binomial}(n, \theta)$.
+        Find the Bayes risk under squared error of the posterior mean
+        $(X + 1)/(n + 2)$ as a function of $n$, and evaluate it for
+        $n = 10$ to four decimal places.
+      numeric:
+        value: 0.0139
+        tolerance: 0.00005
+      hint: "The Bayes risk is $\\mathbb{E}[\\operatorname{Var}(\\theta \\mid X)]$, and under this prior $X$ is uniform on $\\{0, \\dots, n\\}$."
+      answer: |
+        $r = 1/[6(n + 2)]$, which is $1/72 \approx 0.0139$ for $n = 10$. The Bayes risk of $X/n$ is $1/(6n) = 1/60 \approx 0.0167$.
+      solution: |
+        The posterior is $\text{Beta}(x + 1,\ n - x + 1)$, with variance
+
+        $$\operatorname{Var}(\theta \mid x) = \frac{(x + 1)(n - x + 1)}{(n + 2)^2(n + 3)}$$
+
+        The Bayes risk of the posterior mean is the average of this over the
+        marginal of $X$, which is uniform on $\{0, \dots, n\}$. With
+        $k = x + 1$,
+
+        $$\sum_{x=0}^{n}(x+1)(n+1-x) = \sum_{k=1}^{n+1} k(n + 2 - k) = \frac{(n+2)^2(n+1)}{2} - \frac{(n+1)(n+2)(2n+3)}{6} = \frac{(n+1)(n+2)(n+3)}{6}$$
+
+        so
+
+        $$r = \frac{1}{n + 1}\cdot\frac{(n+1)(n+2)(n+3)}{6(n+2)^2(n+3)} = \frac{1}{6(n + 2)}$$
+
+        For $n = 10$, $r = 1/72 = 0.01389$, which is $0.0139$ to four
+        decimal places.
+
+        For comparison, $X/n$ has risk $\theta(1-\theta)/n$, whose prior
+        average is $\frac{1}{n}\int_0^1\theta(1-\theta)\,d\theta = \frac{1}{6n} = 0.0167$.
+        The Bayes rule must do at least as well on average, and it does, by
+        the factor $n/(n+2)$.
+
+    - title: "The dimension at which James-Stein starts to dominate"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [james-stein, stein-phenomenon]
+      problem: |
+        Let $X \sim N_p(\theta, I)$ and
+        $\delta_{JS}(X) = \left(1 - (p-2)/\lVert X\rVert^2\right)X$. For which
+        dimensions does $\delta_{JS}$ have strictly smaller risk than $X$ at
+        every $\theta$, under total squared error?
+      choices:
+        - "$p \\ge 3$"
+        - "$p \\ge 2$"
+        - "$p \\ge 4$"
+        - "$p \\ge 1$"
+      correct: [A]
+      hint: "Look at the factor $(p - 2)^2$ and at when $\\mathbb{E}\\lVert X\\rVert^{-2}$ is finite."
+      answer: |
+        A. For $p \ge 3$ the risk is $p - (p-2)^2\,\mathbb{E}_\theta\lVert X\rVert^{-2} < p$.
+      solution: |
+        The risk is $R(\theta, \delta_{JS}) = p - (p - 2)^2\,\mathbb{E}_\theta\lVert X\rVert^{-2}$.
+        For $p \ge 3$, $\mathbb{E}_\theta\lVert X\rVert^{-2}$ is finite and
+        positive, so the risk is strictly below $p$ everywhere.
+
+        For $p = 2$ the shrinkage constant $p - 2$ is 0, so $\delta_{JS} = X$
+        and there is no improvement; in fact $X$ is admissible for $p \le 2$.
+        For $p = 1$ the factor $1 + 1/X^2$ pushes $X$ away from 0, and
+        $\mathbb{E}_\theta[1/X^2] = \infty$ because $1/x^2$ is not integrable
+        near 0. Choice C is the
+        threshold for the version that shrinks towards the sample mean of the
+        coordinates, which spends one dimension on estimating the target.
+
+    - title: "Find the error in an admissibility argument for the flat prior"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [admissibility, improper-prior, james-stein]
+      problem: |
+        A student argues as follows about $X \sim N_3(\theta, I)$ under total
+        squared error:
+
+        > Under the flat prior $\pi(\theta) \propto 1$ on $\mathbb{R}^3$ the
+        > posterior is $N_3(X, I)$, whose mean is $X$. So $X$ is the Bayes
+        > estimator, and it is unique because squared error is strictly
+        > convex. A unique Bayes estimator is admissible, so $X$ is
+        > admissible.
+
+        Find the error. Is the conclusion true?
+      hint: "Compute the Bayes risk $r(\\pi, X)$ under the flat prior."
+      answer: |
+        The uniqueness theorem needs a proper prior, or at least finite Bayes risk. Under the flat prior every rule with bounded risk has infinite Bayes risk, so $X$ is only a generalised Bayes rule. The conclusion is false: James-Stein dominates $X$ in three dimensions.
+      solution: |
+        The posterior calculation is right: $X$ minimises the posterior
+        expected loss for every $x$, so it is the **generalised** Bayes rule
+        for the flat prior.
+
+        The error is applying the uniqueness theorem. Its proof integrates
+        the risk functions against the prior and compares the results, which
+        needs $r(\pi, \delta) < \infty$. Here
+
+        $$r(\pi, X) = \int_{\mathbb{R}^3} R(\theta, X)\,d\theta = \int_{\mathbb{R}^3} 3\,d\theta = \infty$$
+
+        and a rule that dominates $X$ has infinite Bayes risk too. For
+        James-Stein, $\mathbb{E}_\theta\lVert X\rVert^{-2} \le \mathbb{E}_0\lVert X\rVert^{-2} = 1$
+        in three dimensions, so its risk is at least 2 everywhere. The step
+        "$r(\pi, \delta') \le r(\pi, X)$ forces $\delta'$ to be Bayes" then
+        compares $\infty$ with $\infty$ and proves nothing.
+
+        The conclusion is false: James-Stein has risk
+        $3 - \mathbb{E}_\theta\lVert X\rVert^{-2} < 3$ at every $\theta$. In one
+        and two dimensions $X$ is admissible, but the proof there uses
+        Blyth's method with a sequence of proper priors, not this argument.
+        The same gap is why an "objective" improper prior can produce an
+        inadmissible rule.
+school:
+  classwork:
+    - title: "A three-candidate posterior for a free-throw success rate"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [bayes-table, posterior, posterior-mean]
+      problem: |
+        A coach thinks a player's free-throw success probability $\theta$ is
+        one of three values, with the following prior probabilities:
+
+        | $\theta$ | 0.6 | 0.7 | 0.8 |
+        |---|---|---|---|
+        | Prior | 0.2 | 0.5 | 0.3 |
+
+        In a practice session the player takes 5 free throws and scores 4.
+
+        1. Find the likelihood of this result under each candidate.
+        2. Find the posterior probability of each candidate.
+        3. Find the prior mean and the posterior mean of $\theta$, and compare
+           them with the proportion scored in practice.
+      answer: |
+        The posterior is about $0.146$, $0.508$, and $0.346$ for $0.6$, $0.7$, and $0.8$. The posterior mean is about $0.720$, between the prior mean $0.71$ and the practice proportion $0.8$.
+      solution: |
+        **Part 1.** The number of baskets in 5 independent throws is binomial,
+        so the likelihood is $\binom{5}{4}\theta^4(1-\theta) = 5\theta^4(1-\theta)$:
+
+        $$P(\text{data} \mid 0.6) = 5(0.1296)(0.4) = 0.25920$$
+
+        $$P(\text{data} \mid 0.7) = 5(0.2401)(0.3) = 0.36015$$
+
+        $$P(\text{data} \mid 0.8) = 5(0.4096)(0.2) = 0.40960$$
+
+        **Part 2.** Multiply each likelihood by its prior:
+
+        $$0.2 \times 0.25920 = 0.051840, \qquad 0.5 \times 0.36015 = 0.180075, \qquad 0.3 \times 0.40960 = 0.122880$$
+
+        The three products add to $0.354795$. Dividing each by this total
+        gives the posterior:
+
+        | $\theta$ | 0.6 | 0.7 | 0.8 |
+        |---|---|---|---|
+        | Posterior | 0.1461 | 0.5075 | 0.3463 |
+
+        **Part 3.** The prior mean is
+        $0.6(0.2) + 0.7(0.5) + 0.8(0.3) = 0.12 + 0.35 + 0.24 = 0.71$. The
+        posterior mean is
+
+        $$0.6(0.1461) + 0.7(0.5075) + 0.8(0.3463) = 0.0877 + 0.3553 + 0.2771 \approx 0.720$$
+
+        The practice proportion is $4/5 = 0.8$. The posterior mean sits
+        between the prior mean and the practice proportion, and much closer
+        to the prior mean, because five throws are little evidence. The
+        candidate $0.8$ has the largest likelihood, yet $0.7$ keeps the
+        largest posterior probability, because the prior favoured it and the
+        likelihoods of $0.7$ and $0.8$ differ by a factor of only about $1.14$.
+
+    - title: "Fair or loaded die, and the chance of a six on the next roll"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [posterior, predictive-probability, bayes-table]
+      problem: |
+        A box holds a die that is either fair or loaded. A loaded die shows a
+        six with probability $\frac12$, and a fair one with probability
+        $\frac16$. From how such boxes are packed, the prior probability that
+        the die is loaded is $0.1$. You roll the die three times and get six,
+        six, and then a number that is not six.
+
+        1. Find the posterior probability that the die is loaded.
+        2. Find the probability that the fourth roll is a six.
+      answer: |
+        $P(\text{loaded} \mid \text{data}) = 3/8 = 0.375$, and the probability that the next roll is a six is $7/24 \approx 0.292$.
+      solution: |
+        Write $\theta$ for the probability of a six, so the candidates are
+        $\theta = \frac16$ (fair) and $\theta = \frac12$ (loaded), with prior
+        probabilities $0.9$ and $0.1$.
+
+        **Part 1.** The rolls are independent given the die, and the order
+        six, six, not-six is fixed, so the likelihood is $\theta^2(1-\theta)$:
+
+        $$P(\text{data} \mid \text{fair}) = \left(\tfrac16\right)^2 \cdot \tfrac56 = \frac{5}{216}, \qquad P(\text{data} \mid \text{loaded}) = \left(\tfrac12\right)^3 = \frac18$$
+
+        The products with the priors are
+
+        $$0.9 \times \frac{5}{216} = \frac{1}{48}, \qquad 0.1 \times \frac18 = \frac{1}{80}$$
+
+        and their total is $\frac{1}{48} + \frac{1}{80} = \frac{5 + 3}{240} = \frac{1}{30}$.
+        So
+
+        $$P(\text{loaded} \mid \text{data}) = \frac{1/80}{1/30} = \frac{3}{8} = 0.375, \qquad P(\text{fair} \mid \text{data}) = \frac58$$
+
+        **Part 2.** Condition on which die it is, using the posterior
+        probabilities, because the fourth roll comes after the data:
+
+        $$P(\text{six on roll 4} \mid \text{data}) = \frac58 \cdot \frac16 + \frac38 \cdot \frac12 = \frac{5}{48} + \frac{9}{48} = \frac{7}{24} \approx 0.292$$
+
+        This is the posterior mean of $\theta$. Two sixes in three rolls
+        raised the chance that the die is loaded from $0.1$ to $0.375$, and
+        the forecast for the next roll rose from the prior value
+        $0.9 \cdot \frac16 + 0.1 \cdot \frac12 = 0.2$ to about $0.292$. A
+        common slip is to answer $\frac12$ or $\frac16$, as if the die were
+        known.
+
+    - title: "Updating in two stages gives the same posterior as one stage"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [sequential-updating, bayes-table, posterior]
+      problem: |
+        A gardener thinks the germination probability $\theta$ of a seed
+        variety is $0.2$, $0.5$, or $0.8$, each with prior probability
+        $\frac13$. Seeds germinate independently given $\theta$.
+
+        1. On the first day she plants 3 seeds and 2 germinate. Find the
+           posterior.
+        2. On the second day she plants 3 more seeds and all 3 germinate.
+           Using the first posterior as the prior, find the updated
+           posterior.
+        3. Starting again from the original prior, update once with all the
+           data, 5 germinations in 6 seeds. Compare the result with part 2.
+      answer: |
+        After day one the posterior is $(0.112, 0.439, 0.449)$. After day two, and also from the single update with 5 of 6, it is $(0.003, 0.192, 0.805)$.
+      solution: |
+        **Part 1.** The likelihood of 2 germinations in 3 is
+        $3\theta^2(1-\theta)$, which is $0.096$, $0.375$, and $0.384$ for the
+        three candidates. Each prior is $\frac13$, so the products are
+        $0.032$, $0.125$, and $0.128$, with total $0.285$. The posterior is
+
+        $$\left(\frac{32}{285}, \frac{125}{285}, \frac{128}{285}\right) \approx (0.1123,\ 0.4386,\ 0.4491)$$
+
+        **Part 2.** The likelihood of 3 germinations in 3 is $\theta^3$,
+        which is $0.008$, $0.125$, and $0.512$. Multiply by the day-one
+        posterior. Working in units of $\frac{1}{285}$, the products are
+
+        $$32 \times 0.008 = 0.256, \qquad 125 \times 0.125 = 15.625, \qquad 128 \times 0.512 = 65.536$$
+
+        Their total is $81.417$, so the posterior is
+
+        $$\left(\frac{0.256}{81.417}, \frac{15.625}{81.417}, \frac{65.536}{81.417}\right) \approx (0.0031,\ 0.1919,\ 0.8049)$$
+
+        **Part 3.** The likelihood of 5 germinations in 6 is
+        $6\theta^5(1-\theta)$, which is $0.001536$, $0.09375$, and $0.393216$.
+        Times the prior $\frac13$, the products are $0.000512$, $0.03125$,
+        and $0.131072$. Multiplying all three by $500$ gives $0.256$,
+        $15.625$, and $65.536$, the same ratios as in part 2, so the
+        posterior is again $(0.0031, 0.1919, 0.8049)$.
+
+        The two routes agree because each multiplies the prior by
+        $\theta^5(1-\theta)$ times a constant, and constants cancel when you
+        rescale. Yesterday's posterior is the right prior for today, as long
+        as the seeds are independent given $\theta$. The posterior mean moved
+        from $0.601$ after day one to $0.741$ after day two.
+  homework:
+    - title: "Which of two defect rates a sample of ten points to"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [bayes-table, posterior, binomial-likelihood]
+      problem: |
+        A shop's supplier ships batches whose defect rate $\theta$ is either
+        $0.1$ or $0.2$. From past batches, the prior probabilities are $0.7$
+        for $0.1$ and $0.3$ for $0.2$. The owner tests 10 items from a
+        batch and finds 3 defective. Find the posterior probability of each
+        defect rate, and say which one is more probable after the test.
+      hint: "The likelihood is $\\binom{10}{3}\\theta^3(1-\\theta)^7$; multiply by each prior before you rescale."
+      answer: |
+        $P(0.1 \mid \text{data}) \approx 0.40$ and $P(0.2 \mid \text{data}) \approx 0.60$, so the higher rate becomes the more probable one.
+      solution: |
+        The likelihood of 3 defectives in 10 is $120\,\theta^3(1-\theta)^7$:
+
+        $$P(\text{data} \mid 0.1) = 120(0.001)(0.9^7) = 120(0.001)(0.47830) = 0.05740$$
+
+        $$P(\text{data} \mid 0.2) = 120(0.008)(0.8^7) = 120(0.008)(0.20972) = 0.20133$$
+
+        The products with the priors are $0.7 \times 0.05740 = 0.04018$ and
+        $0.3 \times 0.20133 = 0.06040$, with total $0.10058$. So
+
+        $$P(0.1 \mid \text{data}) = \frac{0.04018}{0.10058} \approx 0.40, \qquad P(0.2 \mid \text{data}) = \frac{0.06040}{0.10058} \approx 0.60$$
+
+        The prior favoured the lower rate by $0.7$ to $0.3$, but three
+        defectives in ten is about $3.5$ times as likely under $0.2$ as under
+        $0.1$, which is enough to reverse the order. The owner should not
+        treat $0.2$ as settled: a 40% chance remains on the lower rate.
+
+    - title: "Posterior mean of a coin's bias after two heads in three tosses"
+      type: nat
+      difficulty: 1
+      style: jee
+      topics: [posterior-mean, bayes-table]
+      problem: |
+        A coin's probability of heads $\theta$ is one of $0.25$, $0.5$, and
+        $0.75$, each with prior probability $\frac13$. The coin is tossed 3
+        times and shows 2 heads. Find the posterior mean of $\theta$, to
+        three decimal places.
+      numeric:
+        value: 0.575
+        tolerance: 0.0005
+      hint: "The equal priors and the factor $\\binom32$ cancel, so the posterior is proportional to $\\theta^2(1-\\theta)$."
+      answer: |
+        The posterior is $(0.15, 0.40, 0.45)$ and the posterior mean is $0.575$.
+      solution: |
+        With equal priors the posterior is proportional to the likelihood,
+        and the constant $\binom32 = 3$ cancels when you rescale. So compute
+        $\theta^2(1-\theta)$ for each candidate:
+
+        $$0.25^2 \times 0.75 = 0.046875, \qquad 0.5^2 \times 0.5 = 0.125, \qquad 0.75^2 \times 0.25 = 0.140625$$
+
+        The total is $0.3125$, so the posterior probabilities are
+        $0.046875/0.3125 = 0.15$, $0.125/0.3125 = 0.40$, and
+        $0.140625/0.3125 = 0.45$.
+
+        The posterior mean is
+
+        $$0.25(0.15) + 0.5(0.40) + 0.75(0.45) = 0.0375 + 0.2 + 0.3375 = 0.575$$
+
+        It lies between the prior mean $0.5$ and the proportion of heads
+        $2/3 \approx 0.667$.
+
+    - title: "What a zero prior does to a candidate the data favour"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [zero-prior, posterior]
+      problem: |
+        An analyst allows three candidates for a coin's probability of heads,
+        $\theta = 0.5$, $0.7$, and $0.9$, with prior probabilities $0.5$,
+        $0.5$, and $0$, because she is sure the coin is not that biased. The
+        coin then shows 10 heads in 10 tosses. Which statement is true?
+      choices:
+        - "The posterior probability of $\\theta = 0.9$ is the largest, because $0.9$ explains ten heads best."
+        - "The posterior mean of $\\theta$ is above $0.8$."
+        - "The posterior probability of $\\theta = 0.9$ is exactly 0."
+        - "The posterior probabilities of $0.5$ and $0.7$ are equal, because their priors are equal."
+      correct: [C]
+      hint: "Each posterior probability is proportional to prior times likelihood."
+      answer: |
+        C. A candidate with prior probability 0 keeps posterior probability 0, whatever the data.
+      solution: |
+        The likelihood of ten heads is $\theta^{10}$: $0.5^{10} = 0.000977$,
+        $0.7^{10} = 0.028248$, and $0.9^{10} = 0.348678$.
+
+        The products with the priors are $0.000488$, $0.014124$, and
+        $0 \times 0.348678 = 0$. Their total is $0.014612$, so the posterior
+        is about $0.033$ for $0.5$, $0.967$ for $0.7$, and exactly $0$ for
+        $0.9$. **C is correct.**
+
+        **A is wrong.** The value $0.9$ has by far the largest likelihood,
+        but multiplying by a prior of 0 gives 0.
+
+        **B is wrong.** The posterior mean is
+        $0.5(0.033) + 0.7(0.967) \approx 0.693$.
+
+        **D is wrong.** Equal priors leave the comparison to the
+        likelihoods, and $0.7$ explains ten heads about 29 times better than
+        $0.5$.
+
+        A dogmatic zero cannot be undone by any amount of data. A small prior
+        such as $0.05$ would let $0.9$ take most of the posterior after ten
+        heads.
+
+    - title: "The smallest 90% credible set for a conversion rate"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [credible-set, posterior-mean, credible-vs-confidence]
+      problem: |
+        An online shop models the probability $\theta$ that a visitor buys
+        something. After a week of data, its posterior over five candidate
+        values is as follows:
+
+        | $\theta$ | 1% | 2% | 3% | 4% | 5% |
+        |---|---|---|---|---|---|
+        | Posterior | 0.03 | 0.28 | 0.45 | 0.18 | 0.06 |
+
+        1. Find the smallest set of candidates whose posterior probability is
+           at least 90%, and its exact probability.
+        2. Find the posterior mean of $\theta$.
+        3. A manager writes: "There is a 91% probability that the
+           conversion rate is between 2% and 4%." Is this a correct reading
+           of your answer to part 1? Would the same sentence be correct about
+           a 91% confidence interval?
+      hint: "Add candidates in order of posterior probability, largest first, until the total reaches 0.90."
+      answer: |
+        The set $\{2\%, 3\%, 4\%\}$ has probability $0.91$, and the posterior mean is $2.96\%$. The manager's sentence is a correct reading of a credible set, and it is not a correct reading of a confidence interval.
+      solution: |
+        **Part 1.** Sort the candidates by posterior probability: $3\%$
+        ($0.45$), $2\%$ ($0.28$), $4\%$ ($0.18$), $5\%$ ($0.06$), $1\%$
+        ($0.03$). The running totals are $0.45$, $0.73$, and $0.91$. Three
+        candidates reach $0.90$, and no set of two does, because the two
+        largest give only $0.73$. The smallest 90% credible set is
+        $\{2\%, 3\%, 4\%\}$, with probability $0.91$.
+
+        **Part 2.** The posterior mean is
+
+        $$0.01(0.03) + 0.02(0.28) + 0.03(0.45) + 0.04(0.18) + 0.05(0.06)$$
+
+        $$= 0.0003 + 0.0056 + 0.0135 + 0.0072 + 0.0030 = 0.0296$$
+
+        that is, $2.96\%$.
+
+        **Part 3.** Yes for the credible set. The posterior is a probability
+        distribution for $\theta$ given the data and the prior, so "the
+        probability that $\theta$ is 2%, 3%, or 4% is 0.91" is a direct
+        reading of it. The sentence depends on the prior the shop chose, and
+        the report should say which prior that was.
+
+        No for a confidence interval. Its 91% describes how often the method
+        catches the true value across repeated weeks of data, not the chance
+        that this week's interval holds it.
+
+    - title: "Two students with different priors and the same data"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [prior-sensitivity, likelihood, posterior]
+      problem: |
+        Asha and Ben both model a spinner's probability $\theta$ of landing
+        on red as either $0.3$ or $0.6$. Asha's prior gives each value
+        probability $0.5$. Ben's prior gives $0.3$ probability $0.9$ and
+        $0.6$ probability $0.1$. They watch the same 10 spins, of which 7
+        land on red. Select all that apply.
+      choices:
+        - "Asha and Ben use the same likelihood for each candidate."
+        - "After the 10 spins, Ben's posterior probability of $\\theta = 0.6$ is below $0.5$."
+        - "If instead they had watched 100 spins with 70 reds, both posterior probabilities of $\\theta = 0.6$ would exceed $0.999$."
+        - "Asha's posterior mean of $\\theta$ after the 10 spins is $0.7$."
+      correct: [A, C]
+      hint: "Find the ratio of the two likelihoods first; it is the same for both students."
+      answer: |
+        A and C.
+      solution: |
+        The likelihood of 7 reds in 10 is $\binom{10}{7}\theta^7(1-\theta)^3$.
+        The binomial coefficient cancels in any comparison, and the ratio of
+        likelihoods is
+
+        $$\frac{0.6^7 \times 0.4^3}{0.3^7 \times 0.7^3} = 2^7 \times \left(\frac{0.4}{0.7}\right)^3 = 128 \times 0.18659 = 23.88$$
+
+        **A is correct.** The likelihood depends only on the data and the
+        candidate, not on anyone's prior.
+
+        **B is wrong.** Ben's prior products are in the ratio
+        $0.1 \times 23.88 : 0.9 \times 1 = 2.388 : 0.9$, so his posterior
+        probability of $0.6$ is $2.388/3.288 = 0.726$. Asha's is
+        $23.88/24.88 = 0.960$.
+
+        **C is correct.** With 70 reds in 100 the likelihood ratio is
+        $23.88^{10}$, about $6 \times 10^{13}$. Even Ben's prior odds of
+        $1/9$ leave a posterior probability for $0.3$ of about
+        $9/(6 \times 10^{13})$, far below $0.001$.
+
+        **D is wrong.** Asha's posterior mean is
+        $0.3(0.040) + 0.6(0.960) \approx 0.588$. It cannot exceed $0.6$,
+        the largest candidate, and $0.7$ is the sample proportion, not the
+        posterior mean.
+
+        Different priors give different posteriors from small samples, and
+        enough data brings them together.
+  practice:
+    - title: "Naming the likelihood in a scout's updated belief"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [prior, likelihood, posterior]
+      problem: |
+        Before a trial match, a football scout thinks there is a 30% chance
+        that a young player has genuine talent. A player with genuine talent
+        performs as well as this player did with probability $0.8$, and a
+        player without it does so with probability $0.28$. After the match
+        the scout's belief that the player has genuine talent is about 55%.
+        Which number is the likelihood of the observed performance under the
+        candidate "genuine talent"?
+      choices:
+        - "$0.3$"
+        - "$0.8$"
+        - "$0.55$"
+        - "$0.24$"
+      correct: [B]
+      hint: "The likelihood is the probability of the data, assuming a particular candidate is true."
+      answer: |
+        B. The likelihood is $P(\text{performance} \mid \text{talent}) = 0.8$.
+      solution: |
+        The unknown here has two candidate values, "talent" and "no talent".
+        The **prior** is the belief before the match, $0.3$. The
+        **likelihood** under "talent" is the probability of the observed
+        performance if the player has talent, $0.8$. The **posterior** is the
+        updated belief:
+
+        $$P(\text{talent} \mid \text{performance}) = \frac{0.3 \times 0.8}{0.3 \times 0.8 + 0.7 \times 0.28} = \frac{0.24}{0.24 + 0.196} = \frac{0.24}{0.436} \approx 0.55$$
+
+        The value $0.24$ is the product of prior and likelihood, the
+        numerator before rescaling, and $0.55$ is the posterior. Confusing the
+        likelihood, a probability of the data, with the posterior, a
+        probability of the candidate, is the most common error in this
+        chapter.
+
+    - title: "Which of two bags a run of draws came from"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [bayes-table, posterior]
+      problem: |
+        A bag is equally likely to be of type A or type B. In a type A bag
+        the chance of drawing a red ball is $\frac34$, and in a type B bag it
+        is $\frac14$. Three balls are drawn with replacement, and they are
+        red, red, and blue, in that order. Find the posterior probability
+        that the bag is of type A, to two decimal places.
+      numeric:
+        value: 0.75
+        tolerance: 0.005
+      hint: "The unknown is the bag's chance of red, which is either $3/4$ or $1/4$."
+      answer: |
+        $P(\text{A} \mid \text{data}) = \frac{9/64}{9/64 + 3/64} = 0.75$.
+      solution: |
+        The unknown $\theta$, the chance of red, is $\frac34$ for type A and
+        $\frac14$ for type B, each with prior $\frac12$. The draws are
+        independent given the bag, so
+
+        $$P(\text{data} \mid \text{A}) = \left(\tfrac34\right)^2 \cdot \tfrac14 = \frac{9}{64}, \qquad P(\text{data} \mid \text{B}) = \left(\tfrac14\right)^2 \cdot \tfrac34 = \frac{3}{64}$$
+
+        The equal priors cancel, so
+
+        $$P(\text{A} \mid \text{data}) = \frac{9/64}{9/64 + 3/64} = \frac{9}{12} = 0.75$$
+
+        Two reds and a blue is three times as likely from a type A bag, which
+        turns prior odds of $1 : 1$ into posterior odds of $3 : 1$.
+
+    - title: "Posterior mean with four candidates and a matching prior"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [posterior-mean, bayes-table]
+      problem: |
+        A rare-plant survey models the probability $\theta$ that a sampled
+        plot contains the plant. The candidates are $0.1$, $0.2$, $0.3$, and
+        $0.4$, with prior probabilities $0.1$, $0.2$, $0.3$, and $0.4$. Of 3
+        plots sampled, 1 contains the plant. Find the posterior mean of
+        $\theta$, to three decimal places.
+      numeric:
+        value: 0.312
+        tolerance: 0.0005
+      hint: "Multiply each prior by the likelihood $3\\theta(1-\\theta)^2$, then divide by the total of the products."
+      answer: |
+        The posterior is about $(0.060, 0.189, 0.326, 0.425)$, and the posterior mean is about $0.312$.
+      solution: |
+        The likelihood of 1 success in 3 is $3\theta(1-\theta)^2$:
+
+        | $\theta$ | 0.1 | 0.2 | 0.3 | 0.4 |
+        |---|---|---|---|---|
+        | Likelihood | 0.243 | 0.384 | 0.441 | 0.432 |
+        | Prior $\times$ likelihood | 0.0243 | 0.0768 | 0.1323 | 0.1728 |
+
+        The products add to $0.4062$. The posterior mean is the sum of
+        $\theta$ times each product, divided by that total:
+
+        $$\frac{0.1(0.0243) + 0.2(0.0768) + 0.3(0.1323) + 0.4(0.1728)}{0.4062} = \frac{0.00243 + 0.01536 + 0.03969 + 0.06912}{0.4062} = \frac{0.1266}{0.4062} = 0.31167$$
+
+        To three decimal places it is $0.312$. The prior mean is
+        $0.01 + 0.04 + 0.09 + 0.16 = 0.30$ and the sample proportion is
+        $1/3$, so the posterior mean sits between them.
+
+    - title: "Recovering a lost prior from the posterior"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [bayes-table, prior, sequential-updating]
+      problem: |
+        A student modelled a coin's probability of heads $\theta$ as $0.2$,
+        $0.5$, or $0.8$. She tossed it once, saw heads, and wrote down this
+        table, but her prior column has been torn off:
+
+        | $\theta$ | 0.2 | 0.5 | 0.8 |
+        |---|---|---|---|
+        | Likelihood of one head | 0.2 | 0.5 | 0.8 |
+        | Posterior | 0.1 | 0.5 | 0.4 |
+
+        1. Find her prior.
+        2. She tosses the coin a second time and gets tails. Find her
+           posterior after both tosses.
+      hint: "The posterior is proportional to prior times likelihood, so the prior is proportional to posterior divided by likelihood."
+      answer: |
+        The prior was $(0.25, 0.5, 0.25)$. After tails, the posterior is about $(0.195, 0.610, 0.195)$.
+      solution: |
+        **Part 1.** Bayes' theorem says posterior $= c \times$ prior
+        $\times$ likelihood for one constant $c$. So the prior is
+        proportional to posterior $\div$ likelihood:
+
+        $$\frac{0.1}{0.2} = 0.5, \qquad \frac{0.5}{0.5} = 1, \qquad \frac{0.4}{0.8} = 0.5$$
+
+        These add to 2, so the prior was $(0.25, 0.5, 0.25)$. Check: the
+        products $0.25 \times 0.2 = 0.05$, $0.5 \times 0.5 = 0.25$, and
+        $0.25 \times 0.8 = 0.2$ add to $0.5$, and dividing gives
+        $(0.1, 0.5, 0.4)$.
+
+        **Part 2.** Use the posterior after the first toss as the prior. The
+        likelihood of tails is $1 - \theta$: $0.8$, $0.5$, and $0.2$. The
+        products are
+
+        $$0.1 \times 0.8 = 0.08, \qquad 0.5 \times 0.5 = 0.25, \qquad 0.4 \times 0.2 = 0.08$$
+
+        with total $0.41$. The posterior is
+        $(0.08/0.41,\ 0.25/0.41,\ 0.08/0.41) \approx (0.195, 0.610, 0.195)$.
+
+        One head and one tail are equally likely under $0.2$ and $0.8$, and
+        the prior was symmetric, so the posterior is symmetric again and its
+        mean returns to $0.5$. The reverse calculation works only when every
+        likelihood is positive; a candidate with likelihood 0 has posterior 0
+        whatever its prior was, so its prior cannot be recovered.
+
+    - title: "Find the error in dividing by the total likelihood"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [bayes-table, prior, posterior]
+      problem: |
+        A coin's probability of heads is $\theta = 0.4$ or $\theta = 0.6$,
+        with prior probabilities $0.8$ and $0.2$. The coin shows 3 heads in 4
+        tosses. A student writes:
+
+        > The likelihoods are $4(0.4)^3(0.6) = 0.1536$ and
+        > $4(0.6)^3(0.4) = 0.3456$. Their total is $0.4992$, so the posterior
+        > is $0.1536/0.4992 = 0.308$ for $0.4$ and $0.692$ for $0.6$. The
+        > prior does not matter once you have data.
+
+        Find the error and give the correct posterior.
+      hint: "Look at what the student divided by, and at where the prior entered."
+      answer: |
+        The student left out the prior. The correct posterior is $0.64$ for $\theta = 0.4$ and $0.36$ for $\theta = 0.6$.
+      solution: |
+        The likelihoods are right. The error is the next step: the student
+        rescaled the likelihoods themselves, which is the posterior only
+        under an equal prior. Bayes' theorem multiplies each likelihood by
+        its prior first:
+
+        $$0.8 \times 0.1536 = 0.12288, \qquad 0.2 \times 0.3456 = 0.06912$$
+
+        The total is $0.192$, so
+
+        $$P(0.4 \mid \text{data}) = \frac{0.12288}{0.192} = 0.64, \qquad P(0.6 \mid \text{data}) = \frac{0.06912}{0.192} = 0.36$$
+
+        The data favour $0.6$ by a factor of $2.25$, but the prior favoured
+        $0.4$ by a factor of 4, so $0.4$ stays the more probable value. The
+        claim that the prior does not matter is true only when the sample is
+        large enough for the likelihood ratio to swamp the prior, and four
+        tosses is not.
+
+    - title: "How doubling the data changes a two-candidate posterior"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [posterior, likelihood, sample-size]
+      problem: |
+        A coin's probability of heads is $0.4$ or $0.6$, each with prior
+        probability $\frac12$. After 10 tosses with 6 heads, the posterior
+        probability of $0.6$ is $0.692$. Suppose instead there had been 20
+        tosses with 12 heads. What is the posterior probability of $0.6$?
+      choices:
+        - "$0.692$"
+        - "$0.600$"
+        - "$0.818$"
+        - "$0.835$"
+      correct: [D]
+      hint: "Write the ratio of the two likelihoods as a power of $1.5$."
+      answer: |
+        D. The likelihood ratio is $1.5^4 = 5.0625$, so the posterior probability is $5.0625/6.0625 \approx 0.835$.
+      solution: |
+        For $x$ heads in $n$ tosses, the ratio of likelihoods is
+
+        $$\frac{0.6^x\,0.4^{n-x}}{0.4^x\,0.6^{n-x}} = 1.5^{x - (n - x)} = 1.5^{2x - n}$$
+
+        With 6 heads in 10 it is $1.5^2 = 2.25$, which gives
+        $2.25/3.25 = 0.692$. With 12 heads in 20 it is $1.5^4 = 5.0625$.
+        The priors are equal, so
+
+        $$P(0.6 \mid \text{data}) = \frac{5.0625}{1 + 5.0625} = 0.835$$
+
+        Choice A ignores the extra data. Choice B is the sample proportion,
+        which is not a posterior probability at all. Choice C doubles the
+        posterior odds to $4.5$, but doubling the data squares the likelihood
+        ratio instead of doubling it. With 60 heads in 100 the ratio is
+        $1.5^{20} \approx 3325$ and the posterior is $0.9997$.
+
+    - title: "A strong prior against a small and a large sample"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [posterior, prior-sensitivity, sample-size]
+      problem: |
+        A factory's pass rate $\theta$ for a test is either $0.5$ or $0.8$. An
+        engineer's prior gives $0.5$ probability $0.9$ and $0.8$ probability
+        $0.1$.
+
+        1. In a sample of 5 items, 4 pass. Find the posterior probability of
+           $\theta = 0.8$.
+        2. In a sample of 50 items, 40 pass. Find the posterior probability
+           of $\theta = 0.8$.
+        3. The sample proportion is $0.8$ in both cases. Explain why the two
+           posteriors differ so much.
+      hint: "The ratio of likelihoods for 40 of 50 is the ratio for 4 of 5 raised to the tenth power."
+      answer: |
+        About $0.226$ after 4 of 5, and about $0.9994$ after 40 of 50.
+      solution: |
+        **Part 1.** The ratio of likelihoods of $0.8$ to $0.5$ for 4 passes
+        in 5 is
+
+        $$\frac{0.8^4 \times 0.2}{0.5^4 \times 0.5} = \frac{0.08192}{0.03125} = 2.6214$$
+
+        The prior odds for $0.8$ are $0.1 : 0.9 = 1/9$, so the posterior odds
+        are $2.6214/9 = 0.2913$, and
+
+        $$P(0.8 \mid \text{data}) = \frac{0.2913}{1.2913} \approx 0.226$$
+
+        **Part 2.** The binomial coefficients cancel, and the ratio for 40 in
+        50 is $2.6214^{10} \approx 15{,}300$. The posterior odds are about
+        $15{,}300/9 \approx 1700$, so $P(0.8 \mid \text{data}) \approx 0.9994$.
+
+        **Part 3.** The same proportion carries ten times as much evidence in
+        the larger sample, because the likelihood ratio multiplies once for
+        every item. Five items cannot overcome prior odds of $9 : 1$, and
+        fifty can. With enough data the likelihood dominates the prior, and
+        with little data the prior still has a real say.
+
+    - title: "Reading a credible interval correctly"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [credible-set, credible-vs-confidence]
+      problem: |
+        A health survey reports that, given its data and its stated prior,
+        the 95% credible interval for the proportion $\theta$ of adults who
+        exercise weekly is $0.41$ to $0.49$. Which sentence is a correct
+        reading of this interval?
+      choices:
+        - "If the survey were repeated many times, 95% of the intervals built this way would contain $\\theta$."
+        - "Given the data and the prior, there is a 95% probability that $\\theta$ lies between $0.41$ and $0.49$."
+        - "95% of the adults surveyed had exercise rates between $0.41$ and $0.49$."
+        - "The value of $\\theta$ varies between surveys, and 95% of the time it falls between $0.41$ and $0.49$."
+      correct: [B]
+      hint: "A credible interval is read off the posterior distribution of $\\theta$."
+      answer: |
+        B. A credible interval is a probability statement about $\theta$, given the data and the prior.
+      solution: |
+        The posterior is a probability distribution for $\theta$ given the
+        data, and the credible interval holds 95% of it. So "given the data
+        and the prior, the probability that $\theta$ is in $[0.41, 0.49]$
+        is 95%" is exactly what it says. **B is correct.**
+
+        A describes a confidence interval: a promise about the method across
+        repeated surveys. A credible interval makes no such promise in
+        general.
+
+        C confuses the parameter with the data. Each adult either exercises
+        weekly or does not, and $\theta$ is a proportion of the population.
+
+        D treats $\theta$ as changing from survey to survey. The proportion
+        is one fixed number; the uncertainty is in what you know about it.
+
+    - title: "Chance that a penalty taker scores the next kick"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [predictive-probability, posterior-mean]
+      problem: |
+        A coach believes a penalty taker's scoring probability $\theta$ is
+        either $0.9$ or $0.6$, each with prior probability $\frac12$. The
+        player scores both of two practice penalties. Given this, find the
+        probability that the player scores the next penalty, to three decimal
+        places.
+      numeric:
+        value: 0.808
+        tolerance: 0.0005
+      hint: "Find the posterior first, then use the theorem of total probability over the two candidates."
+      answer: |
+        The posterior is about $(0.692, 0.308)$ for $0.9$ and $0.6$, and the probability of scoring next is about $0.808$.
+      solution: |
+        The likelihood of 2 goals in 2 is $\theta^2$: $0.9^2 = 0.81$ and
+        $0.6^2 = 0.36$. The equal priors cancel, so
+
+        $$P(0.9 \mid \text{data}) = \frac{0.81}{0.81 + 0.36} = \frac{0.81}{1.17} = 0.6923, \qquad P(0.6 \mid \text{data}) = 0.3077$$
+
+        The next kick is independent of the first two given $\theta$, so by
+        total probability over the two candidates
+
+        $$P(\text{score next} \mid \text{data}) = 0.9(0.6923) + 0.6(0.3077) = \frac{0.9 \times 0.81 + 0.6 \times 0.36}{1.17} = \frac{0.729 + 0.216}{1.17} = \frac{0.945}{1.17} = 0.8077$$
+
+        To three decimal places it is $0.808$. This is the posterior mean of
+        $\theta$. Before the practice the forecast was $0.75$, the prior
+        mean. Answering $0.9$ treats the player's ability as settled by two
+        kicks, which it is not.
+
+    - title: "Consecutive heads needed to suspect a two-headed coin"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [posterior, sequential-updating]
+      problem: |
+        A magician's bag holds 100 coins, of which 1 is two-headed and 99 are
+        fair. You pick a coin at random and toss it repeatedly, and every
+        toss shows heads. What is the smallest number of heads in a row after
+        which the posterior probability that the coin is two-headed exceeds
+        $0.95$? Enter a whole number.
+      numeric:
+        value: 11
+        tolerance: 0
+      hint: "After $n$ heads the likelihoods are $1$ and $(1/2)^n$."
+      answer: |
+        11 heads. After 10 the posterior probability is about $0.912$, and after 11 it is about $0.954$.
+      solution: |
+        The candidates are $\theta = 1$ (two-headed) with prior $0.01$ and
+        $\theta = \frac12$ (fair) with prior $0.99$. After $n$ heads in a row
+        the likelihoods are $1$ and $2^{-n}$, so
+
+        $$P(\text{two-headed} \mid n \text{ heads}) = \frac{0.01}{0.01 + 0.99 \times 2^{-n}}$$
+
+        This exceeds $0.95$ when $0.01 \times 0.05 > 0.95 \times 0.99 \times 2^{-n}$,
+        that is when
+
+        $$2^n > \frac{0.95 \times 0.99}{0.01 \times 0.05} = 1881$$
+
+        Since $2^{10} = 1024$ and $2^{11} = 2048$, the smallest $n$ is 11.
+        Checking: $n = 10$ gives $0.01/(0.01 + 0.99/1024) = 0.912$, and
+        $n = 11$ gives $0.01/(0.01 + 0.99/2048) = 0.954$.
+
+        A single tail would drop the posterior probability of the two-headed
+        coin to exactly 0, because its likelihood of a tail is 0.
+
+    - title: "True statements about any three-candidate posterior"
+      type: msq
+      difficulty: 3
+      style: isc
+      topics: [posterior, posterior-mean, zero-prior]
+      problem: |
+        A Bayes table has candidate values for a probability $\theta$, a
+        prior over them, and binomial data with $x$ successes in $n$ trials.
+        Select all statements that are true for every such table.
+      choices:
+        - "Two candidates with the same likelihood have the same posterior probability."
+        - "The posterior mean lies between the smallest and the largest candidate value."
+        - "The posterior mean lies between the prior mean and the sample proportion $x/n$."
+        - "A candidate with prior probability 0 has posterior probability 0."
+      correct: [B, D]
+      hint: "Look for a counterexample to C with a prior that puts most of its weight on two extreme candidates."
+      answer: |
+        B and D.
+      solution: |
+        **D is true.** The posterior is proportional to prior times
+        likelihood, and 0 times anything is 0.
+
+        **A is false.** Equal likelihoods keep the ratio of the priors. With
+        priors $0.7$ and $0.3$ and equal likelihoods, the posteriors stay in
+        the ratio $7 : 3$.
+
+        **B is true.** The posterior mean is a weighted average of the
+        candidate values with weights that are positive or zero and add to 1,
+        so it cannot fall outside their range.
+
+        **C is false.** Take candidates $0.1$, $0.5$, and $0.9$ with priors
+        $0.45$, $0.1$, and $0.45$, so the prior mean is $0.5$, and data of 3
+        successes in 5 trials, so $x/n = 0.6$. Up to the constant
+        $\binom53$, the likelihoods $\theta^3(1-\theta)^2$ are $0.00081$,
+        $0.03125$, and $0.00729$. The products with the priors are
+        $0.0003645$, $0.003125$, and $0.0032805$, with total $0.00677$, so
+        the posterior is about $(0.054, 0.462, 0.485)$. The posterior mean is
+
+        $$0.1(0.054) + 0.5(0.462) + 0.9(0.485) \approx 0.672$$
+
+        which is above both $0.5$ and $0.6$. The data ruled out $0.1$ far
+        more strongly than $0.9$, so the posterior moved past the sample
+        proportion. The compromise picture holds for the continuous beta
+        prior of the next tier, not for every discrete table.
+
+    - title: "Two data sets with the same success rate"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [bayes-table, posterior, sample-size]
+      problem: |
+        A coach models a player's penalty-success probability $\theta$ as
+        $0.4$, $0.5$, or $0.6$, each equally likely. Two practice sessions
+        are recorded as separate data sets, each starting from this prior.
+
+        | Session | Penalties | Scored |
+        |---|---|---|
+        | A | 2 | 1 |
+        | B | 6 | 3 |
+
+        1. Draw up the Bayes table for each session.
+        2. Both sessions had a 50% success rate. Which posterior puts more
+           probability on $\theta = 0.5$, and why?
+        3. Find the posterior mean of $\theta$ after each session.
+      hint: "With an equal prior, the posterior is the likelihood renormalised. A larger sample is more informative even when $x/n$ is the same."
+      answer: |
+        Session A posterior is about $0.329$, $0.342$, $0.329$; session B is about $0.319$, $0.361$, $0.319$. Session B puts more probability on $0.5$ because six penalties carry more information than two. Both posterior means are $0.5$.
+      solution: |
+        The prior is $\frac13$ on each candidate, so the posterior is the
+        likelihood renormalised.
+
+        **Session A.** One success in two has likelihood $2\theta(1-\theta)$:
+
+        | $\theta$ | 0.4 | 0.5 | 0.6 |
+        |---|---|---|---|
+        | Likelihood | 0.48 | 0.50 | 0.48 |
+        | Prior $\times$ likelihood | 0.16 | 0.1667 | 0.16 |
+        | Posterior | 0.329 | 0.342 | 0.329 |
+
+        The products add to $0.4867$.
+
+        **Session B.** Three successes in six have likelihood
+        $\binom{6}{3}\theta^3(1-\theta)^3 = 20\theta^3(1-\theta)^3$:
+
+        | $\theta$ | 0.4 | 0.5 | 0.6 |
+        |---|---|---|---|
+        | Likelihood | 0.27648 | 0.3125 | 0.27648 |
+        | Prior $\times$ likelihood | 0.09216 | 0.10417 | 0.09216 |
+        | Posterior | 0.319 | 0.361 | 0.319 |
+
+        The products add to $0.2885$.
+
+        Session B puts posterior probability $0.361$ on $0.5$, against
+        $0.342$ after session A. The sample proportion is $1/2$ in both
+        sessions, but six independent kicks move more mass onto the
+        matching candidate than two kicks do.
+
+        By symmetry around $0.5$, both posterior means equal $0.5$. The
+        larger sample changes how concentrated the posterior is, not where
+        it is centred.
+
+    - title: "Find the error in reading a likelihood as a posterior"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [likelihood, posterior]
+      problem: |
+        A striker's chance $\theta$ of scoring from a free kick is either
+        $0.3$ or $0.6$, each with prior probability $\frac12$. She scores
+        both of her 2 free kicks in a match. A commentator says: "If her
+        rate were $0.6$, two goals would have probability $0.36$. So there is
+        a 36% chance her rate is $0.6$." Find the error, and give the correct
+        posterior probability that $\theta = 0.6$.
+      hint: "The number $0.36$ is a probability of the data, given a candidate."
+      answer: |
+        The commentator read the likelihood $P(\text{data} \mid 0.6) = 0.36$ as a posterior probability. The correct value is $P(0.6 \mid \text{data}) = 0.8$.
+      solution: |
+        The number $0.36 = 0.6^2$ is the likelihood: the probability of two
+        goals if the rate is $0.6$. The question asks for the reverse
+        conditional probability, of the rate given the goals.
+
+        The likelihoods are $0.3^2 = 0.09$ and $0.6^2 = 0.36$. The products
+        with the priors are $0.045$ and $0.18$, with total $0.225$, so
+
+        $$P(0.6 \mid \text{data}) = \frac{0.18}{0.225} = 0.8$$
+
+        The likelihoods of the two candidates need not add to 1, and here
+        they add to $0.45$. The posterior probabilities always add to 1,
+        which is one way to spot the confusion.
+
+    - title: "Three analysts, three priors, one data set"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [prior-sensitivity, bayes-table, posterior]
+      problem: |
+        A city tests whether a bus route runs late with probability $\theta = 0.1$
+        or $\theta = 0.3$. Three analysts hold these priors:
+
+        | Analyst | $P(\theta = 0.1)$ | $P(\theta = 0.3)$ |
+        |---|---|---|
+        | Asha | 0.5 | 0.5 |
+        | Bilal | 0.8 | 0.2 |
+        | Chen | 0.2 | 0.8 |
+
+        In 10 observed trips, 2 run late.
+
+        1. Find each analyst's posterior probability that $\theta = 0.3$.
+        2. Which part of the calculation is the same for all three?
+        3. Is any analyst wrong?
+      hint: "Compute the two likelihoods once, then reuse them with each prior."
+      answer: |
+        The posterior probabilities of $\theta = 0.3$ are about $0.547$ (Asha), $0.232$ (Bilal), and $0.828$ (Chen). The likelihoods are shared, and none of the three is wrong given their stated prior.
+      solution: |
+        **Part 1.** The likelihood of 2 late trips in 10 is
+        $45\,\theta^2(1-\theta)^8$:
+
+        $$P(\text{data} \mid 0.1) = 45(0.01)(0.43047) = 0.19371, \qquad P(\text{data} \mid 0.3) = 45(0.09)(0.05765) = 0.23347$$
+
+        For each analyst, multiply by the priors and rescale:
+
+        | Analyst | Products | Total | $P(0.3 \mid \text{data})$ |
+        |---|---|---|---|
+        | Asha | 0.09686, 0.11674 | 0.21359 | 0.547 |
+        | Bilal | 0.15497, 0.04669 | 0.20166 | 0.232 |
+        | Chen | 0.03874, 0.18678 | 0.22552 | 0.828 |
+
+        **Part 2.** The likelihoods, and so their ratio
+        $0.23347/0.19371 = 1.205$, are the same for everyone. Two late trips
+        in ten fits $0.3$ only about 1.2 times better than $0.1$, which is
+        weak evidence, so each posterior stays close to its prior.
+
+        **Part 3.** None is wrong. Each posterior is correct for the prior
+        it started from. The disagreement shows that ten trips cannot settle
+        the question, and the city should report the posterior together with
+        the prior that produced it, or collect more data until the priors
+        stop mattering.
+
+    - title: "A posterior mean on a grid of eleven candidates"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [posterior-mean, bayes-table]
+      problem: |
+        A prototype sensor's success probability $\theta$ is given eleven candidate
+        values, $0, 0.1, 0.2, \dots, 1$, each with prior probability
+        $\frac{1}{11}$. The sensor is tried twice and succeeds both times.
+        Find the posterior mean of $\theta$, to three decimal places. You may
+        use $\sum_{k=0}^{10} k^2 = 385$ and $\sum_{k=0}^{10} k^3 = 3025$.
+      numeric:
+        value: 0.786
+        tolerance: 0.0005
+      hint: "With equal priors the posterior is proportional to $\\theta^2$."
+      answer: |
+        The posterior mean is $\frac{3.025}{3.85} = \frac{11}{14} \approx 0.786$, and $\theta = 0$ has posterior probability 0.
+      solution: |
+        The likelihood of 2 successes in 2 trials is $\theta^2$, and the
+        equal priors cancel, so $P(\theta_k \mid \text{data}) \propto \theta_k^2$
+        with $\theta_k = k/10$.
+
+        The normalising total is
+        $\sum_k (k/10)^2 = 385/100 = 3.85$. The posterior mean is
+
+        $$\frac{\sum_k \theta_k \cdot \theta_k^2}{\sum_k \theta_k^2} = \frac{3025/1000}{385/100} = \frac{3.025}{3.85} = \frac{11}{14} \approx 0.7857$$
+
+        To three decimal places it is $0.786$.
+
+        The candidate $\theta = 0$ has posterior probability 0. Here it is
+        the data, not the prior, that rule it out: a sensor that never
+        succeeds could not have succeeded twice. The candidate $\theta = 1$
+        has the largest posterior probability, $1/3.85 \approx 0.26$, yet the
+        posterior mean is well below 1, because the posterior spreads over
+        many values.
+
+    - title: "Chance of two more heads from a coin that may be two-headed"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [predictive-probability, posterior]
+      problem: |
+        A coin is either fair or two-headed, each with prior probability
+        $\frac12$. It is tossed once and shows heads. Given this, what is the
+        probability that the next two tosses both show heads?
+      choices:
+        - "$\\frac{25}{36}$"
+        - "$\\frac56$"
+        - "$\\frac34$"
+        - "$\\frac23$"
+      correct: [C]
+      hint: "Condition on which coin it is before squaring anything."
+      answer: |
+        C. $P = \frac13 \cdot \frac14 + \frac23 \cdot 1 = \frac34$.
+      solution: |
+        The likelihood of one head is $\frac12$ for the fair coin and $1$ for
+        the two-headed coin. With equal priors,
+
+        $$P(\text{fair} \mid H) = \frac{1/2}{1/2 + 1} = \frac13, \qquad P(\text{two-headed} \mid H) = \frac23$$
+
+        Given the coin, the next two tosses are independent, so their chance
+        of both being heads is $\frac14$ for the fair coin and $1$ for the
+        two-headed one. By total probability,
+
+        $$P(HH \text{ next} \mid H) = \frac13 \cdot \frac14 + \frac23 \cdot 1 = \frac{1}{12} + \frac{8}{12} = \frac34$$
+
+        Choice A squares the posterior mean,
+        $\left(\frac13 \cdot \frac12 + \frac23\right)^2 = \left(\frac56\right)^2 = \frac{25}{36}$.
+        That treats the two future tosses as independent, but they are not:
+        both depend on the same unknown coin, and a head on the first raises
+        the chance of a head on the second. Choice B is the chance of one more
+        head, and choice D is the posterior probability of the two-headed
+        coin.
+
+    - title: "Find the error when the true value is not on the list"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [model-choice, posterior, likelihood]
+      problem: |
+        An analyst allows only two candidates for a coin's probability of
+        heads, $0.2$ and $0.4$, each with prior probability $\frac12$. The coin
+        shows 9 heads in 10 tosses. She computes a posterior probability of
+        $0.997$ for $\theta = 0.4$ and concludes: "We can be 99.7% sure that
+        the coin's bias is $0.4$." Check her posterior, and explain what is
+        wrong with her conclusion.
+      hint: "Compare the likelihood of the data under $0.4$ with the likelihood under $0.9$, a value she left out."
+      answer: |
+        Her posterior of $0.997$ is correct arithmetic, but the conclusion is wrong: the model left out every value near $0.9$, and the data are about 250 times less likely under $0.4$ than under $0.9$.
+      solution: |
+        The likelihood of 9 heads in 10 is $10\,\theta^9(1-\theta)$:
+
+        $$P(\text{data} \mid 0.2) = 10(0.2^9)(0.8) = 0.0000041, \qquad P(\text{data} \mid 0.4) = 10(0.4^9)(0.6) = 0.00157$$
+
+        The ratio is $2^9 \times 0.6/0.8 = 384$, so with equal priors
+        $P(0.4 \mid \text{data}) = 384/385 = 0.997$. The arithmetic is right.
+
+        The conclusion is not. The posterior only shares belief among the
+        candidates she allowed, so $0.997$ means "$0.4$ is far more plausible
+        than $0.2$", not "the bias is $0.4$". Both candidates explain the data
+        badly: $P(\text{data} \mid 0.4) = 0.00157$, while under $\theta = 0.9$
+        the probability of 9 heads in 10 would be
+        $10(0.9^9)(0.1) = 0.387$, about 250 times larger. A very small
+        likelihood for the winning candidate is a sign that the list of
+        candidates is wrong. The fix is to widen the list, for example to
+        $0.1, 0.2, \dots, 0.9$, before trusting any posterior probability.
+
+    - title: "Updating a vaccine success rate with a second trial"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sequential-updating, posterior]
+      problem: |
+        A research team models a vaccine's success probability $\theta$ as
+        $0.5$, $0.7$, or $0.9$. After a first trial their posterior is
+        $0.1$, $0.3$, and $0.6$. In a second, independent trial, 4 of 5
+        patients respond. Using the first posterior as the prior, find the
+        posterior probability that $\theta = 0.9$, to three decimal places.
+      numeric:
+        value: 0.614
+        tolerance: 0.0005
+      hint: "The likelihood of 4 successes in 5 is $5\\theta^4(1-\\theta)$."
+      answer: |
+        The updated posterior is about $(0.049, 0.337, 0.614)$, so $P(0.9 \mid \text{both trials}) \approx 0.614$.
+      solution: |
+        The likelihood of 4 of 5 is $5\theta^4(1-\theta)$:
+
+        $$0.5: \; 5(0.0625)(0.5) = 0.15625, \qquad 0.7: \; 5(0.2401)(0.3) = 0.36015, \qquad 0.9: \; 5(0.6561)(0.1) = 0.32805$$
+
+        Multiplying by the first posterior gives $0.015625$, $0.108045$, and
+        $0.19683$, with total $0.3205$. So
+
+        $$P(0.9 \mid \text{both trials}) = \frac{0.19683}{0.3205} = 0.6141$$
+
+        To three decimal places it is $0.614$. The value $0.9$ gains only a
+        little, from $0.6$ to $0.614$, because $0.7$ explains 4 of 5 slightly
+        better than $0.9$ does ($0.360$ against $0.328$). The posterior of
+        $0.7$ rose from $0.3$ to $0.337$, and that of $0.5$ fell from $0.1$ to
+        $0.049$.
+
+    - title: "The most probable candidate under an equal prior"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [bayes-table, likelihood, posterior]
+      problem: |
+        A quiz designer models the probability $\theta$ that a student
+        answers a question correctly as $0.2$, $0.4$, $0.6$, or $0.8$, each
+        with prior probability $\frac14$. A student answers 3 of 5 questions
+        correctly. Which candidate has the largest posterior probability?
+      choices:
+        - "$0.6$"
+        - "$0.8$"
+        - "$0.4$"
+        - "All four, because the prior is equal"
+      correct: [A]
+      hint: "With an equal prior, the posterior ranks the candidates in the same order as their likelihoods."
+      answer: |
+        A. The likelihood $\theta^3(1-\theta)^2$ is largest at $0.6$, and the posterior probability of $0.6$ is about $0.415$.
+      solution: |
+        With an equal prior the posterior is proportional to the likelihood.
+        Dropping the constant $\binom53$, compute $\theta^3(1-\theta)^2$:
+
+        $$0.2: 0.00512, \qquad 0.4: 0.02304, \qquad 0.6: 0.03456, \qquad 0.8: 0.02048$$
+
+        The total is $0.0832$, so the posterior is about $0.062$, $0.277$,
+        $0.415$, and $0.246$. The largest is at $0.6$, the candidate equal to
+        the sample proportion $3/5$.
+
+        Choice D confuses the prior with the posterior. An equal prior leaves
+        the whole decision to the data; it does not keep the candidates
+        equal. Choice C is wrong because 3 of 5 is less likely under $0.4$
+        than under $0.6$, and choice B is wrong because 3 of 5 is less likely under $0.8$
+        than under $0.6$.
+
+    - title: "Day-by-day updating from a table of trial results"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [sequential-updating, bayes-table, posterior-mean]
+      problem: |
+        A call centre models the probability $\theta$ that a call is resolved
+        on first contact as $0.3$, $0.5$, or $0.7$, each with prior
+        probability $\frac13$. A supervisor samples 5 calls each day for
+        three days:
+
+        | Day | Calls | Resolved |
+        |---|---|---|
+        | 1 | 5 | 3 |
+        | 2 | 5 | 4 |
+        | 3 | 5 | 1 |
+
+        1. Find the posterior after each day, using each day's posterior as
+           the prior for the next.
+        2. Which candidate is most probable after day 2, and after day 3?
+        3. Check that updating once with 8 resolved calls out of 15 gives the
+           same final posterior.
+      hint: "The likelihood for a day with $x$ resolved calls is $\\binom5x\\theta^x(1-\\theta)^{5-x}$."
+      answer: |
+        After the three days the posteriors are about $(0.176, 0.415, 0.410)$, $(0.023, 0.298, 0.679)$, and $(0.111, 0.629, 0.260)$. The most probable value is $0.7$ after day 2 and $0.5$ after day 3, and one update with 8 of 15 gives the same final posterior.
+      solution: |
+        **Part 1.** The likelihoods for each day are as follows:
+
+        | Day | $\theta = 0.3$ | $\theta = 0.5$ | $\theta = 0.7$ |
+        |---|---|---|---|
+        | 1 (3 of 5) | 0.13230 | 0.31250 | 0.30870 |
+        | 2 (4 of 5) | 0.02835 | 0.15625 | 0.36015 |
+        | 3 (1 of 5) | 0.36015 | 0.15625 | 0.02835 |
+
+        Day 1, from the equal prior: the products are $0.04410$, $0.10417$,
+        and $0.10290$, with total $0.25117$, giving $(0.176, 0.415, 0.410)$.
+
+        Day 2: multiplying $(0.1756, 0.4147, 0.4097)$ by the day-2 likelihoods
+        gives $0.00498$, $0.06480$, and $0.14755$, with total $0.21733$,
+        giving $(0.023, 0.298, 0.679)$.
+
+        Day 3: multiplying $(0.0229, 0.2982, 0.6789)$ by the day-3
+        likelihoods gives $0.00825$, $0.04659$, and $0.01925$, with total
+        $0.07409$, giving $(0.111, 0.629, 0.260)$.
+
+        **Part 2.** After day 2 the most probable value is $0.7$, and after
+        day 3 it is $0.5$. The bad third day undid most of day 2's shift.
+
+        **Part 3.** Over the three days, 8 of 15 calls were resolved. The
+        likelihood $\binom{15}{8}\theta^8(1-\theta)^7$ is $0.03477$,
+        $0.19638$, and $0.08113$. Times $\frac13$ these are $0.01159$,
+        $0.06546$, and $0.02704$, with total $0.10409$, giving
+        $(0.111, 0.629, 0.260)$ again. The final posterior mean is
+        $0.3(0.111) + 0.5(0.629) + 0.7(0.260) \approx 0.530$, close to the
+        overall proportion $8/15 = 0.533$.
