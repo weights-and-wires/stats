@@ -16,8 +16,8 @@ questions:
 ---
 
 The school tier showed that running $m$ independent tests, each honest on its
-own, produces a batch that is not honest at all: a coin flip's chance of at
-least one false alarm once $m$ reaches twenty. It gave you the Bonferroni fix,
+own, produces a batch that is not honest at all: better than even odds of at
+least one false alarm once $m$ reaches fourteen, and 64% by twenty. It gave you the Bonferroni fix,
 dividing $\alpha$ by $m$, and asked you to trust the arithmetic. This tier
 names the guarantee precisely, proves the fix works under conditions weaker
 than independence, and adds a second target built for batches where several of
@@ -79,12 +79,11 @@ procedure compares each one to a threshold that relaxes as smaller p-values
 get accounted for, while keeping the same guarantee.
 
 Order the p-values $p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}$, with hypotheses
-relabelled to match. Walking down the list, reject $H_{(1)},\dots,H_{(k-1)}$
-where $k$ is the smallest index at which
+relabelled to match. Walking down the list, find the smallest index $k$ at which
 
 $$p_{(k)} > \frac{\alpha}{m-k+1}$$
 
-first fails to hold; reject everything if no such $k$ exists. Each rejected
+and reject the hypotheses before it, $H_{(1)},\dots,H_{(k-1)}$; reject everything if no such $k$ exists. Each rejected
 hypothesis clears a bar of $\alpha/m$, then $\alpha/(m-1)$, then
 $\alpha/(m-2)$, and so on, each one never stricter than Bonferroni's flat
 $\alpha/m$ and often looser. Holm's proof chains the same union-bound argument

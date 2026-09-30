@@ -9,7 +9,7 @@ questions:
   - q: "Why does the Benjamini-Yekutieli correction divide by $c(m) \\approx \\ln m$, and what does that division cost?"
     a: "Benjamini and Yekutieli's procedure replaces the target $q$ with $q/c(m)$, where $c(m) = \\sum_{i=1}^m 1/i$, to control the false discovery rate under any dependence structure between the p-values, not only independence or PRDS. Because $c(m)$ grows like $\\ln m$, the effective rejection threshold shrinks by roughly a factor of $\\ln m$ compared with plain Benjamini-Hochberg, which is the price paid for a guarantee that holds no matter how the tests are correlated."
   - q: "In the two-groups model, what is the local false discovery rate, and how does it relate to Benjamini-Hochberg's guarantee?"
-    a: "Writing the mixture density of test statistics as $f(z) = \\pi_0 f_0(z) + (1-\\pi_0) f_1(z)$, the local false discovery rate is $\\text{fdr}(z) = \\pi_0 f_0(z)/f(z)$, the posterior probability under this model that an observation at $z$ came from the null component. Benjamini-Hochberg's tail-area false discovery rate at a threshold is close to the average of the local false discovery rate over the rejected tail, so the frequentist step-up procedure and Efron's Bayesian local quantity are two views of the same two-group model, one integrating a posterior probability, the other achieving a comparable bound without ever fitting the mixture."
+    a: "Writing the mixture density of test statistics as $f(z) = \\pi_0 f_0(z) + (1-\\pi_0) f_1(z)$, the local false discovery rate is $\\text{fdr}(z) = \\pi_0 f_0(z)/f(z)$, the posterior probability under this model that an observation at $z$ came from the null component. Benjamini-Hochberg's tail-area false discovery rate at a threshold equals the average of the local false discovery rate over the rejected tail, weighted by the mixture density, so the frequentist step-up procedure and Efron's Bayesian local quantity are two views of the same two-group model, one integrating a posterior probability, the other achieving a comparable bound without ever fitting the mixture."
   - q: "Why does the polyhedral lemma's exact post-selection inference for the lasso stop applying once the penalty is chosen by cross-validation?"
     a: "The lemma of Lee, Sun, Sun, and Taylor (2016) shows that the event defining a fixed active set and sign pattern, for a fixed penalty $\\lambda$, is a polyhedron $\\{y : \\Gamma y \\le b\\}$, which makes a selected coefficient's conditional distribution an exact truncated normal. Choosing $\\lambda$ by cross-validation uses the data a second time, so the selection event becomes a more complicated function of $y$ than a single polyhedron, and the truncated-normal calculation built for a fixed $\\lambda$ no longer describes the true conditional distribution."
 ---
@@ -43,16 +43,7 @@ the rest. Applying Benjamini-Hochberg at level $q$ gives
 
 $$\text{FDR} = \mathbb{E}\left[\frac{V}{\max(R,1)}\right] \le \frac{m_0}{m}q \le q$$
 
-The step that carries the proof is a leave-one-out device. Fix a true null
-$H_i$ and let $R_{-i}(t)$ count how many of the other $m-1$ p-values fall at
-or below $t$. A short combinatorial argument shows that Benjamini-Hochberg
-rejects $H_i$ exactly when $p_i \le \big(R_{-i}(p_i)+1\big)q/m$: the rejection
-rule applied to the full sorted list reduces to comparing $p_i$ against a
-threshold built entirely from everyone else's p-values. Since $p_i$ is uniform
-on $[0,1]$ and independent of $R_{-i}$, averaging over $p_i$ for each fixed
-value of the step function $R_{-i}$ bounds the expected contribution of $H_i$
-to $V/R$ by exactly $q/m$. Summing this bound over the $m_0$ true nulls gives
-the theorem. The complete argument, including the combinatorial identity for
+The step that carries the proof is a leave-one-out device. Fix a true null $H_i$ and let $R_i$ be the number of hypotheses Benjamini-Hochberg rejects when $p_i$ is replaced by $0$ and the other $m-1$ p-values are left alone. A short combinatorial argument shows that the procedure rejects $H_i$ exactly when $p_i \le R_iq/m$, and that it then makes exactly $R_i$ rejections: the rejection rule applied to the full sorted list reduces to comparing $p_i$ against a threshold built entirely from everyone else's p-values. Since $p_i$ is uniform on $[0,1]$ and independent of $R_i$, conditioning on the other p-values bounds the expected contribution of $H_i$ to $V/R$ by $\mathbb{E}[(R_iq/m)/R_i] = q/m$. Summing this bound over the $m_0$ true nulls gives the theorem. The complete argument, including the combinatorial identity for
 the rejection rule, is in Marden §16.
 
 The independence assumption can be relaxed. **Positive regression dependency
@@ -91,8 +82,7 @@ observed $z_i$ and plugging in an estimate of $\pi_0$ gives an estimated local
 false discovery rate for any $z$.
 
 Benjamini-Hochberg's tail-area false discovery rate at a threshold $z_0$,
-$\text{Fdr}(z_0) = \pi_0 F_0(z_0)/F(z_0)$ using survival functions, is close to
-the average of $\text{fdr}(z)$ over the rejected tail $z \ge z_0$. Local fdr
+$\text{Fdr}(z_0) = \pi_0 F_0(z_0)/F(z_0)$ using survival functions, equals the average of $\text{fdr}(z)$ over the rejected tail $z \ge z_0$, weighted by the mixture density: $\text{Fdr}(z_0) = \mathbb{E}_f[\text{fdr}(Z) \mid Z \ge z_0]$. Local fdr
 and the tail-area quantity Benjamini-Hochberg controls are two views of the
 same mixture model: one integrates a posterior probability over the tail, the
 other, a step-up rule on ordered p-values, achieves a comparable bound without
@@ -106,11 +96,7 @@ $$\hat\pi_0(\lambda) = \frac{\#\{i : p_i > \lambda\}}{m(1-\lambda)}$$
 Because true alternative p-values concentrate near zero, almost all p-values
 exceeding $\lambda$ come from true nulls, so counting them and rescaling by
 $(1-\lambda)$ recovers $\pi_0$, up to a small conservative bias (Storey, 2002).
-Plugging $\hat\pi_0$ into Benjamini-Hochberg in place of $1$ — rejecting at
-$(k/m)(q/\hat\pi_0)$ rather than $(k/m)q$ — is the adaptive procedure, and it
-dominates plain Benjamini-Hochberg in power whenever $\hat\pi_0 < 1$, because
-plain Benjamini-Hochberg's bound $(m_0/m)q$ is already conservative relative
-to $q$ and adaptive Benjamini-Hochberg cancels exactly that slack.
+Plugging $\hat\pi_0$ into Benjamini-Hochberg in place of $1$, rejecting at $(k/m)(q/\hat\pi_0)$ rather than $(k/m)q$, is the adaptive procedure. It targets the slack in plain Benjamini-Hochberg's bound $(m_0/m)q$ and rejects at least as much whenever $\hat\pi_0 < 1$. Exact finite-sample control under independence needs two changes due to Storey, Taylor, and Siegmund (2004): add one to the count of p-values above $\lambda$, and never reject a p-value above $\lambda$. Without them, a small $\hat\pi_0$ arising by chance lets the procedure reject too much.
 
 ## Selective inference and the polyhedral lemma
 
@@ -152,10 +138,7 @@ $\{j : W_j \ge \tau\}$ for the data-dependent threshold
 
 $$\tau = \min\left\{t > 0 : \frac{1 + \#\{j : W_j \le -t\}}{\#\{j : W_j \ge t\}} \le q\right\}$$
 
-controls $\text{FDR} \le q$ in finite samples, for any $n$ and $p$, with no
-asymptotic approximation and no assumption about the noise distribution: a
-guarantee neither Bonferroni, Holm, nor Benjamini-Hochberg offers once $p$
-exceeds $n$.
+controls $\text{FDR} \le q$ in finite samples, with no asymptotic approximation. The original fixed-design knockoffs need the Gaussian linear model and $n \ge p$. The model-X knockoffs of Candès and colleagues (2018) drop both conditions, for any $n$ and $p$ and any law of $y$ given $X$, provided the joint distribution of the covariates is known: a guarantee neither Bonferroni, Holm, nor Benjamini-Hochberg offers once $p$ exceeds $n$.
 
 ## Where the conditions bite
 
