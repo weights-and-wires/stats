@@ -509,6 +509,42 @@ def check_pool_mix(report: Report, where: str, items: list) -> None:
         report.warn(where, f"the pool uses {len(styles)} styles, and the target is at least three")
 
 
+def check_choice_keys(report: Report, where: str, sets: dict) -> None:
+    """Warns when multiple-choice keys pile onto one letter.
+
+    The site labels choices A–D in file order, so a tier whose correct keys
+    are almost all A is guessable. Four or more items is enough to judge.
+    An even spread puts at most ceil(n/4) answers on any one letter.
+    """
+    letters: list[str] = []
+    for items in sets.values():
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict) or item.get("type") != "mcq":
+                continue
+            correct = item.get("correct")
+            if (
+                isinstance(correct, list)
+                and len(correct) == 1
+                and isinstance(correct[0], str)
+                and correct[0] in LETTERS
+            ):
+                letters.append(correct[0])
+    count = len(letters)
+    if count < 4:
+        return
+    ceiling = (count + 3) // 4
+    top = max(letters.count(letter) for letter in LETTERS)
+    if top > ceiling:
+        letter = max(LETTERS, key=letters.count)
+        report.warn(
+            where,
+            f"{top} of {count} multiple-choice keys are {letter}, "
+            f"and an even spread puts at most {ceiling} on any one letter",
+        )
+
+
 def check_parsed_escapes(report: Report, where: str, value: object, at: str = "") -> None:
     """Flags a string that YAML itself turned into a control character.
 
@@ -585,6 +621,7 @@ def check_problems(report: Report, directory: Path) -> None:
                 check_problem(report, at, kind, item, required)
             if kind == "practice":
                 check_pool_mix(report, f"{where} {tier}.practice", items)
+        check_choice_keys(report, f"{where} {tier}", sets)
 
 
 def check_problem(report: Report, at: str, kind: str, item: object, required: bool) -> None:

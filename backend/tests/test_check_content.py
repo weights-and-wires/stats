@@ -72,6 +72,29 @@ def test_a_complete_file_passes(tmp_path: Path) -> None:
     assert report.errors == []
 
 
+def test_mcq_keys_warn_when_one_letter_dominates(tmp_path: Path) -> None:
+    def tier_with(practice: list) -> dict:
+        tier = full_tier(pool=0)
+        tier["practice"] = practice
+        return tier
+
+    quiet = tier_with([v2("short") for _ in range(18)])
+    report = run_problems(
+        tmp_path,
+        {"undergrad": tier_with([v2("mcq", correct=["A"]) for _ in range(4)]), "postgrad": quiet},
+    )
+    assert any("4 of 4 multiple-choice keys are A" in w for w in report.warnings)
+
+    report = run_problems(
+        tmp_path,
+        {
+            "undergrad": tier_with([v2("mcq", correct=[letter]) for letter in "ABCD"]),
+            "postgrad": quiet,
+        },
+    )
+    assert not any("multiple-choice keys" in w for w in report.warnings)
+
+
 def test_missing_new_tiers_and_kinds_only_warn(tmp_path: Path) -> None:
     tier = full_tier()
     del tier["practice"]
