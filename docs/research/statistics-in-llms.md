@@ -48,7 +48,7 @@ keys and values without much loss in output quality.
 
 - Xie, Raghunathan, Liang, and Ma, ["An explanation of in-context learning as implicit Bayesian inference"](https://arxiv.org/abs/2111.02080) (2021), models pretraining documents as generated from a latent concept and shows that a model trained to predict the next token must implicitly infer that concept from the prompt, which is a sufficiency argument: the prompt only matters through the statistic it induces over the latent concept.
 - Zhang and Nanda, ["Towards best practices of activation patching in language models: metrics and methods"](https://arxiv.org/abs/2309.16042) (2023), documents how sensitive causal-tracing conclusions are to the choice of corruption distribution and metric, a reminder that a "sufficient" summary for one downstream task can be lossy for another.
-- Wang et al., ["Expected attention: KV cache compression by estimating attention from future queries distribution"](https://arxiv.org/abs/2510.00636) (2025), estimates which cached keys and values a future query is likely to attend to and drops the rest, an explicit bet that a small subset of the cache is a sufficient statistic for future generation.
+- Devoto, Jeblick, and Jégou, ["Expected attention: KV cache compression by estimating attention from future queries distribution"](https://arxiv.org/abs/2510.00636) (2025), estimates which cached keys and values a future query is likely to attend to and drops the rest, an explicit bet that a small subset of the cache is a sufficient statistic for future generation.
 
 ### The open question
 

@@ -7,11 +7,11 @@ sources:
   - "Saxe et al. (2018), On the information bottleneck theory of deep learning"
   - "Xie et al. (2021), An explanation of in-context learning as implicit Bayesian inference"
   - "Zhang and Nanda (2023), Towards best practices of activation patching in language models: metrics and methods"
-  - "Wang et al. (2025), Expected attention: KV cache compression by estimating attention from future queries distribution"
+  - "Devoto, Jeblick, and Jégou (2025), Expected attention: KV cache compression by estimating attention from future queries distribution"
   - "Zhang, Duchi, Jordan, and Wainwright (2013), Information-theoretic lower bounds for distributed statistical estimation with communication constraints"
 questions:
   - q: "Why doesn't the factorisation theorem have an equivalent for judging whether a KV-cache compression scheme keeps everything a later layer needs?"
-    a: "The factorisation theorem certifies sufficiency against a declared likelihood $f(x;\\theta)$ and a named parameter $\\theta$. A transformer's cache compression scheme has neither: the mapping from context to cached keys and values was learned by gradient descent on a proxy loss, and there is no stated $\\theta$ the cache is supposed to be sufficient for, only whatever a future query happens to need. Wang and colleagues' cache-compression method bets that a subset of the cache carries what future attention needs, and validates the bet with output-quality benchmarks rather than a certifying theorem, because no such theorem is available."
+    a: "The factorisation theorem certifies sufficiency against a declared likelihood $f(x;\\theta)$ and a named parameter $\\theta$. A transformer's cache compression scheme has neither: the mapping from context to cached keys and values was learned by gradient descent on a proxy loss, and there is no stated $\\theta$ the cache is supposed to be sufficient for, only whatever a future query happens to need. Devoto, Jeblick, and Jégou's cache-compression method bets that a subset of the cache carries what future attention needs, and validates the bet with output-quality benchmarks rather than a certifying theorem, because no such theorem is available."
   - q: "Why did the information bottleneck's claimed 'compression phase' turn out not to be a general property of deep networks?"
     a: "Tishby and Zaslavsky's original account claimed that training passes through a fitting phase and then a compression phase in which the mutual information between a hidden layer and the input drops, and attributed the second phase to the diffusion-like behaviour of stochastic gradient descent. Saxe and colleagues show the compression phase appears only for certain nonlinearities, notably double-saturating ones like tanh, and traces to how those nonlinearities squash activations into a bounded range, not to gradient noise. It is a property of the activation function, not the generic behaviour the original theory claimed."
   - q: "In the reading of in-context learning as implicit Bayesian inference, what plays the role of a sufficient statistic?"
@@ -47,8 +47,8 @@ open questions below live.
 Classical sufficiency has the factorisation theorem: a clean algebraic check
 against a declared likelihood. Attention and its compressed variants have no
 equivalent. [Expected attention: KV cache compression by estimating attention
-from future queries distribution](https://arxiv.org/abs/2510.00636) (Wang and
-colleagues, 2025) estimates which cached keys and values a future query will
+from future queries distribution](https://arxiv.org/abs/2510.00636) (Devoto, Jeblick, and
+Jégou, 2025) estimates which cached keys and values a future query will
 attend to and drops the rest, an explicit bet that a subset of the cache
 approximates sufficiency for whatever computation comes next. The bet is
 checked empirically, after the fact, because there is no $\theta$ the cache
@@ -135,8 +135,8 @@ generalization](https://arxiv.org/abs/2305.19420) (Zhang and colleagues, 2023)
 pushes the same idea further, arguing that the attention mechanism
 approximately parameterises this Bayesian model averaging.
 
-**KV-cache compression as lossy reduction with a measurable cost.** Wang and
-colleagues' cache-eviction method drops most of the stored keys and values
+**KV-cache compression as lossy reduction with a measurable cost.** Devoto, Jeblick, and
+Jégou's cache-eviction method drops most of the stored keys and values
 and keeps only what a predicted future query is likely to attend to, trading
 classical sufficiency's exact guarantee for an empirical one measured in
 output quality. The classical object became a cache-eviction heuristic: the
@@ -183,7 +183,7 @@ principled compression theory for deep networks exists is still contested.
   models: metrics and methods](https://arxiv.org/abs/2309.16042) (2023). A
   concrete demonstration that a summary sufficient for one downstream metric
   can be lossy for another.
-- Wang and colleagues, [Expected attention: KV cache compression by
+- Devoto, Jeblick, and Jégou, [Expected attention: KV cache compression by
   estimating attention from future queries distribution](https://arxiv.org/abs/2510.00636)
   (2025). Lossy data reduction on a running transformer, evaluated by output
   quality rather than by a sufficiency theorem.

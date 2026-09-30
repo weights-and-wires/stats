@@ -128,9 +128,8 @@ ensembles](https://arxiv.org/abs/1612.01474) (Lakshminarayanan, Pritzel, and
 Blundell, 2017) trains several networks from different initialisations and
 uses the spread of their predictions as an uncertainty signal, functioning as
 an approximate Bayesian model average without ever defining an explicit
-posterior over weights. [A study of last-layer Laplace approximations for
-overconfidence in ReLU networks](https://arxiv.org/abs/2002.10118)
-(Kristiadi, Hein, and Hennig, 2020) shows that placing a Gaussian
+posterior over weights. [Kristiadi, Hein, and Hennig
+(2020)](https://arxiv.org/abs/2002.10118) show that placing a Gaussian
 approximation over only the last layer's weights, leaving the rest of the
 network as a point estimate, recovers much of the calibration benefit,
 because the overconfidence in a ReLU network concentrates in that last linear
