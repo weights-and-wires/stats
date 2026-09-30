@@ -483,7 +483,7 @@ you introduce.
 | $L(\theta \mid x), \ell(\theta \mid x)$ | Likelihood and log-likelihood. |
 | $I(\theta)$ | Fisher information. |
 | $H_0, H_1$ | Null and alternative hypotheses. |
-| $\alpha, \beta$ | Type I error rate, Type II error rate. Power is $1-\beta$. |
+| $\alpha, \beta$ | Type I error rate, Type II error rate. Power is $1-\beta$. $\beta(\theta)$ with an argument is the power function; $\beta$ alone is the Type II error rate at a named alternative, $\beta = 1-\beta(\theta_1)$. |
 | $\Phi, \phi$ | Standard normal distribution function and density. |
 | $z_\alpha, t_{n,\alpha}, \chi^2_{k,\alpha}$ | Upper-tail critical values. |
 | $\xrightarrow{p}, \xrightarrow{d}$ | Convergence in probability, convergence in distribution. |

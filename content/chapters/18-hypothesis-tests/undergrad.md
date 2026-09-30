@@ -128,8 +128,10 @@ detects a smaller true effect at the same sample size.
 
 Design questions run the power calculation backward: given a target power
 $1-\beta$ at a specific alternative $\delta$, and a level $\alpha$, solve
-for $n$. Setting $\beta(\mu_0+\delta) = 1-\beta$ in the power formula above
-gives
+for $n$. The symbol $\beta$ appears here in two roles. With an argument,
+$\beta(\mu)$ is the power function; alone, $\beta$ is the Type II error rate
+at the named alternative, so $\beta = 1 - \beta(\mu_0+\delta)$. Setting
+$\beta(\mu_0+\delta) = 1-\beta$ in the power formula above gives
 
 $$n = \frac{\sigma^2(z_\alpha + z_\beta)^2}{\delta^2}$$
 
