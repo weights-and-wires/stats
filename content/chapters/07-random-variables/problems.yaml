@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Reading point masses and interval probabilities from a mixed cdf"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [mixed-distribution, left-limit, cdf]
       problem: |
         A random variable $X$ has distribution function
 
@@ -44,6 +48,10 @@ undergrad:
         $F(2^-)$ is needed is the error this problem is built to catch.
 
     - title: "Density of the square of a uniform variable on an asymmetric interval"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [cdf-method, non-monotone, transformation]
       problem: |
         $X$ is uniform on $(-1, 2)$, with density $1/3$ there. Let $Y = X^2$.
         Use the cdf method to find the distribution function and the density
@@ -80,6 +88,11 @@ undergrad:
         formula everywhere misses that switch.
 
     - title: "Normalising a telescoping pmf and the chance of an even value"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [pmf, normalising-constant, series]
+      correct: [A]
       problem: |
         A random variable $X$ takes values $1, 2, 3, \dots$ with
         $P(X = k) = \dfrac{c}{k(k+1)}$. Find $c$, and then find the
@@ -117,6 +130,11 @@ undergrad:
 
   homework:
     - title: "Statements about a step distribution function"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [step-cdf, pmf-from-cdf]
+      correct: [A, B, D]
       problem: |
         A random variable $X$ has distribution function
 
@@ -156,6 +174,10 @@ undergrad:
         about whether a jump is included.
 
     - title: "Inverse transform sampling from a heavy-tailed distribution"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [inverse-transform, quantile]
       problem: |
         A claim size $X$ has distribution function
         $F(x) = 1 - (1 + x)^{-3}$ for $x \ge 0$, and $F(x) = 0$ for $x < 0$.
@@ -189,6 +211,10 @@ undergrad:
         part 1 is to invert the density instead of the cdf.
 
     - title: "The pmf of a non-monotone function of a discrete variable"
+      type: short
+      difficulty: 1
+      style: jam
+      topics: [function-of-discrete, pmf]
       problem: |
         $X$ takes the values $-2, -1, 0, 1, 2$ with
         $P(X = x) = (x + 3)/15$. Let $Y = (X - 1)^2$. Find the pmf of $Y$.
@@ -217,6 +243,10 @@ undergrad:
         a "pmf" that assigns $y = 1$ two different masses.
 
     - title: "A warranty cap turns a continuous lifetime into a mixed one"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [mixed-distribution, censoring]
       problem: |
         A component's lifetime $X$, in years, has distribution function
         $F_X(x) = 1 - e^{-x/4}$ for $x \ge 0$. A warranty pays for the time
@@ -257,6 +287,11 @@ undergrad:
         $(0, 3)$ loses nearly half of the probability.
 
     - title: "Density of minus the logarithm of a power-law variable"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [change-of-variables, jacobian]
+      correct: [A]
       problem: |
         $X$ has density $f_X(x) = 3x^2$ for $0 < x < 1$. Let $Y = -\ln X$.
         What is the density of $Y$ for $y > 0$?
@@ -287,9 +322,753 @@ undergrad:
         when $X$ is uniform on $(0, 1)$. Choice C has the right shape with
         the rate inverted.
 
+  practice:
+    - title: "An interval probability from an exponential cdf"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [cdf, interval-probability]
+      problem: |
+        A random variable $X$ has distribution function
+        $F(x) = 1 - e^{-2x}$ for $x \ge 0$, and $F(x) = 0$ for $x < 0$. What
+        is $P(1 < X \le 2)$?
+      choices:
+        - '$e^{-2} - e^{-4}$'
+        - '$2e^{-2} - 2e^{-4}$'
+        - '$1 - e^{-4}$'
+        - '$e^{-1} - e^{-2}$'
+      correct: [A]
+      hint: |
+        $P(a < X \le b) = F(b) - F(a)$ for any distribution function.
+      answer: |
+        A. $F(2) - F(1) = (1 - e^{-4}) - (1 - e^{-2}) = e^{-2} - e^{-4} \approx 0.117$.
+      solution: |
+        $\{X \le 2\}$ is the disjoint union of $\{X \le 1\}$ and
+        $\{1 < X \le 2\}$, so
+
+        $$P(1 < X \le 2) = F(2) - F(1) = (1 - e^{-4}) - (1 - e^{-2}) = e^{-2} - e^{-4} \approx 0.1353 - 0.0183 = 0.117$$
+
+        Choice B is $f(1) - f(2)$ with $f(x) = 2e^{-2x}$, a difference of
+        density values, not of the cdf. Choice C is $F(2)$ alone. Choice D
+        uses rate 1 in place of rate 2.
+    - title: "Normalising a polynomial density and a tail probability"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [density, normalising-constant]
+      problem: |
+        $X$ has density $f(x) = c\,x^2(1 - x)$ for $0 < x < 1$, and
+        $f(x) = 0$ elsewhere.
+
+        Enter $P(X > \tfrac{1}{2})$ to four decimal places.
+      numeric:
+        value: 0.6875
+        tolerance: 0.00005
+      hint: |
+        $\int_0^1 (x^2 - x^3)\,dx = \frac{1}{12}$.
+      answer: |
+        $c = 12$ and $P(X > 1/2) = 11/16 = 0.6875$.
+      solution: |
+        **Constant.** $\int_0^1 c(x^2 - x^3)\,dx = c\left(\frac{1}{3} - \frac{1}{4}\right) = \frac{c}{12}$,
+        so $c = 12$.
+
+        **Tail.** Compute the lower part and subtract:
+
+        $$P(X \le \tfrac{1}{2}) = 12\left[\frac{x^3}{3} - \frac{x^4}{4}\right]_0^{1/2} = 12\left(\frac{1}{24} - \frac{1}{64}\right) = 12 \cdot \frac{5}{192} = \frac{5}{16}$$
+
+        So $P(X > \frac{1}{2}) = 1 - \frac{5}{16} = \frac{11}{16} = 0.6875$.
+
+        The density peaks at $x = \frac{2}{3}$, so most of the mass lies
+        above $\frac{1}{2}$.
+    - title: "Inverse transform sampling from a Rayleigh distribution"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [inverse-transform, quantile]
+      problem: |
+        $X$ has distribution function $F(x) = 1 - e^{-x^2/2}$ for $x \ge 0$,
+        and $F(x) = 0$ for $x < 0$. Inverse transform sampling sets
+        $X = F^{-1}(U)$ with $U$ uniform on $(0, 1)$. A uniform draw gives
+        $u = 0.6$.
+
+        Enter the sampled value $F^{-1}(0.6)$ to three decimal places.
+      numeric:
+        value: 1.35373
+        tolerance: 0.0005
+      hint: |
+        Solve $u = 1 - e^{-x^2/2}$ for $x \ge 0$.
+      answer: |
+        $F^{-1}(u) = \sqrt{-2\ln(1 - u)}$, so $F^{-1}(0.6) = \sqrt{-2\ln 0.4} \approx 1.354$.
+      solution: |
+        $F$ is continuous and strictly increasing on $[0, \infty)$, so it has
+        an inverse on $(0, 1)$. Solve $u = 1 - e^{-x^2/2}$:
+
+        $$e^{-x^2/2} = 1 - u \quad\Longrightarrow\quad x^2 = -2\ln(1 - u) \quad\Longrightarrow\quad F^{-1}(u) = \sqrt{-2\ln(1 - u)}$$
+
+        taking the positive root, since $X \ge 0$. With $u = 0.6$,
+        $-2\ln 0.4 = 1.8326$ and $\sqrt{1.8326} \approx 1.354$.
+
+        As a check, $F(1.354) = 1 - e^{-0.9166} \approx 0.600$. Writing
+        $\ln u$ for $\ln(1 - u)$ gives $\sqrt{-2\ln 0.6} \approx 1.011$, which
+        is $F^{-1}(0.4)$. That also produces a valid sampler, since $1 - U$ is
+        uniform too, but it does not give the value for this draw.
+    - title: "A random variable as a function on three coin tosses"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [random-variable, pmf, cdf]
+      problem: |
+        A fair coin is tossed three times. For each outcome $\omega$, let
+        $X(\omega)$ be the number of heads minus the number of tails.
+
+        1. List the eight outcomes and the value $X$ gives each.
+        2. Find the pmf of $X$.
+        3. Find $F(0)$, $F(1)$, and the left limit $F(1^-)$, and use them to
+           find $P(X = 0)$ and $P(X = 1)$.
+      hint: |
+        With $H$ heads, $X = H - (3 - H) = 2H - 3$.
+      answer: |
+        $X$ takes $-3, -1, 1, 3$ with probabilities $1/8, 3/8, 3/8, 1/8$. $F(0) = F(1^-) = 1/2$ and $F(1) = 7/8$, so $P(X = 0) = 0$ and $P(X = 1) = 3/8$.
+      solution: |
+        **Part 1.** $X = 2H - 3$, where $H$ is the number of heads:
+
+        - HHH gives 3.
+        - HHT, HTH, THH give 1.
+        - HTT, THT, TTH give $-1$.
+        - TTT gives $-3$.
+
+        **Part 2.** Each outcome has probability $\frac{1}{8}$, so
+        $P(X = 3) = P(X = -3) = \frac{1}{8}$ and $P(X = 1) = P(X = -1) = \frac{3}{8}$.
+
+        **Part 3.** $F(0) = P(X \le 0) = \frac{1}{8} + \frac{3}{8} = \frac{1}{2}$.
+        $F(1) = \frac{1}{2} + \frac{3}{8} = \frac{7}{8}$. Immediately below 1, $F$
+        still equals $\frac{1}{2}$, so $F(1^-) = \frac{1}{2}$. Then
+        $P(X = 0) = F(0) - F(0^-) = \frac{1}{2} - \frac{1}{2} = 0$ and
+        $P(X = 1) = F(1) - F(1^-) = \frac{3}{8}$.
+
+        The randomness sits in which outcome occurs. Once it occurs, $X$
+        assigns it a number by a fixed rule, and the pmf is the probability
+        pushed onto each number.
+    - title: "Clipping a uniform variable produces atoms"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [mixed-distribution, transformation, atoms]
+      problem: |
+        A sensor reading $X$ is uniform on $(-1, 2)$, with density
+        $\frac{1}{3}$ there. The device reports $Y = \max(X, 0)$, and a
+        second device reports $Z = \min(\max(X, 0), 1)$, clipping to
+        $[0, 1]$.
+
+        1. Find the distribution function of $Y$, and its point mass.
+        2. Find the distribution function of $Z$, and each of its point
+           masses.
+      hint: |
+        All the probability that $X$ puts below 0 lands on the single value $Y = 0$.
+      answer: |
+        $F_Y(y) = (1 + y)/3$ on $[0, 2)$, with $P(Y = 0) = 1/3$. $F_Z(z) = (1 + z)/3$ on $[0, 1)$ and $1$ from $z = 1$, with $P(Z = 0) = P(Z = 1) = 1/3$.
+      solution: |
+        **Part 1.** For $y < 0$, $Y \ge 0$ always, so $F_Y(y) = 0$. For
+        $0 \le y < 2$, $\max(X, 0) \le y$ exactly when $X \le y$, so
+        $F_Y(y) = F_X(y) = \frac{y + 1}{3}$. For $y \ge 2$, $F_Y(y) = 1$. The
+        jump at 0 is $F_Y(0) - F_Y(0^-) = \frac{1}{3}$, which is
+        $P(X \le 0)$. Above 0, $Y$ has density $\frac{1}{3}$ on $(0, 2)$,
+        with mass $\frac{2}{3}$.
+
+        **Part 2.** For $0 \le z < 1$, $Z \le z$ exactly when $X \le z$, so
+        $F_Z(z) = \frac{z + 1}{3}$. For $z \ge 1$, $Z \le 1 \le z$ always, so
+        $F_Z(z) = 1$. The jumps are $\frac{1}{3}$ at 0 and
+        $1 - F_Z(1^-) = 1 - \frac{2}{3} = \frac{1}{3}$ at 1, which is
+        $P(X \ge 1)$. The continuous part has density $\frac{1}{3}$ on
+        $(0, 1)$ and mass $\frac{1}{3}$. The three parts add to 1.
+
+        A clipped or rectified quantity, such as a saturating sensor or the
+        output of a ReLU unit, is mixed even when its input is continuous.
+        Giving $Y$ the density $\frac{1}{3}$ on $(0, 2)$ and nothing else
+        loses a third of the probability.
+    - title: "The median of a Pareto distribution"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [cdf, median, quantile]
+      problem: |
+        $X$ has distribution function $F(x) = 1 - x^{-2}$ for $x \ge 1$, and
+        $F(x) = 0$ for $x < 1$. What is the median of $X$, the value $m$ with
+        $F(m) = \frac{1}{2}$?
+      choices:
+        - '$\sqrt{2}$'
+        - '$2$'
+        - '$4^{1/3}$'
+        - '$1/\sqrt{2}$'
+      correct: [A]
+      hint: |
+        Solve $1 - m^{-2} = \frac{1}{2}$.
+      answer: |
+        A. $m^{-2} = \frac{1}{2}$ gives $m = \sqrt{2} \approx 1.414$.
+      solution: |
+        $F$ is continuous and strictly increasing on $[1, \infty)$, so the
+        median is the unique solution of $1 - m^{-2} = \frac{1}{2}$. That gives
+        $m^2 = 2$, and $m = \sqrt{2}$, taking the root in $[1, \infty)$.
+
+        The distractors: 2 solves $m^{-1} = \frac{1}{2}$, dropping the
+        square. $4^{1/3}$ solves $f(m) = \frac{1}{2}$ with the density
+        $f(x) = 2x^{-3}$, treating a height as a cumulative probability.
+        $1/\sqrt{2}$ is the negative-exponent slip $m^2 = \frac{1}{2}$, and it
+        lies outside the support.
+    - title: "Which functions are distribution functions"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [cdf-properties, right-continuity]
+      problem: |
+        Which of the following functions are cumulative distribution
+        functions of some random variable? Select all that apply.
+      choices:
+        - '$F(x) = \dfrac{e^x}{1 + e^x}$ for all real $x$'
+        - '$F(x) = \dfrac{1}{2}\left(1 + \dfrac{x}{1 + |x|}\right)$ for all real $x$'
+        - '$F(x) = 0$ for $x \le 0$, and $F(x) = 1$ for $x > 0$'
+        - '$F(x) = 0$ for $x < 0$, and $F(x) = 1 - \frac{1}{2}e^{-x}$ for $x \ge 0$'
+      correct: [A, B, D]
+      hint: |
+        Check the three properties: non-decreasing, right-continuous, and limits 0 and 1. A jump is allowed.
+      answer: |
+        A, B, and D. C is not right-continuous at 0.
+      solution: |
+        The three properties are necessary and sufficient.
+
+        - **A.** $F'(x) = \frac{e^x}{(1 + e^x)^2} > 0$, $F$ is continuous,
+          and $F \to 0$ at $-\infty$ and $F \to 1$ at $\infty$. A cdf (the
+          logistic distribution).
+        - **B.** $\frac{x}{1 + |x|}$ has derivative $\frac{1}{(1 + |x|)^2} > 0$,
+          is continuous, and tends to $\mp 1$ as $x \to \mp\infty$, so $F$ runs
+          from 0 to 1. A cdf.
+        - **C.** $F(0) = 0$, but $F(0 + h) = 1$ for every $h > 0$, so
+          $\lim_{h \to 0^+} F(h) = 1 \ne F(0)$. Not right-continuous, so not
+          a cdf. The point mass at 0 would need $F(0) = P(X \le 0) = 1$.
+        - **D.** $F(0) = \frac{1}{2}$ and $F(0^-) = 0$, a jump of
+          $\frac{1}{2}$. $F$ is right-continuous at 0 and increasing after,
+          with limit 1. A cdf of a mixed variable, with an atom of
+          $\frac{1}{2}$ at 0.
+
+        Rejecting D because it jumps is the common error: jumps are allowed,
+        and they are atoms. Right-continuity decides which side of the jump
+        $F$ takes.
+    - title: "An interval probability from a cdf with two atoms"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [mixed-distribution, cdf, left-limit]
+      problem: |
+        $X$ has distribution function
+
+        $$F(x) = \begin{cases} 0 & x < 0 \\ \frac{1 + x}{4} & 0 \le x < 1 \\ \frac{3}{4} & 1 \le x < 2 \\ 1 - \frac{1}{4}e^{-(x - 2)} & x \ge 2 \end{cases}$$
+
+        Enter $P(\tfrac{1}{2} \le X \le 3)$ to three decimal places.
+      numeric:
+        value: 0.53303
+        tolerance: 0.0005
+      hint: |
+        $P(a \le X \le b) = F(b) - F(a^-)$, and $F$ is continuous at $\frac{1}{2}$.
+      answer: |
+        $P(\tfrac{1}{2} \le X \le 3) = \frac{5}{8} - \frac{1}{4}e^{-1} \approx 0.533$.
+      solution: |
+        **Atoms.** $F$ jumps by $\frac{1}{4}$ at 0 and by
+        $\frac{3}{4} - \frac{2}{4} = \frac{1}{4}$ at 1. At 2 it is continuous,
+        since both sides give $\frac{3}{4}$. The continuous part has
+        density $\frac{1}{4}$ on $(0, 1)$ and $\frac{1}{4}e^{-(x-2)}$ on
+        $(2, \infty)$, each carrying mass $\frac{1}{4}$.
+
+        **The probability.** $F$ is continuous at $\frac{1}{2}$, so
+        $F(\frac{1}{2}^-) = F(\frac{1}{2}) = \frac{3}{8}$. Then
+
+        $$P(\tfrac{1}{2} \le X \le 3) = F(3) - F(\tfrac{1}{2}^-) = \left(1 - \tfrac{1}{4}e^{-1}\right) - \tfrac{3}{8} = \tfrac{5}{8} - \tfrac{1}{4}e^{-1} \approx 0.625 - 0.092 = 0.533$$
+
+        The interval contains the atom at 1. Split by part, it holds
+        $\frac{1}{8}$ from $(\frac{1}{2}, 1)$, $\frac{1}{4}$ at 1, and
+        $\frac{1}{4}(1 - e^{-1}) \approx 0.158$ from $(2, 3]$, which again
+        totals 0.533. Integrating only the density parts gives 0.283 and
+        misses the atom.
+    - title: "The density of the square of a standard normal variable"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [cdf-method, non-monotone, normal]
+      problem: |
+        $X$ has the standard normal density
+        $\phi(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2}$. What is the density of
+        $Y = X^2$ for $y > 0$?
+      choices:
+        - '$\dfrac{1}{\sqrt{2\pi y}}\,e^{-y/2}$'
+        - '$\dfrac{1}{2\sqrt{2\pi y}}\,e^{-y/2}$'
+        - '$\dfrac{1}{\sqrt{2\pi}}\,e^{-y/2}$'
+        - '$\dfrac{1}{\sqrt{2\pi y}}\,e^{-y^2/2}$'
+      correct: [A]
+      hint: |
+        $x^2 \le y$ exactly when $-\sqrt{y} \le x \le \sqrt{y}$, so two branches contribute.
+      answer: |
+        A. $F_Y(y) = \Phi(\sqrt{y}) - \Phi(-\sqrt{y})$, whose derivative is $2\phi(\sqrt{y}) \cdot \frac{1}{2\sqrt{y}} = \frac{1}{\sqrt{2\pi y}}e^{-y/2}$.
+      solution: |
+        For $y > 0$ the cdf method gives
+
+        $$F_Y(y) = P(-\sqrt{y} \le X \le \sqrt{y}) = \Phi(\sqrt{y}) - \Phi(-\sqrt{y})$$
+
+        Differentiate with the chain rule. Each term contributes
+        $\phi(\sqrt{y}) \cdot \frac{1}{2\sqrt{y}}$, since $\phi$ is even:
+
+        $$f_Y(y) = \frac{2\phi(\sqrt{y})}{2\sqrt{y}} = \frac{1}{\sqrt{2\pi y}}\,e^{-y/2}$$
+
+        This is the chi-square density with one degree of freedom.
+
+        Choice B keeps only the branch $x = \sqrt{y}$, as the monotone
+        formula would, and integrates to $\frac{1}{2}$. Choice C drops the
+        Jacobian factor. Choice D substitutes $y$ where $\sqrt{y}$ belongs
+        inside $\phi$.
+    - title: "The absolute value of a tilted uniform variable"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [cdf-method, non-monotone, transformation]
+      problem: |
+        $X$ has density $f(x) = \frac{1 + x}{2}$ for $-1 < x < 1$, and 0
+        elsewhere.
+
+        1. Find the distribution of $Y = |X|$.
+        2. Find the density of $W = X^2$.
+        3. Find $P(X > 0)$, and explain why $Y$ does not reveal it.
+      hint: |
+        For $0 < y < 1$, $P(|X| \le y) = \int_{-y}^{y} f(x)\,dx$.
+      answer: |
+        $Y$ is uniform on $(0, 1)$. $W$ has density $\frac{1}{2\sqrt{w}}$ on $(0, 1)$. $P(X > 0) = 3/4$, but the density of $|X|$ at $y$ is $f(y) + f(-y)$, which does not depend on how the mass splits between $y$ and $-y$.
+      solution: |
+        **Part 1.** For $0 \le y < 1$,
+
+        $$F_Y(y) = \int_{-y}^{y} \frac{1 + x}{2}\,dx = \frac{1}{2}\left[x + \frac{x^2}{2}\right]_{-y}^{y} = \frac{1}{2}(2y) = y$$
+
+        The $x^2/2$ terms cancel. So $F_Y(y) = y$ on $[0, 1]$, and $Y$ is
+        uniform on $(0, 1)$. Equivalently, $f_Y(y) = f(y) + f(-y) = \frac{1 + y}{2} + \frac{1 - y}{2} = 1$.
+
+        **Part 2.** $W = Y^2$ with $Y$ uniform and $y \mapsto y^2$ increasing
+        on $(0, 1)$, so $F_W(w) = P(Y \le \sqrt{w}) = \sqrt{w}$ and
+        $f_W(w) = \frac{1}{2\sqrt{w}}$ on $(0, 1)$.
+
+        **Part 3.** $P(X > 0) = \int_0^1 \frac{1 + x}{2}\,dx = \frac{3}{4}$.
+        The folding map $x \mapsto |x|$ adds the masses at $y$ and $-y$, and
+        the tilt $\frac{x}{2}$ is odd, so it cancels in the sum. Any density
+        of the form $\frac{1}{2} + g(x)$ with $g$ odd and $|g| \le \frac{1}{2}$
+        gives the same uniform $|X|$.
+
+        A many-to-one function discards information, and two different
+        distributions of $X$ can give the same distribution of $g(X)$.
+    - title: "Squares of a distribution function describe a maximum and a minimum"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [cdf-properties, maximum, minimum]
+      problem: |
+        Let $F$ be a cumulative distribution function.
+
+        1. Prove that $G(x) = F(x)^2$ and $H(x) = 1 - (1 - F(x))^2$ are
+           cumulative distribution functions.
+        2. If $X_1$ and $X_2$ are independent with distribution function
+           $F$, show that $G$ is the distribution function of
+           $\max(X_1, X_2)$ and $H$ that of $\min(X_1, X_2)$.
+        3. Show that $K(x) = F(x) - F(x)^2$ is never a cumulative
+           distribution function.
+      hint: |
+        Check the three defining properties. Each follows from the same property of $F$ and the fact that $0 \le F \le 1$.
+      answer: |
+        $G$ and $H$ are non-decreasing, right-continuous, and run from 0 to 1 because $F$ does and the maps $t \mapsto t^2$ and $t \mapsto 1 - (1 - t)^2$ are continuous and increasing on $[0, 1]$. $K(x) \to 0$ as $x \to \infty$, so $K$ fails the upper limit.
+      solution: |
+        **Part 1.** Let $\psi(t) = t^2$ and $\chi(t) = 1 - (1 - t)^2 = 2t - t^2$.
+        Both are continuous and non-decreasing on $[0, 1]$, since
+        $\psi'(t) = 2t \ge 0$ and $\chi'(t) = 2(1 - t) \ge 0$ there, and both
+        satisfy $\psi(0) = \chi(0) = 0$ and $\psi(1) = \chi(1) = 1$. Since
+        $F$ takes values in $[0, 1]$, $G = \psi \circ F$ and $H = \chi \circ F$.
+
+        - **Non-decreasing.** If $a \le b$, then $F(a) \le F(b)$, and a
+          non-decreasing $\psi$ keeps the order: $G(a) \le G(b)$. The same
+          holds for $H$.
+        - **Right-continuous.** $F(x + h) \to F(x)$ as $h \to 0^+$, and
+          $\psi$ is continuous, so $G(x + h) \to \psi(F(x)) = G(x)$. The same
+          holds for $H$.
+        - **Limits.** $F(x) \to 0$ as $x \to -\infty$, so
+          $G(x) \to \psi(0) = 0$. $F(x) \to 1$ as $x \to \infty$, so
+          $G(x) \to \psi(1) = 1$. The same holds for $H$.
+
+        The three properties are sufficient, so $G$ and $H$ are distribution
+        functions.
+
+        **Part 2.** $\max(X_1, X_2) \le x$ exactly when both are at most $x$,
+        so by independence $P(\max \le x) = F(x)^2 = G(x)$. $\min(X_1, X_2) > x$
+        exactly when both exceed $x$, so $P(\min > x) = (1 - F(x))^2$ and
+        $P(\min \le x) = H(x)$.
+
+        **Part 3.** As $x \to \infty$, $K(x) \to 1 - 1 = 0 \ne 1$. $K$ also
+        decreases wherever $F$ rises above $\frac{1}{2}$, since
+        $t - t^2$ decreases on $(\frac{1}{2}, 1)$.
+
+        The argument in part 1 works for any continuous non-decreasing
+        $\psi$ from $[0, 1]$ onto $[0, 1]$, so $F^n$ and $1 - (1 - F)^n$ are
+        distribution functions for every $n$. They describe the largest and
+        smallest of $n$ independent draws.
+    - title: "The distribution of a sine of a geometric variable"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [function-of-discrete, pmf, series]
+      problem: |
+        $X$ takes the values $1, 2, 3, \dots$ with $P(X = k) = 2^{-k}$. Let
+        $Y = \sin(\pi X / 2)$. Find the pmf of $Y$.
+      hint: |
+        $\sin(\pi k/2)$ depends only on $k$ modulo 4. Sum a geometric series over each residue class.
+      answer: |
+        $P(Y = 1) = 8/15$, $P(Y = 0) = 1/3$, and $P(Y = -1) = 2/15$.
+      solution: |
+        $\sin(\pi k / 2)$ is 1 for $k = 1, 5, 9, \dots$, 0 for even $k$, and
+        $-1$ for $k = 3, 7, 11, \dots$. So $\{Y = y\}$ is a union of
+        infinitely many events $\{X = k\}$, and each probability is a
+        geometric series with ratio $2^{-4} = \frac{1}{16}$ or
+        $2^{-2} = \frac{1}{4}$:
+
+        $$P(Y = 1) = \sum_{j \ge 0} 2^{-(4j + 1)} = \frac{1/2}{1 - 1/16} = \frac{8}{15}$$
+
+        $$P(Y = -1) = \sum_{j \ge 0} 2^{-(4j + 3)} = \frac{1/8}{1 - 1/16} = \frac{2}{15}$$
+
+        $$P(Y = 0) = \sum_{j \ge 1} 2^{-2j} = \frac{1/4}{1 - 1/4} = \frac{1}{3} = \frac{5}{15}$$
+
+        The three add to $\frac{15}{15}$. A function of a discrete variable
+        is discrete, and its pmf collects the masses of every preimage, here
+        infinitely many for each value.
+    - title: "Which transforms of the probability integral transform are uniform"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [probability-integral-transform, uniform]
+      problem: |
+        $X$ is a continuous random variable whose distribution function $F$
+        is strictly increasing on the support of $X$. Which of the following
+        random variables are uniform on $(0, 1)$? Select all that apply.
+      choices:
+        - '$F(X)$'
+        - '$1 - F(X)$'
+        - '$F(X)^2$'
+        - '$2\,|F(X) - \frac{1}{2}|$'
+      correct: [A, B, D]
+      hint: |
+        Write $U = F(X)$, which is uniform, and find the cdf of each function of $U$.
+      answer: |
+        A, B, and D. $F(X)^2$ has cdf $\sqrt{t}$ on $[0, 1]$, so it is not uniform.
+      solution: |
+        By the probability integral transform, $U = F(X)$ is uniform on
+        $(0, 1)$, so A is true. For $0 \le t \le 1$:
+
+        - **B.** $P(1 - U \le t) = P(U \ge 1 - t) = t$. Uniform.
+        - **C.** $P(U^2 \le t) = P(U \le \sqrt{t}) = \sqrt{t}$, which is not
+          $t$. The density $\frac{1}{2\sqrt{t}}$ piles mass near 0. Not
+          uniform.
+        - **D.** $P(2|U - \frac{1}{2}| \le t) = P(\frac{1}{2} - \frac{t}{2} \le U \le \frac{1}{2} + \frac{t}{2}) = t$.
+          Uniform.
+
+        Choice D is the one people doubt. Folding a uniform variable about
+        its midpoint and stretching back to $(0, 1)$ keeps it uniform, because
+        each $t$ has two preimages of equal density.
+    - title: "Find the error in a density for the square of a Laplace variable"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [change-of-variables, non-monotone, find-the-error]
+      problem: |
+        $X$ has the Laplace density $f(x) = \frac{1}{2}e^{-|x|}$ for all real
+        $x$, and $Y = X^2$. A student writes:
+
+        "The inverse of $y = x^2$ is $x = \sqrt{y}$, with derivative
+        $\frac{1}{2\sqrt{y}}$. By the change-of-variables formula,
+        $f_Y(y) = \frac{1}{2}e^{-\sqrt{y}} \cdot \frac{1}{2\sqrt{y}} = \frac{e^{-\sqrt{y}}}{4\sqrt{y}}$
+        for $y > 0$, so $P(Y \le 1) = \int_0^1 \frac{e^{-\sqrt{y}}}{4\sqrt{y}}\,dy = \frac{1 - e^{-1}}{2} \approx 0.316$."
+
+        Find the error, give the correct density, and find $P(Y \le 1)$.
+      hint: |
+        Is $x \mapsto x^2$ one-to-one on the support of $X$?
+      answer: |
+        The formula needs a one-to-one map, and $x^2$ has two preimages $\pm\sqrt{y}$. The density is $\frac{e^{-\sqrt{y}}}{2\sqrt{y}}$, and $P(Y \le 1) = P(|X| \le 1) = 1 - e^{-1} \approx 0.632$.
+      solution: |
+        **The error.** The change-of-variables formula
+        $f_Y(y) = f_X(g^{-1}(y))\,|dg^{-1}/dy|$ needs $g$ to be one-to-one on
+        the support of $X$. Here the support is the whole line, and each
+        $y > 0$ comes from two values, $\sqrt{y}$ and $-\sqrt{y}$. The
+        student counted only the positive branch.
+
+        **The correct density.** Sum over both branches:
+
+        $$f_Y(y) = f_X(\sqrt{y})\frac{1}{2\sqrt{y}} + f_X(-\sqrt{y})\frac{1}{2\sqrt{y}} = \frac{e^{-\sqrt{y}}}{2\sqrt{y}}, \qquad y > 0$$
+
+        **The probability.** $P(Y \le 1) = P(-1 \le X \le 1) = \int_{-1}^{1} \frac{1}{2}e^{-|x|}\,dx = 1 - e^{-1} \approx 0.632$.
+        Integrating the correct density agrees: with $s = \sqrt{y}$,
+        $\int_0^1 \frac{e^{-\sqrt{y}}}{2\sqrt{y}}\,dy = \int_0^1 e^{-s}\,ds = 1 - e^{-1}$.
+
+        The student's density integrates to $\frac{1}{2}$ over $(0, \infty)$,
+        a warning sign that should have prompted a check. A candidate density
+        that does not integrate to 1 always means a branch or a factor is
+        missing.
+    - title: "An insurance deductible makes a mixed payment"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [mixed-distribution, transformation, exponential]
+      problem: |
+        A claim $X$, in rupees, has distribution function
+        $F(x) = 1 - e^{-x/1000}$ for $x \ge 0$. The policy has a deductible
+        of 500, so the insurer pays $Y = \max(X - 500, 0)$.
+
+        Enter $P(Y > 1000)$ to three decimal places.
+      numeric:
+        value: 0.22313
+        tolerance: 0.0005
+      hint: |
+        For $y \ge 0$, $Y > y$ exactly when $X > y + 500$.
+      answer: |
+        $P(Y > 1000) = P(X > 1500) = e^{-1.5} \approx 0.223$.
+      solution: |
+        **Distribution of $Y$.** For $y \ge 0$, $Y \le y$ exactly when
+        $X \le y + 500$, so
+
+        $$F_Y(y) = 1 - e^{-(y + 500)/1000}, \qquad y \ge 0$$
+
+        and $F_Y(y) = 0$ for $y < 0$. The jump at 0 is
+        $P(Y = 0) = P(X \le 500) = 1 - e^{-0.5} \approx 0.393$, the claims
+        the insurer pays nothing on. Above 0, $Y$ has density
+        $\frac{1}{1000}e^{-(y + 500)/1000}$.
+
+        **The tail.** $P(Y > 1000) = P(X > 1500) = e^{-1.5} \approx 0.223$.
+
+        Forgetting the deductible gives $e^{-1} \approx 0.368$. That number
+        does have a meaning here: it is $P(Y > 1000 \mid Y > 0) = e^{-1.5}/e^{-0.5}$,
+        the chance among claims that are paid at all.
+    - title: "The density of a quadratic function of a uniform variable"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [cdf-method, non-monotone, density]
+      problem: |
+        $X$ is uniform on $(0, 1)$, and $Y = X(1 - X)$, which takes values in
+        $(0, \frac{1}{4})$.
+
+        Enter the density of $Y$ at $y = 0.21$, $f_Y(0.21)$, to two decimal
+        places.
+      numeric:
+        value: 5.0
+        tolerance: 0.005
+      hint: |
+        $x(1 - x) \le y$ exactly when $x$ lies outside the interval between the two roots of $x^2 - x + y = 0$.
+      answer: |
+        $F_Y(y) = 1 - \sqrt{1 - 4y}$, so $f_Y(y) = 2/\sqrt{1 - 4y}$ and $f_Y(0.21) = 2/0.4 = 5.00$.
+      solution: |
+        For $0 < y < \frac{1}{4}$, the roots of $x(1 - x) = y$ are
+        $r_\pm = \frac{1 \pm \sqrt{1 - 4y}}{2}$. The parabola $x(1 - x)$ lies
+        at or below $y$ exactly when $x \le r_-$ or $x \ge r_+$, so
+
+        $$F_Y(y) = r_- + (1 - r_+) = 1 - \sqrt{1 - 4y}$$
+
+        Differentiating gives
+
+        $$f_Y(y) = \frac{2}{\sqrt{1 - 4y}}, \qquad 0 < y < \frac{1}{4}$$
+
+        At $y = 0.21$, $1 - 0.84 = 0.16$, and $f_Y(0.21) = \frac{2}{0.4} = 5.00$.
+
+        As a check, $F_Y(\frac{1}{4}) = 1$. The density blows up at
+        $y = \frac{1}{4}$ because the map is flat at its maximum $x = \frac{1}{2}$,
+        so a whole neighbourhood of $x$ values lands near $\frac{1}{4}$.
+        Keeping one branch gives 2.50, half the answer.
+    - title: "The sine of a uniform angle"
+      type: mcq
+      difficulty: 3
+      style: jam
+      topics: [change-of-variables, non-monotone, arcsine]
+      problem: |
+        An angle $\Theta$ is uniform on $(0, 2\pi)$, and $Y = \sin\Theta$.
+        What is the density of $Y$ on $(-1, 1)$?
+      choices:
+        - '$\dfrac{1}{\pi\sqrt{1 - y^2}}$'
+        - '$\dfrac{1}{2\pi\sqrt{1 - y^2}}$'
+        - '$\dfrac{2}{\pi\sqrt{1 - y^2}}$'
+        - '$\dfrac{1}{2}$'
+      correct: [A]
+      hint: |
+        Each $y \in (-1, 1)$ has exactly two preimages in $(0, 2\pi)$, and $|\cos\theta| = \sqrt{1 - y^2}$ at both.
+      answer: |
+        A. Two branches each contribute $\frac{1}{2\pi} \cdot \frac{1}{\sqrt{1 - y^2}}$.
+      solution: |
+        For $y \in (-1, 1)$, $\sin\theta = y$ has two solutions in
+        $(0, 2\pi)$, and at each one $|\cos\theta| = \sqrt{1 - y^2}$. On each
+        branch, $\sin$ is monotone, so the change-of-variables formula
+        applies branch by branch, with Jacobian
+        $\left|\frac{d\theta}{dy}\right| = \frac{1}{|\cos\theta|}$. Summing
+        the two branches,
+
+        $$f_Y(y) = 2 \cdot \frac{1}{2\pi} \cdot \frac{1}{\sqrt{1 - y^2}} = \frac{1}{\pi\sqrt{1 - y^2}}$$
+
+        This is the arcsine density. It integrates to
+        $\frac{1}{\pi}[\arcsin y]_{-1}^{1} = 1$, and it gives, for example,
+        $P(|Y| \le \frac{1}{2}) = \frac{2}{\pi}\arcsin\frac{1}{2} = \frac{1}{3}$.
+
+        Choice B keeps one branch and integrates to $\frac{1}{2}$. Choice C
+        counts four branches, as if $\Theta$ ranged over $(0, 4\pi)$, and
+        integrates to 2. Choice D guesses that a uniform input gives a uniform
+        output. The sine spends most of its time near $\pm 1$, where it
+        turns, so the density is largest there.
+    - title: "Smoothing a distribution function by averaging"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [cdf-properties, continuity, smoothing]
+      problem: |
+        Let $F$ be any cumulative distribution function and $h > 0$. Define
+
+        $$G(x) = \frac{1}{h}\int_x^{x + h} F(t)\,dt$$
+
+        1. Prove that $F(x) \le G(x) \le F(x + h)$, and deduce the limits of
+           $G$ at $\pm\infty$.
+        2. Prove that $G$ is non-decreasing and that
+           $|G(y) - G(x)| \le |y - x|/h$. Conclude that $G$ is a continuous
+           distribution function.
+        3. Find $G$ when $F$ is the distribution function of the constant 0.
+      hint: |
+        For part 2, write $G(y) - G(x)$ as the integral over $[x + h, y + h]$ minus the integral over $[x, y]$, and bound each by the length of its interval.
+      answer: |
+        Monotonicity of $F$ squeezes $G$ between $F(x)$ and $F(x + h)$, so $G$ runs from 0 to 1. $G$ is non-decreasing and Lipschitz with constant $1/h$, so it is a continuous cdf. For the constant 0, $G(x) = (x + h)/h$ on $[-h, 0]$: the uniform distribution on $(-h, 0)$.
+      solution: |
+        $F$ is bounded and monotone, so it is Riemann integrable on every
+        bounded interval and $G$ is well defined.
+
+        **Part 1.** For $t \in [x, x + h]$, $F(x) \le F(t) \le F(x + h)$.
+        Integrating over an interval of length $h$ and dividing by $h$ gives
+        $F(x) \le G(x) \le F(x + h)$. As $x \to -\infty$, both bounds tend to
+        0, and as $x \to \infty$, both tend to 1, so $G$ has the same limits.
+
+        **Part 2.** For $x < y$, substitute $t = s + (y - x)$ in the integral
+        defining $G(y)$:
+
+        $$G(y) - G(x) = \frac{1}{h}\int_x^{x + h} \bigl(F(s + y - x) - F(s)\bigr)\,ds \ge 0$$
+
+        since each integrand value is at least 0. So $G$ is non-decreasing.
+        Next, additivity of the integral over intervals gives
+
+        $$G(y) - G(x) = \frac{1}{h}\left(\int_{x + h}^{y + h} F(t)\,dt - \int_x^y F(t)\,dt\right)$$
+
+        Each integral lies in $[0, y - x]$, because $0 \le F \le 1$, so their
+        difference lies in $[-(y - x), y - x]$. Hence
+        $|G(y) - G(x)| \le |y - x|/h$. $G$ is continuous, so it is
+        right-continuous, and with part 1 it satisfies all three defining
+        properties. $G$ is a distribution function with no atoms.
+
+        **Part 3.** $F(t) = 0$ for $t < 0$ and 1 for $t \ge 0$. For
+        $x \le -h$, $G(x) = 0$. For $x \ge 0$, $G(x) = 1$. For
+        $-h < x < 0$, $G(x) = \frac{1}{h}\int_0^{x + h} 1\,dt = \frac{x + h}{h}$.
+        This is the uniform distribution on $(-h, 0)$.
+
+        The averaging spreads each atom of $F$ uniformly over an interval of
+        length $h$, which is why $G$ has no jumps even when $F$ is a pure step
+        function. [Several variables at once](/book/10-several-variables-at-once)
+        identifies $G$ as the distribution function of $X - hU$ for a uniform
+        $U$ independent of $X$.
+    - title: "Sampling a geometric variable from one uniform draw"
+      type: proof
+      difficulty: 3
+      style: textbook
+      topics: [inverse-transform, geometric, generalised-inverse]
+      problem: |
+        Let $U$ be uniform on $(0, 1)$ and $0 < p < 1$. Define
+
+        $$X = \left\lceil \frac{\ln U}{\ln(1 - p)} \right\rceil$$
+
+        1. Prove that $P(X = k) = p(1 - p)^{k-1}$ for $k = 1, 2, 3, \dots$.
+        2. Show that $X = Q(1 - U)$, where
+           $Q(v) = \min\{k : F(k) \ge v\}$ and $F$ is the geometric
+           distribution function $F(k) = 1 - (1 - p)^k$.
+        3. With $p = \frac{1}{2}$ and $u = 0.3$, find the sampled value.
+      hint: |
+        Find $P(T > t)$ for $T = \ln U / \ln(1 - p)$ first, and use $\lceil T \rceil > k \iff T > k$ for an integer $k$.
+      answer: |
+        $T = \ln U/\ln(1 - p)$ satisfies $P(T > t) = (1 - p)^t$, so $P(X > k) = (1 - p)^k$ and $P(X = k) = p(1 - p)^{k-1}$. $X$ is the generalised inverse of the geometric cdf applied to $1 - U$. For $p = 1/2$ and $u = 0.3$, $X = \lceil 1.737 \rceil = 2$.
+      solution: |
+        **Part 1.** Let $T = \ln U / \ln(1 - p)$. Both logarithms are
+        negative for $U \in (0, 1)$, so $T > 0$. For $t \ge 0$,
+
+        $$P(T > t) = P(\ln U < t\ln(1 - p)) = P(U < (1 - p)^t) = (1 - p)^t$$
+
+        The inequality flips once, when dividing by the negative
+        $\ln(1 - p)$, and $P(U < a) = a$ for $a \in [0, 1]$. For an integer
+        $k \ge 0$, $\lceil T \rceil > k$ exactly when $T > k$, so
+        $P(X > k) = (1 - p)^k$. Then
+
+        $$P(X = k) = P(X > k - 1) - P(X > k) = (1 - p)^{k-1} - (1 - p)^k = p(1 - p)^{k-1}$$
+
+        for $k \ge 1$. Since $T > 0$, $X \ge 1$.
+
+        **Part 2.** For $v \in (0, 1)$, $F(k) \ge v$ means
+        $(1 - p)^k \le 1 - v$, which is $k \ge \frac{\ln(1 - v)}{\ln(1 - p)}$,
+        again flipping at the negative logarithm. The smallest integer $k$
+        with this property is $\left\lceil \frac{\ln(1 - v)}{\ln(1 - p)} \right\rceil$,
+        which is at least 1 because the ratio is positive. Putting
+        $v = 1 - U$ gives $Q(1 - U) = X$. Since $1 - U$ is uniform, part 1
+        is the generalised-inverse theorem in this special case.
+
+        **Part 3.** $\ln 0.3 / \ln 0.5 = (-1.204)/(-0.693) \approx 1.737$,
+        so $X = 2$. Check: $F(1) = 0.5 < 0.7 = 1 - u$ and
+        $F(2) = 0.75 \ge 0.7$, so $Q(0.7) = 2$.
+
+        One uniform draw and one logarithm produce a geometric variable of
+        any size, with no loop over trials. Replacing the ceiling by a floor
+        gives a variable that starts at 0, the number of failures before the
+        first success.
+    - title: "The fractional part of an exponential waiting time"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [cdf-method, infinitely-many-branches, exponential]
+      problem: |
+        $X$ has density $e^{-x}$ for $x > 0$. Let $N = \lfloor X \rfloor$ be
+        its integer part and $Y = X - N$ its fractional part.
+
+        1. Find the pmf of $N$.
+        2. Find the distribution function and the density of $Y$ on
+           $(0, 1)$.
+        3. Is $Y$ uniform on $(0, 1)$? Find $P(Y \le \frac{1}{2})$.
+      hint: |
+        $\{Y \le y\}$ is the union over $k \ge 0$ of the disjoint events $\{k \le X \le k + y\}$.
+      answer: |
+        $P(N = k) = e^{-k}(1 - e^{-1})$ for $k \ge 0$. $F_Y(y) = \frac{1 - e^{-y}}{1 - e^{-1}}$ and $f_Y(y) = \frac{e^{-y}}{1 - e^{-1}}$ on $(0, 1)$. $Y$ is not uniform, and $P(Y \le \frac{1}{2}) = \frac{1}{1 + e^{-1/2}} \approx 0.622$.
+      solution: |
+        **Part 1.** $P(N = k) = P(k \le X < k + 1) = e^{-k} - e^{-(k+1)} = e^{-k}(1 - e^{-1})$
+        for $k = 0, 1, 2, \dots$, a geometric pmf.
+
+        **Part 2.** The map $x \mapsto x - \lfloor x \rfloor$ has one branch on
+        each interval $[k, k + 1)$, so for $0 \le y < 1$,
+
+        $$F_Y(y) = \sum_{k=0}^{\infty} P(k \le X \le k + y) = \sum_{k=0}^{\infty} e^{-k}(1 - e^{-y}) = \frac{1 - e^{-y}}{1 - e^{-1}}$$
+
+        Differentiating, $f_Y(y) = \frac{e^{-y}}{1 - e^{-1}}$ on $(0, 1)$. This
+        is the density summed over all branches,
+        $\sum_k f_X(y + k)$, each branch with Jacobian 1.
+
+        **Part 3.** The density falls from $\frac{1}{1 - e^{-1}} \approx 1.582$
+        at 0 to $\frac{e^{-1}}{1 - e^{-1}} \approx 0.582$ at 1, so $Y$ is not
+        uniform. Then
+
+        $$P(Y \le \tfrac{1}{2}) = \frac{1 - e^{-1/2}}{1 - e^{-1}} = \frac{1 - e^{-1/2}}{(1 - e^{-1/2})(1 + e^{-1/2})} = \frac{1}{1 + e^{-1/2}} \approx 0.622$$
+
+        A fractional part of a spread-out variable is often nearly uniform,
+        but here the density falls by a factor of $e$ across each unit
+        interval, and that tilt survives in $Y$. Its distribution matches
+        $X$ conditioned on $X < 1$, since $f_Y(y) = f_X(y)/P(X < 1)$.
+
 postgrad:
   classwork:
     - title: "The generalised inverse samples from any distribution function"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [generalised-inverse, quantile-transform]
       problem: |
         Let $F$ be any distribution function on $\mathbb{R}$, with no
         continuity assumed, and define the generalised inverse
@@ -339,6 +1118,10 @@ postgrad:
         cannot do without: it is what makes $A_u$ closed at its left end.
 
     - title: "Lebesgue decomposition of a three-part mixture"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [lebesgue-decomposition, cantor-distribution]
       problem: |
         Let $C$ denote the Cantor function, the distribution function of the
         Cantor distribution on $[0, 1]$, and let $K \subset [0, 1]$ be the
@@ -386,6 +1169,11 @@ postgrad:
         length zero.
 
     - title: "True statements about distribution functions and densities"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [distribution-function, radon-nikodym]
+      correct: [B, C]
       problem: |
         Let $X$ be a random variable with distribution function $F$. Which
         statements are true in general? Select all that apply.
@@ -422,6 +1210,11 @@ postgrad:
 
   homework:
     - title: "Which functions are measurable for a coarse sigma-field"
+      type: msq
+      difficulty: 1
+      style: textbook
+      topics: [measurability, sigma-field]
+      correct: [B, D]
       problem: |
         Let $\Omega = \{1, 2, 3, 4\}$ with the $\sigma$-field
         $\mathcal{F} = \{\varnothing, \{1, 2\}, \{3, 4\}, \Omega\}$. Which of
@@ -460,6 +1253,10 @@ postgrad:
         function of that one bit.
 
     - title: "Moments and a cdf value of the Cantor distribution"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [cantor-distribution, singular-continuous]
       problem: |
         Let $D_1, D_2, \dots$ be independent, each equal to 0 or 2 with
         probability $1/2$, and let $X = \sum_{i=1}^{\infty} D_i 3^{-i}$, so $X$
@@ -509,6 +1306,10 @@ postgrad:
         the mass is pushed toward the two ends of $[0, 1]$.
 
     - title: "A density for a mixed law with respect to a combined measure"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [radon-nikodym, dominating-measure, mixed-distribution]
       problem: |
         A rainfall total $X$ is 0 with probability $0.3$. Otherwise, with
         probability $0.7$, it follows the density $2e^{-2x}$ on $(0, \infty)$.
@@ -555,6 +1356,10 @@ postgrad:
         can be written as one product rather than two cases.
 
     - title: "The distribution function applied to its own variable"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [probability-integral-transform, discrete-cdf]
       problem: |
         Let $X$ have distribution function $F$, and let $V = F(X)$.
 
@@ -598,6 +1403,11 @@ postgrad:
         is conservative rather than exact.
 
     - title: "Quantile coupling for a discrete uniform sequence"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [skorokhod, generalised-inverse]
+      correct: [A]
       problem: |
         Let $X_n$ be uniform on $\{1/n, 2/n, \dots, n/n\}$, with distribution
         function $F_n$. $X_n$ converges in distribution to a uniform variable
@@ -635,3 +1445,1832 @@ postgrad:
         $Y_n \to U$ surely. This is the Skorokhod representation made
         explicit: convergence in distribution, a statement about laws, becomes
         pointwise convergence on one probability space.
+  practice:
+    - title: "The size of the sigma-field generated by a residue"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [sigma-field-of-x, measurability]
+      problem: |
+        Let $\Omega = \{1, 2, 3, 4, 5, 6\}$ with the power set, and let
+        $X(\omega)$ be the remainder of $\omega$ on division by 3. How many
+        sets does $\sigma(X) = \{X^{-1}(B) : B \in \mathcal{B}\}$ contain?
+      choices:
+        - '$8$'
+        - '$3$'
+        - '$5$'
+        - '$64$'
+      correct: [A]
+      hint: |
+        Every set in $\sigma(X)$ is a union of level sets $\{X = v\}$.
+      answer: |
+        A. $X$ has three level sets, $\{3, 6\}$, $\{1, 4\}$, and $\{2, 5\}$, and $\sigma(X)$ consists of all $2^3 = 8$ unions of them.
+      solution: |
+        $X$ takes the values 0, 1, and 2, with level sets
+        $\{X = 0\} = \{3, 6\}$, $\{X = 1\} = \{1, 4\}$, and
+        $\{X = 2\} = \{2, 5\}$. For a Borel set $B$, $X^{-1}(B)$ is the union
+        of the level sets whose value lies in $B$. Each of the $2^3$ subsets
+        of $\{0, 1, 2\}$ gives a different union, including $\varnothing$ and
+        $\Omega$, so $\sigma(X)$ has 8 sets.
+
+        Choice B counts the values, not the sets. Choice C counts the level
+        sets plus $\varnothing$ and $\Omega$ and forgets unions of two level
+        sets. Choice D is the whole power set, which $X$ cannot resolve: it
+        cannot tell 3 from 6.
+    - title: "The law of the logistic map applied to a uniform point"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [pushforward, law, distribution-function]
+      problem: |
+        Let $\Omega = [0, 1]$ with the Borel sets and Lebesgue measure $P$,
+        and let $X(\omega) = 4\omega(1 - \omega)$.
+
+        Enter $P_X((-\infty, 0.64]) = P(X \le 0.64)$ to two decimal places.
+      numeric:
+        value: 0.4
+        tolerance: 0.005
+      hint: |
+        Find the set of $\omega$ with $4\omega(1 - \omega) \le 0.64$, then take its length.
+      answer: |
+        $\{X \le 0.64\} = [0, 0.2] \cup [0.8, 1]$, so $P_X((-\infty, 0.64]) = 0.40$.
+      solution: |
+        The law is $P_X(B) = P(X^{-1}(B))$. Solve
+        $4\omega(1 - \omega) \le 0.64$, that is,
+        $\omega^2 - \omega + 0.16 \ge 0$. The roots are $0.2$ and $0.8$, so
+        the preimage is $[0, 0.2] \cup [0.8, 1]$, with Lebesgue measure
+        $0.4$.
+
+        In general, for $0 \le x \le 1$ the same computation gives
+        $F(x) = 1 - \sqrt{1 - x}$, and $F(0.64) = 1 - 0.6 = 0.4$. Once $F$ is
+        in hand, $\Omega$ and the map play no further part: every question
+        about $X$'s distribution is a question about $P_X$.
+    - title: "A function of a non-measurable map can be measurable"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [measurability, composition]
+      problem: |
+        1. Let $X$ be a random variable on $(\Omega, \mathcal{F}, P)$ and
+           $g : \mathbb{R} \to \mathbb{R}$ Borel measurable. Prove that
+           $g(X)$ is a random variable and that $\sigma(g(X)) \subseteq \sigma(X)$.
+        2. Let $\Omega = \{1, 2, 3, 4\}$ and
+           $\mathcal{F} = \{\varnothing, \{1, 2\}, \{3, 4\}, \Omega\}$. Give
+           a function $X$ that is not $\mathcal{F}$-measurable while $X^2$
+           is.
+      hint: |
+        Preimages compose: $(g \circ X)^{-1}(B) = X^{-1}(g^{-1}(B))$.
+      answer: |
+        $(g \circ X)^{-1}(B) = X^{-1}(g^{-1}(B))$, and $g^{-1}(B)$ is Borel, so it lies in $\sigma(X) \subseteq \mathcal{F}$. For part 2, take $X = (1, -1, 2, 2)$: $\{X = 1\} = \{1\} \notin \mathcal{F}$, but $X^2 = 1$ on $\{1, 2\}$ and $4$ on $\{3, 4\}$.
+      solution: |
+        **Part 1.** For a Borel set $B$, $g^{-1}(B)$ is Borel because $g$ is
+        Borel measurable. Then
+
+        $$(g \circ X)^{-1}(B) = \{\omega : g(X(\omega)) \in B\} = X^{-1}(g^{-1}(B))$$
+
+        which lies in $\sigma(X)$, and $\sigma(X) \subseteq \mathcal{F}$
+        because $X$ is a random variable. So $g(X)$ is
+        $\mathcal{F}$-measurable, and each generating set of
+        $\sigma(g(X))$ lies in $\sigma(X)$.
+
+        **Part 2.** Let $X(1) = 1$, $X(2) = -1$, and $X(3) = X(4) = 2$. Then
+        $X^{-1}(\{1\}) = \{1\} \notin \mathcal{F}$, so $X$ is not a random
+        variable. But $X^2 = 1$ on $\{1, 2\}$ and $X^2 = 4$ on $\{3, 4\}$,
+        and both level sets lie in $\mathcal{F}$, so $X^2$ is.
+
+        The implication runs one way only. Squaring forgets the sign, and the
+        sign is exactly what this coarse $\mathcal{F}$ cannot see.
+    - title: "Which measures dominate the law of a geometric variable"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [dominating-measure, radon-nikodym, pmf]
+      problem: |
+        $X$ has $P(X = k) = 2^{-k}$ for $k = 1, 2, 3, \dots$. Which of the
+        following measures on $(\mathbb{R}, \mathcal{B})$ does **not**
+        dominate the law $P_X$?
+      choices:
+        - 'Counting measure on the integers $\mathbb{Z}$'
+        - 'Lebesgue measure $\lambda$'
+        - '$\sum_{k \ge 1} 2^{-k}\delta_k$'
+        - 'Counting measure on $\{1, 2, 3, \dots\}$'
+      correct: [B]
+      hint: |
+        $P_X \ll \mu$ fails as soon as one set has $\mu(A) = 0$ and $P_X(A) > 0$.
+      answer: |
+        B. $\lambda(\{1\}) = 0$ but $P_X(\{1\}) = \frac{1}{2}$.
+      solution: |
+        $P_X \ll \mu$ means that $\mu(A) = 0$ forces $P_X(A) = 0$.
+
+        - **A.** Counting measure on $\mathbb{Z}$ gives a null set only if
+          it contains no integer, and then $P_X$ gives it 0. Dominates,
+          with density $f(k) = 2^{-k}$ for $k \ge 1$ and 0 elsewhere.
+        - **B.** $\lambda(\{1\}) = 0$ while $P_X(\{1\}) = \frac{1}{2}$. Does
+          not dominate, so $X$ has no Lebesgue density.
+        - **C.** This is $P_X$ itself, which dominates itself, with density
+          1 on the support.
+        - **D.** Dominates, with density $2^{-k}$ at $k$.
+
+        A dominating measure is a choice. The density changes with the
+        choice, and the pmf is the density with respect to counting measure.
+    - title: "Two maps with one law on the unit interval"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [law, equality-in-distribution, pushforward]
+      problem: |
+        On $\Omega = [0, 1]$ with Lebesgue measure, let $X(\omega) = \omega$
+        and $Y(\omega) = 1 - \omega$.
+
+        1. Show that $X$ and $Y$ have the same law.
+        2. Find $P(X = Y)$ and $P(|X - Y| > \frac{1}{2})$.
+        3. Let $X_n = Y$ for every $n$. Explain why $X_n \xrightarrow{d} X$
+           but $X_n$ does not converge to $X$ in probability.
+      hint: |
+        Compare the distribution functions, then look at $|X - Y| = |2\omega - 1|$ pointwise.
+      answer: |
+        Both are uniform on $[0, 1]$. $P(X = Y) = 0$ and $P(|X - Y| > \frac{1}{2}) = \frac{1}{2}$. Equal laws make $X_n \xrightarrow{d} X$ trivial, while $P(|X_n - X| > \frac{1}{2}) = \frac{1}{2}$ for every $n$.
+      solution: |
+        **Part 1.** For $0 \le x \le 1$, $P(X \le x) = x$ and
+        $P(Y \le x) = P(\omega \ge 1 - x) = x$. The distribution functions
+        agree, and a distribution function determines the law, so
+        $P_X = P_Y$, the uniform law.
+
+        **Part 2.** $X = Y$ only at $\omega = \frac{1}{2}$, so
+        $P(X = Y) = 0$. $|X - Y| = |2\omega - 1| > \frac{1}{2}$ when
+        $\omega < \frac{1}{4}$ or $\omega > \frac{3}{4}$, so the probability
+        is $\frac{1}{2}$.
+
+        **Part 3.** Each $X_n$ has the law of $X$, so $F_{X_n} = F_X$ and
+        convergence in distribution holds. But $|X_n - X| = |2\omega - 1|$
+        does not depend on $n$, and $P(|X_n - X| > \frac{1}{2}) = \frac{1}{2}$
+        for every $n$.
+
+        A law records how probability spreads over values, not which
+        outcome gets which value. That is why the Skorokhod representation
+        has to build a fresh probability space when it turns convergence in
+        distribution into almost sure convergence.
+    - title: "A distribution function for a three-part law"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [lebesgue-decomposition, distribution-function, cantor-distribution]
+      problem: |
+        Let $X$ have law
+
+        $$P_X = 0.2\,\delta_1 + 0.5\,\mathrm{Unif}(0, 4) + 0.3\,\mu_C$$
+
+        where $\delta_1$ is the point mass at 1 and $\mu_C$ is the Cantor
+        distribution on $[0, 1]$.
+
+        Enter $P(X \le 1)$ to three decimal places.
+      numeric:
+        value: 0.625
+        tolerance: 0.0005
+      hint: |
+        Evaluate each component's distribution function at 1 and take the weighted sum.
+      answer: |
+        $P(X \le 1) = 0.2 + 0.5 \times 0.25 + 0.3 \times 1 = 0.625$.
+      solution: |
+        A distribution function of a mixture is the same mixture of
+        distribution functions. At $x = 1$:
+
+        - $\delta_1((-\infty, 1]) = 1$, contributing $0.2$.
+        - $\mathrm{Unif}(0, 4)$ puts $\frac{1}{4}$ below 1, contributing
+          $0.5 \times 0.25 = 0.125$.
+        - $\mu_C$ lives on $[0, 1]$, so $C(1) = 1$, contributing $0.3$.
+
+        So $F(1) = 0.625$. The left limit is $F(1^-) = 0.125 + 0.3 = 0.425$,
+        and the gap of 0.2 is the atom. The weights of the atomic, absolutely
+        continuous, and singular continuous parts are $0.2$, $0.5$, and $0.3$.
+
+        Forgetting that the Cantor part has all its mass at or below 1 gives
+        0.475, as if $C(1)$ were $\frac{1}{2}$.
+    - title: "Half-lines determine measurability"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [measurability, generating-class, good-sets]
+      problem: |
+        Let $X : \Omega \to \mathbb{R}$ be a function on a measurable space
+        $(\Omega, \mathcal{F})$.
+
+        1. Prove that $X$ is measurable if $\{X \le q\} \in \mathcal{F}$ for
+           every rational $q$.
+        2. Deduce that the sum $X + Y$ of two random variables is a random
+           variable.
+      hint: |
+        Show that $\{B \in \mathcal{B} : X^{-1}(B) \in \mathcal{F}\}$ is a $\sigma$-field. For part 2, write $\{X + Y < x\}$ as a countable union over rationals.
+      answer: |
+        The good sets $\mathcal{G} = \{B : X^{-1}(B) \in \mathcal{F}\}$ form a $\sigma$-field containing every $(-\infty, q]$, so $\mathcal{G} \supseteq \mathcal{B}$. Then $\{X + Y < x\} = \bigcup_{q \in \mathbb{Q}} \{X < q\} \cap \{Y < x - q\} \in \mathcal{F}$.
+      solution: |
+        **Part 1.** Let $\mathcal{G} = \{B \in \mathcal{B} : X^{-1}(B) \in \mathcal{F}\}$.
+        Preimages commute with set operations:
+        $X^{-1}(B^c) = (X^{-1}(B))^c$ and
+        $X^{-1}(\bigcup_n B_n) = \bigcup_n X^{-1}(B_n)$, and
+        $X^{-1}(\mathbb{R}) = \Omega$. Since $\mathcal{F}$ is a
+        $\sigma$-field, $\mathcal{G}$ is one too. By hypothesis it contains
+        $(-\infty, q]$ for every rational $q$.
+
+        These half-lines generate $\mathcal{B}$. For real $x$, pick
+        rationals $q_n \downarrow x$. Then
+        $(-\infty, x] = \bigcap_n (-\infty, q_n]$. Every interval
+        $(a, b] = (-\infty, b] \setminus (-\infty, a]$ follows, and intervals
+        generate $\mathcal{B}$. So $\mathcal{B} = \sigma(\{(-\infty, q]\}) \subseteq \mathcal{G}$,
+        which says $X^{-1}(B) \in \mathcal{F}$ for every Borel $B$.
+
+        **Part 2.** First, $\{X < x\} = \bigcup_n \{X \le x - 1/n\} \in \mathcal{F}$.
+        If $X(\omega) + Y(\omega) < x$, then $X(\omega) < x - Y(\omega)$, and
+        a rational $q$ fits strictly between them, giving $X(\omega) < q$ and
+        $Y(\omega) < x - q$. The converse is immediate. So
+
+        $$\{X + Y < x\} = \bigcup_{q \in \mathbb{Q}} \bigl(\{X < q\} \cap \{Y < x - q\}\bigr) \in \mathcal{F}$$
+
+        a countable union. Then
+        $\{X + Y \le x\} = \bigcap_n \{X + Y < x + 1/n\} \in \mathcal{F}$,
+        and part 1 applies.
+
+        The good-sets argument is the standard way to check a property on a
+        generating class and extend it. The countability of $\mathbb{Q}$ is
+        what keeps every set in $\mathcal{F}$.
+    - title: "Which classes of sets determine a law on the line"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [pi-system, uniqueness, generating-class]
+      problem: |
+        Say a class $\mathcal{C}$ of Borel sets **determines** laws if any two
+        probability measures on $(\mathbb{R}, \mathcal{B})$ that agree on
+        every set in $\mathcal{C}$ are equal. Which classes determine laws?
+        Select all that apply.
+      choices:
+        - '$\{(-\infty, q] : q \in \mathbb{Q}\}$'
+        - 'The open intervals $(a, b)$ with $a < b$, together with $\varnothing$'
+        - '$\{(-\infty, x] : x \ge 0\}$'
+        - '$\{(-\infty, n] : n \in \mathbb{Z}\}$'
+      correct: [A, B]
+      hint: |
+        A $\pi$-system that generates $\mathcal{B}$ determines laws. For the others, look for two point masses that the class cannot tell apart.
+      answer: |
+        A and B, each a $\pi$-system generating $\mathcal{B}$. C cannot tell $\delta_{-1}$ from $\delta_{-2}$, and D cannot tell $\delta_{1/4}$ from $\delta_{3/4}$.
+      solution: |
+        By Dynkin's $\pi$-$\lambda$ theorem, two probability measures that
+        agree on a $\pi$-system agree on the $\sigma$-field it generates.
+
+        - **A. Determines.** $(-\infty, q] \cap (-\infty, r] = (-\infty, \min(q, r)]$,
+          so it is a $\pi$-system, and rational half-lines generate
+          $\mathcal{B}$.
+        - **B. Determines.** The intersection of two open intervals is an
+          open interval or $\varnothing$, so the class is a $\pi$-system,
+          and open intervals generate $\mathcal{B}$.
+        - **C. Does not.** This is a $\pi$-system, but it does not generate
+          $\mathcal{B}$. $\delta_{-1}$ and $\delta_{-2}$ both give every
+          $(-\infty, x]$ with $x \ge 0$ probability 1, yet they differ.
+        - **D. Does not.** Again a $\pi$-system that is too coarse.
+          $\delta_{1/4}$ and $\delta_{3/4}$ give $(-\infty, n]$ probability 1
+          for $n \ge 1$ and 0 for $n \le 0$, so they agree on the class and
+          differ on $(-\infty, \frac{1}{2}]$.
+
+        Both conditions matter: the class must be closed under intersection
+        and must generate $\mathcal{B}$. C and D fail the second, and the next
+        problem shows a class that fails the first.
+    - title: "A generating class that does not pin down a measure"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [pi-system, uniqueness, counterexample]
+      problem: |
+        Let $\Omega = \{1, 2, 3, 4\}$ and $\mathcal{C} = \{\{1, 2\}, \{2, 3\}\}$.
+
+        1. Show that $\sigma(\mathcal{C})$ is the power set of $\Omega$.
+        2. Find two different probability measures $P$ and $Q$ on the power
+           set that agree on every set in $\mathcal{C}$.
+        3. Explain which hypothesis of the $\pi$-$\lambda$ uniqueness theorem
+           fails, and show that adding $\{2\}$ to $\mathcal{C}$ repairs it.
+      hint: |
+        Intersect the two generators, and try the uniform measure against one that puts mass $\frac{1}{2}$ on each of two points.
+      answer: |
+        $\{2\} = \{1, 2\} \cap \{2, 3\}$ and complements give every singleton, so $\sigma(\mathcal{C})$ is the power set. The uniform $P$ and $Q = \frac{1}{2}\delta_2 + \frac{1}{2}\delta_4$ both give each generator mass $\frac{1}{2}$. $\mathcal{C}$ is not a $\pi$-system, and $\mathcal{C} \cup \{\{2\}\}$ is one.
+      solution: |
+        **Part 1.** $\sigma(\mathcal{C})$ contains
+        $\{2\} = \{1, 2\} \cap \{2, 3\}$, then $\{1\} = \{1, 2\} \setminus \{2\}$
+        and $\{3\} = \{2, 3\} \setminus \{2\}$, and
+        $\{4\} = (\{1, 2\} \cup \{2, 3\})^c$. With all four singletons it
+        contains every subset.
+
+        **Part 2.** Let $P$ be uniform, so $P(\{1, 2\}) = P(\{2, 3\}) = \frac{1}{2}$.
+        Let $Q$ put mass $\frac{1}{2}$ on 2 and $\frac{1}{2}$ on 4, so
+        $Q(\{1, 2\}) = Q(\{2, 3\}) = \frac{1}{2}$. They agree on
+        $\mathcal{C}$, but $P(\{2\}) = \frac{1}{4} \ne \frac{1}{2} = Q(\{2\})$.
+
+        **Part 3.** The uniqueness theorem needs a $\pi$-system, and
+        $\{1, 2\} \cap \{2, 3\} = \{2\} \notin \mathcal{C}$. Let
+        $\mathcal{C}' = \{\{1, 2\}, \{2, 3\}, \{2\}\}$. Every intersection of
+        two members is $\{2\}$ or a member itself, so $\mathcal{C}'$ is a
+        $\pi$-system. Agreement on it fixes $p_2 = q_2$, then
+        $p_1 = q_1$ and $p_3 = q_3$ by subtraction, and $p_4 = q_4$ because
+        both totals are 1.
+
+        Generating the $\sigma$-field is not enough. The distribution
+        function works because the half-lines $(-\infty, x]$ are closed under
+        intersection.
+    - title: "The Cantor distribution function at three tenths"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [cantor-distribution, ternary-expansion]
+      problem: |
+        Let $D_1, D_2, \dots$ be independent, each 0 or 2 with probability
+        $\frac{1}{2}$, and let $X = \sum_{i \ge 1} D_i 3^{-i}$, so $X$ has the
+        Cantor distribution with distribution function $C$.
+
+        Enter $C(0.3)$ to three decimal places.
+      numeric:
+        value: 0.4
+        tolerance: 0.0005
+      hint: |
+        Expand $0.3$ in base 3. If every digit is 0 or 2, halve the digits and read the result in base 2.
+      answer: |
+        $0.3 = 0.\overline{0220}$ in base 3, so $C(0.3) = 0.\overline{0110}$ in base 2, which is $6/15 = 0.400$.
+      solution: |
+        **Ternary expansion.** Multiply by 3 and take integer parts:
+        $0.3 \to 0.9$ (digit 0), $0.9 \to 2.7$ (digit 2),
+        $0.7 \to 2.1$ (digit 2), $0.1 \to 0.3$ (digit 0), and the cycle
+        repeats. So $0.3 = 0.\overline{0220}_3$. As a check,
+        $0220_3 = 18 + 6 = 24$ and $\frac{24}{3^4 - 1} = \frac{24}{80} = 0.3$.
+        No digit is 1, so $0.3$ lies in the Cantor set $K$.
+
+        **The cdf at a point of $K$.** Write $x = \sum_i d_i 3^{-i}$ with
+        $d_i \in \{0, 2\}$. Two different $\{0, 2\}$-sequences give
+        different numbers, and the first differing digit decides which is
+        larger, since a gap of $2 \cdot 3^{-j}$ exceeds $\sum_{i > j} 2 \cdot 3^{-i} = 3^{-j}$.
+        So $X < x$ exactly when, at the first index $j$ where $D_j \ne d_j$,
+        $d_j = 2$ and $D_j = 0$. This has probability $2^{-j}$ for each such
+        $j$, and $P(X = x) = 0$, so
+
+        $$C(x) = \sum_{j : d_j = 2} 2^{-j} = \sum_j \frac{d_j}{2}\,2^{-j}$$
+
+        **The value.** Halving the digits gives $0.\overline{0110}_2 = \frac{6}{2^4 - 1} = \frac{6}{15} = 0.4$.
+
+        On $K$, $C$ reads a ternary expansion as a binary one. Off $K$, $C$
+        is constant on the removed interval containing the point.
+    - title: "Which image of the Cantor law is purely singular continuous"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [lebesgue-decomposition, singular-continuous, cantor-distribution]
+      problem: |
+        Let $X$ have the Cantor distribution, and let $U$ be uniform on
+        $(0, 1)$, independent of $X$. Which of the following random variables
+        has a purely singular continuous law, with no atoms and no absolutely
+        continuous part?
+      choices:
+        - '$X^2$'
+        - '$X + U$'
+        - '$\max(X, \frac{1}{2})$'
+        - '$\lfloor 3X \rfloor$'
+      correct: [A]
+      hint: |
+        Ask of each law whether it has an atom and whether it lives on a Lebesgue-null set.
+      answer: |
+        A. $x \mapsto x^2$ is one-to-one and Lipschitz on $[0, 1]$, so $X^2$ has no atoms and lives on the null set $\{k^2 : k \in K\}$.
+      solution: |
+        - **A. Singular continuous.** $x \mapsto x^2$ is injective on
+          $[0, 1]$, so $P(X^2 = y) = P(X = \sqrt{y}) = 0$ for every $y$: no
+          atoms. $X^2$ lives on $\{k^2 : k \in K\}$, the image of the
+          Lebesgue-null set $K$ under a map with Lipschitz constant 2 on
+          $[0, 1]$. A cover of $K$ by intervals of total length $\varepsilon$
+          maps into a cover of total length at most $2\varepsilon$, so the
+          image is null too.
+        - **B. Absolutely continuous.** For a Borel $A$ with $\lambda(A) = 0$,
+          $P(X + U \in A) = \int P(U \in A - x)\,\mu_C(dx) = 0$, since each
+          translate $A - x$ is null. Adding an independent absolutely
+          continuous variable smooths any law.
+        - **C. Mixed.** $\max(X, \frac{1}{2}) = \frac{1}{2}$ whenever
+          $X \le \frac{1}{2}$, which has probability $C(\frac{1}{2}) = \frac{1}{2}$.
+          So there is an atom of $\frac{1}{2}$ at $\frac{1}{2}$ plus a
+          singular continuous part of weight $\frac{1}{2}$.
+        - **D. Discrete.** $X \in [0, \frac{1}{3}] \cup [\frac{2}{3}, 1]$,
+          so $\lfloor 3X \rfloor$ is 0 or 2, each with probability
+          $\frac{1}{2}$, apart from the null event $X = 1$.
+
+        Smooth one-to-one maps keep the type of each part of the Lebesgue
+        decomposition. Maps that are constant on a set of positive
+        probability create atoms, and convolution with a density removes
+        singularity.
+    - title: "Densities of one law with respect to three measures"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [radon-nikodym, dominating-measure, uniqueness]
+      problem: |
+        Let $P$ be the exponential law with density $e^{-x}$ on
+        $(0, \infty)$ with respect to Lebesgue measure $\lambda$.
+
+        1. Let $\mu$ be the exponential law with rate 2, density
+           $2e^{-2x}$. Show that $P \ll \mu$, and find $dP/d\mu$.
+        2. Is $\mu \ll P$? If so, find $d\mu/dP$.
+        3. Let $\nu = \lambda + \delta_0$. Find $dP/d\nu$, and explain why its
+           value at 0 is forced, while $dP/d\lambda$ can take any value at 0.
+      hint: |
+        When both measures have Lebesgue densities, the Radon-Nikodym derivative is the ratio of the densities where the denominator is positive.
+      answer: |
+        $dP/d\mu = \frac{1}{2}e^{x}$ on $(0, \infty)$, and $d\mu/dP = 2e^{-x}$, so the two laws are equivalent. $dP/d\nu$ is $e^{-x}$ for $x > 0$, 0 for $x < 0$, and 0 at $x = 0$, forced because $\nu(\{0\}) = 1$.
+      solution: |
+        **Part 1.** $\mu(A) = 0$ means $\int_A 2e^{-2x}\,dx = 0$, so
+        $\lambda(A \cap (0, \infty)) = 0$, and then $P(A) = 0$. For
+        $f(x) = \frac{e^{-x}}{2e^{-2x}} = \frac{1}{2}e^{x}$ on $(0, \infty)$,
+
+        $$\int_A f\,d\mu = \int_{A \cap (0, \infty)} \tfrac{1}{2}e^{x} \cdot 2e^{-2x}\,dx = \int_{A \cap (0, \infty)} e^{-x}\,dx = P(A)$$
+
+        So $dP/d\mu = \frac{1}{2}e^x$, a density that is unbounded. A
+        density with respect to a probability measure need not be bounded.
+
+        **Part 2.** The same argument in reverse gives $\mu \ll P$ with
+        $d\mu/dP = 2e^{-x}$. The two laws have the same null sets.
+
+        **Part 3.** $P \ll \nu$, since $\nu(A) = 0$ forces $\lambda(A) = 0$.
+        Any density $g$ must satisfy
+        $P(\{0\}) = \int_{\{0\}} g\,d\nu = g(0)\,\nu(\{0\}) = g(0)$, and
+        $P(\{0\}) = 0$, so $g(0) = 0$. Elsewhere $g(x) = e^{-x}$ for $x > 0$
+        and $g(x) = 0$ for $x < 0$, up to a $\lambda$-null set. With respect to
+        $\lambda$ alone, $\{0\}$ is a null set, so changing the density there
+        changes no integral.
+
+        A density is unique up to null sets of the dominating measure. A
+        point is null for $\lambda$ but not for $\nu$, which is why adding
+        $\delta_0$ pins down the value at 0.
+    - title: "A quantile coupling for a sequence converging to a point mass"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [skorokhod, generalised-inverse, convergence-in-distribution]
+      problem: |
+        Let $X_n$ have distribution function $F_n(x) = x^n$ on $[0, 1]$, with
+        $F_n(x) = 0$ for $x < 0$ and $F_n(x) = 1$ for $x > 1$. Then
+        $X_n \xrightarrow{d} 1$. Build the Skorokhod coupling
+        $Y_n = Q_n(U)$ from one uniform $U$, with
+        $Q_n(u) = \inf\{x : F_n(x) \ge u\}$.
+
+        Enter $P(|Y_{10} - 1| > 0.1)$ to three decimal places.
+      numeric:
+        value: 0.34868
+        tolerance: 0.0005
+      hint: |
+        $Q_n(u) = u^{1/n}$, and $u^{1/n} < 0.9$ exactly when $u < 0.9^n$.
+      answer: |
+        $Y_n = U^{1/n}$, so $P(|Y_{10} - 1| > 0.1) = P(U < 0.9^{10}) = 0.9^{10} \approx 0.349$.
+      solution: |
+        **The coupling.** $F_n$ is continuous and strictly increasing on
+        $[0, 1]$, so $Q_n(u) = u^{1/n}$ for $u \in (0, 1)$, and $Y_n = U^{1/n}$
+        has distribution function $F_n$. The limit law is $\delta_1$, with
+        $Q(u) = 1$ for every $u \in (0, 1)$.
+
+        **Almost sure convergence.** For each fixed $u \in (0, 1)$,
+        $u^{1/n} = e^{(\ln u)/n} \to 1$. So $Y_n \to 1$ for every outcome.
+
+        **The probability.** $Y_{10} \le 1$ always, so
+        $|Y_{10} - 1| > 0.1$ means $U^{1/10} < 0.9$, that is, $U < 0.9^{10}$:
+
+        $$P(|Y_{10} - 1| > 0.1) = 0.9^{10} \approx 0.349$$
+
+        Convergence is slow: about a third of the outcomes are still more
+        than 0.1 from the limit at $n = 10$. The coupling makes this a
+        statement about one sequence of numbers per outcome, which
+        convergence in distribution alone does not provide.
+    - title: "Find the error in a proof that every continuous cdf has a density"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [absolute-continuity, cantor-distribution, find-the-error]
+      problem: |
+        A student argues:
+
+        "Let $F$ be a continuous distribution function. $F$ is monotone, so by
+        Lebesgue's theorem it is differentiable almost everywhere. Define
+        $f = F'$ where the derivative exists and $f = 0$ elsewhere. By the
+        fundamental theorem of calculus, $F(x) = \int_{-\infty}^x f(t)\,dt$.
+        So every continuous $F$ has a Lebesgue density."
+
+        Find the step that fails, give a counterexample with numbers, and
+        state what the construction does produce.
+      hint: |
+        Which functions satisfy $F(b) - F(a) = \int_a^b F'$ for all $a < b$?
+      answer: |
+        The fundamental theorem of calculus for Lebesgue integrals needs $F$ absolutely continuous; a monotone $F$ only gives $\int_a^b F' \le F(b) - F(a)$. For the Cantor function, $\int_0^1 C' = 0 < 1$. The construction yields the density of the absolutely continuous part.
+      solution: |
+        **The failing step.** Lebesgue's theorem is correct: a monotone $F$
+        is differentiable almost everywhere, and $F'$ is integrable. The
+        fundamental theorem of calculus is the error. For a non-decreasing
+        $F$, Fatou's lemma applied to difference quotients gives only
+
+        $$\int_a^b F'(t)\,dt \le F(b) - F(a)$$
+
+        and equality for all $a < b$ holds exactly when $F$ is absolutely
+        continuous. Continuity is weaker.
+
+        **Counterexample.** The Cantor function $C$ is continuous, with
+        $C(0) = 0$ and $C(1) = 1$. It is constant on each removed interval,
+        whose lengths add to $\frac{1}{3} + \frac{2}{9} + \frac{4}{27} + \cdots = 1$,
+        so $C' = 0$ almost everywhere. The student's formula gives
+        $\int_0^1 C'(t)\,dt = 0$, not $C(1) - C(0) = 1$.
+
+        **What the construction gives.** Write
+        $F = aF_{\text{disc}} + bF_{\text{ac}} + cF_{\text{sc}}$. The atomic
+        and singular parts have derivative 0 almost everywhere, so
+        $F' = b f_{\text{ac}}$ almost everywhere. So $F'$ is the density of
+        the absolutely continuous part, and $\int F' = b$, which is 0 for the
+        Cantor law and 1 exactly when $F$ is absolutely continuous.
+    - title: "Measurable functions of the absolute value of a symmetric variable"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [sigma-field-of-x, measurability, symmetry]
+      problem: |
+        $W$ is a random variable with a continuous law symmetric about 0, so
+        $W$ and $-W$ have the same law and $P(W = 0) = 0$. Let $X = |W|$.
+        Which of the following is $\sigma(X)$-measurable?
+      choices:
+        - '$W^2$'
+        - '$W$'
+        - '$\operatorname{sign}(W)$'
+        - '$\max(W, 0)$'
+      correct: [A]
+      hint: |
+        Every event in $\sigma(X)$ has the form $\{|W| \in B\}$. Could $\{W > 0\}$ be one of them?
+      answer: |
+        A. $W^2 = X^2$ is a Borel function of $X$. The other three would each make $\{W > 0\}$ an event of the form $\{|W| \in B\}$, which symmetry rules out.
+      solution: |
+        **A.** $W^2 = X^2 = g(X)$ with $g(t) = t^2$ Borel, so it is
+        $\sigma(X)$-measurable.
+
+        **The event $\{W > 0\}$ is not in $\sigma(X)$.** Suppose
+        $\{W > 0\} = \{|W| \in B\}$ for a Borel $B$. Then
+        $\{W < 0\} \cap \{|W| \in B\} = \varnothing$, so
+        $P(W < 0, |W| \in B) = 0$. By symmetry,
+        $P(W > 0, |W| \in B) = P(-W > 0, |-W| \in B) = P(W < 0, |W| \in B) = 0$.
+        But $\{W > 0\} \cap \{|W| \in B\} = \{W > 0\}$, which has probability
+        $\frac{1}{2}$. Contradiction.
+
+        **B, C, D.** Each would put $\{W > 0\}$ in $\sigma(X)$:
+        $\{W > 0\} = \{W \in (0, \infty)\} = \{\operatorname{sign}(W) = 1\} = \{\max(W, 0) > 0\}$.
+        So none of them is $\sigma(X)$-measurable.
+
+        $\sigma(|W|)$ records the size of $W$ and forgets its sign. A
+        variable is $\sigma(X)$-measurable exactly when it is a Borel function
+        of $X$, and the sign is not a function of the size.
+    - title: "The quantile transform recovers the variable almost surely"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [generalised-inverse, quantile-transform, flat-stretches]
+      problem: |
+        Let $X$ have distribution function $F$, with no continuity assumed,
+        and let $Q(u) = \inf\{x : F(x) \ge u\}$ for $u \in (0, 1]$.
+
+        1. Prove that $P(F(X) > 0) = 1$ and that $Q(F(x)) \le x$ whenever
+           $F(x) > 0$.
+        2. Prove that $P(Q(F(X)) = X) = 1$.
+        3. Give a distribution and a point $x$ in the closed support where
+           $Q(F(x)) \ne x$, and explain why this does not contradict part 2.
+      hint: |
+        If $Q(F(x)) = a < x$, right-continuity gives $F(a) \ge F(x)$, so $F$ is flat on $[a, x]$. Flat stretches carry no probability, and there are countably many of positive length.
+      answer: |
+        $Q(F(x)) \le x$ because $x$ itself is in the set whose infimum is taken. Strict inequality forces $F$ to be flat on an interval $(Q(F(x)), x]$, and the union of all such intervals is a countable union of $P_X$-null sets. For density $\frac{1}{2}$ on $(0, 1) \cup (2, 3)$, $Q(F(2)) = 1 \ne 2$, but the flat stretch $(1, 2]$ has probability 0.
+      solution: |
+        **Part 1.** Let $Z = \{x : F(x) = 0\}$. Because $F$ is
+        non-decreasing and tends to 1, $Z$ is empty or a half-line
+        $(-\infty, z]$ or $(-\infty, z)$ with $z = \sup Z$. In the first case
+        $P(X \in Z) = F(z) = 0$, and in the second $P(X \in Z) = F(z^-) = 0$.
+        So $P(F(X) > 0) = 1$. If $F(x) > 0$, the set
+        $\{t : F(t) \ge F(x)\}$ contains $x$ and is bounded below, because
+        $F(t) \to 0$ as $t \to -\infty$. So $Q(F(x))$ is finite and at most
+        $x$.
+
+        **Part 2.** Let $B = \{x : F(x) > 0,\ Q(F(x)) < x\}$. For $x \in B$,
+        write $v = F(x)$ and $a = Q(v)$. Right-continuity gives
+        $F(a) \ge v$, and monotonicity gives $F(a) \le F(x) = v$, so
+        $F = v$ on $[a, x]$. So $x$ lies in the level set
+        $L_v = \{t : F(t) = v\}$, an interval with left end $a$ and positive
+        length.
+
+        Distinct values $v$ give disjoint level sets, and each level set of
+        positive length contains a rational, so only countably many $v$ occur.
+        For each, let $b = \sup L_v$. $B \cap L_v$ lies in $(a, b]$ if
+        $b \in L_v$, and in $(a, b)$ otherwise. The probability of that
+        interval is $F(b) - F(a) = v - v = 0$ or $F(b^-) - F(a) = v - v = 0$.
+        Countable subadditivity gives $P(X \in B) = 0$. With part 1,
+        $Q(F(X)) = X$ almost surely.
+
+        **Part 3.** Let $X$ have density $\frac{1}{2}$ on $(0, 1) \cup (2, 3)$.
+        Then $F(x) = \frac{x}{2}$ on $[0, 1]$, $F = \frac{1}{2}$ on $[1, 2]$,
+        and $F(x) = \frac{x - 1}{2}$ on $[2, 3]$. The point 2 is in the closed
+        support, $F(2) = \frac{1}{2}$, and $Q(\frac{1}{2}) = 1 \ne 2$. The
+        same failure holds on all of $(1, 2]$, which has probability 0.
+
+        $F$ can be inverted wherever $X$ actually lands. Information is lost
+        only on the flat stretches, where $X$ almost never is. With an atom
+        the identity holds too: for $X$ Bernoulli, $Q(F(0)) = 0$ and
+        $Q(F(1)) = Q(1) = 1$.
+    - title: "Quantile couplings converge almost surely but not everywhere"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [skorokhod, generalised-inverse, convergence-in-distribution]
+      problem: |
+        For distribution functions $F_n$ and $F$, write
+        $Q_n(u) = \inf\{x : F_n(x) \ge u\}$ and
+        $Q(u) = \inf\{x : F(x) \ge u\}$, and let $U$ be uniform on $(0, 1)$.
+        Which statements are true? Select all that apply.
+      choices:
+        - 'If $F_n$ is the uniform distribution function on $(0, 1 + 1/n)$, then $Q_n(U) = (1 + 1/n)U$.'
+        - 'In the example of the first choice, $|Q_n(U) - U| \le 1/n$ for every outcome.'
+        - 'Whenever $F_n \to F$ at every continuity point of $F$, $Q_n(u) \to Q(u)$ for every $u \in (0, 1)$.'
+        - 'Whenever $F_n \to F$ at every continuity point of $F$, $Q_n(U) \to Q(U)$ almost surely.'
+      correct: [A, B, D]
+      hint: |
+        For the third choice, try Bernoulli laws with success probability $\frac{1}{2} + \frac{1}{n}$ for $n \ge 2$, converging to Bernoulli($\frac{1}{2}$), and look at $u = \frac{1}{2}$.
+      answer: |
+        A, B, and D. C fails at $u = \frac{1}{2}$ for Bernoulli($\frac{1}{2} + \frac{1}{n}$) laws: $Q_n(\frac{1}{2}) = 1$ for $n \ge 2$ but $Q(\frac{1}{2}) = 0$.
+      solution: |
+        - **A. True.** $F_n(x) = \frac{x}{1 + 1/n}$ on $[0, 1 + 1/n]$ is
+          continuous and strictly increasing there, so
+          $Q_n(u) = (1 + 1/n)u$.
+        - **B. True.** $|Q_n(U) - U| = U/n \le 1/n$.
+        - **C. False.** Let $F_n$ be Bernoulli with
+          $P(X_n = 1) = \frac{1}{2} + \frac{1}{n}$ for $n \ge 2$, and $F$ Bernoulli with
+          $P(X = 1) = \frac{1}{2}$. The continuity points of $F$ are all
+          $x \notin \{0, 1\}$, and $F_n(x) \to F(x)$ at each. In fact
+          $F_n(0) = \frac{1}{2} - \frac{1}{n} \to \frac{1}{2}$ as well. For
+          $n \ge 2$, $F_n(0) < \frac{1}{2}$, so $Q_n(\frac{1}{2}) = 1$. But
+          $F(0) = \frac{1}{2}$, so $Q(\frac{1}{2}) = 0$. The sequence
+          $Q_n(\frac{1}{2})$ is constant at 1 and does not converge to 0.
+        - **D. True.** This is the Skorokhod construction on the line:
+          $Q_n(u) \to Q(u)$ at every continuity point $u$ of $Q$. $Q$ is
+          non-decreasing, so it has at most countably many discontinuities,
+          a Lebesgue-null set of $u$.
+
+        The failure in C sits at $u = \frac{1}{2}$, the height of the jump
+        in $F$, where $Q$ itself jumps from 0 to 1. The coupling converges
+        everywhere except at such heights, which is why the theorem says
+        "almost surely".
+    - title: "The singular weight of a product of two distribution functions"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [lebesgue-decomposition, cantor-distribution, singular-continuous]
+      problem: |
+        Let $C$ be the Cantor function and define
+
+        $$F(x) = \begin{cases} 0 & x < 0 \\ x\,C(x) & 0 \le x \le 1 \\ 1 & x > 1 \end{cases}$$
+
+        $F$ is a distribution function. Its Lebesgue decomposition is
+        $F = a F_{\text{disc}} + b F_{\text{ac}} + c F_{\text{sc}}$.
+
+        Enter the weight $c$ of the singular continuous part to three
+        decimal places.
+      numeric:
+        value: 0.5
+        tolerance: 0.0005
+      hint: |
+        $b = \int F'$, and $F'(x) = C(x) + xC'(x) = C(x)$ almost everywhere. Use the symmetry $C(1 - x) = 1 - C(x)$.
+      answer: |
+        $a = 0$ since $F$ is continuous, $b = \int_0^1 C(x)\,dx = \frac{1}{2}$, and $c = 0.500$.
+      solution: |
+        **$F$ is a continuous cdf.** $x$ and $C(x)$ are non-negative,
+        continuous, and non-decreasing on $[0, 1]$, so their product is too,
+        with $F(0) = 0$ and $F(1) = 1$. So $a = 0$.
+
+        **The absolutely continuous weight.** The atomic and singular parts
+        have derivative 0 almost everywhere, so $F' = b f_{\text{ac}}$ almost
+        everywhere, and $b = \int F'$. $C$ is differentiable with $C' = 0$
+        off the Cantor set $K$, a null set, so $F'(x) = C(x) + x \cdot 0 = C(x)$
+        almost everywhere on $(0, 1)$. The Cantor law is symmetric about
+        $\frac{1}{2}$ and has no atoms, so $C(1 - x) = 1 - C(x)$. Then
+
+        $$\int_0^1 C(x)\,dx = \int_0^1 C(1 - x)\,dx = \int_0^1 \bigl(1 - C(x)\bigr)\,dx$$
+
+        which gives $2\int_0^1 C = 1$ and $b = \frac{1}{2}$.
+
+        **The singular weight.** $c = 1 - a - b = \frac{1}{2}$. The
+        components are explicit: $bF_{\text{ac}}(x) = \int_0^x C(t)\,dt$, and
+        the rest, $xC(x) - \int_0^x C(t)\,dt = \int_0^x t\,dC(t)$ by
+        integration by parts, is continuous, non-decreasing, and flat on
+        every removed interval, so its measure lives on $K$.
+
+        $F$ is the distribution function of $\max(X, U)$ for a Cantor $X$ and
+        an independent uniform $U$. Half of that maximum's law is invisible
+        to differentiation.
+    - title: "A strictly increasing map that sends a uniform law to a singular one"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [cantor-distribution, generalised-inverse, singular-continuous]
+      problem: |
+        Let $C$ be the Cantor function, $X$ a Cantor-distributed variable,
+        and $Q_C(u) = \inf\{x : C(x) \ge u\}$ for $u \in (0, 1)$.
+
+        1. Prove that $C(X)$ is uniform on $(0, 1)$.
+        2. Prove that $Q_C$ is strictly increasing, and that $Q_C(U)$ has the
+           Cantor law when $U$ is uniform.
+        3. Find $Q_C(\frac{1}{2})$, and explain why part 2 does not
+           contradict the change-of-variables formula.
+      hint: |
+        For part 1, $\{x : C(x) \le u\}$ is a closed half-line because $C$ is continuous.
+      answer: |
+        $\{C(X) \le u\} = \{X \le a\}$ with $C(a) = u$, so $P(C(X) \le u) = u$. $Q_C$ is strictly increasing because $C$ is continuous, and $Q_C(U)$ has law $C$ by the generalised-inverse theorem. $Q_C(\frac{1}{2}) = \frac{1}{3}$, and $Q_C$ jumps across every removed interval, so it is not a differentiable bijection.
+      solution: |
+        **Part 1.** Fix $u \in (0, 1)$. $C$ is continuous and
+        non-decreasing, so $\{x : C(x) \le u\}$ is a closed half-line
+        $(-\infty, a]$, where $a = \max\{x : C(x) = u\}$ exists by
+        continuity and the intermediate value theorem. Then
+        $P(C(X) \le u) = P(X \le a) = C(a) = u$. So $C(X)$ is uniform.
+
+        **Part 2.** $Q_C$ is non-decreasing. Suppose $u < v$ but
+        $Q_C(u) = Q_C(v) = t$. Right-continuity gives $C(t) \ge v > u$.
+        By continuity of $C$, $C(t - \varepsilon) > u$ for some
+        $\varepsilon > 0$, so $Q_C(u) \le t - \varepsilon < t$, a
+        contradiction. So $Q_C$ is strictly increasing. By the
+        generalised-inverse theorem, $Q_C(U)$ has distribution function $C$.
+
+        **Part 3.** $C(\frac{1}{3}) = \frac{1}{2}$ and $C(x) < \frac{1}{2}$
+        for $x < \frac{1}{3}$, so $Q_C(\frac{1}{2}) = \frac{1}{3}$. Since
+        $C = \frac{1}{2}$ on $[\frac{1}{3}, \frac{2}{3}]$, every $u > \frac{1}{2}$
+        has $Q_C(u) > \frac{2}{3}$: $Q_C$ jumps over the removed middle third,
+        and likewise over every removed interval.
+
+        The change-of-variables formula needs a differentiable bijection
+        whose inverse has a derivative that turns one density into another.
+        $Q_C$ is discontinuous, and its left inverse $C$ has derivative 0
+        almost everywhere, so the formula would return the zero function.
+        A monotone map can compress the whole unit interval onto a null set,
+        and so change the type of a law.
+    - title: "Point masses at every real number have no common dominating measure"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [dominating-measure, sigma-finite, radon-nikodym]
+      problem: |
+        1. Prove that no $\sigma$-finite measure $\mu$ on $(\mathbb{R}, \mathcal{B})$
+           satisfies $\delta_\theta \ll \mu$ for every $\theta \in \mathbb{R}$.
+        2. Show that counting measure on $\mathbb{R}$ dominates every
+           $\delta_\theta$, and explain why this does not help.
+        3. Show that the family $\{\delta_\theta : \theta \in \mathbb{Q}\}$ is
+           dominated by a $\sigma$-finite measure.
+      hint: |
+        $\delta_\theta \ll \mu$ forces $\mu(\{\theta\}) > 0$. A $\sigma$-finite measure can give positive mass to only countably many points.
+      answer: |
+        Domination forces $\mu(\{\theta\}) > 0$ for uncountably many $\theta$, and some set of finite measure would then contain infinitely many points of mass at least $1/k$. Counting measure on $\mathbb{R}$ dominates but is not $\sigma$-finite, so the Radon-Nikodym theorem does not apply. Counting measure on $\mathbb{Q}$ is $\sigma$-finite and dominates the rational family.
+      solution: |
+        **Part 1.** Suppose $\delta_\theta \ll \mu$ for every $\theta$.
+        Since $\delta_\theta(\{\theta\}) = 1 > 0$, domination requires
+        $\mu(\{\theta\}) > 0$ for every $\theta$. Let
+        $\mathbb{R} = \bigcup_n A_n$ with $\mu(A_n) < \infty$. $\mathbb{R}$
+        is uncountable, so some $A_n$ contains uncountably many $\theta$.
+        Among them, since
+        $\{\theta \in A_n : \mu(\{\theta\}) > 0\} = \bigcup_k \{\theta \in A_n : \mu(\{\theta\}) > 1/k\}$,
+        some $k$ gives an infinite set. Picking $N > k\,\mu(A_n)$ distinct
+        points from it gives $\mu(A_n) \ge N/k > \mu(A_n)$, a contradiction.
+
+        **Part 2.** Counting measure $\kappa$ gives a set measure 0 only if
+        it is empty, so $\kappa(A) = 0$ forces $\delta_\theta(A) = 0$. But
+        $\kappa$ is not $\sigma$-finite on $\mathbb{R}$: every set of finite
+        counting measure is finite, and countably many finite sets cannot
+        cover $\mathbb{R}$. The Radon-Nikodym theorem needs a
+        $\sigma$-finite dominating measure. Here the indicator $\mathbf{1}_{\{\theta\}}$
+        does serve as a density, but the tools built on a $\sigma$-finite
+        $\mu$, such as the factorisation theorem in
+        [Sufficiency and data reduction](/book/15-sufficiency-and-data-reduction),
+        need that hypothesis.
+
+        **Part 3.** Counting measure on $\mathbb{Q}$,
+        $\kappa_{\mathbb{Q}}(A) = |A \cap \mathbb{Q}|$, is $\sigma$-finite,
+        because $\mathbb{Q}$ is a countable union of singletons, each of
+        measure 1, and $\mathbb{R} \setminus \mathbb{Q}$ has measure 0. It
+        dominates each $\delta_\theta$ with $\theta \in \mathbb{Q}$, with
+        density $\mathbf{1}_{\{\theta\}}$.
+
+        A statistical model whose members sit on uncountably many disjoint
+        points, such as the point masses $\{\delta_\theta\}$, is not
+        dominated, and likelihood methods that need a common density do not
+        apply to it.
+school:
+  classwork:
+    - title: "Distribution of the number of defective bulbs in a sample of two"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [pmf, cdf, counting]
+      problem: |
+        A box holds 10 bulbs, of which 3 are defective. You draw 2 bulbs at
+        random without replacement. Let $X$ be the number of defective bulbs
+        drawn.
+
+        1. Find the probability distribution of $X$ as a table.
+        2. Check that it is a valid probability mass function.
+        3. Write down the cumulative distribution function $F(x)$ at
+           $x = 0, 1, 2$, and use it to find $P(X \ge 1)$.
+      answer: |
+        $P(X = 0) = 7/15$, $P(X = 1) = 7/15$, and $P(X = 2) = 1/15$. Then $F(0) = 7/15$, $F(1) = 14/15$, $F(2) = 1$, and $P(X \ge 1) = 8/15$.
+      solution: |
+        **Part 1.** There are $\binom{10}{2} = 45$ equally likely pairs of
+        bulbs. Count the pairs for each value of $X$:
+
+        - $X = 0$: both bulbs good, $\binom{7}{2} = 21$ pairs.
+        - $X = 1$: one good and one defective, $7 \times 3 = 21$ pairs.
+        - $X = 2$: both defective, $\binom{3}{2} = 3$ pairs.
+
+        Dividing by 45 gives the following table:
+
+        | $x$ | 0 | 1 | 2 |
+        |---|---|---|---|
+        | $p(x)$ | $\frac{21}{45} = \frac{7}{15}$ | $\frac{21}{45} = \frac{7}{15}$ | $\frac{3}{45} = \frac{1}{15}$ |
+
+        **Part 2.** Every entry is at least 0, and
+        $\frac{7}{15} + \frac{7}{15} + \frac{1}{15} = \frac{15}{15} = 1$.
+        The pair counts also add up: $21 + 21 + 3 = 45$.
+
+        **Part 3.** The cdf is the running total:
+        $F(0) = \frac{7}{15}$, $F(1) = \frac{7}{15} + \frac{7}{15} = \frac{14}{15}$,
+        and $F(2) = 1$. Then
+
+        $$P(X \ge 1) = 1 - P(X = 0) = 1 - F(0) = 1 - \frac{7}{15} = \frac{8}{15}$$
+
+        The three values of $X$ are not equally likely. Guessing
+        $P(X = 1) = \frac{1}{3}$ because there are three possible values is
+        the mistake the counting avoids.
+    - title: "Finding k in a distribution with squared terms"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [pmf, normalising-constant, cdf]
+      problem: |
+        A random variable $X$ has the following probability distribution,
+        where $k$ is a constant:
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $P(X = x)$ | $k$ | $k$ | $2k$ | $3k^2$ | $2k^2$ |
+
+        1. Find $k$.
+        2. Find $P(X \ge 4)$ and $P(2 < X \le 4)$.
+        3. Find $F(3)$, and the smallest value $x$ with $F(x) \ge \frac{1}{2}$.
+      answer: |
+        $k = 1/5$. $P(X \ge 4) = 1/5$ and $P(2 < X \le 4) = 13/25$. $F(3) = 4/5$, and the smallest $x$ with $F(x) \ge 1/2$ is $x = 3$.
+      solution: |
+        **Part 1.** The probabilities add to 1:
+
+        $$k + k + 2k + 3k^2 + 2k^2 = 1 \quad\Longrightarrow\quad 5k^2 + 4k - 1 = 0 \quad\Longrightarrow\quad (5k - 1)(k + 1) = 0$$
+
+        So $k = \frac{1}{5}$ or $k = -1$. A probability cannot be negative,
+        and $k = -1$ would make $P(X = 1) = -1$, so $k = \frac{1}{5}$. The
+        table becomes:
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $P(X = x)$ | $\frac{5}{25}$ | $\frac{5}{25}$ | $\frac{10}{25}$ | $\frac{3}{25}$ | $\frac{2}{25}$ |
+
+        The entries add to $\frac{25}{25} = 1$.
+
+        **Part 2.** $P(X \ge 4) = \frac{3}{25} + \frac{2}{25} = \frac{5}{25} = \frac{1}{5}$.
+        The event $2 < X \le 4$ contains 3 and 4, not 2, so
+        $P(2 < X \le 4) = \frac{10}{25} + \frac{3}{25} = \frac{13}{25}$.
+
+        **Part 3.** The running totals are $F(1) = \frac{5}{25}$,
+        $F(2) = \frac{10}{25}$, $F(3) = \frac{20}{25} = \frac{4}{5}$,
+        $F(4) = \frac{23}{25}$, and $F(5) = 1$. $F(2) = 0.4$ is below
+        $\frac{1}{2}$ and $F(3) = 0.8$ is not, so the smallest $x$ with
+        $F(x) \ge \frac{1}{2}$ is 3.
+
+        Solving the quadratic always gives two roots. The check that every
+        probability is at least 0 is what picks the right one.
+    - title: "Constant, interval probability, and cdf of a quadratic density"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [density, normalising-constant, cdf]
+      problem: |
+        A continuous random variable $X$ has density
+        $f(x) = kx(3 - x)$ for $0 < x < 3$, and $f(x) = 0$ elsewhere.
+
+        1. Find $k$.
+        2. Find $P(1 < X < 2)$, and say whether $P(1 \le X \le 2)$ is
+           different.
+        3. Find the cumulative distribution function $F(x)$ for
+           $0 \le x \le 3$, and evaluate $F(1.5)$.
+      answer: |
+        $k = 2/9$. $P(1 < X < 2) = 13/27$, and $P(1 \le X \le 2)$ is the same. $F(x) = x^2/3 - 2x^3/27$ on $[0, 3]$, and $F(1.5) = 1/2$.
+      solution: |
+        **Part 1.** The total area must be 1:
+
+        $$\int_0^3 kx(3 - x)\,dx = k\left[\frac{3x^2}{2} - \frac{x^3}{3}\right]_0^3 = k\left(\frac{27}{2} - 9\right) = \frac{9k}{2}$$
+
+        Setting $\frac{9k}{2} = 1$ gives $k = \frac{2}{9}$. The density
+        $\frac{2}{9}x(3 - x)$ is at least 0 on $(0, 3)$, so it is valid.
+
+        **Part 2.**
+
+        $$P(1 < X < 2) = \frac{2}{9}\left[\frac{3x^2}{2} - \frac{x^3}{3}\right]_1^2 = \frac{2}{9}\left[\left(6 - \frac{8}{3}\right) - \left(\frac{3}{2} - \frac{1}{3}\right)\right] = \frac{2}{9}\left(\frac{10}{3} - \frac{7}{6}\right) = \frac{2}{9} \cdot \frac{13}{6} = \frac{13}{27}$$
+
+        For a continuous random variable, $P(X = 1) = P(X = 2) = 0$, so
+        including the endpoints changes nothing: $P(1 \le X \le 2) = \frac{13}{27}$.
+
+        **Part 3.** For $0 \le x \le 3$,
+
+        $$F(x) = \int_0^x \frac{2}{9}t(3 - t)\,dt = \frac{2}{9}\left(\frac{3x^2}{2} - \frac{x^3}{3}\right) = \frac{x^2}{3} - \frac{2x^3}{27}$$
+
+        with $F(x) = 0$ for $x < 0$ and $F(x) = 1$ for $x > 3$. As a check,
+        $F(3) = 3 - 2 = 1$. At the midpoint,
+        $F(1.5) = \frac{2.25}{3} - \frac{2 \times 3.375}{27} = 0.75 - 0.25 = \frac{1}{2}$.
+
+        The density is symmetric about $x = 1.5$, so half the area lies on
+        each side of it, which is what $F(1.5) = \frac{1}{2}$ says.
+  homework:
+    - title: "The distribution of the larger face on two dice"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [pmf, cdf, dice]
+      problem: |
+        Two fair dice are rolled. Let $X$ be the larger of the two faces (if
+        the faces are equal, $X$ is their common value).
+
+        1. Find $P(X = x)$ for $x = 1, 2, \dots, 6$.
+        2. Find $F(4) = P(X \le 4)$ and $P(X = 5)$.
+      hint: |
+        $X \le x$ happens exactly when both faces are at most $x$.
+      answer: |
+        $P(X = x) = (2x - 1)/36$ for $x = 1, \dots, 6$. $F(4) = 16/36 = 4/9$ and $P(X = 5) = 9/36 = 1/4$.
+      solution: |
+        **Cdf first.** The larger face is at most $x$ exactly when both faces
+        are at most $x$. Each die has $x$ faces at most $x$, so $x \times x$
+        of the 36 pairs qualify:
+
+        $$F(x) = P(X \le x) = \frac{x^2}{36}, \qquad x = 1, 2, \dots, 6$$
+
+        **Pmf from the cdf.** The mass at $x$ is the jump in the running
+        total:
+
+        $$P(X = x) = F(x) - F(x - 1) = \frac{x^2 - (x - 1)^2}{36} = \frac{2x - 1}{36}$$
+
+        This gives $\frac{1}{36}, \frac{3}{36}, \frac{5}{36}, \frac{7}{36}, \frac{9}{36}, \frac{11}{36}$,
+        which add to $\frac{36}{36} = 1$.
+
+        **Part 2.** $F(4) = \frac{16}{36} = \frac{4}{9}$ and
+        $P(X = 5) = \frac{9}{36} = \frac{1}{4}$.
+
+        Counting pairs directly for $X = 5$ gives the same: $(5, 1)$ to
+        $(5, 5)$, $(1, 5)$ to $(4, 5)$, which is $5 + 4 = 9$ pairs. Counting
+        $(5, 5)$ twice is the slip that gives 10.
+    - title: "Which table is a valid probability mass function"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [pmf, validity]
+      problem: |
+        Which of the following rules defines a valid probability mass
+        function on the values listed?
+      choices:
+        - '$p(x) = \frac{x - 1}{2}$ for $x = 0, 1, 2, 3$'
+        - '$p(x) = \frac{x}{10}$ for $x = 1, 2, 3, 4$'
+        - '$p(x) = \frac{x^2}{10}$ for $x = 1, 2, 3$'
+        - '$p(x) = \left(\frac{1}{2}\right)^x$ for $x = 1, 2, 3$'
+      correct: [B]
+      hint: |
+        Check both conditions for each rule: no negative value, and a total of exactly 1.
+      answer: |
+        B. Its values $0.1, 0.2, 0.3, 0.4$ are all positive and add to 1.
+      solution: |
+        Test each rule against the two conditions.
+
+        - **A.** The values are $-\frac{1}{2}, 0, \frac{1}{2}, 1$. They add to
+          1, but $p(0) = -\frac{1}{2}$ is negative. Not valid.
+        - **B.** The values are $\frac{1}{10}, \frac{2}{10}, \frac{3}{10}, \frac{4}{10}$.
+          All are positive and they add to $\frac{10}{10} = 1$. Valid.
+        - **C.** The values are $\frac{1}{10}, \frac{4}{10}, \frac{9}{10}$,
+          which add to $\frac{14}{10}$. Not valid.
+        - **D.** The values are $\frac{1}{2}, \frac{1}{4}, \frac{1}{8}$, which
+          add to $\frac{7}{8}$. The missing $\frac{1}{8}$ would need more
+          values, $x = 4, 5, \dots$. Not valid on the values listed.
+
+        Choice A is the trap: a total of 1 is not enough on its own.
+    - title: "A tail probability for a square-root density"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [density, normalising-constant, interval-probability]
+      problem: |
+        A continuous random variable $X$ has density $f(x) = k\sqrt{x}$ for
+        $0 < x < 4$, and $f(x) = 0$ elsewhere. Find $k$, and then find
+        $P(X > 1)$.
+
+        Enter $P(X > 1)$ as a decimal, to three decimal places.
+      numeric:
+        value: 0.875
+        tolerance: 0.0005
+      hint: |
+        $\int \sqrt{x}\,dx = \frac{2}{3}x^{3/2}$, and $4^{3/2} = 8$.
+      answer: |
+        $k = 3/16$ and $P(X > 1) = 7/8 = 0.875$.
+      solution: |
+        **Find $k$.**
+
+        $$\int_0^4 k\sqrt{x}\,dx = k \cdot \frac{2}{3}\left[x^{3/2}\right]_0^4 = k \cdot \frac{2}{3} \cdot 8 = \frac{16k}{3}$$
+
+        Setting this equal to 1 gives $k = \frac{3}{16}$.
+
+        **Find the tail.** It is quicker to find $P(X \le 1)$ and subtract:
+
+        $$P(X \le 1) = \frac{3}{16} \cdot \frac{2}{3}\left[x^{3/2}\right]_0^1 = \frac{1}{8}, \qquad P(X > 1) = 1 - \frac{1}{8} = \frac{7}{8} = 0.875$$
+
+        The interval $(0, 1)$ is a quarter of the range but carries only an
+        eighth of the probability, because the density is smallest near 0.
+    - title: "Find the errors in reading a staircase cdf"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [cdf, pmf-from-cdf, find-the-error]
+      problem: |
+        A discrete random variable $X$ takes the values 0, 1, 2, and 3, and
+        its cumulative distribution function takes these values:
+
+        | $x$ | 0 | 1 | 2 | 3 |
+        |---|---|---|---|---|
+        | $F(x)$ | 0.1 | 0.4 | 0.8 | 1.0 |
+
+        A student writes the following three lines:
+
+        1. $P(1 \le X \le 2) = F(2) - F(1) = 0.4$.
+        2. $P(X < 2) = F(2) = 0.8$.
+        3. $P(X > 1) = 1 - F(1) = 0.6$.
+
+        Say which lines are wrong, explain each error, and give the correct
+        values.
+      hint: |
+        Recover $P(X = x)$ from the jumps in $F$ first, then add the masses each event contains.
+      answer: |
+        Lines 1 and 2 are wrong: $P(1 \le X \le 2) = 0.7$ and $P(X < 2) = 0.4$. Line 3 is right.
+      solution: |
+        **The pmf.** The jumps in $F$ give
+        $P(X = 0) = 0.1$, $P(X = 1) = 0.4 - 0.1 = 0.3$,
+        $P(X = 2) = 0.8 - 0.4 = 0.4$, and $P(X = 3) = 1.0 - 0.8 = 0.2$.
+
+        **Line 1 is wrong.** $F(2) - F(1)$ removes everything at or below 1,
+        including the mass at 1 that the event $1 \le X \le 2$ contains. So
+        $F(2) - F(1) = P(X = 2) = 0.4$ is $P(1 < X \le 2)$. The correct value
+        is $P(X = 1) + P(X = 2) = 0.3 + 0.4 = 0.7$, which is $F(2) - F(0)$.
+
+        **Line 2 is wrong.** $F(2)$ is $P(X \le 2)$, and it includes the mass
+        at 2. The event $X < 2$ leaves it out:
+        $P(X < 2) = P(X \le 1) = F(1) = 0.4$.
+
+        **Line 3 is right.** $X > 1$ is the complement of $X \le 1$, so
+        $P(X > 1) = 1 - 0.4 = 0.6$, which is also $0.4 + 0.2$.
+
+        For a discrete variable, "$<$" and "$\le$" differ whenever the
+        endpoint is one of the values $X$ can take. For a continuous variable
+        they never differ.
+    - title: "Complaints per day from a record of fifty days"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [pmf, cdf, data-table]
+      problem: |
+        A shop records the number of customer complaints on each of 50 days:
+
+        | Complaints | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Days | 18 | 15 | 10 | 5 | 2 |
+
+        Let $X$ be the number of complaints on a day picked at random from
+        these 50.
+
+        1. Write down the probability mass function of $X$.
+        2. Find $P(X \ge 2)$.
+        3. Find the cdf at each value, and the smallest number of complaints
+           $c$ with $F(c) \ge 0.9$.
+      hint: |
+        Each probability is a count of days divided by 50.
+      answer: |
+        The pmf is $0.36, 0.30, 0.20, 0.10, 0.04$ at $0, \dots, 4$. $P(X \ge 2) = 0.34$. $F$ takes the values $0.36, 0.66, 0.86, 0.96, 1$, so $c = 3$.
+      solution: |
+        **Part 1.** Divide each count by 50: $P(X = 0) = 0.36$,
+        $P(X = 1) = 0.30$, $P(X = 2) = 0.20$, $P(X = 3) = 0.10$, and
+        $P(X = 4) = 0.04$. They add to 1 because the counts add to 50.
+
+        **Part 2.** $P(X \ge 2) = 0.20 + 0.10 + 0.04 = 0.34$, or
+        $1 - (0.36 + 0.30)$.
+
+        **Part 3.** The running totals are $F(0) = 0.36$, $F(1) = 0.66$,
+        $F(2) = 0.86$, $F(3) = 0.96$, and $F(4) = 1$. $F(2) = 0.86$ falls
+        short of 0.9, and $F(3) = 0.96$ does not, so $c = 3$.
+
+        On 90% or more of these days the shop had at most 3 complaints, so
+        a manager who plans for 3 a day is covered on 48 of the 50 days.
+        The table describes these 50 days, and it only estimates what a
+        future day will bring.
+  practice:
+    - title: "Probability of exactly two heads in three tosses"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [pmf, counting]
+      problem: |
+        A fair coin is tossed three times, and $X$ is the number of heads.
+        What is $P(X = 2)$?
+      choices:
+        - '$\frac{3}{8}$'
+        - '$\frac{1}{4}$'
+        - '$\frac{1}{8}$'
+        - '$\frac{7}{8}$'
+      correct: [A]
+      hint: |
+        List the 8 equally likely sequences and count those with two heads.
+      answer: |
+        A. Three of the eight sequences, HHT, HTH, and THH, have two heads.
+      solution: |
+        The 8 sequences HHH, HHT, HTH, THH, HTT, THT, TTH, and TTT are
+        equally likely. Exactly three of them, HHT, HTH, and THH, have two
+        heads, so $P(X = 2) = \frac{3}{8}$.
+
+        The distractors are the answers the usual slips give. $\frac{1}{4}$
+        treats the four values 0, 1, 2, 3 as equally likely. $\frac{1}{8}$
+        counts only one order, HHT. $\frac{7}{8}$ is $P(X \le 2) = F(2)$.
+    - title: "Finding k in a table and an interval probability"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [pmf, normalising-constant]
+      problem: |
+        A random variable $X$ has the following distribution, where $k$ is a
+        constant:
+
+        | $x$ | 0 | 1 | 2 | 3 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | 0.1 | $k$ | $2k$ | 0.3 |
+
+        Enter $P(1 \le X \le 2)$ as a decimal, to two decimal places.
+      numeric:
+        value: 0.6
+        tolerance: 0.005
+      hint: |
+        The four probabilities add to 1, so $0.4 + 3k = 1$.
+      answer: |
+        $k = 0.2$, so $P(1 \le X \le 2) = 0.2 + 0.4 = 0.60$.
+      solution: |
+        The probabilities add to 1: $0.1 + k + 2k + 0.3 = 1$, so $3k = 0.6$
+        and $k = 0.2$. Every entry, $0.1, 0.2, 0.4, 0.3$, is at least 0.
+
+        The event $1 \le X \le 2$ contains the values 1 and 2, so
+
+        $$P(1 \le X \le 2) = k + 2k = 0.2 + 0.4 = 0.60$$
+
+        A common slip is to stop at $k = 0.2$ and enter that.
+    - title: "Which function is a valid density"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [density, validity]
+      problem: |
+        Each function below is 0 outside the interval shown. Which one is a
+        valid probability density function?
+      choices:
+        - '$f(x) = 2$ for $0 < x < \frac{1}{2}$'
+        - '$f(x) = x$ for $0 < x < 1$'
+        - '$f(x) = 4x - 1$ for $0 < x < 1$'
+        - '$f(x) = 3x^2$ for $0 < x < 2$'
+      correct: [A]
+      hint: |
+        A density must never be negative and must enclose an area of exactly 1. It may be taller than 1.
+      answer: |
+        A. It is never negative and encloses area $2 \times \frac{1}{2} = 1$.
+      solution: |
+        Check the two conditions.
+
+        - **A.** $f(x) = 2 \ge 0$, and the area is a rectangle,
+          $2 \times \frac{1}{2} = 1$. Valid, even though $f(x) > 1$.
+        - **B.** $\int_0^1 x\,dx = \frac{1}{2}$. The area is too small.
+        - **C.** $\int_0^1 (4x - 1)\,dx = 2 - 1 = 1$, but $f(x) < 0$ for
+          $0 < x < \frac{1}{4}$. Not valid.
+        - **D.** $\int_0^2 3x^2\,dx = 8$. The area is too large. On $(0, 1)$
+          this rule would be valid.
+
+        Rejecting A because a value exceeds 1 confuses the height of a
+        density with a probability. Only areas are probabilities.
+    - title: "The distribution of the gap between two dice"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [pmf, cdf, dice]
+      problem: |
+        Two fair dice are rolled, and $X$ is the absolute difference between
+        the two faces.
+
+        1. Find the probability mass function of $X$.
+        2. Find $P(X \ge 3)$ and $F(2)$.
+      hint: |
+        Make the $6 \times 6$ table of differences and count each value.
+      answer: |
+        $P(X = 0), \dots, P(X = 5)$ are $6, 10, 8, 6, 4, 2$ out of 36. $P(X \ge 3) = 12/36 = 1/3$ and $F(2) = 24/36 = 2/3$.
+      solution: |
+        **Part 1.** Of the 36 equally likely pairs, count those with each
+        difference $d = |a - b|$:
+
+        - $d = 0$: the 6 doubles.
+        - $d \ge 1$: the pairs $(a, a + d)$ with $a = 1, \dots, 6 - d$, and
+          their reverses, so $2(6 - d)$ pairs. That gives 10, 8, 6, 4, and 2
+          for $d = 1, \dots, 5$.
+
+        The pmf is $\frac{6}{36}, \frac{10}{36}, \frac{8}{36}, \frac{6}{36}, \frac{4}{36}, \frac{2}{36}$
+        for $X = 0, 1, \dots, 5$. The counts add to 36.
+
+        **Part 2.** $P(X \ge 3) = \frac{6 + 4 + 2}{36} = \frac{12}{36} = \frac{1}{3}$,
+        and $F(2) = \frac{6 + 10 + 8}{36} = \frac{24}{36} = \frac{2}{3}$. The
+        two answers add to 1 because $X \le 2$ and $X \ge 3$ are
+        complements.
+
+        The same 36 outcomes give the sum, the larger face, and the gap. Each
+        is a different random variable, with its own pmf.
+    - title: "Passengers per car at a toll booth"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [pmf, cdf, data-table]
+      problem: |
+        At a toll booth, an officer counts the people in each of 200 cars:
+
+        | People in the car | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | Cars | 70 | 60 | 40 | 20 | 10 |
+
+        Let $X$ be the number of people in a car picked at random from these
+        200.
+
+        1. Write down the pmf of $X$.
+        2. Find $P(X > 2)$ and $P(2 \le X \le 4)$.
+        3. Find $F(3)$ and say in words what it means.
+      hint: |
+        Divide each count by 200.
+      answer: |
+        The pmf is $0.35, 0.30, 0.20, 0.10, 0.05$ at $1, \dots, 5$. $P(X > 2) = 0.35$ and $P(2 \le X \le 4) = 0.60$. $F(3) = 0.85$: 85% of these cars carried at most 3 people.
+      solution: |
+        **Part 1.** $P(X = 1) = \frac{70}{200} = 0.35$, $P(X = 2) = 0.30$,
+        $P(X = 3) = 0.20$, $P(X = 4) = 0.10$, and $P(X = 5) = 0.05$. They add
+        to 1.
+
+        **Part 2.** $P(X > 2) = 0.20 + 0.10 + 0.05 = 0.35$. The event
+        $2 \le X \le 4$ includes both endpoints:
+        $P(2 \le X \le 4) = 0.30 + 0.20 + 0.10 = 0.60$.
+
+        **Part 3.** $F(3) = 0.35 + 0.30 + 0.20 = 0.85$. Of these 200 cars,
+        85% carried three people or fewer.
+
+        Reading $P(X > 2)$ as $P(X \ge 2)$ gives $0.65$, which counts the
+        two-person cars that the strict inequality excludes.
+    - title: "Find the errors about a tall rectangular density"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [density, point-probability, find-the-error]
+      problem: |
+        A continuous random variable $X$ has density $f(x) = 3$ for
+        $0 < x < \frac{1}{3}$ and $f(x) = 0$ elsewhere. A student writes:
+
+        1. "This is not a valid density, because $f(x) = 3$ and a probability
+           cannot exceed 1."
+        2. "$P(X = 0.2) = f(0.2) = 3$."
+        3. "$P(0.1 < X < 0.2) = f(0.2) - f(0.1) = 0$."
+
+        Explain what is wrong with each statement, and give the correct value
+        of $P(0.1 < X < 0.2)$.
+      hint: |
+        A probability for a continuous variable is an area under $f$, not a value of $f$.
+      answer: |
+        All three are wrong. The density is valid (area 1), $P(X = 0.2) = 0$, and $P(0.1 < X < 0.2) = 3 \times 0.1 = 0.3$.
+      solution: |
+        **Statement 1.** The density's height is not a probability. The
+        conditions are $f(x) \ge 0$ and total area 1, and the area here is
+        $3 \times \frac{1}{3} = 1$. The density is valid.
+
+        **Statement 2.** A single point has no width, so it encloses no area.
+        $P(X = 0.2) = 0$. The value $f(0.2) = 3$ says probability is packed
+        densely near 0.2, three units of probability per unit of length.
+
+        **Statement 3.** A difference of density values is not an area. The
+        correct calculation is
+
+        $$P(0.1 < X < 0.2) = \int_{0.1}^{0.2} 3\,dx = 3 \times 0.1 = 0.3$$
+
+        The difference $F(0.2) - F(0.1)$ of cdf values would be right:
+        $F(x) = 3x$ on $[0, \frac{1}{3}]$, so $F(0.2) - F(0.1) = 0.6 - 0.3 = 0.3$.
+    - title: "Rolling a die at most three times to get a six"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [pmf, independence]
+      problem: |
+        You roll a fair die until a six appears, but you stop after three
+        rolls whatever happens. Let $X$ be the number of rolls you make.
+
+        Enter $P(X = 3)$ as a decimal, to three decimal places.
+      numeric:
+        value: 0.69444
+        tolerance: 0.0005
+      hint: |
+        You make a third roll exactly when the first two rolls are not sixes, whatever the third shows.
+      answer: |
+        $P(X = 3) = 25/36 \approx 0.694$.
+      solution: |
+        $X$ takes the values 1, 2, and 3.
+
+        - $X = 1$: the first roll is a six, probability $\frac{1}{6}$.
+        - $X = 2$: the first roll is not a six and the second is, probability
+          $\frac{5}{6} \times \frac{1}{6} = \frac{5}{36}$.
+        - $X = 3$: the first two rolls are not sixes. The third roll happens
+          either way, so $P(X = 3) = \left(\frac{5}{6}\right)^2 = \frac{25}{36}$.
+
+        Check: $\frac{6}{36} + \frac{5}{36} + \frac{25}{36} = 1$. So
+        $P(X = 3) = \frac{25}{36} \approx 0.694$.
+
+        The common slip is $\left(\frac{5}{6}\right)^2 \times \frac{1}{6} = \frac{25}{216} \approx 0.116$,
+        which asks for a six on roll 3 and forgets that you also stop after
+        three rolls with no six at all. That slip leaves a pmf adding to
+        less than 1.
+    - title: "Statements about a staircase distribution function"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [cdf, pmf-from-cdf]
+      problem: |
+        A discrete random variable $X$ has cumulative distribution function
+
+        $$F(x) = \begin{cases} 0 & x < 1 \\ 0.2 & 1 \le x < 2 \\ 0.5 & 2 \le x < 4 \\ 0.9 & 4 \le x < 5 \\ 1 & x \ge 5 \end{cases}$$
+
+        Which statements are true? Select all that apply.
+      choices:
+        - '$P(X = 4) = 0.4$'
+        - '$P(X < 4) = 0.9$'
+        - '$P(2 \le X \le 4) = 0.7$'
+        - '$P(X > 2) = 0.5$'
+      correct: [A, C, D]
+      hint: |
+        The jumps of $F$ at 1, 2, 4, and 5 are the probabilities of those values.
+      answer: |
+        A, C, and D. The pmf is $0.2, 0.3, 0.4, 0.1$ at $1, 2, 4, 5$, and $P(X < 4) = 0.5$.
+      solution: |
+        The jumps give the pmf: $P(X = 1) = 0.2$, $P(X = 2) = 0.3$,
+        $P(X = 4) = 0.4$, and $P(X = 5) = 0.1$. $F$ is flat between 2 and 4,
+        so $P(X = 3) = 0$.
+
+        - **A.** $P(X = 4) = 0.9 - 0.5 = 0.4$. True.
+        - **B.** $X < 4$ excludes the value 4:
+          $P(X < 4) = 0.2 + 0.3 = 0.5$. The value 0.9 is $F(4) = P(X \le 4)$.
+          False.
+        - **C.** $P(2 \le X \le 4) = 0.3 + 0.4 = 0.7$. True.
+        - **D.** $P(X > 2) = 1 - F(2) = 1 - 0.5 = 0.5$, which is
+          $0.4 + 0.1$. True.
+
+        Choice B is what you get by reading $F(4)$ for a strict inequality.
+    - title: "A triangular density and its cdf"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [density, cdf, normalising-constant]
+      problem: |
+        A continuous random variable $X$ has density
+
+        $$f(x) = \begin{cases} kx & 0 \le x \le 2 \\ k(4 - x) & 2 < x \le 4 \\ 0 & \text{otherwise} \end{cases}$$
+
+        1. Find $k$.
+        2. Find $F(x)$ for $0 \le x \le 4$.
+        3. Find $P(1 < X < 3)$.
+      hint: |
+        The graph of $f$ is a triangle with base 4 and height $2k$.
+      answer: |
+        $k = 1/4$. $F(x) = x^2/8$ on $[0, 2]$ and $1 - (4 - x)^2/8$ on $[2, 4]$. $P(1 < X < 3) = 3/4$.
+      solution: |
+        **Part 1.** The triangle has base 4 and height $f(2) = 2k$, so its
+        area is $\frac{1}{2} \times 4 \times 2k = 4k$. Setting $4k = 1$ gives
+        $k = \frac{1}{4}$.
+
+        **Part 2.** For $0 \le x \le 2$,
+        $F(x) = \int_0^x \frac{t}{4}\,dt = \frac{x^2}{8}$, so $F(2) = \frac{1}{2}$.
+        For $2 < x \le 4$, the area to the right of $x$ is a small triangle
+        with base $4 - x$ and height $\frac{4 - x}{4}$, so
+
+        $$F(x) = 1 - \frac{1}{2}(4 - x) \cdot \frac{4 - x}{4} = 1 - \frac{(4 - x)^2}{8}$$
+
+        Both pieces give $F(2) = \frac{1}{2}$, and $F(4) = 1$.
+
+        **Part 3.**
+
+        $$P(1 < X < 3) = F(3) - F(1) = \left(1 - \frac{1}{8}\right) - \frac{1}{8} = \frac{3}{4}$$
+
+        The two tails, below 1 and above 3, each hold $\frac{1}{8}$. The
+        density is highest in the middle, so the middle half of the range
+        carries three quarters of the probability.
+    - title: "Finding k from a quadratic and a tail probability"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [pmf, normalising-constant]
+      problem: |
+        A random variable $X$ has the following distribution, where $k$ is a
+        constant:
+
+        | $x$ | $-1$ | 0 | 1 | 2 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | $3k^2$ | $k$ | $k$ | $5k^2$ |
+
+        Enter $P(X \ge 1)$ as a decimal, to four decimal places.
+      numeric:
+        value: 0.5625
+        tolerance: 0.00005
+      hint: |
+        The total gives $8k^2 + 2k - 1 = 0$. Only one root is allowed.
+      answer: |
+        $k = 1/4$, so $P(X \ge 1) = 1/4 + 5/16 = 9/16 = 0.5625$.
+      solution: |
+        The probabilities add to 1:
+
+        $$3k^2 + k + k + 5k^2 = 1 \quad\Longrightarrow\quad 8k^2 + 2k - 1 = 0 \quad\Longrightarrow\quad (4k - 1)(2k + 1) = 0$$
+
+        The roots are $k = \frac{1}{4}$ and $k = -\frac{1}{2}$. The negative
+        root would make $P(X = 0) = k$ negative, so $k = \frac{1}{4}$. The
+        table becomes $\frac{3}{16}, \frac{4}{16}, \frac{4}{16}, \frac{5}{16}$,
+        which adds to 1.
+
+        Then $P(X \ge 1) = P(X = 1) + P(X = 2) = \frac{4}{16} + \frac{5}{16} = \frac{9}{16} = 0.5625$.
+    - title: "Waiting for a bus that comes every fifteen minutes"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [density, uniform, conditional-probability]
+      problem: |
+        You arrive at a stop at a random moment, and the bus comes every 15
+        minutes. Your wait $X$, in minutes, has density $f(x) = \frac{1}{15}$
+        for $0 < x < 15$ and $f(x) = 0$ elsewhere.
+
+        1. Find $P(X > 10)$, $P(4 \le X \le 7)$, and $P(X = 5)$.
+        2. Write down $F(x)$ for $0 \le x \le 15$.
+        3. You have already waited 5 minutes. Find the probability that your
+           total wait exceeds 10 minutes.
+      hint: |
+        Part 3 asks for $P(X > 10 \mid X > 5)$.
+      answer: |
+        $P(X > 10) = 1/3$, $P(4 \le X \le 7) = 1/5$, and $P(X = 5) = 0$. $F(x) = x/15$. $P(X > 10 \mid X > 5) = 1/2$.
+      solution: |
+        **Part 1.** Each probability is the area of a rectangle of height
+        $\frac{1}{15}$: $P(X > 10) = \frac{5}{15} = \frac{1}{3}$ and
+        $P(4 \le X \le 7) = \frac{3}{15} = \frac{1}{5}$. A single point has no
+        width, so $P(X = 5) = 0$.
+
+        **Part 2.** $F(x) = \int_0^x \frac{1}{15}\,dt = \frac{x}{15}$ for
+        $0 \le x \le 15$, with $F(x) = 0$ below 0 and $F(x) = 1$ above 15.
+
+        **Part 3.** The event $X > 10$ is contained in $X > 5$, so
+
+        $$P(X > 10 \mid X > 5) = \frac{P(X > 10)}{P(X > 5)} = \frac{5/15}{10/15} = \frac{1}{2}$$
+
+        Having waited 5 minutes raises the chance of a wait over 10 minutes
+        from $\frac{1}{3}$ to $\frac{1}{2}$, because the bus is sure to come
+        within the remaining 10 minutes and you need it to take the second
+        half of them.
+    - title: "The smaller face on two dice is at least four"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [pmf, cdf, dice]
+      problem: |
+        Two fair dice are rolled, and $X$ is the smaller of the two faces.
+        What is $P(X \ge 4)$?
+      choices:
+        - '$\frac{1}{4}$'
+        - '$\frac{1}{2}$'
+        - '$\frac{3}{4}$'
+        - '$\frac{5}{36}$'
+      correct: [A]
+      hint: |
+        The smaller face is at least 4 exactly when both faces are.
+      answer: |
+        A. Both faces must be 4, 5, or 6, which is $3 \times 3 = 9$ of the 36 pairs.
+      solution: |
+        The smaller face is at least 4 exactly when both faces are at least
+        4. Each die has 3 such faces, so $3 \times 3 = 9$ of the 36 pairs
+        qualify, and $P(X \ge 4) = \frac{9}{36} = \frac{1}{4}$.
+
+        The distractors: $\frac{1}{2}$ is the chance that one die shows at
+        least 4. $\frac{3}{4} = \frac{27}{36}$ is the chance that the larger
+        face is at least 4, that is, at least one die shows 4 or more.
+        $\frac{5}{36}$ is $P(X = 4) = \frac{9}{36} - \frac{4}{36}$, the
+        chance of the single value 4.
+    - title: "The median of a linearly rising density"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [density, cdf, median]
+      problem: |
+        A continuous random variable $X$ has density $f(x) = \frac{1 + x}{4}$
+        for $0 < x < 2$, and $f(x) = 0$ elsewhere. The median of $X$ is the
+        value $m$ with $P(X \le m) = \frac{1}{2}$.
+
+        Enter $m$ to three decimal places.
+      numeric:
+        value: 1.23607
+        tolerance: 0.0005
+      hint: |
+        Find $F(x)$ on $(0, 2)$, set it equal to $\frac{1}{2}$, and keep the root in $(0, 2)$.
+      answer: |
+        $m = \sqrt{5} - 1 \approx 1.236$.
+      solution: |
+        First check the density: $\int_0^2 \frac{1 + x}{4}\,dx = \frac{1}{4}(2 + 2) = 1$.
+
+        For $0 \le x \le 2$,
+
+        $$F(x) = \int_0^x \frac{1 + t}{4}\,dt = \frac{1}{4}\left(x + \frac{x^2}{2}\right) = \frac{x^2 + 2x}{8}$$
+
+        Setting $F(m) = \frac{1}{2}$ gives $m^2 + 2m - 4 = 0$, so
+        $m = -1 \pm \sqrt{5}$. Only $m = \sqrt{5} - 1 \approx 1.236$ lies in
+        $(0, 2)$.
+
+        The median is above the midpoint 1 because the density rises: more
+        area sits on the right. Setting the density $f(m) = \frac{1}{2}$
+        instead of the area is the common slip, and it gives $m = 1$.
+    - title: "An interval probability from a smooth cdf"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [cdf, density, interval-probability]
+      problem: |
+        A continuous random variable $X$ has cumulative distribution function
+        $F(x) = \frac{x^2}{16}$ for $0 \le x \le 4$, with $F(x) = 0$ for
+        $x < 0$ and $F(x) = 1$ for $x > 4$. What is $P(1 < X \le 3)$?
+      choices:
+        - '$\frac{1}{2}$'
+        - '$\frac{9}{16}$'
+        - '$\frac{1}{4}$'
+        - '$\frac{3}{8}$'
+      correct: [A]
+      hint: |
+        A probability of an interval is a difference of two cdf values.
+      answer: |
+        A. $F(3) - F(1) = \frac{9}{16} - \frac{1}{16} = \frac{1}{2}$.
+      solution: |
+        $P(1 < X \le 3) = F(3) - F(1) = \frac{9}{16} - \frac{1}{16} = \frac{8}{16} = \frac{1}{2}$.
+
+        The density is $f(x) = F'(x) = \frac{x}{8}$ on $(0, 4)$, and each
+        distractor misuses $F$ or $f$. $\frac{9}{16}$ is $F(3)$ alone, which
+        forgets to remove the probability below 1. $\frac{1}{4}$ is
+        $f(3) - f(1) = \frac{3}{8} - \frac{1}{8}$, a difference of heights
+        rather than areas. $\frac{3}{8}$ is $f(3)$, a height read as a
+        probability.
+    - title: "True statements about any continuous random variable"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [density, cdf, point-probability]
+      problem: |
+        $X$ is a continuous random variable with density $f$ and cumulative
+        distribution function $F$. Which statements are true for every such
+        $X$? Select all that apply.
+      choices:
+        - '$P(a < X < b) = P(a \le X \le b)$ for all $a < b$'
+        - '$f(x) \le 1$ for every $x$'
+        - '$F(a) \le F(b)$ whenever $a < b$'
+        - 'If $f(2) = 0.5$, then $P(1.9 < X < 2.1) = 0.1$ exactly'
+      correct: [A, C]
+      hint: |
+        A statement that holds for every $X$ has no counterexample; look for one for each choice.
+      answer: |
+        A and C. B fails for $f(x) = 2$ on $(0, \frac{1}{2})$, and D fails for $f(x) = \frac{1}{2}$ on $(0, 2]$, which gives $P(1.9 < X < 2.1) = 0.05$.
+      solution: |
+        - **A. True.** $P(X = a) = P(X = b) = 0$, so adding or removing
+          the endpoints changes nothing.
+        - **B. False.** $f(x) = 2$ on $(0, \frac{1}{2})$ is a valid density.
+          Only areas must be at most 1.
+        - **C. True.** $F$ is a running total of area, and the area up to
+          $b$ includes the area up to $a$.
+        - **D. False.** The area over $(1.9, 2.1)$ is approximately
+          $f(2) \times 0.2 = 0.1$, but it need not equal it. Take
+          $f(x) = \frac{1}{2}$ for $0 < x \le 2$ and $f(x) = 0$ elsewhere,
+          a valid density with $f(2) = 0.5$. The part of $(1.9, 2.1)$ above 2
+          carries no area, so $P(1.9 < X < 2.1) = 0.5 \times 0.1 = 0.05$.
+
+        The density times a short length approximates a probability, and
+        the approximation can fail badly where the density changes
+        suddenly, as it does at 2 here.
+    - title: "Probabilities proportional to the value"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [pmf, normalising-constant, series]
+      problem: |
+        A random variable $X$ takes the values $1, 2, \dots, n$, with
+        $P(X = k) = ck$ for a constant $c$.
+
+        1. Find $c$ in terms of $n$.
+        2. For $n = 10$, find $P(X > 5)$.
+        3. For an even $n = 2m$, show that
+           $P(X > m) = \dfrac{3m + 1}{2(2m + 1)}$, and find the value this
+           approaches as $m$ grows.
+      hint: |
+        $1 + 2 + \cdots + n = \frac{n(n+1)}{2}$.
+      answer: |
+        $c = \frac{2}{n(n+1)}$. For $n = 10$, $P(X > 5) = 40/55 = 8/11$. The formula gives values that approach $3/4$.
+      solution: |
+        **Part 1.** $\sum_{k=1}^n ck = c\,\frac{n(n+1)}{2} = 1$, so
+        $c = \frac{2}{n(n+1)}$.
+
+        **Part 2.** For $n = 10$, $c = \frac{2}{110} = \frac{1}{55}$, and
+
+        $$P(X > 5) = \frac{6 + 7 + 8 + 9 + 10}{55} = \frac{40}{55} = \frac{8}{11}$$
+
+        **Part 3.** With $n = 2m$, $c = \frac{1}{m(2m + 1)}$. The sum of the
+        top half of the values is
+
+        $$\sum_{k=m+1}^{2m} k = \frac{2m(2m+1)}{2} - \frac{m(m+1)}{2} = \frac{4m^2 + 2m - m^2 - m}{2} = \frac{m(3m + 1)}{2}$$
+
+        So
+
+        $$P(X > m) = \frac{m(3m+1)}{2} \cdot \frac{1}{m(2m+1)} = \frac{3m + 1}{2(2m + 1)}$$
+
+        For $m = 5$ this gives $\frac{16}{22} = \frac{8}{11}$, matching part 2.
+        Dividing the top and bottom by $m$ gives
+        $\frac{3 + 1/m}{4 + 2/m}$, which approaches $\frac{3}{4}$.
+
+        The upper half of the values carries about three quarters of the
+        probability, however many values there are, because larger values
+        get proportionally larger masses.
+    - title: "Taking turns to roll the first six"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [pmf, geometric-series]
+      problem: |
+        Asha and Ben take turns rolling a fair die, Asha first, and the first
+        to roll a six wins. Let $X$ be the number of the roll on which the
+        first six appears, so $P(X = k) = \left(\frac{5}{6}\right)^{k-1}\frac{1}{6}$
+        for $k = 1, 2, 3, \dots$. Asha wins exactly when $X$ is odd.
+
+        Enter the probability that Asha wins, to three decimal places.
+      numeric:
+        value: 0.54545
+        tolerance: 0.0005
+      hint: |
+        Sum $P(X = 1) + P(X = 3) + P(X = 5) + \cdots$ as a geometric series with ratio $\left(\frac{5}{6}\right)^2$.
+      answer: |
+        $P(X \text{ odd}) = 6/11 \approx 0.545$.
+      solution: |
+        **Check the pmf.** The masses form a geometric series with first
+        term $\frac{1}{6}$ and ratio $\frac{5}{6}$:
+        $\sum_{k \ge 1} \left(\frac{5}{6}\right)^{k-1}\frac{1}{6} = \frac{1/6}{1 - 5/6} = 1$.
+
+        **Sum the odd terms.** $P(X = 1) = \frac{1}{6}$, and each later odd
+        term is $\left(\frac{5}{6}\right)^2 = \frac{25}{36}$ times the one
+        before:
+
+        $$P(X \text{ odd}) = \frac{1}{6}\left(1 + \frac{25}{36} + \left(\frac{25}{36}\right)^2 + \cdots\right) = \frac{1/6}{1 - 25/36} = \frac{1}{6} \cdot \frac{36}{11} = \frac{6}{11}$$
+
+        So Asha wins with probability $\frac{6}{11} \approx 0.545$ and Ben with
+        $\frac{5}{11}$. Going first is worth an edge of $\frac{1}{11}$, because
+        Asha has a chance to win before Ben rolls at all.
+    - title: "A trapezium-shaped density and its piecewise cdf"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [density, cdf, piecewise]
+      problem: |
+        A continuous random variable $X$ has density
+
+        $$f(x) = \begin{cases} kx & 0 \le x < 1 \\ k & 1 \le x < 2 \\ k(3 - x) & 2 \le x \le 3 \\ 0 & \text{otherwise} \end{cases}$$
+
+        1. Find $k$.
+        2. Find $F(x)$ on each of the three pieces.
+        3. Find $P(0.5 < X < 2.5)$ and the median of $X$.
+      hint: |
+        The graph is a trapezium. Build $F$ piece by piece, starting each piece from the value $F$ reached at the end of the last one.
+      answer: |
+        $k = 1/2$. $F(x) = x^2/4$ on $[0, 1)$, $1/4 + (x - 1)/2$ on $[1, 2)$, and $1 - (3 - x)^2/4$ on $[2, 3]$. $P(0.5 < X < 2.5) = 7/8$, and the median is $1.5$.
+      solution: |
+        **Part 1.** The area is two triangles of area $\frac{k}{2}$ and a
+        rectangle of area $k$, so $2k = 1$ and $k = \frac{1}{2}$.
+
+        **Part 2.**
+
+        - For $0 \le x < 1$: $F(x) = \int_0^x \frac{t}{2}\,dt = \frac{x^2}{4}$,
+          so $F(1) = \frac{1}{4}$.
+        - For $1 \le x < 2$: $F(x) = \frac{1}{4} + \frac{x - 1}{2}$, so
+          $F(2) = \frac{3}{4}$.
+        - For $2 \le x \le 3$: the area to the right of $x$ is a triangle with
+          base $3 - x$ and height $\frac{3 - x}{2}$, so
+          $F(x) = 1 - \frac{(3 - x)^2}{4}$. Its value at 2 is $\frac{3}{4}$,
+          matching the middle piece, and $F(3) = 1$.
+
+        **Part 3.** $F(0.5) = \frac{0.25}{4} = \frac{1}{16}$ and
+        $F(2.5) = 1 - \frac{0.25}{4} = \frac{15}{16}$, so
+
+        $$P(0.5 < X < 2.5) = \frac{15}{16} - \frac{1}{16} = \frac{7}{8}$$
+
+        The median solves $F(m) = \frac{1}{2}$, which falls in the middle
+        piece: $\frac{1}{4} + \frac{m - 1}{2} = \frac{1}{2}$ gives $m = 1.5$.
+        This matches the symmetry of the trapezium about 1.5.
+
+        The error to avoid in part 2 is to integrate each piece from its own
+        left end and forget to add the area already accumulated.
+    - title: "The largest of three tickets drawn from ten"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [cdf, pmf-from-cdf, counting]
+      problem: |
+        Ten tickets are numbered 1 to 10. You draw three without replacement,
+        and $X$ is the largest number drawn.
+
+        1. Find $F(k) = P(X \le k)$ for $k = 3, 4, \dots, 10$.
+        2. Use the cdf to find $P(X = k)$.
+        3. Find $P(X \le 6)$ and $P(X = 8)$.
+      hint: |
+        The largest ticket is at most $k$ exactly when all three tickets come from $1, \dots, k$.
+      answer: |
+        $F(k) = \binom{k}{3}/120$ and $P(X = k) = \binom{k-1}{2}/120$. $P(X \le 6) = 20/120 = 1/6$ and $P(X = 8) = 21/120 = 7/40$.
+      solution: |
+        **Part 1.** There are $\binom{10}{3} = 120$ equally likely sets of
+        three tickets. $X \le k$ exactly when all three come from the $k$
+        tickets $1, \dots, k$, so
+
+        $$F(k) = \frac{\binom{k}{3}}{120}, \qquad k = 3, 4, \dots, 10$$
+
+        with $F(10) = 1$.
+
+        **Part 2.** The mass at $k$ is the jump:
+
+        $$P(X = k) = F(k) - F(k - 1) = \frac{\binom{k}{3} - \binom{k-1}{3}}{120} = \frac{\binom{k-1}{2}}{120}$$
+
+        using $\binom{k}{3} = \binom{k-1}{3} + \binom{k-1}{2}$. It also counts
+        directly: the largest ticket is $k$, and the other two come from the
+        $k - 1$ smaller ones.
+
+        **Part 3.** $P(X \le 6) = \frac{\binom{6}{3}}{120} = \frac{20}{120} = \frac{1}{6}$,
+        and $P(X = 8) = \frac{\binom{7}{2}}{120} = \frac{21}{120} = \frac{7}{40}$.
+
+        Counting "the largest is exactly $k$" directly is easy to get wrong.
+        Counting "all at most $k$" and taking differences is the route the cdf
+        gives you.
+    - title: "Why a proposed cdf fails, and how to repair it"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [cdf, validity, find-the-error]
+      problem: |
+        A student proposes the function
+
+        $$F(x) = \begin{cases} 0 & x < 0 \\ \dfrac{x(3 - x)}{2} & 0 \le x \le 2 \\ 1 & x > 2 \end{cases}$$
+
+        as the cumulative distribution function of a continuous random
+        variable, pointing out that $F(0) = 0$ and $F(2) = 1$.
+
+        1. Show that $F$ is not a cumulative distribution function.
+        2. For $b > 0$ and $c > 0$, let $G(x) = c\,x(3 - x)$ for
+           $0 \le x \le b$, with $G(x) = 0$ below 0 and $G(x) = 1$ above $b$.
+           Find the largest $b$ for which $G$ is the cdf of a continuous
+           random variable, the matching $c$, and the density.
+      hint: |
+        A running total of probability can never go down, and can never exceed 1. Evaluate $F(1.5)$.
+      answer: |
+        $F(1.5) = 1.125 > 1$, and $F$ decreases on $(1.5, 2)$, so it would give $P(1.5 < X \le 2) = -0.125$. $G$ is a continuous cdf exactly when $0 < b \le 1.5$ and $c = \frac{1}{b(3 - b)}$, so the largest $b$ is $1.5$, with $c = 4/9$ and density $\frac{4}{9}(3 - 2x)$ on $(0, 1.5)$.
+      solution: |
+        **Part 1.** Checking the endpoints is not enough. Evaluate $F$ in
+        between: $F(1.5) = \frac{1.5 \times 1.5}{2} = 1.125$, which is
+        larger than 1. A cdf is a probability, so it cannot exceed 1.
+        Worse, $F(2) = 1 < F(1.5)$, so $F$ decreases, and it would give
+
+        $$P(1.5 < X \le 2) = F(2) - F(1.5) = 1 - 1.125 = -0.125$$
+
+        a negative probability. The "density" $F'(x) = \frac{3 - 2x}{2}$ is
+        negative for $x > 1.5$, which is the same failure seen through $f$.
+
+        **Part 2.** Two conditions decide whether $G$ is the cdf of a
+        continuous random variable.
+
+        - **No jump at $b$.** $G$ equals 1 for every $x > b$, so continuity
+          needs $G(b) = c\,b(3 - b) = 1$, that is, $c = \frac{1}{b(3 - b)}$.
+          This is positive only when $b < 3$. At 0 there is no jump, since
+          $G(0) = 0$.
+        - **Never decreasing on $[0, b]$.** $G'(x) = c(3 - 2x)$, which is
+          at least 0 exactly when $x \le 1.5$. If $b \le 1.5$, $G$ rises on
+          all of $[0, b]$. If $b > 1.5$, $G$ decreases on $(1.5, b)$, and
+          $G(1.5) > G(b) = 1$, the same failure as part 1.
+
+        So $G$ is valid for every $b$ in $(0, 1.5]$ with
+        $c = \frac{1}{b(3 - b)}$. For example, $b = 1$ and $c = \frac{1}{2}$
+        give a valid cdf. The largest choice is $b = 1.5$, with
+        $c = \frac{1}{1.5 \times 1.5} = \frac{4}{9}$. Then
+        $G(x) = \frac{4x(3 - x)}{9}$ on $[0, 1.5]$, and the density is
+
+        $$g(x) = G'(x) = \frac{4(3 - 2x)}{9}, \qquad 0 < x < 1.5$$
+
+        It is at least 0 on this interval, and
+        $\int_0^{1.5} g(x)\,dx = G(1.5) - G(0) = 1$.
+
+        A cdf must be non-decreasing everywhere, not only have the right
+        values at the ends.
