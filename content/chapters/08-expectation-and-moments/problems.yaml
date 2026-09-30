@@ -1,6 +1,11 @@
 undergrad:
   classwork:
     - title: "Which moments exist for a symmetric heavy-tailed density"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [existence-of-mean, markov-inequality, heavy-tails]
+      correct: [A, D]
       problem: |
         A measurement error $X$ has density
 
@@ -36,6 +41,10 @@ undergrad:
         Symmetry alone never settles whether a mean exists; the absolute integral does, and here it converges for the first moment and diverges for the second.
 
     - title: "Read a distribution off its moment generating function"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [mgf, moments]
       problem: |
         A random variable $X$ has moment generating function
 
@@ -66,6 +75,10 @@ undergrad:
         Whenever a moment generating function is a finite sum of exponentials with positive weights, you can read the pmf off its coefficients and exponents, which is usually faster than differentiating.
 
     - title: "Compare Markov, Chebyshev, and the exact tail of an exponential wait"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [markov-inequality, chebyshev-inequality]
       problem: |
         The time $X$, in minutes, until a help-desk ticket is picked up is exponential with mean $2$, so $\operatorname{Var}(X) = 4$.
 
@@ -93,6 +106,10 @@ undergrad:
 
   homework:
     - title: "Skewness of a Poisson count from its factorial moments"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [factorial-moments, skewness, poisson]
       problem: |
         The number of calls $X$ reaching a switchboard in a minute is Poisson with $\lambda = 4$.
 
@@ -125,6 +142,11 @@ undergrad:
         Factorial moments are the natural moments for count distributions because $x(x-1)\cdots$ cancels against $x!$; the skewness $1/\sqrt\lambda$ shows the Poisson becoming more symmetric as its mean grows.
 
     - title: "Moments of the reciprocal of a variable on the unit interval"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [lotus, jensen-inequality, existence-of-mean]
+      correct: [A, C]
       problem: |
         A proportion $X$ has density $f(x) = 3x^2$ for $0 < x < 1$. Which of the following statements are true? Select all that apply.
       choices:
@@ -154,6 +176,10 @@ undergrad:
         Moving an expectation through a non-linear function is the error this problem is built to catch; the moments of $1/X$ also depend on how much mass sits near zero, which is why the third one fails to exist.
 
     - title: "Mean and variance of a lifetime from its survival function"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [tail-integral, moments, heavy-tails]
       problem: |
         The lifetime $X$, in years, of a pump has survival function
 
@@ -184,6 +210,10 @@ undergrad:
         The tail-integral identity skips the density entirely, and the power of $x$ in the tail tells you at a glance how many moments the lifetime has.
 
     - title: "Expected travel time at a random speed"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [jensen-inequality, lotus]
       problem: |
         A courier rides a $60$ km route. On a given day the average speed $V$ is $40$, $60$, or $120$ km/h, each with probability $1/3$, and the travel time is $T = 60/V$ hours.
 
@@ -213,6 +243,11 @@ undergrad:
         Plugging an average speed into a formula that is non-linear in speed underestimates the average time; the speed that matches the expected time is the harmonic mean, $60$ km/h here, not the arithmetic mean.
 
     - title: "Spot the function that is not a moment generating function"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [mgf]
+      correct: [C]
       problem: |
         Which of the following functions is not the moment generating function of any random variable?
       choices:
@@ -241,9 +276,694 @@ undergrad:
 
         Checking $M(0) = 1$ is necessary but far from sufficient; the derivatives at zero must also be moments that a real distribution can have.
 
+  practice:
+    - title: "Variance of a density on the unit interval"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [continuous-expectation, variance]
+      problem: |
+        A random variable $X$ has density $f(x) = 3(1 - x)^2$ for $0 < x < 1$,
+        and $0$ otherwise. Enter $\operatorname{Var}(X)$, correct to four
+        decimal places.
+      numeric:
+        value: 0.0375
+        tolerance: 0.00005
+      hint: |
+        Expand $(1-x)^2$, or use $\int_0^1 x^{a}(1-x)^{b}\,dx = \frac{a!\,b!}{(a+b+1)!}$.
+      answer: |
+        $\mathbb{E}[X] = 1/4$, $\mathbb{E}[X^2] = 1/10$, and $\operatorname{Var}(X) = 3/80 = 0.0375$.
+      solution: |
+        Using $\int_0^1 x^a (1-x)^b\,dx = a!\,b!/(a+b+1)!$ for non-negative integers $a, b$:
+
+        $$\mathbb{E}[X] = 3\int_0^1 x(1-x)^2\,dx = 3 \cdot \frac{1!\,2!}{4!} = \frac{6}{24} = \frac14$$
+
+        $$\mathbb{E}[X^2] = 3\int_0^1 x^2(1-x)^2\,dx = 3 \cdot \frac{2!\,2!}{5!} = \frac{12}{120} = \frac{1}{10}$$
+
+        So
+
+        $$\operatorname{Var}(X) = \frac{1}{10} - \frac{1}{16} = \frac{8 - 5}{80} = \frac{3}{80} = 0.0375$$
+
+        The density piles up near 0, so the mean sits well below $1/2$.
+
+    - title: "Variance by differentiating a moment generating function"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [mgf, moments]
+      problem: |
+        A random variable $X$ has moment generating function
+        $M_X(t) = (1 - 2t)^{-3}$ for $t < 1/2$. What is $\operatorname{Var}(X)$?
+      choices:
+        - '$6$'
+        - '$12$'
+        - '$36$'
+        - '$48$'
+      correct: [B]
+      hint: |
+        $M_X'(0) = \mathbb{E}[X]$ and $M_X''(0) = \mathbb{E}[X^2]$.
+      answer: |
+        B. $\mathbb{E}[X] = 6$, $\mathbb{E}[X^2] = 48$, and $\operatorname{Var}(X) = 12$.
+      solution: |
+        Differentiate with the chain rule:
+
+        $$M_X'(t) = 6(1 - 2t)^{-4}, \qquad M_X''(t) = 48(1 - 2t)^{-5}$$
+
+        At $t = 0$, $\mathbb{E}[X] = 6$ and $\mathbb{E}[X^2] = 48$, so
+
+        $$\operatorname{Var}(X) = 48 - 6^2 = 12$$
+
+        Choice A is the mean, choice D is $\mathbb{E}[X^2]$ without subtracting
+        the squared mean, and choice C is the squared mean alone. $X$ here is
+        gamma with shape 3 and scale 2, whose variance $3 \cdot 2^2 = 12$ agrees.
+
+    - title: "Which densities have a finite mean"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [existence-of-mean, heavy-tails]
+      problem: |
+        Each function below is a probability density on the stated range and
+        $0$ elsewhere. For which does $\mathbb{E}[X]$ exist? Select all that apply.
+      choices:
+        - '$f(x) = x^{-2}$ for $x > 1$'
+        - '$f(x) = 3x^{-4}$ for $x > 1$'
+        - '$f(x) = \dfrac{1}{\pi\left(1 + (x - 3)^2\right)}$ for $x \in \mathbb{R}$'
+        - '$f(x) = \frac12 e^{-|x|}$ for $x \in \mathbb{R}$'
+      correct: [B, D]
+      hint: |
+        Check whether $\int |x| f(x)\,dx$ converges, looking only at how $|x| f(x)$ behaves for large $|x|$.
+      answer: |
+        B and D. The mean is $3/2$ for B and $0$ for D; A and C have $\mathbb{E}|X| = \infty$.
+      solution: |
+        The mean exists exactly when $\mathbb{E}|X| = \int |x| f(x)\,dx < \infty$.
+
+        **A.** $\int_1^\infty x \cdot x^{-2}\,dx = \int_1^\infty x^{-1}\,dx = \infty$. No mean.
+
+        **B.** $\int_1^\infty x \cdot 3x^{-4}\,dx = 3\int_1^\infty x^{-3}\,dx = \frac32$. The mean exists and equals $3/2$.
+
+        **C.** This is a Cauchy density centred at 3. For large $|x|$,
+        $|x| f(x)$ behaves like $1/(\pi|x|)$, whose integral diverges. No mean,
+        even though the density is symmetric about 3.
+
+        **D.** $\int |x| \frac12 e^{-|x|}\,dx = \int_0^\infty x e^{-x}\,dx = 1 < \infty$,
+        and symmetry about 0 then gives $\mathbb{E}[X] = 0$.
+
+        A density with tail $x^{-p}$ has a mean exactly when $p > 2$; symmetry
+        tells you the value of the mean only after you know it exists.
+
+    - title: "Two routes to the mean of a squared uniform"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [lotus, transformations]
+      problem: |
+        Let $X$ be uniform on $(0, 2)$ and $Y = X^2$.
+
+        1. Find $\mathbb{E}[Y]$ with the law of the unconscious statistician.
+        2. Find the density of $Y$, and compute $\mathbb{E}[Y]$ again from it.
+        3. Find $\operatorname{Var}(Y)$.
+      hint: |
+        For part 2, $P(Y \le y) = P(X \le \sqrt{y})$ for $0 < y < 4$.
+      answer: |
+        $\mathbb{E}[Y] = 4/3$ both ways; $f_Y(y) = 1/(4\sqrt{y})$ on $(0, 4)$; $\operatorname{Var}(Y) = 64/45 \approx 1.422$.
+      solution: |
+        **Part 1.** The density of $X$ is $1/2$ on $(0, 2)$, so
+
+        $$\mathbb{E}[Y] = \int_0^2 x^2 \cdot \frac12\,dx = \frac{8}{6} = \frac43$$
+
+        **Part 2.** For $0 < y < 4$, $F_Y(y) = P(X \le \sqrt y) = \sqrt{y}/2$, so
+        $f_Y(y) = \frac{1}{4\sqrt y}$. Then
+
+        $$\mathbb{E}[Y] = \int_0^4 y \cdot \frac{1}{4\sqrt y}\,dy = \frac14 \int_0^4 y^{1/2}\,dy = \frac14 \cdot \frac23 \cdot 8 = \frac43$$
+
+        **Part 3.** $\mathbb{E}[Y^2] = \mathbb{E}[X^4] = \int_0^2 \frac{x^4}{2}\,dx = \frac{32}{10} = \frac{16}{5}$, so
+
+        $$\operatorname{Var}(Y) = \frac{16}{5} - \frac{16}{9} = \frac{144 - 80}{45} = \frac{64}{45} \approx 1.422$$
+
+        The two routes agree, as the law promises, and the first needs no
+        change of variables at all.
+
+    - title: "Kurtosis of the uniform distribution"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [central-moments, kurtosis]
+      problem: |
+        Let $X$ be uniform on $(0, 1)$. Its kurtosis is
+        $\mathbb{E}[(X - \mu)^4]/\sigma^4$. Enter the kurtosis, correct to two
+        decimal places.
+      numeric:
+        value: 1.8
+        tolerance: 0.005
+      hint: |
+        $X - 1/2$ is uniform on $(-1/2, 1/2)$, so integrate $x^4$ over that interval.
+      answer: |
+        The kurtosis is $9/5 = 1.80$.
+      solution: |
+        Here $\mu = 1/2$ and $\sigma^2 = 1/12$. The centred variable
+        $X - 1/2$ is uniform on $(-1/2, 1/2)$, so
+
+        $$\mathbb{E}[(X - \mu)^4] = \int_{-1/2}^{1/2} x^4\,dx = 2 \cdot \frac{(1/2)^5}{5} = \frac{1}{80}$$
+
+        With $\sigma^4 = 1/144$,
+
+        $$\text{kurtosis} = \frac{1/80}{1/144} = \frac{144}{80} = \frac95 = 1.8$$
+
+        This is below the normal's value of 3: a uniform variable has no tails
+        at all, so little of its fourth moment comes from far out.
+
+    - title: "Sums of Poisson counts, with and without independence"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mgf, independence, poisson]
+      problem: |
+        Let $X \sim \text{Poisson}(2)$ and $Y \sim \text{Poisson}(3)$.
+
+        1. If $X$ and $Y$ are independent, use moment generating functions to
+           find the distribution of $X + Y$, and compute $P(X + Y = 2)$.
+        2. Now replace $Y$ by $X$ itself, so the sum is $2X$. Show that
+           $M_{2X}(t) \ne M_X(t)^2$, and
+           explain why $2X$ is not Poisson.
+      hint: |
+        $M_X(t) = \exp(\lambda(e^t - 1))$ for $\text{Poisson}(\lambda)$, and $M_{2X}(t) = M_X(2t)$.
+      answer: |
+        $X + Y \sim \text{Poisson}(5)$ and $P(X + Y = 2) = 12.5e^{-5} \approx 0.0842$; $M_{2X}(t) = \exp(2(e^{2t} - 1)) \ne \exp(4(e^t - 1))$, and $2X$ takes only even values.
+      solution: |
+        **Part 1.** Independence gives
+
+        $$M_{X+Y}(t) = M_X(t)M_Y(t) = e^{2(e^t - 1)}e^{3(e^t - 1)} = e^{5(e^t - 1)}$$
+
+        which is the moment generating function of $\text{Poisson}(5)$, finite
+        for every $t$. By uniqueness, $X + Y \sim \text{Poisson}(5)$, so
+
+        $$P(X + Y = 2) = e^{-5}\frac{5^2}{2!} = 12.5\,e^{-5} \approx 0.0842$$
+
+        **Part 2.** $M_{2X}(t) = \mathbb{E}[e^{2tX}] = M_X(2t) = \exp(2(e^{2t} - 1))$,
+        while $M_X(t)^2 = \exp(4(e^t - 1))$. At $t = 1$ these are
+        $\exp(2(e^2 - 1)) \approx 3.5 \times 10^{5}$ and $\exp(4(e - 1)) \approx 966$,
+        so they differ. The product rule fails because the two summands are
+        the same variable, as dependent as two variables can be.
+
+        $2X$ has mean 4 but variance $4 \operatorname{Var}(X) = 8$, and a
+        Poisson variable has equal mean and variance. It also takes only the
+        values $0, 2, 4, \dots$, which no Poisson distribution does.
+
+        The product rule for moment generating functions is a statement about
+        independent variables; without independence, you need the joint
+        distribution.
+
+    - title: "A Chebyshev lower bound for a central interval"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [chebyshev-inequality]
+      problem: |
+        A random variable $X$ has mean 50 and standard deviation 5, and nothing
+        else is known about it. What is the best lower bound that Chebyshev's
+        inequality gives for $P(40 < X < 60)$?
+      choices:
+        - '$1/4$'
+        - '$3/4$'
+        - '$0.954$'
+        - '$8/9$'
+      correct: [B]
+      hint: |
+        The interval is $\mu \pm k\sigma$ for $k = 2$.
+      answer: |
+        B. $P(|X - 50| < 10) \ge 1 - 1/2^2 = 3/4$.
+      solution: |
+        The interval $(40, 60)$ is $\mu \pm 2\sigma$. Chebyshev gives
+        $P(|X - 50| \ge 10) \le 1/2^2 = 1/4$, so
+
+        $$P(40 < X < 60) = 1 - P(|X - 50| \ge 10) \ge 1 - \frac14 = \frac34$$
+
+        Choice A is the bound on the complement, not on the interval. Choice C
+        is the value for a normal distribution, which you are not told $X$ has.
+        Choice D uses $k = 3$.
+
+    - title: "Jensen's gap for a logarithm of a uniform"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [jensen-inequality, lotus]
+      problem: |
+        Let $X$ be uniform on $(0, 1)$. Enter $\mathbb{E}[\ln(1 + X)]$, correct
+        to three decimal places. Then compare it with $\ln(1 + \mathbb{E}[X])$
+        and say which inequality predicts the order.
+      numeric:
+        value: 0.3862944
+        tolerance: 0.0005
+      hint: |
+        An antiderivative of $\ln(1 + x)$ is $(1 + x)\ln(1 + x) - x$.
+      answer: |
+        $\mathbb{E}[\ln(1 + X)] = 2\ln 2 - 1 \approx 0.386$, below $\ln 1.5 \approx 0.405$, as Jensen's inequality for the concave logarithm requires.
+      solution: |
+        By the law of the unconscious statistician,
+
+        $$\mathbb{E}[\ln(1 + X)] = \int_0^1 \ln(1 + x)\,dx = \Big[(1 + x)\ln(1 + x) - x\Big]_0^1 = 2\ln 2 - 1 \approx 0.3863$$
+
+        Also $\ln(1 + \mathbb{E}[X]) = \ln 1.5 \approx 0.4055$.
+
+        The function $g(x) = \ln(1 + x)$ has $g''(x) = -1/(1 + x)^2 < 0$, so it
+        is concave, and Jensen's inequality reverses:
+        $\mathbb{E}[g(X)] \le g(\mathbb{E}[X])$. The inequality is strict
+        because $X$ is not constant.
+
+    - title: "The mean minimises expected squared error"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [variance, expectation]
+      problem: |
+        Let $X$ have finite variance and mean $\mu$. Prove that for every
+        constant $c$,
+
+        $$\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mu - c)^2$$
+
+        and deduce that $c = \mu$ is the unique minimiser of $\mathbb{E}[(X - c)^2]$.
+        What goes wrong if $\mathbb{E}[X^2] = \infty$?
+      hint: |
+        Write $X - c = (X - \mu) + (\mu - c)$ and expand the square.
+      answer: |
+        Expanding $(X - \mu + \mu - c)^2$ kills the cross term, so the expected squared error is $\operatorname{Var}(X) + (\mu - c)^2$, smallest exactly at $c = \mu$; with $\mathbb{E}[X^2] = \infty$ every $c$ gives $\infty$.
+      solution: |
+        Write $X - c = (X - \mu) + (\mu - c)$, where $\mu - c$ is a constant. Then
+
+        $$(X - c)^2 = (X - \mu)^2 + 2(\mu - c)(X - \mu) + (\mu - c)^2$$
+
+        Every term has finite expectation because $\operatorname{Var}(X) < \infty$.
+        Take expectations and use linearity. The cross term has expectation
+        $2(\mu - c)\,\mathbb{E}[X - \mu] = 0$. So
+
+        $$\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mu - c)^2$$
+
+        The first term does not depend on $c$, and the second is non-negative
+        and zero only at $c = \mu$. So $c = \mu$ is the unique minimiser, and
+        the minimum value is $\operatorname{Var}(X)$.
+
+        If $\mathbb{E}[X^2] = \infty$, then $(X - c)^2 \ge \frac12 X^2 - c^2$
+        shows $\mathbb{E}[(X - c)^2] = \infty$ for every $c$, so there is
+        nothing to minimise. The mean may still exist, but it loses this
+        characterisation.
+
+    - title: "The largest variance of a bounded random variable"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [variance, inequalities]
+      problem: |
+        Let $X$ satisfy $a \le X \le b$ for constants $a < b$.
+
+        1. Prove that $\operatorname{Var}(X) \le (b - a)^2/4$.
+        2. Find every distribution for which equality holds.
+      hint: |
+        $\mathbb{E}[(X - c)^2] = \operatorname{Var}(X) + (\mathbb{E}[X] - c)^2$ for any constant $c$; try the midpoint $c = (a + b)/2$.
+      answer: |
+        $\operatorname{Var}(X) \le \mathbb{E}[(X - m)^2] \le ((b - a)/2)^2$ with $m$ the midpoint; equality holds only when $X$ is $a$ or $b$ with probability $1/2$ each.
+      solution: |
+        **Part 1.** $X$ is bounded, so all its moments are finite. Let
+        $m = (a + b)/2$ and $\mu = \mathbb{E}[X]$. Expanding
+        $X - m = (X - \mu) + (\mu - m)$ and using $\mathbb{E}[X - \mu] = 0$ gives
+
+        $$\mathbb{E}[(X - m)^2] = \operatorname{Var}(X) + (\mu - m)^2 \ge \operatorname{Var}(X)$$
+
+        Because $a \le X \le b$, $|X - m| \le (b - a)/2$ always, so
+        $\mathbb{E}[(X - m)^2] \le (b - a)^2/4$. Combining,
+        $\operatorname{Var}(X) \le (b - a)^2/4$.
+
+        **Part 2.** Equality needs both steps to be equalities.
+        The first needs $\mu = m$. The second needs
+        $\mathbb{E}\left[\frac{(b-a)^2}{4} - (X - m)^2\right] = 0$ for a
+        non-negative variable, so $(X - m)^2 = (b - a)^2/4$ with probability
+        1, which means $X \in \{a, b\}$. A variable on $\{a, b\}$ with mean
+        $m$ puts probability $1/2$ on each. Conversely, that distribution has
+        variance $\frac12\left(\frac{b-a}{2}\right)^2 + \frac12\left(\frac{b-a}{2}\right)^2 = \frac{(b-a)^2}{4}$.
+
+        For a proportion in $[0, 1]$ the variance is therefore never above $1/4$,
+        which is the bound behind the conservative sample sizes used in polling.
+
+    - title: "Which properties of moment generating functions hold"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [mgf, independence]
+      problem: |
+        Suppose $X$ and $Y$ have moment generating functions $M_X$ and $M_Y$,
+        each finite for $|t| < 1$. Which of the following statements are true?
+        Select all that apply.
+      choices:
+        - 'If $M_X(t) = M_Y(t)$ for all $|t| < 1$, then $X$ and $Y$ have the same distribution.'
+        - '$M_{2X}(t) = M_X(2t)$ for all $|t| < 1/2$.'
+        - '$M_{X+Y}(t) = M_X(t)M_Y(t)$ for all $|t| < 1$.'
+        - '$M_{X+3}(t) = M_X(t) + 3$ for all $|t| < 1$.'
+      correct: [A, B]
+      hint: |
+        Write each left side as an expectation of an exponential before you compare.
+      answer: |
+        A and B.
+      solution: |
+        **A is true.** This is the uniqueness theorem: agreement on an open
+        interval around 0 fixes the distribution.
+
+        **B is true.** $M_{2X}(t) = \mathbb{E}[e^{t(2X)}] = \mathbb{E}[e^{(2t)X}] = M_X(2t)$,
+        which is finite when $|2t| < 1$.
+
+        **C is false.** The factorisation $\mathbb{E}[e^{tX}e^{tY}] = \mathbb{E}[e^{tX}]\mathbb{E}[e^{tY}]$
+        needs independence. With $Y = X$ and $X$ equal to $\pm 1$ with
+        probability $1/2$ each, $M_{2X}(t) = \cosh 2t$ while
+        $M_X(t)^2 = \cosh^2 t = (1 + \cosh 2t)/2$, and these differ for $t \ne 0$.
+
+        **D is false.** $M_{X+3}(t) = \mathbb{E}[e^{tX}e^{3t}] = e^{3t}M_X(t)$.
+        A shift multiplies the moment generating function; it does not add to it.
+
+    - title: "Skewness of a gamma variable from its moment generating function"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [mgf, skewness, central-moments]
+      problem: |
+        A random variable $X$ has moment generating function
+        $M_X(t) = (1 - t)^{-3}$ for $t < 1$. Find $\mathbb{E}[X]$,
+        $\mathbb{E}[X^2]$, and $\mathbb{E}[X^3]$ by differentiation, then enter
+        the skewness $\mathbb{E}[(X - \mu)^3]/\sigma^3$, correct to three
+        decimal places.
+      numeric:
+        value: 1.1547005
+        tolerance: 0.0005
+      hint: |
+        Expand $(X - \mu)^3$ to get $\mathbb{E}[X^3] - 3\mu\,\mathbb{E}[X^2] + 2\mu^3$.
+      answer: |
+        $\mathbb{E}[X] = 3$, $\mathbb{E}[X^2] = 12$, $\mathbb{E}[X^3] = 60$; the third central moment is 6, and the skewness is $6/3^{3/2} = 2/\sqrt{3} \approx 1.155$.
+      solution: |
+        **Raw moments.**
+
+        $$M_X'(t) = 3(1 - t)^{-4}, \qquad M_X''(t) = 12(1 - t)^{-5}, \qquad M_X'''(t) = 60(1 - t)^{-6}$$
+
+        At $t = 0$: $\mathbb{E}[X] = 3$, $\mathbb{E}[X^2] = 12$, $\mathbb{E}[X^3] = 60$.
+        So $\sigma^2 = 12 - 9 = 3$.
+
+        **Third central moment.**
+
+        $$\mathbb{E}[(X - \mu)^3] = \mathbb{E}[X^3] - 3\mu\,\mathbb{E}[X^2] + 2\mu^3 = 60 - 3(3)(12) + 2(27) = 60 - 108 + 54 = 6$$
+
+        **Skewness.** $\sigma^3 = 3^{3/2} \approx 5.196$, so the skewness is
+
+        $$\frac{6}{3^{3/2}} = \frac{2}{\sqrt 3} \approx 1.155$$
+
+        The common slip is to divide by $\sigma^2$ instead of $\sigma^3$, which
+        gives $2$. This $X$ is gamma with shape 3, and its right tail is what
+        makes the skewness positive.
+
+    - title: "Is a Poisson model right for these error counts"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson, variance, data-interpretation]
+      problem: |
+        A server logs the number of failed logins in each of 12 hours:
+
+        $$0,\ 1,\ 1,\ 2,\ 0,\ 7,\ 1,\ 0,\ 6,\ 2,\ 0,\ 4$$
+
+        1. Compute the sample mean $\bar x$ and the sample variance $s^2$,
+           dividing by $n - 1$.
+        2. A Poisson model has equal mean and variance. Do these data look
+           Poisson? Give one more check that uses the Poisson probabilities.
+      hint: |
+        Compare $s^2/\bar x$ with 1, and ask how often a $\text{Poisson}(2)$ count reaches 6.
+      answer: |
+        $\bar x = 2$ and $s^2 = 64/11 \approx 5.82$, nearly three times the mean. Two hours out of 12 had 6 or more failures, against about $0.2$ hours expected under $\text{Poisson}(2)$, so the counts are overdispersed and a Poisson model fits poorly.
+      solution: |
+        **Summaries.** The total is 24, so $\bar x = 24/12 = 2$. The squared
+        deviations from 2 are $4, 1, 1, 0, 4, 25, 1, 4, 16, 0, 4, 4$, which add
+        up to 64, so
+
+        $$s^2 = \frac{64}{11} \approx 5.82$$
+
+        **Mean against variance.** Under a Poisson model, $\bar x$ and $s^2$
+        estimate the same $\lambda$. Here $s^2/\bar x \approx 2.9$. Twelve
+        observations give noisy estimates, but a ratio near 3 is large.
+
+        **A tail check.** Under $\text{Poisson}(2)$,
+        $P(X \ge 6) = 1 - \sum_{k=0}^{5} e^{-2}2^k/k! \approx 0.0166$. Over
+        12 hours you would expect $12 \times 0.0166 \approx 0.2$ hours with 6
+        or more failures. The data have 2.
+
+        The failures come in bursts, perhaps one attacker trying many
+        passwords in a single hour, and a Poisson model, which treats events as
+        arriving one at a time at a steady rate, cannot produce a variance this
+        far above the mean.
+
+    - title: "Find the error in a zero mean for the Cauchy distribution"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [existence-of-mean, cauchy, common-errors]
+      problem: |
+        Let $X$ have the standard Cauchy density $f(x) = \dfrac{1}{\pi(1 + x^2)}$.
+        A student argues:
+
+        > For every $a > 0$, $\int_{-a}^{a} x f(x)\,dx = 0$ because the
+        > integrand is odd. Letting $a \to \infty$, $\mathbb{E}[X] = 0$.
+
+        1. Compute $\lim_{a \to \infty} \int_{-a}^{2a} x f(x)\,dx$.
+        2. Use part 1 to explain the error in the argument.
+      hint: |
+        An antiderivative of $x/(1 + x^2)$ is $\frac12\ln(1 + x^2)$.
+      answer: |
+        The limit is $\ln 2/\pi \approx 0.221$, not 0, so the value depends on how the two limits of integration grow; the mean needs $\mathbb{E}|X| < \infty$, which fails, so it does not exist.
+      solution: |
+        **Part 1.**
+
+        $$\int_{-a}^{2a} \frac{x}{\pi(1 + x^2)}\,dx = \frac{1}{2\pi}\Big[\ln(1 + x^2)\Big]_{-a}^{2a} = \frac{1}{2\pi}\ln\frac{1 + 4a^2}{1 + a^2}$$
+
+        As $a \to \infty$ the ratio tends to 4, so the limit is
+        $\frac{1}{2\pi}\ln 4 = \frac{\ln 2}{\pi} \approx 0.221$.
+
+        **Part 2.** An improper integral over the whole line must have the same
+        value however its two ends go to infinity. The symmetric choice gives 0,
+        the choice in part 1 gives $\ln 2/\pi$, and other choices give any real
+        number you like. So $\int_{-\infty}^{\infty} x f(x)\,dx$ has no value.
+
+        The student computed a principal value, which is a different object.
+        The definition of $\mathbb{E}[X]$ asks for $\mathbb{E}|X| < \infty$
+        first, and here $\int |x| f(x)\,dx = \infty$ because $|x| f(x)$ behaves
+        like $1/(\pi|x|)$. The positive and negative halves are each infinite,
+        and $\infty - \infty$ is not a number.
+
+    - title: "Jensen's inequality for a positive random variable"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [jensen-inequality]
+      problem: |
+        Let $X$ be a positive random variable that is not constant, with
+        $\mathbb{E}[X]$, $\mathbb{E}[X^2]$, $\mathbb{E}[\sqrt X]$,
+        $\mathbb{E}[1/X]$, and $\mathbb{E}[\ln X]$ all finite. Which statement
+        must be true?
+      choices:
+        - '$\mathbb{E}[\ln X] < \ln \mathbb{E}[X]$'
+        - '$\mathbb{E}[\sqrt X] > \sqrt{\mathbb{E}[X]}$'
+        - '$\mathbb{E}[1/X] < 1/\mathbb{E}[X]$'
+        - '$\mathbb{E}[X^2] < (\mathbb{E}[X])^2$'
+      correct: [A]
+      hint: |
+        Decide for each function whether it is convex or concave on $(0, \infty)$.
+      answer: |
+        A. The logarithm is strictly concave, so Jensen's inequality is strict and runs downward.
+      solution: |
+        Jensen's inequality says $\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])$ for
+        convex $g$ and $\le$ for concave $g$. Each inequality is strict when
+        $g$ is strictly convex or concave and $X$ is not constant.
+
+        **A.** $\ln$ is strictly concave, so $\mathbb{E}[\ln X] < \ln\mathbb{E}[X]$. True.
+
+        **B.** $\sqrt{x}$ is strictly concave, so $\mathbb{E}[\sqrt X] < \sqrt{\mathbb{E}[X]}$. The stated direction is wrong.
+
+        **C.** $1/x$ is strictly convex on $(0, \infty)$, so $\mathbb{E}[1/X] > 1/\mathbb{E}[X]$. The stated direction is wrong.
+
+        **D.** $x^2$ is convex, so $\mathbb{E}[X^2] > (\mathbb{E}[X])^2$; the
+        difference is $\operatorname{Var}(X) > 0$. The stated direction is wrong.
+
+        A reliable way to remember the direction: for convex $g$ the chord lies
+        above the curve, so averaging after applying $g$ gives the larger number.
+
+    - title: "A positive second-moment bound on the chance of being non-zero"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [cauchy-schwarz, moments, inequalities]
+      problem: |
+        Let $X \ge 0$ with $\mathbb{E}[X] = 1$ and $\mathbb{E}[X^2] = 2$.
+
+        1. Prove that $P(X > 0) \ge 1/2$.
+        2. Show that $1/2$ cannot be improved.
+        3. Explain why Markov's and Chebyshev's inequalities cannot give part 1.
+      hint: |
+        Write $X = X\,\mathbf{1}\{X > 0\}$ and apply the Cauchy-Schwarz inequality.
+      answer: |
+        $1 = (\mathbb{E}[X\mathbf{1}\{X>0\}])^2 \le \mathbb{E}[X^2]\,P(X > 0) = 2P(X > 0)$; equality holds for $X$ equal to 0 or 2 with probability $1/2$ each; Markov and Chebyshev bound tails from above and give no lower bound on $P(X > 0)$.
+      solution: |
+        **Part 1.** Since $X \ge 0$, $X = X\,\mathbf{1}\{X > 0\}$ everywhere.
+        The Cauchy-Schwarz inequality $(\mathbb{E}[UV])^2 \le \mathbb{E}[U^2]\,\mathbb{E}[V^2]$
+        with $U = X$ and $V = \mathbf{1}\{X > 0\}$ gives
+
+        $$1 = (\mathbb{E}[X])^2 = \left(\mathbb{E}[X\,\mathbf{1}\{X > 0\}]\right)^2 \le \mathbb{E}[X^2]\;\mathbb{E}[\mathbf{1}\{X > 0\}^2] = 2\,P(X > 0)$$
+
+        because the square of an indicator is the indicator itself. So
+        $P(X > 0) \ge 1/2$.
+
+        **Part 2.** Let $X = 0$ or $2$ with probability $1/2$ each. Then
+        $\mathbb{E}[X] = 1$, $\mathbb{E}[X^2] = \frac12 \cdot 4 = 2$, and
+        $P(X > 0) = 1/2$. The bound is attained.
+
+        **Part 3.** Markov and Chebyshev bound $P(X \ge a)$ or
+        $P(|X - \mu| \ge a)$ from above. Chebyshev, for instance, gives
+        $P(X = 0) \le P(|X - 1| \ge 1) \le \operatorname{Var}(X)/1 = 1$, which
+        says nothing. A lower bound on the chance of being positive needs the
+        second moment to limit how concentrated the mass above 0 can be, and
+        Cauchy-Schwarz is the step that does it.
+
+        In general the same argument gives $P(X > 0) \ge (\mathbb{E}[X])^2/\mathbb{E}[X^2]$
+        for any non-negative $X$ with a finite, non-zero second moment.
+
+    - title: "Chebyshev's inequality cannot be improved"
+      type: proof
+      difficulty: 3
+      style: textbook
+      topics: [chebyshev-inequality, markov-inequality]
+      problem: |
+        1. Fix $k \ge 1$. Construct a random variable $X$ with mean 0,
+           variance 1, and $P(|X| \ge k) = 1/k^2$ exactly.
+        2. Fix $a > 0$ and $0 < m \le a$. Construct a non-negative $Y$ with
+           $\mathbb{E}[Y] = m$ and $P(Y \ge a) = m/a$ exactly.
+        3. Say what these constructions show, and why part 1 needs $k \ge 1$.
+      hint: |
+        Put all the probability that is allowed to be far from the centre exactly at the threshold.
+      answer: |
+        $X = \pm k$ with probability $1/(2k^2)$ each and $0$ otherwise; $Y = a$ with probability $m/a$ and $0$ otherwise. Both inequalities are therefore sharp, and $k \ge 1$ is needed for $1/k^2$ to be a probability.
+      solution: |
+        **Part 1.** Let $X = k$ with probability $1/(2k^2)$, $X = -k$ with
+        probability $1/(2k^2)$, and $X = 0$ with probability $1 - 1/k^2$. These
+        are valid probabilities because $k \ge 1$. By symmetry $\mathbb{E}[X] = 0$, and
+
+        $$\operatorname{Var}(X) = \mathbb{E}[X^2] = k^2 \cdot \frac{1}{2k^2} + k^2 \cdot \frac{1}{2k^2} = 1$$
+
+        Also $P(|X| \ge k) = 1/k^2$, which is Chebyshev's bound
+        $P(|X - \mu| \ge k\sigma) \le 1/k^2$ with equality.
+
+        **Part 2.** Let $Y = a$ with probability $m/a$ and $Y = 0$ otherwise.
+        This is a valid distribution because $m \le a$. Then
+        $\mathbb{E}[Y] = a \cdot m/a = m$ and $P(Y \ge a) = m/a = \mathbb{E}[Y]/a$,
+        so Markov's inequality holds with equality.
+
+        **Part 3.** Neither inequality can be tightened using only the
+        information it assumes, because some distribution with exactly that
+        information attains the bound. For $k < 1$, $1/k^2 > 1$ and Chebyshev's
+        bound says nothing, so there is no tight case to build. The loose bounds
+        in specific examples, such as the exponential, come from knowing more
+        than the mean and variance, not from slack in the inequalities.
+
+    - title: "Mean of a linear density on an interval"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [continuous-expectation]
+      problem: |
+        A random variable $X$ has density $f(x) = x/8$ for $0 < x < 4$, and $0$
+        otherwise. Enter $\mathbb{E}[X]$, correct to three decimal places.
+      numeric:
+        value: 2.6666667
+        tolerance: 0.0005
+      hint: |
+        Integrate $x \cdot x/8$ over $(0, 4)$.
+      answer: |
+        $\mathbb{E}[X] = 8/3 \approx 2.667$.
+      solution: |
+        First check that $f$ is a density: $\int_0^4 x/8\,dx = 16/16 = 1$. Then
+
+        $$\mathbb{E}[X] = \int_0^4 x \cdot \frac{x}{8}\,dx = \frac{1}{8} \cdot \frac{4^3}{3} = \frac{64}{24} = \frac83 \approx 2.667$$
+
+        The density rises towards 4, so the mean lies above the midpoint 2.
+
+    - title: "An interval that Chebyshev guarantees holds 96% of the mass"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [chebyshev-inequality]
+      problem: |
+        A random variable has mean 20 and standard deviation 3. Which is the
+        shortest interval symmetric about the mean that Chebyshev's inequality
+        guarantees to contain at least 96% of the probability, whatever the
+        distribution?
+      choices:
+        - '$(14, 26)$'
+        - '$(11, 29)$'
+        - '$(8, 32)$'
+        - '$(5, 35)$'
+      correct: [D]
+      hint: |
+        Solve $1 - 1/k^2 = 0.96$ for $k$.
+      answer: |
+        D. $k = 5$, so the interval is $20 \pm 15$.
+      solution: |
+        Chebyshev gives $P(|X - \mu| < k\sigma) \ge 1 - 1/k^2$. Setting
+        $1 - 1/k^2 = 0.96$ gives $k^2 = 25$ and $k = 5$. The interval is
+        $20 \pm 5 \times 3 = (5, 35)$.
+
+        Choice A uses $k = 2$, which holds about 95% for a normal distribution
+        but only 75% by Chebyshev. Choices B and C use $k = 3$ and $k = 4$,
+        which guarantee about 88.9% and 93.75%.
+
+        The price of knowing nothing about the shape is an interval more than
+        twice as wide as the normal one.
+
+    - title: "A finite mean with an infinite variance"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [heavy-tails, markov-inequality, chebyshev-inequality]
+      problem: |
+        A claim size $X$, in lakh rupees, has density $f(x) = 2x^{-3}$ for
+        $x \ge 1$, and $0$ otherwise.
+
+        1. Find $\mathbb{E}[X]$ and show that $\operatorname{Var}(X)$ is infinite.
+        2. Bound $P(X \ge 10)$ with Markov's inequality, and compute it exactly.
+        3. Can Chebyshev's inequality be used here? Explain.
+      hint: |
+        Look at how $x^k f(x)$ behaves for large $x$ when $k = 1$ and $k = 2$.
+      answer: |
+        $\mathbb{E}[X] = 2$ and $\mathbb{E}[X^2] = \infty$; Markov gives $P(X \ge 10) \le 0.2$ against the exact $0.01$; Chebyshev needs a finite variance, so it gives nothing.
+      solution: |
+        **Part 1.**
+
+        $$\mathbb{E}[X] = \int_1^\infty x \cdot 2x^{-3}\,dx = 2\int_1^\infty x^{-2}\,dx = 2$$
+
+        $$\mathbb{E}[X^2] = \int_1^\infty x^2 \cdot 2x^{-3}\,dx = 2\int_1^\infty x^{-1}\,dx = \infty$$
+
+        So the variance is infinite.
+
+        **Part 2.** $X \ge 0$ with mean 2, so Markov gives
+        $P(X \ge 10) \le 2/10 = 0.2$. Exactly,
+
+        $$P(X \ge 10) = \int_{10}^\infty 2x^{-3}\,dx = 10^{-2} = 0.01$$
+
+        **Part 3.** No. Chebyshev's bound is $\operatorname{Var}(X)/k^2$, and
+        with an infinite variance it is $\infty$, which bounds nothing. Markov
+        still works because it needs only a finite mean.
+
+        Claim sizes with tails like $x^{-3}$ are common in insurance. The
+        average claim is well defined, but the spread is not, so a sample
+        variance computed from such data never settles down.
+
 postgrad:
   classwork:
     - title: "Prove the tail-integral formula for moments"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [tail-integral, tonelli, heavy-tails]
       problem: |
         Let $X \ge 0$ be a random variable and $r > 0$.
 
@@ -274,6 +994,10 @@ postgrad:
         A polynomial tail of order $a$ buys moments of every order strictly below $a$ and no more, and the proof needs nothing beyond non-negativity because Tonelli's theorem asks for nothing else.
 
     - title: "When does a vanishing spike keep its expectation"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [dominated-convergence, fatou, uniform-integrability]
       problem: |
         Let $U \sim \text{Uniform}(0, 1)$, fix $a > 0$, and define $X_n = n^a\,\mathbf{1}\{U \le 1/n\}$ for $n = 1, 2, \dots$.
 
@@ -304,6 +1028,11 @@ postgrad:
         The threshold $a = 1$ is exactly where the natural envelope $U^{-a}$ stops being integrable, which shows that the dominating function is the content of the theorem, not a formality.
 
     - title: "Moments, moment generating functions, and characteristic functions"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [characteristic-function, mgf, moment-problem]
+      correct: [A, B, D]
       problem: |
         Let $X$ be a real random variable with characteristic function $\varphi_X(t) = \mathbb{E}[e^{itX}]$. Which of the following statements are true? Select all that apply.
       choices:
@@ -332,6 +1061,10 @@ postgrad:
 
   homework:
     - title: "Lyapunov's inequality and the norms of an exponential variable"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [lyapunov-inequality, lp-norms]
       problem: |
         1. Prove Lyapunov's inequality: for any random variable $X$ and $0 < r < s$, $\left(\mathbb{E}|X|^r\right)^{1/r} \le \left(\mathbb{E}|X|^s\right)^{1/s}$, where the right side may be $+\infty$.
         2. For $X \sim \text{Exponential}(1)$, compute $\|X\|_r = (\mathbb{E}|X|^r)^{1/r}$ for $r = 1, 2, 3, 4$ and confirm that the values increase.
@@ -355,6 +1088,10 @@ postgrad:
         The proof uses $P(\Omega) = 1$ inside Jensen's inequality, and that is the whole reason $L^s \subseteq L^r$ on a probability space; on a space with infinite measure the ordering fails.
 
     - title: "Cantelli's one-sided inequality and a distribution that attains it"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [cantelli-inequality, chebyshev-inequality]
       problem: |
         Let $X$ have mean $0$ and finite variance $\sigma^2$, and let $a > 0$.
 
@@ -385,6 +1122,10 @@ postgrad:
         Chebyshev spends its bound on both tails at once, so for a one-sided question Cantelli is sharper, and part 2 shows that nothing better is possible from a mean and a variance alone.
 
     - title: "The lognormal has every moment and no moment generating function"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [lognormal, moment-problem, carleman]
       problem: |
         Let $X = e^Z$ with $Z \sim N(0, 1)$.
 
@@ -413,6 +1154,10 @@ postgrad:
         Moments that grow like $e^{k^2/2}$ grow too fast for the series $\sum_k \mathbb{E}[X^k]t^k/k!$ to converge, and that one fact explains both the missing moment generating function and the failed Carleman test.
 
     - title: "A series test for the existence of a mean"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [existence-of-mean, tail-integral]
       problem: |
         For any random variable $X$, prove the bounds
 
@@ -443,6 +1188,11 @@ postgrad:
         The test turns a question about an integral into a question about a tail sequence, and a tail that decays only like $1/n$ is exactly the borderline case that fails.
 
     - title: "Optimise a Chernoff bound for a Poisson tail"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [chernoff-bound, poisson]
+      correct: [A]
       problem: |
         Let $X \sim \text{Poisson}(\lambda)$ and $a > \lambda$. Starting from $P(X \ge a) \le e^{-ta}M_X(t)$ for $t > 0$, derive the optimised bound $P(X \ge a) \le e^{-\lambda}\left(e\lambda/a\right)^a$. For $\lambda = 2$ and $a = 6$, which value does it give?
       choices:
@@ -468,3 +1218,1759 @@ postgrad:
         The other choices are other quantities. B is Chebyshev's bound $\operatorname{Var}(X)/4^2 = 2/16$. C is Markov's bound $\mathbb{E}[X]/6$. D is the single probability $P(X = 6)$, which is smaller than the tail $P(X \ge 6) \approx 0.0166$ and so cannot bound it.
 
         The Chernoff bound uses the whole moment generating function rather than one or two moments, which is why it beats Chebyshev here and decays exponentially in $a$, while the polynomial bounds decay only like $1/a$ or $1/a^2$.
+
+  practice:
+    - title: "An expectation that is defined but does not exist"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [lebesgue-expectation, existence-of-mean]
+      problem: |
+        Let $X$ take the value $-2^k$ with probability $2^{-k}$, for
+        $k = 1, 2, 3, \dots$. Which statement about $\mathbb{E}[X]$ is correct,
+        under the definition $\mathbb{E}[X] = \mathbb{E}[X^+] - \mathbb{E}[X^-]$?
+      choices:
+        - '$\mathbb{E}[X] = -\infty$: it is defined, but $X$ is not integrable.'
+        - '$\mathbb{E}[X]$ is undefined, because it has the form $\infty - \infty$.'
+        - '$\mathbb{E}[X] = -2$, the value at the most likely outcome.'
+        - '$\mathbb{E}[X]$ is finite, because the probabilities sum to 1.'
+      correct: [A]
+      hint: |
+        Compute $\mathbb{E}[X^+]$ and $\mathbb{E}[X^-]$ separately.
+      answer: |
+        A. $\mathbb{E}[X^+] = 0$ and $\mathbb{E}[X^-] = \sum_k 2^k 2^{-k} = \infty$, so $\mathbb{E}[X] = -\infty$.
+      solution: |
+        The probabilities $\sum_k 2^{-k} = 1$ define a distribution. $X < 0$
+        always, so $X^+ = 0$ and $\mathbb{E}[X^+] = 0$. The negative part is
+        $X^- = 2^k$ with probability $2^{-k}$, so
+
+        $$\mathbb{E}[X^-] = \sum_{k=1}^\infty 2^k \cdot 2^{-k} = \sum_{k=1}^\infty 1 = \infty$$
+
+        At least one of the two parts is finite, so $\mathbb{E}[X] = 0 - \infty = -\infty$
+        is defined. It is not finite, so $X \notin L^1$. Choice B would apply
+        only if both parts were infinite. Choice C confuses the mean with the
+        mode, and choice D confuses a distribution being proper with its mean
+        being finite.
+
+    - title: "Expectation of a series of indicators by monotone convergence"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [monotone-convergence, lebesgue-expectation]
+      problem: |
+        Let $U \sim \text{Uniform}(0, 1)$ and
+
+        $$X = \sum_{n=1}^\infty n\,\mathbf{1}\{U \le 2^{-n}\}$$
+
+        Justify exchanging the sum and the expectation, and enter
+        $\mathbb{E}[X]$, correct to one decimal place.
+      numeric:
+        value: 2.0
+        tolerance: 0.05
+      hint: |
+        The partial sums are non-negative and increase in the number of terms.
+      answer: |
+        $\mathbb{E}[X] = \sum_n n\,2^{-n} = 2$, by the monotone convergence theorem.
+      solution: |
+        Let $S_N = \sum_{n=1}^N n\,\mathbf{1}\{U \le 2^{-n}\}$. Each $S_N$ is a
+        simple function, $0 \le S_N \uparrow X$ pointwise, and $X < \infty$
+        whenever $U > 0$. The monotone convergence theorem gives
+        $\mathbb{E}[S_N] \uparrow \mathbb{E}[X]$, and linearity for the finite sum gives
+
+        $$\mathbb{E}[S_N] = \sum_{n=1}^N n\,P(U \le 2^{-n}) = \sum_{n=1}^N n\,2^{-n} \to \sum_{n=1}^\infty n\,2^{-n} = \frac{1/2}{(1 - 1/2)^2} = 2$$
+
+        using $\sum_n n r^n = r/(1 - r)^2$ for $|r| < 1$. So $\mathbb{E}[X] = 2$.
+
+        No integrability needs checking in advance: for non-negative terms,
+        the exchange holds in $[0, \infty]$ and the answer tells you whether
+        $X$ is integrable.
+
+    - title: "Exchanging a sum and an expectation fails without non-negativity"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [monotone-convergence, counterexample, fubini]
+      problem: |
+        Let $U \sim \text{Uniform}(0, 1)$, $Y_n = n\,\mathbf{1}\{U < 1/n\}$ for
+        $n \ge 1$, and set $X_1 = Y_1$ and $X_n = Y_n - Y_{n-1}$ for $n \ge 2$.
+
+        1. Show that $\sum_n X_n$ converges almost surely, and find
+           $\mathbb{E}\left[\sum_n X_n\right]$ and $\sum_n \mathbb{E}[X_n]$.
+        2. Compute $\mathbb{E}|X_n|$ and explain which hypothesis of the
+           theorems that allow the exchange fails.
+      hint: |
+        The partial sums telescope to $Y_N$.
+      answer: |
+        $\sum_{n \le N} X_n = Y_N \to 0$ almost surely, so $\mathbb{E}[\sum_n X_n] = 0$, while $\sum_n \mathbb{E}[X_n] = 1$. Here $\mathbb{E}|X_n| = 2/n$ for $n \ge 2$, so $\sum_n \mathbb{E}|X_n| = \infty$, and the terms are not all non-negative.
+      solution: |
+        **Part 1.** The partial sums telescope: $\sum_{n=1}^N X_n = Y_N$. For
+        every outcome with $U > 0$, $Y_N = 0$ once $N > 1/U$. So
+        $\sum_n X_n = 0$ almost surely and $\mathbb{E}[\sum_n X_n] = 0$.
+
+        On the other side, $\mathbb{E}[Y_n] = n \cdot \frac1n = 1$ for every
+        $n$. So $\mathbb{E}[X_1] = 1$ and $\mathbb{E}[X_n] = 1 - 1 = 0$ for
+        $n \ge 2$, and $\sum_n \mathbb{E}[X_n] = 1 \ne 0$.
+
+        **Part 2.** For $n \ge 2$, $X_n$ is non-zero on two events:
+
+        - On $\{U < 1/n\}$, $X_n = n - (n - 1) = 1$, with probability $1/n$.
+        - On $\{1/n \le U < 1/(n-1)\}$, $X_n = -(n-1)$, with probability
+          $\frac{1}{n-1} - \frac1n = \frac{1}{n(n-1)}$.
+
+        So $\mathbb{E}|X_n| = \frac1n + \frac{n-1}{n(n-1)} = \frac2n$, and
+        $\sum_n \mathbb{E}|X_n| = \infty$.
+
+        The exchange $\mathbb{E}\sum_n = \sum_n \mathbb{E}$ holds under either
+        of two hypotheses: every $X_n \ge 0$, by monotone convergence
+        (Tonelli), or $\sum_n \mathbb{E}|X_n| < \infty$, by dominated
+        convergence with dominating function $\sum_n |X_n|$ (Fubini). This
+        sequence has negative terms and a divergent absolute series, so both fail.
+
+    - title: "Which limits of expectations can be exchanged"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [dominated-convergence, fatou]
+      problem: |
+        Let $U \sim \text{Uniform}(0, 1)$. For which sequences does
+        $\lim_n \mathbb{E}[X_n] = \mathbb{E}[\lim_n X_n]$ hold, with the
+        pointwise limit existing almost surely? Select all that apply.
+      choices:
+        - '$X_n = U^n$'
+        - '$X_n = n\,\mathbf{1}\{U < 1/n\}$'
+        - '$X_n = n^2 U^n (1 - U)$'
+        - '$X_n = (1 + U/n)^n$'
+      correct: [A, D]
+      hint: |
+        Find each pointwise limit and each $\mathbb{E}[X_n]$; then look for a dominating function.
+      answer: |
+        A and D. B and C both converge to 0 almost surely while their expectations tend to 1.
+      solution: |
+        **A.** $U^n \to 0$ for $U \in (0, 1)$, and $0 \le U^n \le 1$, so
+        dominated convergence applies. Directly, $\mathbb{E}[U^n] = 1/(n+1) \to 0$. The exchange holds.
+
+        **B.** $X_n \to 0$ almost surely but $\mathbb{E}[X_n] = 1$ for every $n$. The exchange fails.
+
+        **C.** For fixed $U \in (0, 1)$, $n^2 U^n \to 0$ because geometric decay
+        beats polynomial growth, so $X_n \to 0$ almost surely. But
+
+        $$\mathbb{E}[X_n] = n^2\int_0^1 u^n(1 - u)\,du = n^2\left(\frac{1}{n+1} - \frac{1}{n+2}\right) = \frac{n^2}{(n+1)(n+2)} \to 1$$
+
+        The mass escapes towards $U = 1$, where the spike sits. The exchange fails.
+
+        **D.** $(1 + U/n)^n \uparrow e^U$ and $0 \le X_n \le e$, so both
+        monotone and dominated convergence apply:
+        $\mathbb{E}[X_n] \to \mathbb{E}[e^U] = e - 1$. The exchange holds.
+
+        In B and C no integrable function dominates the whole sequence; Fatou's
+        lemma still gives $0 \le 1$, strictly.
+
+    - title: "A limit of expectations by dominated convergence"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [dominated-convergence]
+      problem: |
+        Let $X$ be exponential with rate 2, so $\mathbb{E}[X] = 1/2$ and
+        $\mathbb{E}[X^2] = 1/2$. Find
+
+        $$\lim_{n \to \infty} \mathbb{E}\left[n^2\left(1 - \cos\frac{X}{n}\right)\right]$$
+
+        justifying the exchange of limit and expectation, and enter the limit,
+        correct to two decimal places.
+      numeric:
+        value: 0.25
+        tolerance: 0.005
+      hint: |
+        Use $0 \le 1 - \cos y \le y^2/2$ for every real $y$.
+      answer: |
+        The limit is $\mathbb{E}[X^2]/2 = 1/4$.
+      solution: |
+        **Pointwise limit.** For fixed $x$, $1 - \cos(x/n) = \frac{x^2}{2n^2} + O(n^{-4})$,
+        so $n^2(1 - \cos(X/n)) \to X^2/2$.
+
+        **Domination.** The function $h(y) = y^2/2 - (1 - \cos y)$ has
+        $h(0) = 0$ and $h'(y) = y - \sin y$, which has the sign of $y$, so
+        $h \ge 0$. Hence
+
+        $$0 \le n^2\left(1 - \cos\frac{X}{n}\right) \le n^2 \cdot \frac{X^2}{2n^2} = \frac{X^2}{2}$$
+
+        for every $n$, and $\mathbb{E}[X^2/2] = 1/4 < \infty$.
+
+        **Conclusion.** Dominated convergence gives
+
+        $$\lim_{n\to\infty} \mathbb{E}\left[n^2\left(1 - \cos\frac{X}{n}\right)\right] = \mathbb{E}\left[\frac{X^2}{2}\right] = \frac{1}{4}$$
+
+        The dominating function is $X^2/2$, so the argument needs a finite
+        second moment. For a variable with $\mathbb{E}[X^2] = \infty$, Fatou's
+        lemma shows the expectations tend to $\infty$.
+
+    - title: "Fatou's lemma needs a lower bound"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [fatou, counterexample]
+      problem: |
+        1. Give a sequence $X_n$ on a probability space with
+           $\mathbb{E}[\liminf_n X_n] > \liminf_n \mathbb{E}[X_n]$.
+        2. Prove the version of Fatou's lemma that holds when $X_n \ge -Y$ for
+           every $n$, with $Y$ integrable.
+      hint: |
+        Negate the escaping spike, and for part 2 apply the usual lemma to $X_n + Y$.
+      answer: |
+        $X_n = -n\,\mathbf{1}\{U < 1/n\}$ has $\liminf X_n = 0$ almost surely but $\mathbb{E}[X_n] = -1$; with $X_n \ge -Y$, Fatou applied to $X_n + Y \ge 0$ gives $\mathbb{E}[\liminf X_n] \le \liminf \mathbb{E}[X_n]$.
+      solution: |
+        **Part 1.** Let $U \sim \text{Uniform}(0, 1)$ and $X_n = -n\,\mathbf{1}\{U < 1/n\}$.
+        For $U > 0$, $X_n = 0$ once $n > 1/U$, so $\liminf_n X_n = 0$ almost
+        surely and $\mathbb{E}[\liminf_n X_n] = 0$. But $\mathbb{E}[X_n] = -1$
+        for every $n$, so $\liminf_n \mathbb{E}[X_n] = -1 < 0$. Fatou's
+        inequality fails; the mass escaping to $-\infty$ is not controlled.
+
+        **Part 2.** Suppose $X_n \ge -Y$ with $\mathbb{E}|Y| < \infty$. Then
+        $X_n + Y \ge 0$, and Fatou's lemma for non-negative variables gives
+
+        $$\mathbb{E}\left[\liminf_n (X_n + Y)\right] \le \liminf_n \mathbb{E}[X_n + Y]$$
+
+        Since $Y$ does not depend on $n$, $\liminf_n (X_n + Y) = \liminf_n X_n + Y$.
+        Because $Y$ is integrable, subtracting $\mathbb{E}[Y]$ from both sides
+        is legitimate and gives
+        $\mathbb{E}[\liminf_n X_n] \le \liminf_n \mathbb{E}[X_n]$. In part 1
+        no integrable $Y$ can satisfy $Y \ge n\,\mathbf{1}\{U < 1/n\}$ for all $n$,
+        because such a $Y$ would be at least $\lfloor 1/U \rfloor$, which is
+        not integrable.
+
+    - title: "A moment of higher order gives uniform integrability"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [uniform-integrability]
+      problem: |
+        1. Prove that if $\sup_n \mathbb{E}|X_n|^{1+\delta} < \infty$ for some
+           $\delta > 0$, then $\{X_n\}$ is uniformly integrable.
+        2. Show that $\sup_n \mathbb{E}|X_n| < \infty$ is not enough.
+      hint: |
+        On the event $|X_n| > M$, $|X_n| \le |X_n|^{1+\delta}/M^{\delta}$.
+      answer: |
+        $\mathbb{E}[|X_n|\mathbf{1}\{|X_n| > M\}] \le C/M^\delta \to 0$ uniformly in $n$; the spike $n\,\mathbf{1}\{U < 1/n\}$ has $\mathbb{E}|X_n| = 1$ for all $n$ and is not uniformly integrable.
+      solution: |
+        **Part 1.** Let $C = \sup_n \mathbb{E}|X_n|^{1+\delta}$. On the event
+        $\{|X_n| > M\}$, $(|X_n|/M)^\delta \ge 1$, so
+        $|X_n| \le |X_n|^{1+\delta}/M^\delta$ there. Hence
+
+        $$\mathbb{E}\left[|X_n|\,\mathbf{1}\{|X_n| > M\}\right] \le \frac{\mathbb{E}|X_n|^{1+\delta}}{M^\delta} \le \frac{C}{M^\delta}$$
+
+        The right side does not depend on $n$ and tends to 0 as $M \to \infty$,
+        which is uniform integrability.
+
+        **Part 2.** Let $X_n = n\,\mathbf{1}\{U < 1/n\}$ with $U$ uniform on
+        $(0, 1)$. Then $\mathbb{E}|X_n| = 1$ for every $n$. For any $M$ and any
+        $n > M$, $X_n\mathbf{1}\{X_n > M\} = X_n$, so
+        $\mathbb{E}[X_n\mathbf{1}\{X_n > M\}] = 1$. The supremum over $n$ is 1
+        for every $M$ and does not tend to 0.
+
+        A bound in $L^1$ allows all of the mass to sit on ever smaller sets at
+        ever larger heights; a bound in $L^{1+\delta}$ makes that expensive,
+        and that is exactly what uniform integrability needs.
+
+    - title: "What a finite second moment says about other moments"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [lp-norms, lyapunov-inequality]
+      problem: |
+        A random variable $X$ has $\mathbb{E}[X^2] = 9$. Which statement must hold?
+      choices:
+        - '$\mathbb{E}|X| \le 3$'
+        - '$\mathbb{E}|X|^3 \le 27$'
+        - '$\mathbb{E}|X| \ge 3$'
+        - '$\mathbb{E}[X^4] \le 81$'
+      correct: [A]
+      hint: |
+        On a probability space, $\|X\|_p$ is non-decreasing in $p$.
+      answer: |
+        A. By Lyapunov's inequality, $\mathbb{E}|X| \le (\mathbb{E}[X^2])^{1/2} = 3$.
+      solution: |
+        **A holds.** Jensen's inequality, or Cauchy-Schwarz with the constant 1,
+        gives $\mathbb{E}|X| \le (\mathbb{E}[X^2])^{1/2} = 3$.
+
+        **B and D can fail.** Moments above the second are not controlled. Let
+        $W$ have $P(W > w) = w^{-3}$ for $w \ge 1$, so $\mathbb{E}[W^2] = 3$ and
+        $\mathbb{E}[W^3] = \infty$. Then $X = \sqrt3\,W$ has
+        $\mathbb{E}[X^2] = 9$ and $\mathbb{E}|X|^3 = \mathbb{E}[X^4] = \infty$.
+
+        **C can fail.** Let $X = 0$ with probability $3/4$ and $X = 6$ with
+        probability $1/4$. Then $\mathbb{E}[X^2] = 36/4 = 9$ but $\mathbb{E}|X| = 1.5$.
+
+        On a probability space, a higher moment controls the lower ones and never the reverse.
+
+    - title: "The order of Lp spaces reverses without a finite measure"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [lp-norms, counterexample]
+      problem: |
+        On a probability space, $L^2 \subseteq L^1$. Give functions showing
+        that neither inclusion between $L^1$ and $L^2$ holds on
+        $(0, \infty)$ with Lebesgue measure. Then say which step of the
+        probability-space proof fails there.
+      hint: |
+        Use a power of $x$: one that is too big near zero, and one that decays too slowly at infinity.
+      answer: |
+        $f(x) = x^{-1}\mathbf{1}\{x > 1\}$ is in $L^2$ but not $L^1$; $g(x) = x^{-1/2}\mathbf{1}\{0 < x < 1\}$ is in $L^1$ but not $L^2$. The proof uses Jensen's inequality, which needs total mass 1.
+      solution: |
+        **$L^2$ but not $L^1$.** Let $f(x) = 1/x$ for $x > 1$ and $0$ otherwise. Then
+
+        $$\int f^2 = \int_1^\infty x^{-2}\,dx = 1 < \infty, \qquad \int |f| = \int_1^\infty x^{-1}\,dx = \infty$$
+
+        **$L^1$ but not $L^2$.** Let $g(x) = x^{-1/2}$ for $0 < x < 1$ and $0$ otherwise. Then
+
+        $$\int |g| = \int_0^1 x^{-1/2}\,dx = 2 < \infty, \qquad \int g^2 = \int_0^1 x^{-1}\,dx = \infty$$
+
+        **The failing step.** On a probability space,
+        $(\mathbb{E}|X|)^2 \le \mathbb{E}[X^2]$ by Jensen's inequality, which
+        integrates against a measure of total mass 1. Infinite total mass lets
+        a function be small but spread over so much of the line that its
+        integral diverges, as $f$ does. On a probability space only the
+        behaviour of $g$ is possible: large values on small sets, which hurt
+        the higher moment first.
+
+    - title: "A fourth moment from a characteristic function"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [characteristic-function, moments]
+      problem: |
+        A random variable $X$ has characteristic function
+        $\varphi_X(t) = e^{-t^2/2}\cos t$. Identify a distribution with this
+        characteristic function, and enter $\mathbb{E}[X^4]$, correct to one
+        decimal place.
+      numeric:
+        value: 10.0
+        tolerance: 0.05
+      hint: |
+        $\cos t$ is the characteristic function of a fair $\pm 1$ sign.
+      answer: |
+        $X \overset{d}{=} Z + B$ with $Z \sim N(0,1)$ and $B = \pm 1$ independent, and $\mathbb{E}[X^4] = 10$.
+      solution: |
+        **Identify.** $e^{-t^2/2}$ is the characteristic function of
+        $Z \sim N(0, 1)$, and $\cos t = \frac12(e^{it} + e^{-it})$ is that of $B$
+        taking $\pm 1$ with probability $1/2$ each. For independent $Z$ and
+        $B$, $\varphi_{Z+B} = \varphi_Z\varphi_B$, so by uniqueness
+        $X \overset{d}{=} Z + B$.
+
+        **Fourth moment.** Expand, using independence and the vanishing odd
+        moments of $Z$ and $B$:
+
+        $$\mathbb{E}[(Z + B)^4] = \mathbb{E}[Z^4] + 6\,\mathbb{E}[Z^2]\,\mathbb{E}[B^2] + \mathbb{E}[B^4] = 3 + 6 + 1 = 10$$
+
+        **Check by series.** The $t^4$ coefficient of $\varphi_X$ is
+        $\mathbb{E}[X^4]/4!$. With $e^{-t^2/2} = 1 - \frac{t^2}{2} + \frac{t^4}{8} - \cdots$
+        and $\cos t = 1 - \frac{t^2}{2} + \frac{t^4}{24} - \cdots$, the $t^4$
+        coefficient of the product is $\frac18 + \frac14 + \frac1{24} = \frac{10}{24}$,
+        so $\mathbb{E}[X^4] = 24 \cdot \frac{10}{24} = 10$.
+
+        Reading moments off a characteristic function's expansion is safe here
+        because $X$ has all moments; identifying the distribution first is what
+        guarantees that.
+
+    - title: "Which functions are characteristic functions"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [characteristic-function, bochner]
+      problem: |
+        Which of the following functions of $t \in \mathbb{R}$ are
+        characteristic functions of some random variable? Select all that apply.
+      choices:
+        - '$\cos t$'
+        - '$e^{-t^4}$'
+        - '$\dfrac{1}{1 + t^2}$'
+        - '$\dfrac{1}{2 - \cos t}$'
+      correct: [A, C, D]
+      hint: |
+        For B, find what $\varphi''(0)$ would say about $\mathbb{E}[X^2]$. For D, expand in powers of $e^{it}$.
+      answer: |
+        A, C, and D. B would force $\mathbb{E}[X^2] = 0$, hence $X = 0$ and $\varphi \equiv 1$.
+      solution: |
+        **A.** $\cos t = \frac12 e^{it} + \frac12 e^{-it}$ is the characteristic
+        function of $\pm 1$ with probability $1/2$ each.
+
+        **B.** Suppose $e^{-t^4} = \varphi_X(t)$. It is smooth with
+        $\varphi''(0) = 0$. For $h > 0$,
+
+        $$\frac{2 - \varphi(h) - \varphi(-h)}{h^2} = \mathbb{E}\left[\frac{2(1 - \cos hX)}{h^2}\right]$$
+
+        As $h \to 0$ the left side tends to $-\varphi''(0)$, and the
+        non-negative integrand tends to $X^2$. Fatou's lemma gives
+        $\mathbb{E}[X^2] \le -\varphi''(0) = 0$. So $\mathbb{E}[X^2] = 0$, which
+        forces $X = 0$ almost surely and $\varphi_X \equiv 1$. But
+        $e^{-t^4} \ne 1$ for $t \ne 0$. Not a characteristic function.
+
+        **C.** The Laplace density $\frac12 e^{-|x|}$ has
+        $\int e^{itx}\frac12 e^{-|x|}\,dx = \frac12\left(\frac{1}{1 - it} + \frac{1}{1 + it}\right) = \frac{1}{1 + t^2}$.
+
+        **D.** Let $r = 2 - \sqrt3 \in (0, 1)$, a root of $r^2 - 4r + 1 = 0$.
+        Summing two geometric series,
+
+        $$\sum_{k=-\infty}^{\infty} r^{|k|}e^{ikt} = \frac{1 - r^2}{1 - 2r\cos t + r^2} = \frac{1 - r^2}{2r}\cdot\frac{1}{2 - \cos t}$$
+
+        using $1 + r^2 = 4r$. Here $(1 - r^2)/(2r) = \sqrt3$. So
+        $\frac{1}{2 - \cos t} = \sum_k \frac{r^{|k|}}{\sqrt3}e^{ikt}$, which is
+        the characteristic function of an integer-valued $X$ with
+        $P(X = k) = r^{|k|}/\sqrt3$. These weights are positive and sum to
+        $\frac{1}{\sqrt3}\cdot\frac{1 + r}{1 - r} = 1$.
+
+        Being bounded by 1 and equal to 1 at 0 is necessary but not sufficient.
+        What decides is positive definiteness, which for a lattice variable
+        means non-negative Fourier coefficients.
+
+    - title: "Normal laws with growing variance have no limit"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [characteristic-function, levy-continuity, tightness]
+      problem: |
+        Let $X_n \sim N(0, n)$.
+
+        1. Find $\lim_n \varphi_{X_n}(t)$ for every $t$.
+        2. Show that $X_n$ does not converge in distribution to any random
+           variable, and say which hypothesis of Lévy's continuity theorem fails.
+      hint: |
+        Compute $P(|X_n| \le M)$ for fixed $M$.
+      answer: |
+        $\varphi_{X_n}(t) = e^{-nt^2/2}$ tends to $\mathbf{1}\{t = 0\}$, which is not continuous at 0; $P(|X_n| \le M) \to 0$ for every $M$, so no limit law exists.
+      solution: |
+        **Part 1.** $\varphi_{X_n}(t) = e^{-nt^2/2}$. For $t \ne 0$ this tends
+        to 0, and at $t = 0$ it is 1. The pointwise limit is
+        $\mathbf{1}\{t = 0\}$.
+
+        **Part 2.** Suppose $X_n \xrightarrow{d} X$. The distribution of $X$
+        has at most countably many atoms, so pick $M$ with $P(|X| = M) = 0$
+        and $P(|X| \le M) > 1/2$. Then $P(|X_n| \le M) \to P(|X| \le M) > 1/2$. But
+
+        $$P(|X_n| \le M) = P\left(|Z| \le \frac{M}{\sqrt n}\right) \to 0$$
+
+        with $Z \sim N(0, 1)$, a contradiction. So no limit in distribution exists.
+
+        Lévy's theorem converts a pointwise limit of characteristic functions
+        into convergence in distribution only when the limit is continuous at
+        0. Here it is not, and the discontinuity is the signature of mass
+        escaping to infinity: the sequence is not tight.
+
+    - title: "All moments of a stretched-exponential tail"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [tail-integral, moments, mgf]
+      problem: |
+        A non-negative random variable $X$ has $P(X > x) = e^{-\sqrt{x}}$ for
+        $x \ge 0$.
+
+        1. Show that $\mathbb{E}[X^k] = (2k)!$ for every integer $k \ge 1$.
+        2. Show that $\mathbb{E}[e^{tX}] = \infty$ for every $t > 0$.
+
+        Enter $\operatorname{Var}(X)$, correct to one decimal place.
+      numeric:
+        value: 20.0
+        tolerance: 0.05
+      hint: |
+        Use $\mathbb{E}[X^k] = \int_0^\infty k x^{k-1}P(X > x)\,dx$ and substitute $x = u^2$.
+      answer: |
+        $\mathbb{E}[X] = 2$, $\mathbb{E}[X^2] = 24$, so $\operatorname{Var}(X) = 20$; the moment generating function is infinite for every $t > 0$.
+      solution: |
+        **Part 1.** By the tail-integral formula and $x = u^2$, $dx = 2u\,du$,
+
+        $$\mathbb{E}[X^k] = \int_0^\infty k x^{k-1}e^{-\sqrt x}\,dx = \int_0^\infty k u^{2k-2}e^{-u}\,2u\,du = 2k\,\Gamma(2k) = 2k\,(2k-1)! = (2k)!$$
+
+        So $\mathbb{E}[X] = 2$, $\mathbb{E}[X^2] = 24$, and
+        $\operatorname{Var}(X) = 24 - 4 = 20$.
+
+        **Part 2.** For $t > 0$, the same formula with $g(x) = e^{tx}$ gives
+        $\mathbb{E}[e^{tX}] = 1 + \int_0^\infty t e^{tx}e^{-\sqrt x}\,dx$. The
+        exponent $tx - \sqrt{x} \to \infty$ as $x \to \infty$, so the integrand
+        does not even tend to 0, and the integral diverges.
+
+        Every moment is finite, yet the tail is heavier than any exponential,
+        so no moment generating function exists. Moments that grow like $(2k)!$ make
+        $\sum_k \mathbb{E}[X^k]t^k/k!$ diverge for every $t > 0$, which is the
+        same fact seen from the series side.
+
+    - title: "Which conditions imply uniform integrability"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [uniform-integrability, dominated-convergence]
+      problem: |
+        Let $X_n$ be integrable random variables. Which condition, on its own,
+        implies that $\{X_n\}$ is uniformly integrable?
+      choices:
+        - '$\sup_n \mathbb{E}|X_n| < \infty$'
+        - '$X_n \to X$ almost surely, with $X$ integrable'
+        - '$|X_n| \le Y$ for every $n$, with $\mathbb{E}[Y] < \infty$'
+        - '$X_n \to 0$ almost surely and $\mathbb{E}[X_n] = 0$ for every $n$'
+      correct: [C]
+      hint: |
+        Test each condition on a spike of height $n$ on a set of probability $1/n$.
+      answer: |
+        C. Domination gives $\mathbb{E}[|X_n|\mathbf{1}\{|X_n| > M\}] \le \mathbb{E}[Y\mathbf{1}\{Y > M\}] \to 0$ uniformly in $n$.
+      solution: |
+        **C implies it.** $|X_n| > M$ forces $Y > M$, and $|X_n| \le Y$, so
+        $\mathbb{E}[|X_n|\mathbf{1}\{|X_n| > M\}] \le \mathbb{E}[Y\mathbf{1}\{Y > M\}]$,
+        which does not depend on $n$ and tends to 0 by dominated convergence
+        because $Y$ is integrable.
+
+        With $U$ uniform on $(0, 1)$, the other three fail:
+
+        - **A and B.** $X_n = n\,\mathbf{1}\{U < 1/n\}$ has $\mathbb{E}|X_n| = 1$
+          and $X_n \to 0$ almost surely, but
+          $\mathbb{E}[X_n\mathbf{1}\{X_n > M\}] = 1$ for $n > M$.
+        - **D.** $X_n = n\,\mathbf{1}\{U < 1/n\} - n\,\mathbf{1}\{1/n \le U < 2/n\}$
+          for $n \ge 2$ has $\mathbb{E}[X_n] = 0$ and $X_n \to 0$ almost surely,
+          but $\mathbb{E}[|X_n|\mathbf{1}\{|X_n| > M\}] = 2$ for $n > M$. The
+          two spikes cancel in the mean and not in the tail.
+
+        Convergence of the means, as in D, does not imply uniform integrability;
+        the converse direction, from uniform integrability to convergence of
+        means, is the theorem.
+
+    - title: "Scheffé's lemma for non-negative variables"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [dominated-convergence, l1-convergence]
+      problem: |
+        Let $X_n \ge 0$, $X_n \to X$ almost surely, and
+        $\mathbb{E}[X_n] \to \mathbb{E}[X] < \infty$.
+
+        1. Prove that $\mathbb{E}|X_n - X| \to 0$.
+        2. Show that the conclusion fails if the condition $X_n \ge 0$ is dropped.
+      hint: |
+        Write $|y| = y + 2y^-$ with $y = X_n - X$, and dominate $(X - X_n)^+$ by $X$.
+      answer: |
+        $\mathbb{E}|X_n - X| = \mathbb{E}[X_n - X] + 2\,\mathbb{E}[(X - X_n)^+]$, and both terms tend to 0, the second by dominated convergence with bound $X$; the signed double spike converges to 0 with mean 0 but $\mathbb{E}|X_n| = 2$.
+      solution: |
+        **Part 1.** For real $y$, $|y| = y + 2y^-$ with $y^- = \max(-y, 0)$.
+        With $y = X_n - X$, $y^- = (X - X_n)^+$, so
+
+        $$\mathbb{E}|X_n - X| = \mathbb{E}[X_n] - \mathbb{E}[X] + 2\,\mathbb{E}[(X - X_n)^+]$$
+
+        Every term is finite: $X$ is integrable and each $\mathbb{E}[X_n]$ is
+        finite for large $n$. The first difference tends to 0 by hypothesis.
+        For the second, $X_n \ge 0$ gives $0 \le (X - X_n)^+ \le X^+ = X$, which
+        is integrable. Also $(X - X_n)^+ \to 0$ almost surely, because
+        $X_n \to X$. Dominated convergence gives $\mathbb{E}[(X - X_n)^+] \to 0$.
+        So $\mathbb{E}|X_n - X| \to 0$.
+
+        **Part 2.** With $U$ uniform on $(0, 1)$ and $n \ge 2$, let
+        $X_n = n\,\mathbf{1}\{U < 1/n\} - n\,\mathbf{1}\{1/n \le U < 2/n\}$.
+        Then $X_n \to 0 = X$ almost surely and $\mathbb{E}[X_n] = 1 - 1 = 0 = \mathbb{E}[X]$,
+        but $\mathbb{E}|X_n - X| = 1 + 1 = 2$ for every $n$.
+
+        Non-negativity is what turns convergence of the means into control of
+        the negative part of the error. Scheffé's lemma applied to densities
+        says that pointwise convergence of densities implies convergence in
+        total variation.
+
+    - title: "Find the error: characteristic functions that agree near zero"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [characteristic-function, uniqueness, counterexample]
+      problem: |
+        A student argues:
+
+        > For moment generating functions, agreement on an interval $|t| < h$
+        > fixes the distribution. A characteristic function carries the same
+        > information and always exists, so if $\varphi_X(t) = \varphi_Y(t)$
+        > for all $|t| \le 1$, then $X$ and $Y$ have the same distribution.
+
+        Show the conclusion is false using $\varphi_1(t) = (1 - |t|)^+$, the
+        characteristic function of the density $(1 - \cos x)/(\pi x^2)$, and a
+        second characteristic function that equals $1 - |t|$ on $[-1, 1]$ and
+        is periodic with period 2. Then explain what the student's argument missed.
+      hint: |
+        Expand the periodic triangle wave in a cosine series and read off a lattice distribution.
+      answer: |
+        The period-2 triangle wave is $\frac12 + \sum_{k \text{ odd}} \frac{4}{\pi^2k^2}\cos(k\pi t)$, the characteristic function of $X_2$ with $P(X_2 = 0) = \frac12$ and $P(X_2 = \pm k\pi) = \frac{2}{\pi^2 k^2}$ for odd $k$. It agrees with $\varphi_1$ on $[-1, 1]$, but $\varphi_1(2) = 0 \ne 1 = \varphi_2(2)$. Agreement near 0 determines a moment generating function everywhere only because it is analytic; a characteristic function need not be.
+      solution: |
+        **The second function.** Let $\varphi_2$ be the period-2 function equal
+        to $1 - |t|$ on $[-1, 1]$. Its cosine series is
+
+        $$\varphi_2(t) = \frac12 + \sum_{k \text{ odd}} \frac{4}{\pi^2k^2}\cos(k\pi t)$$
+
+        At $t = 0$ this gives $\frac12 + \frac{4}{\pi^2}\cdot\frac{\pi^2}{8} = 1$,
+        using $\sum_{k \text{ odd}} k^{-2} = \pi^2/8$, and at $t = 1$ it gives
+        $\frac12 - \frac12 = 0$, as it should. Writing
+        $\cos(k\pi t) = \frac12(e^{ik\pi t} + e^{-ik\pi t})$ shows that
+        $\varphi_2$ is the characteristic function of $X_2$ with
+        $P(X_2 = 0) = \frac12$ and $P(X_2 = \pm k\pi) = \frac{2}{\pi^2k^2}$ for
+        odd $k \ge 1$. These weights are positive and sum to
+        $\frac12 + 2 \cdot \frac{2}{\pi^2}\cdot\frac{\pi^2}{8} = 1$.
+
+        **They differ.** $\varphi_1 = \varphi_2$ on $[-1, 1]$ by construction.
+        At $t = 2$, $\varphi_1(2) = 0$ while $\varphi_2(2) = \varphi_2(0) = 1$.
+        So $X_1$, which has a density, and $X_2$, which lives on a lattice, are
+        different distributions whose characteristic functions agree on $[-1, 1]$.
+
+        **The missing step.** Uniqueness for characteristic functions needs
+        agreement for every real $t$. A moment generating function that is
+        finite on $|t| < h$ extends to an analytic function on the strip
+        $|\operatorname{Re} z| < h$, and an analytic function is fixed by its
+        values on any interval, which is why agreement near 0 suffices there.
+        A characteristic function is only guaranteed to be uniformly
+        continuous, and $\varphi_1$ has a corner at 0, so it has no such rigidity.
+
+    - title: "Moments of a Pareto tail"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [heavy-tails, moments, mgf]
+      problem: |
+        Let $X$ have $P(X > x) = x^{-3}$ for $x \ge 1$. Which of the following
+        are true? Select all that apply.
+      choices:
+        - '$\mathbb{E}[X^2] = 3$'
+        - '$\mathbb{E}[X^3] < \infty$'
+        - '$\mathbb{E}[X] = 3/2$'
+        - '$\mathbb{E}[e^{tX}] < \infty$ for some $t > 0$'
+      correct: [A, C]
+      hint: |
+        For this tail, $\mathbb{E}[X^r] = 3/(3 - r)$ when $r < 3$.
+      answer: |
+        A and C. $\mathbb{E}[X] = 3/2$, $\mathbb{E}[X^2] = 3$, and $\mathbb{E}[X^3] = \mathbb{E}[e^{tX}] = \infty$ for $t > 0$.
+      solution: |
+        The tail-integral formula gives, for $r > 0$,
+
+        $$\mathbb{E}[X^r] = \int_0^1 r x^{r-1}\,dx + \int_1^\infty r x^{r-1}x^{-3}\,dx = 1 + r\int_1^\infty x^{r-4}\,dx$$
+
+        which is $1 + r/(3 - r) = 3/(3 - r)$ for $r < 3$ and $\infty$ for $r \ge 3$.
+
+        **A.** $r = 2$: $3/1 = 3$. True. So $\operatorname{Var}(X) = 3 - 9/4 = 3/4$.
+
+        **B.** $r = 3$: the integral $\int_1^\infty 3x^{-1}\,dx$ diverges. False.
+
+        **C.** $r = 1$: $3/2$. True.
+
+        **D.** For $t > 0$ and every $k$, $e^{tX} \ge (tX)^k/k!$, so
+        $\mathbb{E}[e^{tX}] \ge t^3\mathbb{E}[X^3]/6 = \infty$. False.
+
+        A tail of order $x^{-3}$ gives moments of every order below 3 and no
+        moment generating function on the right of zero.
+
+    - title: "Bounded random variables are determined by their moments"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [moment-problem, mgf, lp-norms]
+      problem: |
+        Let $|X| \le M$ almost surely. Let $Y$ be any random variable with
+        $\mathbb{E}[Y^k] = \mathbb{E}[X^k]$ for every integer $k \ge 1$. Prove
+        that $Y$ has the same distribution as $X$. Say which step would fail if
+        you only knew that $X$ had all moments finite.
+      hint: |
+        First show that $|Y| \le M$ almost surely, using $\|Y\|_{2k} \le M$ for every $k$.
+      answer: |
+        The even moments give $\|Y\|_{2k} \le M$ for all $k$, which forces $|Y| \le M$ almost surely; then both moment generating functions equal $\sum_k \mathbb{E}[X^k]t^k/k!$ for every $t$, and uniqueness finishes. The first step fails for unbounded $X$, as the lognormal shows.
+      solution: |
+        **Step 1: $Y$ is bounded by $M$.** For each $k$,
+        $\mathbb{E}[Y^{2k}] = \mathbb{E}[X^{2k}] \le M^{2k}$. Suppose
+        $\eta = P(|Y| > M + \varepsilon) > 0$ for some $\varepsilon > 0$. Then
+        $\mathbb{E}[Y^{2k}] \ge (M + \varepsilon)^{2k}\eta$, so
+
+        $$M \ge \|Y\|_{2k} \ge (M + \varepsilon)\,\eta^{1/(2k)} \to M + \varepsilon \quad (k \to \infty)$$
+
+        which is a contradiction. So $|Y| \le M$ almost surely.
+
+        **Step 2: the moment generating functions agree.** For every real $t$,
+        $\sum_k |tY|^k/k! = e^{|t||Y|} \le e^{|t|M}$, which is integrable.
+        Dominated convergence lets you exchange sum and expectation:
+
+        $$M_Y(t) = \sum_{k=0}^\infty \frac{t^k\,\mathbb{E}[Y^k]}{k!} = \sum_{k=0}^\infty \frac{t^k\,\mathbb{E}[X^k]}{k!} = M_X(t)$$
+
+        and the same bound shows $M_X$ is given by the same series.
+
+        **Step 3.** Both moment generating functions are finite and equal on
+        all of $\mathbb{R}$, so the uniqueness theorem gives $Y \overset{d}{=} X$.
+
+        **What fails without boundedness.** Step 1 is the part people skip,
+        and it is where boundedness is used. For the lognormal, all moments are
+        finite, but $\sum_k \mathbb{E}[X^k]t^k/k!$ diverges for every $t > 0$,
+        so there is no series to compare, and Heyde's densities share every
+        moment with it while being different distributions.
+
+    - title: "Expectation built from a countably-valued function"
+      type: nat
+      difficulty: 3
+      style: cmi
+      topics: [lebesgue-expectation, monotone-convergence]
+      problem: |
+        On $((0, 1], \mathcal{B}, \lambda)$ with $\lambda$ Lebesgue measure,
+        let $N(\omega) = \lfloor 1/\omega \rfloor$ and $Y(\omega) = 1/N(\omega)$.
+
+        1. Show that $\mathbb{E}[N] = \infty$.
+        2. Find $\mathbb{E}[Y]$ in closed form, justifying each exchange of limits.
+
+        Enter $\mathbb{E}[Y]$, correct to three decimal places.
+      numeric:
+        value: 0.6449341
+        tolerance: 0.0005
+      hint: |
+        $N = n$ exactly when $\frac{1}{n+1} < \omega \le \frac1n$, and $\frac{1}{n^2(n+1)} = \frac{1}{n^2} - \frac1n + \frac{1}{n+1}$.
+      answer: |
+        $\mathbb{E}[N] = \sum_n \frac{1}{n+1} = \infty$ and $\mathbb{E}[Y] = \sum_n \frac{1}{n^2(n+1)} = \frac{\pi^2}{6} - 1 \approx 0.645$.
+      solution: |
+        **The level sets.** $N = n$ exactly on $\left(\frac{1}{n+1}, \frac1n\right]$,
+        which has measure $\frac1n - \frac{1}{n+1} = \frac{1}{n(n+1)}$.
+
+        **Exchanging limits.** $N$ and $Y$ are non-negative and take countably
+        many values. Their truncations $N\,\mathbf{1}\{N \le K\}$ and
+        $Y\,\mathbf{1}\{N \le K\}$ are simple and increase to $N$ and $Y$ as
+        $K \to \infty$. Monotone convergence gives
+        $\mathbb{E}[N] = \sum_n n\,\lambda(N = n)$ and
+        $\mathbb{E}[Y] = \sum_n \frac1n\,\lambda(N = n)$, in $[0, \infty]$.
+
+        **Part 1.**
+
+        $$\mathbb{E}[N] = \sum_{n=1}^\infty \frac{n}{n(n+1)} = \sum_{n=1}^\infty \frac{1}{n+1} = \infty$$
+
+        **Part 2.**
+
+        $$\mathbb{E}[Y] = \sum_{n=1}^\infty \frac{1}{n^2(n+1)} = \sum_{n=1}^\infty \left(\frac{1}{n^2} - \frac1n + \frac{1}{n+1}\right)$$
+
+        The series $\sum_n n^{-2}$ converges to $\pi^2/6$. The rest telescopes:
+        $\sum_{n=1}^K \left(\frac{1}{n+1} - \frac1n\right) = \frac{1}{K+1} - 1 \to -1$.
+        Splitting the sum is legitimate because both pieces converge. So
+
+        $$\mathbb{E}[Y] = \frac{\pi^2}{6} - 1 \approx 0.645$$
+
+        The reciprocal of a non-integrable variable can be perfectly well
+        behaved; here $0 < Y \le 1$, so it has every moment.
+
+    - title: "Interpolating the second moment between the first and the fourth"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [holder-inequality, lp-norms]
+      problem: |
+        1. Use Hölder's inequality to prove that for any random variable $X$,
+
+           $$\mathbb{E}[X^2] \le \left(\mathbb{E}|X|\right)^{2/3}\left(\mathbb{E}[X^4]\right)^{1/3}$$
+
+        2. Find when equality holds.
+        3. Check the inequality for $X \sim \text{Exponential}(1)$.
+      hint: |
+        Write $X^2 = |X|^{2/3}\cdot|X|^{4/3}$ and use the exponents $p = 3/2$ and $q = 3$.
+      answer: |
+        Hölder with $p = 3/2$, $q = 3$ gives the bound; equality holds when $|X|$ takes at most one non-zero value, that is $|X| \in \{0, c\}$ almost surely; for the exponential, $2 \le 24^{1/3} \approx 2.884$.
+      solution: |
+        **Part 1.** If $\mathbb{E}[X^4] = \infty$ there is nothing to prove, so
+        assume it is finite. The exponents $p = 3/2$ and $q = 3$ satisfy
+        $1/p + 1/q = 2/3 + 1/3 = 1$. Hölder's inequality applied to
+        $|X|^{2/3}$ and $|X|^{4/3}$ gives
+
+        $$\mathbb{E}[X^2] = \mathbb{E}\left[|X|^{2/3}|X|^{4/3}\right] \le \left(\mathbb{E}|X|^{(2/3)(3/2)}\right)^{2/3}\left(\mathbb{E}|X|^{(4/3)\cdot 3}\right)^{1/3} = \left(\mathbb{E}|X|\right)^{2/3}\left(\mathbb{E}[X^4]\right)^{1/3}$$
+
+        **Part 2.** If $X = 0$ almost surely, both sides are 0. Otherwise,
+        equality in Hölder's inequality holds exactly when
+        $\left(|X|^{2/3}\right)^{p} = |X|$ and $\left(|X|^{4/3}\right)^{q} = |X|^4$
+        are proportional almost surely: $|X|^4 = c\,|X|$ for a constant $c > 0$.
+        That means $|X| \in \{0, c^{1/3}\}$ almost surely. Conversely, if
+        $|X| = a$ with probability $\pi$ and 0 otherwise, both sides equal $a^2\pi$.
+
+        **Part 3.** For $\text{Exponential}(1)$, $\mathbb{E}[X^k] = k!$, so
+        the left side is 2 and the right side is $1^{2/3}\cdot 24^{1/3} \approx 2.884$.
+
+        The inequality says that $\log\mathbb{E}|X|^r$ is convex in $r$, which
+        is the log-convexity of moments behind Lyapunov's inequality.
+
+school:
+  classwork:
+    - title: "Find the constant, the mean, and the variance from a table"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [expectation, variance, linearity]
+      problem: |
+        The number of complaints $X$ a helpline receives in an hour has the
+        following probability distribution, where $k$ is a constant.
+
+        | $x$ | 0 | 1 | 2 | 3 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | $k$ | $3k$ | $4k$ | $2k$ |
+
+        1. Find $k$.
+        2. Find $\mathbb{E}[X]$, $\operatorname{Var}(X)$, and $\operatorname{SD}(X)$.
+        3. Each complaint costs the company ₹5 to handle, on top of a fixed ₹2
+           an hour for the line, so the hourly cost is $Y = 5X + 2$. Find
+           $\mathbb{E}[Y]$ and $\operatorname{SD}(Y)$.
+      answer: |
+        $k = 0.1$; $\mathbb{E}[X] = 1.7$, $\operatorname{Var}(X) = 0.81$, $\operatorname{SD}(X) = 0.9$; $\mathbb{E}[Y] = ₹10.50$ and $\operatorname{SD}(Y) = ₹4.50$.
+      solution: |
+        **The constant.** The probabilities must add up to 1:
+
+        $$k + 3k + 4k + 2k = 10k = 1 \quad\Longrightarrow\quad k = 0.1$$
+
+        So the probabilities are $0.1, 0.3, 0.4, 0.2$.
+
+        **The mean.** Weight each value by its probability:
+
+        $$\mathbb{E}[X] = 0(0.1) + 1(0.3) + 2(0.4) + 3(0.2) = 0 + 0.3 + 0.8 + 0.6 = 1.7$$
+
+        **The variance.** First find $\mathbb{E}[X^2]$:
+
+        $$\mathbb{E}[X^2] = 0(0.1) + 1(0.3) + 4(0.4) + 9(0.2) = 0.3 + 1.6 + 1.8 = 3.7$$
+
+        Then
+
+        $$\operatorname{Var}(X) = 3.7 - 1.7^2 = 3.7 - 2.89 = 0.81, \qquad \operatorname{SD}(X) = \sqrt{0.81} = 0.9$$
+
+        **The cost.** Linearity gives $\mathbb{E}[Y] = 5(1.7) + 2 = 10.5$. The
+        fixed ₹2 does not change the spread, and the factor 5 multiplies the
+        variance by 25:
+
+        $$\operatorname{Var}(Y) = 25 \times 0.81 = 20.25, \qquad \operatorname{SD}(Y) = \sqrt{20.25} = 4.5$$
+
+        The standard deviation scales by $|5| = 5$, from 0.9 to 4.5. The helpline
+        costs ₹10.50 an hour on average, and a typical hour is about ₹4.50 above
+        or below that.
+
+    - title: "Is a two-dice game fair, and what prize would make it fair"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [fair-game, expectation, variance]
+      problem: |
+        At a fair you pay ₹10 to roll two fair dice. If the two numbers add up
+        to 7, you receive ₹30. If the two numbers are equal (a double), you
+        receive ₹20. Otherwise you receive nothing.
+
+        1. Find the expected amount you receive, and your expected net gain per game.
+        2. Is the game fair? If not, what prize for a double would make it fair,
+           with the ₹30 prize for a sum of 7 unchanged?
+        3. Find the standard deviation of the amount you receive in the original game.
+      answer: |
+        You receive ₹$50/6 \approx 8.33$ on average, a net loss of about ₹1.67 a game, so the game is not fair. A prize of ₹30 for a double makes it fair. The standard deviation of the amount received is about ₹12.13.
+      solution: |
+        **Outcomes.** Two dice give 36 equally likely ordered pairs. A sum of 7
+        comes from $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$: 6 pairs. A double
+        comes from $(1,1), \dots, (6,6)$: 6 pairs. A double has an even sum, so
+        no pair is in both lists. Let $W$ be the amount you receive:
+
+        | $w$ | 30 | 20 | 0 |
+        |---|---|---|---|
+        | $P(W = w)$ | $6/36$ | $6/36$ | $24/36$ |
+
+        **Expected amount.**
+
+        $$\mathbb{E}[W] = 30 \cdot \frac{6}{36} + 20 \cdot \frac{6}{36} + 0 = 5 + \frac{10}{3} = \frac{50}{6} \approx 8.33$$
+
+        Your net gain is $W - 10$, so $\mathbb{E}[W - 10] = 50/6 - 10 = -10/6 \approx -1.67$.
+        You lose about ₹1.67 a game on average, so the game is not fair.
+
+        **A fair prize.** Let the prize for a double be $d$. The game is fair
+        when the expected amount received equals the ₹10 fee:
+
+        $$30 \cdot \frac{1}{6} + d \cdot \frac{1}{6} = 10 \quad\Longrightarrow\quad 5 + \frac{d}{6} = 10 \quad\Longrightarrow\quad d = 30$$
+
+        **Spread.**
+
+        $$\mathbb{E}[W^2] = 900 \cdot \frac{6}{36} + 400 \cdot \frac{6}{36} = \frac{7800}{36}$$
+
+        $$\operatorname{Var}(W) = \frac{7800}{36} - \left(\frac{50}{6}\right)^2 = \frac{7800 - 2500}{36} = \frac{5300}{36} \approx 147.22$$
+
+        so $\operatorname{SD}(W) \approx 12.13$. The net gain $W - 10$ has the
+        same standard deviation, because subtracting a fixed fee does not change
+        the spread.
+
+        The average loss is small next to the swing of a single game, which is
+        why one lucky roll feels like proof the game is generous.
+
+    - title: "Two games with the same mean and very different risk"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [variance, standard-deviation, linearity]
+      problem: |
+        Game A pays ₹40 with probability $0.25$ and nothing otherwise. Game B
+        pays ₹12 or ₹8, each with probability $0.5$.
+
+        1. Show that the two games have the same expected payout.
+        2. Find the variance and standard deviation of each payout, and say
+           which game is riskier.
+        3. The organiser changes Game A so that every payout is doubled and
+           then ₹5 is added. Find the expected payout and standard deviation of
+           the changed game without listing its outcomes again.
+      answer: |
+        Both games pay ₹10 on average. Game A has variance 300 and SD about ₹17.32; Game B has variance 4 and SD ₹2, so A is far riskier. The changed game has mean ₹25 and SD about ₹34.64.
+      solution: |
+        **Means.**
+
+        $$\mathbb{E}[A] = 40(0.25) + 0(0.75) = 10, \qquad \mathbb{E}[B] = 12(0.5) + 8(0.5) = 10$$
+
+        **Game A's spread.** $\mathbb{E}[A^2] = 1600(0.25) = 400$, so
+
+        $$\operatorname{Var}(A) = 400 - 10^2 = 300, \qquad \operatorname{SD}(A) = \sqrt{300} \approx 17.32$$
+
+        **Game B's spread.** $\mathbb{E}[B^2] = 144(0.5) + 64(0.5) = 104$, so
+
+        $$\operatorname{Var}(B) = 104 - 10^2 = 4, \qquad \operatorname{SD}(B) = 2$$
+
+        A single play of Game B lands within ₹2 of ₹10 every time. A single play
+        of Game A lands ₹10 below or ₹30 above the mean. The means are equal,
+        and Game A is far riskier.
+
+        **The changed game.** Its payout is $2A + 5$. Linearity and the scaling
+        rule give
+
+        $$\mathbb{E}[2A + 5] = 2(10) + 5 = 25, \qquad \operatorname{Var}(2A + 5) = 2^2 (300) = 1200$$
+
+        so $\operatorname{SD}(2A + 5) = \sqrt{1200} \approx 34.64$, which is
+        twice $17.32$. The ₹5 bonus raises the mean and leaves the spread alone.
+
+  homework:
+    - title: "Find two unknown probabilities from the mean"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [expectation, variance]
+      problem: |
+        A random variable $X$ has the following distribution, where $a$ and $b$
+        are unknown.
+
+        | $x$ | $-1$ | 0 | 1 | 2 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | $a$ | $0.2$ | $b$ | $0.3$ |
+
+        You are told that $\mathbb{E}[X] = 0.6$. Find $a$ and $b$, and then
+        $\operatorname{Var}(X)$. Enter $\operatorname{Var}(X)$, correct to two
+        decimal places.
+      numeric:
+        value: 1.34
+        tolerance: 0.005
+      hint: |
+        Write one equation from the probabilities adding up to 1 and a second from the mean.
+      answer: |
+        $a = b = 0.25$ and $\operatorname{Var}(X) = 1.34$.
+      solution: |
+        **Two equations.** The probabilities add up to 1:
+
+        $$a + 0.2 + b + 0.3 = 1 \quad\Longrightarrow\quad a + b = 0.5$$
+
+        The mean is $0.6$:
+
+        $$-a + 0 + b + 2(0.3) = 0.6 \quad\Longrightarrow\quad b - a = 0$$
+
+        So $a = b = 0.25$.
+
+        **Variance.**
+
+        $$\mathbb{E}[X^2] = 1(0.25) + 0(0.2) + 1(0.25) + 4(0.3) = 1.7$$
+
+        $$\operatorname{Var}(X) = 1.7 - 0.6^2 = 1.7 - 0.36 = 1.34$$
+
+        The value $-1$ contributes $+1$ to $\mathbb{E}[X^2]$, because squaring
+        removes the sign; forgetting that gives $\mathbb{E}[X^2] = 1.2$ and a
+        wrong variance of $0.84$.
+
+    - title: "Mean and variance of black balls drawn without replacement"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [expectation, variance, probability-distribution]
+      problem: |
+        A bag holds 4 red balls and 2 black balls. Two balls are drawn at
+        random without replacement. Let $X$ be the number of black balls drawn.
+        Find the probability distribution of $X$, then $\mathbb{E}[X]$ and
+        $\operatorname{Var}(X)$.
+      hint: |
+        Count the $\binom{6}{2} = 15$ equally likely pairs and sort them by how many black balls they hold.
+      answer: |
+        $P(X=0) = 6/15$, $P(X=1) = 8/15$, $P(X=2) = 1/15$; $\mathbb{E}[X] = 2/3$ and $\operatorname{Var}(X) = 16/45 \approx 0.356$.
+      solution: |
+        **The distribution.** There are $\binom{6}{2} = 15$ equally likely pairs.
+
+        - No black ball: choose both from the 4 red, $\binom{4}{2} = 6$ ways.
+        - One black ball: $\binom{2}{1}\binom{4}{1} = 8$ ways.
+        - Two black balls: $\binom{2}{2} = 1$ way.
+
+        So $P(X=0) = 6/15$, $P(X=1) = 8/15$, and $P(X=2) = 1/15$, which add up to 1.
+
+        **Mean.**
+
+        $$\mathbb{E}[X] = 0 \cdot \frac{6}{15} + 1 \cdot \frac{8}{15} + 2 \cdot \frac{1}{15} = \frac{10}{15} = \frac{2}{3}$$
+
+        **Variance.**
+
+        $$\mathbb{E}[X^2] = 1 \cdot \frac{8}{15} + 4 \cdot \frac{1}{15} = \frac{12}{15} = \frac{4}{5}$$
+
+        $$\operatorname{Var}(X) = \frac{4}{5} - \frac{4}{9} = \frac{36 - 20}{45} = \frac{16}{45} \approx 0.356$$
+
+        The mean $2/3$ is a third of the 2 balls drawn, which matches the
+        fraction of balls in the bag that are black.
+
+    - title: "Variance of a shifted and scaled random variable"
+      type: mcq
+      difficulty: 1
+      style: jee
+      topics: [variance, linearity]
+      problem: |
+        A random variable $X$ has $\mathbb{E}[X] = 4$ and $\operatorname{Var}(X) = 5$.
+        What is $\operatorname{Var}(3 - 2X)$?
+      choices:
+        - '$-10$'
+        - '$10$'
+        - '$20$'
+        - '$23$'
+      correct: [C]
+      hint: |
+        Use $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$ with $a = -2$ and $b = 3$.
+      answer: |
+        C. $\operatorname{Var}(3 - 2X) = (-2)^2 \times 5 = 20$.
+      solution: |
+        Write $3 - 2X = aX + b$ with $a = -2$ and $b = 3$. The rule
+        $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$ gives
+
+        $$\operatorname{Var}(3 - 2X) = (-2)^2 \times 5 = 4 \times 5 = 20$$
+
+        The mean $\mathbb{E}[X] = 4$ is not needed.
+
+        Each wrong choice comes from one slip. $-10$ multiplies by $a$ instead
+        of $a^2$, and a variance can never be negative. $10$ multiplies by
+        $|a|$, which is the rule for the standard deviation, not the variance.
+        $23$ adds the constant 3, but a shift moves every outcome by the same
+        amount and leaves the spread unchanged.
+
+    - title: "Expected profit and spread of an insurance policy"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [expectation, standard-deviation, fair-game]
+      problem: |
+        An insurer sells a one-year phone policy for a premium of ₹150. It pays
+        ₹50,000 if the phone is stolen during the year, which happens with
+        probability $0.002$, and nothing otherwise.
+
+        1. Find the insurer's expected profit per policy.
+        2. Find the standard deviation of the insurer's profit per policy.
+        3. The insurer wants its expected profit to be exactly 20% of its
+           expected payout. What premium should it charge?
+      hint: |
+        The profit takes two values: the premium alone, or the premium minus ₹50,000.
+      answer: |
+        Expected profit ₹50 per policy; standard deviation about ₹2,234; a premium of ₹120.
+      solution: |
+        **Expected profit.** Let $G$ be the profit on one policy. It is
+        $150$ with probability $0.998$ and $150 - 50{,}000 = -49{,}850$ with
+        probability $0.002$. The expected payout is $50{,}000 \times 0.002 = 100$, so
+
+        $$\mathbb{E}[G] = 150 - 100 = 50$$
+
+        **Spread.** $G = 150 - P$, where the payout $P$ is $50{,}000$ or $0$.
+        Subtracting from a constant does not change the variance, so
+        $\operatorname{Var}(G) = \operatorname{Var}(P)$:
+
+        $$\mathbb{E}[P^2] = 50{,}000^2 \times 0.002 = 5{,}000{,}000, \qquad \operatorname{Var}(P) = 5{,}000{,}000 - 100^2 = 4{,}990{,}000$$
+
+        So $\operatorname{SD}(G) = \sqrt{4{,}990{,}000} \approx 2{,}234$.
+
+        **The premium.** The expected payout is ₹100, so an expected profit of
+        20% of it is ₹20. The premium must be $100 + 20 = ₹120$.
+
+        On one policy the insurer either gains ₹150 or loses nearly ₹50,000; a
+        standard deviation of about ₹2,234 against a mean of ₹50 says a single
+        policy is a gamble, and the insurer relies on selling a great many of
+        them for the average to show through.
+
+    - title: "Find the error in a variance calculation"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [variance, common-errors]
+      problem: |
+        A random variable $X$ takes the values 1, 2, and 3 with probabilities
+        $0.2$, $0.5$, and $0.3$. A student writes:
+
+        > $\mathbb{E}[X] = 0.2 + 1.0 + 0.9 = 2.1$. The deviations from the mean
+        > are $-1.1$, $-0.1$, and $0.9$, so
+        > $\operatorname{Var}(X) = \dfrac{1.21 + 0.01 + 0.81}{3} \approx 0.677$.
+
+        Find the error, and give the correct variance.
+      hint: |
+        Ask what weight each squared deviation should carry.
+      answer: |
+        The squared deviations must be weighted by their probabilities, not averaged equally; the correct variance is $0.49$.
+      solution: |
+        The mean is right: $\mathbb{E}[X] = 1(0.2) + 2(0.5) + 3(0.3) = 2.1$.
+
+        The error is in the variance. Dividing the sum of squared deviations by
+        3 treats the three values as equally likely, but they are not. Each
+        squared deviation must be weighted by its probability:
+
+        $$\operatorname{Var}(X) = 0.2(1.21) + 0.5(0.01) + 0.3(0.81) = 0.242 + 0.005 + 0.243 = 0.49$$
+
+        The shortcut formula confirms it: $\mathbb{E}[X^2] = 0.2 + 2.0 + 2.7 = 4.9$,
+        and $4.9 - 2.1^2 = 4.9 - 4.41 = 0.49$.
+
+        The student's answer is too large because it gives the rare values 1
+        and 3 as much weight as the common value 2, which sits close to the mean.
+
+  practice:
+    - title: "Expected value of a die with repeated faces"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [expectation]
+      problem: |
+        A six-sided die has faces marked 1, 1, 2, 2, 2, and 6. It is rolled
+        once, and $X$ is the number shown. What is $\mathbb{E}[X]$?
+      choices:
+        - '$7/3$'
+        - '$3$'
+        - '$2$'
+        - '$3.5$'
+      correct: [A]
+      hint: |
+        Find the probability of each distinct value before you average.
+      answer: |
+        A. $\mathbb{E}[X] = 7/3 \approx 2.33$.
+      solution: |
+        Each face has probability $1/6$, so $P(X=1) = 2/6$, $P(X=2) = 3/6$, and
+        $P(X=6) = 1/6$. Then
+
+        $$\mathbb{E}[X] = 1 \cdot \frac{2}{6} + 2 \cdot \frac{3}{6} + 6 \cdot \frac{1}{6} = \frac{2 + 6 + 6}{6} = \frac{14}{6} = \frac{7}{3}$$
+
+        The choice $3$ averages the distinct values $1, 2, 6$ without their
+        probabilities. The choice $2$ is the most likely value, not the mean.
+        The choice $3.5$ is the mean of an ordinary die.
+
+    - title: "Find the constant in a mass function and the mean"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [expectation, probability-distribution]
+      problem: |
+        A random variable $X$ has $P(X = x) = k(x + 1)$ for $x = 0, 1, 2, 3$,
+        and $0$ otherwise, where $k$ is a constant. Find $k$, then enter
+        $\mathbb{E}[X]$, correct to one decimal place.
+      numeric:
+        value: 2.0
+        tolerance: 0.05
+      hint: |
+        The four probabilities must add up to 1.
+      answer: |
+        $k = 0.1$ and $\mathbb{E}[X] = 2$.
+      solution: |
+        **The constant.** $k(1 + 2 + 3 + 4) = 10k = 1$, so $k = 0.1$. The
+        probabilities are $0.1, 0.2, 0.3, 0.4$.
+
+        **The mean.**
+
+        $$\mathbb{E}[X] = 0(0.1) + 1(0.2) + 2(0.3) + 3(0.4) = 0.2 + 0.6 + 1.2 = 2.0$$
+
+        The mean is pulled above the middle value 1.5 because the larger values
+        carry the larger probabilities.
+
+    - title: "Variance and standard deviation from a table"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [variance, standard-deviation]
+      problem: |
+        The number of goals $X$ a school team scores in a match has the
+        distribution below.
+
+        | $x$ | 2 | 4 | 6 | 8 |
+        |---|---|---|---|---|
+        | $P(X = x)$ | 0.1 | 0.3 | 0.4 | 0.2 |
+
+        Find $\mathbb{E}[X]$, $\operatorname{Var}(X)$, and $\operatorname{SD}(X)$.
+      hint: |
+        Find $\mathbb{E}[X^2]$ first, then use $\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$.
+      answer: |
+        $\mathbb{E}[X] = 5.4$, $\operatorname{Var}(X) = 3.24$, and $\operatorname{SD}(X) = 1.8$.
+      solution: |
+        **Mean.**
+
+        $$\mathbb{E}[X] = 2(0.1) + 4(0.3) + 6(0.4) + 8(0.2) = 0.2 + 1.2 + 2.4 + 1.6 = 5.4$$
+
+        **Second moment.**
+
+        $$\mathbb{E}[X^2] = 4(0.1) + 16(0.3) + 36(0.4) + 64(0.2) = 0.4 + 4.8 + 14.4 + 12.8 = 32.4$$
+
+        **Variance and standard deviation.**
+
+        $$\operatorname{Var}(X) = 32.4 - 5.4^2 = 32.4 - 29.16 = 3.24, \qquad \operatorname{SD}(X) = \sqrt{3.24} = 1.8$$
+
+        A typical match lands about 1.8 goals from the average of 5.4.
+
+    - title: "Mean and spread after converting Celsius to Fahrenheit"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [linearity, standard-deviation]
+      problem: |
+        The noon temperature $C$ in a city in May, in °C, has mean 25 and
+        standard deviation 4. In °F the temperature is $F = 1.8C + 32$. Which
+        pair gives the mean and standard deviation of $F$?
+      choices:
+        - '77 °F and 7.2 °F'
+        - '77 °F and 39.2 °F'
+        - '45 °F and 7.2 °F'
+        - '77 °F and 12.96 °F'
+      correct: [A]
+      hint: |
+        The added 32 moves the mean but not the spread.
+      answer: |
+        A. The mean is $1.8 \times 25 + 32 = 77$ °F and the standard deviation is $1.8 \times 4 = 7.2$ °F.
+      solution: |
+        **Mean.** Linearity gives $\mathbb{E}[F] = 1.8 \times 25 + 32 = 45 + 32 = 77$.
+
+        **Spread.** $\operatorname{Var}(F) = 1.8^2 \operatorname{Var}(C) = 3.24 \times 16 = 51.84$,
+        so $\operatorname{SD}(F) = \sqrt{51.84} = 7.2$. Equivalently, the standard
+        deviation scales by $|1.8|$.
+
+        Choice B adds 32 to the standard deviation as well. Choice C forgets the
+        32 in the mean. Choice D multiplies the standard deviation by $1.8^2$, which
+        is the factor for the variance.
+
+    - title: "Expected larger number when two are drawn from one to six"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [expectation, probability-distribution]
+      problem: |
+        Two different numbers are chosen at random, without replacement, from
+        $\{1, 2, 3, 4, 5, 6\}$, every pair being equally likely. Let $X$ be the
+        larger of the two. Enter $\mathbb{E}[X]$, correct to three decimal places.
+      numeric:
+        value: 4.6666667
+        tolerance: 0.0005
+      hint: |
+        Count how many of the 15 pairs have larger number exactly $k$.
+      answer: |
+        $\mathbb{E}[X] = 14/3 \approx 4.667$.
+      solution: |
+        There are $\binom{6}{2} = 15$ pairs. The larger number is $k$ exactly
+        when the other number is one of $1, \dots, k-1$, so $k - 1$ pairs have
+        maximum $k$:
+
+        $$P(X = k) = \frac{k - 1}{15}, \qquad k = 2, 3, 4, 5, 6$$
+
+        These add up to $(1 + 2 + 3 + 4 + 5)/15 = 1$. Then
+
+        $$\mathbb{E}[X] = \frac{2(1) + 3(2) + 4(3) + 5(4) + 6(5)}{15} = \frac{2 + 6 + 12 + 20 + 30}{15} = \frac{70}{15} = \frac{14}{3} \approx 4.667$$
+
+        Taking each $k$ from 2 to 6 as equally likely would give 4, too low,
+        because a large maximum can pair with more partners.
+
+    - title: "Which statements about mean and variance always hold"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [variance, expectation, common-errors]
+      problem: |
+        Let $X$ be a random variable taking finitely many values. Which of the
+        following statements are always true? Select all that apply.
+      choices:
+        - 'If $\operatorname{Var}(X) = 0$, then $X$ takes a single value with probability 1.'
+        - '$\mathbb{E}[X^2] \ge (\mathbb{E}[X])^2$.'
+        - 'If $X$ takes only positive values, then $\mathbb{E}[1/X] = 1/\mathbb{E}[X]$.'
+        - '$\operatorname{Var}(X + 5) = \operatorname{Var}(X) + 25$.'
+      correct: [A, B]
+      hint: |
+        Variance is an average of squares, so ask what it takes for it to be zero or negative.
+      answer: |
+        A and B.
+      solution: |
+        **A is true.** $\operatorname{Var}(X) = \sum (x_i - \mu)^2 p(x_i)$ is a
+        sum of non-negative terms. It is zero only if every term is zero, so
+        every value with positive probability equals $\mu$.
+
+        **B is true.** $\mathbb{E}[X^2] - (\mathbb{E}[X])^2 = \operatorname{Var}(X) \ge 0$.
+
+        **C is false.** Take $X = 1$ or $3$, each with probability $1/2$. Then
+        $\mathbb{E}[X] = 2$, so $1/\mathbb{E}[X] = 0.5$, but
+        $\mathbb{E}[1/X] = \frac{1}{2}(1 + \frac{1}{3}) = \frac{2}{3}$. An
+        expectation does not pass through a non-linear function. The two sides
+        agree only when $X$ is constant.
+
+        **D is false.** Adding 5 shifts every value and the mean by 5, so every
+        deviation $X - \mu$ is unchanged and $\operatorname{Var}(X + 5) = \operatorname{Var}(X)$.
+
+    - title: "Find the prize that makes a die game fair"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [fair-game, expectation, variance]
+      problem: |
+        In a game you roll a fair die once. If a 6 shows you win ₹$x$; if a 4
+        or a 5 shows you win ₹10; otherwise you lose ₹15.
+
+        1. Find $x$ so that the game is fair, meaning your expected winnings are zero.
+        2. For that $x$, find the standard deviation of your winnings.
+      hint: |
+        Set up $\mathbb{E}[\text{winnings}] = 0$ as one equation in $x$.
+      answer: |
+        $x = 25$; the variance is 250 and the standard deviation about ₹15.81.
+      solution: |
+        **Fair prize.** Let $W$ be the winnings. It is $x$ with probability
+        $1/6$, $10$ with probability $2/6$, and $-15$ with probability $3/6$:
+
+        $$\mathbb{E}[W] = \frac{x}{6} + \frac{20}{6} - \frac{45}{6} = 0 \quad\Longrightarrow\quad x = 25$$
+
+        **Spread.** With $x = 25$ and $\mathbb{E}[W] = 0$,
+
+        $$\operatorname{Var}(W) = \mathbb{E}[W^2] = \frac{625}{6} + \frac{100 \cdot 2}{6} + \frac{225 \cdot 3}{6} = \frac{625 + 200 + 675}{6} = \frac{1500}{6} = 250$$
+
+        so $\operatorname{SD}(W) = \sqrt{250} \approx 15.81$.
+
+        A fair game can still be risky: a single roll typically swings about
+        ₹16 either way, even though the long-run average is zero.
+
+    - title: "Variance of the number of heads from a biased coin"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [variance, probability-distribution]
+      problem: |
+        A coin shows heads with probability $0.6$. It is tossed twice, and the
+        tosses do not affect each other. Let $X$ be the number of heads. Enter
+        $\operatorname{Var}(X)$, correct to two decimal places.
+      numeric:
+        value: 0.48
+        tolerance: 0.005
+      hint: |
+        List $P(X = 0)$, $P(X = 1)$, and $P(X = 2)$ first; one head can come first or second.
+      answer: |
+        $\operatorname{Var}(X) = 0.48$.
+      solution: |
+        **Distribution.** $P(X = 0) = 0.4^2 = 0.16$. One head can come as HT
+        or TH, so $P(X = 1) = 2(0.6)(0.4) = 0.48$. $P(X = 2) = 0.6^2 = 0.36$.
+
+        **Moments.**
+
+        $$\mathbb{E}[X] = 0.48 + 2(0.36) = 1.2, \qquad \mathbb{E}[X^2] = 0.48 + 4(0.36) = 1.92$$
+
+        $$\operatorname{Var}(X) = 1.92 - 1.2^2 = 1.92 - 1.44 = 0.48$$
+
+        Forgetting that one head can happen in two orders gives $P(X=1) = 0.24$,
+        and the probabilities then fail to add up to 1, which is the check to run.
+
+    - title: "Daily car sales from a frequency table"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [expectation, standard-deviation, linearity, data-interpretation]
+      problem: |
+        A showroom recorded the number of cars $X$ it sold each day for 50 days.
+
+        | Cars sold $x$ | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Number of days | 5 | 12 | 18 | 10 | 5 |
+
+        Treat the relative frequencies as the probabilities for a future day.
+
+        1. Find $\mathbb{E}[X]$ and $\operatorname{SD}(X)$.
+        2. A salesperson earns a fixed ₹500 a day plus ₹2,000 for each car sold.
+           Find the mean and standard deviation of the daily pay.
+      hint: |
+        Divide each count of days by 50 to get the probabilities.
+      answer: |
+        $\mathbb{E}[X] = 1.96$ and $\operatorname{SD}(X) \approx 1.113$ cars; the daily pay has mean ₹4,420 and standard deviation about ₹2,226.
+      solution: |
+        **Probabilities.** Dividing by 50 gives $0.10, 0.24, 0.36, 0.20, 0.10$.
+
+        **Mean.**
+
+        $$\mathbb{E}[X] = \frac{0(5) + 1(12) + 2(18) + 3(10) + 4(5)}{50} = \frac{98}{50} = 1.96$$
+
+        **Spread.**
+
+        $$\mathbb{E}[X^2] = \frac{0 + 12 + 72 + 90 + 80}{50} = \frac{254}{50} = 5.08$$
+
+        $$\operatorname{Var}(X) = 5.08 - 1.96^2 = 5.08 - 3.8416 = 1.2384, \qquad \operatorname{SD}(X) = \sqrt{1.2384} \approx 1.113$$
+
+        **Pay.** The daily pay is $Y = 500 + 2000X$. Then
+
+        $$\mathbb{E}[Y] = 500 + 2000(1.96) = 4420, \qquad \operatorname{SD}(Y) = 2000 \times 1.1128 \approx 2226$$
+
+        The fixed ₹500 raises the average pay but does nothing to the day-to-day
+        swing, which comes entirely from the commission.
+
+    - title: "Expected score from guessing under negative marking"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [expectation, fair-game]
+      problem: |
+        An entrance test awards $+4$ for a correct answer and $-1$ for a wrong
+        one on each four-option question, with exactly one correct option. A
+        student can rule out one option that is certainly wrong and then
+        guesses at random among the other three. What is the student's expected
+        score on the question?
+      choices:
+        - '$1/4$'
+        - '$2/3$'
+        - '$1$'
+        - '$4/3$'
+      correct: [B]
+      hint: |
+        After ruling out one option, the guess is right with probability $1/3$ and wrong with probability $2/3$.
+      answer: |
+        B. The expected score is $4 \cdot \frac{1}{3} - 1 \cdot \frac{2}{3} = \frac{2}{3}$.
+      solution: |
+        The guess is right with probability $1/3$ and wrong with probability
+        $2/3$, so
+
+        $$\mathbb{E}[\text{score}] = 4 \cdot \frac{1}{3} + (-1) \cdot \frac{2}{3} = \frac{4 - 2}{3} = \frac{2}{3}$$
+
+        Choice A, $4 \cdot \frac14 - 1 \cdot \frac34 = \frac14$, is the score for
+        guessing among all four options. Choice C uses $1/3$ for the wrong
+        answer as well, which makes the probabilities add up to $2/3$ instead of 1.
+        Choice D ignores the penalty.
+
+        The expected score is positive, so guessing after ruling out one option
+        pays on average; a blank answer scores 0.
+
+    - title: "Recover a distribution from its mean and variance"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [expectation, variance, probability-distribution]
+      problem: |
+        A random variable $X$ takes only the values 1, 2, and 3. Its mean is
+        $2.2$ and its variance is $0.56$. Find the three probabilities, and
+        enter $P(X = 3)$, correct to two decimal places.
+      numeric:
+        value: 0.4
+        tolerance: 0.005
+      hint: |
+        The variance and the mean together give $\mathbb{E}[X^2]$, which is a third linear equation.
+      answer: |
+        $P(X=1) = 0.2$, $P(X=2) = 0.4$, and $P(X=3) = 0.4$.
+      solution: |
+        Write $p_1, p_2, p_3$ for the three probabilities. From
+        $\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$,
+        $\mathbb{E}[X^2] = 0.56 + 2.2^2 = 0.56 + 4.84 = 5.4$. So
+
+        $$p_1 + p_2 + p_3 = 1, \qquad p_1 + 2p_2 + 3p_3 = 2.2, \qquad p_1 + 4p_2 + 9p_3 = 5.4$$
+
+        Subtract the first equation from the other two:
+
+        $$p_2 + 2p_3 = 1.2, \qquad 3p_2 + 8p_3 = 4.4$$
+
+        From the first, $p_2 = 1.2 - 2p_3$. Substituting,
+        $3.6 - 6p_3 + 8p_3 = 4.4$, so $p_3 = 0.4$. Then $p_2 = 0.4$ and
+        $p_1 = 0.2$.
+
+        Check: $\mathbb{E}[X] = 0.2 + 0.8 + 1.2 = 2.2$ and
+        $\mathbb{E}[X^2] = 0.2 + 1.6 + 3.6 = 5.4$. With three possible values,
+        the mean and variance together pin the distribution down exactly;
+        with four values they would not.
+
+    - title: "Best strategy when you may roll a die a second time"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [expectation, decision]
+      problem: |
+        You roll a fair die and may either keep the number shown, receiving
+        that many rupees, or roll once more and receive whatever the second roll
+        shows. You decide after seeing the first roll. Which first rolls should
+        you keep, and what is your expected payout with that rule?
+      hint: |
+        A second roll is worth $3.5$ on average, whatever the first roll was.
+      answer: |
+        Keep a 4, 5, or 6 and roll again on 1, 2, or 3; the expected payout is ₹4.25.
+      solution: |
+        **The comparison.** If you roll again, your payout is a fresh roll with
+        expected value $(1 + 2 + \dots + 6)/6 = 3.5$. Keeping a first roll of
+        $x$ pays $x$. So keep $x$ when $x > 3.5$, that is on 4, 5, or 6, and
+        roll again on 1, 2, or 3.
+
+        **Expected payout.** Each first roll has probability $1/6$:
+
+        $$\mathbb{E}[\text{payout}] = \frac{4 + 5 + 6}{6} + \frac{3}{6} \times 3.5 = 2.5 + 1.75 = 4.25$$
+
+        **Other rules are worse.** Keeping only 5 or 6 gives
+        $\frac{11}{6} + \frac{4}{6}(3.5) \approx 4.17$. Keeping 3 or more gives
+        $\frac{18}{6} + \frac{2}{6}(3.5) \approx 4.17$. Never rolling again gives 3.5.
+
+        The option to roll again is worth $4.25 - 3.5 = ₹0.75$ on average,
+        which is what you should be willing to pay for it.
+
+    - title: "Find the error in a zero-variance claim"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [variance, common-errors]
+      problem: |
+        A random variable $X$ is $-1$ or $1$, each with probability $1/2$. A
+        student writes:
+
+        > $\mathbb{E}[X] = 0$, so $\mathbb{E}[X^2] = (\mathbb{E}[X])^2 = 0$, and
+        > $\operatorname{Var}(X) = 0 - 0 = 0$. So $X$ does not vary.
+
+        Find the error and give the correct variance.
+      hint: |
+        Compute $\mathbb{E}[X^2]$ from its definition, by squaring each value first.
+      answer: |
+        The student assumed $\mathbb{E}[X^2] = (\mathbb{E}[X])^2$; in fact $\mathbb{E}[X^2] = 1$ and $\operatorname{Var}(X) = 1$.
+      solution: |
+        $\mathbb{E}[X^2]$ weights the squared values:
+        $\mathbb{E}[X^2] = (-1)^2 \cdot \frac12 + 1^2 \cdot \frac12 = 1$. It is
+        not the square of the mean. So
+
+        $$\operatorname{Var}(X) = 1 - 0^2 = 1$$
+
+        The two quantities are equal only when the variance is zero, which is
+        exactly what the student was trying to prove, so the argument assumes
+        its own conclusion. The mean is zero because $-1$ and $1$ cancel, but
+        both values sit a distance 1 from the mean every time.
+
+    - title: "Expected maximum of two dice"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [expectation, probability-distribution]
+      problem: |
+        Two fair dice are rolled, and $M$ is the larger of the two numbers
+        (either one, if they are equal). Enter $\mathbb{E}[M]$, correct to
+        three decimal places.
+      numeric:
+        value: 4.4722222
+        tolerance: 0.0005
+      hint: |
+        $M \le k$ exactly when both dice show at most $k$, so $P(M \le k) = k^2/36$.
+      answer: |
+        $\mathbb{E}[M] = 161/36 \approx 4.472$.
+      solution: |
+        **Distribution.** $P(M \le k) = (k/6)^2 = k^2/36$. So
+
+        $$P(M = k) = \frac{k^2 - (k-1)^2}{36} = \frac{2k - 1}{36}, \qquad k = 1, \dots, 6$$
+
+        which gives $1, 3, 5, 7, 9, 11$ out of 36, adding up to 36.
+
+        **Mean.**
+
+        $$\mathbb{E}[M] = \frac{1(1) + 2(3) + 3(5) + 4(7) + 5(9) + 6(11)}{36} = \frac{1 + 6 + 15 + 28 + 45 + 66}{36} = \frac{161}{36} \approx 4.472$$
+
+        The maximum of two dice averages about one more than a single die's 3.5.
+
+    - title: "Which quantities follow from a mean and a variance alone"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [expectation, variance, linearity]
+      problem: |
+        All you know about a random variable $X$ is that $\mathbb{E}[X] = 3$
+        and $\operatorname{Var}(X) = 4$. Which of the following statements are
+        certainly true? Select all that apply.
+      choices:
+        - '$\mathbb{E}[(X - 1)^2] = 8$'
+        - '$\mathbb{E}[X(X + 1)] = 16$'
+        - '$\operatorname{Var}(3 - X) = -4$'
+        - '$\mathbb{E}[1/X] = 1/3$'
+      correct: [A, B]
+      hint: |
+        First find $\mathbb{E}[X^2]$; then expand each expression.
+      answer: |
+        A and B.
+      solution: |
+        From the variance formula, $\mathbb{E}[X^2] = \operatorname{Var}(X) + (\mathbb{E}[X])^2 = 4 + 9 = 13$.
+
+        **A is true.** $\mathbb{E}[(X-1)^2] = \mathbb{E}[X^2] - 2\mathbb{E}[X] + 1 = 13 - 6 + 1 = 8$.
+
+        **B is true.** $\mathbb{E}[X(X+1)] = \mathbb{E}[X^2] + \mathbb{E}[X] = 13 + 3 = 16$.
+
+        **C is false.** $\operatorname{Var}(3 - X) = (-1)^2 \operatorname{Var}(X) = 4$;
+        a variance is never negative.
+
+        **D is false.** $\mathbb{E}[1/X]$ depends on the whole distribution,
+        and $1/x$ is not linear, so it is not $1/\mathbb{E}[X]$ in general.
+        For example, $X = 1$ or $5$ with probability $1/2$ each has mean 3 and
+        variance 4, and $\mathbb{E}[1/X] = \frac12(1 + \frac15) = 0.6$.
+
+        Anything built from $X$ and $X^2$ by adding and multiplying by
+        constants is fixed by the mean and variance; anything else is not.
+
+    - title: "Two equally likely values from a mean and a standard deviation"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [expectation, standard-deviation]
+      problem: |
+        A random variable $X$ takes two values $a < b$, each with probability
+        $1/2$. Its mean is 5 and its standard deviation is 2. Find $a$ and $b$.
+      hint: |
+        Each value sits the same distance from the mean.
+      answer: |
+        $a = 3$ and $b = 7$.
+      solution: |
+        The mean is $(a + b)/2 = 5$, so $a + b = 10$.
+
+        The deviations from the mean are $a - 5$ and $b - 5$. They are equal in
+        size and opposite in sign, because $a + b = 10$; call the size $d = (b - a)/2$. Then
+
+        $$\operatorname{Var}(X) = \frac12 d^2 + \frac12 d^2 = d^2$$
+
+        so the standard deviation is $d = 2$, and $b - a = 4$. Solving
+        $a + b = 10$ and $b - a = 4$ gives $a = 3$ and $b = 7$.
+
+        Check: $\mathbb{E}[X^2] = \frac12(9 + 49) = 29$, and $29 - 25 = 4$.
+
+    - title: "Expected number of draws until the first red ball"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [expectation, variance, probability-distribution]
+      problem: |
+        A bag holds 2 red balls and 3 black balls. Balls are drawn one at a
+        time, without replacement, until the first red ball appears. Let $X$ be
+        the number of draws needed. Find the distribution of $X$, then
+        $\mathbb{E}[X]$ and $\operatorname{Var}(X)$.
+      hint: |
+        $X = k$ means the first $k-1$ draws are black and draw $k$ is red; at most 3 black balls can come first.
+      answer: |
+        $P(X = 1, 2, 3, 4) = 0.4, 0.3, 0.2, 0.1$; $\mathbb{E}[X] = 2$ and $\operatorname{Var}(X) = 1$.
+      solution: |
+        **Distribution.** Multiply the chance of each draw given the earlier ones:
+
+        $$P(X=1) = \frac25, \quad P(X=2) = \frac35 \cdot \frac24 = \frac{3}{10}, \quad P(X=3) = \frac35 \cdot \frac24 \cdot \frac23 = \frac15, \quad P(X=4) = \frac35 \cdot \frac24 \cdot \frac13 \cdot \frac22 = \frac{1}{10}$$
+
+        After three black balls only red ones remain, so $X \le 4$. The
+        probabilities $0.4 + 0.3 + 0.2 + 0.1$ add up to 1.
+
+        **Mean and variance.**
+
+        $$\mathbb{E}[X] = 1(0.4) + 2(0.3) + 3(0.2) + 4(0.1) = 0.4 + 0.6 + 0.6 + 0.4 = 2$$
+
+        $$\mathbb{E}[X^2] = 1(0.4) + 4(0.3) + 9(0.2) + 16(0.1) = 0.4 + 1.2 + 1.8 + 1.6 = 5$$
+
+        $$\operatorname{Var}(X) = 5 - 2^2 = 1$$
+
+        A symmetry argument gives the mean without the table. The two red balls
+        split the three black balls into three groups: before the first red,
+        between the reds, and after the second red. By symmetry each group
+        holds one black ball on average, so the first red ball arrives, on
+        average, at draw $1 + 1 = 2$.
+
+    - title: "Expected minimum of three dice"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [expectation, probability-distribution]
+      problem: |
+        Three fair dice are rolled, and $N$ is the smallest of the three
+        numbers. Enter $\mathbb{E}[N]$, correct to three decimal places.
+      numeric:
+        value: 2.0416667
+        tolerance: 0.0005
+      hint: |
+        $N \ge k$ exactly when all three dice show $k$ or more, so $P(N \ge k) = \left(\frac{7-k}{6}\right)^3$.
+      answer: |
+        $\mathbb{E}[N] = 441/216 = 49/24 \approx 2.042$.
+      solution: |
+        **Distribution.** $P(N \ge k) = (7 - k)^3/216$, so
+
+        $$P(N = k) = P(N \ge k) - P(N \ge k + 1) = \frac{(7-k)^3 - (6-k)^3}{216}$$
+
+        For $k = 1, \dots, 6$ the numerators are $216 - 125 = 91$,
+        $125 - 64 = 61$, $64 - 27 = 37$, $27 - 8 = 19$, $8 - 1 = 7$, and
+        $1 - 0 = 1$, which add up to 216.
+
+        **Mean.**
+
+        $$\mathbb{E}[N] = \frac{1(91) + 2(61) + 3(37) + 4(19) + 5(7) + 6(1)}{216} = \frac{91 + 122 + 111 + 76 + 35 + 6}{216} = \frac{441}{216} = \frac{49}{24} \approx 2.042$$
+
+        The same total comes from adding the tail probabilities,
+        $(216 + 125 + 64 + 27 + 8 + 1)/216$, a shortcut the undergraduate tier
+        proves. The smallest of three dice is usually small: its mean is only
+        about 2.
+
+    - title: "Choosing a crop by its mean and its risk"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [expectation, standard-deviation, data-interpretation, decision]
+      problem: |
+        A farmer's profit, in thousands of rupees, depends on the season's
+        weather as follows.
+
+        | Weather | Good | Normal | Poor |
+        |---|---|---|---|
+        | Probability | 0.3 | 0.5 | 0.2 |
+        | Profit from crop A | 80 | 50 | 10 |
+        | Profit from crop B | 60 | 50 | 40 |
+
+        1. Find the expected profit and the standard deviation of profit for
+           each crop.
+        2. The farmer plants half the land with each crop, so the profit in
+           each kind of weather is the average of the two rows. Find the expected
+           profit and standard deviation of this plan.
+        3. Which plan would you recommend to a farmer who cannot survive a
+           profit below 20, and why?
+      hint: |
+        All three plans have the same mean, so the comparison rests on the spread.
+      answer: |
+        All three plans have mean 51. The standard deviations are about 24.27 for A, 7 for B, and 15.62 for the half-and-half plan. Crop B never falls below 40, so it suits a farmer who cannot survive a profit below 20.
+      solution: |
+        **Crop A.** $\mathbb{E}[A] = 0.3(80) + 0.5(50) + 0.2(10) = 24 + 25 + 2 = 51$ and
+
+        $$\mathbb{E}[A^2] = 0.3(6400) + 0.5(2500) + 0.2(100) = 3190, \qquad \operatorname{Var}(A) = 3190 - 51^2 = 589$$
+
+        so $\operatorname{SD}(A) = \sqrt{589} \approx 24.27$.
+
+        **Crop B.** $\mathbb{E}[B] = 0.3(60) + 0.5(50) + 0.2(40) = 18 + 25 + 8 = 51$ and
+
+        $$\mathbb{E}[B^2] = 0.3(3600) + 0.5(2500) + 0.2(1600) = 2650, \qquad \operatorname{Var}(B) = 2650 - 2601 = 49$$
+
+        so $\operatorname{SD}(B) = 7$.
+
+        **Half and half.** The profit $C$ is 70, 50, and 25 in good, normal,
+        and poor weather. $\mathbb{E}[C] = 21 + 25 + 5 = 51$ and
+
+        $$\mathbb{E}[C^2] = 0.3(4900) + 0.5(2500) + 0.2(625) = 2845, \qquad \operatorname{Var}(C) = 2845 - 2601 = 244$$
+
+        so $\operatorname{SD}(C) = \sqrt{244} \approx 15.62$.
+
+        **Recommendation.** Every plan earns 51 on average, so the mean cannot
+        separate them. Crop A falls to 10 in poor weather, which happens one
+        season in five. Crop B never falls below 40, and it has the smallest
+        standard deviation. For a farmer who cannot survive a profit below 20,
+        crop B is the plan to choose; the mixed plan's worst case, 25, is also
+        safe, but it carries more spread for no gain in the mean.
+
+    - title: "Largest possible variance for a variable on zero, one, and two"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [variance, expectation]
+      problem: |
+        A random variable $X$ takes values in $\{0, 1, 2\}$ and has
+        $\mathbb{E}[X] = 1$. What is the largest possible value of
+        $\operatorname{Var}(X)$?
+      choices:
+        - '$1/2$'
+        - '$2/3$'
+        - '$1$'
+        - '$2$'
+      correct: [C]
+      hint: |
+        Write $\mathbb{E}[X^2]$ in terms of $P(X = 2)$ alone, using the mean condition.
+      answer: |
+        C. The largest variance is 1, reached when $X$ is 0 or 2 with probability $1/2$ each.
+      solution: |
+        Write $p_0, p_1, p_2$ for the probabilities. The mean condition is
+        $p_1 + 2p_2 = 1$, so $p_1 = 1 - 2p_2$, and $p_0 = 1 - p_1 - p_2 = p_2$.
+        Then
+
+        $$\mathbb{E}[X^2] = p_1 + 4p_2 = 1 - 2p_2 + 4p_2 = 1 + 2p_2, \qquad \operatorname{Var}(X) = 1 + 2p_2 - 1 = 2p_2$$
+
+        The constraint $p_1 = 1 - 2p_2 \ge 0$ gives $p_2 \le 1/2$. So the
+        variance is at most $2 \times \frac12 = 1$, with $p_0 = p_2 = 1/2$ and
+        $p_1 = 0$: all the mass as far from the mean as it can go.
+
+        Choice B, $2/3$, is the variance when the three values are equally
+        likely, which is one allowed case but not the largest. The smallest
+        variance is 0, with $X = 1$ always.
