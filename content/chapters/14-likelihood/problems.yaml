@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Fit a failure-time model by maximum likelihood and report its uncertainty"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [score-equation, observed-information, invariance]
       problem: |
         A component's time to failure, in years, has density
 
@@ -46,6 +50,11 @@ undergrad:
         The standard error is almost half the estimate, because five
         observations carry little information about a scale parameter.
     - title: "Identify every maximum likelihood estimate for a sliding uniform window"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [uniform, support, non-unique-mle]
+      correct: [A, B, D]
       problem: |
         A timing signal arrives uniformly within a window of known width 2,
         so each arrival is uniform on the closed interval
@@ -78,6 +87,10 @@ undergrad:
         an interval, the maximum likelihood estimate is not unique, and $\bar x - 1$
         is one of many values rather than a formula that always lands inside.
     - title: "Estimate the underweight fraction with maximum likelihood and invariance"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [normal, invariance, bias]
       problem: |
         A machine fills cereal boxes with weights that are
         $N(\mu, \sigma^2)$, both parameters unknown. Six boxes weigh 502, 497,
@@ -116,6 +129,11 @@ undergrad:
         normal tail probability.
   homework:
     - title: "Compute the maximum likelihood estimate for a power density"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [score-equation, method-of-moments]
+      correct: [A]
       problem: |
         Proportions of a task completed by five workers are modelled as a
         sample from $f(x;\theta) = \theta x^{\theta - 1}$ on $(0,1)$, with
@@ -148,6 +166,10 @@ undergrad:
         Method of moments and maximum likelihood agree in some models and not
         in this one, so you check which recipe a question asks for.
     - title: "Estimate an allele frequency under Hardy-Weinberg proportions"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [multinomial, fisher-information, standard-error]
       problem: |
         Under Hardy-Weinberg equilibrium, the genotypes AA, Aa, and aa occur
         with probabilities $\theta^2$, $2\theta(1-\theta)$, and $(1-\theta)^2$,
@@ -188,6 +210,11 @@ undergrad:
         proportion from 200 draws, which is a useful check on the information
         calculation.
     - title: "Find the maximum likelihood estimate when the score's root is not allowed"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [boundary, normal, restricted-parameter]
+      correct: [B]
       problem: |
         A contaminant concentration $\mu$ is known to satisfy $\mu \ge 0$.
         Nine lab measurements are modelled as $N(\mu, 1)$, and their mean is
@@ -216,6 +243,10 @@ undergrad:
         The general rule is $\hat\mu = \max(\bar x, 0)$: when the score's root
         lies outside the parameter space, you maximise over the space itself.
     - title: "Pool two exponential samples that share one parameter"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [exponential, pooled-likelihood, observed-information]
       problem: |
         Service times at counter X are exponential with mean $\lambda$, and
         service times at counter Y are exponential with mean $3\lambda$. You
@@ -254,6 +285,10 @@ undergrad:
         per-counter estimates equally, which throws away the fact that counter
         Y contributed more observations.
     - title: "Estimate a uniform endpoint and see the curvature formula break"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [uniform, boundary, observed-information]
       problem: |
         Signal delays are $\text{Uniform}(0, \theta)$. Six delays are 4.2,
         7.9, 1.3, 6.6, 5.0, and 3.8 milliseconds.
@@ -296,9 +331,750 @@ undergrad:
         The uniform endpoint breaks both the calculus that finds the maximum
         and the calculus that measures its precision, for the same reason: the
         support moves with $\theta$.
+  practice:
+    - title: "Choose the maximum likelihood estimate of an exponential rate"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [exponential, score-equation]
+      problem: |
+        Six waiting times, in minutes, are a random sample from the density
+        $f(x;\lambda) = \lambda e^{-\lambda x}$ for $x > 0$, with $\lambda > 0$.
+        They add up to 15 minutes. What is the maximum likelihood estimate of
+        $\lambda$?
+      choices:
+        - '$2.5$'
+        - '$0.4$'
+        - '$1/3$'
+        - '$0.16$'
+      correct: [B]
+      hint: "The score is $n/\\lambda - \\sum_i x_i$."
+      answer: "B. $\\hat\\lambda = n/\\sum_i x_i = 6/15 = 0.4$ a minute."
+      solution: |
+        The log-likelihood is $\ell(\lambda) = n\ln\lambda - \lambda\sum_i x_i$,
+        with score $n/\lambda - \sum_i x_i$ and second derivative
+        $-n/\lambda^2 < 0$. The score is zero at
+        $\hat\lambda = n/\sum_i x_i = 6/15 = 0.4$.
+
+        The distractors:
+
+        - **A.** $\bar x = 2.5$ is the estimate of the mean $1/\lambda$, not of the rate.
+        - **C.** $(n-1)/\sum_i x_i = 5/15$ is the unbiased modification, not the maximiser.
+        - **D.** $1/\bar x^2 = 0.16$ squares where it should not.
+    - title: "Estimate the chance of a short wait by invariance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [invariance, exponential]
+      problem: |
+        Twelve waiting times are a random sample from
+        $f(x;\lambda) = \lambda e^{-\lambda x}$, $x > 0$, and their mean is
+        $\bar x = 2.5$ minutes. Find the maximum likelihood estimate of the
+        probability that a wait lasts at most 2 minutes, to three decimal
+        places.
+      numeric:
+        value: 0.5507
+        tolerance: 0.0005
+      hint: "Write $P(X \\le 2)$ as a function of $\\lambda$, then substitute $\\hat\\lambda$."
+      answer: "$\\hat\\lambda = 1/2.5 = 0.4$, so the estimate is $1 - e^{-0.8} \\approx 0.551$."
+      solution: |
+        $P(X \le 2) = 1 - e^{-2\lambda}$. The map
+        $\lambda \mapsto 1 - e^{-2\lambda}$ is strictly increasing on
+        $\lambda > 0$, so it is one-to-one, and by invariance the maximum
+        likelihood estimate of the probability is
+        $1 - e^{-2\hat\lambda}$.
+
+        With $\hat\lambda = 1/\bar x = 0.4$,
+
+        $$1 - e^{-0.8} = 1 - 0.4493 = 0.5507$$
+
+        which is 0.551 to three decimal places.
+
+        Invariance saves you from rewriting the likelihood in terms of the
+        probability and maximising again; the answer is the plug-in.
+    - title: "Judge four claims about a symmetric uniform endpoint"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [uniform, boundary, support]
+      problem: |
+        Five observations from $\text{Uniform}(-\theta, \theta)$, $\theta > 0$,
+        are $-2.3$, $1.1$, $3.0$, $-0.4$, and $2.2$. Which of the following
+        statements are true? Select all that apply.
+      choices:
+        - 'The maximum likelihood estimate is $\hat\theta = \max_i |x_i| = 3.0$.'
+        - 'The maximum likelihood estimate is $(x_{(5)} - x_{(1)})/2 = 2.65$.'
+        - 'The likelihood is zero for every $\theta < 3.0$.'
+        - 'The score equation $\ell''(\theta) = 0$ has a root at $\hat\theta$.'
+      correct: [A, C]
+      hint: "Each observation needs $-\\theta \\le x_i \\le \\theta$, that is, $|x_i| \\le \\theta$."
+      answer: "A and C."
+      solution: |
+        The density is $1/(2\theta)$ on $[-\theta, \theta]$, so
+
+        $$L(\theta) = (2\theta)^{-5} \text{ if } \theta \ge \max_i |x_i|, \qquad L(\theta) = 0 \text{ otherwise}$$
+
+        Here $\max_i |x_i| = \max(2.3, 1.1, 3.0, 0.4, 2.2) = 3.0$.
+
+        - **A. True.** $(2\theta)^{-5}$ decreases in $\theta$, so the maximum is at the smallest allowed value, 3.0.
+        - **B. False.** $(3.0 - (-2.3))/2 = 2.65$ is less than 3.0, so the observation 3.0 would lie outside $[-2.65, 2.65]$ and the likelihood there is 0.
+        - **C. True.** Any $\theta < 3.0$ makes the observation 3.0 impossible.
+        - **D. False.** Where the likelihood is positive, $\ell(\theta) = -5\ln(2\theta)$ and the score is $-5/\theta$, which is never zero. The maximum sits at the edge of the region where $L > 0$.
+    - title: "Estimate the parameter of a window that scales with it"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [uniform, support, boundary]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from
+        $\text{Uniform}(\theta, 2\theta)$ with $\theta > 0$.
+
+        (a) Show that the likelihood is positive exactly when
+        $x_{(n)}/2 \le \theta \le x_{(1)}$, and that this interval is never
+        empty.
+
+        (b) Find the maximum likelihood estimator of $\theta$.
+
+        (c) Compute it for the data 5.2, 7.9, 6.1, 9.4, and 8.8.
+      hint: "Each observation needs $\\theta \\le x_i \\le 2\\theta$."
+      answer: |
+        $L(\theta) = \theta^{-n}$ on $[x_{(n)}/2, x_{(1)}]$ and 0 elsewhere, so $\hat\theta = X_{(n)}/2$. For the data, $\hat\theta = 9.4/2 = 4.7$.
+      solution: |
+        **(a)** The density is $1/\theta$ on $[\theta, 2\theta]$, so
+
+        $$L(\theta) = \theta^{-n} \prod_i \mathbf{1}\{\theta \le x_i \le 2\theta\}$$
+
+        Every $x_i \ge \theta$ holds exactly when $x_{(1)} \ge \theta$, and every
+        $x_i \le 2\theta$ holds exactly when $x_{(n)} \le 2\theta$. So
+        $L(\theta) > 0$ exactly when $x_{(n)}/2 \le \theta \le x_{(1)}$.
+
+        The interval is not empty: the true value $\theta_0$ satisfies
+        $\theta_0 \le X_i \le 2\theta_0$ for every $i$, so
+        $X_{(n)}/2 \le \theta_0 \le X_{(1)}$.
+
+        **(b)** On the interval, $\theta^{-n}$ is decreasing, so the maximum is
+        at the left end: $\hat\theta = X_{(n)}/2$. The score $-n/\theta$ is
+        never zero, so calculus alone would not find it.
+
+        **(c)** $x_{(5)} = 9.4$ and $x_{(1)} = 5.2$. The interval is
+        $[4.7, 5.2]$, and $\hat\theta = 4.7$.
+
+        The trap is to reach for $X_{(1)}$, the other end of the interval. It
+        also makes the likelihood positive, but $\theta^{-n}$ is smaller there.
+    - title: "Compute the maximum likelihood estimate of a normal variance"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [normal, variance, bias]
+      problem: |
+        Five measurements from $N(\mu, \sigma^2)$, with both parameters
+        unknown, are 12, 15, 9, 14, and 10. Find the maximum likelihood
+        estimate of $\sigma^2$, to one decimal place.
+      numeric:
+        value: 5.2
+        tolerance: 0.05
+      hint: "The maximum likelihood estimate divides the sum of squared deviations by $n$."
+      answer: "$\\hat\\mu = 12$ and $\\hat\\sigma^2 = 26/5 = 5.2$."
+      solution: |
+        The mean is $\bar x = 60/5 = 12$. The deviations are 0, 3, $-3$, 2,
+        and $-2$, whose squares sum to $0 + 9 + 9 + 4 + 4 = 26$. So
+
+        $$\hat\sigma^2 = \frac{1}{n}\sum_i (x_i - \bar x)^2 = \frac{26}{5} = 5.2$$
+
+        Dividing by $n - 1 = 4$ gives $S^2 = 6.5$, the unbiased estimate. It is
+        not the maximum likelihood estimate.
+    - title: "Choose the variance estimate when the mean is known"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [normal, variance, known-mean]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(0, \sigma^2)$, with the
+        mean known to be 0 and $\sigma^2 > 0$ unknown. What is the maximum
+        likelihood estimator of $\sigma^2$?
+      choices:
+        - '$\dfrac1n\sum_i (X_i - \bar X)^2$'
+        - '$\dfrac{1}{n-1}\sum_i (X_i - \bar X)^2$'
+        - '$\left(\dfrac1n\sum_i |X_i|\right)^2$'
+        - '$\dfrac1n\sum_i X_i^2$'
+      correct: [D]
+      hint: "With the mean known, there is nothing to estimate in place of $\\mu$."
+      answer: "D. $\\hat\\sigma^2 = \\frac1n\\sum_i X_i^2$."
+      solution: |
+        With $\mu = 0$ known,
+
+        $$\ell(\sigma^2) = -\frac n2\ln(2\pi) - \frac n2\ln\sigma^2 - \frac{1}{2\sigma^2}\sum_i x_i^2$$
+
+        The derivative in $\sigma^2$ is
+        $-n/(2\sigma^2) + \sum_i x_i^2/(2\sigma^4)$, which is zero at
+        $\sigma^2 = \frac1n\sum_i x_i^2$. It is positive below that value and
+        negative above it, so this is the maximum.
+
+        Choice A is the estimator when $\mu$ is unknown, and it replaces the
+        known 0 with $\bar X$, which throws information away. Choice B is
+        $S^2$. Choice C estimates $(\mathbb{E}|X|)^2 = 2\sigma^2/\pi$, not
+        $\sigma^2$.
+    - title: "Report a Poisson rate with its standard error"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [poisson, fisher-information, standard-error]
+      problem: |
+        A website counts server errors each day for 10 days, and the total is
+        37. Model the daily counts as independent Poisson with mean $\lambda$.
+
+        (a) Find $\hat\lambda$.
+
+        (b) Find the Fisher information $I(\lambda)$ of one observation, and
+        the observed information $-\ell''(\hat\lambda)$ for the sample.
+
+        (c) Report the standard error, and say what it would become with 40
+        days at the same average.
+      hint: "For one count, $\\ln f(x;\\lambda) = -\\lambda + x\\ln\\lambda - \\ln x!$."
+      answer: |
+        $\hat\lambda = 3.7$. $I(\lambda) = 1/\lambda$, and the observed information is $37/3.7^2 = 10/3.7 = 2.703$. The standard error is $\sqrt{3.7/10} = 0.608$; with 40 days it halves to 0.304.
+      solution: |
+        **(a)** $\hat\lambda = \bar x = 37/10 = 3.7$.
+
+        **(b)** For one count, the second derivative of
+        $\ln f = -\lambda + x\ln\lambda - \ln x!$ is $-x/\lambda^2$. Since
+        $\mathbb{E}[X] = \lambda$,
+
+        $$I(\lambda) = \frac{\mathbb{E}[X]}{\lambda^2} = \frac{1}{\lambda}$$
+
+        For the sample, $\ell''(\lambda) = -\sum_i x_i/\lambda^2$, so the
+        observed information is $37/3.7^2 = 37/13.69 = 2.703$. This equals
+        $n I(\hat\lambda) = 10/3.7$, because $\sum_i x_i = n\hat\lambda$.
+
+        **(c)** $\widehat{\operatorname{SE}}(\hat\lambda) = 1/\sqrt{2.703} = \sqrt{3.7/10} = 0.608$.
+        With 40 days at the same average, the information is 4 times as
+        large, so the standard error is $\sqrt{3.7/40} = 0.304$, half the
+        value.
+
+        Standard errors shrink like $1/\sqrt n$: quadrupling the data halves
+        the uncertainty.
+    - title: "Compute the standard error of an estimated proportion"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [bernoulli, fisher-information, standard-error]
+      problem: |
+        In 200 independent Bernoulli trials there are 58 successes. Using the
+        Fisher information $I(p) = 1/(p(1-p))$ of one trial, evaluated at
+        $\hat p$, find the standard error of $\hat p$, to three decimal places.
+      numeric:
+        value: 0.0321
+        tolerance: 0.0005
+      hint: "The total information is $n I(\\hat p)$, and the standard error is one over its square root."
+      answer: "$\\hat p = 0.29$, and $\\widehat{\\operatorname{SE}} = \\sqrt{0.29 \\times 0.71/200} \\approx 0.032$."
+      solution: |
+        $\hat p = 58/200 = 0.29$. The total information is
+
+        $$n I(\hat p) = \frac{200}{0.29 \times 0.71} = \frac{200}{0.2059} = 971.3$$
+
+        so $\widehat{\operatorname{SE}}(\hat p) = 1/\sqrt{971.3} = \sqrt{0.2059/200} = 0.0321$,
+        which is 0.032 to three decimal places.
+
+        This is the familiar $\sqrt{\hat p(1-\hat p)/n}$, which the Fisher
+        information produces without a separate variance calculation.
+    - title: "Find the total Fisher information about a normal mean"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [fisher-information, normal]
+      problem: |
+        Let $X_1,\dots,X_{16}$ be a random sample from $N(\mu, 4)$, with the
+        variance 4 known. What is the total Fisher information about $\mu$ in
+        the sample?
+      choices:
+        - '$1/4$'
+        - '$64$'
+        - '$4$'
+        - '$8$'
+      correct: [C]
+      hint: "Find the information in one observation, then multiply by $n$."
+      answer: "C. Each observation carries $1/\\sigma^2 = 1/4$, so the sample carries $16/4 = 4$."
+      solution: |
+        For one observation,
+        $\ln f(x;\mu) = \text{const} - (x - \mu)^2/(2\sigma^2)$, whose second
+        derivative in $\mu$ is $-1/\sigma^2$. So $I(\mu) = 1/\sigma^2 = 1/4$,
+        and the sample carries $nI(\mu) = 16/4 = 4$.
+
+        The standard error is then $1/\sqrt 4 = 0.5 = \sigma/\sqrt n$, as it
+        should be. Choice A is the information in one observation, choice B
+        multiplies by $\sigma^2$ instead of dividing, and choice D divides by
+        $\sigma$ instead of $\sigma^2$.
+    - title: "Choose between two allowed success rates"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [discrete-parameter, likelihood-ratio, bernoulli]
+      problem: |
+        A test for a rare fault is known to succeed with probability either
+        $p = 0.2$ or $p = 0.5$, and no other value is possible. In $n$
+        independent runs it succeeds $x$ times.
+
+        (a) Show that the maximum likelihood estimate is 0.5 exactly when
+        $x/n > c$, and find the constant $c$ to four decimal places.
+
+        (b) With $n = 100$ and $x = 34$, find the estimate. Is it the allowed
+        value closest to $x/n$?
+      hint: "Compare $\\ln L(0.5)$ with $\\ln L(0.2)$ directly; there is no score equation to solve."
+      answer: |
+        $\hat p = 0.5$ exactly when $x/n > \ln 1.6/\ln 4 \approx 0.3390$. With $x = 34$, $\hat p = 0.5$, even though $x/n = 0.34$ is closer to 0.2.
+      solution: |
+        **(a)** The parameter space is $\{0.2, 0.5\}$, so compare the two
+        log-likelihoods:
+
+        $$\ln\frac{L(0.5)}{L(0.2)} = x\ln\frac{0.5}{0.2} + (n - x)\ln\frac{0.5}{0.8} = x\ln 2.5 - (n - x)\ln 1.6$$
+
+        This is positive exactly when $x(\ln 2.5 + \ln 1.6) > n\ln 1.6$. Since
+        $2.5 \times 1.6 = 4$, the condition is
+
+        $$\frac{x}{n} > c = \frac{\ln 1.6}{\ln 4} = \frac{0.4700}{1.3863} = 0.3390$$
+
+        Because $c$ is irrational, $x/n$ never equals it, so there is never a
+        tie.
+
+        **(b)** $x/n = 0.34 > 0.3390$, so $\hat p = 0.5$. Directly,
+        $\ln L(0.2) = 34\ln 0.2 + 66\ln 0.8 = -69.448$ and
+        $\ln L(0.5) = 100\ln 0.5 = -69.315$, and the second is larger.
+
+        The closest allowed value to 0.34 is 0.2, at distance 0.14 against
+        0.16. Maximum likelihood does not pick the nearest value; it weighs
+        how fast each candidate's likelihood falls away, and the binomial
+        likelihood falls away faster toward 0.2 than toward 0.5.
+    - title: "Fit an exponential model with an unknown starting point"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [two-parameter, boundary, exponential]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from
+        $f(x; a, \lambda) = \lambda e^{-\lambda(x - a)}$ for $x \ge a$, with
+        $a \in \mathbb{R}$ and $\lambda > 0$ both unknown, and assume the
+        observations are not all equal.
+
+        (a) For fixed $\lambda$, find the value of $a$ that maximises the
+        likelihood.
+
+        (b) Find the maximum likelihood estimators of $a$ and $\lambda$.
+
+        (c) Compute them for the data 3.2, 4.5, 3.9, 6.1, and 3.3.
+      hint: "The likelihood is zero unless $a \\le x_{(1)}$."
+      answer: |
+        $\hat a = X_{(1)}$ and $\hat\lambda = 1/(\bar X - X_{(1)})$. For the data, $\hat a = 3.2$ and $\hat\lambda = 1/(4.2 - 3.2) = 1$.
+      solution: |
+        **(a)** The likelihood is
+
+        $$L(a, \lambda) = \lambda^n \exp\Big(-\lambda\sum_i (x_i - a)\Big) \text{ for } a \le x_{(1)}$$
+
+        and 0 for $a > x_{(1)}$. For fixed $\lambda$, the exponent
+        $-\lambda\sum_i x_i + n\lambda a$ increases with $a$, so the likelihood
+        is largest at the largest allowed value, $a = x_{(1)}$. This does not
+        depend on $\lambda$, so it is the joint maximiser in $a$.
+
+        **(b)** Substituting $a = x_{(1)}$,
+
+        $$\ell(\lambda) = n\ln\lambda - \lambda\sum_i (x_i - x_{(1)})$$
+
+        whose derivative $n/\lambda - \sum_i (x_i - x_{(1)})$ is zero at
+
+        $$\hat\lambda = \frac{n}{\sum_i (x_i - x_{(1)})} = \frac{1}{\bar x - x_{(1)}}$$
+
+        The second derivative is $-n/\lambda^2 < 0$. The sum is positive
+        because the observations are not all equal.
+
+        **(c)** $x_{(1)} = 3.2$ and $\bar x = 21/5 = 4.2$, so $\hat a = 3.2$
+        and $\hat\lambda = 1/1.0 = 1$.
+
+        The two parameters need two different tools: $a$ moves the support
+        and sits at a boundary, while $\lambda$ solves an ordinary score
+        equation once $a$ is fixed.
+    - title: "Estimate the chance of two or more events by invariance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [poisson, invariance]
+      problem: |
+        Over 20 days a machine records a total of 30 stoppages. Model the daily
+        count as Poisson with mean $\lambda$, independent across days. Find
+        the maximum likelihood estimate of the probability that a day has at
+        least two stoppages, to three decimal places.
+      numeric:
+        value: 0.4422
+        tolerance: 0.0005
+      hint: "$P(X \\ge 2) = 1 - e^{-\\lambda}(1 + \\lambda)$."
+      answer: "$\\hat\\lambda = 1.5$, so the estimate is $1 - 2.5e^{-1.5} \\approx 0.442$."
+      solution: |
+        $\hat\lambda = 30/20 = 1.5$. The target is
+
+        $$g(\lambda) = P(X \ge 2) = 1 - P(X = 0) - P(X = 1) = 1 - e^{-\lambda}(1 + \lambda)$$
+
+        Its derivative is $\lambda e^{-\lambda} > 0$, so $g$ is strictly
+        increasing and one-to-one on $\lambda > 0$. By invariance the estimate
+        is
+
+        $$g(1.5) = 1 - 2.5e^{-1.5} = 1 - 2.5 \times 0.22313 = 1 - 0.5578 = 0.4422$$
+
+        which is 0.442 to three decimal places.
+
+        The observed proportion of days with two or more stoppages is another
+        estimator of the same probability, but you cannot compute it from the
+        total alone, and under the Poisson model it is less precise.
+    - title: "Find the error in claiming an unbiased exponential rate"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [invariance, bias, exponential]
+      problem: |
+        For a random sample from $f(x;\lambda) = \lambda e^{-\lambda x}$, a
+        student argues:
+
+        "The maximum likelihood estimator of $\lambda$ is $1/\bar X$. By
+        invariance, the maximum likelihood estimator of the mean $1/\lambda$
+        is $\bar X$, and $\mathbb{E}[\bar X] = 1/\lambda$. So
+        $\mathbb{E}[1/\bar X] = \lambda$, and $\hat\lambda$ is unbiased."
+
+        (a) Find the error.
+
+        (b) Show that $\mathbb{E}[\hat\lambda] = n\lambda/(n-1)$ for
+        $n \ge 2$, using $\sum_i X_i \sim \text{Gamma}(n, \lambda)$ with density
+        $\lambda^n t^{n-1}e^{-\lambda t}/(n-1)!$ for $t > 0$.
+      hint: "Invariance is a statement about maximisers, not about expectations."
+      answer: |
+        Invariance moves the maximiser through $g$; it says nothing about expectations, and $\mathbb{E}[1/\bar X] \ne 1/\mathbb{E}[\bar X]$. In fact $\mathbb{E}[\hat\lambda] = n\lambda/(n-1)$, so $\hat\lambda$ overestimates $\lambda$, by 25% when $n = 5$.
+      solution: |
+        **(a)** The first two sentences are right. The error is the step from
+        $\mathbb{E}[\bar X] = 1/\lambda$ to $\mathbb{E}[1/\bar X] = \lambda$.
+        Invariance says that the maximiser of the likelihood moves through
+        $g$; it does not say that expectations move through $g$. For a
+        nonlinear $g$ they do not. Here $g(t) = 1/t$ is strictly convex on
+        $t > 0$, and $\bar X$ is not constant, so Jensen's inequality gives
+        $\mathbb{E}[1/\bar X] > 1/\mathbb{E}[\bar X] = \lambda$.
+
+        **(b)** Let $T = \sum_i X_i$, so $\hat\lambda = n/T$. Then
+
+        $$\mathbb{E}\left[\frac1T\right] = \int_0^\infty \frac1t \cdot \frac{\lambda^n t^{n-1}e^{-\lambda t}}{(n-1)!}\,dt = \frac{\lambda^n}{(n-1)!}\int_0^\infty t^{n-2}e^{-\lambda t}\,dt = \frac{\lambda^n}{(n-1)!} \cdot \frac{(n-2)!}{\lambda^{n-1}} = \frac{\lambda}{n-1}$$
+
+        using $\int_0^\infty t^{k}e^{-\lambda t}\,dt = k!/\lambda^{k+1}$ with
+        $k = n - 2 \ge 0$. So $\mathbb{E}[\hat\lambda] = n\lambda/(n-1)$. For
+        $n = 5$ this is $1.25\lambda$.
+
+        The edge case $n = 1$ is worse: $\mathbb{E}[1/X_1] = \int_0^\infty \lambda e^{-\lambda t}/t\,dt$
+        diverges, so the estimator has no finite mean at all. Maximum
+        likelihood estimators are often biased, and invariance is one reason:
+        at most one of $\hat\theta$ and $g(\hat\theta)$ can be unbiased when
+        $g$ is strictly convex or concave.
+    - title: "Judge four claims about the uniform endpoint estimator"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [uniform, invariance, observed-information]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $\text{Uniform}(0, \theta)$
+        with $\theta > 0$. Which of the following statements are true? Select
+        all that apply.
+      choices:
+        - 'The maximum likelihood estimator of $\theta$ is $X_{(n)}$.'
+        - 'With probability 1, the maximum likelihood estimate is smaller than $\theta$.'
+        - 'The maximum likelihood estimator of the population mean $\theta/2$ is $X_{(n)}/2$.'
+        - 'The standard error of $X_{(n)}$ from the observed information is $X_{(n)}/\sqrt n$.'
+      correct: [A, B, C]
+      hint: "For choice D, compute $\\ell''(\\theta)$ where the likelihood is positive."
+      answer: "A, B, and C."
+      solution: |
+        - **A. True.** $L(\theta) = \theta^{-n}$ for $\theta \ge x_{(n)}$ and 0 otherwise, and it decreases on that range, so $\hat\theta = X_{(n)}$.
+        - **B. True.** Each $X_i < \theta$ with probability 1 for a continuous distribution, so $X_{(n)} < \theta$ with probability 1. The estimator never overshoots, which is why it is biased downward.
+        - **C. True.** $\theta \mapsto \theta/2$ is one-to-one, so by invariance the estimate is $X_{(n)}/2$. The sample mean $\bar X$ is unbiased for $\theta/2$ but is not the maximum likelihood estimator.
+        - **D. False.** Where $L > 0$, $\ell(\theta) = -n\ln\theta$ and $\ell''(\theta) = n/\theta^2 > 0$. The observed information $-\ell''(\hat\theta) = -n/X_{(n)}^2$ is negative, so its reciprocal square root is not a real number. The formula needs an interior maximum where the score is zero, and here the score $-n/\theta$ never is.
+    - title: "Read an estimate and its standard error off a table of log-likelihoods"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [observed-information, data-interpretation, exponential]
+      problem: |
+        An engineer fits an exponential model to $n = 20$ repair times, but
+        records only the following table of the log-likelihood
+        $\ell(\lambda) = 20\ln\lambda - 33\lambda$ (constants dropped) on a
+        grid:
+
+        | $\lambda$ | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 |
+        |---|---|---|---|---|---|
+        | $\ell(\lambda)$ | $-31.526$ | $-30.363$ | $-30.017$ | $-30.233$ | $-30.863$ |
+
+        (a) Which grid value is best, and what is the exact maximum
+        likelihood estimate?
+
+        (b) Estimate $\ell''$ near the peak with the second difference
+        $\big(\ell(0.7) - 2\ell(0.6) + \ell(0.5)\big)/0.1^2$, and turn it into
+        a standard error.
+
+        (c) Compare with the exact standard error.
+      hint: "The table's formula tells you $\\sum_i x_i = 33$."
+      answer: |
+        The best grid value is 0.6, and $\hat\lambda = 20/33 \approx 0.606$. The second difference is about $-56.2$, giving a standard error of about 0.133, close to the exact $\hat\lambda/\sqrt{20} \approx 0.136$.
+      solution: |
+        **(a)** The largest entry is $-30.017$, at $\lambda = 0.6$. The
+        formula $\ell(\lambda) = n\ln\lambda - \lambda\sum_i x_i$ shows
+        $\sum_i x_i = 33$, so $\hat\lambda = 20/33 = 0.606$.
+
+        **(b)** The second difference is
+
+        $$\frac{-30.233 - 2(-30.017) + (-30.363)}{0.01} = \frac{-0.562}{0.01} = -56.2$$
+
+        (with unrounded values, $-56.34$). So the observed information is about
+        56 and the standard error is about $1/\sqrt{56.2} = 0.133$.
+
+        **(c)** Exactly, $\ell''(\lambda) = -20/\lambda^2$, so the observed
+        information at $\hat\lambda$ is $20/0.606^2 = 54.45$ and the standard
+        error is $\hat\lambda/\sqrt{20} = 0.606/4.472 = 0.1355$. The
+        numerical value is close; it is slightly off because it measures the
+        curvature around 0.6 rather than at 0.606, and $\ell''(0.6) = -55.6$.
+
+        Reading the curvature of a tabulated or plotted log-likelihood is how
+        you get a standard error when the model has no closed-form second
+        derivative.
+    - title: "Compute the maximum likelihood estimate of a Rayleigh scale"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [score-equation, second-derivative]
+      problem: |
+        Wind-speed readings are modelled as a random sample from the density
+        $f(x;\theta) = (x/\theta)\,e^{-x^2/(2\theta)}$ for $x > 0$, with
+        $\theta > 0$. Four readings are 1.0, 2.0, 1.5, and 2.5. Find the
+        maximum likelihood estimate of $\theta$, to four decimal places.
+      numeric:
+        value: 1.6875
+        tolerance: 0.00005
+      hint: "The log-likelihood is $\\sum_i \\ln x_i - n\\ln\\theta - \\sum_i x_i^2/(2\\theta)$."
+      answer: "$\\hat\\theta = \\sum_i x_i^2/(2n) = 13.5/8 = 1.6875$."
+      solution: |
+        The log-likelihood is
+
+        $$\ell(\theta) = \sum_i \ln x_i - n\ln\theta - \frac{1}{2\theta}\sum_i x_i^2$$
+
+        with score $-n/\theta + \sum_i x_i^2/(2\theta^2)$. This is zero at
+        $\hat\theta = \sum_i x_i^2/(2n)$. The second derivative at
+        $\hat\theta$ is $n/\hat\theta^2 - \sum_i x_i^2/\hat\theta^3 = n/\hat\theta^2 - 2n/\hat\theta^2 = -n/\hat\theta^2 < 0$,
+        so it is a maximum.
+
+        The squares are 1, 4, 2.25, and 6.25, which sum to 13.5, so
+        $\hat\theta = 13.5/8 = 1.6875$.
+
+        Dividing by $n$ instead of $2n$ gives 3.375, a common slip that drops
+        the 2 from the exponent.
+    - title: "Prove when a Bernoulli maximum likelihood estimate exists"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [bernoulli, existence, concavity]
+      problem: |
+        Let $X_1,\dots,X_n$ be independent Bernoulli($p$) with parameter space
+        $0 < p < 1$, and let $s = \sum_i x_i$.
+
+        (a) Prove that if $0 < s < n$, the log-likelihood is strictly concave
+        and has a unique maximiser, $s/n$.
+
+        (b) Prove that if $s = 0$ or $s = n$, no maximiser exists in
+        $(0, 1)$.
+
+        (c) Find the probability that no maximiser exists when $n = 10$ and
+        $p = 0.1$.
+      hint: "Look at $\\ell(p)$ near $p = 0$ and $p = 1$ in each case."
+      answer: |
+        For $0 < s < n$, $\ell'' < 0$ and $\ell \to -\infty$ at both ends, so the unique root $s/n$ of the score is the maximiser. For $s = 0$, $\ell = n\ln(1-p)$ is strictly decreasing, so its supremum is approached at $p \to 0$ and never attained; $s = n$ is symmetric. The probability is $0.9^{10} + 0.1^{10} \approx 0.349$.
+      solution: |
+        **(a)** For $0 < s < n$,
+
+        $$\ell(p) = s\ln p + (n - s)\ln(1 - p), \qquad \ell''(p) = -\frac{s}{p^2} - \frac{n-s}{(1-p)^2} < 0$$
+
+        so $\ell$ is strictly concave on $(0, 1)$ and $\ell'$ is strictly
+        decreasing. As $p \to 0$, $\ell'(p) = s/p - (n-s)/(1-p) \to +\infty$,
+        and as $p \to 1$, $\ell'(p) \to -\infty$. So $\ell'$ has exactly one
+        root, at $s/n$, with $\ell$ increasing before it and decreasing after.
+        That root is the unique maximiser.
+
+        **(b)** If $s = 0$, then $\ell(p) = n\ln(1 - p)$, which is strictly
+        decreasing on $(0, 1)$. For any candidate $p_0 \in (0, 1)$, the point
+        $p_0/2$ has a larger likelihood, so no point of $(0, 1)$ is a
+        maximiser. The supremum, $\ell \to 0$, is approached as $p \to 0$,
+        which is outside the parameter space. The case $s = n$ follows by
+        swapping $p$ and $1 - p$.
+
+        **(c)** No maximiser exists when all $x_i$ are 0 or all are 1, which
+        has probability $(1 - p)^n + p^n = 0.9^{10} + 0.1^{10} = 0.3487 + 10^{-10} \approx 0.349$.
+
+        With a rare event and a small sample, a third of samples have no
+        estimate in the open interval. Allowing $p \in [0, 1]$ restores
+        existence, with estimate $s/n \in \{0, 1\}$, at the price of estimates
+        that claim certainty.
+    - title: "Estimate a parameter that enters the mean as a square"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [identifiability, fisher-information, boundary]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from $N(\theta^2, 1)$ with
+        $\theta \in \mathbb{R}$.
+
+        (a) Show that $\theta$ is not identifiable, and find all maximum
+        likelihood estimates when $\bar x > 0$ and when $\bar x \le 0$.
+
+        (b) Find the Fisher information $I(\theta)$ of one observation, and
+        say where it fails to be positive.
+
+        (c) With $n = 16$ and $\bar x = 2.25$, give the estimates and the
+        standard error from the observed information.
+      hint: "Write $\\ell(\\theta) = \\text{const} - \\frac n2(\\bar x - \\theta^2)^2$."
+      answer: |
+        $\theta$ and $-\theta$ give the same distribution. For $\bar x > 0$ the estimates are $\pm\sqrt{\bar x}$; for $\bar x \le 0$ the unique estimate is 0. $I(\theta) = 4\theta^2$, which is 0 at $\theta = 0$. For the data, $\hat\theta = \pm 1.5$ with standard error $1/12 \approx 0.083$.
+      solution: |
+        **(a)** $N(\theta^2, 1)$ and $N((-\theta)^2, 1)$ are the same
+        distribution, so $\theta$ and $-\theta$ cannot be told apart. The
+        log-likelihood is
+
+        $$\ell(\theta) = \text{const} - \frac12\sum_i (x_i - \theta^2)^2 = \text{const}' - \frac n2(\bar x - \theta^2)^2$$
+
+        This is largest when $\theta^2$ is as close as possible to $\bar x$,
+        with $\theta^2 \ge 0$. If $\bar x > 0$, take $\theta^2 = \bar x$, which
+        gives two estimates, $\hat\theta = \pm\sqrt{\bar x}$. If
+        $\bar x \le 0$, the closest allowed value is $\theta^2 = 0$, so
+        $\hat\theta = 0$. The score
+        $\ell'(\theta) = 2n\theta(\bar x - \theta^2)$ also vanishes at
+        $\theta = 0$ when $\bar x > 0$, but there $\ell$ has a local minimum.
+
+        **(b)** For one observation, $\ln f = \text{const} - (x - \theta^2)^2/2$,
+        so $\ell'' = -6\theta^2 + 2x$ and
+        $I(\theta) = -\mathbb{E}[\ell''] = 6\theta^2 - 2\theta^2 = 4\theta^2$.
+        This is 0 at $\theta = 0$: near 0, moving $\theta$ barely moves the
+        mean $\theta^2$, so the data carry almost no information about it.
+
+        **(c)** $\hat\theta = \pm\sqrt{2.25} = \pm 1.5$. The sample
+        $\ell''(\theta) = 2n(\bar x - 3\theta^2)$ is
+        $32(2.25 - 6.75) = -144$ at $\theta = \pm 1.5$, so the observed
+        information is 144 and the standard error is $1/12 = 0.083$. This
+        matches $nI(\hat\theta) = 16 \times 4 \times 2.25 = 144$.
+
+        The standard error describes the precision of $|\theta|$; the sign is
+        not estimable at all. If the true $\theta$ is 0, the information is 0
+        and the normal approximation has no scale to report, which is the
+        "finite and positive information" condition failing.
+    - title: "Choose the maximum likelihood estimate of a Pareto index"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [score-equation, pareto]
+      problem: |
+        Five incomes, in units of a threshold, are a random sample from
+        $f(x;\theta) = \theta x^{-(\theta+1)}$ for $x > 1$, with $\theta > 0$.
+        Their logarithms add up to $\sum_i \ln x_i = 2.5$. What is the maximum
+        likelihood estimate of $\theta$?
+      choices:
+        - '$2$'
+        - '$0.5$'
+        - '$1.6$'
+        - '$1$'
+      correct: [A]
+      hint: "The log-likelihood is $n\\ln\\theta - (\\theta + 1)\\sum_i \\ln x_i$."
+      answer: "A. $\\hat\\theta = n/\\sum_i \\ln x_i = 5/2.5 = 2$."
+      solution: |
+        $\ell(\theta) = n\ln\theta - (\theta + 1)\sum_i \ln x_i$, so the score
+        is $n/\theta - \sum_i \ln x_i$, which is zero at
+        $\hat\theta = 5/2.5 = 2$. The second derivative $-n/\theta^2$ is
+        negative.
+
+        The distractors:
+
+        - **B.** $0.5 = 2.5/5$ inverts the ratio; it is the estimate of $1/\theta$.
+        - **C.** $1.6 = 4/2.5$ uses $n - 1$, the unbiased modification.
+        - **D.** $1 = 2 - 1$ confuses $\theta$ with the exponent $\theta + 1$.
+    - title: "Plan a sample size for a target standard error"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [fisher-information, sample-size, bernoulli]
+      problem: |
+        A pilot study suggests that about 30% of customers will use a coupon.
+        You plan to estimate the proportion $p$ by maximum likelihood from $n$
+        independent customers, and you want the standard error
+        $1/\sqrt{nI(p)}$, with $I(p) = 1/(p(1-p))$ evaluated at $p = 0.3$, to
+        be at most 0.02. Enter the smallest $n$ that achieves this.
+      numeric:
+        value: 525
+        tolerance: 0
+      hint: "Solve $p(1-p)/n \\le 0.02^2$ for $n$."
+      answer: "$n \\ge 0.21/0.0004 = 525$, so the smallest sample is 525 customers."
+      solution: |
+        The standard error is $\sqrt{p(1-p)/n}$. Requiring it to be at most
+        0.02 means
+
+        $$\frac{0.3 \times 0.7}{n} \le 0.0004 \iff n \ge \frac{0.21}{0.0004} = 525$$
+
+        At $n = 525$ the standard error is exactly $\sqrt{0.21/525} = 0.02$,
+        and at $n = 524$ it is slightly larger, so the smallest sample is 525.
+
+        The information per customer, $1/(p(1-p)) = 4.76$, is smallest at
+        $p = 0.5$, where it is 4. Planning at $p = 0.5$ gives
+        $n = 0.25/0.0004 = 625$, the safe choice when you have no pilot.
+    - title: "Fit a normal model to exponential data and see what it estimates"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [misspecification, normal, tail-probability]
+      problem: |
+        Waiting times at a counter are in fact exponential with mean 2
+        minutes, so their variance is 4. An analyst does not know this and fits
+        $N(\mu, \sigma^2)$ by maximum likelihood to a large sample.
+
+        (a) To what values do $\hat\mu$ and $\hat\sigma^2$ converge as the
+        sample grows?
+
+        (b) The analyst uses the fitted normal to estimate $P(X < 0)$ and
+        $P(X > 6)$. Find the limits of these estimates, and compare them with
+        the true probabilities.
+
+        (c) Which of the analyst's conclusions can be trusted?
+      hint: "The normal maximum likelihood estimates are the sample mean and the sample variance with divisor $n$."
+      answer: |
+        $\hat\mu \to 2$ and $\hat\sigma^2 \to 4$, the mean and variance of the true distribution. The fitted normal gives $P(X < 0) \to \Phi(-1) \approx 0.159$ against a true 0, and $P(X > 6) \to 1 - \Phi(2) \approx 0.023$ against a true $e^{-3} \approx 0.050$. The estimated mean and variance are sound; the tail probabilities are not.
+      solution: |
+        **(a)** For the normal model, $\hat\mu = \bar X$ and
+        $\hat\sigma^2 = \frac1n\sum_i (X_i - \bar X)^2$. By the law of large
+        numbers, whatever the true distribution is, $\bar X \to \mathbb{E}[X] = 2$
+        and $\hat\sigma^2 \to \operatorname{Var}(X) = 4$. So the estimates
+        converge to $N(2, 4)$, the normal that best fits the exponential data,
+        not to any parameter of the exponential law itself.
+
+        **(b)** The fitted probabilities are continuous functions of
+        $(\hat\mu, \hat\sigma)$, so they converge to the same functions of
+        $(2, 2)$:
+
+        $$P(X < 0) \to \Phi\!\left(\frac{0 - 2}{2}\right) = \Phi(-1) = 0.159, \qquad P(X > 6) \to 1 - \Phi\!\left(\frac{6 - 2}{2}\right) = 1 - \Phi(2) = 0.023$$
+
+        The true values are $P(X < 0) = 0$, because waiting times cannot be
+        negative, and $P(X > 6) = e^{-6/2} = e^{-3} = 0.050$. The fitted normal
+        puts about 16% of its mass on impossible values and understates the
+        long-wait probability by a factor of about 2.2.
+
+        **(c)** The mean and variance are estimated consistently, because the
+        normal estimates happen to be the sample moments, and those converge
+        whatever the data are. Anything that depends on the shape of the
+        distribution, such as tail probabilities or quantiles, inherits the
+        wrong shape. More data do not help: the estimates settle on the wrong
+        answer with more and more confidence.
+
+        A maximum likelihood fit always estimates the best member of the
+        family you chose, so check the family against the data before you
+        trust shape-dependent answers.
 postgrad:
   classwork:
     - title: "Compute the Fisher information of the logistic location model two ways"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [fisher-information, information-equality, logistic]
       problem: |
         Let $X$ have the logistic density
         $f(x;\theta) = e^{-(x-\theta)}/\big(1 + e^{-(x-\theta)}\big)^2$ on
@@ -343,6 +1119,10 @@ postgrad:
         because the regularity conditions hold; the next problems show what
         happens when they do not.
     - title: "Derive the limit of a maximum likelihood estimator on a boundary"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [boundary, asymptotic-normality, mean-squared-error]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from $N(\mu, 1)$ with parameter
         space $[0, \infty)$, so the maximum likelihood estimator is
@@ -384,6 +1164,10 @@ postgrad:
         normal-theory interval built from $1/I(\mu)$ is wrong at the boundary
         even though the estimator itself is better there.
     - title: "Compute the sandwich variance for a misspecified exponential model"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [misspecification, sandwich-variance, kullback-leibler]
       problem: |
         You fit the exponential model $f(x;\lambda) = \lambda e^{-\lambda x}$
         by maximum likelihood, so $\hat\lambda = 1/\bar X$. The data actually
@@ -431,6 +1215,10 @@ postgrad:
         and only the sandwich tracks the truth.
   homework:
     - title: "Show that the joint maximum likelihood estimator fails with many small groups"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [neyman-scott, consistency, incidental-parameters]
       problem: |
         Let $X_{ij} \sim N(\mu_i, \sigma^2)$ independently, for groups
         $i = 1,\dots,n$ and replicates $j = 1,\dots,m$, where $m \ge 2$ is
@@ -476,6 +1264,11 @@ postgrad:
         the same data with the nuisance means removed, through within-group
         deviations, support a consistent estimate.
     - title: "Judge four claims about maximum likelihood estimators"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [sufficiency, bias, uniform, rate-of-convergence]
+      correct: [A, C]
       problem: |
         Which of the following statements are true? Select all that apply.
       choices:
@@ -508,6 +1301,10 @@ postgrad:
         The uniform endpoint converges at rate $n$ to a skewed limit, which is
         what a boundary parameter does when the support moves with $\theta$.
     - title: "Recover the Fisher information of the Laplace model despite a kinked likelihood"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [laplace, information-equality, median]
       problem: |
         Let $X_1,\dots,X_n$ be a random sample from the Laplace density
         $f(x;\theta) = \tfrac12 e^{-|x-\theta|}$, and let $n$ be odd.
@@ -557,6 +1354,11 @@ postgrad:
         smoothness conditions fail, and the variance form of the information
         is the one to trust when the likelihood has kinks.
     - title: "Find the Fisher information when the mean and variance share a parameter"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [fisher-information, normal]
+      correct: [C]
       problem: |
         Let $X \sim N(\theta, \theta)$ with $\theta > 0$, so the mean and the
         variance are equal. What is the Fisher information $I(\theta)$ of one
@@ -592,6 +1394,10 @@ postgrad:
         sources of information add, and an answer that uses only one of them
         understates the precision available.
     - title: "Prove consistency of maximum likelihood on a finite parameter space"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [consistency, kullback-leibler, law-of-large-numbers]
       problem: |
         Let $\Theta = \{\theta_0, \theta_1, \dots, \theta_k\}$ be finite, and
         let $X_1,\dots,X_n$ be i.i.d. from $f(\cdot;\theta_0)$. Assume the
@@ -640,3 +1446,1746 @@ postgrad:
         maximum likelihood: the Kullback-Leibler divergence separates the truth
         from each alternative, and the technical work lies in controlling all
         alternatives at once.
+  practice:
+    - title: "Verify the score identities for the geometric model"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [score-identity, information-equality, geometric]
+      problem: |
+        Let $X$ have the geometric mass function $p(x;\theta) = \theta(1-\theta)^{x-1}$
+        for $x = 1, 2, \dots$, with $0 < \theta < 1$, so that
+        $\mathbb{E}[X] = 1/\theta$ and $\operatorname{Var}(X) = (1-\theta)/\theta^2$.
+
+        (a) Show that $\mathbb{E}_\theta[\ell'(\theta;X)] = 0$.
+
+        (b) Compute $I(\theta)$ as $-\mathbb{E}[\ell'']$ and as
+        $\operatorname{Var}(\ell')$, and confirm that they agree.
+      hint: "Write $\\ell(\\theta;x) = \\ln\\theta + (x - 1)\\ln(1-\\theta)$."
+      answer: |
+        $\ell' = 1/\theta - (X-1)/(1-\theta)$ has mean 0, and both routes give $I(\theta) = 1/(\theta^2(1-\theta))$.
+      solution: |
+        **(a)** $\ell(\theta;x) = \ln\theta + (x-1)\ln(1-\theta)$, so
+
+        $$\ell'(\theta;x) = \frac1\theta - \frac{x-1}{1-\theta}$$
+
+        With $\mathbb{E}[X - 1] = 1/\theta - 1 = (1-\theta)/\theta$,
+        $\mathbb{E}[\ell'] = 1/\theta - 1/\theta = 0$.
+
+        **(b)** $\ell''(\theta;x) = -1/\theta^2 - (x-1)/(1-\theta)^2$, so
+
+        $$-\mathbb{E}[\ell''] = \frac{1}{\theta^2} + \frac{(1-\theta)/\theta}{(1-\theta)^2} = \frac{1}{\theta^2} + \frac{1}{\theta(1-\theta)} = \frac{1}{\theta^2(1-\theta)}$$
+
+        For the variance, $\ell'$ is a constant minus $X/(1-\theta)$, so
+
+        $$\operatorname{Var}(\ell') = \frac{\operatorname{Var}(X)}{(1-\theta)^2} = \frac{(1-\theta)/\theta^2}{(1-\theta)^2} = \frac{1}{\theta^2(1-\theta)}$$
+
+        The two agree. The support $\{1, 2, \dots\}$ does not depend on
+        $\theta$, and the mass function is smooth in $\theta$, so the
+        interchange of sum and derivative behind the identity is justified.
+    - title: "Compute the Fisher information of the Cauchy location model"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [fisher-information, cauchy]
+      problem: |
+        Let $X$ have the Cauchy density
+        $f(x;\theta) = \big(\pi[1 + (x-\theta)^2]\big)^{-1}$ on $\mathbb{R}$.
+        Compute the Fisher information $I(\theta)$ of one observation as
+        $\mathbb{E}[(\ell')^2]$, to three decimal places.
+      numeric:
+        value: 0.5
+        tolerance: 0.0005
+      hint: "Substitute $z = \\tan u$ in $\\int z^2/(1+z^2)^3\\,dz$."
+      answer: "$I(\\theta) = 1/2$, so the maximum likelihood estimator has asymptotic variance $2/n$."
+      solution: |
+        With $z = x - \theta$, $\ell = -\ln\pi - \ln(1 + z^2)$ and
+        $\ell' = 2z/(1 + z^2)$. So
+
+        $$I(\theta) = \mathbb{E}\left[\frac{4Z^2}{(1+Z^2)^2}\right] = \frac4\pi\int_{-\infty}^\infty \frac{z^2}{(1+z^2)^3}\,dz$$
+
+        with $Z$ standard Cauchy. Put $z = \tan u$, so $dz = \sec^2 u\,du$ and
+        $1 + z^2 = \sec^2 u$:
+
+        $$\int_{-\infty}^\infty \frac{z^2}{(1+z^2)^3}\,dz = \int_{-\pi/2}^{\pi/2} \sin^2 u\cos^2 u\,du = \int_{-\pi/2}^{\pi/2} \frac{\sin^2 2u}{4}\,du = \frac{\pi}{8}$$
+
+        Hence $I(\theta) = (4/\pi)(\pi/8) = 1/2$.
+
+        The Cauchy has no mean, so $\bar X$ is useless, yet the model is
+        regular: the score is bounded, $I(\theta) = 1/2$ is finite and
+        positive, and $\sqrt n(\hat\theta - \theta) \xrightarrow{d} N(0, 2)$.
+    - title: "Choose the asymptotic variance for an exponential mean"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [asymptotic-normality, fisher-information, exponential]
+      problem: |
+        Let $X_1,\dots,X_n$ be a random sample from the exponential density
+        $f(x;\theta) = \theta^{-1}e^{-x/\theta}$, $x > 0$, parametrised by its
+        mean $\theta > 0$. The maximum likelihood estimator satisfies
+        $\sqrt n(\hat\theta - \theta) \xrightarrow{d} N(0, v(\theta))$. What is
+        $v(\theta)$?
+      choices:
+        - '$\theta^2$'
+        - '$1/\theta^2$'
+        - '$\theta$'
+        - '$2\theta^2$'
+      correct: [A]
+      hint: "Compute $I(\\theta)$ for the mean parametrisation, not the rate."
+      answer: "A. $I(\\theta) = 1/\\theta^2$, so $v(\\theta) = \\theta^2$."
+      solution: |
+        $\ell(\theta;x) = -\ln\theta - x/\theta$, so
+        $\ell'' = 1/\theta^2 - 2x/\theta^3$ and, with $\mathbb{E}[X] = \theta$,
+        $I(\theta) = -1/\theta^2 + 2/\theta^2 = 1/\theta^2$. The limit has
+        variance $1/I(\theta) = \theta^2$.
+
+        As a check, $\hat\theta = \bar X$ and $n\operatorname{Var}(\bar X) = \operatorname{Var}(X) = \theta^2$ exactly.
+        Choice B is $I(\theta)$ itself, and in the rate parametrisation
+        $\lambda = 1/\theta$ the variance would be $\lambda^2$, which is also
+        easy to confuse with B.
+    - title: "Judge four claims about maximum likelihood under misspecification"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [misspecification, sandwich-variance, kullback-leibler]
+      problem: |
+        Data are i.i.d. from a distribution $P$, and you fit a regular
+        parametric family $\{f(\cdot;\theta)\}$ by maximum likelihood. Let
+        $A = -\mathbb{E}_P[\ell''(\theta^\star;X)]$ and
+        $B = \operatorname{Var}_P(\ell'(\theta^\star;X))$ for a single
+        observation, where $\theta^\star$ maximises $\mathbb{E}_P[\ln f(X;\theta)]$.
+        Which of the following statements are true? Select all that apply.
+      choices:
+        - 'If $P = P_{\theta_0}$ for some $\theta_0$, then $\theta^\star = \theta_0$ and $A = B = I(\theta_0)$.'
+        - 'Under regularity, $\hat\theta_n \xrightarrow{p} \theta^\star$, the minimiser of $\operatorname{KL}(P \,\|\, P_\theta)$.'
+        - 'The sandwich variance $B/A^2$ is never smaller than the model-based value $1/A$.'
+        - 'Fitting $N(\mu, 1)$ to data with variance $\tau^2$ gives sandwich variance $\tau^2$ for $\sqrt n(\hat\mu - \mu^\star)$.'
+      correct: [A, B, D]
+      hint: "For choice C, recall the exponential model fitted to gamma data with shape 2."
+      answer: "A, B, and D."
+      solution: |
+        - **A. True.** $\mathbb{E}_{\theta_0}[\ln f(X;\theta_0)] - \mathbb{E}_{\theta_0}[\ln f(X;\theta)] = \operatorname{KL}(f_{\theta_0} \,\|\, f_\theta) \ge 0$, so $\theta^\star = \theta_0$, and the information equality gives $A = B = I(\theta_0)$.
+        - **B. True.** $\mathbb{E}_P[\ln f(X;\theta)] = \mathbb{E}_P[\ln p(X)] - \operatorname{KL}(P \,\|\, P_\theta)$, so maximising the first is minimising the second. The law of large numbers, made uniform under regularity, carries the sample maximiser to $\theta^\star$.
+        - **C. False.** The exponential model fitted to $\text{Gamma}(2, 1)$ data has $A = 4$ and $B = 2$, so $B/A^2 = 1/8$, smaller than $1/A = 1/4$. The sandwich is smaller whenever $B < A$, which happens when the data are less variable than the model assumes.
+        - **D. True.** $\ell'(\mu;x) = x - \mu$ and $\ell'' = -1$, so $\mu^\star = \mathbb{E}_P[X]$, $A = 1$, and $B = \operatorname{Var}_P(X) = \tau^2$. The sandwich is $\tau^2$, the true variance of $\sqrt n(\bar X - \mu^\star)$, while the model-based value is 1.
+    - title: "Prove how Fisher information changes under reparametrisation"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [fisher-information, reparameterisation, bernoulli]
+      problem: |
+        Let $I_\theta(\theta)$ be the Fisher information of a regular
+        one-parameter model, and let $\eta = g(\theta)$ with $g$ continuously
+        differentiable and $g'(\theta) \ne 0$.
+
+        (a) Prove that the information about $\eta$ is
+        $I_\eta(\eta) = I_\theta(\theta)/g'(\theta)^2$.
+
+        (b) Check the result for the Bernoulli($p$) model with
+        $\eta = \ln\big(p/(1-p)\big)$, by the formula and directly.
+
+        (c) Show that the asymptotic variance of $\hat\eta = g(\hat\theta)$ given
+        by the delta method agrees with $1/I_\eta(\eta)$.
+      hint: "By the chain rule, the score in $\\eta$ is the score in $\\theta$ times $d\\theta/d\\eta$."
+      answer: |
+        The score transforms as $\partial_\eta \ln f = \partial_\theta \ln f / g'(\theta)$, so its variance divides by $g'(\theta)^2$. For the log-odds, $I_\eta = p(1-p)$. The delta method gives $g'(\theta)^2/I_\theta(\theta)$, which is $1/I_\eta(\eta)$.
+      solution: |
+        **(a)** Write $\theta = g^{-1}(\eta)$, which is differentiable with
+        $d\theta/d\eta = 1/g'(\theta)$ by the inverse function theorem. The
+        chain rule gives
+
+        $$\frac{\partial}{\partial\eta}\ln f(x;g^{-1}(\eta)) = \frac{\partial \ln f(x;\theta)}{\partial\theta} \cdot \frac{1}{g'(\theta)}$$
+
+        The factor $1/g'(\theta)$ is not random, so
+
+        $$I_\eta(\eta) = \operatorname{Var}\left(\frac{\ell'_\theta}{g'(\theta)}\right) = \frac{I_\theta(\theta)}{g'(\theta)^2}$$
+
+        using the variance form of the information, which needs only one
+        derivative.
+
+        **(b)** For Bernoulli, $I_p(p) = 1/(p(1-p))$ and
+        $g'(p) = 1/p + 1/(1-p) = 1/(p(1-p))$, so
+
+        $$I_\eta(\eta) = \frac{1/(p(1-p))}{1/(p(1-p))^2} = p(1-p)$$
+
+        Directly, $\ln f(x;\eta) = x\eta - \ln(1 + e^\eta)$ for $x \in \{0,1\}$,
+        whose second derivative in $\eta$ is $-e^\eta/(1+e^\eta)^2 = -p(1-p)$.
+        It is not random, so $I_\eta = p(1-p)$, matching.
+
+        **(c)** The delta method gives
+        $\sqrt n(g(\hat\theta) - g(\theta)) \xrightarrow{d} N\big(0, g'(\theta)^2/I_\theta(\theta)\big)$,
+        and $g'(\theta)^2/I_\theta(\theta) = 1/I_\eta(\eta)$ by (a). By
+        invariance $g(\hat\theta)$ is the maximum likelihood estimator of
+        $\eta$, so the two routes to its limit agree, as they must.
+
+        Information is not a property of the model alone; it depends on the
+        coordinates. The log-odds carries least information near $p = 0$ or
+        1, exactly where the probability scale carries most.
+    - title: "Compare two estimators of the Poisson zero probability"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [asymptotic-relative-efficiency, delta-method, poisson]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. Poisson($\lambda$), and let
+        $\psi = P(X = 0) = e^{-\lambda}$. Compare the maximum likelihood
+        estimator $e^{-\bar X}$ with the proportion of zeros,
+        $\tilde\psi = \frac1n\sum_i \mathbf{1}\{X_i = 0\}$.
+
+        Find the asymptotic relative efficiency of $\tilde\psi$ with respect to
+        $e^{-\bar X}$, the ratio of the asymptotic variance of $e^{-\bar X}$ to
+        that of $\tilde\psi$, at $\lambda = 2$, to three decimal places.
+      numeric:
+        value: 0.3130
+        tolerance: 0.0005
+      hint: "The delta method gives the first variance; the second is a binomial proportion's variance."
+      answer: "The efficiency is $\\lambda e^{-2\\lambda}/\\big(e^{-\\lambda}(1 - e^{-\\lambda})\\big) = \\lambda/(e^\\lambda - 1)$, which is $2/(e^2 - 1) \\approx 0.313$ at $\\lambda = 2$."
+      solution: |
+        By invariance, $e^{-\bar X}$ is the maximum likelihood estimator of
+        $\psi$. With $\sqrt n(\bar X - \lambda) \xrightarrow{d} N(0, \lambda)$
+        and $g(\lambda) = e^{-\lambda}$, the delta method gives asymptotic
+        variance $g'(\lambda)^2\lambda = \lambda e^{-2\lambda}$ for
+        $\sqrt n(e^{-\bar X} - \psi)$.
+
+        $\tilde\psi$ is an average of i.i.d. Bernoulli($\psi$) indicators, so
+        $\sqrt n(\tilde\psi - \psi)$ has variance
+        $\psi(1 - \psi) = e^{-\lambda}(1 - e^{-\lambda})$.
+
+        The efficiency is
+
+        $$\frac{\lambda e^{-2\lambda}}{e^{-\lambda}(1 - e^{-\lambda})} = \frac{\lambda}{e^\lambda - 1}$$
+
+        At $\lambda = 2$, this is $2/(7.389 - 1) = 2/6.389 = 0.3130$. The
+        proportion of zeros needs about $1/0.313 \approx 3.2$ times as much data
+        to match the maximum likelihood estimator.
+
+        Since $e^\lambda - 1 > \lambda$ for $\lambda > 0$, the ratio is always
+        below 1, and it tends to 1 as $\lambda \to 0$, when almost every count
+        is 0 or 1 and the indicator loses little. The price is robustness: the
+        proportion of zeros stays consistent if the counts are not Poisson.
+    - title: "Find the singular information of a sum of two means"
+      type: short
+      difficulty: 1
+      style: qual
+      topics: [identifiability, fisher-information, information-matrix]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. $N(\theta_1 + \theta_2, 1)$ with
+        $(\theta_1, \theta_2) \in \mathbb{R}^2$.
+
+        (a) Compute the Fisher information matrix of one observation and its
+        rank.
+
+        (b) Describe the set of maximum likelihood estimates.
+
+        (c) Name a function of the parameters that is identifiable, and give
+        its information.
+      hint: "Both partial derivatives of $\\ln f$ are the same."
+      answer: |
+        The information matrix is $\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$, of rank 1. Every point on the line $\theta_1 + \theta_2 = \bar x$ is a maximum likelihood estimate. The sum $\psi = \theta_1 + \theta_2$ is identifiable, with information 1.
+      solution: |
+        **(a)** $\ln f = \text{const} - (x - \theta_1 - \theta_2)^2/2$, so
+        both partial derivatives equal $x - \theta_1 - \theta_2$, and every
+        second partial derivative equals $-1$. The information matrix is
+
+        $$I(\theta) = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$$
+
+        with determinant 0 and rank 1. Its null space is spanned by
+        $(1, -1)^\top$: moving along that direction leaves the distribution
+        unchanged.
+
+        **(b)** $\ell = \text{const} - \frac n2(\bar x - \theta_1 - \theta_2)^2 - \frac12\sum_i (x_i - \bar x)^2$
+        is maximised exactly when $\theta_1 + \theta_2 = \bar x$. The maximum
+        likelihood estimate is the whole line $\{(a, \bar x - a) : a \in \mathbb{R}\}$,
+        so no single point estimate of $\theta_1$ exists.
+
+        **(c)** $\psi = \theta_1 + \theta_2$ indexes the distribution
+        one-to-one, with $\hat\psi = \bar X$ and $I(\psi) = 1$. The
+        consistency theorem applies to $\psi$ and not to $(\theta_1, \theta_2)$,
+        whose population objective has a line of maximisers.
+    - title: "Prove consistency despite a growing number of Poisson rates"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [incidental-parameters, consistency, poisson]
+      problem: |
+        For $i = 1,\dots,n$, let $X_i \sim \text{Poisson}(\lambda_i)$ and
+        $Y_i \sim \text{Poisson}(\psi\lambda_i)$, all independent, with
+        unknown $\psi > 0$ and unknown nuisance rates $\lambda_i$ that satisfy
+        $0 < a \le \lambda_i \le b$ for known bounds.
+
+        (a) Find the joint maximum likelihood estimator of $\psi$.
+
+        (b) Prove that it is consistent as $n \to \infty$, even though the
+        number of parameters grows with $n$.
+
+        (c) Explain why this model escapes the Neyman-Scott failure.
+      hint: "Profile out each $\\lambda_i$ first, then use Chebyshev's inequality on the two totals."
+      answer: |
+        $\hat\psi = \sum_i Y_i/\sum_i X_i$. Both totals divided by $n$ settle near $\bar\lambda_n$ and $\psi\bar\lambda_n$, with $\bar\lambda_n \ge a > 0$, so $\hat\psi \xrightarrow{p} \psi$. The conditional law of $Y_i$ given $X_i + Y_i$ does not involve $\lambda_i$, so no incidental parameter distorts the estimate.
+      solution: |
+        **(a)** The log-likelihood, up to constants, is
+
+        $$\ell = \sum_i \big[(x_i + y_i)\ln\lambda_i - (1 + \psi)\lambda_i\big] + \Big(\sum_i y_i\Big)\ln\psi$$
+
+        Setting $\partial\ell/\partial\lambda_i = 0$ gives
+        $\lambda_i = (x_i + y_i)/(1 + \psi)$. Setting $\partial\ell/\partial\psi = 0$
+        gives $\sum_i y_i/\psi = \sum_i \lambda_i$. Substituting,
+        $\psi\sum_i (x_i + y_i) = (1 + \psi)\sum_i y_i$, so
+        $\psi\sum_i x_i = \sum_i y_i$ and
+
+        $$\hat\psi = \frac{\sum_i Y_i}{\sum_i X_i}$$
+
+        defined when $\sum_i X_i > 0$.
+
+        **(b)** Let $\bar\lambda_n = \frac1n\sum_i \lambda_i \in [a, b]$. Then
+        $\frac1n\sum_i X_i$ has mean $\bar\lambda_n$ and variance
+        $\bar\lambda_n/n \le b/n$, so by Chebyshev's inequality
+        $U_n = \frac1n\sum_i X_i - \bar\lambda_n \xrightarrow{p} 0$. In the
+        same way, $V_n = \frac1n\sum_i Y_i - \psi\bar\lambda_n \xrightarrow{p} 0$,
+        with variance at most $\psi b/n$. Then
+
+        $$\hat\psi - \psi = \frac{\frac1n\sum_i Y_i - \psi\frac1n\sum_i X_i}{\frac1n\sum_i X_i} = \frac{V_n - \psi U_n}{\bar\lambda_n + U_n}$$
+
+        The numerator tends to 0 in probability. On the event $|U_n| < a/2$,
+        whose probability tends to 1, the denominator is at least $a/2$, which
+        also makes $\sum_i X_i > 0$. So $|\hat\psi - \psi| \le 2|V_n - \psi U_n|/a$
+        with probability tending to 1, and $\hat\psi \xrightarrow{p} \psi$.
+
+        **(c)** Given $T_i = X_i + Y_i$, $Y_i \sim \text{Binomial}\big(T_i, \psi/(1+\psi)\big)$,
+        which does not involve $\lambda_i$. Profiling $\lambda_i$ out loses
+        nothing about $\psi$, and $\hat\psi$ is also the conditional maximum
+        likelihood estimator. In the normal pairs model, the plug-in
+        $\hat\mu_i$ absorbs a fixed fraction of each pair's variation into the
+        fit, and that fraction does not shrink. A growing parameter count
+        breaks consistency only when estimating the nuisance parameters biases
+        the equation for the parameter of interest.
+    - title: "Compute the local mean squared error of a boundary estimator"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [boundary, mean-squared-error, local-asymptotics]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. $N(\mu, 1)$ with $\mu \ge 0$, so the
+        maximum likelihood estimator is $\hat\mu = \max(\bar X, 0)$. Take the
+        true mean close to the boundary, $\mu = 1/\sqrt n$.
+
+        Compute $n\operatorname{MSE}(\hat\mu) = n\,\mathbb{E}[(\hat\mu - \mu)^2]$,
+        which does not depend on $n$, to three decimal places.
+      numeric:
+        value: 0.7580
+        tolerance: 0.0005
+      hint: "Write $\\sqrt n(\\hat\\mu - \\mu) = \\max(Z + 1, 0) - 1$ with $Z \\sim N(0, 1)$."
+      answer: "$n\\operatorname{MSE}(\\hat\\mu) = \\Phi(1) - \\phi(1) + \\Phi(-1) \\approx 0.758$, against 1 for $\\bar X$."
+      solution: |
+        $\sqrt n\,\bar X = Z + 1$ with $Z \sim N(0,1)$ exactly, so
+
+        $$\sqrt n(\hat\mu - \mu) = \max(Z + 1, 0) - 1 = \begin{cases} Z & Z > -1 \\ -1 & Z \le -1 \end{cases}$$
+
+        Hence $n\operatorname{MSE}(\hat\mu) = \mathbb{E}[Z^2\mathbf{1}\{Z > -1\}] + P(Z \le -1)$.
+        Integrating by parts with $\phi'(z) = -z\phi(z)$,
+
+        $$\int_a^\infty z^2\phi(z)\,dz = a\phi(a) + 1 - \Phi(a)$$
+
+        With $a = -1$ this is $-\phi(1) + \Phi(1) = -0.24197 + 0.84134 = 0.59937$.
+        Adding $\Phi(-1) = 0.15866$ gives 0.75803, which is 0.758 to three
+        decimal places. A simulation with $2 \times 10^6$ draws gives 0.757.
+
+        The same calculation with $\mu = h/\sqrt n$ gives 1/2 at $h = 0$ and
+        tends to 1 as $h \to \infty$. The boundary estimator's advantage fades
+        smoothly as the truth moves away from 0 on the $1/\sqrt n$ scale, the
+        scale on which the boundary still matters for every $n$.
+    - title: "Derive the information matrix of the normal model"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [information-matrix, normal, delta-method]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. $N(\mu, \sigma^2)$ with both parameters
+        unknown.
+
+        (a) Compute the Fisher information matrix of one observation for
+        $(\mu, \sigma^2)$.
+
+        (b) Give the asymptotic variances of $\hat\sigma^2$ and, by the delta
+        method, of $\hat\sigma$.
+
+        (c) With $n = 50$ and $\hat\sigma^2 = 9$, report the standard errors
+        of $\hat\sigma^2$ and $\hat\sigma$.
+      hint: "Write $v = \\sigma^2$ and differentiate $-\\frac12\\ln v - (x - \\mu)^2/(2v)$."
+      answer: |
+        $I = \operatorname{diag}(1/\sigma^2, 1/(2\sigma^4))$. The asymptotic variances are $2\sigma^4/n$ for $\hat\sigma^2$ and $\sigma^2/(2n)$ for $\hat\sigma$. The standard errors are $\sqrt{2 \times 81/50} = 1.8$ and $3/\sqrt{100} = 0.3$.
+      solution: |
+        **(a)** With $v = \sigma^2$, $\ln f = \text{const} - \frac12\ln v - (x-\mu)^2/(2v)$.
+        The second derivatives are
+
+        $$\partial_\mu^2 = -\frac1v, \qquad \partial_\mu\partial_v = -\frac{x - \mu}{v^2}, \qquad \partial_v^2 = \frac{1}{2v^2} - \frac{(x-\mu)^2}{v^3}$$
+
+        Taking expectations, with $\mathbb{E}[X - \mu] = 0$ and
+        $\mathbb{E}[(X - \mu)^2] = v$,
+
+        $$I(\mu, \sigma^2) = \begin{bmatrix} 1/\sigma^2 & 0 \\ 0 & 1/(2\sigma^4) \end{bmatrix}$$
+
+        **(b)** The matrix is diagonal, so the inverse is too, and
+        $\sqrt n(\hat\sigma^2 - \sigma^2) \xrightarrow{d} N(0, 2\sigma^4)$.
+        This matches the exact variance $2(n-1)\sigma^4/n^2$. For
+        $\hat\sigma = g(\hat\sigma^2)$ with $g(v) = \sqrt v$,
+        $g'(v) = 1/(2\sigma)$, so the asymptotic variance is
+        $2\sigma^4/(4\sigma^2) = \sigma^2/2$, that is, $\sigma^2/(2n)$ for
+        $\hat\sigma$.
+
+        **(c)** $\widehat{\operatorname{SE}}(\hat\sigma^2) = \sqrt{2 \times 81/50} = \sqrt{3.24} = 1.8$
+        and $\widehat{\operatorname{SE}}(\hat\sigma) = \sqrt{9/100} = 0.3$.
+
+        The zero off-diagonal entry says that, asymptotically, not knowing
+        $\mu$ costs nothing when you estimate $\sigma^2$, and the other way
+        round.
+    - title: "Identify the limit of the curvature term in the normality proof"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [asymptotic-normality, information-equality]
+      problem: |
+        In the proof of asymptotic normality, the Taylor expansion of the
+        score equation gives
+
+        $$\sqrt n(\hat\theta_n - \theta_0) = \frac{n^{-1/2}\ell_n'(\theta_0)}{-n^{-1}\ell_n''(\theta_0)} + o_p(1)$$
+
+        To what does the denominator $-n^{-1}\ell_n''(\theta_0)$ converge in
+        probability?
+      choices:
+        - '$0$'
+        - '$I(\theta_0)$'
+        - '$1/I(\theta_0)$'
+        - '$\sqrt{I(\theta_0)}$'
+      correct: [B]
+      hint: "The denominator is an average of $n$ i.i.d. terms."
+      answer: "B. By the law of large numbers it converges to $-\\mathbb{E}[\\ell''(\\theta_0;X)] = I(\\theta_0)$."
+      solution: |
+        $-n^{-1}\ell_n''(\theta_0) = -\frac1n\sum_i \ell''(\theta_0;X_i)$ is an
+        average of i.i.d. terms with mean $-\mathbb{E}[\ell''] = I(\theta_0)$,
+        so the weak law of large numbers gives convergence to $I(\theta_0)$.
+
+        The numerator converges in distribution to $N(0, I(\theta_0))$ by the
+        central limit theorem, since the score has mean 0 and variance
+        $I(\theta_0)$. Slutsky's theorem gives the ratio the limit
+        $N(0, I(\theta_0)/I(\theta_0)^2) = N(0, 1/I(\theta_0))$. Choice C is
+        this final variance, not the limit of the denominator, and choice A
+        would hold only if $I(\theta_0) = 0$, which the theorem excludes.
+    - title: "Prove the score equation and information of an exponential family"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [exponential-family, concavity, information-equality]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. from
+        $f(x;\theta) = h(x)\exp\{\theta T(x) - A(\theta)\}$, with $\theta$ in
+        an open interval $\Theta$ and $T(X)$ not almost surely constant.
+        Assume differentiation under the integral sign is allowed.
+
+        (a) Prove that $A'(\theta) = \mathbb{E}_\theta[T(X)]$ and
+        $A''(\theta) = \operatorname{Var}_\theta(T(X))$.
+
+        (b) Prove that the log-likelihood is strictly concave, and that a
+        maximum likelihood estimate, when it exists, is the unique solution of
+        $A'(\theta) = \bar T = \frac1n\sum_i T(x_i)$.
+
+        (c) Show that $I(\theta) = A''(\theta)$ and that the observed
+        information equals $nI(\hat\theta)$ exactly.
+      hint: "Differentiate $\\int h(x)e^{\\theta T(x)}\\,dx = e^{A(\\theta)}$ twice."
+      answer: |
+        Differentiating the normalising identity gives $A' = \mathbb{E}[T]$ and $A'' = \operatorname{Var}(T) > 0$. Then $\ell'' = -nA''(\theta) < 0$, so the unique root of $\ell' = n(\bar T - A'(\theta))$ is the maximiser. Since $\ell''$ is not random, $I(\theta) = A''(\theta)$ and the observed information is $nA''(\hat\theta)$.
+      solution: |
+        **(a)** The density integrates to 1, so
+        $e^{A(\theta)} = \int h(x)e^{\theta T(x)}\,dx$. Differentiating once,
+
+        $$A'(\theta)e^{A(\theta)} = \int T(x)h(x)e^{\theta T(x)}\,dx \implies A'(\theta) = \mathbb{E}_\theta[T]$$
+
+        Differentiating $A'(\theta) = \int T(x)h(x)e^{\theta T(x) - A(\theta)}\,dx$
+        again,
+
+        $$A''(\theta) = \int T(x)\big(T(x) - A'(\theta)\big)f(x;\theta)\,dx = \mathbb{E}_\theta[T^2] - (\mathbb{E}_\theta[T])^2 = \operatorname{Var}_\theta(T)$$
+
+        **(b)** $\ell(\theta) = \sum_i \ln h(x_i) + \theta\sum_i T(x_i) - nA(\theta)$,
+        so $\ell'(\theta) = n(\bar T - A'(\theta))$ and
+        $\ell''(\theta) = -nA''(\theta)$. Since $T$ is not almost surely
+        constant, $A''(\theta) = \operatorname{Var}_\theta(T) > 0$, so $\ell$
+        is strictly concave. A strictly concave function on an open interval
+        has at most one stationary point, which is then its unique maximiser,
+        and any interior maximiser is stationary. So the estimate, if it
+        exists, is the unique root of $A'(\theta) = \bar T$.
+
+        **(c)** $\ell''(\theta;x) = -A''(\theta)$ does not depend on $x$, so
+        $I(\theta) = A''(\theta)$, and the observed information
+        $-\ell''(\hat\theta) = nA''(\hat\theta) = nI(\hat\theta)$ exactly.
+
+        Existence can still fail: for Bernoulli with natural parameter
+        $\theta = \ln(p/(1-p))$, $A'(\theta) = p$ takes values in $(0, 1)$, so
+        $\bar T = 0$ or 1 has no root. The equation $A'(\theta) = \bar T$ has a
+        solution exactly when $\bar T$ lies in the range of $A'$.
+    - title: "Compute a sandwich standard error for overdispersed counts"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sandwich-variance, misspecification, poisson]
+      problem: |
+        You fit a Poisson model to $n = 100$ daily counts. The sample mean is
+        $\bar x = 4$, and the empirical variance of the counts, dividing by
+        $n$, is 12.
+
+        (a) Give the model-based standard error of $\hat\lambda$, from
+        $1/\sqrt{nI(\hat\lambda)}$.
+
+        (b) Estimate $A$ and $B$ for one observation at $\hat\lambda$, form
+        the sandwich variance, and give the sandwich standard error.
+
+        Enter the sandwich standard error from (b), to three decimal places.
+      numeric:
+        value: 0.3464
+        tolerance: 0.0005
+      hint: "The score of one count is $x/\\lambda - 1$, and $\\ell'' = -x/\\lambda^2$."
+      answer: "The model-based standard error is $\\sqrt{4/100} = 0.2$. The sandwich variance equals the empirical variance, 12, so the sandwich standard error is $\\sqrt{12/100} \\approx 0.346$."
+      solution: |
+        **(a)** $\hat\lambda = \bar x = 4$ and $I(\lambda) = 1/\lambda$, so
+        the model-based standard error is $\sqrt{\hat\lambda/n} = \sqrt{0.04} = 0.2$.
+
+        **(b)** For one count, $\ell' = x/\lambda - 1$ and
+        $\ell'' = -x/\lambda^2$. The sample estimates at $\hat\lambda = 4$ are
+
+        $$\hat A = \frac{\bar x}{\hat\lambda^2} = \frac{4}{16} = 0.25, \qquad \hat B = \frac{\text{empirical variance}}{\hat\lambda^2} = \frac{12}{16} = 0.75$$
+
+        The sandwich variance of $\sqrt n(\hat\lambda - \lambda^\star)$ is
+        $\hat B/\hat A^2 = 0.75/0.0625 = 12$, and the standard error is
+        $\sqrt{12/100} = 0.3464$, which is 0.346 to three decimal places.
+
+        The Poisson model forces the variance to equal the mean. These counts
+        have variance three times their mean, so the model-based standard
+        error is too small by a factor $\sqrt3 \approx 1.73$. The estimate
+        $\hat\lambda = \bar x$ still targets the true mean; only its reported
+        precision was wrong.
+    - title: "Decide which models give a normal limit at the square-root rate"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [asymptotic-normality, regularity, support]
+      problem: |
+        For each model, $\hat\theta_n$ is the maximum likelihood estimator
+        from a random sample of size $n$. For which models does
+        $\sqrt n(\hat\theta_n - \theta) \xrightarrow{d} N(0, 1/I(\theta))$ hold
+        with $0 < I(\theta) < \infty$? Select all that apply.
+      choices:
+        - '$N(\theta, 1)$, $\theta \in \mathbb{R}$.'
+        - '$\text{Uniform}(0, \theta)$, $\theta > 0$.'
+        - 'The Cauchy location model $f(x;\theta) = \big(\pi[1 + (x-\theta)^2]\big)^{-1}$.'
+        - 'The shifted exponential $f(x;\theta) = e^{-(x - \theta)}$ for $x > \theta$.'
+      correct: [A, C]
+      hint: "Check whether the support moves with $\\theta$."
+      answer: "A and C."
+      solution: |
+        - **A. Yes.** $\hat\theta = \bar X$ and $\sqrt n(\bar X - \theta) \sim N(0, 1)$ exactly, with $I = 1$.
+        - **B. No.** The support moves with $\theta$. $\hat\theta = X_{(n)}$ and $n(\theta - X_{(n)})$ has an exponential limit, so the $\sqrt n$-scaled error tends to 0.
+        - **C. Yes.** The support is $\mathbb{R}$ for every $\theta$, the density is smooth, and $I(\theta) = 1/2$. The likelihood can have several local maxima in small samples, but the global maximiser is consistent and $\sqrt n(\hat\theta - \theta) \xrightarrow{d} N(0, 2)$.
+        - **D. No.** $\hat\theta = X_{(1)}$, and $n(X_{(1)} - \theta)$ is exactly $\text{Exponential}(1)$ for every $n$, so the error is of order $1/n$ and $\sqrt n(\hat\theta - \theta) \xrightarrow{p} 0$.
+
+        Heavy tails do not break the theory; a moving support does.
+    - title: "Bound the chance that a wrong value wins the likelihood"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [consistency, kullback-leibler, normal]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. $N(\theta_0, 1)$ with $\theta_0 = 0$, and
+        consider the alternative $\theta_1 = 0.5$. Let
+        $D_n = \frac1n\sum_i \ln\big(f(X_i;\theta_1)/f(X_i;\theta_0)\big)$.
+
+        (a) Find $\mathbb{E}[D_n]$ and relate it to a Kullback-Leibler
+        divergence.
+
+        (b) Find $P(D_n \ge 0)$ exactly for $n = 25$, the probability that
+        $\theta_1$ has likelihood at least that of the truth.
+
+        Enter the probability from (b), to three decimal places.
+      numeric:
+        value: 0.1056
+        tolerance: 0.0005
+      hint: "Show that $D_n = \\theta_1\\bar X - \\theta_1^2/2$."
+      answer: "$\\mathbb{E}[D_n] = -\\theta_1^2/2 = -0.125 = -\\operatorname{KL}(f_{\\theta_0} \\,\\|\\, f_{\\theta_1})$, and $P(D_n \\ge 0) = P(\\bar X \\ge 0.25) = \\Phi(-1.25) \\approx 0.106$."
+      solution: |
+        **(a)** $\ln f(x;\theta_1) - \ln f(x;\theta_0) = -\frac12(x - \theta_1)^2 + \frac12 x^2 = \theta_1 x - \theta_1^2/2$,
+        so $D_n = \theta_1\bar X - \theta_1^2/2$. With $\mathbb{E}[\bar X] = 0$,
+        $\mathbb{E}[D_n] = -\theta_1^2/2 = -0.125$. For two unit-variance
+        normals, $\operatorname{KL}(f_{\theta_0} \,\|\, f_{\theta_1}) = (\theta_1 - \theta_0)^2/2 = 0.125$,
+        so $\mathbb{E}[D_n]$ is minus the divergence, as the consistency proof
+        uses.
+
+        **(b)** $D_n \ge 0$ exactly when $\bar X \ge \theta_1/2 = 0.25$. Since
+        $\bar X \sim N(0, 1/25)$,
+
+        $$P(D_n \ge 0) = P(5\bar X \ge 1.25) = 1 - \Phi(1.25) = \Phi(-1.25) = 0.1056$$
+
+        which is 0.106 to three decimal places.
+
+        In general $P(D_n \ge 0) = \Phi(-\sqrt n\,|\theta_1 - \theta_0|/2)$,
+        which tends to 0 as $n$ grows, and more slowly for alternatives close
+        to the truth. That is why a union over finitely many alternatives works
+        and a union over a continuum needs uniform control.
+    - title: "Show that a Cauchy stationary point can be a minimum"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [observed-information, cauchy, multiple-roots]
+      problem: |
+        For the Cauchy location model $f(x;\theta) = \big(\pi[1 + (x-\theta)^2]\big)^{-1}$,
+        the expected information is $I(\theta) = 1/2$ per observation.
+
+        (a) For the data $-3$, 0, 3, show that $\theta = 0$ solves the score
+        equation, compute the observed information there, and compare the
+        standard errors from observed and expected information. The global
+        maximiser is $\hat\theta = 0$.
+
+        (b) For the data $-3$ and 3, compute the observed information at
+        $\theta = 0$ and interpret its sign. Find all roots of the score
+        equation and the maximum likelihood estimates.
+      hint: "The observed information is $\\sum_i 2(1 - z_i^2)/(1 + z_i^2)^2$ with $z_i = x_i - \\theta$."
+      answer: |
+        (a) The observed information at 0 is $2 - 0.32 = 1.68$, giving standard error 0.772, against 0.816 from $nI = 1.5$. (b) At 0 the observed information is $-0.32 < 0$, so 0 is a local minimum. The score has roots $0$ and $\pm\sqrt 8 \approx \pm 2.828$, and the two maximum likelihood estimates are $\pm 2\sqrt2$.
+      solution: |
+        With $z = x - \theta$, $\ell'(\theta;x) = 2z/(1 + z^2)$ and
+        $-\ell''(\theta;x) = 2(1 - z^2)/(1 + z^2)^2$.
+
+        **(a)** At $\theta = 0$ the score is $2(-3)/10 + 0 + 2(3)/10 = 0$. The
+        observed information is
+
+        $$\frac{2(1 - 0)}{1} + 2 \times \frac{2(1 - 9)}{100} = 2 - 0.32 = 1.68$$
+
+        so the standard error is $1/\sqrt{1.68} = 0.772$. The expected
+        information is $nI = 3/2$, giving $1/\sqrt{1.5} = 0.816$. The two
+        differ because the observed information depends on how the data fall:
+        the outer points, with $|z| > 1$, reduce it.
+
+        **(b)** At $\theta = 0$, the observed information is
+        $2 \times 2(1 - 9)/100 = -0.32 < 0$, so $\ell$ curves upward there and
+        0 is a local minimum. The score is
+
+        $$\frac{2(-3 - \theta)}{1 + (3 + \theta)^2} + \frac{2(3 - \theta)}{1 + (3 - \theta)^2}$$
+
+        Clearing denominators, it is zero when
+        $(3 - \theta)(1 + (3 + \theta)^2) = (3 + \theta)(1 + (3 - \theta)^2)$.
+        Expanding, $(3 - \theta)(3 + \theta)\big[(3 + \theta) - (3 - \theta)\big] = 2\theta$,
+        that is, $2\theta(9 - \theta^2) = 2\theta$. So $\theta = 0$ or
+        $\theta^2 = 8$. The likelihood is symmetric about 0 and 0 is a minimum,
+        so the maxima are at $\hat\theta = \pm 2\sqrt2 \approx \pm 2.828$,
+        each with observed information about 1.78.
+
+        Solving the score equation is not enough in a model whose likelihood
+        can have several peaks, and the observed information can even be
+        negative at a root. Always check which root is the global maximum.
+    - title: "Solve the score equation for zero-truncated Poisson counts"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [score-equation, poisson, truncation]
+      problem: |
+        A survey records only households with at least one car, so each count
+        follows the zero-truncated Poisson mass function
+        $p(x;\lambda) = e^{-\lambda}\lambda^x/\big(x!\,(1 - e^{-\lambda})\big)$
+        for $x = 1, 2, \dots$. A sample of such counts has mean $\bar x = 2$.
+
+        (a) Show that the maximum likelihood estimate solves
+        $\bar x = \lambda/(1 - e^{-\lambda})$, and that this has a unique root
+        whenever $\bar x > 1$.
+
+        (b) Find the estimate for $\bar x = 2$.
+
+        Enter the estimate from (b), to three decimal places.
+      numeric:
+        value: 1.5936
+        tolerance: 0.0005
+      hint: "The function $\\lambda/(1 - e^{-\\lambda})$ is increasing, from 1 at $\\lambda \\to 0$."
+      answer: "The estimate solves $\\lambda = 2(1 - e^{-\\lambda})$, whose positive root is $\\hat\\lambda \\approx 1.594$, smaller than $\\bar x = 2$."
+      solution: |
+        **(a)** The log-likelihood is
+
+        $$\ell(\lambda) = -n\lambda + n\bar x\ln\lambda - n\ln(1 - e^{-\lambda}) + \text{const}$$
+
+        with score
+
+        $$\ell'(\lambda) = -n + \frac{n\bar x}{\lambda} - \frac{ne^{-\lambda}}{1 - e^{-\lambda}} = \frac{n\bar x}{\lambda} - \frac{n}{1 - e^{-\lambda}}$$
+
+        so the score is zero when $\bar x = m(\lambda) = \lambda/(1 - e^{-\lambda})$.
+        The mean of the truncated distribution is exactly $m(\lambda)$, so this
+        is the exponential-family equation "fitted mean equals sample mean".
+        $m$ is continuous and strictly increasing on $(0, \infty)$, with
+        $m(\lambda) \to 1$ as $\lambda \to 0$ and $m(\lambda) \to \infty$, so
+        for $\bar x > 1$ there is exactly one root. The model is an exponential
+        family in $\ln\lambda$ with $T = x$, so the root is the maximiser. If
+        every count is 1, $\bar x = 1$ and no estimate exists in $(0, \infty)$.
+
+        **(b)** Solve $\lambda = 2(1 - e^{-\lambda})$. Iterating
+        $\lambda \leftarrow 2(1 - e^{-\lambda})$ from $\lambda = 2$ gives 1.729,
+        1.645, 1.614, and so on, converging to 1.5936. Check:
+        $1.5936/(1 - e^{-1.5936}) = 1.5936/0.7968 = 2.000$.
+
+        Using $\bar x = 2$ as the estimate ignores the missing zeros and
+        overstates $\lambda$ by about a quarter.
+    - title: "Choose the variance of the total score for a Poisson sample"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [score-identity, fisher-information, poisson]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. Poisson($\lambda$). What is the variance
+        of the total score $\ell_n'(\lambda) = \sum_i \partial_\lambda \ln f(X_i;\lambda)$
+        at the true $\lambda$?
+      choices:
+        - '$1/\lambda$'
+        - '$n\lambda$'
+        - '$\lambda/n$'
+        - '$n/\lambda$'
+      correct: [D]
+      hint: "The score of one count is $X/\\lambda - 1$."
+      answer: "D. Each score $X_i/\\lambda - 1$ has variance $\\lambda/\\lambda^2 = 1/\\lambda$, and the $n$ independent scores add to $n/\\lambda$."
+      solution: |
+        $\partial_\lambda \ln f(x;\lambda) = x/\lambda - 1$, with mean 0 and
+        variance $\operatorname{Var}(X)/\lambda^2 = 1/\lambda = I(\lambda)$.
+        The total score is a sum of $n$ independent such terms, so its variance
+        is $nI(\lambda) = n/\lambda$.
+
+        Choice A is the information in one observation, and choice B is
+        $\operatorname{Var}(\sum_i X_i)$. Choice C is
+        $\operatorname{Var}(\hat\lambda) = \operatorname{Var}(\bar X) = \lambda/n$,
+        which equals $1/(nI(\lambda))$, the reciprocal of the right answer.
+    - title: "Prove that a moving support breaks the score identity"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [score-identity, support, rate-of-convergence]
+      problem: |
+        Let $X_1,\dots,X_n$ be i.i.d. from $f(x;\theta) = e^{-(x-\theta)}$ for
+        $x > \theta$, with $\theta \in \mathbb{R}$.
+
+        (a) Show that $\ell'(\theta;X) = 1$ with probability 1, so
+        $\mathbb{E}_\theta[\ell'] = 1 \ne 0$. Identify the step of the proof of
+        the score identity that fails, and show that the missing term accounts
+        for the difference.
+
+        (b) Prove that $\hat\theta = X_{(1)}$ and that $n(X_{(1)} - \theta)$
+        is exactly $\text{Exponential}(1)$.
+
+        (c) Compare the variance of the unbiased estimator
+        $X_{(1)} - 1/n$ with $1/(n\,\mathbb{E}[(\ell')^2])$, and explain why
+        the comparison is not a contradiction.
+      hint: "Differentiate $\\int_\\theta^\\infty f(x;\\theta)\\,dx = 1$ with Leibniz's rule, keeping the boundary term."
+      answer: |
+        $\ln f = -(x - \theta)$ on $x > \theta$, so the score is 1. Leibniz's rule gives $0 = -f(\theta;\theta) + \mathbb{E}[\ell'] = -1 + 1$: the boundary term is the missing $-1$. $X_{(1)} - \theta$ is exponential with rate $n$, so $X_{(1)} - 1/n$ has variance $1/n^2$, below $1/n$, because the information bound needs the score identity that fails here.
+      solution: |
+        **(a)** For $x > \theta$, $\ln f(x;\theta) = -(x - \theta)$, whose
+        derivative in $\theta$ is 1. Every observation exceeds $\theta$ with
+        probability 1, so $\ell' = 1$ almost surely and $\mathbb{E}[\ell'] = 1$.
+
+        The score identity comes from differentiating $\int f(x;\theta)\,dx = 1$
+        and moving the derivative inside. Here the lower limit is $\theta$, and
+        Leibniz's rule gives
+
+        $$0 = \frac{d}{d\theta}\int_\theta^\infty f(x;\theta)\,dx = -f(\theta;\theta) + \int_\theta^\infty \partial_\theta f(x;\theta)\,dx = -1 + \mathbb{E}_\theta[\ell']$$
+
+        using $f(\theta;\theta) = 1$ and $\partial_\theta f = f\,\ell'$. The
+        interchange that ignores the moving limit drops the boundary term
+        $-f(\theta;\theta) = -1$, and that term is exactly the gap between the
+        true $\mathbb{E}[\ell'] = 1$ and the claimed 0.
+
+        **(b)** $L(\theta) = \exp\big(-\sum_i x_i + n\theta\big)$ for
+        $\theta < x_{(1)}$ and 0 for $\theta \ge x_{(1)}$, because the density is
+        positive only for $x > \theta$. $L$ increases in $\theta$ up to
+        $x_{(1)}$. With the open support the supremum is approached as
+        $\theta \uparrow x_{(1)}$; taking the closed version $x \ge \theta$,
+        which changes the density on a null set, the maximum is attained and
+        $\hat\theta = X_{(1)}$. For $t \ge 0$,
+
+        $$P\big(n(X_{(1)} - \theta) > t\big) = P\left(X_i > \theta + \frac tn \text{ for all } i\right) = \left(e^{-t/n}\right)^n = e^{-t}$$
+
+        so $n(X_{(1)} - \theta) \sim \text{Exponential}(1)$ exactly.
+
+        **(c)** By (b), $\mathbb{E}[X_{(1)}] = \theta + 1/n$ and
+        $\operatorname{Var}(X_{(1)}) = 1/n^2$, so $X_{(1)} - 1/n$ is unbiased
+        with variance $1/n^2$. Also $\mathbb{E}[(\ell')^2] = 1$, so
+        $1/(n\,\mathbb{E}[(\ell')^2]) = 1/n$, which is larger than $1/n^2$ for
+        every $n \ge 2$.
+
+        No contradiction arises, because the information bound and the
+        $\sqrt n$ theory both rest on $\mathbb{E}[\ell'] = 0$, which fails.
+        When the support moves with $\theta$, the edge of the data carries
+        information at rate $n$, faster than any regular model allows.
+    - title: "Judge four claims about the many-small-groups problem"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [neyman-scott, consistency, incidental-parameters]
+      problem: |
+        Let $X_{ij} \sim N(\mu_i, \sigma^2)$ independently for groups
+        $i = 1,\dots,n$ and replicates $j = 1,\dots,m$, with every $\mu_i$
+        unknown. Let $\hat\sigma^2$ be the joint maximum likelihood estimator.
+        Which of the following statements are true as $n \to \infty$? Select
+        all that apply.
+      choices:
+        - 'With $m = 2$, $\hat\sigma^2 \xrightarrow{p} \sigma^2/2$.'
+        - 'With $m = 2$, $2\hat\sigma^2$ is a consistent estimator of $\sigma^2$.'
+        - 'With $m = 2$ fixed, each $\hat\mu_i$ is a consistent estimator of $\mu_i$.'
+        - 'If $m$ also grows without bound, $\hat\sigma^2$ becomes consistent.'
+      correct: [A, B, D]
+      hint: "The joint estimator converges to $(m - 1)\\sigma^2/m$."
+      answer: "A, B, and D."
+      solution: |
+        The joint estimator is
+        $\hat\sigma^2 = \frac{1}{nm}\sum_{i,j}(X_{ij} - \bar X_i)^2$, with
+        $\hat\mu_i = \bar X_i$, and it converges in probability to
+        $(m - 1)\sigma^2/m$.
+
+        - **A. True.** With $m = 2$ the limit is $\sigma^2/2$, the Neyman-Scott result.
+        - **B. True.** $2\hat\sigma^2 \xrightarrow{p} \sigma^2$ by the continuous mapping theorem.
+        - **C. False.** $\hat\mu_i = (X_{i1} + X_{i2})/2$ has variance $\sigma^2/2$ whatever $n$ is. Adding groups adds no data about $\mu_i$.
+        - **D. True.** $\mathbb{E}[\hat\sigma^2] = (m-1)\sigma^2/m \to \sigma^2$, and $\operatorname{Var}(\hat\sigma^2) = 2(m-1)\sigma^4/(nm^2) \to 0$, so $\hat\sigma^2 \xrightarrow{p} \sigma^2$ by Chebyshev's inequality.
+
+        The failure comes from the ratio of parameters to observations. When
+        each nuisance parameter is estimated from a growing number of
+        observations, the bias it introduces vanishes.
+school:
+  classwork:
+    - title: "Find the best candidate for a spinner's red probability from a table"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [likelihood-table, proportion]
+      problem: |
+        A spinner lands on red with an unknown probability $p$. You spin it 8
+        times, and it lands on red twice. The spins are independent.
+
+        (a) Write the probability of your particular sequence of spins as a
+        function of $p$.
+
+        (b) Evaluate it for the candidates $p = 0.1$, $0.2$, $0.25$, $0.3$,
+        $0.4$, and $0.5$, and say which candidate is best.
+
+        (c) Compare your answer with the proportion of red spins.
+      answer: |
+        $L(p) = p^2(1-p)^6$. Among the candidates, $p = 0.25$ gives the largest value, about 0.01112, and $0.25 = 2/8$ is the proportion of red spins.
+      solution: |
+        **(a)** Each red spin has probability $p$ and each other spin has
+        probability $1 - p$. The spins are independent, so the probability of
+        a sequence with 2 reds and 6 others, in whatever order, is
+
+        $$L(p) = p^2(1-p)^6$$
+
+        **(b)** The following table gives $L(p)$ for each candidate, to four
+        significant figures:
+
+        | Candidate $p$ | $L(p) = p^2(1-p)^6$ |
+        |---|---|
+        | 0.1 | 0.005314 |
+        | 0.2 | 0.01049 |
+        | 0.25 | 0.01112 |
+        | 0.3 | 0.01059 |
+        | 0.4 | 0.007465 |
+        | 0.5 | 0.003906 |
+
+        The largest value is at $p = 0.25$.
+
+        **(c)** The proportion of red spins is $2/8 = 0.25$, the same value.
+        The formula $\hat p = x/n$ gives the peak exactly, so the table and the
+        formula agree.
+
+        The values in the table do not add up to 1, and they are not the
+        probabilities of the candidates. They only rank the candidates by how
+        well each one explains the spins you saw.
+    - title: "Derive the germination rate by calculus and check that it is a maximum"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [log-likelihood, proportion, second-derivative]
+      problem: |
+        A gardener plants 50 seeds, and 42 of them germinate. Each seed
+        germinates independently with the same probability $p$.
+
+        (a) Write the log-likelihood $\ell(p)$ and find $\hat p$ by setting
+        $\ell'(p) = 0$.
+
+        (b) Compute $\ell''(\hat p)$ and use its sign to confirm that
+        $\hat p$ is a maximum.
+
+        (c) Using $\hat p$, estimate the probability that the next two seeds
+        both germinate.
+      answer: |
+        $\hat p = 42/50 = 0.84$. The second derivative at $\hat p$ is about $-372.0$, which is negative, so $\hat p$ is a maximum. The estimated probability that two seeds both germinate is $0.84^2 = 0.7056$.
+      solution: |
+        **(a)** With $x = 42$ and $n = 50$, $L(p) = p^{42}(1-p)^{8}$, so
+
+        $$\ell(p) = 42\ln p + 8\ln(1-p)$$
+
+        $$\ell'(p) = \frac{42}{p} - \frac{8}{1-p}$$
+
+        Setting $\ell'(p) = 0$ gives $42(1-p) = 8p$, so $42 = 50p$ and
+        $\hat p = 42/50 = 0.84$.
+
+        **(b)** Differentiating again,
+
+        $$\ell''(p) = -\frac{42}{p^2} - \frac{8}{(1-p)^2}$$
+
+        At $p = 0.84$, this is $-42/0.7056 - 8/0.0256 = -59.52 - 312.5 = -372.0$.
+        It is negative, so the graph of $\ell$ bends downward there and
+        $\hat p = 0.84$ is a maximum. Both terms are negative for every $p$
+        between 0 and 1, so $\hat p$ is the only peak.
+
+        **(c)** The seeds are independent, so the probability that two seeds
+        both germinate is $p^2$. Using the estimate, this is
+        $0.84^2 = 0.7056$, about 71%.
+
+        Part (c) squares the exact value 0.84. If you first rounded the
+        estimate to 0.8, you would get 0.64, a large shift from a small
+        rounding.
+    - title: "Estimate a call rate from a frequency table and check the fit"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [poisson, frequency-table, log-likelihood]
+      problem: |
+        A help desk records the number of calls in each of 30 one-minute
+        intervals. The following table gives the counts:
+
+        | Calls in a minute | 0 | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|---|
+        | Number of minutes | 6 | 10 | 8 | 4 | 2 |
+
+        Model the count in each minute as Poisson with mean $\lambda$, the
+        minutes independent.
+
+        (a) Write the log-likelihood for $n$ counts $x_1, \dots, x_n$, and
+        show that it is largest at $\hat\lambda = \bar x$.
+
+        (b) Compute $\hat\lambda$ for these data.
+
+        (c) Under the fitted model, how many of the 30 minutes would you
+        expect to have no calls? Compare this with the table.
+      answer: |
+        $\hat\lambda = \bar x = 46/30 \approx 1.533$ calls a minute. The fitted model expects $30e^{-1.533} \approx 6.5$ minutes with no calls, close to the 6 observed.
+      solution: |
+        **(a)** A Poisson count has probability
+        $P(X = x) = e^{-\lambda}\lambda^x/x!$. For independent counts, the
+        likelihood is the product, and its logarithm is
+
+        $$\ell(\lambda) = -n\lambda + \Big(\sum_i x_i\Big)\ln\lambda - \sum_i \ln(x_i!)$$
+
+        The last term does not involve $\lambda$. Differentiating,
+
+        $$\ell'(\lambda) = -n + \frac{\sum_i x_i}{\lambda}$$
+
+        which is zero at $\lambda = \sum_i x_i/n = \bar x$. The second
+        derivative, $-\sum_i x_i/\lambda^2$, is negative when the total is
+        positive, so this is a maximum.
+
+        **(b)** The total number of calls is
+
+        $$0 \times 6 + 1 \times 10 + 2 \times 8 + 3 \times 4 + 4 \times 2 = 0 + 10 + 16 + 12 + 8 = 46$$
+
+        over 30 minutes, so $\hat\lambda = 46/30 \approx 1.533$.
+
+        **(c)** Under the model, $P(X = 0) = e^{-\lambda}$, and with the
+        estimate this is $e^{-1.533} \approx 0.2158$. Over 30 minutes you
+        would expect $30 \times 0.2158 \approx 6.5$ minutes with no calls,
+        against 6 observed.
+
+        A common slip is to average the column headings 0 to 4, which gives 2.
+        Each heading must be weighted by the number of minutes it occurred.
+  homework:
+    - title: "Choose the maximum likelihood estimate of a success probability"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [proportion, common-mistakes]
+      problem: |
+        An archer shoots 25 arrows, and 9 of them hit the centre ring. The
+        shots are independent with the same probability $p$ of a hit. What is
+        the maximum likelihood estimate of $p$?
+      choices:
+        - '$9$'
+        - '$0.64$'
+        - '$0.36$'
+        - '$0.5625$'
+      correct: [C]
+      hint: "The estimate of a proportion divides the number of successes by the number of trials."
+      answer: "C. $\\hat p = 9/25 = 0.36$."
+      solution: |
+        With $x = 9$ hits out of $n = 25$ shots, $\hat p = x/n = 9/25 = 0.36$.
+
+        Each other choice comes from a common slip:
+
+        - **A.** 9 is the count $x$, not a probability. It forgets to divide by $n$.
+        - **B.** $0.64 = 16/25$ is the proportion of misses, the estimate of $1 - p$.
+        - **D.** $0.5625 = 9/16$ divides hits by misses, which is the odds of a hit, not its probability.
+    - title: "Estimate typing errors per page with a Poisson model"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [poisson, sample-mean]
+      problem: |
+        A proofreader counts the typing errors on 8 pages of a report and gets
+        2, 0, 3, 1, 1, 4, 0, and 2. Model the count on each page as Poisson
+        with mean $\lambda$, independent across pages. Find the maximum
+        likelihood estimate of $\lambda$, to three decimal places.
+      numeric:
+        value: 1.625
+        tolerance: 0.0005
+      hint: "The maximum likelihood estimate of a Poisson mean is the average count."
+      answer: "$\\hat\\lambda = 13/8 = 1.625$ errors a page."
+      solution: |
+        The counts sum to $2 + 0 + 3 + 1 + 1 + 4 + 0 + 2 = 13$ over 8 pages,
+        so
+
+        $$\hat\lambda = \bar x = \frac{13}{8} = 1.625$$
+
+        The pages with no errors still count: they belong in the 8 in the
+        denominator. Dropping them would give $13/6 \approx 2.167$, which
+        overstates the error rate.
+    - title: "Find the error in reading a likelihood as a probability"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [likelihood-interpretation, common-mistakes]
+      problem: |
+        A coin shows 7 heads in 10 flips. A student computes
+        $L(0.7) = 0.7^7 \times 0.3^3 \approx 0.00222$ and
+        $L(0.6) = 0.6^7 \times 0.4^3 \approx 0.00179$, and then writes:
+
+        "So the probability that the coin has $p = 0.7$ is 0.00222, and the
+        probability that it has $p = 0.6$ is 0.00179."
+
+        Explain what is wrong with this statement, and write a correct
+        sentence that uses the two numbers.
+      hint: "Ask what is held fixed and what varies when you compute $L(p)$."
+      answer: |
+        $L(p)$ is the probability of the observed flips when the coin's probability is $p$, not the probability of $p$. A correct reading is that the observed flips are about $0.00222/0.00179 \approx 1.24$ times as probable under $p = 0.7$ as under $p = 0.6$.
+      solution: |
+        The number $L(0.7) = 0.00222$ answers this question: if the coin's
+        probability of heads were 0.7, how probable would this exact sequence
+        of flips be? The data vary in that question and $p$ is fixed. It is a
+        probability of the data, not of $p$.
+
+        One check shows the student's reading cannot be right. If the values
+        of $L(p)$ were probabilities of the candidates, they would add up to 1
+        over the candidates. The two values here add up to about 0.004, and
+        the nine candidates 0.1, 0.2, $\dots$, 0.9 together add up to only
+        about 0.0076. The total also changes if you choose a different list of
+        candidates, which a genuine probability distribution over $p$ could
+        not do.
+
+        A correct statement compares the two values. Their ratio is
+        $0.00222/0.00179 \approx 1.24$, so the observed flips are about 1.24
+        times as probable under $p = 0.7$ as under $p = 0.6$. That makes 0.7
+        the better candidate of the two, and says nothing about how probable
+        either value is.
+    - title: "Pool two batches from one machine into a single estimate"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [proportion, pooled-likelihood, common-mistakes]
+      problem: |
+        One machine makes two batches of bolts with the same defect
+        probability $p$. An inspector tests 30 bolts from the first batch and
+        finds 3 defective, and tests 20 bolts from the second batch and finds
+        4 defective. All bolts are independent.
+
+        Write one likelihood for all 50 bolts, and find the maximum likelihood
+        estimate of $p$, to two decimal places.
+      numeric:
+        value: 0.14
+        tolerance: 0.005
+      hint: "Multiply the two batch likelihoods together and collect the powers of $p$ and $1-p$."
+      answer: "$L(p) = p^7(1-p)^{43}$, so $\\hat p = 7/50 = 0.14$. The average of the two batch proportions, 0.15, is not the estimate."
+      solution: |
+        The first batch contributes $p^3(1-p)^{27}$ and the second contributes
+        $p^4(1-p)^{16}$. The bolts are independent, so the likelihood for all
+        50 is the product:
+
+        $$L(p) = p^3(1-p)^{27} \times p^4(1-p)^{16} = p^7(1-p)^{43}$$
+
+        This has the form $p^x(1-p)^{n-x}$ with $x = 7$ and $n = 50$, so
+        $\hat p = 7/50 = 0.14$.
+
+        The batch proportions are $3/30 = 0.10$ and $4/20 = 0.20$. Their plain
+        average is 0.15, which gives the 20-bolt batch as much weight as the
+        30-bolt batch. The maximum likelihood estimate weights each batch by
+        its size: $(30 \times 0.10 + 20 \times 0.20)/50 = 7/50 = 0.14$.
+    - title: "Show that the counting factor does not change the comparison"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [binomial-coefficient, likelihood-ratio]
+      problem: |
+        In 12 independent trials, 3 are successes. Let
+        $L(p) = p^3(1-p)^9$ and let $B(p) = \binom{12}{3}p^3(1-p)^9$ be the
+        binomial probability of 3 successes.
+
+        (a) Compute the ratio $L(0.25)/L(0.5)$.
+
+        (b) Compute $B(0.25)/B(0.5)$ and explain why it equals the answer to
+        (a).
+
+        Enter the ratio from (a), to two decimal places.
+      numeric:
+        value: 4.81
+        tolerance: 0.005
+      hint: "Write $0.25 = 1/4$ and $0.5 = 1/2$, and simplify the ratio before you compute it."
+      answer: |
+        Both ratios are $3^9/2^{12} = 19683/4096 \approx 4.81$. The factor $\binom{12}{3} = 220$ appears on the top and the bottom and cancels.
+      solution: |
+        **(a)** Using fractions,
+
+        $$\frac{L(1/4)}{L(1/2)} = \frac{(1/4)^3(3/4)^9}{(1/2)^{12}} = \frac{3^9/4^{12}}{1/2^{12}} = \frac{3^9}{2^{12}} = \frac{19683}{4096} \approx 4.805$$
+
+        which is 4.81 to two decimal places. As a check,
+        $L(0.25) \approx 0.001173$ and $L(0.5) \approx 0.0002441$.
+
+        **(b)** $B(p) = 220\,L(p)$ for every $p$, because
+        $\binom{12}{3} = 220$. In the ratio $B(0.25)/B(0.5)$ the 220 appears on
+        the top and the bottom, so it cancels and the ratio is again 4.81.
+        Directly, $B(0.25) \approx 0.2581$ and $B(0.5) \approx 0.05371$, whose
+        ratio is 4.805.
+
+        Multiplying a function by a positive constant stretches its graph
+        without moving its peak, so $L$ and $B$ rank every pair of candidates
+        the same way and have the same maximum at $p = 3/12 = 0.25$.
+  practice:
+    - title: "Choose the Poisson estimate from six hourly counts"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [poisson, sample-mean]
+      problem: |
+        A bakery counts the customers who arrive in each of six hours: 2, 6,
+        3, 5, 4, and 4. The counts are modelled as independent Poisson with
+        mean $\lambda$. What is the maximum likelihood estimate of $\lambda$?
+      choices:
+        - '$24$'
+        - '$4$'
+        - '$6$'
+        - '$4.8$'
+      correct: [B]
+      hint: "Add the counts, then divide by the number of hours."
+      answer: "B. $\\hat\\lambda = 24/6 = 4$ customers an hour."
+      solution: |
+        The counts sum to $2 + 6 + 3 + 5 + 4 + 4 = 24$ over $n = 6$ hours, so
+        $\hat\lambda = \bar x = 24/6 = 4$.
+
+        The other choices come from slips:
+
+        - **A.** 24 is the total, not the average.
+        - **C.** 6 is the number of hours, and also the largest count.
+        - **D.** $24/5 = 4.8$ divides by $n - 1$, a habit carried over from the sample variance. The Poisson estimate divides by $n$.
+    - title: "Estimate the share of voters who support a proposal"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [proportion]
+      problem: |
+        In a random sample of 120 voters, 78 support a proposal. Treating the
+        voters as independent trials with the same probability $p$ of support,
+        find the maximum likelihood estimate of $p$, to three decimal places.
+      numeric:
+        value: 0.65
+        tolerance: 0.0005
+      hint: "Divide the number who support it by the number asked."
+      answer: "$\\hat p = 78/120 = 0.650$."
+      solution: |
+        Here $x = 78$ and $n = 120$, so
+
+        $$\hat p = \frac{x}{n} = \frac{78}{120} = 0.650$$
+
+        The estimate says that, among all values of $p$, 0.65 makes 78
+        supporters out of 120 the most probable outcome.
+    - title: "Recover the number of heads from a likelihood table"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [likelihood-table, data-interpretation]
+      problem: |
+        A student flips a coin 10 times but loses the record of the flips.
+        Only the following table survives, giving the probability of the
+        student's sequence, $p^x(1-p)^{10-x}$, for six candidate values of
+        $p$:
+
+        | Candidate $p$ | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 |
+        |---|---|---|---|---|---|---|
+        | $p^x(1-p)^{10-x}$ | 0.000478 | 0.001678 | 0.002224 | 0.001792 | 0.000977 | 0.000354 |
+
+        (a) Which candidate is best?
+
+        (b) Find $x$, the number of heads, and check your answer against one
+        entry of the table.
+      hint: "Use the fact that the likelihood of $x$ heads in $n$ flips peaks at $x/n$."
+      answer: |
+        The best candidate is $p = 0.3$. The count is $x = 3$, and $0.1^3 \times 0.9^7 \approx 0.000478$ matches the entry at $p = 0.1$.
+      solution: |
+        **(a)** The largest entry is 0.002224, at $p = 0.3$.
+
+        **(b)** The likelihood $p^x(1-p)^{10-x}$ has its peak at $x/10$. The
+        candidates are spaced 0.1 apart, and $x/10$ is itself one of the
+        multiples of 0.1, so the peak at 0.3 means $x/10 = 0.3$ and $x = 3$.
+
+        Check the count against the entry at $p = 0.1$: with $x = 3$,
+        $0.1^3 \times 0.9^7 = 0.001 \times 0.4783 = 0.000478$, which matches.
+        The entry at $p = 0.5$ is no check at all, because
+        $0.5^x \times 0.5^{10-x} = 0.5^{10} = 0.000977$ for every $x$.
+
+        With $x = 2$ or $x = 4$, the table would peak at 0.2 or 0.4. The
+        spacing of the candidates is what lets you read $x$ off the peak here.
+    - title: "Judge four statements about the likelihood of a proportion"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [likelihood-interpretation, log-likelihood, proportion]
+      problem: |
+        In $n$ independent trials with success probability $p$, you observe $x$
+        successes, and $L(p) = p^x(1-p)^{n-x}$. Which of the following
+        statements are true? Select all that apply.
+      choices:
+        - 'The values of $L(p)$ over all candidates $p$ add up to 1.'
+        - 'Two sequences with the same $n$ and $x$, in a different order, give the same estimate $\hat p$.'
+        - 'The value of $p$ that maximises $\ln L(p)$ also maximises $L(p)$.'
+        - 'Multiplying $L(p)$ by $\binom{n}{x}$ moves the value of $p$ at which it is largest.'
+      correct: [B, C]
+      hint: "Ask which quantities $L(p)$ depends on, and what an increasing function does to a peak."
+      answer: "B and C."
+      solution: |
+        - **A. False.** $L(p)$ is a probability of the data for each fixed $p$, not a distribution over $p$. For $n = 1$ and $x = 1$, $L(p) = p$, and the candidates 0.5, 0.6, and 0.7 alone give $0.5 + 0.6 + 0.7 = 1.8$.
+        - **B. True.** $L(p)$ depends on the flips only through $n$ and $x$, so any order gives the same function and the same peak, $\hat p = x/n$.
+        - **C. True.** The logarithm is increasing, so $\ln L(p)$ is largest exactly where $L(p)$ is.
+        - **D. False.** $\binom{n}{x}$ is a positive constant that does not involve $p$. Multiplying by it stretches the graph upward without moving the peak.
+    - title: "Find the largest value a likelihood can take"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [maximisation, second-derivative]
+      problem: |
+        Let $L(p) = p^3(1-p)^2$ for $0 < p < 1$. Find the maximum value of
+        $L(p)$ over this interval, to four decimal places.
+      numeric:
+        value: 0.03456
+        tolerance: 0.00005
+      hint: "Find where $\\ln L(p)$ has zero derivative, then substitute that $p$ back into $L(p)$."
+      answer: "The maximum is at $p = 3/5$, and $L(3/5) = 108/3125 = 0.0346$."
+      solution: |
+        Take logarithms: $\ln L(p) = 3\ln p + 2\ln(1-p)$. Its derivative is
+
+        $$\frac{3}{p} - \frac{2}{1-p}$$
+
+        which is zero when $3(1-p) = 2p$, so $p = 3/5$. The derivative is
+        positive for $p < 3/5$ and negative for $p > 3/5$, so this is the
+        maximum.
+
+        Substituting,
+
+        $$L\!\left(\tfrac35\right) = \left(\tfrac35\right)^3\left(\tfrac25\right)^2 = \frac{27}{125} \times \frac{4}{25} = \frac{108}{3125} = 0.03456$$
+
+        which is 0.0346 to four decimal places.
+
+        The question asks for the maximum value, $L(\hat p)$, not the point
+        $\hat p = 0.6$ where it happens. Reading a question for which of the
+        two it wants is half the work.
+    - title: "Derive a free-throw rate and measure how sharply the peak bends"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [log-likelihood, second-derivative, proportion]
+      problem: |
+        A basketball player makes 18 of 24 free throws. Treat the throws as
+        independent with the same probability $p$ of success.
+
+        (a) Write $\ell(p)$ and $\ell'(p)$, and solve $\ell'(p) = 0$.
+
+        (b) Compute $\ell''(\hat p)$.
+
+        (c) A second player makes 180 of 240 throws. Without redoing the
+        algebra, find this player's $\hat p$ and $\ell''(\hat p)$, and say
+        what the comparison shows.
+      hint: "For (c), notice that $x$ and $n$ are both multiplied by 10."
+      answer: |
+        $\hat p = 18/24 = 0.75$ and $\ell''(0.75) = -128$. The second player also has $\hat p = 0.75$, with $\ell''(0.75) = -1280$: the peak is ten times as sharp, so the second estimate is better pinned down.
+      solution: |
+        **(a)** $\ell(p) = 18\ln p + 6\ln(1-p)$ and
+
+        $$\ell'(p) = \frac{18}{p} - \frac{6}{1-p}$$
+
+        Setting this to zero gives $18(1-p) = 6p$, so $18 = 24p$ and
+        $\hat p = 0.75$.
+
+        **(b)** $\ell''(p) = -18/p^2 - 6/(1-p)^2$. At $p = 0.75$,
+        $\ell''(0.75) = -18/0.5625 - 6/0.0625 = -32 - 96 = -128$.
+
+        **(c)** For the second player, $\ell(p) = 180\ln p + 60\ln(1-p)$, which is 10 times the
+        first log-likelihood. Multiplying by 10 does not move the peak, so
+        $\hat p = 0.75$ again. The second derivative is also 10 times as
+        large: $\ell''(0.75) = -1280$.
+
+        Both players have the same estimate, but the second log-likelihood
+        falls away from its peak ten times as fast. A sharper peak means
+        nearby values of $p$ explain the data much worse, so the larger sample
+        pins $p$ down more tightly.
+    - title: "Estimate the daily accident rate from a frequency table"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [poisson, frequency-table]
+      problem: |
+        A city records the number of road accidents each day for 50 days. The
+        following table gives the counts:
+
+        | Accidents in a day | 0 | 1 | 2 | 3 |
+        |---|---|---|---|---|
+        | Number of days | 20 | 18 | 8 | 4 |
+
+        With a Poisson model for the daily count, what is the maximum
+        likelihood estimate of the mean number of accidents a day?
+      choices:
+        - '$1.5$'
+        - '$11.5$'
+        - '$12.5$'
+        - '$0.92$'
+      correct: [D]
+      hint: "Weight each number of accidents by the number of days on which it happened."
+      answer: "D. $\\hat\\lambda = 46/50 = 0.92$."
+      solution: |
+        The total number of accidents is
+
+        $$0 \times 20 + 1 \times 18 + 2 \times 8 + 3 \times 4 = 0 + 18 + 16 + 12 = 46$$
+
+        over 50 days, so $\hat\lambda = \bar x = 46/50 = 0.92$.
+
+        The distractors are the usual table slips:
+
+        - **A.** $1.5$ averages the headings 0, 1, 2, and 3 without weights.
+        - **B.** $11.5 = 46/4$ divides the total by the number of columns.
+        - **C.** $12.5 = 50/4$ averages the number of days in each column.
+    - title: "Explain what happens when every flip lands heads"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [boundary, maximisation, small-samples]
+      problem: |
+        A coin is flipped 5 times and lands heads every time.
+
+        (a) Write $L(p)$ and find the value of $p$ in $[0, 1]$ that maximises
+        it.
+
+        (b) Show that $\ell'(p) = 0$ has no solution with $0 < p < 1$, and
+        explain how you still found the maximum.
+
+        (c) Is $\hat p$ a sensible estimate here? Say what it claims about the
+        coin.
+      hint: "With no tails, $L(p) = p^5$. Sketch it on $[0, 1]$."
+      answer: |
+        $L(p) = p^5$ is increasing on $[0, 1]$, so $\hat p = 1 = 5/5$. The derivative $\ell'(p) = 5/p$ is never 0; the maximum sits at the end of the interval. The estimate claims the coin never lands tails, which five flips cannot support.
+      solution: |
+        **(a)** With $x = 5$ and $n = 5$, $L(p) = p^5(1-p)^0 = p^5$. It
+        increases as $p$ increases, so on $[0, 1]$ its largest value is at
+        $p = 1$. The formula $x/n = 5/5 = 1$ agrees.
+
+        **(b)** $\ell(p) = 5\ln p$, so $\ell'(p) = 5/p$, which is positive for
+        every $p > 0$ and never zero. Setting a derivative to zero finds a peak
+        only when the peak is inside the interval. Here the function climbs all
+        the way to the end, so the maximum is at the endpoint $p = 1$, found by
+        looking at where $L$ increases.
+
+        **(c)** $\hat p = 1$ says that tails is impossible. Five heads in a row
+        happen with probability $0.5^5 = 1/32 \approx 0.031$ even for a fair
+        coin, so the data are far from proof that tails never comes up. The
+        estimate is the best single value for these flips, but with $n = 5$ it
+        is poorly pinned down. The same thing happens with 0 heads, which gives
+        $\hat p = 0$.
+    - title: "Estimate the red balls in an urn drawn without replacement"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [discrete-parameter, combinations, likelihood-ratio]
+      problem: |
+        An urn holds 10 balls, of which $r$ are red and the rest white, with
+        $r$ unknown. You draw 4 balls at random without replacement and get 3
+        red and 1 white.
+
+        (a) Write the probability of this outcome as a function of $r$.
+
+        (b) Find the whole number $r$ that makes this outcome most probable.
+
+        Enter the value of $r$ from (b).
+      numeric:
+        value: 8
+        tolerance: 0
+      hint: "The probability is $\\binom{r}{3}\\binom{10-r}{1}/\\binom{10}{4}$; tabulate it for $r = 3, \\dots, 9$."
+      answer: "$\\hat r = 8$. The probability is proportional to $\\binom{r}{3}(10-r)$, which takes its largest value, 112, at $r = 8$."
+      solution: |
+        **(a)** Choosing 3 of the $r$ red balls and 1 of the $10 - r$ white
+        balls, out of $\binom{10}{4} = 210$ equally likely draws,
+
+        $$P(r) = \frac{\binom{r}{3}\binom{10-r}{1}}{210}$$
+
+        This is zero unless $3 \le r \le 9$.
+
+        **(b)** The denominator is the same for every $r$, so compare the
+        numerators $\binom{r}{3}(10 - r)$:
+
+        | $r$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+        |---|---|---|---|---|---|---|---|
+        | $\binom{r}{3}(10-r)$ | 7 | 24 | 50 | 80 | 105 | 112 | 84 |
+
+        The largest is 112, at $r = 8$, so $\hat r = 8$.
+
+        The sample proportion $3/4$ suggests $r = 7.5$, which is not allowed,
+        and rounding gives no way to choose between 7 and 8. The table
+        decides. Drawing with replacement would change the answer: then the
+        probability is proportional to $(r/10)^3(1 - r/10)$, which is 0.1029
+        at $r = 7$ and 0.1024 at $r = 8$, so $\hat r = 7$. How the data were
+        collected is part of the likelihood.
+    - title: "Find the error in choosing between roots of the score"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [maximisation, common-mistakes]
+      problem: |
+        For 7 heads in 10 flips, a student differentiates
+        $L(p) = p^7(1-p)^3$ without taking logarithms and gets
+
+        $$L'(p) = 7p^6(1-p)^3 - 3p^7(1-p)^2 = p^6(1-p)^2(7 - 10p)$$
+
+        The student then writes: "$L'(p) = 0$ at $p = 0$, $p = 1$, and
+        $p = 0.7$. The first root is $p = 0$, so the maximum likelihood
+        estimate is $\hat p = 0$."
+
+        Find the error, and give the correct estimate.
+      hint: "Evaluate $L$ at each root."
+      answer: |
+        Not every root of $L'(p) = 0$ is a maximum. $L(0) = L(1) = 0$, the smallest value $L$ can take, while $L(0.7) \approx 0.00222 > 0$. The estimate is $\hat p = 0.7$.
+      solution: |
+        The factorisation is right, and the three roots are right. The error
+        is in the choice: a zero derivative marks a flat point, which can be a
+        maximum, a minimum, or neither, and the order in which roots are
+        listed means nothing.
+
+        Evaluate $L$ at each root:
+
+        - $L(0) = 0$ and $L(1) = 0$. These are the smallest values a probability can take, so they are minima.
+        - $L(0.7) = 0.7^7 \times 0.3^3 \approx 0.0824 \times 0.027 \approx 0.00222$, which is positive.
+
+        The sign of $L'$ confirms it: for $0 < p < 0.7$, the factor $7 - 10p$
+        is positive, so $L$ increases, and for $0.7 < p < 1$ it is negative,
+        so $L$ decreases. The peak is at $\hat p = 0.7$.
+
+        Taking logarithms first avoids the trap. $\ell'(p) = 7/p - 3/(1-p)$ is
+        defined only for $0 < p < 1$, and its one root there is 0.7.
+    - title: "Estimate the weekly call rate from a total"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [poisson, sample-mean]
+      problem: |
+        A helpline receives a total of 90 calls over 12 Mondays. The number of
+        calls on a Monday is modelled as Poisson with mean $\lambda$,
+        independent across Mondays. Find the maximum likelihood estimate of
+        $\lambda$, to one decimal place.
+      numeric:
+        value: 7.5
+        tolerance: 0.05
+      hint: "You need only the total and the number of Mondays."
+      answer: "$\\hat\\lambda = 90/12 = 7.5$ calls a Monday."
+      solution: |
+        The Poisson estimate is the average count, and the average needs only
+        the total and the number of counts:
+
+        $$\hat\lambda = \bar x = \frac{90}{12} = 7.5$$
+
+        You do not need the 12 separate counts. The Poisson likelihood depends
+        on the data only through their total, so any 12 counts adding up to 90
+        give the same estimate.
+    - title: "Pick the correct meaning of an estimated defect rate"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [likelihood-interpretation]
+      problem: |
+        A factory tests 40 items and finds 6 defective, so the maximum
+        likelihood estimate of the defect probability is $\hat p = 0.15$.
+        Which statement describes this estimate correctly?
+      choices:
+        - 'Among all values of $p$, the value 0.15 makes 6 defectives out of 40 the most probable outcome.'
+        - 'There is a 15% probability that the true defect rate equals 0.15.'
+        - 'Exactly 15% of all the items the factory makes are defective.'
+        - 'There is an 85% probability that the estimate 0.15 is correct.'
+      correct: [A]
+      hint: "The estimate is chosen by comparing how probable the data are under each candidate."
+      answer: "A."
+      solution: |
+        - **A. Correct.** This is the definition of the maximum likelihood estimate.
+        - **B. Wrong.** The likelihood ranks candidates; it does not give a probability that $p$ takes any value.
+        - **C. Wrong.** 0.15 is an estimate from 40 items. The factory's true rate is unknown and can differ from it.
+        - **D. Wrong.** 0.85 is $1 - \hat p$, the estimated probability that an item is not defective. It has nothing to do with whether the estimate is correct.
+    - title: "Compare how strongly 10 flips and 100 flips rule out a fair coin"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [likelihood-ratio, sample-size, data-interpretation]
+      problem: |
+        Two experiments test a coin. In the first, 10 flips give 3 heads. In
+        the second, 100 flips give 30 heads. Both have $\hat p = 0.3$.
+
+        (a) For each experiment, compute the ratio $L(0.5)/L(0.3)$, which
+        compares a fair coin with the best candidate.
+
+        (b) What do the two ratios say about how plausible a fair coin is
+        after each experiment?
+      hint: "Compute each ratio with logarithms if the powers get too small for your calculator."
+      answer: |
+        For 10 flips the ratio is about 0.439; for 100 flips it is about 0.000267. A fair coin explains 3 in 10 about 44% as well as the best candidate does, but explains 30 in 100 only about 1/3700 as well.
+      solution: |
+        **(a)** For 10 flips,
+
+        $$\frac{L(0.5)}{L(0.3)} = \frac{0.5^{10}}{0.3^3 \times 0.7^7} = \frac{0.000977}{0.002224} \approx 0.439$$
+
+        For 100 flips the powers are tiny, so use logarithms:
+
+        $$\ln\frac{L(0.5)}{L(0.3)} = 100\ln 0.5 - 30\ln 0.3 - 70\ln 0.7 = -69.315 + 36.119 + 24.967 = -8.228$$
+
+        so the ratio is $e^{-8.228} \approx 0.000267$, about 1 in 3700.
+
+        **(b)** After 10 flips, a fair coin makes the data a little under
+        half as probable as the best candidate does. That is not a large gap,
+        so a fair coin stays a reasonable candidate. After 100 flips with the
+        same proportion of heads, the fair coin makes the data about 3700
+        times less probable than $p = 0.3$ does, so it is very hard to defend.
+
+        The log-likelihood ratio for 100 flips is exactly 10 times the one
+        for 10 flips, because every count is 10 times larger. More data make
+        the likelihood fall away from its peak faster, which is why the same
+        proportion counts for much more in a larger sample.
+    - title: "Decide whether a wearing machine has one defect rate"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [assumptions, proportion, data-interpretation]
+      problem: |
+        A quality inspector tests 40 items from a machine in the order they
+        were made. The following table gives the defects in each half of the
+        run:
+
+        | Items | Tested | Defective |
+        |---|---|---|
+        | First 20 | 20 | 1 |
+        | Last 20 | 20 | 7 |
+
+        (a) Compute $\hat p = x/n$ for the whole run and for each half.
+
+        (b) The formula $\hat p = x/n$ assumes every item has the same defect
+        probability. Do the data support that assumption? What should the
+        inspector report?
+      hint: "Compare the two halves before you combine them."
+      answer: |
+        The whole run gives $8/40 = 0.20$; the halves give $1/20 = 0.05$ and $7/20 = 0.35$. The jump suggests the defect rate is rising, so a single value of 0.20 hides the change. The inspector should report the two halves and flag the machine.
+      solution: |
+        **(a)** For the whole run, $\hat p = 8/40 = 0.20$. For the first half,
+        $1/20 = 0.05$, and for the second half, $7/20 = 0.35$.
+
+        **(b)** If every item had the same defect probability, the two halves
+        would give similar proportions. Here the second half has seven times
+        as many defects as the first. With only 20 items in each half, some
+        difference is expected by chance, but a jump from 1 to 7 fits a
+        machine that is wearing out better than it fits one fixed rate.
+
+        The value 0.20 is the maximum likelihood estimate under a model with
+        one $p$. If $p$ is really changing, 0.20 estimates an average of a
+        moving target and describes neither the start nor the end of the run.
+        The inspector should report the rate for each half, say that the rate
+        appears to be rising, and have the machine checked before its next
+        run.
+    - title: "Compute a log-likelihood at its peak"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [log-likelihood]
+      problem: |
+        In 20 independent trials there are 4 successes, so $\hat p = 0.2$.
+        Compute $\ell(\hat p) = 4\ln(0.2) + 16\ln(0.8)$, using natural
+        logarithms, to two decimal places.
+      numeric:
+        value: -10.01
+        tolerance: 0.005
+      hint: "$\\ln 0.2 \\approx -1.60944$ and $\\ln 0.8 \\approx -0.22314$."
+      answer: "$\\ell(0.2) \\approx -10.01$."
+      solution: |
+        $$\ell(0.2) = 4(-1.60944) + 16(-0.22314) = -6.43776 - 3.57024 = -10.00800$$
+
+        which is $-10.01$ to two decimal places.
+
+        A log-likelihood is usually negative, because it is the logarithm of a
+        probability less than 1. Its size on its own means little; what matters
+        is how it compares across candidates. For example, $\ell(0.3) = 4\ln 0.3 + 16\ln 0.7 \approx -10.52$,
+        which is smaller, as it must be away from the peak.
+    - title: "Judge four statements about the shape of a proportion likelihood"
+      type: msq
+      difficulty: 3
+      style: jee
+      topics: [log-likelihood, maximisation, second-derivative]
+      problem: |
+        Let $\ell(p) = x\ln p + (n - x)\ln(1 - p)$ for $0 < p < 1$, where
+        $0 < x < n$. Which of the following statements are true? Select all
+        that apply.
+      choices:
+        - '$\ell$ is increasing for $0 < p < x/n$ and decreasing for $x/n < p < 1$.'
+        - 'If $n = 2x$, then $L(p) = e^{\ell(p)}$ satisfies $L(p) = L(1 - p)$ for every $p$.'
+        - 'For fixed $x/n$, the maximum value $L(x/n)$ gets larger as $n$ grows.'
+        - '$\ell''''(p) < 0$ for every $p$ with $0 < p < 1$.'
+      correct: [A, B, D]
+      hint: "Write $\\ell'(p)$ over a common denominator, and try a small case for choice C."
+      answer: "A, B, and D."
+      solution: |
+        - **A. True.** $\ell'(p) = \dfrac{x}{p} - \dfrac{n-x}{1-p} = \dfrac{x - np}{p(1-p)}$. The denominator is positive, and the numerator is positive for $p < x/n$ and negative for $p > x/n$.
+        - **B. True.** With $n - x = x$, $L(p) = p^x(1-p)^x$, and swapping $p$ with $1 - p$ gives the same product.
+        - **C. False.** Take $x/n = 1/2$. For $n = 2$, $L(1/2) = 0.5^2 = 0.25$; for $n = 4$, $L(1/2) = 0.5^4 = 0.0625$. In general $L(x/n)$ is the probability of one exact sequence, and longer sequences are less probable, so it shrinks as $n$ grows.
+        - **D. True.** $\ell''(p) = -x/p^2 - (n-x)/(1-p)^2$, a sum of two negative terms when $0 < x < n$.
+
+        Choice C mixes up the height of the peak with its sharpness. The peak
+        gets lower as $n$ grows, and sharper, and only the sharpness says how
+        well the data pin down $p$.
+    - title: "Find the maximiser of a Poisson likelihood written in short form"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [poisson, maximisation]
+      problem: |
+        For some Poisson counts, the likelihood simplifies to
+        $L(\lambda) = c\,\lambda^{12}e^{-5\lambda}$ for $\lambda > 0$, where
+        $c$ is a positive constant. Which value of $\lambda$ maximises
+        $L(\lambda)$?
+      choices:
+        - '$12$'
+        - '$5/12$'
+        - '$2.4$'
+        - '$0$'
+      correct: [C]
+      hint: "Take logarithms and differentiate: the constant $c$ drops out."
+      answer: "C. $\\ln L = \\ln c + 12\\ln\\lambda - 5\\lambda$, whose derivative $12/\\lambda - 5$ is zero at $\\lambda = 12/5 = 2.4$."
+      solution: |
+        $\ln L(\lambda) = \ln c + 12\ln\lambda - 5\lambda$, so the derivative
+        is $12/\lambda - 5$. It is zero at $\lambda = 12/5 = 2.4$, positive
+        before that, and negative after, so 2.4 is the maximum.
+
+        The form $\lambda^{12}e^{-5\lambda}$ arises from 5 counts with total
+        12, and $2.4 = 12/5$ is their average. The distractors:
+
+        - **A.** 12 is the total count, not the average.
+        - **B.** $5/12$ inverts the fraction.
+        - **D.** Differentiating $L$ without logarithms gives $L'(\lambda) = c\,\lambda^{11}e^{-5\lambda}(12 - 5\lambda)$, which is also zero at $\lambda = 0$. But 0 is not an allowed value, and $L$ tends to 0 there, its smallest value, so it is not the maximum.
+    - title: "Recover a germination rate when only pairs are recorded"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [log-likelihood, chain-rule, reparameterisation]
+      problem: |
+        Seeds are planted in pairs. Each seed germinates independently with
+        probability $p$, but the record for each pair says only whether both
+        seeds germinated. Of 100 pairs, 36 had both seeds germinate.
+
+        (a) Explain why the probability that a pair has both seeds germinate
+        is $p^2$.
+
+        (b) Write the likelihood and log-likelihood as functions of $p$.
+
+        (c) Find $\hat p$ by calculus.
+      hint: "The likelihood is $(p^2)^{36}(1 - p^2)^{64}$."
+      answer: |
+        $L(p) = p^{72}(1 - p^2)^{64}$, and $\ell'(p) = 0$ gives $p^2 = 72/200 = 0.36$, so $\hat p = 0.6$.
+      solution: |
+        **(a)** The two seeds germinate independently, each with probability
+        $p$, so both germinate with probability $p \times p = p^2$.
+
+        **(b)** Each pair is a trial with success probability $p^2$, and 36 of
+        100 are successes, so
+
+        $$L(p) = (p^2)^{36}(1 - p^2)^{64} = p^{72}(1 - p^2)^{64}$$
+
+        $$\ell(p) = 72\ln p + 64\ln(1 - p^2)$$
+
+        **(c)** By the chain rule, the derivative of $\ln(1 - p^2)$ is
+        $-2p/(1 - p^2)$, so
+
+        $$\ell'(p) = \frac{72}{p} - \frac{128p}{1 - p^2}$$
+
+        Setting this to zero gives $72(1 - p^2) = 128p^2$, so $72 = 200p^2$
+        and $p^2 = 0.36$. Since $p > 0$, $\hat p = 0.6$.
+
+        The proportion of pairs, $36/100 = 0.36$, estimates $p^2$, and its
+        square root estimates $p$. Reporting 0.36 as the germination rate of a
+        single seed is the trap: it answers a question about pairs.
+    - title: "Estimate a call rate when only quiet days are recorded"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [poisson, log-likelihood, exponential-function]
+      problem: |
+        A small shop models its daily number of complaints as Poisson with
+        mean $\lambda$, independent across days. The log book records only
+        whether a day had no complaints. Over 50 days, 30 days had none and 20
+        had at least one.
+
+        Write the likelihood as a function of $\lambda$ and find the maximum
+        likelihood estimate of $\lambda$, to three decimal places.
+      numeric:
+        value: 0.5108
+        tolerance: 0.0005
+      hint: "A day has no complaints with probability $e^{-\\lambda}$."
+      answer: "$L(\\lambda) = e^{-30\\lambda}(1 - e^{-\\lambda})^{20}$, which is largest when $e^{-\\lambda} = 30/50$, so $\\hat\\lambda = \\ln(5/3) \\approx 0.511$."
+      solution: |
+        A day has no complaints with probability $e^{-\lambda}$ and at least
+        one with probability $1 - e^{-\lambda}$. For 30 quiet days and 20 others,
+
+        $$L(\lambda) = \left(e^{-\lambda}\right)^{30}\left(1 - e^{-\lambda}\right)^{20}$$
+
+        $$\ell(\lambda) = -30\lambda + 20\ln\left(1 - e^{-\lambda}\right)$$
+
+        The derivative of $\ln(1 - e^{-\lambda})$ is
+        $e^{-\lambda}/(1 - e^{-\lambda})$, so
+
+        $$\ell'(\lambda) = -30 + \frac{20e^{-\lambda}}{1 - e^{-\lambda}}$$
+
+        Setting this to zero gives $20e^{-\lambda} = 30(1 - e^{-\lambda})$, so
+        $50e^{-\lambda} = 30$ and $e^{-\lambda} = 0.6$. Then
+
+        $$\hat\lambda = -\ln 0.6 = \ln\frac{5}{3} \approx 0.5108$$
+
+        which is 0.511 to three decimal places.
+
+        The estimate makes the fitted chance of a quiet day, $e^{-\hat\lambda} = 0.6$,
+        equal to the observed proportion $30/50$. You cannot use $\bar x$ here,
+        because the counts themselves were never recorded.
+    - title: "See how early rounding shifts a predicted count"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [rounding, proportion, common-mistakes]
+      problem: |
+        An inspector finds 7 faulty chargers among 30 tested.
+
+        (a) Find $\hat p$ as a fraction and as a decimal.
+
+        (b) The factory will make 600 chargers tomorrow. Predict the number of
+        faulty ones using the exact $\hat p$, and again using $\hat p$ rounded
+        to one decimal place.
+
+        (c) Which prediction should the inspector report, and why?
+      hint: "Keep $\\hat p$ as a fraction until the last step."
+      answer: |
+        $\hat p = 7/30 \approx 0.2333$. The exact value predicts $600 \times 7/30 = 140$ faulty chargers; rounding to 0.2 first predicts 120. The inspector should report 140.
+      solution: |
+        **(a)** $\hat p = 7/30 \approx 0.2333$.
+
+        **(b)** With the exact value, $600 \times 7/30 = 140$. With $\hat p$
+        rounded to 0.2, $600 \times 0.2 = 120$.
+
+        **(c)** Report 140. Rounding 0.2333 to 0.2 changes it by 0.0333, which
+        looks small, but multiplying by 600 turns that into a difference of 20
+        chargers. Carry the exact fraction through the calculation and round
+        only the final answer.
