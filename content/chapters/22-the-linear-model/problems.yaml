@@ -1,6 +1,970 @@
+school:
+  classwork:
+    - title: "A one-way ANOVA table for three study apps with unequal groups"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, sums-of-squares, f-test]
+      problem: |
+        A teacher tries three study apps before a 20-mark quiz. Different
+        numbers of students used each app, and their marks are as follows.
+
+        | App A | App B | App C |
+        |---|---|---|
+        | 6, 8, 10 | 11, 13, 12, 12 | 10, 14, 12, 11, 13 |
+
+        1. Find each group mean and the grand mean.
+        2. Find SSB and SSW, and check that they add up to the total sum of squares.
+        3. Complete the ANOVA table and find $F$.
+        4. Test $H_0: \mu_A = \mu_B = \mu_C$ at the 5% level. The critical value of $F$ with 2 and 9 degrees of freedom is 4.26.
+      answer: |
+        The group means are 8, 12, and 12, and the grand mean is 11. $\text{SSB} = 36$, $\text{SSW} = 20$, and $F = 18/2.22 = 8.1$. Since $8.1 > 4.26$, you reject $H_0$: the three apps do not give the same average mark.
+      solution: |
+        **Step 1: means.** The group totals are $6 + 8 + 10 = 24$,
+        $11 + 13 + 12 + 12 = 48$, and $10 + 14 + 12 + 11 + 13 = 60$. So
+
+        $$\bar x_A = \frac{24}{3} = 8, \qquad \bar x_B = \frac{48}{4} = 12, \qquad \bar x_C = \frac{60}{5} = 12$$
+
+        There are $N = 12$ students, so the grand mean is
+        $\bar x = (24 + 48 + 60)/12 = 132/12 = 11$. With unequal groups the
+        grand mean is not the average of the three group means, which would
+        be $32/3 \approx 10.67$.
+
+        **Step 2: sums of squares.** Each group mean is weighted by its own
+        group size:
+
+        $$\text{SSB} = 3(8 - 11)^2 + 4(12 - 11)^2 + 5(12 - 11)^2 = 27 + 4 + 5 = 36$$
+
+        For SSW, take each mark's distance from its own group mean. Group A
+        gives $(-2)^2 + 0^2 + 2^2 = 8$. Group B gives
+        $(-1)^2 + 1^2 + 0^2 + 0^2 = 2$. Group C gives
+        $(-2)^2 + 2^2 + 0^2 + (-1)^2 + 1^2 = 10$. So
+        $\text{SSW} = 8 + 2 + 10 = 20$.
+
+        As a check, the total sum of squares uses each mark's distance from
+        the grand mean 11. The squared distances are $25, 9, 1$ for A,
+        $0, 4, 1, 1$ for B, and $1, 9, 1, 0, 4$ for C, which add up to 56.
+        And $36 + 20 = 56$.
+
+        **Step 3: the table.** Here $k = 3$ and $N = 12$, so the degrees of
+        freedom are $k - 1 = 2$ and $N - k = 9$.
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Between groups | 36 | 2 | 18.00 | 8.10 |
+        | Within groups | 20 | 9 | 2.22 | |
+        | Total | 56 | 11 | | |
+
+        $$F = \frac{36/2}{20/9} = \frac{18}{2.222} = 8.1$$
+
+        **Step 4: decision.** Since $8.1 > 4.26$, you reject $H_0$ at the 5%
+        level. The between-group mean square is about eight times the
+        within-group mean square, so the app means sit much further apart
+        than student-to-student variation within one app would explain.
+
+        The test says the three means are not all equal. It does not say
+        which pair differs, although here A is the app that sits apart.
+    - title: "Reading and using a fitted equation with three inputs"
+      type: short
+      difficulty: 1
+      style: isc
+      topics: [multiple-regression, interpretation, prediction]
+      problem: |
+        A juice stall fits a multiple regression to 60 days of records. The
+        fitted equation for the number of glasses sold in a day is
+
+        $$\hat y = 40 + 6x_1 + 0.5x_2 - 12x_3$$
+
+        where $x_1$ is the temperature in °C above 25 °C, $x_2$ is the
+        number of people who pass the stall, in hundreds, and $x_3$ is 1 on a
+        rainy day and 0 on a dry day.
+
+        1. Predict the sales on a dry day that is 8 °C above 25 °C with 3000 passers-by.
+        2. Predict the sales on a rainy day with the same temperature and footfall.
+        3. Say in one sentence what the number $-12$ means.
+        4. The owner can either put the stall where 1000 more people pass each day, or wait for a day 1 °C warmer. Which raises the predicted sales more, by how much?
+      answer: |
+        A dry day gives $\hat y = 40 + 48 + 15 = 103$ glasses and a rainy day with the same inputs gives 91. The $-12$ means that, at the same temperature and footfall, a rainy day is predicted to sell 12 fewer glasses. 1000 more passers-by add 5 glasses and 1 °C adds 6, so the warmer day adds 1 glass more.
+      solution: |
+        **Part 1.** The day is 8 °C above 25 °C, so $x_1 = 8$. 3000 passers-by
+        is 30 hundred, so $x_2 = 30$. A dry day has $x_3 = 0$:
+
+        $$\hat y = 40 + 6(8) + 0.5(30) - 12(0) = 40 + 48 + 15 = 103$$
+
+        **Part 2.** Only $x_3$ changes, from 0 to 1:
+        $\hat y = 103 - 12 = 91$ glasses.
+
+        **Part 3.** $x_3$ is an indicator variable. Its coefficient compares
+        a rainy day with a dry day that has the same temperature and the same
+        footfall: the rainy day is predicted to sell 12 glasses fewer.
+
+        **Part 4.** 1000 more people is $x_2$ going up by 10, which moves
+        $\hat y$ by $0.5 \times 10 = 5$. One degree warmer is $x_1$ going up
+        by 1, which moves $\hat y$ by 6. The warmer day adds 1 glass more.
+
+        The raw coefficients 6 and 0.5 are not comparable on their own,
+        because $x_2$ is counted in hundreds of people. You compare inputs by
+        multiplying each coefficient by a realistic change in its own input.
+    - title: "Group means and an F test from an indicator regression"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [indicator-variables, anova, group-means]
+      problem: |
+        A commuter times 5 trips on each of three routes, A, B, and C. With
+        route A as the baseline, the fitted regression of travel time $y$ (in
+        minutes) on two indicator variables is
+
+        $$\hat y = 30 - 6D_B + 3D_C$$
+
+        where $D_B = 1$ for a trip on route B and 0 otherwise, and
+        $D_C = 1$ for a trip on route C and 0 otherwise. The within-group sum
+        of squares is $\text{SSW} = 96$.
+
+        1. Find the mean travel time on each route.
+        2. Find the grand mean and SSB.
+        3. Test at the 5% level whether the three routes have the same mean travel time. The critical value of $F$ with 2 and 12 degrees of freedom is 3.89.
+      answer: |
+        The route means are 30, 24, and 33 minutes, and the grand mean is 29. $\text{SSB} = 210$ and $F = 105/8 = 13.125 > 3.89$, so you reject equal means.
+      solution: |
+        **Part 1.** A trip on route A has $D_B = D_C = 0$, so its fitted value
+        is 30. A trip on route B has $D_B = 1$, giving $30 - 6 = 24$. A trip on
+        route C has $D_C = 1$, giving $30 + 3 = 33$. The fitted value for
+        every trip is its own route's mean, so the route means are 30, 24,
+        and 33 minutes.
+
+        **Part 2.** Each route has 5 trips, so the grand mean is
+        $(30 + 24 + 33)/3 = 87/3 = 29$. Then
+
+        $$\text{SSB} = 5(30 - 29)^2 + 5(24 - 29)^2 + 5(33 - 29)^2 = 5 + 125 + 80 = 210$$
+
+        **Part 3.** Here $k = 3$ and $N = 15$, so the degrees of freedom are
+        2 and 12:
+
+        $$F = \frac{210/2}{96/12} = \frac{105}{8} = 13.125$$
+
+        Since $13.125 > 3.89$, you reject $H_0$. The routes do not all take
+        the same average time.
+
+        The coefficients $-6$ and $3$ are the gaps between each route and the
+        baseline route A. So "are the three means equal" is the same question
+        as "are both indicator coefficients zero".
+  homework:
+    - title: "Completing an ANOVA table with missing entries"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [anova, degrees-of-freedom, f-test]
+      problem: |
+        A one-way ANOVA compares $k = 4$ groups with $N = 24$ observations in
+        all. The between-group sum of squares is 36 and the total sum of
+        squares is 116. Fill in SSW, both degrees of freedom, and both mean
+        squares, and find $F$. Enter $F$ to two decimal places.
+      numeric:
+        value: 3.00
+        tolerance: 0.005
+      hint: "SSW is what is left of the total once SSB is taken out."
+      answer: |
+        $\text{SSW} = 80$, the degrees of freedom are 3 and 20, the mean squares are 12 and 4, and $F = 3.00$.
+      solution: |
+        **SSW.** The total splits into between and within, so
+        $\text{SSW} = 116 - 36 = 80$.
+
+        **Degrees of freedom.** Between groups: $k - 1 = 3$. Within groups:
+        $N - k = 24 - 4 = 20$. They add up to $N - 1 = 23$.
+
+        **Mean squares and F.**
+
+        $$\text{MSB} = \frac{36}{3} = 12, \qquad \text{MSW} = \frac{80}{20} = 4, \qquad F = \frac{12}{4} = 3.00$$
+
+        With 3 and 20 degrees of freedom the 5% critical value is about 3.10,
+        so an $F$ of 3.00 falls slightly short of significance at the 5% level.
+    - title: "Degrees of freedom for five groups of six"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [anova, degrees-of-freedom]
+      problem: |
+        Five brands of cooking gas cylinder are compared, with 6 cylinders of
+        each brand. Which pair gives the between-group and within-group
+        degrees of freedom for the one-way ANOVA $F$ test?
+      hint: "Count the groups and the total number of cylinders first."
+      choices:
+        - "5 and 30"
+        - "4 and 29"
+        - "5 and 25"
+        - "4 and 25"
+      correct: [D]
+      answer: |
+        D. The degrees of freedom are $k - 1 = 4$ and $N - k = 30 - 5 = 25$.
+      solution: |
+        There are $k = 5$ groups and $N = 5 \times 6 = 30$ cylinders. The
+        between-group degrees of freedom are $k - 1 = 4$, and the
+        within-group degrees of freedom are $N - k = 25$. Together they make
+        $N - 1 = 29$, the total degrees of freedom.
+
+        Choice A uses $k$ and $N$ with nothing subtracted. Choice B uses
+        $N - 1$ for the within-group part, which is the total, not the
+        within-group count. Choice C forgets to subtract 1 from $k$.
+    - title: "An ANOVA from group means and standard deviations"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [anova, sample-variance, f-test]
+      problem: |
+        Three batches of 6 bulbs each are tested for brightness. The summary
+        is as follows, where each standard deviation $s$ divides by $n - 1$.
+
+        | Batch | $n$ | Mean | $s$ |
+        |---|---|---|---|
+        | 1 | 6 | 50 | 4 |
+        | 2 | 6 | 54 | 5 |
+        | 3 | 6 | 58 | 3 |
+
+        Find SSB, SSW, and $F$, and test at the 5% level whether the batches
+        have the same mean brightness. The critical value of $F$ with 2 and
+        15 degrees of freedom is 3.68.
+      hint: "Each group's sum of squared deviations from its own mean is (n minus 1) times its s squared."
+      answer: |
+        $\text{SSB} = 192$, $\text{SSW} = 250$, and $F = 96/16.67 = 5.76 > 3.68$, so you reject equal mean brightness.
+      solution: |
+        **SSW.** Since $s^2 = \frac{1}{n-1}\sum (x - \bar x)^2$, each batch
+        contributes $(n - 1)s^2$ to SSW:
+
+        $$\text{SSW} = 5(16) + 5(25) + 5(9) = 80 + 125 + 45 = 250$$
+
+        **SSB.** The batches are the same size, so the grand mean is
+        $(50 + 54 + 58)/3 = 54$, and
+
+        $$\text{SSB} = 6(50 - 54)^2 + 6(54 - 54)^2 + 6(58 - 54)^2 = 96 + 0 + 96 = 192$$
+
+        **F.** Here $k = 3$ and $N = 18$, so the degrees of freedom are 2 and
+        15:
+
+        $$F = \frac{192/2}{250/15} = \frac{96}{16.67} = 5.76$$
+
+        Since $5.76 > 3.68$, you reject $H_0$. You never needed the raw data:
+        the means, the standard deviations, and the group sizes carry
+        everything an ANOVA uses.
+    - title: "What a coefficient in a multiple regression says"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [multiple-regression, interpretation]
+      problem: |
+        For a class of students, the fitted equation for exam marks is
+        $\hat y = 50 + 3x_1 - 2x_2$, where $x_1$ is hours of study per week and
+        $x_2$ is hours of television per week. Which statement reads the
+        coefficient 3 correctly?
+      hint: "Ask what happens to the other input when the coefficient on study hours is read."
+      choices:
+        - "Among students who watch the same amount of television, one more weekly hour of study goes with a predicted mark 3 higher."
+        - "Every student who studies one more hour a week will score exactly 3 more marks."
+        - "One more hour of study raises the predicted mark by $3 - 2 = 1$, because television also enters the equation."
+        - "Study matters less than television, because the television coefficient carries a minus sign."
+      correct: [A]
+      answer: |
+        A. A coefficient measures the change in the predicted response for a one-unit change in its own input, with the other inputs held fixed.
+      solution: |
+        The coefficient 3 is the change in $\hat y$ when $x_1$ goes up by 1
+        and $x_2$ stays where it is. Choice A says exactly that.
+
+        Choice B makes two errors. The equation predicts an average, not each
+        student's exact mark, and an association in data is not proof that
+        extra study causes the rise. Choice C subtracts the coefficient of an
+        input that has not changed. Choice D reads the sign as a size: the
+        minus sign says more television goes with a lower predicted mark, and
+        2 per hour is smaller in size than 3 per hour, since both inputs are
+        measured in hours.
+    - title: "The chance of a false alarm across three pairwise tests"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [multiple-comparisons, probability, anova]
+      problem: |
+        A student compares three fertilisers by running three separate
+        two-sample tests, A against B, A against C, and B against C, each at
+        the 5% level. Suppose all three fertilisers are in fact identical,
+        and treat the three tests as independent. What is the probability
+        that at least one test gives a false alarm? Give your answer to three
+        decimal places.
+      numeric:
+        value: 0.143
+        tolerance: 0.0005
+      hint: "Find the chance that none of the three tests gives a false alarm, and subtract it from 1."
+      answer: |
+        $1 - 0.95^3 = 0.142625$, about $0.143$.
+      solution: |
+        When the fertilisers are identical, each test gives a false alarm
+        with probability 0.05, so it stays quiet with probability 0.95. With
+        independent tests, all three stay quiet with probability
+        $0.95^3 = 0.857375$. The chance of at least one false alarm is
+
+        $$1 - 0.857375 = 0.142625 \approx 0.143$$
+
+        That is almost three times the 5% the student meant to allow. The
+        three tests share data, so they are not truly independent, and the
+        exact figure differs a little, but the rise above 5% is real. One
+        ANOVA $F$ test at the 5% level keeps the false-alarm chance at 5%
+        for the whole question.
+  practice:
+    - title: "Which quantity measures the noise within groups"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [anova, sums-of-squares]
+      problem: |
+        In a one-way ANOVA, which quantity measures how much the individual
+        observations vary around their own group's mean?
+      choices:
+        - "$\\sum_{j} n_j(\\bar x_j - \\bar x)^2$"
+        - "$\\sum_{j}\\sum_{i}(x_{ij} - \\bar x_j)^2$"
+        - "$\\sum_{j}\\sum_{i}(x_{ij} - \\bar x)^2$"
+        - "$\\sum_{j}(\\bar x_j - \\bar x)^2$"
+      correct: [B]
+      hint: "Look for the sum that compares each observation with its own group's mean."
+      answer: |
+        B. That is SSW, the within-group sum of squares.
+      solution: |
+        Choice B takes each observation $x_{ij}$ and measures its distance
+        from $\bar x_j$, the mean of its own group, so it is SSW. Choice A is
+        SSB, which measures how far the group means sit from the grand mean.
+        Choice C measures each observation's distance from the grand mean,
+        which is the total sum of squares, SSB plus SSW. Choice D is SSB
+        without the group-size weights, which is only right up to a factor
+        when the groups are the same size.
+
+        SSW is the yardstick in the $F$ ratio: it is the variation that
+        exists whatever the groups do.
+    - title: "The F ratio from two sums of squares"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [anova, f-test, degrees-of-freedom]
+      problem: |
+        A one-way ANOVA on $k = 4$ groups with $N = 34$ observations in all
+        gives $\text{SSB} = 48$ and $\text{SSW} = 90$. Find $F$, to two
+        decimal places.
+      numeric:
+        value: 5.33
+        tolerance: 0.005
+      hint: "Divide each sum of squares by its own degrees of freedom first."
+      answer: |
+        $F = (48/3)/(90/30) = 16/3 \approx 5.33$.
+      solution: |
+        The degrees of freedom are $k - 1 = 3$ between groups and
+        $N - k = 30$ within groups. So
+
+        $$\text{MSB} = \frac{48}{3} = 16, \qquad \text{MSW} = \frac{90}{30} = 3, \qquad F = \frac{16}{3} \approx 5.33$$
+
+        A common slip is to divide SSB by SSW directly, which gives
+        $48/90 = 0.53$ and ignores that the two sums are built from
+        different numbers of pieces.
+    - title: "An F test that does not reach significance"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [anova, f-test, sums-of-squares]
+      problem: |
+        Three diets are compared on 5 people each. The total sum of squares
+        of the weight losses is 120, and the within-group sum of squares is
+        84. Find $F$ to two decimal places, and decide at the 5% level
+        whether the diets differ. The critical value of $F$ with 2 and 12
+        degrees of freedom is 3.89. Enter $F$.
+      numeric:
+        value: 2.57
+        tolerance: 0.005
+      hint: "SSB is the total minus SSW."
+      answer: |
+        $\text{SSB} = 36$ and $F = 18/7 \approx 2.57 < 3.89$, so you do not reject equal means.
+      solution: |
+        $\text{SSB} = 120 - 84 = 36$. With $k = 3$ and $N = 15$, the degrees
+        of freedom are 2 and 12:
+
+        $$F = \frac{36/2}{84/12} = \frac{18}{7} \approx 2.57$$
+
+        Since $2.57 < 3.89$, the data give no evidence at the 5% level that
+        the diets differ. That is not proof that they are the same: with only
+        5 people per diet, a modest real difference can hide inside the
+        within-group variation.
+    - title: "A full ANOVA on battery lives with unequal group sizes"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, sums-of-squares, f-test]
+      problem: |
+        Battery lives, in hours, for three brands are as follows.
+
+        | Brand P | Brand Q | Brand R |
+        |---|---|---|
+        | 9, 11, 8, 12 | 13, 15, 14 | 10, 8, 12, 9, 11 |
+
+        Build the ANOVA table and test at the 5% level whether the three
+        brands have the same mean life. The critical value of $F$ with 2 and
+        9 degrees of freedom is 4.26.
+      hint: "With unequal groups, find the grand mean from the total of all twelve values, not from the three group means."
+      answer: |
+        The means are 10, 14, and 10, the grand mean is 11, $\text{SSB} = 36$, $\text{SSW} = 22$, and $F = 18/2.44 = 7.36 > 4.26$, so you reject equal mean lives.
+      solution: |
+        **Means.** The totals are 40, 42, and 50, so
+        $\bar x_P = 40/4 = 10$, $\bar x_Q = 42/3 = 14$, and
+        $\bar x_R = 50/5 = 10$. The grand mean is $132/12 = 11$.
+
+        **SSB.** $4(10 - 11)^2 + 3(14 - 11)^2 + 5(10 - 11)^2 = 4 + 27 + 5 = 36$.
+
+        **SSW.** Brand P: $1 + 1 + 4 + 4 = 10$. Brand Q: $1 + 1 + 0 = 2$.
+        Brand R: $0 + 4 + 4 + 1 + 1 = 10$. So $\text{SSW} = 22$.
+
+        **Table.** With $k = 3$ and $N = 12$:
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Between groups | 36 | 2 | 18.00 | 7.36 |
+        | Within groups | 22 | 9 | 2.44 | |
+        | Total | 58 | 11 | | |
+
+        $F = 18/(22/9) = 7.36$. Since $7.36 > 4.26$, you reject $H_0$. Brand
+        Q, with only three batteries, sits well above the other two.
+    - title: "Changes to the data that leave the F ratio unchanged"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [anova, f-test, units]
+      problem: |
+        A one-way ANOVA on plant heights in centimetres gives an $F$ ratio of
+        6.2. Select all that apply. Which of the following changes to the
+        data leave $F$ unchanged?
+      choices:
+        - "Adding 5 cm to every plant in the first group only."
+        - "Adding 5 cm to every plant in every group."
+        - "Converting every height from centimetres to millimetres."
+        - "Doubling every height and then subtracting 3 cm from each."
+      correct: [B, C, D]
+      hint: "Work out what each change does to the deviations from group means and from the grand mean."
+      answer: |
+        B, C, and D.
+      solution: |
+        **A changes $F$.** The first group's values and its mean rise by 5,
+        so its within-group deviations stay the same and SSW is unchanged.
+        But the first group's mean moves relative to the others, so SSB
+        changes, and so does $F$.
+
+        **B leaves $F$ unchanged.** Every observation, every group mean, and
+        the grand mean all rise by 5, so every deviation in SSB and in SSW
+        stays the same.
+
+        **C leaves $F$ unchanged.** Multiplying every value by 10 multiplies
+        every deviation by 10 and every squared deviation by 100. SSB and SSW
+        both grow by a factor of 100, which cancels in the ratio.
+
+        **D leaves $F$ unchanged.** Doubling multiplies both sums of squares
+        by 4, and subtracting the same 3 from everything changes no deviation.
+
+        $F$ depends only on how the groups sit relative to one another,
+        measured against the noise, so a change of units never moves it.
+    - title: "Find the error in an ANOVA that averages the group means"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, grand-mean, error-analysis]
+      problem: |
+        Three groups have sizes 2, 2, and 6 and means 10, 14, and 9. The
+        within-group sum of squares is $\text{SSW} = 30$. A student writes the
+        following.
+
+        > The grand mean is $(10 + 14 + 9)/3 = 11$. So
+        > $\text{SSB} = 2(10 - 11)^2 + 2(14 - 11)^2 + 6(9 - 11)^2 = 44$, and
+        > $F = (44/2)/(30/7) = 5.13$. This is above the critical value 4.74 for
+        > 2 and 7 degrees of freedom, so the group means differ at the 5% level.
+
+        Find the error, correct the working, and say whether the conclusion
+        survives.
+      hint: "The grand mean is the mean of all ten observations."
+      answer: |
+        The grand mean is $102/10 = 10.2$, not 11. Then $\text{SSB} = 37.6$ and $F = 18.8/4.29 = 4.39 < 4.74$, so the correct conclusion is not to reject equal means.
+      solution: |
+        **The error.** The grand mean is the mean of all $N = 10$
+        observations. The student averaged the three group means, which
+        treats a group of 2 as if it counted as much as a group of 6. The
+        group totals are $2 \times 10 = 20$, $2 \times 14 = 28$, and
+        $6 \times 9 = 54$, so
+
+        $$\bar x = \frac{20 + 28 + 54}{10} = \frac{102}{10} = 10.2$$
+
+        **Corrected SSB.**
+
+        $$\text{SSB} = 2(10 - 10.2)^2 + 2(14 - 10.2)^2 + 6(9 - 10.2)^2 = 0.08 + 28.88 + 8.64 = 37.6$$
+
+        **Corrected F.** The degrees of freedom are 2 and 7:
+
+        $$F = \frac{37.6/2}{30/7} = \frac{18.8}{4.286} = 4.39$$
+
+        Since $4.39 < 4.74$, you do not reject $H_0$ at the 5% level. The
+        student's mistake turned a non-significant result into a significant
+        one. With equal group sizes the two ways of finding the grand mean
+        agree, which is why the error goes unnoticed in balanced examples.
+    - title: "A prediction from a fitted equation with two inputs"
+      type: mcq
+      difficulty: 1
+      style: isc
+      topics: [multiple-regression, prediction]
+      problem: |
+        A fitted multiple regression is $\hat y = 12 + 3x_1 - 2x_2$. What is
+        the predicted response when $x_1 = 4$ and $x_2 = 5$?
+      choices:
+        - "14"
+        - "34"
+        - "24"
+        - "2"
+      correct: [A]
+      hint: "Substitute both inputs and keep the sign on each term."
+      answer: |
+        A. $\hat y = 12 + 12 - 10 = 14$.
+      solution: |
+        $$\hat y = 12 + 3(4) - 2(5) = 12 + 12 - 10 = 14$$
+
+        Choice B adds the last term instead of subtracting it,
+        $12 + 12 + 10 = 34$. Choice C leaves out the $x_2$ term, and choice D
+        leaves out the intercept, $12 - 10 = 2$.
+    - title: "Comparing inputs measured in different units"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [multiple-regression, interpretation, units]
+      problem: |
+        A property website fits the price of a flat, in lakh rupees, as
+
+        $$\hat y = 8 + 0.05A + 2.5B - 0.4G$$
+
+        where $A$ is the floor area in square metres, $B$ is the number of
+        bedrooms, and $G$ is the age of the building in years.
+
+        1. Predict the price of an 80 square metre, 2-bedroom flat in a 10-year-old building.
+        2. At the same number of bedrooms and the same age, how much does 20 more square metres add?
+        3. A buyer says "age hardly matters, because 0.4 is the smallest coefficient after 0.05". Compare a 15-year age gap with one extra bedroom and explain what is wrong with the buyer's reasoning.
+      hint: "Multiply each coefficient by a realistic change in its own input before comparing."
+      answer: |
+        The predicted price is $8 + 4 + 5 - 4 = 13$ lakh rupees. 20 more square metres adds 1 lakh. A 15-year age gap moves the price by 6 lakh, more than the 2.5 lakh for an extra bedroom, so a coefficient's size alone says nothing about how much an input matters.
+      solution: |
+        **Part 1.**
+        $\hat y = 8 + 0.05(80) + 2.5(2) - 0.4(10) = 8 + 4 + 5 - 4 = 13$ lakh
+        rupees.
+
+        **Part 2.** Only $A$ changes, by 20, so the price moves by
+        $0.05 \times 20 = 1$ lakh rupees.
+
+        **Part 3.** A 15-year gap in age moves the prediction by
+        $0.4 \times 15 = 6$ lakh rupees, and one extra bedroom moves it by
+        2.5 lakh rupees. The age effect over a realistic range is more than
+        twice the bedroom effect. The buyer compared numbers that are per
+        year, per bedroom, and per square metre as if they were in the same
+        units.
+
+        Each comparison holds the other inputs fixed. In real data, bigger
+        flats tend to have more bedrooms, so a 20 square metre increase with
+        the bedroom count held fixed is a narrower comparison than "a bigger
+        flat".
+    - title: "Changing the baseline in an indicator regression"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [indicator-variables, baseline, group-means]
+      problem: |
+        A survey records daily commute times, in minutes, in three cities.
+        With Delhi as the baseline, the fitted equation is
+
+        $$\hat y = 42 + 5D_M - 3D_K$$
+
+        where $D_M = 1$ for Mumbai and $D_K = 1$ for Kolkata, each 0
+        otherwise.
+
+        1. Find the mean commute time in each city.
+        2. Rewrite the fitted equation with Mumbai as the baseline, using indicators $D_D$ for Delhi and $D_K$ for Kolkata.
+        3. Explain why the model does not also include an indicator for Delhi alongside the intercept and $D_M$ and $D_K$.
+      hint: "Each city's fitted value is its own mean, whichever city is the baseline."
+      answer: |
+        The means are 42 (Delhi), 47 (Mumbai), and 39 (Kolkata). With Mumbai as the baseline, $\hat y = 47 - 5D_D - 8D_K$. A third indicator would add a column equal to the column of 1s minus the other two, so it adds no new information and the weights have no single best value.
+      solution: |
+        **Part 1.** Delhi has both indicators 0, so its mean is 42. Mumbai has
+        $D_M = 1$, giving $42 + 5 = 47$. Kolkata has $D_K = 1$, giving
+        $42 - 3 = 39$.
+
+        **Part 2.** With Mumbai as the baseline, the intercept is Mumbai's mean, 47. Each coefficient
+        is a city's gap from Mumbai: Delhi is $42 - 47 = -5$ and Kolkata is
+        $39 - 47 = -8$. So $\hat y = 47 - 5D_D - 8D_K$. The three fitted
+        values, 42, 47, and 39, are the same under both codings.
+
+        **Part 3.** Every person lives in exactly one city, so
+        $D_D + D_M + D_K = 1$ for every row. An intercept plus all three
+        indicators gives four weights for three means, and any amount can be
+        moved from the intercept into the three city weights without changing
+        a single fitted value. With $k$ categories you use $k - 1$
+        indicators.
+    - title: "Which conditions the one-way ANOVA F test relies on"
+      type: msq
+      difficulty: 1
+      style: textbook
+      topics: [anova, assumptions]
+      problem: |
+        Select all that apply. Which of the following are conditions that
+        the one-way ANOVA $F$ test, as taught in this chapter, relies on?
+      choices:
+        - "Observations within each group are independent of one another."
+        - "The values within each group are roughly normally distributed."
+        - "The spread of values is roughly the same in every group."
+        - "Every group has the same number of observations."
+      correct: [A, B, C]
+      hint: "One of these is a convenience for hand calculation, not a condition."
+      answer: |
+        A, B, and C.
+      solution: |
+        **A, B, and C are conditions.** The test needs independent
+        observations, roughly normal values within each group, and a common
+        spread, so that SSW measures one shared amount of noise.
+
+        **D is not a condition.** The formulas for SSB and SSW weight each
+        group by its own size $n_j$, and the within-group degrees of freedom
+        are $N - k$ whatever the group sizes are. Equal sizes make the
+        arithmetic tidier, and they make the test less sensitive to unequal
+        spreads, but the test is valid without them.
+    - title: "How many groups before a false alarm is more likely than not"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [multiple-comparisons, probability, combinations]
+      problem: |
+        A researcher compares $k$ groups by testing every pair of groups
+        separately at the 5% level. Suppose all the groups are identical, and
+        treat the pairwise tests as independent. What is the smallest $k$ for
+        which the probability of at least one false alarm exceeds $0.5$?
+        Enter the whole number $k$.
+      numeric:
+        value: 6
+        tolerance: 0
+      hint: "With k groups there are k(k-1)/2 pairs; find how many tests push 0.95 raised to that power below one half."
+      answer: |
+        $k = 6$. It gives 15 tests and a false-alarm probability of $1 - 0.95^{15} \approx 0.537$, while $k = 5$ gives 10 tests and about $0.401$.
+      solution: |
+        With $m$ independent tests on identical groups, the chance that none
+        gives a false alarm is $0.95^m$. You need $0.95^m < 0.5$. Taking
+        logarithms, $m > \log 0.5/\log 0.95 = 13.51$, so at least 14 tests.
+
+        With $k$ groups there are $\binom{k}{2} = k(k-1)/2$ pairs:
+
+        | $k$ | Pairs | $1 - 0.95^{\text{pairs}}$ |
+        |---|---|---|
+        | 4 | 6 | 0.265 |
+        | 5 | 10 | 0.401 |
+        | 6 | 15 | 0.537 |
+
+        So $k = 6$ is the smallest number of groups for which a false alarm
+        is more likely than not. With six identical fertilisers, testing every
+        pair is closer to tossing a coin than to a 5% test, which is the
+        problem a single ANOVA $F$ test avoids.
+    - title: "Two data sets with the same means and very different F ratios"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [anova, within-group-variation, interpretation]
+      problem: |
+        Two classes each try three teaching methods on three students per
+        method. Their test scores are as follows.
+
+        | Class | Method A | Method B | Method C |
+        |---|---|---|---|
+        | 1 | 9, 10, 11 | 12, 13, 14 | 15, 16, 17 |
+        | 2 | 4, 10, 16 | 7, 13, 19 | 10, 16, 22 |
+
+        1. Show that both classes have the same group means and the same SSB.
+        2. Find SSW and $F$ for each class, and decide at the 5% level for each. The critical value of $F$ with 2 and 6 degrees of freedom is 5.14.
+        3. Explain in two sentences why the same means lead to opposite conclusions.
+      hint: "SSB depends only on the group means and sizes, and SSW depends only on the spread inside each group."
+      answer: |
+        Both classes have means 10, 13, and 16 and $\text{SSB} = 54$. Class 1 has $\text{SSW} = 6$ and $F = 27$, so you reject equal means; class 2 has $\text{SSW} = 216$ and $F = 0.75$, so you do not.
+      solution: |
+        **Part 1.** Class 1 gives means $30/3 = 10$, $39/3 = 13$, and
+        $48/3 = 16$. Class 2 gives $30/3 = 10$, $39/3 = 13$, and
+        $48/3 = 16$. The grand mean is 13 in both, and
+
+        $$\text{SSB} = 3(10 - 13)^2 + 3(13 - 13)^2 + 3(16 - 13)^2 = 27 + 0 + 27 = 54$$
+
+        **Part 2.** In class 1 every group's deviations are $-1, 0, 1$, so
+        each group gives 2 and $\text{SSW} = 6$. In class 2 every group's
+        deviations are $-6, 0, 6$, so each group gives 72 and
+        $\text{SSW} = 216$. With degrees of freedom 2 and 6:
+
+        $$F_1 = \frac{54/2}{6/6} = 27, \qquad F_2 = \frac{54/2}{216/6} = \frac{27}{36} = 0.75$$
+
+        Class 1: $27 > 5.14$, so you reject equal means. Class 2:
+        $0.75 < 5.14$, so you do not.
+
+        **Part 3.** In class 1 the students within a method barely differ, so
+        a 3-mark gap between methods stands far above the noise. In class 2
+        students within a method differ by 12 marks, so the same 3-mark gaps
+        look like ordinary scatter.
+    - title: "Recovering SSB from an F ratio"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [anova, f-test, mean-squares]
+      problem: |
+        A one-way ANOVA on $k = 4$ groups with $N = 20$ observations has
+        $\text{SSW} = 64$ and $F = 5$. Find SSB. Enter the whole number.
+      numeric:
+        value: 60
+        tolerance: 0
+      hint: "Find MSW first, then use F to get MSB."
+      answer: |
+        $\text{MSW} = 64/16 = 4$, so $\text{MSB} = 5 \times 4 = 20$ and $\text{SSB} = 20 \times 3 = 60$.
+      solution: |
+        The within-group degrees of freedom are $N - k = 16$, so
+        $\text{MSW} = 64/16 = 4$. Since $F = \text{MSB}/\text{MSW}$,
+        $\text{MSB} = 5 \times 4 = 20$. The between-group degrees of freedom
+        are $k - 1 = 3$, so $\text{SSB} = 3 \times 20 = 60$.
+
+        Working backwards like this is a standard way to check a printed
+        ANOVA table: every entry follows from any three of them together with
+        $k$ and $N$.
+    - title: "Find the errors in a student's ANOVA table"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, degrees-of-freedom, error-analysis]
+      problem: |
+        Four groups of 5 students each sit a test. The correct sums of squares
+        are $\text{SSB} = 54$ and $\text{SSW} = 80$. A student writes the
+        table below.
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Between groups | 54 | 4 | 13.50 | 3.21 |
+        | Within groups | 80 | 19 | 4.21 | |
+
+        Find the errors, give the corrected table, and decide at the 5% level.
+        The critical value of $F$ with 3 and 16 degrees of freedom is 3.24.
+      hint: "Check that the between and within degrees of freedom add up to N minus 1."
+      answer: |
+        The degrees of freedom should be $k - 1 = 3$ and $N - k = 16$, not 4 and 19. Then $\text{MSB} = 18$, $\text{MSW} = 5$, and $F = 3.6 > 3.24$, so you reject equal means.
+      solution: |
+        **The errors.** There are $k = 4$ groups and $N = 20$ students. The
+        student used $k = 4$ for the between-group degrees of freedom, which
+        should be $k - 1 = 3$, and $N - 1 = 19$ for the within-group degrees
+        of freedom, which should be $N - k = 16$. A quick check catches it:
+        the two must add up to $N - 1 = 19$, and $4 + 19 = 23$ does not.
+
+        **Corrected table.**
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Between groups | 54 | 3 | 18.00 | 3.60 |
+        | Within groups | 80 | 16 | 5.00 | |
+        | Total | 134 | 19 | | |
+
+        **Decision.** $F = 18/5 = 3.6 > 3.24$, so you reject $H_0$ at the 5%
+        level. The student's $F$ of 3.21 would also have been compared with
+        the wrong critical value, one for 4 and 19 degrees of freedom.
+    - title: "A value that can never be an F ratio"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [f-test, sums-of-squares]
+      problem: |
+        Four students report the $F$ ratio from the same kind of one-way
+        ANOVA. Which reported value must be a mistake?
+      choices:
+        - "0"
+        - "0.35"
+        - "$-1.2$"
+        - "27"
+      correct: [C]
+      hint: "Ask what sign a sum of squares can have."
+      answer: |
+        C. $F$ is a ratio of two sums of squares divided by positive degrees of freedom, so it can never be negative.
+      solution: |
+        SSB and SSW are sums of squared numbers, so neither can be negative,
+        and the degrees of freedom are positive. Their ratio $F$ is at least
+        0, so $-1.2$ is impossible.
+
+        $F = 0$ happens when every group mean equals the grand mean, so that
+        SSB is 0. $F = 0.35$ means the group means are closer together than
+        the within-group noise would usually put them. $F = 27$ is strong
+        evidence that the means differ.
+    - title: "Why a coefficient shrinks when a second input joins"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [multiple-regression, interpretation, correlated-inputs]
+      problem: |
+        For a group of students, a regression of exam marks on weekly hours of
+        self-study $x_1$ alone gives $\hat y = 30 + 5x_1$. Adding weekly hours
+        of tuition $x_2$ gives $\hat y = 32 + 2x_1 + 6x_2$. Students who
+        study more on their own also tend to take more tuition.
+
+        1. Predict the mark of a student with 6 hours of self-study and 2 hours of tuition from the second equation.
+        2. Explain why the coefficient on $x_1$ fell from 5 to 2.
+        3. A parent concludes from the first equation that one more hour of self-study, with tuition unchanged, adds 5 marks. Which equation answers the parent's question, and what does it say?
+      hint: "Ask what the first equation's coefficient on self-study was also picking up."
+      answer: |
+        The prediction is $32 + 12 + 12 = 56$. In the first equation $x_1$ also stood in for tuition, which rises with it; the second holds tuition fixed and gives 2 marks per extra hour of self-study.
+      solution: |
+        **Part 1.** $\hat y = 32 + 2(6) + 6(2) = 32 + 12 + 12 = 56$.
+
+        **Part 2.** In the first equation, a student with more self-study
+        hours usually also has more tuition hours, and tuition goes with
+        higher marks. So the coefficient 5 credits self-study with part of
+        what tuition does. The second equation compares students with the
+        same tuition hours, and among them one more hour of self-study goes
+        with only 2 more marks.
+
+        **Part 3.** The parent is asking about a change in $x_1$ with $x_2$
+        held fixed, and that is what the second equation's coefficient
+        measures. It says about 2 marks, not 5.
+
+        Neither equation proves that study causes the marks. They describe
+        how marks vary with the inputs in these students' data.
+    - title: "An F ratio for two groups and the square of t"
+      type: nat
+      difficulty: 3
+      style: textbook
+      topics: [anova, t-test, two-groups]
+      problem: |
+        Two groups of three plants have heights 4, 6, 8 and 9, 11, 13 cm.
+        Find the one-way ANOVA $F$ ratio, to three decimal places. Then find
+        the pooled two-sample $t$ statistic for the same data, and check that
+        $t^2 = F$. Enter $F$.
+      numeric:
+        value: 9.375
+        tolerance: 0.0005
+      hint: "The pooled variance in the t statistic is the same number as MSW."
+      answer: |
+        $F = 37.5/4 = 9.375$, and $t = 5/\sqrt{8/3} \approx 3.062$, whose square is $9.375$.
+      solution: |
+        **ANOVA.** The group means are 6 and 11, and the grand mean is
+        $51/6 = 8.5$.
+
+        $$\text{SSB} = 3(6 - 8.5)^2 + 3(11 - 8.5)^2 = 18.75 + 18.75 = 37.5$$
+
+        Each group's deviations are $-2, 0, 2$, so each gives 8 and
+        $\text{SSW} = 16$. With $k = 2$ and $N = 6$, the degrees of freedom
+        are 1 and 4:
+
+        $$F = \frac{37.5/1}{16/4} = \frac{37.5}{4} = 9.375$$
+
+        **t.** The pooled variance is
+        $s_p^2 = \text{SSW}/(n_1 + n_2 - 2) = 16/4 = 4$, which is MSW. Then
+
+        $$t = \frac{11 - 6}{\sqrt{4\left(\frac13 + \frac13\right)}} = \frac{5}{\sqrt{8/3}} = \frac{5}{1.633} \approx 3.062$$
+
+        and $t^2 = 25/(8/3) = 75/8 = 9.375 = F$.
+
+        With two groups, the ANOVA $F$ test and the pooled two-sided $t$ test
+        are the same test, so ANOVA extends the two-group comparison rather
+        than replacing it.
+    - title: "Rebuilding an ANOVA table from three entries"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [anova, mean-squares, degrees-of-freedom]
+      problem: |
+        A printed one-way ANOVA table was torn. What survives says there were
+        3 groups, 18 observations in all, a within-group mean square of 2.5,
+        and $F = 6.4$. Rebuild every entry of the table, including the totals,
+        and decide at the 5% level. The critical value of $F$ with 2 and 15
+        degrees of freedom is 3.68.
+      hint: "Start from the degrees of freedom, which need only the number of groups and observations."
+      answer: |
+        The degrees of freedom are 2, 15, and 17. $\text{SSW} = 37.5$, $\text{MSB} = 16$, $\text{SSB} = 32$, and $\text{SST} = 69.5$. Since $6.4 > 3.68$, you reject equal means.
+      solution: |
+        **Degrees of freedom.** $k - 1 = 2$, $N - k = 15$, and $N - 1 = 17$.
+
+        **Within groups.** $\text{SSW} = \text{MSW} \times 15 = 2.5 \times 15 = 37.5$.
+
+        **Between groups.** $\text{MSB} = F \times \text{MSW} = 6.4 \times 2.5 = 16$,
+        so $\text{SSB} = 16 \times 2 = 32$.
+
+        **Total.** $\text{SST} = 32 + 37.5 = 69.5$.
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Between groups | 32 | 2 | 16.0 | 6.4 |
+        | Within groups | 37.5 | 15 | 2.5 | |
+        | Total | 69.5 | 17 | | |
+
+        Since $6.4 > 3.68$, you reject $H_0$ at the 5% level. The totals row
+        is a check: its sum of squares and its degrees of freedom are both
+        the sum of the two rows above it.
+    - title: "What doubling the within-group scatter does to F"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [anova, f-test, within-group-variation]
+      problem: |
+        In a one-way ANOVA, suppose every observation's distance from its own
+        group mean is doubled, while every group mean and every group size
+        stays the same. If the original ratio was $F$, what is the new ratio?
+      choices:
+        - "$F/2$"
+        - "$F/4$"
+        - "$2F$"
+        - "$F$, unchanged"
+      correct: [B]
+      hint: "Ask which sum of squares changes, and by what factor a doubled deviation changes a squared deviation."
+      answer: |
+        B. SSW is multiplied by 4 and SSB is unchanged, so $F$ becomes $F/4$.
+      solution: |
+        SSB uses only the group means, the grand mean, and the group sizes,
+        and none of these change, so SSB stays the same. SSW adds up squared
+        deviations from group means. Each deviation doubles, so each squared
+        deviation becomes 4 times as large, and SSW becomes $4\,\text{SSW}$.
+        The degrees of freedom do not change, so the new ratio is $F/4$.
+
+        Choice A forgets that the deviations are squared. The same group
+        means can be convincing or unconvincing depending on how noisy the
+        groups are.
+    - title: "An indicator and a slope together in one equation"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [indicator-variables, multiple-regression, prediction]
+      problem: |
+        For students preparing for an entrance test, the fitted equation for
+        the mock-test score out of 50 is
+
+        $$\hat y = 18 + 1.5x + 4D$$
+
+        where $x$ is hours of practice per week and $D = 1$ for a student who
+        attends coaching and $D = 0$ otherwise.
+
+        1. Predict the scores of a coached and an uncoached student who each practise 6 hours a week.
+        2. Describe the two prediction lines, score against $x$, for coached and uncoached students. How far apart are they?
+        3. How many hours a week must an uncoached student practise to match the predicted score of a coached student who practises 6 hours?
+      hint: "Write out the equation separately for D equal to 0 and D equal to 1."
+      answer: |
+        The predictions are 31 (coached) and 27 (uncoached). The two lines are parallel with slope 1.5, and the coached line sits 4 marks higher at every $x$. The uncoached student needs $x = 26/3 \approx 8.67$ hours, which is $8\tfrac23$ hours.
+      solution: |
+        **Part 1.** Coached: $18 + 1.5(6) + 4 = 31$. Uncoached:
+        $18 + 1.5(6) = 27$.
+
+        **Part 2.** For $D = 0$ the line is $\hat y = 18 + 1.5x$. For $D = 1$
+        it is $\hat y = 22 + 1.5x$. They have the same slope, so they are
+        parallel, and the coached line is 4 marks above the uncoached line at
+        every number of practice hours.
+
+        **Part 3.** Set $18 + 1.5x = 31$. Then $1.5x = 13$ and
+        $x = 13/1.5 = 26/3 \approx 8.67$ hours, which is $8\tfrac23$ hours,
+        or 2 hours 40 minutes more than the coached student.
+
+        The model forces the coaching gap to be the same 4 marks at every
+        practice level. Whether coaching helps more for students who
+        practise less is a question this equation cannot answer, because it
+        has no term that lets the slopes differ.
 undergrad:
   classwork:
     - title: "Fitting two predictors through the normal equations"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [normal-equations, t-test, orthogonal-design]
       problem: |
         An engineer measures a response $y$ at five settings of two coded
         factors $x_1$ and $x_2$, and fits
@@ -50,6 +1014,10 @@ undergrad:
         so a coefficient that looks sizeable can still fail its test; the
         orthogonal design is what lets you solve the system by hand.
     - title: "One-way ANOVA fitted as a regression on indicators"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, indicator-variables, f-test]
       problem: |
         Ten test plots receive one of three irrigation schedules. The yields
         are A: $5, 7, 6$; B: $9, 8, 10, 9$; C: $4, 6, 5$. Code schedule A as
@@ -93,6 +1061,10 @@ undergrad:
         The unequal group sizes change nothing in the method, because the
         comparison of two fitted models does not need a balanced design.
     - title: "Leverage in a straight-line fit"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [leverage, hat-matrix]
       problem: |
         You fit $y = \beta_0 + \beta_1x + \varepsilon$ to four points with
         $x = 0, 1, 2, 5$. What is the leverage $h_{ii}$ of the point at
@@ -102,6 +1074,7 @@ undergrad:
         - "$9/14$"
         - "$1/4$"
         - "$1/2$"
+      correct: [A]
       answer: |
         A. The leverage is $1/4 + 9/14 = 25/28 \approx 0.893$.
       solution: |
@@ -123,6 +1096,10 @@ undergrad:
         line passes close to it whatever its $y$ value is.
   homework:
     - title: "Two unbiased estimators of a slope through the origin"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [gauss-markov, regression-through-origin, variance]
       problem: |
         The model is $y_i = \beta x_i + \varepsilon_i$ for $x = 1, 2, 3, 4$,
         with uncorrelated errors of mean $0$ and variance $\sigma^2$. Compare
@@ -135,6 +1112,7 @@ undergrad:
         - "$\\operatorname{Var}(\\hat\\beta) = \\operatorname{Var}(\\tilde\\beta) = \\sigma^2/30$"
         - "$\\operatorname{Var}(\\hat\\beta) = \\sigma^2/25$ and $\\operatorname{Var}(\\tilde\\beta) = \\sigma^2/30$"
         - "$\\operatorname{Var}(\\hat\\beta) = \\sigma^2/10$ and $\\operatorname{Var}(\\tilde\\beta) = \\sigma^2/100$"
+      correct: [A]
       answer: |
         A. $\operatorname{Var}(\hat\beta) = \sigma^2/30 < \operatorname{Var}(\tilde\beta) = \sigma^2/25$, as Gauss-Markov requires.
       solution: |
@@ -156,6 +1134,10 @@ undergrad:
         Unbiasedness does not rank estimators; among linear unbiased ones,
         least squares has the smallest variance.
     - title: "A t-test and confidence interval for one coefficient"
+      type: short
+      difficulty: 1
+      style: gate
+      topics: [t-test, confidence-interval, degrees-of-freedom]
       problem: |
         A regression with an intercept and three predictors is fitted to
         $n = 20$ observations with independent $N(0, \sigma^2)$ errors. The
@@ -186,6 +1168,10 @@ undergrad:
         The usual slip is to use $n - 3 = 17$ degrees of freedom by forgetting
         that the intercept is a column of $X$.
     - title: "An F test that narrowly fails to reject"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [f-test, general-linear-hypothesis, degrees-of-freedom]
       problem: |
         With $n = 30$ observations, a model with an intercept and four
         predictors has $\operatorname{RSS} = 180$. Dropping two of the
@@ -210,6 +1196,10 @@ undergrad:
         columns, $F = 24/(180/27) = 3.60$ exceeds $F_{2,27,0.05} = 3.35$ and you
         would wrongly reject.
     - title: "The overall F statistic from R-squared"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [r-squared, f-test]
       problem: |
         A model with an intercept and three predictors is fitted to $n = 25$
         observations and has $R^2 = 0.40$. What is the $F$ statistic for
@@ -220,6 +1210,7 @@ undergrad:
         - "$3.50$"
         - "$5.56$"
         - "$0.67$"
+      correct: [A]
       answer: |
         A. $F = (0.40/3)/(0.60/21) = 4.67$, which exceeds $F_{3,21,0.05} = 3.07$.
       solution: |
@@ -239,6 +1230,10 @@ undergrad:
         freedom. An $R^2$ of $0.40$ is modest, but with $21$ residual degrees
         of freedom it is far from what noise alone produces.
     - title: "What the least squares residuals always satisfy"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [residuals, normal-equations, intercept]
       problem: |
         Let $\mathbf e = \mathbf y - X\hat{\boldsymbol\beta}$ be the residuals
         from least squares with a full-rank $n \times p$ design $X$, and
@@ -250,6 +1245,7 @@ undergrad:
         - "$\\sum_i e_i\\hat y_i = 0$."
         - "$\\operatorname{RSS}/n$ is an unbiased estimator of $\\sigma^2$."
         - "In a regression through the origin, $y_i = \\beta x_i + \\varepsilon_i$, $\\sum_i e_i = 0$."
+      correct: [A, B]
       answer: |
         A and B.
       solution: |
@@ -274,9 +1270,772 @@ undergrad:
         Residuals sum to zero because of the intercept column, not because of
         least squares as such; drop the intercept and the property goes with
         it.
+  practice:
+    - title: "Residual degrees of freedom with a categorical predictor"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [design-matrix, indicator-variables, degrees-of-freedom]
+      problem: |
+        A regression on $n = 30$ observations has an intercept, two
+        continuous predictors, and one categorical predictor with 4 levels,
+        coded by indicators against a baseline. What are the residual degrees
+        of freedom $n - p$?
+      choices:
+        - "24"
+        - "23"
+        - "25"
+        - "26"
+      correct: [A]
+      hint: "A categorical predictor with k levels fills k minus 1 columns of X."
+      answer: |
+        A. The design has $p = 1 + 2 + 3 = 6$ columns, so $n - p = 24$.
+      solution: |
+        The columns of $X$ are the column of 1s, the two continuous
+        predictors, and $4 - 1 = 3$ indicators, so $p = 6$ and
+        $n - p = 30 - 6 = 24$.
+
+        Choice B uses 4 indicators, $p = 7$. That design is rank deficient,
+        because the four indicators add up to the intercept column. Choice C
+        forgets the intercept column, $p = 5$. Choice D counts the
+        categorical predictor as a single column, $p = 4$, which would force
+        its four levels onto one straight line in an arbitrary coding.
+    - title: "Solving the normal equations for a straight line"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [normal-equations, least-squares]
+      problem: |
+        For a straight-line fit $y = \beta_0 + \beta_1x + \varepsilon$ to
+        five observations,
+
+        $$X^\top X = \begin{bmatrix} 5 & 10 \\ 10 & 30 \end{bmatrix}, \qquad X^\top\mathbf y = \begin{bmatrix} 22 \\ 57 \end{bmatrix}$$
+
+        Find $\hat\beta_1$, to two decimal places.
+      numeric:
+        value: 1.30
+        tolerance: 0.005
+      hint: "Invert the 2 by 2 matrix using its determinant."
+      answer: |
+        $\hat{\boldsymbol\beta} = (1.8, 1.3)^\top$, so $\hat\beta_1 = 1.30$.
+      solution: |
+        The determinant of $X^\top X$ is $5 \times 30 - 10 \times 10 = 50$, so
+
+        $$(X^\top X)^{-1} = \frac{1}{50}\begin{bmatrix} 30 & -10 \\ -10 & 5 \end{bmatrix}, \qquad \hat{\boldsymbol\beta} = \frac{1}{50}\begin{bmatrix} 30 \times 22 - 10 \times 57 \\ -10 \times 22 + 5 \times 57 \end{bmatrix} = \frac{1}{50}\begin{bmatrix} 90 \\ 65 \end{bmatrix} = \begin{bmatrix} 1.8 \\ 1.3 \end{bmatrix}$$
+
+        As a check through the familiar formulas, the matrices say $n = 5$,
+        $\sum x = 10$, $\sum x^2 = 30$, $\sum y = 22$, and $\sum xy = 57$. So
+        $S_{xx} = 30 - 10^2/5 = 10$, $S_{xy} = 57 - 10 \times 22/5 = 13$, and
+        $\hat\beta_1 = 13/10 = 1.3$.
+
+        The matrix route and the $S_{xy}/S_{xx}$ route are the same
+        calculation; the matrix one is the version that extends to many
+        predictors.
+    - title: "The overall F statistic from an ANOVA summary"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [f-test, r-squared, sums-of-squares]
+      problem: |
+        A regression with an intercept and two predictors is fitted to
+        $n = 20$ observations. The total sum of squares about the mean is
+        $\text{SST} = 250$ and the residual sum of squares is
+        $\operatorname{RSS} = 68$. Find the $F$ statistic for testing that
+        both slope coefficients are zero, to two decimal places.
+      numeric:
+        value: 22.75
+        tolerance: 0.005
+      hint: "The reduced model is the intercept-only model, whose residual sum of squares is SST."
+      answer: |
+        $F = (182/2)/(68/17) = 91/4 = 22.75$, with $R^2 = 0.728$.
+      solution: |
+        The reduced model has only an intercept, so its residual sum of
+        squares is $\text{SST} = 250$. The hypothesis sets $q = 2$
+        coefficients to zero, and the full model has $n - p = 20 - 3 = 17$
+        residual degrees of freedom:
+
+        $$F = \frac{(250 - 68)/2}{68/17} = \frac{91}{4} = 22.75$$
+
+        The same fit has $R^2 = 1 - 68/250 = 0.728$. The 5% critical value
+        of $F_{2,17}$ is about 3.59, so the two predictors are jointly
+        significant by a wide margin.
+    - title: "Testing whether two coefficients are equal"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [t-test, covariance-matrix, linear-combination]
+      problem: |
+        A regression with an intercept and three predictors on $n = 24$
+        observations gives $\hat\beta_1 = 3.2$, $\hat\beta_2 = 2.1$, and
+        $\hat\sigma^2 = 0.5$. The relevant entries of $V = (X^\top X)^{-1}$ are
+        $v_{11} = 0.4$, $v_{22} = 0.3$, and $v_{12} = 0.1$. Test
+        $H_0: \beta_1 = \beta_2$ against a two-sided alternative at the 5%
+        level, using $t_{20,0.025} = 2.086$.
+      hint: "Write the hypothesis as c transposed beta equal to zero and find the variance of c transposed beta-hat."
+      answer: |
+        The estimated variance of $\hat\beta_1 - \hat\beta_2$ is $0.5(0.4 + 0.3 - 0.2) = 0.25$, so its standard error is $0.5$ and $t = 1.1/0.5 = 2.2 > 2.086$. You reject $\beta_1 = \beta_2$.
+      solution: |
+        Take $c = (0, 1, -1, 0)^\top$, so $c^\top\boldsymbol\beta = \beta_1 - \beta_2$.
+        Since $\operatorname{Var}(\hat{\boldsymbol\beta}) = \sigma^2(X^\top X)^{-1}$,
+
+        $$\operatorname{Var}(c^\top\hat{\boldsymbol\beta}) = \sigma^2c^\top Vc = \sigma^2(v_{11} + v_{22} - 2v_{12})$$
+
+        Plugging in $\hat\sigma^2$, the estimated variance is
+        $0.5(0.4 + 0.3 - 0.2) = 0.25$, and the standard error is $0.5$. The
+        statistic is
+
+        $$t = \frac{3.2 - 2.1}{0.5} = 2.2$$
+
+        with $n - p = 24 - 4 = 20$ degrees of freedom. Since
+        $2.2 > 2.086$, you reject $H_0$ at the 5% level.
+
+        The covariance term matters. Ignoring $v_{12}$ gives a standard error
+        of $\sqrt{0.5 \times 0.7} = 0.592$ and $t = 1.86$, which does not
+        reject. Two estimates from the same fit are correlated, and the test
+        has to use that correlation.
+    - title: "How much wider a prediction interval is at one point"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [prediction-interval, confidence-interval, leverage]
+      problem: |
+        A straight-line regression on $n = 10$ points has $\bar x = 5$ and
+        $S_{xx} = 40$. At $x_0 = 9$, what is the ratio of the half-width of
+        the 95% prediction interval for a new observation to the half-width of
+        the 95% confidence interval for the mean response?
+      choices:
+        - "$3$"
+        - "$\\sqrt 3$"
+        - "$\\sqrt{1.5}$"
+        - "$2$"
+      correct: [B]
+      hint: "For a straight line, the quantity under the square root in the confidence interval is 1/n plus the squared distance of x0 from the mean over Sxx."
+      answer: |
+        B. The confidence interval uses $\sqrt{0.5}$ and the prediction interval $\sqrt{1.5}$, so the ratio is $\sqrt 3 \approx 1.73$.
+      solution: |
+        For a straight line, $x_0^\top(X^\top X)^{-1}x_0 = \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}$,
+        which here is $0.1 + 16/40 = 0.5$. The two intervals share
+        $\hat y_0$, $t_{8,0.025}$, and $\hat\sigma$, so the ratio of
+        half-widths is
+
+        $$\frac{\sqrt{1 + 0.5}}{\sqrt{0.5}} = \sqrt 3 \approx 1.73$$
+
+        Choice A is the ratio of the variances, not of the half-widths.
+        Choice C is the prediction factor alone, without dividing by the
+        confidence factor. Near $\bar x$ the ratio grows, since the
+        estimation part shrinks while the new observation's own error does
+        not.
+    - title: "A prediction interval in a multiple regression"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [prediction-interval, confidence-interval]
+      problem: |
+        A regression with an intercept and three predictors is fitted to
+        $n = 16$ observations and gives $\hat\sigma = 1.5$. At a new input
+        vector $x_0$, the fitted value is $\hat y_0 = 24.6$ and
+        $x_0^\top(X^\top X)^{-1}x_0 = 0.16$. Using $t_{12,0.025} = 2.179$, find
+        the 95% confidence interval for the mean response and the 95%
+        prediction interval for one new observation at $x_0$. Enter the
+        half-width of the prediction interval, to two decimal places.
+      numeric:
+        value: 3.52
+        tolerance: 0.005
+      hint: "The prediction interval adds 1 under the square root."
+      answer: |
+        The confidence interval is $24.6 \pm 1.31$, about $(23.29, 25.91)$. The prediction interval is $24.6 \pm 3.52$, about $(21.08, 28.12)$.
+      solution: |
+        The residual degrees of freedom are $16 - 4 = 12$.
+
+        **Mean response.** The half-width is
+        $2.179 \times 1.5 \times \sqrt{0.16} = 2.179 \times 1.5 \times 0.4 = 1.307$,
+        so the interval is $24.6 \pm 1.31$, about $(23.29, 25.91)$.
+
+        **New observation.** The half-width is
+        $2.179 \times 1.5 \times \sqrt{1.16} = 2.179 \times 1.5 \times 1.077 = 3.520$,
+        so the interval is $24.6 \pm 3.52$, about $(21.08, 28.12)$.
+
+        The prediction interval is almost three times as wide. Most of its
+        width is the new observation's own error, which $\hat\sigma = 1.5$
+        measures and which more data would not remove.
+    - title: "Which models are linear in the parameters"
+      type: msq
+      difficulty: 1
+      style: jam
+      topics: [linear-model, design-matrix]
+      problem: |
+        Select all that apply. Which of the following can be fitted as a
+        linear model $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$
+        by ordinary least squares, with the $\beta$s as the unknown
+        parameters and $x, x_1, x_2 > 0$ known?
+      choices:
+        - "$y = \\beta_0 + \\beta_1x + \\beta_2x^2 + \\varepsilon$"
+        - "$y = \\beta_0 + \\beta_1\\log x + \\varepsilon$"
+        - "$y = \\beta_0e^{\\beta_1x} + \\varepsilon$"
+        - "$y = \\beta_0 + \\beta_1x_1 + \\beta_2x_1x_2 + \\varepsilon$"
+      correct: [A, B, D]
+      hint: "Linear means linear in the betas, not in x."
+      answer: |
+        A, B, and D.
+      solution: |
+        A model is linear when the mean of $y$ is a weighted sum of known
+        columns, with the $\beta$s as the weights.
+
+        **A** has columns $1$, $x$, and $x^2$. **B** has columns $1$ and
+        $\log x$. **D** has columns $1$, $x_1$, and the product $x_1x_2$.
+        Each is linear in the $\beta$s, however curved it is in $x$.
+
+        **C is not linear.** The mean $\beta_0e^{\beta_1x}$ is not a weighted
+        sum of known columns, because $\beta_1$ sits inside the exponential.
+        Taking logarithms gives $\log y$ linear in $\log\beta_0$ and
+        $\beta_1$ only when the error multiplies the mean rather than adding
+        to it, so that fit answers a different model.
+    - title: "The cell-means coding of a one-way ANOVA"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [anova, indicator-variables, general-linear-hypothesis]
+      problem: |
+        Take the tomato heights from the school tier: fertiliser A gives
+        $10, 12, 11, 13$, B gives $14, 16, 15, 15$, and C gives
+        $9, 11, 10, 8$. Fit the model with no intercept and one indicator per
+        fertiliser,
+        $y = \mu_AD_A + \mu_BD_B + \mu_CD_C + \varepsilon$.
+
+        1. Write $X^\top X$ and $X^\top\mathbf y$, and find $\hat{\boldsymbol\beta}$ and $\operatorname{RSS}$.
+        2. Write $H_0: \mu_A = \mu_B = \mu_C$ as $C\boldsymbol\beta = \mathbf 0$, and state $q$.
+        3. Find the reduced model's residual sum of squares and the $F$ statistic, and compare it with the baseline coding.
+      hint: "The three indicator columns never overlap, so X transposed X is diagonal."
+      answer: |
+        $X^\top X = 4I$, $X^\top\mathbf y = (46, 60, 38)^\top$, $\hat{\boldsymbol\beta} = (11.5, 15, 9.5)^\top$, and $\operatorname{RSS} = 12$. With $q = 2$ constraints, $\operatorname{RSS}_{\text{reduced}} = 74$ and $F = 23.25$, the same as with the baseline coding.
+      solution: |
+        **Part 1.** Each row has exactly one indicator equal to 1, so the
+        columns are orthogonal, each with four 1s:
+        $X^\top X = 4I_3$. $X^\top\mathbf y$ holds the group totals,
+        $(46, 60, 38)^\top$. So $\hat{\boldsymbol\beta} = (46, 60, 38)^\top/4 = (11.5, 15, 9.5)^\top$,
+        the group means. The residuals are deviations from group means, so
+        $\operatorname{RSS} = \text{SSW} = 5 + 2 + 5 = 12$, with
+        $n - p = 12 - 3 = 9$ degrees of freedom.
+
+        **Part 2.** Two constraints say the means are equal:
+
+        $$C = \begin{bmatrix} 1 & -1 & 0 \\ 0 & 1 & -1 \end{bmatrix}, \qquad C\boldsymbol\beta = \begin{bmatrix} \mu_A - \mu_B \\ \mu_B - \mu_C \end{bmatrix} = \mathbf 0$$
+
+        so $q = 2$. A third constraint $\mu_A - \mu_C = 0$ would follow from
+        these two and would not add to $q$.
+
+        **Part 3.** Under $H_0$ the model is one common mean, fitted by the
+        grand mean 12, so $\operatorname{RSS}_{\text{reduced}} = \text{SST} = 74$. Then
+
+        $$F = \frac{(74 - 12)/2}{12/9} = \frac{31}{1.333} = 23.25$$
+
+        The baseline coding gave the same $F$, because both designs have the
+        same column space: each is the set of vectors constant within a
+        group. The fitted values and the test depend on the column space, not
+        on how you choose to spell it.
+    - title: "The sum of squares decomposition needs an intercept"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [sums-of-squares, residuals, intercept]
+      problem: |
+        Let $\hat{\mathbf y} = X\hat{\boldsymbol\beta}$ and
+        $\mathbf e = \mathbf y - \hat{\mathbf y}$ come from a least squares
+        fit with full-rank $X$, and let $\bar y$ be the mean of the $y_i$.
+
+        1. Prove that if $X$ contains a column of 1s, then $\sum_i(y_i - \bar y)^2 = \sum_i(\hat y_i - \bar y)^2 + \sum_i e_i^2$.
+        2. Give a numerical counterexample to the identity for a regression through the origin.
+      hint: "Split each y minus y-bar into the fitted part and the residual, and use the normal equations on the cross term."
+      answer: |
+        The cross term $\sum(\hat y_i - \bar y)e_i = \hat{\mathbf y}^\top\mathbf e - \bar y\,\mathbf 1^\top\mathbf e$ vanishes because $X^\top\mathbf e = \mathbf 0$ and $\mathbf 1$ is a column of $X$. For $y = \beta x + \varepsilon$ with $x = (1, 3)$ and $y = (2, 2)$, the left side is 0 and the right side is $1.6 + 1.6 = 3.2$.
+      solution: |
+        **Part 1.** Write
+        $y_i - \bar y = (\hat y_i - \bar y) + e_i$. Squaring and summing,
+
+        $$\sum_i(y_i - \bar y)^2 = \sum_i(\hat y_i - \bar y)^2 + \sum_i e_i^2 + 2\sum_i(\hat y_i - \bar y)e_i$$
+
+        The normal equations $X^\top X\hat{\boldsymbol\beta} = X^\top\mathbf y$
+        say $X^\top\mathbf e = \mathbf 0$. Then
+        $\hat{\mathbf y}^\top\mathbf e = \hat{\boldsymbol\beta}^\top X^\top\mathbf e = 0$.
+        Because $\mathbf 1$ is a column of $X$, one row of
+        $X^\top\mathbf e = \mathbf 0$ reads $\mathbf 1^\top\mathbf e = \sum_i e_i = 0$.
+        So $\sum_i(\hat y_i - \bar y)e_i = \hat{\mathbf y}^\top\mathbf e - \bar y\,\mathbf 1^\top\mathbf e = 0 - 0 = 0$,
+        which proves the identity.
+
+        **Part 2.** Fit $y = \beta x + \varepsilon$ to $x = (1, 3)$ and
+        $y = (2, 2)$. Then $\hat\beta = \sum xy/\sum x^2 = 8/10 = 0.8$, the
+        fitted values are $0.8$ and $2.4$, and the residuals are $1.2$ and
+        $-0.4$. With $\bar y = 2$:
+
+        - $\sum(y_i - \bar y)^2 = 0$.
+        - $\sum(\hat y_i - \bar y)^2 = 1.44 + 0.16 = 1.6$.
+        - $\sum e_i^2 = 1.44 + 0.16 = 1.6$.
+
+        So $0 \ne 3.2$. The residuals sum to $0.8$, not 0, and
+        $\sum_i(\hat y_i - \bar y)e_i = -1.6$, so the cross term
+        $2 \times (-1.6) = -3.2$ is what restores the balance. Without an intercept, an $R^2$ defined as
+        $1 - \operatorname{RSS}/\text{SST}$ can even be negative, which is why
+        software reports a different $R^2$ for fits through the origin.
+    - title: "Rescaling a predictor leaves the test unchanged"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [units, t-test, design-matrix]
+      problem: |
+        In the full-rank linear model with normal errors, replace predictor
+        column $j$ by $c$ times itself, for a constant $c \ne 0$, as when a
+        length is converted from metres to centimetres. Prove that the new
+        estimate of $\beta_j$ is $\hat\beta_j/c$, that the fitted values,
+        $\operatorname{RSS}$, and the other coefficients do not change, and
+        that the $t$ statistic for $\beta_j = 0$ changes at most in sign.
+      hint: "The new design matrix is XD for a diagonal matrix D."
+      answer: |
+        The new design is $XD$ with $D$ diagonal, $D_{jj} = c$ and 1 elsewhere. Then $\hat{\boldsymbol\beta}' = D^{-1}\hat{\boldsymbol\beta}$, $XD\hat{\boldsymbol\beta}' = X\hat{\boldsymbol\beta}$, and the standard error of $\hat\beta_j'$ is the old one divided by $|c|$, so $t' = \operatorname{sign}(c)\,t$.
+      solution: |
+        **Setup.** Let $D$ be the $p \times p$ diagonal matrix with $c$ in
+        position $j$ and 1 elsewhere. The new design is $X' = XD$, which has
+        full column rank because $D$ is invertible.
+
+        **Estimates.**
+
+        $$\hat{\boldsymbol\beta}' = (DX^\top XD)^{-1}DX^\top\mathbf y = D^{-1}(X^\top X)^{-1}D^{-1}DX^\top\mathbf y = D^{-1}\hat{\boldsymbol\beta}$$
+
+        So $\hat\beta_j' = \hat\beta_j/c$ and every other coefficient is
+        unchanged.
+
+        **Fit.** $X'\hat{\boldsymbol\beta}' = XDD^{-1}\hat{\boldsymbol\beta} = X\hat{\boldsymbol\beta}$,
+        so the fitted values, the residuals, $\operatorname{RSS}$, and
+        $\hat\sigma^2 = \operatorname{RSS}/(n - p)$ are all unchanged.
+
+        **Standard error.**
+        $(X'^\top X')^{-1} = D^{-1}(X^\top X)^{-1}D^{-1}$, whose $(j, j)$
+        entry is $[(X^\top X)^{-1}]_{jj}/c^2$. So the new standard error is
+        the old one divided by $|c|$, and
+
+        $$t' = \frac{\hat\beta_j/c}{\operatorname{SE}(\hat\beta_j)/|c|} = \operatorname{sign}(c)\,t$$
+
+        A two-sided test is therefore unchanged. This is why the size of a
+        coefficient says nothing about the importance of its predictor: a
+        change of units rescales the coefficient at will, while the evidence,
+        measured by $|t|$, stays put.
+    - title: "How much correlation inflates a coefficient's variance"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [collinearity, variance, covariance-matrix]
+      problem: |
+        A regression has an intercept and two predictors, each centred to
+        mean 0 and scaled so that $\sum_i x_{i1}^2 = \sum_i x_{i2}^2 = n$. The
+        sample correlation of the two predictors is $r$, so
+        $\sum_i x_{i1}x_{i2} = nr$. The errors are uncorrelated with variance
+        $\sigma^2$. By what factor is $\operatorname{Var}(\hat\beta_1)$ larger
+        when $r = 0.9$ than when $r = 0$? Give the factor to three decimal
+        places.
+      numeric:
+        value: 5.263
+        tolerance: 0.0005
+      hint: "The intercept column is orthogonal to the centred columns, so only a 2 by 2 block of X transposed X needs inverting."
+      answer: |
+        $\operatorname{Var}(\hat\beta_1) = \sigma^2/\{n(1 - r^2)\}$, so the factor is $1/(1 - 0.81) = 1/0.19 \approx 5.263$.
+      solution: |
+        Because the predictors are centred, the intercept column is
+        orthogonal to both, and
+
+        $$X^\top X = \begin{bmatrix} n & 0 & 0 \\ 0 & n & nr \\ 0 & nr & n \end{bmatrix}$$
+
+        The lower block inverts to
+
+        $$\frac{1}{n^2(1 - r^2)}\begin{bmatrix} n & -nr \\ -nr & n \end{bmatrix} = \frac{1}{n(1 - r^2)}\begin{bmatrix} 1 & -r \\ -r & 1 \end{bmatrix}$$
+
+        So $\operatorname{Var}(\hat\beta_1) = \sigma^2/\{n(1 - r^2)\}$. At
+        $r = 0$ this is $\sigma^2/n$, and the ratio is
+
+        $$\frac{1}{1 - r^2} = \frac{1}{0.19} \approx 5.263$$
+
+        The standard error grows by $\sqrt{5.263} \approx 2.29$. As
+        $r \to \pm1$ the factor grows without bound, and at $r = \pm1$ the
+        design loses full rank and $\beta_1$ has no unique estimate.
+    - title: "A significant F test with no significant t test"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [f-test, t-test, collinearity]
+      problem: |
+        A study regresses a crop's yield on the rainfall and the soil
+        moisture measured in the same fields, which have correlation 0.95.
+        The fit uses $n = 25$ fields and an intercept, and reports the
+        following.
+
+        | Term | Estimate | Standard error |
+        |---|---|---|
+        | Rainfall | 1.2 | 0.9 |
+        | Soil moisture | 0.8 | 0.7 |
+
+        The fit has $R^2 = 0.64$. Using $t_{22,0.025} = 2.074$ and
+        $F_{2,22,0.05} = 3.44$:
+
+        1. Test each coefficient on its own.
+        2. Test both slopes together.
+        3. Explain the apparent contradiction, and say what the study can and cannot conclude.
+      hint: "Find the overall F from R-squared, then think about what a t test on one coefficient holds fixed."
+      answer: |
+        The $t$ statistics are $1.33$ and $1.14$, neither significant. The overall $F = (0.64/2)/(0.36/22) = 19.56 > 3.44$ is highly significant. The two predictors carry almost the same information, so the data show that water matters but cannot say which measure of it matters once the other is held fixed.
+      solution: |
+        **Part 1.** $t_1 = 1.2/0.9 = 1.33$ and $t_2 = 0.8/0.7 = 1.14$, with
+        $n - p = 25 - 3 = 22$ degrees of freedom. Both fall below $2.074$, so
+        neither coefficient is significant on its own.
+
+        **Part 2.** For the intercept-only reduced model, the $F$ statistic
+        is
+
+        $$F = \frac{R^2/2}{(1 - R^2)/22} = \frac{0.32}{0.01636} = 19.56$$
+
+        which is far above $3.44$.
+
+        **Part 3.** Each $t$ test asks whether one predictor adds anything
+        once the other is already in the model. With a correlation of 0.95,
+        each predictor can stand in for the other, so neither adds much, and
+        the variance of each coefficient is inflated by roughly
+        $1/(1 - 0.95^2) \approx 10$ compared with uncorrelated predictors. The
+        $F$ test asks whether the two together explain the yield, and they
+        do.
+
+        The study can conclude that water availability is related to yield.
+        It cannot separate rainfall from soil moisture. Dropping either
+        predictor and keeping the other would give a precise slope, but that
+        slope would absorb both effects.
+    - title: "The standard deviation of a residual at a high-leverage point"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [leverage, residuals, hat-matrix]
+      problem: |
+        A straight line $y = \beta_0 + \beta_1x + \varepsilon$, with
+        uncorrelated errors of variance $\sigma^2$, is fitted to five points
+        with $x = 1, 2, 3, 4, 10$. What is the standard deviation of the
+        residual at $x = 10$?
+      choices:
+        - "$0.08\\sigma$"
+        - "$0.92\\sigma$"
+        - "$0.283\\sigma$"
+        - "$0.894\\sigma$"
+      correct: [C]
+      hint: "The residual variance is sigma squared times one minus the leverage."
+      answer: |
+        C. The leverage is $0.2 + 36/50 = 0.92$, so the standard deviation is $\sigma\sqrt{0.08} \approx 0.283\sigma$.
+      solution: |
+        Here $n = 5$, $\bar x = 4$, and
+        $S_{xx} = 9 + 4 + 1 + 0 + 36 = 50$. The leverage at $x = 10$ is
+
+        $$h = \frac15 + \frac{(10 - 4)^2}{50} = 0.2 + 0.72 = 0.92$$
+
+        Since $\operatorname{Var}(\mathbf e) = \sigma^2(I - H)$, the residual
+        there has variance $0.08\sigma^2$ and standard deviation
+        $\sigma\sqrt{0.08} \approx 0.283\sigma$.
+
+        Choice A is the variance factor without the square root. Choice B
+        reads the leverage as the standard deviation. Choice D uses the
+        average-point leverage $1/n$ alone, $\sqrt{0.8} \approx 0.894$. The
+        point at $x = 10$ pulls the line so close to itself that its residual
+        is small whatever its $y$ value, which is why raw residuals hide
+        high-leverage outliers.
+    - title: "Two factors in one additive model"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [indicator-variables, orthogonal-design, f-test]
+      problem: |
+        A balanced trial crosses two fertilisers ($a = 0$ or 1) with two seed
+        varieties ($v = 0$ or 1), with two plots per combination. The yields
+        are as follows.
+
+        | | $v = 0$ | $v = 1$ |
+        |---|---|---|
+        | $a = 0$ | 10, 12 | 13, 13 |
+        | $a = 1$ | 15, 17 | 18, 20 |
+
+        Fit $y = \beta_0 + \beta_1a + \beta_2v + \varepsilon$ with independent
+        $N(0, \sigma^2)$ errors.
+
+        1. Find $\hat{\boldsymbol\beta}$ and $\operatorname{RSS}$.
+        2. Test $H_0: \beta_1 = 0$ at the 5% level by comparing two fitted models, using $F_{1,5,0.05} = 6.61$.
+        3. Check that the $t$ statistic for $\beta_1$ squares to the same $F$.
+      hint: "In a balanced two-by-two design the a and v columns, once centred, are orthogonal, so each slope is a difference of two means."
+      answer: |
+        $\hat{\boldsymbol\beta} = (10.75, 5.5, 2.5)^\top$ and $\operatorname{RSS} = 6.5$. Dropping $a$ gives $\operatorname{RSS} = 67$, so $F = 60.5/1.3 = 46.5 > 6.61$ and you reject $\beta_1 = 0$. The $t$ statistic is $5.5/\sqrt{0.65} = 6.82$, and $6.82^2 = 46.5$.
+      solution: |
+        **Part 1.** With $n = 8$, $\sum a = \sum v = 4$, and $\sum av = 2$,
+
+        $$X^\top X = \begin{bmatrix} 8 & 4 & 4 \\ 4 & 4 & 2 \\ 4 & 2 & 4 \end{bmatrix}, \qquad X^\top\mathbf y = \begin{bmatrix} 118 \\ 70 \\ 64 \end{bmatrix}$$
+
+        Solving gives $\hat{\boldsymbol\beta} = (10.75, 5.5, 2.5)^\top$. The
+        balance makes this easy to see: the mean yield is $17.5$ at $a = 1$
+        and $12$ at $a = 0$, a gap of $5.5$; it is $16$ at $v = 1$ and $13.5$
+        at $v = 0$, a gap of $2.5$; and
+        $\hat\beta_0 = 14.75 - 5.5(0.5) - 2.5(0.5) = 10.75$.
+
+        The fitted cell values are $10.75$, $13.25$, $16.25$, and $18.75$.
+        The residuals are $-0.75, 1.25$; $-0.25, -0.25$; $-1.25, 0.75$; and
+        $-0.75, 1.25$, so $\operatorname{RSS} = 6.5$ on $8 - 3 = 5$ degrees of
+        freedom, and $\hat\sigma^2 = 1.3$.
+
+        **Part 2.** The reduced model $y = \beta_0 + \beta_2v + \varepsilon$
+        fits the variety means $13.5$ and $16$. Its residual sum of squares is
+        $(12.25 + 2.25 + 2.25 + 12.25) + (9 + 9 + 4 + 16) = 29 + 38 = 67$. So
+
+        $$F = \frac{(67 - 6.5)/1}{6.5/5} = \frac{60.5}{1.3} = 46.5$$
+
+        which exceeds $6.61$, so you reject $\beta_1 = 0$.
+
+        **Part 3.** The $(2, 2)$ entry of $(X^\top X)^{-1}$ is $0.5$, so the
+        standard error is $\sqrt{1.3 \times 0.5} = 0.806$ and
+        $t = 5.5/0.806 = 6.82$. Then $t^2 = 30.25/0.65 = 46.5 = F$, as it must
+        be for a single constraint.
+
+        The additive model forces the fertiliser effect to be the same for
+        both varieties. Here the cell means show a gap of $16 - 11 = 5$ at $v = 0$
+        and $19 - 13 = 6$ at $v = 1$, so the assumption looks reasonable, but only an
+        interaction term could test it.
+    - title: "The one assumption unbiasedness of least squares needs"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [unbiasedness, assumptions]
+      problem: |
+        In $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$ with $X$
+        fixed and of full column rank, which assumption on the errors is
+        enough on its own to make
+        $\hat{\boldsymbol\beta} = (X^\top X)^{-1}X^\top\mathbf y$ unbiased?
+      choices:
+        - "$\\boldsymbol\\varepsilon$ is multivariate normal"
+        - "Every error has the same variance"
+        - "The errors are uncorrelated with one another"
+        - "$\\mathbb{E}[\\boldsymbol\\varepsilon] = \\mathbf 0$"
+      correct: [D]
+      hint: "Write the estimator as the truth plus a linear function of the errors."
+      answer: |
+        D. $\hat{\boldsymbol\beta} = \boldsymbol\beta + (X^\top X)^{-1}X^\top\boldsymbol\varepsilon$, whose expectation is $\boldsymbol\beta$ exactly when the errors have mean zero.
+      solution: |
+        Substituting the model,
+        $\hat{\boldsymbol\beta} = \boldsymbol\beta + (X^\top X)^{-1}X^\top\boldsymbol\varepsilon$.
+        With $X$ fixed, $\mathbb{E}[\hat{\boldsymbol\beta}] = \boldsymbol\beta + (X^\top X)^{-1}X^\top\mathbb{E}[\boldsymbol\varepsilon]$,
+        which equals $\boldsymbol\beta$ when
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$.
+
+        Normality (A) is not needed, and it does not give unbiasedness
+        without a zero mean either. Constant variance (B) and uncorrelated
+        errors (C) are what the variance formula
+        $\sigma^2(X^\top X)^{-1}$ and the Gauss-Markov theorem need, not
+        unbiasedness.
+    - title: "Find the error in a claim that R-squared fell"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [r-squared, nested-models, error-analysis]
+      problem: |
+        An analyst writes the following.
+
+        > With predictors $x_1$ and $x_2$ the fit has $R^2 = 0.52$. I added
+        > $x_3$ and refitted, and $R^2$ fell to $0.49$, so $x_3$ made the
+        > model worse at explaining $y$.
+
+        Both fits are ordinary least squares with an intercept. Explain why
+        this cannot happen if both fits use the same observations, and name
+        the most likely reason the analyst saw it.
+      hint: "Compare the sets of coefficient vectors each fit minimises over."
+      answer: |
+        On the same data, the larger model minimises RSS over a set that contains every fit of the smaller model, so its RSS cannot be larger and its $R^2$ cannot be smaller. The likely cause is that $x_3$ had missing values, so the second fit dropped rows and used a different $y$ vector.
+      solution: |
+        **Why $R^2$ cannot fall.** Let $\operatorname{RSS}_2$ be the minimum
+        of $\lVert\mathbf y - X_2\boldsymbol\beta\rVert^2$ over the model with
+        $x_1$ and $x_2$, and $\operatorname{RSS}_3$ the minimum for the model
+        that adds $x_3$. Any fit of the smaller model is a fit of the larger
+        one with the coefficient on $x_3$ set to 0. The larger model's
+        minimum is taken over a set that includes all of those, so
+        $\operatorname{RSS}_3 \le \operatorname{RSS}_2$. SST depends only on
+        $\mathbf y$, so
+
+        $$R^2_3 = 1 - \frac{\operatorname{RSS}_3}{\text{SST}} \ge 1 - \frac{\operatorname{RSS}_2}{\text{SST}} = R^2_2$$
+
+        Equality holds when the best coefficient on $x_3$ is exactly 0.
+
+        **The likely cause.** Software drops any row with a missing value
+        in a model's variables. If some observations lack $x_3$, the second
+        fit used fewer rows, with a different SST and a different
+        $\operatorname{RSS}$, and the two $R^2$ values are not comparable.
+
+        Even when $R^2$ rises, that alone does not show $x_3$ helps, since it
+        rises for any added column. The $F$ test for the added coefficient,
+        on the same rows, is the fair comparison.
+    - title: "The error variance estimate for a regression through the origin"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [regression-through-origin, error-variance, least-squares]
+      problem: |
+        The model $y_i = \beta x_i + \varepsilon_i$, with no intercept, is
+        fitted by least squares to the points $(1, 3)$, $(2, 5)$, $(3, 8)$,
+        and $(4, 10)$. Find the unbiased estimate
+        $\hat\sigma^2 = \operatorname{RSS}/(n - p)$, to three decimal places.
+      numeric:
+        value: 0.122
+        tolerance: 0.0005
+      hint: "Here p is 1, and RSS equals the sum of y squared minus the squared sum of xy over the sum of x squared."
+      answer: |
+        $\hat\beta = 77/30$, $\operatorname{RSS} = 11/30$, and $\hat\sigma^2 = 11/90 \approx 0.122$.
+      solution: |
+        With one column, $X^\top X = \sum x_i^2 = 1 + 4 + 9 + 16 = 30$ and
+        $X^\top\mathbf y = \sum x_iy_i = 3 + 10 + 24 + 40 = 77$, so
+        $\hat\beta = 77/30 \approx 2.567$.
+
+        Since $\mathbf e$ is orthogonal to $\hat{\mathbf y}$,
+        $\operatorname{RSS} = \mathbf y^\top\mathbf y - \hat\beta\,X^\top\mathbf y = \sum y_i^2 - (\sum x_iy_i)^2/\sum x_i^2$.
+        Here $\sum y_i^2 = 9 + 25 + 64 + 100 = 198$, so
+
+        $$\operatorname{RSS} = 198 - \frac{77^2}{30} = \frac{5940 - 5929}{30} = \frac{11}{30} \approx 0.367$$
+
+        There is $p = 1$ column, so $n - p = 3$ and
+        $\hat\sigma^2 = 11/90 \approx 0.122$.
+
+        The usual slip is to divide by $n - 2 = 2$, as for a line with an
+        intercept, which gives $11/60 \approx 0.183$.
+    - title: "What survives when the error variance is not constant"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [heteroskedasticity, gauss-markov, assumptions]
+      problem: |
+        In $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$ with $X$
+        fixed and of full rank, suppose the errors are uncorrelated with mean
+        0 but $\operatorname{Var}(\varepsilon_i) = \sigma_i^2$ varies with
+        $i$. Select all that apply. Which statements about ordinary least
+        squares still hold?
+      choices:
+        - "$\\operatorname{Var}(\\hat{\\boldsymbol\\beta}) = \\sigma^2(X^\\top X)^{-1}$ for some single $\\sigma^2$."
+        - "$\\hat{\\boldsymbol\\beta}$ is unbiased for $\\boldsymbol\\beta$."
+        - "$\\hat{\\boldsymbol\\beta}$ has the smallest variance among linear unbiased estimators."
+        - "The fitted values $\\hat{\\mathbf y}$ are unbiased for $X\\boldsymbol\\beta$."
+      correct: [B, D]
+      hint: "Unbiasedness uses only the mean of the errors; the variance formula and Gauss-Markov use more."
+      answer: |
+        B and D.
+      solution: |
+        **A fails.** With $\Sigma = \operatorname{diag}(\sigma_1^2, \dots, \sigma_n^2)$,
+
+        $$\operatorname{Var}(\hat{\boldsymbol\beta}) = (X^\top X)^{-1}X^\top\Sigma X(X^\top X)^{-1}$$
+
+        which reduces to $\sigma^2(X^\top X)^{-1}$ only when $\Sigma = \sigma^2I$
+        or in special designs. The standard errors that software prints use
+        the wrong formula.
+
+        **B holds.** Unbiasedness uses only
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$.
+
+        **C fails.** Gauss-Markov needs
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$. Weighting each
+        observation by $1/\sigma_i^2$ gives a linear unbiased estimator with
+        smaller variance.
+
+        **D holds.**
+        $\mathbb{E}[\hat{\mathbf y}] = X\mathbb{E}[\hat{\boldsymbol\beta}] = X\boldsymbol\beta$.
+
+        Unequal variances damage the precision claims, not the location of
+        the estimates.
+    - title: "How a second correlated predictor moves the first slope"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [multiple-regression, normal-equations, omitted-variable-bias]
+      problem: |
+        For $n$ observations, the centred sums of squares and cross products
+        are $S_{11} = 10$, $S_{22} = 10$, $S_{12} = 6$, $S_{1y} = 20$, and
+        $S_{2y} = 18$, where $S_{12} = \sum(x_{i1} - \bar x_1)(x_{i2} - \bar x_2)$
+        and so on.
+
+        1. Find the slope of the simple regression of $y$ on $x_1$ alone.
+        2. Find $\hat\beta_1$ and $\hat\beta_2$ in the regression of $y$ on both, with an intercept.
+        3. Show that the simple slope equals $\hat\beta_1 + \hat\beta_2 \times (S_{12}/S_{11})$, and interpret the identity.
+      hint: "With an intercept, the slopes solve the normal equations written in centred sums."
+      answer: |
+        The simple slope is $2$. The two-predictor slopes are $\hat\beta_1 = 92/64 = 1.4375$ and $\hat\beta_2 = 60/64 = 0.9375$, and $1.4375 + 0.9375 \times 0.6 = 2$.
+      solution: |
+        **Part 1.** $\hat b = S_{1y}/S_{11} = 20/10 = 2$.
+
+        **Part 2.** With an intercept, centring removes it from the normal
+        equations, which become
+
+        $$\begin{bmatrix} 10 & 6 \\ 6 & 10 \end{bmatrix}\begin{bmatrix} \hat\beta_1 \\ \hat\beta_2 \end{bmatrix} = \begin{bmatrix} 20 \\ 18 \end{bmatrix}$$
+
+        The determinant is $100 - 36 = 64$, so
+
+        $$\hat\beta_1 = \frac{10 \times 20 - 6 \times 18}{64} = \frac{92}{64} = 1.4375, \qquad \hat\beta_2 = \frac{10 \times 18 - 6 \times 20}{64} = \frac{60}{64} = 0.9375$$
+
+        **Part 3.** $S_{12}/S_{11} = 0.6$ is the slope of the regression of
+        $x_2$ on $x_1$. Then $1.4375 + 0.9375 \times 0.6 = 1.4375 + 0.5625 = 2$.
+
+        The identity holds in general. The first normal equation reads
+        $S_{11}\hat\beta_1 + S_{12}\hat\beta_2 = S_{1y}$; dividing by $S_{11}$
+        gives $\hat\beta_1 + \hat\beta_2(S_{12}/S_{11}) = S_{1y}/S_{11}$. The
+        simple slope is the direct effect of $x_1$ plus the effect of $x_2$
+        carried along through the tendency of $x_2$ to rise with $x_1$. The
+        two slopes agree only when $S_{12} = 0$ or $\hat\beta_2 = 0$.
+    - title: "A biased linear estimator that beats least squares"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [gauss-markov, mean-squared-error, shrinkage]
+      problem: |
+        In $y_i = \beta x_i + \varepsilon_i$, $i = 1, \dots, n$, with
+        uncorrelated errors of mean 0 and variance $\sigma^2 > 0$, let
+        $\hat\beta = \sum x_iy_i/S$ with $S = \sum x_i^2 > 0$. For a constant
+        $c$, consider $c\hat\beta$.
+
+        1. Find the mean squared error of $c\hat\beta$ as a function of $c$.
+        2. Prove that for every $\beta$ there are values of $c < 1$ with smaller mean squared error than $\hat\beta$, and find the best $c$.
+        3. Explain why this does not contradict the Gauss-Markov theorem, and why it does not give a usable estimator on its own.
+      hint: "Bias squared plus variance, then differentiate in c at c equal to 1."
+      answer: |
+        $\operatorname{MSE}(c) = c^2\sigma^2/S + (1 - c)^2\beta^2$. It beats $c = 1$ exactly when $(\beta^2 - \sigma^2/S)/(\beta^2 + \sigma^2/S) < c < 1$, and is smallest at $c^* = \beta^2/(\beta^2 + \sigma^2/S)$. $c\hat\beta$ is linear but biased when $c \ne 1$, so Gauss-Markov does not cover it, and $c^*$ depends on the unknown $\beta$.
+      solution: |
+        **Part 1.** Write $v = \operatorname{Var}(\hat\beta) = \sigma^2/S$.
+        Since $\mathbb{E}[c\hat\beta] = c\beta$, the bias is $(c - 1)\beta$
+        and the variance is $c^2v$, so
+
+        $$\operatorname{MSE}(c) = c^2v + (1 - c)^2\beta^2$$
+
+        **Part 2.** $\operatorname{MSE}(c) < \operatorname{MSE}(1) = v$ means
+        $(1 - c)^2\beta^2 < v(1 - c^2) = v(1 - c)(1 + c)$. For $c < 1$,
+        divide by $1 - c > 0$: the condition is
+        $(1 - c)\beta^2 < v(1 + c)$, that is,
+
+        $$c > \frac{\beta^2 - v}{\beta^2 + v}$$
+
+        The right side is less than 1 because $v > 0$, so the interval of
+        improving $c$ is never empty. The function $\operatorname{MSE}(c)$ is
+        a quadratic with positive leading coefficient $v + \beta^2$.
+        Setting its derivative $2cv - 2(1 - c)\beta^2$ to 0 gives
+
+        $$c^* = \frac{\beta^2}{\beta^2 + v}, \qquad \operatorname{MSE}(c^*) = \frac{v\beta^2}{\beta^2 + v} < v$$
+
+        When $\beta = 0$, $c^* = 0$ and the zero estimator is exact. If
+        $\sigma^2 = 0$ there would be no gain, which is why the problem
+        assumes $\sigma^2 > 0$.
+
+        **Part 3.** Gauss-Markov compares $\hat\beta$ only with linear
+        estimators that are unbiased for every $\beta$. $c\hat\beta$ with
+        $c \ne 1$ is linear but biased, so it is outside the comparison.
+        And $c^*$ depends on $\beta$, which is what you are estimating: a
+        rule that shrinks by a fixed $c < 1$ wins for small $|\beta|$ and
+        loses once $\beta^2 > v(1 + c)/(1 - c)$. Estimating the shrinkage
+        from the data is the idea behind ridge regression and the James-Stein
+        estimator.
 postgrad:
   classwork:
     - title: "The residual sum of squares: its mean, and its independence of the estimate"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [residual-sum-of-squares, t-distribution, independence]
       problem: |
         In the model $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$
         with $X$ fixed, $n \times p$, and of full column rank, assume
@@ -324,6 +2083,10 @@ postgrad:
         needs normality, because zero correlation implies independence only
         for jointly normal vectors.
     - title: "Restricted least squares and the general linear hypothesis"
+      type: proof
+      difficulty: 3
+      style: textbook
+      topics: [restricted-least-squares, general-linear-hypothesis, lagrange-multipliers]
       problem: |
         In the full-rank model $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$,
         let $C$ be a $q \times p$ matrix of full row rank and write
@@ -377,6 +2140,10 @@ postgrad:
         statistic, which is why the compare-two-fits formula and the
         quadratic-form formula always agree.
     - title: "Estimable and non-estimable effects in an overparameterised ANOVA"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [estimability, generalised-inverse, anova]
       problem: |
         Two groups give observations $4, 6$ and $7, 9, 8$. Fit
         $y_{ij} = \mu + \alpha_i + \varepsilon_{ij}$ with design columns for
@@ -422,6 +2189,10 @@ postgrad:
         data cannot settle.
   homework:
     - title: "The distribution of the quadratic form behind a confidence ellipsoid"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [confidence-region, f-distribution, quadratic-forms]
       problem: |
         In the normal linear model with full-rank $n \times p$ design $X$ and
         $\hat\sigma^2 = \operatorname{RSS}/(n - p)$, what is the distribution
@@ -434,6 +2205,7 @@ postgrad:
         - "$F_{p,\\,n}$"
         - "$\\chi^2_p$"
         - "$t_{n-p}$"
+      correct: [A]
       answer: |
         A. $T \sim F_{p,n-p}$, so $\{\boldsymbol\beta : T \le F_{p,n-p,\alpha}\}$ is an exact $1-\alpha$ confidence ellipsoid.
       solution: |
@@ -461,6 +2233,10 @@ postgrad:
         This is the general linear hypothesis statistic with $C = I_p$, so
         inverting it gives a joint region for all $p$ coefficients at once.
     - title: "Bounds on leverage and the variance of a residual"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [leverage, hat-matrix, residuals]
       problem: |
         Let $H = X(X^\top X)^{-1}X^\top$ for a full-rank $n \times p$ design
         $X$ whose first column is $\mathbf 1$, and let
@@ -500,6 +2276,10 @@ postgrad:
         why diagnostics standardise residuals by $\sqrt{1 - h_{ii}}$ before
         comparing them.
     - title: "Ordinary least squares is not best under unequal variances"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [generalised-least-squares, gauss-markov, heteroskedasticity]
       problem: |
         Two uncorrelated measurements share a mean $\mu$:
         $\operatorname{Var}(y_1) = \sigma^2$ and
@@ -534,6 +2314,10 @@ postgrad:
         about 56% larger than the best achievable; the Gauss-Markov
         conclusion depends on $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$.
     - title: "What omitting a relevant predictor does to the fit"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [omitted-variable-bias, quadratic-forms]
       problem: |
         The true model is
         $\mathbf y = X_1\boldsymbol\beta_1 + X_2\boldsymbol\beta_2 + \boldsymbol\varepsilon$,
@@ -581,6 +2365,10 @@ postgrad:
         through the part of it they cannot reproduce; a simulation with one
         omitted column matches both formulas to within Monte Carlo error.
     - title: "Which distributional facts need normal errors"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [normality, independence, umvue]
       problem: |
         In the linear model with fixed, full-rank $n \times p$ design $X$,
         $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$, and
@@ -592,6 +2380,7 @@ postgrad:
         - "Without normality, $\\operatorname{Cov}(\\hat{\\boldsymbol\\beta}, \\mathbf e) = 0$ still holds."
         - "$\\operatorname{RSS}/\\sigma^2 \\sim \\chi^2_{n-p}$ for every error distribution with these two moments."
         - "If the errors are normal, $c^\\top\\hat{\\boldsymbol\\beta}$ has the smallest variance among all unbiased estimators of $c^\\top\\boldsymbol\\beta$, linear or not."
+      correct: [A, B, D]
       answer: |
         A, B, and D.
       solution: |
@@ -619,3 +2408,830 @@ postgrad:
         Normality upgrades least squares twice: from uncorrelated to
         independent pieces, which makes the $t$ and $F$ tests exact, and from
         best linear unbiased to best unbiased.
+  practice:
+    - title: "The rank of the residual projection"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [hat-matrix, projection, degrees-of-freedom]
+      problem: |
+        Let $X$ be $10 \times 3$ of full column rank and
+        $H = X(X^\top X)^{-1}X^\top$. What is the rank of $I - H$?
+      choices:
+        - "7"
+        - "3"
+        - "10"
+        - "9"
+      correct: [A]
+      hint: "For a symmetric idempotent matrix, rank equals trace."
+      answer: |
+        A. $\operatorname{rank}(I - H) = \operatorname{tr}(I - H) = 10 - 3 = 7$.
+      solution: |
+        $I - H$ is symmetric and idempotent, so its eigenvalues are 0 or 1
+        and its rank equals its trace. By the cyclic property,
+        $\operatorname{tr}H = \operatorname{tr}\bigl((X^\top X)^{-1}X^\top X\bigr) = \operatorname{tr}I_3 = 3$,
+        so $\operatorname{tr}(I - H) = 10 - 3 = 7$.
+
+        Choice B is the rank of $H$. Choice C treats $I - H$ as invertible,
+        which it cannot be, since $(I - H)X = 0$ with $X \ne 0$. Choice D is
+        the rank of $I - J/n$, the residual projection of the intercept-only
+        model. The seven dimensions are the residual degrees of freedom in
+        $\operatorname{RSS}/\sigma^2 \sim \chi^2_7$.
+    - title: "The expected squared length of the fitted vector"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [quadratic-forms, hat-matrix, expectation]
+      problem: |
+        In $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$ with
+        $X$ of size $20 \times 4$ and full column rank,
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$ and
+        $\operatorname{Var}(\boldsymbol\varepsilon) = 2I$. Suppose
+        $\lVert X\boldsymbol\beta\rVert^2 = 30$. Find
+        $\mathbb{E}\bigl[\lVert\hat{\mathbf y}\rVert^2\bigr]$, where
+        $\hat{\mathbf y} = H\mathbf y$. Enter the exact value.
+      numeric:
+        value: 38
+        tolerance: 0
+      hint: "Use the expectation of a quadratic form, trace of A times the covariance plus the mean's quadratic form."
+      answer: |
+        $\mathbb{E}[\mathbf y^\top H\mathbf y] = \sigma^2\operatorname{tr}H + \lVert HX\boldsymbol\beta\rVert^2 = 2 \times 4 + 30 = 38$.
+      solution: |
+        Since $H$ is symmetric and idempotent,
+        $\lVert\hat{\mathbf y}\rVert^2 = \mathbf y^\top H^\top H\mathbf y = \mathbf y^\top H\mathbf y$.
+        For any symmetric $A$,
+        $\mathbb{E}[\mathbf y^\top A\mathbf y] = \operatorname{tr}\bigl(A\operatorname{Var}(\mathbf y)\bigr) + \mathbb{E}[\mathbf y]^\top A\,\mathbb{E}[\mathbf y]$.
+        Here $\operatorname{tr}(H \cdot 2I) = 2 \times 4 = 8$, and
+        $HX\boldsymbol\beta = X\boldsymbol\beta$, so the second term is
+        $\lVert X\boldsymbol\beta\rVert^2 = 30$. The total is $38$.
+
+        The fitted vector is longer on average than the true mean vector by
+        $p\sigma^2$: fitting absorbs $p$ dimensions of noise. Only second
+        moments were used.
+    - title: "The overall F test through a three-way split of the identity"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [cochran-theorem, f-test, projection]
+      problem: |
+        In the normal linear model with full-rank $n \times p$ design $X$
+        whose first column is $\mathbf 1$, let $J = \mathbf 1\mathbf 1^\top$,
+        $\text{SSR} = \mathbf y^\top(H - J/n)\mathbf y$, and
+        $\operatorname{RSS} = \mathbf y^\top(I - H)\mathbf y$. Prove that under
+        $H_0$: every coefficient except the intercept is zero,
+
+        $$\frac{\text{SSR}/(p - 1)}{\operatorname{RSS}/(n - p)} \sim F_{p-1,\,n-p}$$
+      hint: "Check that J/n, H minus J/n, and I minus H are symmetric idempotent, mutually orthogonal, and sum to the identity."
+      answer: |
+        $I = J/n + (H - J/n) + (I - H)$ splits the identity into mutually orthogonal projections of ranks $1$, $p - 1$, and $n - p$. Under $H_0$ the mean is $\beta_0\mathbf 1$, which the last two annihilate, so $\text{SSR}/\sigma^2$ and $\operatorname{RSS}/\sigma^2$ are independent $\chi^2_{p-1}$ and $\chi^2_{n-p}$ by Cochran's theorem.
+      solution: |
+        **The projections.** Let $P_1 = J/n$, $P_2 = H - J/n$, and
+        $P_3 = I - H$. Each is symmetric. $P_1^2 = J^2/n^2 = nJ/n^2 = P_1$.
+        Because $\mathbf 1 \in \operatorname{col}(X)$, $H\mathbf 1 = \mathbf 1$,
+        so $HJ = JH = J$. Then
+
+        $$P_2^2 = H - \frac{HJ}{n} - \frac{JH}{n} + \frac{J^2}{n^2} = H - \frac Jn = P_2$$
+
+        and $P_3^2 = P_3$. The products are
+        $P_1P_2 = J/n - J/n = 0$, $P_1P_3 = J/n - J/n = 0$, and
+        $P_2P_3 = (H - J/n)(I - H) = 0 - 0 = 0$. They add up to $I$, and their
+        ranks are their traces: $1$, $p - 1$, and $n - p$.
+
+        **The null model.** Under $H_0$,
+        $\mathbf y = \beta_0\mathbf 1 + \boldsymbol\varepsilon$ with
+        $\boldsymbol\varepsilon \sim N(\mathbf 0, \sigma^2I)$. Since
+        $P_2\mathbf 1 = \mathbf 1 - \mathbf 1 = \mathbf 0$ and
+        $P_3\mathbf 1 = \mathbf 0$, $\text{SSR} = \boldsymbol\varepsilon^\top P_2\boldsymbol\varepsilon$
+        and $\operatorname{RSS} = \boldsymbol\varepsilon^\top P_3\boldsymbol\varepsilon$.
+
+        **Cochran.** With $\mathbf z = \boldsymbol\varepsilon/\sigma \sim N(\mathbf 0, I)$,
+        Cochran's theorem applied to $I = P_1 + P_2 + P_3$ makes
+        $\mathbf z^\top P_2\mathbf z = \text{SSR}/\sigma^2 \sim \chi^2_{p-1}$ and
+        $\mathbf z^\top P_3\mathbf z = \operatorname{RSS}/\sigma^2 \sim \chi^2_{n-p}$
+        independent. Dividing each by its degrees of freedom, $\sigma^2$
+        cancels and the ratio is $F_{p-1,n-p}$.
+
+        The intercept column is what makes $P_2$ a projection. Without it,
+        $H - J/n$ is not idempotent in general and the usual overall $F$ test
+        has no exact $F$ law.
+    - title: "The Aitken theorem by whitening the errors"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [generalised-least-squares, gauss-markov, aitken-theorem]
+      problem: |
+        In $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$ with $X$
+        of full column rank, $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$,
+        and $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2V$ for a
+        known positive definite $V$, prove that
+        $\hat{\boldsymbol\beta}_{\text{GLS}} = (X^\top V^{-1}X)^{-1}X^\top V^{-1}\mathbf y$
+        is the best linear unbiased estimator of $\boldsymbol\beta$, and find
+        its variance. You may use the Gauss-Markov theorem for
+        $\operatorname{Var}(\boldsymbol\varepsilon) = \sigma^2I$.
+      hint: "Multiply the model by the symmetric inverse square root of V."
+      answer: |
+        With $W = V^{-1/2}$, the model $W\mathbf y = WX\boldsymbol\beta + W\boldsymbol\varepsilon$ has errors of covariance $\sigma^2I$, and its least squares estimator is $\hat{\boldsymbol\beta}_{\text{GLS}}$. Linear functions of $W\mathbf y$ are the linear functions of $\mathbf y$, so Gauss-Markov gives the result, with $\operatorname{Var}(\hat{\boldsymbol\beta}_{\text{GLS}}) = \sigma^2(X^\top V^{-1}X)^{-1}$.
+      solution: |
+        **Whitening.** $V$ is symmetric positive definite, so it has a
+        symmetric positive definite square root, and
+        $W = V^{-1/2}$ satisfies $W^\top W = W^2 = V^{-1}$. Set
+        $\mathbf y^* = W\mathbf y$, $X^* = WX$, and
+        $\boldsymbol\varepsilon^* = W\boldsymbol\varepsilon$. Then
+        $\mathbf y^* = X^*\boldsymbol\beta + \boldsymbol\varepsilon^*$,
+        $\mathbb{E}[\boldsymbol\varepsilon^*] = \mathbf 0$, and
+        $\operatorname{Var}(\boldsymbol\varepsilon^*) = W\sigma^2VW = \sigma^2I$.
+        $X^*$ has full column rank because $W$ is invertible.
+
+        **Least squares on the whitened model.**
+
+        $$\bigl(X^{*\top}X^*\bigr)^{-1}X^{*\top}\mathbf y^* = (X^\top V^{-1}X)^{-1}X^\top V^{-1}\mathbf y = \hat{\boldsymbol\beta}_{\text{GLS}}$$
+
+        **Optimality.** By Gauss-Markov, this has the smallest variance among
+        estimators $A\mathbf y^*$ unbiased for $\boldsymbol\beta$. Since $W$ is
+        invertible, the linear estimators $B\mathbf y$ are exactly the
+        estimators $A\mathbf y^*$ with $A = BW^{-1}$, and unbiasedness does not
+        depend on how the estimator is written. So the class is the same, and
+        $\hat{\boldsymbol\beta}_{\text{GLS}}$ is best in it.
+
+        **Variance.** $\sigma^2(X^{*\top}X^*)^{-1} = \sigma^2(X^\top V^{-1}X)^{-1}$.
+
+        When $V = I$ everything reduces to ordinary least squares. The
+        result needs $V$ known up to the scalar $\sigma^2$; with an estimated
+        $V$ the estimator is no longer linear in $\mathbf y$.
+    - title: "Weighted least squares for a slope whose error variance grows"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [generalised-least-squares, efficiency, regression-through-origin]
+      problem: |
+        In $y_i = \beta x_i + \varepsilon_i$ for $x = 1, 2, 3, 4$, the errors
+        are uncorrelated with mean 0 and
+        $\operatorname{Var}(\varepsilon_i) = \sigma^2x_i$. Find the
+        generalised least squares estimator of $\beta$ and its variance, and
+        the variance of the ordinary least squares estimator
+        $\sum x_iy_i/\sum x_i^2$. Enter the ratio
+        $\operatorname{Var}(\hat\beta_{\text{OLS}})/\operatorname{Var}(\hat\beta_{\text{GLS}})$
+        to three decimal places.
+      numeric:
+        value: 1.111
+        tolerance: 0.0005
+      hint: "With V diagonal holding the x values, GLS weights each observation by one over x."
+      answer: |
+        $\hat\beta_{\text{GLS}} = \sum y_i/\sum x_i$ with variance $\sigma^2/10$. The OLS variance is $\sigma^2\sum x_i^3/(\sum x_i^2)^2 = 100\sigma^2/900$, so the ratio is $10/9 \approx 1.111$.
+      solution: |
+        **GLS.** Here $X = \mathbf x$ and $V = \operatorname{diag}(x_1, \dots, x_4)$,
+        so $X^\top V^{-1}X = \sum x_i^2/x_i = \sum x_i = 10$ and
+        $X^\top V^{-1}\mathbf y = \sum x_iy_i/x_i = \sum y_i$. So
+
+        $$\hat\beta_{\text{GLS}} = \frac{\sum y_i}{\sum x_i}, \qquad \operatorname{Var}(\hat\beta_{\text{GLS}}) = \frac{\sigma^2}{\sum x_i} = \frac{\sigma^2}{10}$$
+
+        This is the ratio estimator, which is best under this variance
+        pattern.
+
+        **OLS.** $\hat\beta_{\text{OLS}} = \sum x_iy_i/S$ with $S = \sum x_i^2 = 30$,
+        so
+
+        $$\operatorname{Var}(\hat\beta_{\text{OLS}}) = \frac{\sum x_i^2\operatorname{Var}(\varepsilon_i)}{S^2} = \frac{\sigma^2\sum x_i^3}{S^2} = \frac{100\sigma^2}{900} = 0.1111\sigma^2$$
+
+        since $\sum x_i^3 = 1 + 8 + 27 + 64 = 100$.
+
+        **Ratio.** $(100/900)/(1/10) = 10/9 \approx 1.111$. OLS stays unbiased
+        but loses about 10% efficiency. Under constant variance the ranking
+        reverses: the undergraduate tier showed that the ratio estimator is
+        then the worse of the two.
+    - title: "The chance that the error variance estimate overshoots"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [chi-square, error-variance, cochran-theorem]
+      problem: |
+        In the normal linear model with $n = 14$ observations and a full-rank
+        design with $p = 4$ columns, let
+        $\hat\sigma^2 = \operatorname{RSS}/(n - p)$. Find
+        $P(\hat\sigma^2 > 1.5\sigma^2)$, to three decimal places.
+      numeric:
+        value: 0.132
+        tolerance: 0.0005
+      hint: "Turn the event into one about RSS over sigma squared."
+      answer: |
+        $P(\chi^2_{10} > 15) \approx 0.132$.
+      solution: |
+        Under normality, $\operatorname{RSS}/\sigma^2 \sim \chi^2_{n-p} = \chi^2_{10}$.
+        The event $\hat\sigma^2 > 1.5\sigma^2$ is
+        $\operatorname{RSS}/\sigma^2 > 1.5 \times 10 = 15$, so the
+        probability is $P(\chi^2_{10} > 15) \approx 0.1321$, which rounds to
+        $0.132$.
+
+        About 13% of fits overstate $\sigma^2$ by 50% or more with 10
+        residual degrees of freedom. The result depends on normality. Under
+        other error distributions, $\operatorname{RSS}$ is still unbiased for
+        $(n - p)\sigma^2$, but its variance depends on the errors' fourth
+        moment, and its law depends on the whole error distribution.
+    - title: "Estimable functions and invariance to the generalised inverse"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [estimability, generalised-inverse, row-space]
+      problem: |
+        In $\mathbf y = X\boldsymbol\beta + \boldsymbol\varepsilon$ with
+        $\mathbb{E}[\boldsymbol\varepsilon] = \mathbf 0$ and $X$ of size
+        $n \times p$ and any rank, call $c^\top\boldsymbol\beta$ estimable if
+        some linear estimator $\mathbf a^\top\mathbf y$ satisfies
+        $\mathbb{E}[\mathbf a^\top\mathbf y] = c^\top\boldsymbol\beta$ for
+        every $\boldsymbol\beta$. Prove the following.
+
+        1. $c^\top\boldsymbol\beta$ is estimable if and only if $c$ lies in the row space of $X$.
+        2. If $c^\top\boldsymbol\beta$ is estimable, $c^\top\mathbf b$ takes the same value for every solution $\mathbf b$ of the normal equations.
+        3. If $c$ is not in the row space, two solutions of the normal equations give different values of $c^\top\mathbf b$.
+      hint: "Two solutions of the normal equations differ by a vector d with Xd equal to zero."
+      answer: |
+        Unbiasedness for every $\boldsymbol\beta$ means $X^\top\mathbf a = c$, so $c \in \operatorname{col}(X^\top)$. Solutions of the normal equations share $X\mathbf b$, so $c^\top\mathbf b = \mathbf a^\top X\mathbf b$ is fixed. If $c \notin \operatorname{col}(X^\top)$, some $\mathbf d$ in the null space of $X$ has $c^\top\mathbf d \ne 0$, and $\mathbf b$ and $\mathbf b + \mathbf d$ are both solutions.
+      solution: |
+        **Part 1.** $\mathbb{E}[\mathbf a^\top\mathbf y] = \mathbf a^\top X\boldsymbol\beta$.
+        This equals $c^\top\boldsymbol\beta$ for every $\boldsymbol\beta$
+        exactly when $X^\top\mathbf a = c$, that is, when $c$ is in
+        $\operatorname{col}(X^\top)$, the row space of $X$.
+
+        **Part 2.** Let $\mathbf b_1$ and $\mathbf b_2$ solve
+        $X^\top X\mathbf b = X^\top\mathbf y$, and set
+        $\mathbf d = \mathbf b_1 - \mathbf b_2$. Then $X^\top X\mathbf d = \mathbf 0$,
+        so $\lVert X\mathbf d\rVert^2 = \mathbf d^\top X^\top X\mathbf d = 0$
+        and $X\mathbf d = \mathbf 0$. If $c = X^\top\mathbf a$, then
+        $c^\top\mathbf b_1 - c^\top\mathbf b_2 = \mathbf a^\top X\mathbf d = 0$.
+        Every generalised inverse gives a solution, so $c^\top\hat{\boldsymbol\beta}$
+        does not depend on which one you use.
+
+        **Part 3.** The row space of $X$ is the orthogonal complement of the
+        null space of $X$. If $c$ is not in the row space, it is not
+        orthogonal to the null space, so some $\mathbf d$ with
+        $X\mathbf d = \mathbf 0$ has $c^\top\mathbf d \ne 0$. The normal
+        equations always have a solution $\mathbf b$, because
+        $X^\top\mathbf y \in \operatorname{col}(X^\top) = \operatorname{col}(X^\top X)$.
+        Then $\mathbf b + \mathbf d$ is also a solution, since
+        $X^\top X\mathbf d = \mathbf 0$, and
+        $c^\top(\mathbf b + \mathbf d) - c^\top\mathbf b = c^\top\mathbf d \ne 0$.
+
+        So estimability, invariance to the choice of solution, and membership
+        of the row space are one condition seen three ways. When $X$ has full
+        column rank the row space is all of $\mathbb R^p$ and every
+        $c^\top\boldsymbol\beta$ is estimable.
+    - title: "Which effects are estimable in an additive two-way layout"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [estimability, two-way-anova, row-space]
+      problem: |
+        A $2 \times 2$ layout with every cell observed is fitted by the
+        additive model $y_{ijk} = \mu + \alpha_i + \gamma_j + \varepsilon_{ijk}$,
+        $i, j \in \{1, 2\}$, with design columns for $\mu$, $\alpha_1$,
+        $\alpha_2$, $\gamma_1$, and $\gamma_2$. Select all that apply. Which of
+        the following are estimable?
+      choices:
+        - "$\\alpha_1 + \\gamma_1$"
+        - "$\\alpha_1 - \\alpha_2$"
+        - "$\\mu + \\alpha_1 + \\gamma_1$"
+        - "$\\mu + \\tfrac12(\\alpha_1 + \\alpha_2) + \\tfrac12(\\gamma_1 + \\gamma_2)$"
+      correct: [B, C, D]
+      hint: "Find two vectors d spanning the null space of X; a function is estimable exactly when it is orthogonal to both."
+      answer: |
+        B, C, and D.
+      solution: |
+        The distinct rows of $X$, in the order
+        $(\mu, \alpha_1, \alpha_2, \gamma_1, \gamma_2)$, are
+        $(1, 1, 0, 1, 0)$, $(1, 1, 0, 0, 1)$, $(1, 0, 1, 1, 0)$, and
+        $(1, 0, 1, 0, 1)$. The rank is 3, so the null space has dimension 2,
+        spanned by $\mathbf d_1 = (1, -1, -1, 0, 0)$ and
+        $\mathbf d_2 = (1, 0, 0, -1, -1)$; each row is orthogonal to both.
+        Since the row space is the orthogonal complement of the null space,
+        $c^\top\boldsymbol\beta$ is estimable exactly when
+        $c^\top\mathbf d_1 = c^\top\mathbf d_2 = 0$.
+
+        - **A.** $c = (0, 1, 0, 1, 0)$: $c^\top\mathbf d_1 = -1 \ne 0$. Not estimable.
+        - **B.** $c = (0, 1, -1, 0, 0)$: $c^\top\mathbf d_1 = -1 + 1 = 0$ and $c^\top\mathbf d_2 = 0$. Estimable.
+        - **C.** $c = (1, 1, 0, 1, 0)$ is a row of $X$, the mean of cell $(1, 1)$. Estimable.
+        - **D.** $c = (1, \tfrac12, \tfrac12, \tfrac12, \tfrac12)$: $c^\top\mathbf d_1 = 1 - \tfrac12 - \tfrac12 = 0$ and $c^\top\mathbf d_2 = 0$. Estimable; it is the average of the four cell means.
+
+        A fails because $\mu$ can trade against $\alpha_1$ and $\gamma_1$
+        without changing any cell mean. Adding $t\mathbf d_1$ to the parameters
+        leaves every fitted value alone but changes $\alpha_1 + \gamma_1$ by
+        $-t$.
+    - title: "The law of the extra sum of squares under an alternative"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [noncentral-chi-square, general-linear-hypothesis, power]
+      problem: |
+        In the normal linear model $\mathbf y \sim N(X\boldsymbol\beta, \sigma^2I)$,
+        let $H$ project onto $\operatorname{col}(X)$ and $H_0$ onto the
+        $(p - q)$-dimensional column space of a nested reduced model. Write
+        $\chi^2_q(\lambda)$ for the noncentral chi-square law of
+        $\lVert\mathbf z\rVert^2$ with $\mathbf z \sim N(\boldsymbol\mu, I_q)$
+        and $\lambda = \lVert\boldsymbol\mu\rVert^2$. Whatever $\boldsymbol\beta$
+        is, what is the distribution of
+        $(\operatorname{RSS}_{\text{reduced}} - \operatorname{RSS}_{\text{full}})/\sigma^2$?
+      choices:
+        - "$\\chi^2_q$, central, for every $\\boldsymbol\\beta$"
+        - "$\\chi^2_q(\\lambda)$ with $\\lambda = \\lVert(I - H_0)X\\boldsymbol\\beta\\rVert^2/\\sigma^2$"
+        - "$\\chi^2_q(\\lambda)$ with $\\lambda = \\lVert X\\boldsymbol\\beta\\rVert^2/\\sigma^2$"
+        - "$\\chi^2_{n-p}(\\lambda)$ with $\\lambda = \\lVert(I - H_0)X\\boldsymbol\\beta\\rVert^2/\\sigma^2$"
+      correct: [B]
+      hint: "The difference is y transposed times H minus H0 times y, a rank-q projection; apply it to the mean."
+      answer: |
+        B. The extra sum of squares is $\mathbf y^\top(H - H_0)\mathbf y$, a rank-$q$ projection of a normal vector, with noncentrality $\lVert(H - H_0)X\boldsymbol\beta\rVert^2/\sigma^2 = \lVert(I - H_0)X\boldsymbol\beta\rVert^2/\sigma^2$.
+      solution: |
+        Since $\operatorname{RSS} = \mathbf y^\top(I - H)\mathbf y$ for each
+        model, the difference is $\mathbf y^\top(H - H_0)\mathbf y$. Nesting
+        gives $HH_0 = H_0H = H_0$, so $P = H - H_0$ is symmetric and
+        idempotent with rank $p - (p - q) = q$. Write $P = QQ^\top$ with
+        $Q$ of size $n \times q$ and orthonormal columns. Then
+        $\mathbf z = Q^\top\mathbf y/\sigma \sim N(Q^\top X\boldsymbol\beta/\sigma, I_q)$
+        and $\mathbf y^\top P\mathbf y/\sigma^2 = \lVert\mathbf z\rVert^2$, which is
+        $\chi^2_q(\lambda)$ with
+
+        $$\lambda = \frac{\lVert Q^\top X\boldsymbol\beta\rVert^2}{\sigma^2} = \frac{\lVert PX\boldsymbol\beta\rVert^2}{\sigma^2} = \frac{\lVert(I - H_0)X\boldsymbol\beta\rVert^2}{\sigma^2}$$
+
+        using $HX\boldsymbol\beta = X\boldsymbol\beta$. So $\lambda$ is the
+        squared distance from the true mean to the reduced model's column
+        space, in units of $\sigma^2$.
+
+        Choice A holds only under $H_0$, where $\lambda = 0$. Choice C uses
+        the length of the whole mean, which is nonzero even when $H_0$ holds.
+        Choice D has the degrees of freedom of $\operatorname{RSS}_{\text{full}}$,
+        whose law stays central whatever $\boldsymbol\beta$ is. Power
+        calculations use this law, with the $F$ statistic following a
+        noncentral $F_{q,n-p}(\lambda)$.
+    - title: "The noncentrality parameter of an unbalanced one-way ANOVA"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [noncentral-f, power, anova]
+      problem: |
+        A one-way layout has three groups of sizes $4$, $6$, and $5$, true
+        group means $10$, $12$, and $15$, and normal errors with
+        $\sigma^2 = 4$. With the convention of the previous problem, the $F$
+        statistic for equal means follows $F_{2,12}(\lambda)$ with
+        $\lambda = \lVert(I - H_0)\boldsymbol\mu\rVert^2/\sigma^2$, where
+        $\boldsymbol\mu$ is the vector of true means and $H_0 = J/n$. Find
+        $\lambda$, to two decimal places.
+      numeric:
+        value: 14.43
+        tolerance: 0.005
+      hint: "Projecting onto the constant vectors replaces every entry by the weighted average of the group means."
+      answer: |
+        The weighted mean is $187/15 \approx 12.467$, and $\lambda = \sum_j n_j(\mu_j - 12.467)^2/4 = 57.73/4 \approx 14.43$. The power at the 5% level is about $0.86$.
+      solution: |
+        $H_0 = J/n$ replaces every entry of $\boldsymbol\mu$ by the mean of
+        all its entries, which is the size-weighted mean of the group means,
+
+        $$\bar\mu = \frac{4(10) + 6(12) + 5(15)}{15} = \frac{187}{15} \approx 12.467$$
+
+        So $(I - H_0)\boldsymbol\mu$ has $n_j$ entries equal to
+        $\mu_j - \bar\mu$ in group $j$, and
+
+        $$\lambda = \frac{4(10 - \bar\mu)^2 + 6(12 - \bar\mu)^2 + 5(15 - \bar\mu)^2}{4} = \frac{24.338 + 1.307 + 32.089}{4} = \frac{57.733}{4} \approx 14.43$$
+
+        This is the between-group sum of squares that the true means would
+        produce, divided by $\sigma^2$. With $F_{2,12,0.05} = 3.885$, the
+        power is $P\bigl(F_{2,12}(14.43) > 3.885\bigr) \approx 0.86$.
+
+        A common error is to weight the groups equally, which gives
+        $\bar\mu = 37/3$ and $\lambda = 14.5$ here; with unbalanced
+        groups the weights are the group sizes.
+    - title: "True and naive variances of a slope under unequal variances"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [heteroskedasticity, sandwich-variance, regression-through-origin]
+      problem: |
+        In $y_i = \beta x_i + \varepsilon_i$ for $x = 1, 2, 3, 4$, the errors
+        are independent with mean 0 and
+        $\operatorname{Var}(\varepsilon_i) = \sigma^2x_i^2$. Ordinary least
+        squares gives $\hat\beta = \sum x_iy_i/S$ with $S = \sum x_i^2 = 30$,
+        and the usual output reports the variance estimate
+        $\hat\sigma^2/S$ with $\hat\sigma^2 = \operatorname{RSS}/(n - 1)$.
+
+        1. Find the true $\operatorname{Var}(\hat\beta)$.
+        2. Find $\mathbb{E}[\hat\sigma^2/S]$, the average of the reported variance.
+        3. Give the heteroskedasticity-consistent estimator of $\operatorname{Var}(\hat\beta)$ for this model, and say why it repairs the problem.
+      hint: "For part 2, use the expectation of RSS as the trace of I minus H times the error covariance."
+      answer: |
+        The true variance is $\sigma^2\sum x_i^4/S^2 = 354\sigma^2/900 \approx 0.393\sigma^2$. The reported variance averages $18.2\sigma^2/(3 \times 30) \approx 0.202\sigma^2$, about half the truth. The sandwich estimator $\sum x_i^2e_i^2/S^2$ replaces the assumed common variance by each observation's own squared residual.
+      solution: |
+        **Part 1.** $\hat\beta - \beta = \sum x_i\varepsilon_i/S$, so
+
+        $$\operatorname{Var}(\hat\beta) = \frac{\sum x_i^2\sigma^2x_i^2}{S^2} = \frac{\sigma^2(1 + 16 + 81 + 256)}{900} = \frac{354\sigma^2}{900} \approx 0.393\sigma^2$$
+
+        **Part 2.** Let $\Sigma = \sigma^2\operatorname{diag}(x_i^2)$ and
+        $h_{ii} = x_i^2/S$. Then
+
+        $$\mathbb{E}[\operatorname{RSS}] = \operatorname{tr}\bigl((I - H)\Sigma\bigr) = \sum_i\sigma^2x_i^2(1 - h_{ii}) = \sigma^2\Bigl(30 - \frac{354}{30}\Bigr) = 18.2\sigma^2$$
+
+        So $\mathbb{E}[\hat\sigma^2] = 18.2\sigma^2/3 \approx 6.067\sigma^2$
+        and $\mathbb{E}[\hat\sigma^2/S] \approx 6.067\sigma^2/30 \approx 0.202\sigma^2$.
+        The reported variance is on average about $0.51$ of the truth, so the
+        reported standard error is about $0.72$ of the true one, and nominal
+        95% intervals undercover.
+
+        **Part 3.** The general variance is the sandwich
+        $(X^\top X)^{-1}X^\top\Sigma X(X^\top X)^{-1}$, which here is
+        $\sum x_i^2\sigma_i^2/S^2$. The heteroskedasticity-consistent
+        estimator substitutes $e_i^2$ for $\sigma_i^2$:
+
+        $$\widehat{\operatorname{Var}}(\hat\beta) = \frac{\sum x_i^2e_i^2}{S^2}$$
+
+        No single $e_i^2$ estimates $\sigma_i^2$ well, but the weighted sum
+        estimates the weighted sum of the $\sigma_i^2$ consistently as $n$
+        grows, which is all the variance formula needs. The naive formula
+        fails because it averages the $\sigma_i^2$ with equal weights, while
+        the truth weights them by $x_i^2$, and the largest variances sit
+        where $x_i$ is largest.
+    - title: "The Frisch-Waugh-Lovell theorem"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [partial-regression, projection, normal-equations]
+      problem: |
+        Partition a full-rank design as $X = [X_1\ X_2]$, with
+        $\hat{\boldsymbol\beta} = (\hat{\boldsymbol\beta}_1^\top, \hat{\boldsymbol\beta}_2^\top)^\top$
+        the least squares fit of $\mathbf y$ on $X$. Let
+        $H_1 = X_1(X_1^\top X_1)^{-1}X_1^\top$ and $M_1 = I - H_1$. Prove that
+
+        $$\hat{\boldsymbol\beta}_2 = (X_2^\top M_1X_2)^{-1}X_2^\top M_1\mathbf y$$
+
+        which is the least squares fit of $M_1\mathbf y$ on $M_1X_2$, and that
+        this second regression has the same residuals as the full one.
+      hint: "Solve the first block of the normal equations for beta-1-hat and substitute into the second."
+      answer: |
+        The first block gives $X_1\hat{\boldsymbol\beta}_1 = H_1(\mathbf y - X_2\hat{\boldsymbol\beta}_2)$. Substituting into the second block gives $X_2^\top M_1X_2\hat{\boldsymbol\beta}_2 = X_2^\top M_1\mathbf y$, and $X_2^\top M_1X_2$ is invertible because $X$ has full rank. The full residual is $\mathbf y - X_1\hat{\boldsymbol\beta}_1 - X_2\hat{\boldsymbol\beta}_2 = M_1\mathbf y - M_1X_2\hat{\boldsymbol\beta}_2$.
+      solution: |
+        **Normal equations in blocks.**
+
+        $$X_1^\top X_1\hat{\boldsymbol\beta}_1 + X_1^\top X_2\hat{\boldsymbol\beta}_2 = X_1^\top\mathbf y, \qquad X_2^\top X_1\hat{\boldsymbol\beta}_1 + X_2^\top X_2\hat{\boldsymbol\beta}_2 = X_2^\top\mathbf y$$
+
+        $X_1$ has full column rank as a block of a full-rank $X$, so the
+        first equation gives
+        $\hat{\boldsymbol\beta}_1 = (X_1^\top X_1)^{-1}X_1^\top(\mathbf y - X_2\hat{\boldsymbol\beta}_2)$
+        and $X_1\hat{\boldsymbol\beta}_1 = H_1(\mathbf y - X_2\hat{\boldsymbol\beta}_2)$.
+
+        **Substitution.** The second equation becomes
+        $X_2^\top H_1(\mathbf y - X_2\hat{\boldsymbol\beta}_2) + X_2^\top X_2\hat{\boldsymbol\beta}_2 = X_2^\top\mathbf y$,
+        that is,
+
+        $$X_2^\top(I - H_1)X_2\,\hat{\boldsymbol\beta}_2 = X_2^\top(I - H_1)\mathbf y$$
+
+        **Invertibility.** If $X_2^\top M_1X_2\mathbf v = \mathbf 0$, then
+        $\lVert M_1X_2\mathbf v\rVert^2 = 0$, since $M_1$ is symmetric and
+        idempotent. So $X_2\mathbf v = H_1X_2\mathbf v \in \operatorname{col}(X_1)$,
+        which, by full rank of $[X_1\ X_2]$, forces $\mathbf v = \mathbf 0$.
+        Hence the stated formula. Because $M_1$ is symmetric and idempotent,
+        $X_2^\top M_1X_2 = (M_1X_2)^\top(M_1X_2)$ and
+        $X_2^\top M_1\mathbf y = (M_1X_2)^\top(M_1\mathbf y)$, so the formula is
+        the least squares fit of $M_1\mathbf y$ on $M_1X_2$.
+
+        **Residuals.** The full residual is
+
+        $$\mathbf y - X_1\hat{\boldsymbol\beta}_1 - X_2\hat{\boldsymbol\beta}_2 = (I - H_1)(\mathbf y - X_2\hat{\boldsymbol\beta}_2) = M_1\mathbf y - M_1X_2\hat{\boldsymbol\beta}_2$$
+
+        which is the residual of the second regression.
+
+        A coefficient in a multiple regression is therefore the slope of $y$
+        on the part of its predictor that the other predictors cannot
+        reproduce. When $X_2$ is orthogonal to $X_1$, $M_1X_2 = X_2$ and the
+        coefficient is unchanged by adding or dropping $X_1$.
+    - title: "The correlation of the intercept and slope estimates"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [covariance-matrix, simple-regression]
+      problem: |
+        A straight line $y = \beta_0 + \beta_1x + \varepsilon$ with
+        uncorrelated errors of constant variance is fitted at
+        $x = 1, 2, 3, 4, 5$. What is
+        $\operatorname{Corr}(\hat\beta_0, \hat\beta_1)$?
+      choices:
+        - "$3/\\sqrt{11}$"
+        - "$-3/\\sqrt{55}$"
+        - "$-3/\\sqrt{11}$"
+        - "$0$, because the $x$ values are fixed"
+      correct: [C]
+      hint: "Invert the 2 by 2 matrix X transposed X and read off the correlation."
+      answer: |
+        C. $\operatorname{Corr} = -\bar x/\sqrt{\sum x_i^2/n} = -3/\sqrt{11} \approx -0.905$.
+      solution: |
+        Here $X^\top X = \begin{bmatrix} 5 & 15 \\ 15 & 55 \end{bmatrix}$, with
+        determinant $275 - 225 = 50$, so
+
+        $$(X^\top X)^{-1} = \frac{1}{50}\begin{bmatrix} 55 & -15 \\ -15 & 5 \end{bmatrix}$$
+
+        The factor $\sigma^2$ cancels in the correlation:
+
+        $$\operatorname{Corr}(\hat\beta_0, \hat\beta_1) = \frac{-15}{\sqrt{55 \times 5}} = \frac{-15}{\sqrt{275}} = -\frac{3}{\sqrt{11}} \approx -0.905$$
+
+        Choice A has the wrong sign: with $\bar x > 0$, a line with a steeper
+        fitted slope must cross the axis lower to pass through
+        $(\bar x, \bar y)$. Choice B divides by $\sqrt{\sum x_i^2}$ instead of
+        $\sqrt{\sum x_i^2/n}$. Choice D confuses fixed $x$ with orthogonal
+        columns; centring $x$ would make the correlation 0.
+    - title: "Which properties of the hat matrix hold in general"
+      type: msq
+      difficulty: 1
+      style: qual
+      topics: [hat-matrix, projection, generalised-inverse]
+      problem: |
+        Let $X$ be $n \times p$ with $p < n$, not necessarily of full rank,
+        and let $H = X(X^\top X)^-X^\top$ for a generalised inverse
+        $(X^\top X)^-$. Select all that apply. Which statements are true?
+      choices:
+        - "$H$ is invertible."
+        - "Every eigenvalue of $H$ is 0 or 1."
+        - "$\\operatorname{tr}H = n - p$."
+        - "$H\\mathbf y$ is the same for every choice of generalised inverse."
+      correct: [B, D]
+      hint: "H is the orthogonal projection onto the column space of X whichever generalised inverse builds it."
+      answer: |
+        B and D.
+      solution: |
+        $H$ is the orthogonal projection onto $\operatorname{col}(X)$ for
+        every generalised inverse, because $H\mathbf y = X\mathbf b$ for a
+        solution $\mathbf b$ of the normal equations, and all solutions share
+        $X\mathbf b$, the closest point of $\operatorname{col}(X)$ to
+        $\mathbf y$.
+
+        **A is false.** $\operatorname{rank}H = \operatorname{rank}X \le p < n$,
+        so $H$ is singular: it sends every vector orthogonal to
+        $\operatorname{col}(X)$ to $\mathbf 0$.
+
+        **B is true.** An orthogonal projection is symmetric and idempotent,
+        so $\lambda^2 = \lambda$ for each eigenvalue.
+
+        **C is false.** $\operatorname{tr}H = \operatorname{rank}X$, which is
+        $p$ at full rank. It is $\operatorname{tr}(I - H)$ that equals
+        $n - p$ at full rank, and $n - \operatorname{rank}X$ in general,
+        which is why rank-deficient fits use $n - \operatorname{rank}X$
+        residual degrees of freedom.
+
+        **D is true**, by the argument above.
+    - title: "Uncorrelated but dependent without normal errors"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [independence, normality, counterexample]
+      problem: |
+        Take the intercept-only model $y_i = \mu + \varepsilon_i$, $i = 1, 2$,
+        with $\varepsilon_1, \varepsilon_2$ independent and each equal to
+        $\pm1$ with probability $1/2$.
+
+        1. Show that $\hat\mu = \bar y$ is uncorrelated with the residual vector.
+        2. Show that $\hat\mu$ and $\operatorname{RSS}$ are not independent.
+        3. Explain what this does to the statistic $(\hat\mu - \mu)/(\hat\sigma/\sqrt 2)$.
+      hint: "List the four equally likely error pairs and compute the estimate and the RSS for each."
+      answer: |
+        $\operatorname{Cov}(\bar y, e_i) = 0$ because it depends only on second moments. But $\operatorname{RSS} = 0$ when $\bar y - \mu = \pm1$ and $\operatorname{RSS} = 2$ when $\bar y = \mu$, so the two are dependent, and the ratio is not $t_1$: it takes the value 0 or is undefined.
+      solution: |
+        **Part 1.** The residuals are
+        $e_1 = (\varepsilon_1 - \varepsilon_2)/2$ and $e_2 = -e_1$, and
+        $\bar y - \mu = (\varepsilon_1 + \varepsilon_2)/2$. Then
+
+        $$\operatorname{Cov}(\bar y, e_1) = \tfrac14\operatorname{Cov}(\varepsilon_1 + \varepsilon_2, \varepsilon_1 - \varepsilon_2) = \tfrac14(1 - 1) = 0$$
+
+        This is the general fact
+        $\operatorname{Cov}(\hat{\boldsymbol\beta}, \mathbf e) = 0$, which uses
+        only the covariance $\sigma^2I$.
+
+        **Part 2.** $\operatorname{RSS} = e_1^2 + e_2^2 = (\varepsilon_1 - \varepsilon_2)^2/2$.
+        The four equally likely error pairs give the following.
+
+        | $(\varepsilon_1, \varepsilon_2)$ | $\bar y - \mu$ | $\operatorname{RSS}$ |
+        |---|---|---|
+        | $(1, 1)$ | $1$ | $0$ |
+        | $(1, -1)$ | $0$ | $2$ |
+        | $(-1, 1)$ | $0$ | $2$ |
+        | $(-1, -1)$ | $-1$ | $0$ |
+
+        So $P(\operatorname{RSS} = 0) = 1/2$, but
+        $P(\operatorname{RSS} = 0 \mid \bar y - \mu = 1) = 1$. The two are
+        dependent; in fact $\operatorname{RSS} = 2 - 2(\bar y - \mu)^2$ is a
+        function of $\bar y$.
+
+        **Part 3.** Here $\hat\sigma^2 = \operatorname{RSS}/1$. When
+        $\bar y \ne \mu$ the denominator is 0, and when $\bar y = \mu$ the
+        numerator is 0. The statistic is never a draw from $t_1$. The exact
+        $t$ law needs the numerator independent of the denominator, and zero
+        correlation delivers that only for jointly normal vectors.
+    - title: "The divisor that minimises the error of a variance estimate"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [error-variance, mean-squared-error, umvue]
+      problem: |
+        In the normal linear model with full-rank $n \times p$ design, write
+        $m = n - p$.
+
+        1. Prove that among estimators $\operatorname{RSS}/c$ with $c > 0$, the mean squared error for $\sigma^2$ is smallest at $c = m + 2$, and find that smallest value.
+        2. Prove that $\operatorname{RSS}/m$ is nonetheless the uniformly minimum variance unbiased estimator of $\sigma^2$.
+      hint: "Use the mean and variance of a chi-square with m degrees of freedom, and write the error as a quadratic in one over c."
+      answer: |
+        $\operatorname{MSE}(c) = \sigma^4\{(m^2 + 2m)/c^2 - 2m/c + 1\}$, which is smallest at $c = m + 2$ with value $2\sigma^4/(m + 2)$, against $2\sigma^4/m$ for $c = m$. $\operatorname{RSS}/m$ is an unbiased function of the complete sufficient statistic $(X^\top\mathbf y, \mathbf y^\top\mathbf y)$, so Lehmann-Scheffé makes it UMVUE.
+      solution: |
+        **Part 1.** $\operatorname{RSS}/\sigma^2 \sim \chi^2_m$, so
+        $\mathbb{E}[\operatorname{RSS}] = m\sigma^2$ and
+        $\mathbb{E}[\operatorname{RSS}^2] = (2m + m^2)\sigma^4$. Then
+
+        $$\operatorname{MSE}(c) = \mathbb{E}\Bigl[\Bigl(\frac{\operatorname{RSS}}{c} - \sigma^2\Bigr)^2\Bigr] = \sigma^4\Bigl\{(m^2 + 2m)u^2 - 2mu + 1\Bigr\}, \qquad u = \frac1c$$
+
+        This quadratic in $u$ has positive leading coefficient and is smallest
+        at $u = m/(m^2 + 2m) = 1/(m + 2)$, so $c = m + 2$. The value there is
+
+        $$\sigma^4\Bigl(1 - \frac{m^2}{m^2 + 2m}\Bigr) = \frac{2\sigma^4}{m + 2}$$
+
+        while $c = m$ gives the variance of the unbiased estimator,
+        $2\sigma^4/m$.
+
+        **Part 2.** The normal density of $\mathbf y$ is proportional to
+        $\exp\{-\mathbf y^\top\mathbf y/(2\sigma^2) + \boldsymbol\beta^\top X^\top\mathbf y/\sigma^2\}$
+        times a function of the parameters. This is a full-rank exponential
+        family in $(\boldsymbol\beta/\sigma^2, -1/(2\sigma^2))$, whose natural
+        parameter space contains an open set, so
+        $T = (X^\top\mathbf y, \mathbf y^\top\mathbf y)$ is complete and
+        sufficient. And
+        $\operatorname{RSS} = \mathbf y^\top\mathbf y - (X^\top\mathbf y)^\top(X^\top X)^{-1}X^\top\mathbf y$
+        is a function of $T$. Since $\operatorname{RSS}/m$ is unbiased,
+        Lehmann-Scheffé makes it the UMVUE.
+
+        There is no contradiction: UMVUE is best among unbiased estimators,
+        and $\operatorname{RSS}/(m + 2)$ is biased downwards by
+        $2\sigma^2/(m + 2)$, a bias that buys a larger drop in variance.
+    - title: "A t statistic for a contrast among three group means"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [contrast, t-test, anova]
+      problem: |
+        Three groups give the observations A: $5, 7, 9$; B: $8, 10, 12, 10$;
+        C: $12, 14, 13$. In the one-way normal model with a common variance,
+        find the $t$ statistic for
+        $H_0: \mu_A - \tfrac12(\mu_B + \mu_C) = 0$, using the pooled
+        within-group variance. Give $t$ to two decimal places.
+      numeric:
+        value: -4.05
+        tolerance: 0.005
+      hint: "The variance of a contrast of group means is sigma squared times the sum of each squared coefficient over its group size."
+      answer: |
+        The contrast estimate is $7 - 11.5 = -4.5$, its standard error is $\sqrt{(18/7)(23/48)} \approx 1.110$, and $t \approx -4.05$ on 7 degrees of freedom, which rejects at the 5% level since $t_{7,0.025} = 2.365$.
+      solution: |
+        **Estimate.** The group means are $21/3 = 7$, $40/4 = 10$, and
+        $39/3 = 13$, so $\hat L = 7 - \tfrac12(10 + 13) = -4.5$.
+
+        **Pooled variance.** The within-group sums of squares are
+        $4 + 0 + 4 = 8$, $4 + 0 + 4 + 0 = 8$, and $1 + 1 + 0 = 2$, so
+        $\text{SSW} = 18$ on $10 - 3 = 7$ degrees of freedom and
+        $\hat\sigma^2 = 18/7 \approx 2.571$.
+
+        **Standard error.** The coefficients are $1$, $-\tfrac12$, and
+        $-\tfrac12$, so
+
+        $$\operatorname{Var}(\hat L) = \sigma^2\Bigl(\frac13 + \frac{1/4}{4} + \frac{1/4}{3}\Bigr) = \sigma^2 \cdot \frac{23}{48}$$
+
+        and the estimated standard error is
+        $\sqrt{2.571 \times 0.4792} = \sqrt{1.232} \approx 1.110$.
+
+        **Statistic.** $t = -4.5/1.110 \approx -4.05$ on 7 degrees of freedom.
+        Since $|t| > 2.365$, you reject $H_0$.
+
+        This is the general linear hypothesis with $q = 1$ and
+        $C = (1, -\tfrac12, -\tfrac12)$ in the cell-means coding, so $t^2$ is the
+        $F$ statistic for that single constraint. The contrast is estimable in
+        any coding, because its coefficients sum to zero.
+    - title: "Measurement error in a predictor attenuates the slope"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [measurement-error, consistency, random-design]
+      problem: |
+        Pairs $(X_i, Y_i)$ are independent and identically distributed with
+        $Y_i = \beta_0 + \beta X_i + \varepsilon_i$, where
+        $\operatorname{Var}(X_i) = \sigma_x^2 > 0$ and $\varepsilon_i$ has mean
+        0 and finite variance, independent of $X_i$. You observe
+        $W_i = X_i + U_i$ instead of $X_i$, where $U_i$ has mean 0 and
+        variance $\sigma_u^2$, independent of $X_i$ and $\varepsilon_i$. Let
+        $\tilde\beta$ be the least squares slope of $Y$ on $W$.
+
+        1. Find the probability limit of $\tilde\beta$.
+        2. Evaluate it for $\beta = 2$, $\sigma_x^2 = 4$, and $\sigma_u^2 = 1$.
+        3. Identify which assumption of the linear model the regression of $Y$ on $W$ violates, and say whether $\tilde\beta$ is still useful for predicting $Y$ from $W$.
+      hint: "Write the slope as a ratio of sample covariance to sample variance and apply the law of large numbers to each."
+      answer: |
+        $\tilde\beta \xrightarrow{p} \beta\sigma_x^2/(\sigma_x^2 + \sigma_u^2)$, which is $2 \times 4/5 = 1.6$ here. The regression error $\varepsilon_i - \beta U_i$ is correlated with $W_i$, so the slope is biased towards 0 for $\beta$, but it is the right slope for predicting $Y$ from $W$ in the same population.
+      solution: |
+        **Part 1.** $\tilde\beta = S_{WY}/S_{WW}$, a ratio of sample
+        covariance to sample variance. By the weak law of large numbers,
+        each converges in probability to its population value, and by the
+        continuous mapping theorem
+
+        $$\tilde\beta \xrightarrow{p} \frac{\operatorname{Cov}(W, Y)}{\operatorname{Var}(W)} = \frac{\operatorname{Cov}(X + U, \beta X + \varepsilon)}{\sigma_x^2 + \sigma_u^2} = \frac{\beta\sigma_x^2}{\sigma_x^2 + \sigma_u^2}$$
+
+        using the independence of $U$, $X$, and $\varepsilon$.
+
+        **Part 2.** $2 \times 4/(4 + 1) = 1.6$. The reliability ratio
+        $\sigma_x^2/(\sigma_x^2 + \sigma_u^2) = 0.8$ shrinks the slope by 20%,
+        and no sample size removes the bias.
+
+        **Part 3.** In terms of $W$,
+        $Y = \beta_0 + \beta W + (\varepsilon - \beta U)$, and the new error
+        has $\operatorname{Cov}(W, \varepsilon - \beta U) = -\beta\sigma_u^2 \ne 0$
+        when $\beta \ne 0$. The theory treats the regressor as fixed or as
+        independent of the error, and that fails here. For estimating the
+        effect of $X$, $\tilde\beta$ is inconsistent. For predicting $Y$ from
+        a future $W$ measured the same way, the best linear predictor has
+        slope $\operatorname{Cov}(W, Y)/\operatorname{Var}(W)$, which is
+        exactly what $\tilde\beta$ estimates.
+    - title: "Least squares against the median under Laplace errors"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [efficiency, heavy-tails, gauss-markov]
+      problem: |
+        In the intercept-only model $y_i = \mu + \varepsilon_i$ with
+        independent errors from the Laplace density
+        $f(e) = \frac{1}{2b}e^{-|e|/b}$, the least squares estimator is
+        $\bar y$ and the maximum likelihood estimator is the sample median
+        $\tilde y$. Find the ratio of $n\operatorname{Var}(\bar y)$ to the
+        asymptotic variance of $\sqrt n(\tilde y - \mu)$, that is, the variance
+        of its limiting normal law.
+      choices:
+        - "$1/2$"
+        - "$2/\\pi$"
+        - "$1$"
+        - "$2$"
+      correct: [D]
+      hint: "The asymptotic variance of the root-n scaled median is one over four times the squared density at the median."
+      answer: |
+        D. $n\operatorname{Var}(\bar y) = 2b^2$ for every $n$, and the asymptotic variance of $\sqrt n(\tilde y - \mu)$ is $1/\{4f(0)^2\} = b^2$, so the ratio is $2$.
+      solution: |
+        The Laplace variance is $2b^2$, so $n\operatorname{Var}(\bar y) = 2b^2$
+        exactly, for every $n$. The scaled median $\sqrt n(\tilde y - \mu)$ is
+        asymptotically normal with variance $1/\{4f(0)^2\}$, and
+        $f(0) = 1/(2b)$, so that variance is $b^2$. The ratio is $2$: in large
+        samples, least squares needs twice as many observations as the median
+        for the same precision.
+
+        At finite $n$ the exact ratio $\operatorname{Var}(\bar y)/\operatorname{Var}(\tilde y)$
+        is below $2$ and rises towards it: a simulation gives about $1.7$ at
+        $n = 101$ and $1.9$ at $n = 1001$.
+
+        Choice B is the normal-error value of the same ratio, where $\bar y$
+        is the better one. Choice A inverts the ratio. There is no
+        contradiction with Gauss-Markov: the median is not a linear function
+        of $\mathbf y$, so it lies outside the class in which least squares
+        is best.
+    - title: "The leave-one-out residual from a single fit"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [leverage, cross-validation, sherman-morrison]
+      problem: |
+        In a least squares fit with full-rank $X$, let $\mathbf x_i^\top$ be
+        row $i$, $e_i$ the residual, and $h_{ii} = \mathbf x_i^\top(X^\top X)^{-1}\mathbf x_i$,
+        and suppose $h_{ii} < 1$. Let $\hat{\boldsymbol\beta}_{(i)}$ be the fit
+        with observation $i$ removed. Prove that
+
+        $$\hat{\boldsymbol\beta}_{(i)} = \hat{\boldsymbol\beta} - \frac{(X^\top X)^{-1}\mathbf x_ie_i}{1 - h_{ii}}, \qquad y_i - \mathbf x_i^\top\hat{\boldsymbol\beta}_{(i)} = \frac{e_i}{1 - h_{ii}}$$
+
+        and explain why the condition $h_{ii} < 1$ is needed.
+      hint: "Use the Sherman-Morrison formula for the inverse of A minus x x transposed."
+      answer: |
+        With $A = X^\top X$, removing row $i$ gives $(A - \mathbf x_i\mathbf x_i^\top)^{-1} = A^{-1} + A^{-1}\mathbf x_i\mathbf x_i^\top A^{-1}/(1 - h_{ii})$ and $X^\top\mathbf y - \mathbf x_iy_i$; multiplying and simplifying gives the update, and substituting it gives $e_i + h_{ii}e_i/(1 - h_{ii}) = e_i/(1 - h_{ii})$. If $h_{ii} = 1$, the reduced design loses full rank and the leave-one-out fit is not unique.
+      solution: |
+        **Sherman-Morrison.** Write $A = X^\top X$, $\mathbf x = \mathbf x_i$,
+        and $h = h_{ii}$. Removing row $i$ gives
+        $X_{(i)}^\top X_{(i)} = A - \mathbf x\mathbf x^\top$ and
+        $X_{(i)}^\top\mathbf y_{(i)} = X^\top\mathbf y - \mathbf xy_i$. For
+        $h < 1$,
+
+        $$(A - \mathbf x\mathbf x^\top)^{-1} = A^{-1} + \frac{A^{-1}\mathbf x\mathbf x^\top A^{-1}}{1 - h}$$
+
+        which you can check by multiplying by $A - \mathbf x\mathbf x^\top$:
+        the product is
+        $I - A^{-1}\mathbf x\mathbf x^\top + A^{-1}\mathbf x\mathbf x^\top(1 - h)/(1 - h) = I$,
+        using $\mathbf x^\top A^{-1}\mathbf x = h$.
+
+        **The update.** Multiply out, using $A^{-1}X^\top\mathbf y = \hat{\boldsymbol\beta}$
+        and $\mathbf x^\top\hat{\boldsymbol\beta} = \hat y_i$:
+
+        $$\hat{\boldsymbol\beta}_{(i)} = \hat{\boldsymbol\beta} - A^{-1}\mathbf xy_i + \frac{A^{-1}\mathbf x(\hat y_i - hy_i)}{1 - h} = \hat{\boldsymbol\beta} + \frac{A^{-1}\mathbf x\bigl(\hat y_i - hy_i - (1 - h)y_i\bigr)}{1 - h} = \hat{\boldsymbol\beta} - \frac{A^{-1}\mathbf xe_i}{1 - h}$$
+
+        since $\hat y_i - y_i = -e_i$.
+
+        **The residual.**
+
+        $$y_i - \mathbf x^\top\hat{\boldsymbol\beta}_{(i)} = y_i - \hat y_i + \frac{\mathbf x^\top A^{-1}\mathbf x\,e_i}{1 - h} = e_i + \frac{he_i}{1 - h} = \frac{e_i}{1 - h}$$
+
+        **Why $h_{ii} < 1$.** $\det(A - \mathbf x\mathbf x^\top) = \det(A)(1 - h)$,
+        so $h = 1$ makes $X_{(i)}$ rank deficient: observation $i$ is the only
+        one that pins down some direction of $\boldsymbol\beta$, and without
+        it the fit is not unique.
+
+        The identity turns leave-one-out cross-validation into one fit:
+        $\text{PRESS} = \sum_i\{e_i/(1 - h_{ii})\}^2$. It also shows why a raw
+        residual at a high-leverage point understates how badly the point
+        disagrees with the rest of the data.
