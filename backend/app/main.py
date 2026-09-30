@@ -1,9 +1,9 @@
-"""The HTTP surface: the contents, one chapter, search, and teaching.
+"""The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
 Reading is public and every reading route is a read. Teaching adds sign-in,
 accounts, classes, lessons, sharing, progress, and the dashboards, which live
 in their own modules: `auth`, `accounts`, `classes`, `sharing`, `learning`,
-`dashboard`, and `teaching`. Every write under `/api` passes the forgery check
+`dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
 in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
@@ -25,7 +25,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, auth, classes, curriculum, dashboard, db, learning, sharing, teaching
+from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -53,6 +53,7 @@ app.include_router(classes.router)
 app.include_router(sharing.router)
 app.include_router(learning.router)
 app.include_router(dashboard.router)
+app.include_router(lectures.router)
 
 
 def _auth_mode(settings: Settings) -> str:
@@ -77,6 +78,7 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
         "ok": True,
         "commit": settings.git_sha,
         "chapters": len(chapters),
+        "lectures": len(lectures.load_lectures()),
         "tiers": list(curriculum.TIERS),
         "book": len(book_editions(settings)),
         "auth": _auth_mode(settings),
@@ -102,16 +104,20 @@ def chapters() -> dict[str, Any]:
 
 @app.get("/api/chapters/{slug}")
 def chapter(slug: str) -> dict[str, Any]:
-    """One chapter with all four tiers.
+    """One chapter with all four tiers, their deep sections, and their lectures.
 
-    Every tier ships in one response, which is about thirty kilobytes. That
-    costs one request and makes switching tiers instant, which matters because
-    switching tiers is the thing this site is for.
+    Every tier ships in one response. That costs one request and makes
+    switching tiers instant, which matters because switching tiers is the
+    thing this site is for.
+
+    Problems ship with their answers, solutions, correct letters, and checked
+    values, as the chapter always has: the book is public, and the reader
+    reveals each part only when asked.
     """
     found = curriculum.get_chapter(slug)
     if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
-    return found
+    return {**found, "lectures": lectures.chapter_lectures(found["slug"])}
 
 
 def book_editions(settings: Settings) -> list[dict[str, Any]]:

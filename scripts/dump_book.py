@@ -4,6 +4,9 @@
 
 The book renderer in `frontend/src/book/` reads this file instead of the API,
 so the PDFs come from the same loader the site serves, with no server running.
+
+The PDF is the core book. Each tier's "Going deeper" sections and its practice
+pool belong to the web book alone, so the dump leaves them out.
 """
 
 from __future__ import annotations
@@ -28,6 +31,15 @@ def commit() -> str:
         return "unknown"
 
 
+def printed(chapter: dict) -> dict:
+    """A chapter as the PDF prints it: no deep sections and no practice pool."""
+    tiers = {}
+    for tier, loaded in chapter["tiers"].items():
+        problems = {kind: items for kind, items in loaded["problems"].items() if kind != "practice"}
+        tiers[tier] = {**{k: v for k, v in loaded.items() if k != "deep"}, "problems": problems}
+    return {**chapter, "tiers": tiers}
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("usage: dump_book.py OUTPUT.json")
@@ -43,7 +55,7 @@ def main() -> None:
             }
             for tier in curriculum.TIERS
         ],
-        "chapters": curriculum.load_chapters(),
+        "chapters": [printed(chapter) for chapter in curriculum.load_chapters()],
     }
     out.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
     print(f"Wrote {len(body['chapters'])} chapters to {out}")

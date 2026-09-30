@@ -6,23 +6,32 @@
 
 import type { Chapter, ExtraSlide, Problem, ProblemRef, Slide, Tier } from "./api";
 import { TIERS } from "./api";
-import { sectionId } from "./outline";
+import { CORE_PREFIX, DEEP_PREFIX, sectionId } from "./outline";
 
+/** The kinds a lesson's `problems` holds. The pool is `practice`, in its own field. */
 export type ProblemKind = "classwork" | "homework";
 
-export type ParsedRef = { tier: Tier; kind: ProblemKind; index: number };
+/** Any kind a ref can name. */
+export type AnyProblemKind = ProblemKind | "practice";
 
-export function problemRef(tier: Tier, kind: ProblemKind, index: number): ProblemRef {
+export type ParsedRef = { tier: Tier; kind: AnyProblemKind; index: number };
+
+export function problemRef(tier: Tier, kind: AnyProblemKind, index: number): ProblemRef {
   return `${tier}:${kind}:${index}`;
 }
 
 export function parseRef(ref: ProblemRef): ParsedRef | null {
   const [tier, kind, index] = ref.split(":");
   if (!(TIERS as readonly string[]).includes(tier)) return null;
-  if (kind !== "classwork" && kind !== "homework") return null;
+  if (kind !== "classwork" && kind !== "homework" && kind !== "practice") return null;
   const n = Number(index);
   if (!Number.isInteger(n) || n < 0) return null;
   return { tier: tier as Tier, kind, index: n };
+}
+
+/** Every problem in a tier's practice pool, as refs. */
+export function poolRefs(chapter: Chapter, tier: Tier): ProblemRef[] {
+  return (chapter.tiers[tier]?.problems.practice ?? []).map((_, i) => problemRef(tier, "practice", i));
 }
 
 /** Every problem a chapter's tier has, as refs, classwork first. */
@@ -47,7 +56,11 @@ export function resolveRef(chapter: Chapter, ref: ProblemRef): (ParsedRef & { pr
  * the Problems component shows. Null means every problem the tier has.
  */
 export function problemsFor(chapter: Chapter, tier: Tier, refs: ProblemRef[] | null) {
-  const out: { classwork: Problem[]; homework: Problem[] } = { classwork: [], homework: [] };
+  const out: { classwork: Problem[]; homework: Problem[]; practice: Problem[] } = {
+    classwork: [],
+    homework: [],
+    practice: [],
+  };
   for (const ref of refs ?? allRefs(chapter, tier)) {
     const found = resolveRef(chapter, ref);
     if (found && !out[found.kind].includes(found.problem)) out[found.kind].push(found.problem);
@@ -59,10 +72,13 @@ export function problemsFor(chapter: Chapter, tier: Tier, refs: ProblemRef[] | n
  * A tier body with only the chosen `##` sections left in. The text before the
  * first section is the tier's introduction, and stays only when the whole tier
  * is being taught. Headings inside code fences are not sections, the same rule
- * lib/outline follows.
+ * lib/outline follows. Pass `deep` to cut a deep file, whose ids start `d-`;
+ * null then means none of it, because a lesson teaches deep sections only
+ * when it names them.
  */
-export function pickSections(markdown: string, ids: string[] | null): string {
-  if (ids === null) return markdown;
+export function pickSections(markdown: string, ids: string[] | null, deep = false): string {
+  if (ids === null) return deep ? "" : markdown;
+  const prefix = deep ? DEEP_PREFIX : CORE_PREFIX;
   const keep = new Set(ids);
   const out: string[] = [];
   let fenced = false;
@@ -70,7 +86,7 @@ export function pickSections(markdown: string, ids: string[] | null): string {
   for (const line of markdown.split("\n")) {
     if (/^\s*```/.test(line)) fenced = !fenced;
     const match = !fenced ? /^## (.+?)\s*$/.exec(line) : null;
-    if (match) current = sectionId(match[1]);
+    if (match) current = sectionId(match[1], prefix);
     if (current !== null && keep.has(current)) out.push(line);
   }
   return out.join("\n");

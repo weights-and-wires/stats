@@ -129,7 +129,7 @@ export default function App() {
   const onChapter = location.pathname.startsWith("/chapters/");
   // A teacher's or a student's own pages are not part of the book, so they
   // go without the contents and the reading-level switch.
-  const workspace = /^\/(teach|learn|dashboard|signin|register|join|account|slides)(\/|$)/.test(location.pathname);
+  const workspace = /^\/(teach|learn|dashboard|signin|register|join|account|slides|lectures)(\/|$)/.test(location.pathname);
 
   return (
     <div className="flex h-full flex-col bg-canvas">
@@ -272,7 +272,8 @@ export default function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/join/:code" element={<Join />} />
               <Route path="/account" element={<AccountPage />} />
-              <Route path="/slides" element={<SlidesIndex parts={parts} />} />
+              <Route path="/lectures" element={<SlidesIndex parts={parts} />} />
+              <Route path="/slides" element={<Navigate to="/lectures" replace />} />
               <Route path="/teach" element={<TeachHome />} />
               <Route path="/teach/lessons/new" element={<NewLesson />} />
               <Route path="/teach/classes/:id" element={<ClassPlanner parts={parts} />} />
@@ -310,7 +311,7 @@ function SignedInNav({ pathname, wide }: { pathname: string; wide: "lg" | "xl" }
   const links = [
     { to: "/dashboard", label: "Dashboard", current: pathname === "/dashboard" },
     { to: "/", label: "Book", current: pathname === "/" || pathname.startsWith("/chapters/") },
-    { to: "/slides", label: "Slides", current: pathname === "/slides" },
+    { to: "/lectures", label: "Lectures", current: pathname === "/lectures" },
   ];
   const compact = wide === "xl" ? "md:hidden" : "lg:hidden";
   const full = wide === "xl" ? "hidden xl:flex" : "hidden lg:flex";

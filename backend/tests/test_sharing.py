@@ -14,16 +14,17 @@ CHAPTER = "03-correlation"
 LESSON_FIELDS = {
     "id", "class_id", "class_name", "share_code", "share_url", "audience", "members", "progress_summary",
     "position", "title", "chapter_slug", "chapter_title", "tier", "scheduled_on", "duration_minutes", "status",
-    "objectives", "teacher_notes", "student_notes", "sections", "problems", "hidden_slides", "extra_slides",
-    "tailoring", "done",
+    "objectives", "teacher_notes", "student_notes", "sections", "problems", "practice", "practice_visible",
+    "practice_more", "hidden_slides", "extra_slides", "tailoring", "done",
 }
 STUDENT_LESSON_FIELDS = {
     "id", "class_id", "class_name", "teacher_name", "slides_url", "progress", "position", "title",
     "chapter_slug", "chapter_title", "tier", "scheduled_on", "duration_minutes", "status", "objectives",
-    "student_notes", "note", "sections", "problems", "done",
+    "student_notes", "note", "sections", "problems", "practice", "practice_visible", "practice_more", "done",
 }
 PROGRESS_FIELDS = {
-    "percent", "state", "needs_help", "sections_total", "problems_total", "sections_done", "problems",
+    "percent", "state", "needs_help", "sections_total", "problems_total", "practice_total", "practice_required",
+    "practice_done", "sections_done", "problems",
     "slides_seen", "slides_total", "first_opened_at", "last_opened_at", "completed_at", "last_activity_at",
 }
 SUMMARY_FIELDS = {"students", "not_started", "in_progress", "completed", "needs_help", "average_percent"}

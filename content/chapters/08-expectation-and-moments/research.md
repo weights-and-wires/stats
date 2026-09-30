@@ -84,7 +84,7 @@ using the mean reward across a sampled group of completions as a baseline,
 an explicit control variate that removes the need for a learned value
 function.
 [DeepSeekMath: pushing the limits of mathematical reasoning in open language models](https://arxiv.org/abs/2402.03300)
-(Shao and colleagues, 2024) introduces the method, and a 2026 analysis,
+(Shao and colleagues, 2024) introduces the method, and a 2025 analysis,
 ["Group-relative REINFORCE is secretly an off-policy algorithm"](https://arxiv.org/abs/2509.24203),
 shows the baseline's coupling to the same sampled group makes the estimator
 an importance-weighted off-policy one in disguise, with a bias that has not

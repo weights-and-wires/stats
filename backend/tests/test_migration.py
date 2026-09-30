@@ -184,3 +184,48 @@ def test_a_break_that_was_already_there_doesnt_stop_step_two(environment: Path) 
         # The orphaned enrollment was there before and is still there: the
         # migration leaves alone what it doesn't need to touch.
         assert {row[0] for row in conn.execute("PRAGMA foreign_key_check")} == {"enrollments"}
+
+
+def test_step_three_adds_the_pool_and_drops_derived_slide_ids(environment: Path) -> None:
+    settings = get_settings()
+    build_v1(settings.db_path)
+    conn = sqlite3.connect(settings.db_path, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    # Bring the database to version 2, as a deployed site has it.
+    steps = db.MIGRATIONS
+    try:
+        db.MIGRATIONS = steps[:2]
+        db.migrate(conn)
+    finally:
+        db.MIGRATIONS = steps
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+    extra = (
+        '[{"id":"custom-1","title":"A","body":"","notes":"","after":"s-covariance"},'
+        '{"id":"custom-2","title":"B","body":"","notes":"","after":"custom-1"},'
+        '{"id":"custom-3","title":"C","body":"","notes":"","after":"lecture:title"}]'
+    )
+    conn.execute(
+        "UPDATE lessons SET hidden_slides = ?, extra_slides = ?, problems = ? WHERE id = 100",
+        ('["builds-on","s-covariance-2","lecture:bounds"]', extra, '["undergrad:classwork:0"]'),
+    )
+    conn.execute(
+        "INSERT INTO lesson_activity (lesson_id, user_id, first_opened_at, last_opened_at, slides_seen) VALUES (100, 2, ?, ?, 7)",
+        (STAMP, STAMP),
+    )
+    conn.close()
+
+    db.ensure_schema(settings)
+
+    with db.connect(settings) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
+        row = conn.execute("SELECT * FROM lessons WHERE id = 100").fetchone()
+        assert db.loads(row["hidden_slides"]) == ["lecture:bounds"]
+        assert [s["after"] for s in db.loads(row["extra_slides"])] == [None, "custom-1", "lecture:title"]
+        # A lesson from before the pool gets none, whether or not its teacher
+        # chose its problems, so no student's percent changes.
+        assert (row["practice"], row["practice_visible"], row["practice_more"]) == ("[]", None, 1)
+        assert conn.execute("SELECT practice FROM lessons WHERE id = 101").fetchone()[0] == "[]"
+        assert conn.execute("SELECT slides_seen FROM lesson_activity").fetchone()[0] == 0
+        # The other lessons, and everything hanging off them, are untouched.
+        assert conn.execute("SELECT COUNT(*) FROM tailoring").fetchone()[0] == 2
+        assert conn.execute("SELECT hidden_slides FROM lessons WHERE id = 101").fetchone()[0] == "[]"

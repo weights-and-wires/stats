@@ -11,9 +11,15 @@
  *
  * Ported from the machine learning course's rehypeLesson, so the two sites
  * render the same Markdown the same way.
+ *
+ * With `{ deep: true }` it renders a "Going deeper" file: each section's id
+ * starts `d-` rather than `s-`, its number reads D1, D2, and so on, and it
+ * carries `data-deep`, so it can't be mistaken for a core section.
  */
 
-import { KIND_LABEL, isTerm, sectionId, sectionKind, termId } from "./outline";
+import { CORE_PREFIX, DEEP_PREFIX, KIND_LABEL, isTerm, sectionId, sectionKind, termId } from "./outline";
+
+export type RehypeChapterOptions = { deep?: boolean };
 
 type Text = { type: "text"; value: string };
 type Element = {
@@ -51,6 +57,30 @@ function addClass(node: Element, name: string) {
 function textOf(node: Node): string {
   if (node.type === "text") return (node as Text).value;
   return ((node as Element).children ?? []).map(textOf).join("");
+}
+
+/**
+ * A heading's text as the Markdown wrote it, which is what section ids come
+ * from. KaTeX has already rendered the mathematics by the time this plugin
+ * runs, and its rendered text repeats each formula three ways, so a formula
+ * contributes the TeX source KaTeX keeps in its annotation instead.
+ */
+function sourceText(node: Node): string {
+  if (node.type === "text") return (node as Text).value;
+  if (isElement(node) && classes(node).includes("katex")) {
+    const annotation = findAnnotation(node);
+    return annotation ? textOf(annotation) : textOf(node);
+  }
+  return ((node as Element).children ?? []).map(sourceText).join("");
+}
+
+function findAnnotation(node: Node): Element | null {
+  if (isElement(node, "annotation")) return node;
+  for (const child of (node as Element).children ?? []) {
+    const found = findAnnotation(child);
+    if (found) return found;
+  }
+  return null;
 }
 
 function isBlank(node: Node): boolean {
@@ -134,7 +164,9 @@ function frameFormulas(children: Node[]): Node[] {
   );
 }
 
-export default function rehypeChapter() {
+export default function rehypeChapter(options: RehypeChapterOptions = {}) {
+  const deep = !!options.deep;
+  const prefix = deep ? DEEP_PREFIX : CORE_PREFIX;
   const ctx = { seenTerms: new Set<string>() };
   return (tree: Root) => {
     ctx.seenTerms.clear();
@@ -157,13 +189,13 @@ export default function rehypeChapter() {
         continue;
       }
       if (isElement(child, "h2")) {
-        const title = textOf(child).trim();
+        const title = sourceText(child).trim();
         const kind = sectionKind(title);
         number += 1;
         child.children = [
           el("span", { className: ["h2-kicker"], ariaHidden: "true" }, [
             el("span", { className: ["h2-num"] }, [
-              { type: "text", value: String(number) },
+              { type: "text", value: deep ? `D${number}` : String(number) },
             ]),
             el("span", { className: ["h2-kind"] }, [{ type: "text", value: KIND_LABEL[kind] }]),
           ]),
@@ -171,7 +203,13 @@ export default function rehypeChapter() {
         ];
         current = el(
           "section",
-          { className: ["lesson-section"], id: sectionId(title), dataKind: kind, dataSection: "" },
+          {
+            className: ["lesson-section"],
+            id: sectionId(title, prefix),
+            dataKind: kind,
+            dataSection: "",
+            ...(deep ? { dataDeep: "" } : {}),
+          },
           [child],
         );
         out.push(current);

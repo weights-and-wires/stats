@@ -8,6 +8,11 @@ It's worked out on each read from the items the student sees at that moment,
 so a teacher who narrows a lesson or changes a student's tier changes the
 totals too, and a mark on an item the student no longer sees stops counting.
 
+A lesson's practice pool counts differently from its classwork and homework.
+A student sees `practice_visible` pool problems first, and that many are what
+the percent asks of them: working more is welcome but can't push the percent
+past what the rest of the lesson allows.
+
 A lesson's roster is every student it reaches: its members, and the students
 of its class when its audience is the whole class, less anyone the teacher
 tailored the lesson away from. The roster ignores the lesson's status, so a
@@ -25,7 +30,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import curriculum, db, slides
+from . import curriculum, db, lectures
 
 SECTION_STATUSES = ("done",)
 PROBLEM_STATUSES = ("attempted", "solved", "stuck")
@@ -36,9 +41,18 @@ def round_half_up(value: float) -> int:
     return int(math.floor(value + 0.5))
 
 
+# How many pool problems a student sees first when the lesson doesn't say.
+DEFAULT_PRACTICE_VISIBLE = 5
+
+
 def section_ids(chapter: Mapping[str, Any], tier: str) -> list[str]:
-    loaded = chapter["tiers"].get(tier)
-    return [s["id"] for s in slides.sections(loaded["body"])] if loaded else []
+    """A tier's core section ids: what a lesson that names no sections teaches."""
+    return [s["id"] for s in curriculum.core_sections(chapter, tier)]  # type: ignore[arg-type]
+
+
+def all_section_ids(chapter: Mapping[str, Any], tier: str) -> list[str]:
+    """A tier's core and deep section ids: everything a lesson may name."""
+    return [s["id"] for s in curriculum.all_sections(chapter, tier)]  # type: ignore[arg-type]
 
 
 def effective_tier(
@@ -59,44 +73,99 @@ def effective_tier(
     return choice
 
 
+@dataclass(frozen=True)
+class View:
+    """What one student gets of a lesson, before null means "everything".
+
+    `sections`, `problems`, and `practice` are null for the whole tier, as on
+    the lesson itself. `problems` holds classwork and homework refs, and
+    `practice` holds pool refs.
+    """
+
+    tier: str
+    sections: list[str] | None
+    problems: list[str] | None
+    practice: list[str] | None
+    practice_visible: int
+    practice_more: bool
+
+
+def _practice_settings(lesson: Mapping[str, Any]) -> tuple[list[str] | None, int, bool]:
+    keys = lesson.keys()  # type: ignore[attr-defined]
+    practice = db.loads(lesson["practice"]) if "practice" in keys else None
+    visible = lesson["practice_visible"] if "practice_visible" in keys else None
+    more = lesson["practice_more"] if "practice_more" in keys else 1
+    return (
+        practice if isinstance(practice, list) else None,
+        int(visible) if isinstance(visible, int) and visible > 0 else DEFAULT_PRACTICE_VISIBLE,
+        bool(more),
+    )
+
+
 def student_view(
     chapter: Mapping[str, Any] | None,
     lesson: Mapping[str, Any],
     enrollment_tier: str | None,
     tailoring_tier: str | None,
     extra_problems: str | None,
-) -> tuple[str, list[str] | None, list[str] | None]:
-    """The tier, sections, and problems one student gets for a lesson.
-
-    Null sections or problems mean the whole tier, as on the lesson itself.
-    """
+) -> View:
+    """The tier, sections, problems, and pool one student gets for a lesson."""
     tier = effective_tier(chapter, lesson["tier"], enrollment_tier, tailoring_tier)
 
     # Section ids are per tier. At another tier, keep the ones it shares, and
     # fall back to the whole tier when it shares none.
     sections = db.loads(lesson["sections"])
     if sections is not None and chapter is not None and tier != lesson["tier"]:
-        known = set(section_ids(chapter, tier))
+        known = set(all_section_ids(chapter, tier))
         sections = [s for s in sections if s in known] or None
 
-    # Extra problems turn "every problem the tier has" into a list.
+    # Extra problems turn "every problem the tier has" into a list. An extra
+    # practice ref joins the pool rather than the set problems.
     problems = db.loads(lesson["problems"])
+    practice, visible, more = _practice_settings(lesson)
     extra = db.loads(extra_problems, [])
-    if extra:
-        base = problems if problems is not None else (slides.problem_refs(chapter, tier) if chapter else [])
-        problems = list(dict.fromkeys([*base, *extra]))
-    return tier, sections, problems
+    extra_core = [ref for ref in extra if curriculum.ref_kind(ref) != "practice"]
+    extra_pool = [ref for ref in extra if curriculum.ref_kind(ref) == "practice"]
+    if extra_core:
+        base = problems if problems is not None else (curriculum.problem_refs(chapter, tier) if chapter else [])  # type: ignore[arg-type]
+        problems = list(dict.fromkeys([*base, *extra_core]))
+    if extra_pool:
+        base = practice if practice is not None else (curriculum.practice_refs(chapter, tier) if chapter else [])  # type: ignore[arg-type]
+        practice = list(dict.fromkeys([*base, *extra_pool]))
+    return View(tier, sections, problems, practice, visible, more)
 
 
-def item_lists(
-    chapter: Mapping[str, Any] | None, tier: str, sections: list[str] | None, problems: list[str] | None
-) -> tuple[list[str], list[str]]:
+@dataclass(frozen=True)
+class Items:
+    """The concrete items one student sees. `practice` is the pool they may open."""
+
+    sections: list[str]
+    problems: list[str]
+    practice: list[str]
+    practice_required: int
+
+    @property
+    def markable(self) -> list[str]:
+        """Every problem ref the student may mark: set problems, then the pool."""
+        return [*self.problems, *(p for p in self.practice if p not in self.problems)]
+
+
+def item_lists(chapter: Mapping[str, Any] | None, view: View) -> Items:
     """The concrete section ids and problem refs a student sees."""
+    tier = view.tier
+    sections = view.sections
     if sections is None:
         sections = section_ids(chapter, tier) if chapter else []
+    problems = view.problems
     if problems is None:
-        problems = slides.problem_refs(chapter, tier) if chapter else []
-    return list(sections), list(problems)
+        problems = curriculum.problem_refs(chapter, tier) if chapter else []  # type: ignore[arg-type]
+    practice = view.practice
+    if practice is None:
+        practice = curriculum.practice_refs(chapter, tier) if chapter else []  # type: ignore[arg-type]
+    practice = list(practice)
+    if not view.practice_more:
+        practice = practice[: view.practice_visible]
+    return Items(list(sections), list(problems), practice, min(view.practice_visible, len(practice)))
 
 
 def problem_title(chapter: Mapping[str, Any] | None, ref: str) -> str:
@@ -122,8 +191,7 @@ def item_titles(
         # The student's tier names a section first. Another tier's title
         # covers an id kept from a lesson at a different tier.
         for name in (tier, *chapter["tiers"]):
-            loaded = chapter["tiers"].get(name)
-            for s in slides.sections(loaded["body"]) if loaded else []:
+            for s in curriculum.all_sections(chapter, name):  # type: ignore[arg-type]
                 names.setdefault(s["id"], s["title"])
     return {
         "sections": [{"id": sid, "title": names.get(sid, sid)} for sid in sections],
@@ -131,25 +199,23 @@ def item_titles(
     }
 
 
-# A lesson's deck length, per chapter object, tier, and slide edits. Deriving
-# a deck parses the chapter, and a dashboard asks for many.
-_deck_sizes: dict[tuple[int, str, str, str], tuple[Mapping[str, Any], int]] = {}
+# A lesson's deck length, per chapter, tier, lecture version, and slide edits.
+# A dashboard asks for many.
+_deck_sizes: dict[tuple[str, str, str, str, str], int] = {}
 
 
 def slides_total(chapter: Mapping[str, Any] | None, tier: str, hidden: str | None, extra: str | None) -> int:
     if chapter is None or tier not in chapter["tiers"]:
         return 0
-    key = (id(chapter), tier, hidden or "[]", extra or "[]")
+    lecture = lectures.get_lecture(chapter["slug"], tier)
+    key = (chapter["slug"], tier, lecture["version"] if lecture else "", hidden or "[]", extra or "[]")
     cached = _deck_sizes.get(key)
-    # The cache holds the chapter itself, so its id can't be reused while cached.
-    if cached is not None and cached[0] is chapter:
-        return cached[1]
+    if cached is not None:
+        return cached
     if len(_deck_sizes) > 4096:
         _deck_sizes.clear()
-    count = len(
-        slides.lesson_deck(chapter, tier, db.loads(hidden, []), db.loads(extra, []))  # type: ignore[arg-type]
-    )
-    _deck_sizes[key] = (chapter, count)
+    count = len(lectures.lesson_deck(chapter["slug"], tier, db.loads(hidden, []), db.loads(extra, [])))
+    _deck_sizes[key] = count
     return count
 
 
@@ -201,23 +267,25 @@ def compute(
     lesson: Mapping[str, Any],
     user_id: int,
     chapter: Mapping[str, Any] | None,
-    tier: str,
-    sections: list[str] | None,
-    problems: list[str] | None,
+    view: View,
 ) -> dict[str, Any]:
     """A `LessonProgress` for one student, counting only the items they see."""
     key = (lesson["id"], user_id)
-    section_list, problem_list = item_lists(chapter, tier, sections, problems)
+    items = item_lists(chapter, view)
     marks = records.marks.get(key, {})
     activity = records.activity.get(key)
     completed_at = records.completed.get(key)
 
-    sections_done = [s for s in section_list if marks.get(("section", s), ("",))[0] == "done"]
+    sections_done = [s for s in items.sections if marks.get(("section", s), ("",))[0] == "done"]
     problem_marks = {
-        ref: marks[("problem", ref)][0] for ref in problem_list if ("problem", ref) in marks
+        ref: marks[("problem", ref)][0] for ref in items.markable if ("problem", ref) in marks
     }
-    counted = len(sections_done) + sum(1 for s in problem_marks.values() if s in ("solved", "attempted"))
-    total = len(section_list) + len(problem_list)
+    worked = ("solved", "attempted")
+    core_done = sum(1 for ref in items.problems if problem_marks.get(ref) in worked)
+    pool = set(items.practice) - set(items.problems)
+    practice_done = sum(1 for ref in pool if problem_marks.get(ref) in worked)
+    counted = len(sections_done) + core_done + min(practice_done, items.practice_required)
+    total = len(items.sections) + len(items.problems) + items.practice_required
     if completed_at:
         percent = 100
     elif total == 0:
@@ -229,8 +297,8 @@ def compute(
     last_opened = activity["last_opened_at"] if activity else None
     visible_marks = [
         marks[(kind, item)][1]
-        for kind, items in (("section", sections_done), ("problem", problem_marks))
-        for item in items
+        for kind, found in (("section", sections_done), ("problem", problem_marks))
+        for item in found
     ]
     if completed_at:
         state = "completed"
@@ -239,13 +307,16 @@ def compute(
     else:
         state = "not_started"
     moments = [m for m in (first_opened, last_opened, completed_at, *visible_marks) if m]
-    total_slides = slides_total(chapter, tier, lesson["hidden_slides"], lesson["extra_slides"])
+    total_slides = slides_total(chapter, view.tier, lesson["hidden_slides"], lesson["extra_slides"])
     return {
         "percent": percent,
         "state": state,
         "needs_help": "stuck" in problem_marks.values(),
-        "sections_total": len(section_list),
-        "problems_total": len(problem_list),
+        "sections_total": len(items.sections),
+        "problems_total": len(items.problems),
+        "practice_total": len(items.practice),
+        "practice_required": items.practice_required,
+        "practice_done": practice_done,
         "sections_done": sections_done,
         "problems": problem_marks,
         "slides_seen": min(activity["slides_seen"] if activity else 0, total_slides),
@@ -292,6 +363,7 @@ class Seat:
     student: dict[str, Any]
     tier: str
     sections: list[str]
+    # Every problem the student may mark: set problems, then the pool.
     problems: list[str]
     progress: dict[str, Any]
 
@@ -340,18 +412,16 @@ def roster(
     for row in rows:
         lesson = by_id[row["lesson_id"]]
         chapter = found.get(lesson["chapter_slug"])
-        tier, sections, problems = student_view(
-            chapter, lesson, row["enrollment_tier"], row["t_tier"], row["t_extra"]
-        )
-        section_list, problem_list = item_lists(chapter, tier, sections, problems)
+        view = student_view(chapter, lesson, row["enrollment_tier"], row["t_tier"], row["t_extra"])
+        items = item_lists(chapter, view)
         out[lesson["id"]].append(
             Seat(
                 lesson=lesson,
                 student=student_ref(row),
-                tier=tier,
-                sections=section_list,
-                problems=problem_list,
-                progress=compute(records, lesson, row["user_id"], chapter, tier, section_list, problem_list),
+                tier=view.tier,
+                sections=items.sections,
+                problems=items.markable,
+                progress=compute(records, lesson, row["user_id"], chapter, view),
             )
         )
     return out

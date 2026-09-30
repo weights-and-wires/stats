@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from fastapi.testclient import TestClient
 
-from backend.app import curriculum, db, progress, slides
+from backend.app import curriculum, db, progress
 from backend.app.config import get_settings
 
 CHAPTER = "03-correlation"
@@ -51,7 +51,7 @@ def test_percent_counts_the_items_the_student_sees(client_for: Callable[..., Tes
     problems = ["undergrad:classwork:0", "undergrad:homework:0"]
     lesson = tara.post(
         "/api/lessons",
-        json={"chapter_slug": CHAPTER, "class_id": cls["id"], "tier": "undergrad", "sections": sections, "problems": problems},
+        json={"chapter_slug": CHAPTER, "class_id": cls["id"], "tier": "undergrad", "sections": sections, "problems": problems, "practice": []},
     ).json()
     lid = lesson["id"]
 
@@ -118,9 +118,9 @@ def test_tailored_tier_changes_the_items(client_for: Callable[..., TestClient]) 
     theirs = sam.get(f"/api/lessons/{lid}").json()
     assert theirs["tier"] == "postgrad"
     assert theirs["progress"]["sections_total"] == len(progress.section_ids(chapter(), "postgrad"))
-    assert theirs["progress"]["problems_total"] == len(slides.problem_refs(chapter(), "postgrad")) + 1
+    assert theirs["progress"]["problems_total"] == len(curriculum.problem_refs(chapter(), "postgrad")) + 1
     assert kim.get(f"/api/lessons/{lid}").json()["progress"]["problems_total"] == len(
-        slides.problem_refs(chapter(), "undergrad")
+        curriculum.problem_refs(chapter(), "undergrad")
     )
     # The extra problem is sam's to mark, an undergraduate-only one isn't.
     assert mark(sam, lid, "problem", "undergrad:homework:0", "solved")["problems"] == {"undergrad:homework:0": "solved"}
@@ -182,7 +182,7 @@ def test_teacher_dashboard(client_for: Callable[..., TestClient]) -> None:
     later = tara.post("/api/lessons", json={"chapter_slug": CHAPTER, "class_id": cls["id"]}).json()
     tara.post(f"/api/classes/{cls['id']}/lessons", json={"chapter_slug": CHAPTER})
     sam.post(f"/api/lessons/{live['id']}/opened")
-    mark(sam, live["id"], "problem", slides.problem_refs(chapter(), live["tier"])[0], "stuck")
+    mark(sam, live["id"], "problem", curriculum.problem_refs(chapter(), live["tier"])[0], "stuck")
     kim.put(f"/api/lessons/{later['id']}/progress", json={"done": True})
     backdate("UPDATE enrollments SET joined_at = ? WHERE user_id = ?", db.later(days=-3), me(quiet))
 

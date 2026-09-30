@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 
 import CheckYourself from "../../components/CheckYourself";
+import LecturePlayer from "../../components/LecturePlayer";
 import Markdown from "../../components/Markdown";
 import Problems from "../../components/Problems";
 import { TIER_LABEL } from "../../components/TierSwitch";
@@ -22,8 +23,10 @@ import {
 import {
   api,
   type Chapter,
+  type Deck,
   type LessonProgress,
   type Problem,
+  type ProblemKind,
   type ProblemRef,
   type ProblemStatus,
   type StudentLesson,
@@ -38,8 +41,14 @@ import { sections as readSections } from "../../lib/outline";
  *
  * The student records their own progress as they go: each section has a
  * "Mark as read" box, and each problem has a status, including "I need help",
- * which flags it for the teacher. A bar pinned to the top shows how far
- * through they are.
+ * which flags it for the teacher. Checking a choice or numerical answer marks
+ * the problem too: solved when it's right, attempted when it isn't. A bar
+ * pinned to the top shows how far through they are.
+ *
+ * The lesson's lecture plays only the sections the teacher kept, and the
+ * practice pool shows as many problems as the teacher chose, with "Solve
+ * more" when they allowed it. Deep sections appear when the teacher picked
+ * them.
  */
 export default function LearnLesson() {
   return (
@@ -54,6 +63,9 @@ function Lesson() {
   const lesson = useLoad(() => api.studentLesson(id), [id]);
   const slug = lesson.data?.chapter_slug;
   const chapter = useLoad(() => (slug ? loadChapter(slug) : Promise.resolve(null)), [slug]);
+  // The deck says which lecture sections the teacher kept. Without it the
+  // lesson still reads, so a failure here only costs the video.
+  const deck = useLoad(() => (lesson.data ? api.lessonSlides(lesson.data.id) : Promise.resolve(null)), [lesson.data?.id]);
   const loadedId = lesson.data?.id;
   const { setData } = lesson;
 
@@ -82,19 +94,18 @@ function Lesson() {
     );
   }
   if (!lesson.data || !chapter.data) return <Loading label="Loading the lesson…" />;
-  return <Body lesson={lesson.data} chapter={chapter.data} onChange={lesson.setData} />;
+  return <Body lesson={lesson.data} chapter={chapter.data} deck={deck.data ?? null} onChange={lesson.setData} />;
 }
-
-type Kind = "classwork" | "homework";
 
 /**
  * The problems a lesson sets, with the ref each one has, in the order the
- * Problems component shows them. Null refs mean every problem the tier has.
+ * Problems component shows them. Null refs mean every classwork and homework
+ * problem the tier has. The pool comes from the server already in order.
  */
 function problemSet(chapter: Chapter, lesson: StudentLesson) {
-  const problems: Record<Kind, Problem[]> = { classwork: [], homework: [] };
-  const refs: Record<Kind, ProblemRef[]> = { classwork: [], homework: [] };
-  for (const ref of lesson.problems ?? allRefs(chapter, lesson.tier)) {
+  const problems: Record<ProblemKind, Problem[]> = { classwork: [], homework: [], practice: [] };
+  const refs: Record<ProblemKind, ProblemRef[]> = { classwork: [], homework: [], practice: [] };
+  for (const ref of [...(lesson.problems ?? allRefs(chapter, lesson.tier)), ...(lesson.practice ?? [])]) {
     const found = resolveRef(chapter, ref);
     if (!found || problems[found.kind].includes(found.problem)) continue;
     problems[found.kind].push(found.problem);
@@ -103,27 +114,33 @@ function problemSet(chapter: Chapter, lesson: StudentLesson) {
   return { problems, refs };
 }
 
-/** The server's percentage, worked out locally so a tick shows at once. */
-function recount(progress: LessonProgress): LessonProgress {
-  const worked = Object.values(progress.problems).filter((status) => status === "solved" || status === "attempted").length;
-  const total = progress.sections_total + progress.problems_total;
-  const percent = progress.completed_at
-    ? 100
-    : total > 0
-      ? Math.round((100 * (progress.sections_done.length + worked)) / total)
-      : 0;
+const WORKED: (ProblemStatus | undefined)[] = ["solved", "attempted"];
+
+/**
+ * The server's percentage, worked out locally so a tick shows at once. Pool
+ * problems count up to `practice_required`, as they do on the server.
+ */
+function recount(progress: LessonProgress, pool: Set<ProblemRef>): LessonProgress {
+  const entries = Object.entries(progress.problems);
+  const core = entries.filter(([ref, status]) => !pool.has(ref) && WORKED.includes(status)).length;
+  const practiceDone = entries.filter(([ref, status]) => pool.has(ref) && WORKED.includes(status)).length;
+  const counted = progress.sections_done.length + core + Math.min(practiceDone, progress.practice_required);
+  const total = progress.sections_total + progress.problems_total + progress.practice_required;
+  const percent = progress.completed_at ? 100 : total > 0 ? Math.round((100 * counted) / total) : 0;
   const needsHelp = Object.values(progress.problems).includes("stuck");
   const state = progress.completed_at ? "completed" : "in_progress";
-  return { ...progress, percent, needs_help: needsHelp, state };
+  return { ...progress, percent, practice_done: practiceDone, needs_help: needsHelp, state };
 }
 
 function Body({
   lesson,
   chapter,
+  deck,
   onChange,
 }: {
   lesson: StudentLesson;
   chapter: Chapter;
+  deck: Deck | null;
   onChange: (update: StudentLesson | ((current: StudentLesson) => StudentLesson)) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -132,8 +149,19 @@ function Body({
   const body = chapter.tiers[lesson.tier];
   const whole = lesson.sections === null;
   const text = useMemo(() => (body ? pickSections(body.body, lesson.sections) : ""), [body, lesson.sections]);
+  const deepText = useMemo(
+    () => (body?.deep ? pickSections(body.deep.body, lesson.sections, true) : ""),
+    [body, lesson.sections],
+  );
   const total = useMemo(() => (body ? readSections(body.body).length : 0), [body]);
   const { problems, refs } = useMemo(() => problemSet(chapter, lesson), [chapter, lesson]);
+  const pool = useMemo(() => new Set(lesson.practice ?? []), [lesson.practice]);
+  // The lecture sections the teacher kept, in the deck's order.
+  const lecture = deck?.lecture ?? null;
+  const kept = useMemo(
+    () => (deck ? deck.slides.filter((slide) => slide.kind === "lecture").map((slide) => slide.id.slice("lecture:".length)) : []),
+    [deck],
+  );
   const level = TIER_LABEL[lesson.tier].toLowerCase();
   const progress = lesson.progress;
   const done = lesson.done || progress?.state === "completed";
@@ -172,7 +200,7 @@ function Body({
         else delete problemMap[item];
       }
       setItemError(null);
-      setProgress(recount({ ...before, sections_done: sectionsDone, problems: problemMap }));
+      setProgress(recount({ ...before, sections_done: sectionsDone, problems: problemMap }, pool));
       try {
         setProgress(await api.markItem(lesson.id, { kind, item, status }));
       } catch (caught) {
@@ -180,14 +208,44 @@ function Body({
         setItemError(caught);
       }
     },
-    [lesson.id, progress, setProgress],
+    [lesson.id, pool, progress, setProgress],
+  );
+
+  /** A checked answer marks the problem: solved when right, attempted when not, never undoing a solve. */
+  const onCheck = useCallback(
+    (ref: ProblemRef, correct: boolean) => {
+      const now = progress?.problems[ref];
+      if (correct && now !== "solved") void mark("problem", ref, "solved");
+      else if (!correct && !now) void mark("problem", ref, "attempted");
+    },
+    [mark, progress],
+  );
+
+  /** Reaching a lecture section counts as seeing its slide, as the presenter counts it. */
+  const onSection = useCallback(
+    (section: { id: string }) => {
+      if (!deck) return;
+      const at = deck.slides.findIndex((slide) => slide.id === `lecture:${section.id}`);
+      if (at >= 0 && progress && at + 1 > progress.slides_seen) {
+        api
+          .slidesSeen(lesson.id, at + 1)
+          .then(setProgress)
+          .catch(() => undefined);
+      }
+    },
+    [deck, lesson.id, progress, setProgress],
   );
 
   const read = progress?.sections_done.length ?? 0;
-  const worked = progress ? Object.values(progress.problems).filter((status) => status !== "stuck").length : 0;
+  const worked = progress
+    ? Object.entries(progress.problems).filter(([ref, status]) => !pool.has(ref) && status !== "stuck").length
+    : 0;
   const summary = [
     progress && progress.sections_total > 0 ? `${read} of ${plural(progress.sections_total, "section")} read` : null,
     progress && progress.problems_total > 0 ? `${worked} of ${plural(progress.problems_total, "problem")} worked` : null,
+    progress && progress.practice_required > 0
+      ? `${Math.min(progress.practice_done, progress.practice_required)} of ${progress.practice_required} practice problems`
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -296,17 +354,17 @@ function Body({
         )}
         {chapter.question && <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>}
 
-        <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
-          <Link to={slidesUrl(lesson)} className="btn btn-primary min-h-11! px-5! text-[14px]!">
-            <SlidesIcon size={16} />
-            Open the slides
-            {progress && progress.slides_total > 0 && (
+        {progress && progress.slides_total > 0 && (
+          <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
+            <Link to={slidesUrl(lesson)} className="btn btn-secondary min-h-11! px-5! text-[14px]!">
+              <SlidesIcon size={16} />
+              Open the slides
               <span className="font-normal opacity-70">
                 {progress.slides_seen > 0 ? `${Math.min(progress.slides_seen, progress.slides_total)} of ${progress.slides_total} seen` : `${progress.slides_total} slides`}
               </span>
-            )}
-          </Link>
-        </div>
+            </Link>
+          </div>
+        )}
         {summary && <p className="mt-3 text-[13px] text-ink-3">{summary}</p>}
         <ErrorLine error={error} />
 
@@ -335,6 +393,15 @@ function Body({
               </aside>
             )}
           </div>
+        )}
+
+        {lecture && kept.length > 0 && (
+          <section aria-labelledby="lecture-title" className="mt-8">
+            <h2 id="lecture-title" className="mb-2 text-[13px] font-semibold text-ink">
+              The lecture{kept.length < lecture.sections.length ? `: ${kept.length} of ${lecture.sections.length} sections` : ""}
+            </h2>
+            <LecturePlayer lecture={lecture} only={kept.length < lecture.sections.length ? kept : null} onSection={onSection} />
+          </section>
         )}
 
         {!body ? (
@@ -375,16 +442,37 @@ function Body({
                 enabled={!!progress}
                 onMark={(id, value) => void mark("section", id, value ? "done" : null)}
               />
-            ) : (
+            ) : deepText.trim() ? null : (
               <p className="mt-8 text-[14px] text-ink-3">This lesson doesn't set any reading. The problems are below.</p>
             )}
 
             {whole && <CheckYourself questions={body.questions} />}
+
+            {deepText.trim() && (
+              <section aria-labelledby="deeper-title" className="mt-14 border-t-2 border-rule-strong pt-8">
+                <h2 id="deeper-title" className="font-serif text-[1.6rem] font-semibold leading-tight text-ink">
+                  Going deeper
+                </h2>
+                <p className="mt-1 text-[14px] text-ink-3">Your teacher added these sections from beyond the core text.</p>
+                <SectionsWithMarks
+                  text={deepText}
+                  deep
+                  done={progress?.sections_done ?? []}
+                  enabled={!!progress}
+                  onMark={(id, value) => void mark("section", id, value ? "done" : null)}
+                />
+              </section>
+            )}
           </>
         )}
 
         <Problems
           problems={problems}
+          refs={refs}
+          practiceVisible={lesson.practice_visible}
+          practiceMore={lesson.practice_more}
+          onCheck={progress ? onCheck : undefined}
+          storage={`lesson-${lesson.id}`}
           footer={
             progress
               ? (kind, index) => {
@@ -435,11 +523,13 @@ function Body({
  */
 function SectionsWithMarks({
   text,
+  deep = false,
   done,
   enabled,
   onMark,
 }: {
   text: string;
+  deep?: boolean;
   done: string[];
   enabled: boolean;
   onMark: (id: string, value: boolean) => void;
@@ -465,7 +555,7 @@ function SectionsWithMarks({
 
   return (
     <div ref={box} className="mt-8">
-      <Markdown>{text}</Markdown>
+      <Markdown variant={deep ? "deep" : "chapter"}>{text}</Markdown>
       {hosts.map(({ id, host }) =>
         createPortal(
           <ReadBox checked={done.includes(id)} disabled={!enabled} onChange={(value) => onMark(id, value)} />,

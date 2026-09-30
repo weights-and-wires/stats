@@ -48,7 +48,7 @@ case $A = (-\infty, x]$.
 
 ## Properties of the distribution function
 
-Four properties hold for every cumulative distribution function, and they
+Three properties hold for every cumulative distribution function, and they
 hold because of the axioms of probability, not because of any assumption
 about $X$.
 

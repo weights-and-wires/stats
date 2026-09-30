@@ -133,17 +133,19 @@ def test_lesson_defaults_and_validation(teacher: TestClient) -> None:
             "problems": ["postgrad:classwork:0", "undergrad:homework:1"],
             "scheduled_on": "2026-10-05",
             "status": "planned",
-            "extra_slides": [{"title": "Mine", "body": "$x$", "after": "title"}],
-            "hidden_slides": ["builds-on"],
+            "extra_slides": [{"title": "Mine", "body": "$x$", "after": "lecture:title"}],
+            "hidden_slides": ["lecture:title"],
         },
     ).json()
     assert edited["sections"] == ["s-what-you-already-know"]
     assert edited["scheduled_on"] == "2026-10-05"
+    assert edited["hidden_slides"] == ["lecture:title"]
     extra = edited["extra_slides"][0]
     assert extra["id"].startswith("custom-")
-    deck = teacher.get(f"{url}/slides").json()["slides"]
-    assert deck[1]["id"] == extra["id"] and deck[1]["kind"] == "custom"
-    assert "builds-on" not in [s["id"] for s in deck]
+    # The fixture has no postgraduate lecture, so the deck is the custom slide alone.
+    deck = teacher.get(f"{url}/slides").json()
+    assert deck["lecture"] is None
+    assert [(s["id"], s["kind"]) for s in deck["slides"]] == [(extra["id"], "custom")]
 
     # Changing tier keeps the sections the new tier shares.
     assert teacher.patch(url, json={"tier": "undergrad"}).json()["sections"] == ["s-what-you-already-know"]

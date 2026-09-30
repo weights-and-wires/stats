@@ -25,7 +25,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
-from . import access, classes, db, slides
+from . import access, classes, curriculum, db
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -230,7 +230,7 @@ def create_lesson(
         "title": chapter["title"],
         "chapter_slug": chapter["slug"],
         "tier": tier,
-        "duration_minutes": slides.tier_minutes(chapter, tier),
+        "duration_minutes": curriculum.tier_minutes(chapter, tier),
         "status": "planned",
         "created_at": stamp,
         "updated_at": stamp,

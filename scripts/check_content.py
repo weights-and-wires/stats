@@ -11,9 +11,18 @@ counts, the demo ids against the registry the app actually loads, the banned
 words, the mathematics for commands KaTeX cannot render, and the thread that
 runs from each chapter to the next. It exits non-zero when anything fails.
 
-A chapter may also carry `problems.yaml`, the classwork and homework for the
-undergraduate and postgraduate tiers. When it is there, the same banned-word
-and mathematics checks run over every problem, answer, and solution in it.
+A chapter may also carry `problems.yaml`, the classwork, homework, and
+practice pool for the school, undergraduate, and postgraduate tiers. When it
+is there, the script checks the counts, the fields each problem type needs,
+and the same banned words and mathematics over every text field.
+
+A chapter may also carry `deep/<tier>.md`, the "Going deeper" sections for
+the web book. The script checks their front matter, their sections, their
+length, and that they end with further reading.
+
+Content still being written must not fail CI, so a tier or kind that isn't
+there yet, such as a chapter with no practice pool or no deep files, is a
+warning. What is there is checked in full.
 
 `scripts/check_links.py` is the companion: it fetches every URL the chapters
 and the research notes cite, because a citation pointing nowhere is worse than
@@ -22,6 +31,7 @@ no citation.
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -362,22 +372,7 @@ def check_tier(
     check_banned(report, where, body)
     check_katex(report, where, body)
 
-    demos = DEMO_BLOCK.findall(body)
-    if len(demos) > 2:
-        report.error(where, f"{len(demos)} demos in one tier, and the limit is two")
-    for block in demos:
-        import json
-
-        try:
-            parsed = json.loads(block)
-        except json.JSONDecodeError as exc:
-            report.error(where, f"a demo block is not valid JSON: {exc}")
-            continue
-        demo_id = parsed.get("id")
-        if demo_id not in demo_ids:
-            report.error(where, f"there is no demo called {demo_id!r}")
-        if not parsed.get("caption"):
-            report.error(where, f"the demo {demo_id!r} has no caption")
+    check_demos(report, where, body, demo_ids)
 
     if tier == "research":
         links = LINK.findall(body)
@@ -385,12 +380,115 @@ def check_tier(
             report.error(where, f"the research tier carries {len(links)} links, and needs four")
 
 
-# The tiers that carry classwork and homework, and how many of each a tier
-# holds. The problem sets they are modelled on sit between a first course and
-# a graduate sequence, so the school and research tiers carry none.
-PROBLEM_TIERS = ("undergrad", "postgrad")
-PROBLEM_COUNTS = {"classwork": (2, 4), "homework": (4, 6)}
+# The tiers that carry problems, and how many of each kind a tier holds. The
+# research tier carries none. Undergraduate and postgraduate classwork and
+# homework came first, so their absence is an error. The rest is new, so its
+# absence is a warning until every chapter has it.
+PROBLEM_TIERS = ("school", "undergrad", "postgrad")
+PROBLEM_COUNTS = {"classwork": (2, 4), "homework": (4, 6), "practice": (18, 22)}
+REQUIRED_PROBLEM_SETS = {("undergrad", "classwork"), ("undergrad", "homework"), ("postgrad", "classwork"), ("postgrad", "homework")}
 PROBLEM_FIELDS = ("title", "problem", "answer", "solution")
+PROBLEM_V2_FIELDS = ("type", "difficulty", "style", "topics")
+PROBLEM_OPTIONAL = ("choices", "correct", "numeric", "hint")
+PROBLEM_TYPES = ("mcq", "msq", "nat", "short", "proof")
+PROBLEM_STYLES = ("cbse", "isc", "jee", "jam", "gate", "isi", "cmi", "qual", "textbook", "applied")
+TOPIC = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+LETTERS = "ABCD"
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_problem_v2(report: Report, at: str, item: dict, required: bool) -> None:
+    """The fields problems v2 added. `required` is true for every new problem.
+
+    An old problem may leave all four out. Once a problem names a type, its
+    choices, letters, and checked value have to agree with it.
+    """
+    present = [f for f in PROBLEM_V2_FIELDS if f in item]
+    if required or present:
+        for field in PROBLEM_V2_FIELDS:
+            if field not in item:
+                report.error(at, f"has no {field}")
+    kind = item.get("type")
+    if "type" in item and kind not in PROBLEM_TYPES:
+        report.error(at, f"type {kind!r} is not one of {', '.join(PROBLEM_TYPES)}")
+    if "difficulty" in item and item["difficulty"] not in (1, 2, 3):
+        report.error(at, "difficulty must be 1, 2, or 3")
+    if "style" in item and item["style"] not in PROBLEM_STYLES:
+        report.error(at, f"style {item['style']!r} is not one of {', '.join(PROBLEM_STYLES)}")
+    if "topics" in item:
+        topics = item["topics"]
+        if not isinstance(topics, list) or not 1 <= len(topics) <= 4:
+            report.error(at, "topics must hold one to four tags")
+        else:
+            for topic in topics:
+                if not isinstance(topic, str) or not TOPIC.match(topic) or len(topic) > 40:
+                    report.error(at, f"the topic {topic!r} is not a short kebab-case tag")
+
+    choices = item.get("choices")
+    correct = item.get("correct")
+    numeric = item.get("numeric")
+    if kind in ("mcq", "msq"):
+        if not isinstance(choices, list) or len(choices) != 4:
+            report.error(at, f"an {kind} problem needs exactly four choices")
+        if not isinstance(correct, list) or not correct:
+            report.error(at, f"an {kind} problem needs correct, a list of letters")
+        else:
+            letters = [str(c) for c in correct]
+            if any(c not in LETTERS for c in letters):
+                report.error(at, f"correct holds {letters}, and only A to D name a choice")
+            if len(set(letters)) != len(letters):
+                report.error(at, "correct names a letter twice")
+            if kind == "mcq" and len(letters) != 1:
+                report.error(at, "an mcq problem has exactly one correct letter; use msq for more")
+        if numeric is not None:
+            report.error(at, f"an {kind} problem carries numeric, which only nat uses")
+    elif kind == "nat":
+        if not isinstance(numeric, dict):
+            report.error(at, "a nat problem needs numeric, with a value and a tolerance")
+        else:
+            extra = set(numeric) - {"value", "tolerance"}
+            if extra:
+                report.error(at, f"numeric has fields the site does not use: {sorted(extra)}")
+            if not _is_number(numeric.get("value")):
+                report.error(at, "numeric.value must be a number")
+            if not _is_number(numeric.get("tolerance")) or numeric.get("tolerance", -1) < 0:
+                report.error(at, "numeric.tolerance must be a number at least 0")
+        if choices is not None or correct is not None:
+            report.error(at, "a nat problem carries choices or correct, which only mcq and msq use")
+    elif kind in ("short", "proof"):
+        for field in ("choices", "correct", "numeric"):
+            if field in item:
+                report.error(at, f"a {kind} problem carries {field}, which it does not use")
+    else:
+        # A problem from before problems v2, which may still list choices.
+        if correct is not None or numeric is not None:
+            report.error(at, "correct and numeric need a type")
+
+
+def check_pool_mix(report: Report, where: str, items: list) -> None:
+    """Warns when a practice pool leans too far one way. The targets are rough."""
+    problems = [item for item in items if isinstance(item, dict)]
+    if not problems:
+        return
+    n = len(problems)
+    kinds = [item.get("type") for item in problems]
+    choice = sum(1 for k in kinds if k in ("mcq", "msq")) / n
+    nat = sum(1 for k in kinds if k == "nat") / n
+    if not 0.2 <= choice <= 0.45:
+        report.warn(where, f"{choice:.0%} of the pool is mcq or msq, against a target near 30%")
+    if not 0.15 <= nat <= 0.4:
+        report.warn(where, f"{nat:.0%} of the pool is nat, against a target near 25%")
+    levels = [item.get("difficulty") for item in problems]
+    for level, target in ((1, 0.30), (2, 0.45), (3, 0.25)):
+        share = levels.count(level) / n
+        if abs(share - target) > 0.15:
+            report.warn(where, f"{share:.0%} of the pool is difficulty {level}, against a target near {target:.0%}")
+    styles = {item.get("style") for item in problems if item.get("style")}
+    if len(styles) < 3:
+        report.warn(where, f"the pool uses {len(styles)} styles, and the target is at least three")
 
 
 def check_problems(report: Report, directory: Path) -> None:
@@ -406,7 +504,7 @@ def check_problems(report: Report, directory: Path) -> None:
         report.error(where, f"is not valid YAML: {exc}")
         return
     if not isinstance(data, dict):
-        report.error(where, "must be a mapping of tier to classwork and homework")
+        report.error(where, "must be a mapping of tier to classwork, homework, and practice")
         return
 
     for tier in data:
@@ -415,50 +513,191 @@ def check_problems(report: Report, directory: Path) -> None:
 
     for tier in PROBLEM_TIERS:
         sets = data.get(tier)
-        if not isinstance(sets, dict):
-            report.error(where, f"there is no {tier} entry")
+        if sets is None:
+            if tier == "school":
+                report.warn(where, "there is no school entry yet")
+            else:
+                report.error(where, f"there is no {tier} entry")
             continue
+        if not isinstance(sets, dict):
+            report.error(where, f"{tier} must be a mapping of kind to problems")
+            continue
+        for kind in sets:
+            if kind not in PROBLEM_COUNTS:
+                report.error(where, f"{tier}.{kind} is not a kind of problem: use classwork, homework, or practice")
         for kind, (low, high) in PROBLEM_COUNTS.items():
             items = sets.get(kind)
-            if not isinstance(items, list) or not low <= len(items) <= high:
-                report.error(where, f"{tier}.{kind} must hold between {low} and {high} problems")
+            if items is None:
+                if (tier, kind) in REQUIRED_PROBLEM_SETS:
+                    report.error(where, f"{tier}.{kind} must hold between {low} and {high} problems")
+                else:
+                    report.warn(where, f"{tier}.{kind} is not written yet")
                 continue
+            if not isinstance(items, list) or not low <= len(items) <= high:
+                count = len(items) if isinstance(items, list) else "no"
+                report.error(where, f"{tier}.{kind} holds {count} problems, and must hold {low} to {high}")
+                if not isinstance(items, list):
+                    continue
+            # Every practice problem, and every school problem, is new, so it
+            # carries the problems v2 fields.
+            required = kind == "practice" or tier == "school"
             for i, item in enumerate(items, start=1):
                 at = f"{where} {tier}.{kind}[{i}]"
-                if not isinstance(item, dict):
-                    report.error(at, "is not a mapping")
-                    continue
-                for field in PROBLEM_FIELDS:
-                    if not isinstance(item.get(field), str) or not item[field].strip():
-                        report.error(at, f"has no {field}")
-                extra = set(item) - set(PROBLEM_FIELDS) - {"choices", "hint"}
-                if extra:
-                    report.error(at, f"has fields the site does not render: {sorted(extra)}")
-                if "hint" in item and (not isinstance(item["hint"], str) or not item["hint"].strip()):
-                    report.error(at, "has an empty hint")
-                if kind == "classwork" and "hint" in item:
-                    report.error(at, "carries a hint, and only homework does")
-                choices = item.get("choices")
-                if choices is not None and (
-                    not isinstance(choices, list)
-                    or not 2 <= len(choices) <= 5
-                    or not all(isinstance(c, str) and c.strip() for c in choices)
-                ):
-                    report.error(at, "choices must be two to five non-empty strings")
-                title = str(item.get("title", ""))
-                if len(title) > 80:
-                    report.error(at, f"the title is {len(title)} characters, over the 80 limit")
-                if len(str(item.get("solution", "")).split()) < 30:
-                    report.warn(at, "the solution is very short")
-                text = "\n\n".join(
-                    str(item.get(f, "")) for f in ("problem", "hint", "answer", "solution")
-                ) + "\n\n" + "\n\n".join(str(c) for c in (choices or []))
-                check_banned(report, at, text + "\n\n" + title)
-                for field in ("problem", "hint", "answer", "solution"):
-                    if field in item:
-                        check_katex(report, f"{at}.{field}", str(item[field]))
-                for c, choice in enumerate(choices or [], start=1):
-                    check_katex(report, f"{at}.choices[{c}]", str(choice))
+                check_problem(report, at, kind, item, required)
+            if kind == "practice":
+                check_pool_mix(report, f"{where} {tier}.practice", items)
+
+
+def check_problem(report: Report, at: str, kind: str, item: object, required: bool) -> None:
+    if not isinstance(item, dict):
+        report.error(at, "is not a mapping")
+        return
+    for field in PROBLEM_FIELDS:
+        if not isinstance(item.get(field), str) or not item[field].strip():
+            report.error(at, f"has no {field}")
+    extra = set(item) - set(PROBLEM_FIELDS) - set(PROBLEM_V2_FIELDS) - set(PROBLEM_OPTIONAL)
+    if extra:
+        report.error(at, f"has fields the site does not render: {sorted(extra)}")
+    if "hint" in item and (not isinstance(item["hint"], str) or not item["hint"].strip()):
+        report.error(at, "has an empty hint")
+    if kind == "classwork" and "hint" in item:
+        report.error(at, "carries a hint, and only homework and practice do")
+    choices = item.get("choices")
+    if choices is not None and (
+        not isinstance(choices, list)
+        or not 2 <= len(choices) <= 5
+        or not all(isinstance(c, str) and c.strip() for c in choices)
+    ):
+        report.error(at, "choices must be two to five non-empty strings")
+    check_problem_v2(report, at, item, required)
+    title = str(item.get("title", ""))
+    if len(title) > 80:
+        report.error(at, f"the title is {len(title)} characters, over the 80 limit")
+    if len(str(item.get("solution", "")).split()) < 30:
+        report.warn(at, "the solution is very short")
+    choice_list = choices if isinstance(choices, list) else []
+    text = "\n\n".join(
+        str(item.get(f, "")) for f in ("problem", "hint", "answer", "solution")
+    ) + "\n\n" + "\n\n".join(str(c) for c in choice_list)
+    check_banned(report, at, text + "\n\n" + title)
+    for field in ("title", "problem", "hint", "answer", "solution"):
+        if field in item:
+            check_katex(report, f"{at}.{field}", str(item[field]))
+    for c, choice in enumerate(choice_list, start=1):
+        check_katex(report, f"{at}.choices[{c}]", str(choice))
+
+
+# Deep files ----------------------------------------------------------------
+
+DEEP_WORDS: dict[str, tuple[int, int]] = {
+    "school": (1200, 2200),
+    "undergrad": (1800, 3200),
+    "postgrad": (2000, 3500),
+    "research": (1500, 3000),
+}
+DEEP_SECTIONS = (3, 7)
+FURTHER_READING = "Further reading"
+FURTHER_LINKS = (3, 6)
+CHAPTER_LINK = re.compile(r"\]\(/(?:book|chapters)/([^)#\s]+)")
+
+
+def _slug(text: str) -> str:
+    """The slug the reader turns a heading into, as in frontend/src/lib/outline.ts."""
+    text = re.sub(r"[`*_$\\]", "", text.lower())
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", text))
+
+
+def check_deep(report: Report, directory: Path, demo_ids: set[str], chapter_slugs: set[str]) -> None:
+    """Checks `deep/<tier>.md`, the "Going deeper" sections, which are optional."""
+    folder = directory / "deep"
+    if not folder.is_dir():
+        report.warn(directory.name, "there is no deep/ directory yet")
+        return
+    for path in sorted(folder.iterdir()):
+        if path.suffix != ".md" or path.stem not in TIERS:
+            report.error(f"{directory.name}/deep/{path.name}", "is not a tier's deep file")
+    missing = [tier for tier in TIERS if not (folder / f"{tier}.md").is_file()]
+    if missing:
+        report.warn(f"{directory.name}/deep", f"has no file yet for {', '.join(missing)}")
+
+    for tier in TIERS:
+        path = folder / f"{tier}.md"
+        if not path.is_file():
+            continue
+        where = f"{directory.name}/deep/{tier}.md"
+        post = frontmatter.load(path)
+        meta = dict(post.metadata)
+        body = post.content
+
+        if meta.get("tier") != tier:
+            report.error(where, f"the front matter says tier {meta.get('tier')!r}")
+        minutes = meta.get("minutes")
+        if not isinstance(minutes, int) or isinstance(minutes, bool) or minutes <= 0:
+            report.error(where, "minutes must be a whole number of minutes")
+        sources = meta.get("sources")
+        if not isinstance(sources, list) or not sources:
+            report.error(where, "the front matter has no sources")
+        else:
+            for i, source in enumerate(sources, start=1):
+                if not isinstance(source, dict) or not str(source.get("title", "")).strip():
+                    report.error(where, f"source {i} needs a title")
+                elif not re.match(r"^https?://", str(source.get("url", ""))):
+                    report.error(where, f"source {i} needs a url starting https://")
+        extra = set(meta) - {"tier", "minutes", "sources"}
+        if extra:
+            report.error(where, f"the front matter has fields the site does not use: {sorted(extra)}")
+
+        found = sections_of(body)
+        low, high = DEEP_SECTIONS
+        if not low <= len(found) <= high:
+            report.error(where, f"holds {len(found)} ## sections, and must hold {low} to {high}")
+        if len({_slug(t) for t in found}) != len(found):
+            report.error(where, "two ## headings give the same section id")
+        core_path = directory / f"{tier}.md"
+        if core_path.is_file():
+            core = {_slug(t) for t in sections_of(frontmatter.load(core_path).content)}
+            for title in found:
+                if _slug(title) in core:
+                    report.error(where, f"the heading {title!r} repeats a heading in {tier}.md")
+        if not found or found[-1] != FURTHER_READING:
+            report.error(where, f"the last section must be '## {FURTHER_READING}'")
+        else:
+            reading = FENCE.sub("", body).split(f"## {FURTHER_READING}", 1)[-1]
+            links = len(LINK.findall(reading))
+            lo, hi = FURTHER_LINKS
+            if not lo <= links <= hi:
+                report.error(where, f"further reading holds {links} links, and must hold {lo} to {hi}")
+
+        words = prose_words(body)
+        low, high = DEEP_WORDS[tier]
+        if words < low:
+            report.error(where, f"the body is {words} words, under the {low} minimum")
+        elif words > high:
+            report.warn(where, f"the body is {words} words, over the {high} target")
+
+        check_banned(report, where, body)
+        check_katex(report, where, body)
+        check_demos(report, where, body, demo_ids)
+        for slug in CHAPTER_LINK.findall(body):
+            if slug not in chapter_slugs:
+                report.error(where, f"links to /book/{slug}, and there is no such chapter")
+
+
+def check_demos(report: Report, where: str, body: str, demo_ids: set[str]) -> None:
+    demos = DEMO_BLOCK.findall(body)
+    if len(demos) > 2:
+        report.error(where, f"{len(demos)} demos in one file, and the limit is two")
+    for block in demos:
+        try:
+            parsed = json.loads(block)
+        except json.JSONDecodeError as exc:
+            report.error(where, f"a demo block is not valid JSON: {exc}")
+            continue
+        demo_id = parsed.get("id")
+        if demo_id not in demo_ids:
+            report.error(where, f"there is no demo called {demo_id!r}")
+        if not parsed.get("caption"):
+            report.error(where, f"the demo {demo_id!r} has no caption")
 
 
 def check_thread(report: Report, heads: list[tuple[str, dict]]) -> None:
@@ -490,6 +729,7 @@ def main() -> int:
 
     report = Report()
     heads: list[tuple[str, dict]] = []
+    chapter_slugs = {p.name for p in CHAPTERS.iterdir() if p.is_dir()}
 
     for directory in directories:
         if not re.fullmatch(r"\d{2}-[a-z0-9-]+", directory.name):
@@ -499,6 +739,7 @@ def main() -> int:
         for tier in TIERS:
             check_tier(report, directory, tier, head, demo_ids)
         check_problems(report, directory)
+        check_deep(report, directory, demo_ids, chapter_slugs)
 
     if not wanted:
         check_thread(report, heads)

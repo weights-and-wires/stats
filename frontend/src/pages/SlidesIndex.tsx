@@ -1,26 +1,39 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { minutes } from "../components/LecturePlayer";
 import { SlidesIcon, slidesUrl } from "../components/learn/kit";
-import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
-import { Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
-import { TIERS, api, type Part, type Tier } from "../lib/api";
+import { TIER_LABEL, TierDot } from "../components/TierSwitch";
+import { Failure, Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
+import { api, type ChapterMeta, type LectureListing, type Part, type Tier } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
-import { loadTier } from "../lib/progress";
+
+/** The levels that have lectures. The research level has none. */
+const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
 
 /**
- * Every deck in the book, one per chapter at each level, in one list. The
- * level starts at the reader's own and lives in the address, so a shared
- * link opens the same view. A signed-in student also sees the decks of their
- * own lessons first, which are the ones their teacher changed for them.
+ * Every lecture in the book: each chapter at the school, undergraduate, and
+ * postgraduate levels, with its poster, its length, and links to watch it in
+ * the book or present its slides. A lecture that isn't rendered yet shows as
+ * such rather than as a broken link. The level filter lives in the address,
+ * so a shared link opens the same view. A signed-in student also sees the
+ * slides of their own lessons first, which are the ones their teacher
+ * changed for them.
  */
 export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get("tier");
-  const tier: Tier = fromUrl && (TIERS as readonly string[]).includes(fromUrl) ? (fromUrl as Tier) : loadTier();
+  const only: Tier | null = fromUrl && LECTURE_TIERS.includes(fromUrl as Tier) ? (fromUrl as Tier) : null;
   const [query, setQuery] = useState("");
+  const listing = useLoad(() => api.lectures(), []);
+
+  const byKey = useMemo(() => {
+    const map = new Map<string, LectureListing>();
+    for (const lecture of listing.data?.lectures ?? []) map.set(`${lecture.slug}|${lecture.tier}`, lecture);
+    return map;
+  }, [listing.data]);
 
   const chapters = parts.flatMap((part) => part.chapters);
   const words = query.trim().toLowerCase();
@@ -36,27 +49,31 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
         .filter((entry) => entry.chapters.length > 0),
     [parts, words],
   );
+  const tiers = only ? [only] : LECTURE_TIERS;
+  const ready = (listing.data?.lectures ?? []).filter((lecture) => tiers.includes(lecture.tier)).length;
 
-  function pickTier(next: Tier) {
+  function pickTier(next: Tier | null) {
     const copy = new URLSearchParams(params);
-    copy.set("tier", next);
+    if (next) copy.set("tier", next);
+    else copy.delete("tier");
     setParams(copy, { replace: true });
   }
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto max-w-3xl px-4 pb-16 pt-7 sm:px-8 lg:pt-10">
+      <div className="mx-auto max-w-5xl px-4 pb-16 pt-7 sm:px-8 lg:pt-10">
         <header>
-          <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-[-0.015em] text-ink">Slides</h1>
-          <p className="mt-1.5 text-[14.5px] leading-snug text-ink-3">
-            Every chapter has a deck at each level, made from the chapter itself. Pick a level, then open a deck.
+          <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-[-0.015em] text-ink">Lectures</h1>
+          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-ink-3">
+            Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels.
+            Watch one beside the text, or present its slides to a class.
           </p>
         </header>
 
         {user?.role === "student" && <LessonDecks />}
         {user?.role === "teacher" && (
           <p className="mt-6 rounded-lg bg-chrome px-4 py-3 text-[13.5px] leading-snug text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]">
-            To present a lesson with your own changes and speaker notes, open it from{" "}
+            To present a lesson with your own slides and speaker notes, open it from{" "}
             <Link to="/teach" className="text-accent underline decoration-1 underline-offset-[3px]">
               Lessons
             </Link>{" "}
@@ -64,28 +81,55 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
           </p>
         )}
 
-        <section aria-labelledby="book-decks" className="mt-10">
-          <h2 id="book-decks" className="border-b border-rule-strong pb-2 font-serif text-[1.3rem] font-semibold text-ink">
-            {user?.role === "student" ? "Every chapter's slides" : "Decks by chapter"}
+        <section aria-labelledby="book-lectures" className="mt-10">
+          <h2 id="book-lectures" className="border-b border-rule-strong pb-2 font-serif text-[1.3rem] font-semibold text-ink">
+            {user?.role === "student" ? "Every chapter's lectures" : "Lectures by chapter"}
           </h2>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <TierSwitch tier={tier} onChange={pickTier} />
+            <div role="group" aria-label="Level" className="flex flex-wrap gap-1.5">
+              {[null, ...LECTURE_TIERS].map((value) => {
+                const active = value === only;
+                return (
+                  <button
+                    key={value ?? "all"}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => pickTier(value)}
+                    className={`flex min-h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${
+                      active
+                        ? "bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] text-ink shadow-[inset_0_0_0_1px_var(--ink-4)]"
+                        : "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:text-ink"
+                    }`}
+                  >
+                    {value && <TierDot tier={value} />}
+                    {value ? TIER_LABEL[value] : "All levels"}
+                  </button>
+                );
+              })}
+            </div>
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Find a chapter"
               aria-label="Find a chapter"
-              className="field sm:max-w-60"
+              className="field sm:ml-auto sm:max-w-60"
             />
           </div>
+          {listing.data && (
+            <p className="mt-3 text-[12.5px] text-ink-4">
+              {ready} of {chapters.length * tiers.length} lectures ready.
+            </p>
+          )}
 
-          {chapters.length === 0 ? (
-            <Loading label="Loading the chapters…" />
+          {listing.error && !listing.data ? (
+            <Failure error={listing.error} onRetry={listing.reload} />
+          ) : chapters.length === 0 || !listing.data ? (
+            <Loading label="Loading the lectures…" />
           ) : shown.length === 0 ? (
             <p className="py-6 text-[14px] text-ink-3">No chapter matches that search.</p>
           ) : (
-            <div className="mt-4 space-y-8">
+            <div className="mt-4 space-y-10">
               {shown.map(({ part, chapters: list }) => {
                 const { number, name } = splitPart(part.part);
                 return (
@@ -94,55 +138,16 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                       {number && <span className="mr-1.5 text-ink-4">Part {number}</span>}
                       {name}
                     </h3>
-                    <ol className="mt-1">
-                      {list.map((chapter) => {
-                        const n = chapters.indexOf(chapter) + 1;
-                        const here = chapter.available.includes(tier);
-                        return (
-                          <li key={chapter.slug} className="border-b border-rule">
-                            {here ? (
-                              <Link
-                                to={`/slides/${chapter.slug}/${tier}`}
-                                className="group -mx-3 flex items-center gap-3 rounded-md px-3 py-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
-                              >
-                                <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[15px] font-medium leading-snug text-ink group-hover:text-accent">
-                                    {chapter.title}
-                                  </span>
-                                  <span className="mt-0.5 hidden text-[13px] leading-snug text-ink-3 sm:block">
-                                    {chapter.question}
-                                  </span>
-                                </span>
-                                <span className="btn btn-secondary min-h-9! shrink-0 lg:min-h-8!">
-                                  <SlidesIcon />
-                                  Open
-                                </span>
-                              </Link>
-                            ) : (
-                              <div className="flex items-center gap-3 py-3">
-                                <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[15px] font-medium leading-snug text-ink-3">{chapter.title}</span>
-                                  <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-4">
-                                    Not written at the {TIER_LABEL[tier].toLowerCase()} level. Open at:
-                                    {chapter.available.map((other) => (
-                                      <Link
-                                        key={other}
-                                        to={`/slides/${chapter.slug}/${other}`}
-                                        className="inline-flex items-center gap-1 text-accent underline decoration-1 underline-offset-[3px]"
-                                      >
-                                        <TierDot tier={other} />
-                                        {TIER_LABEL[other]}
-                                      </Link>
-                                    ))}
-                                  </span>
-                                </span>
-                              </div>
-                            )}
-                          </li>
-                        );
-                      })}
+                    <ol className="mt-2 space-y-6">
+                      {list.map((chapter) => (
+                        <ChapterLectures
+                          key={chapter.slug}
+                          chapter={chapter}
+                          n={chapters.indexOf(chapter) + 1}
+                          tiers={tiers}
+                          find={(tier) => byKey.get(`${chapter.slug}|${tier}`) ?? null}
+                        />
+                      ))}
                     </ol>
                   </section>
                 );
@@ -150,6 +155,74 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
             </div>
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+function ChapterLectures({
+  chapter,
+  n,
+  tiers,
+  find,
+}: {
+  chapter: ChapterMeta;
+  n: number;
+  tiers: Tier[];
+  find: (tier: Tier) => LectureListing | null;
+}) {
+  return (
+    <li className="border-b border-rule pb-6">
+      <p className="flex items-baseline gap-3">
+        <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
+        <Link to={`/chapters/${chapter.slug}`} className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-ink hover:text-accent">
+          {chapter.title}
+        </Link>
+      </p>
+      <div className={`mt-3 grid items-start gap-3 sm:pl-9 ${tiers.length > 1 ? "sm:grid-cols-3" : "sm:max-w-sm"}`}>
+        {tiers.map((tier) => (
+          <LectureCard key={tier} slug={chapter.slug} tier={tier} lecture={find(tier)} />
+        ))}
+      </div>
+    </li>
+  );
+}
+
+function LectureCard({ slug, tier, lecture }: { slug: string; tier: Tier; lecture: LectureListing | null }) {
+  const watch = `/chapters/${slug}?tier=${tier}#lecture`;
+  return (
+    <div className="overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule)]" data-tier={tier}>
+      {lecture ? (
+        <Link to={watch} className="group relative block aspect-video bg-black" aria-label={`Watch the ${TIER_LABEL[tier].toLowerCase()} lecture`}>
+          {lecture.poster && (
+            <img src={lecture.poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
+          )}
+          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11.5px] font-medium tabular-nums text-white">
+            {minutes(lecture.duration)}
+          </span>
+        </Link>
+      ) : (
+        <div className="flex h-14 items-center justify-center bg-sunk px-3 text-center text-[12.5px] text-ink-4 sm:aspect-video sm:h-auto">
+          Not rendered yet
+        </div>
+      )}
+      <div className="flex items-center gap-2 px-3 py-2">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+          <TierDot tier={tier} />
+          {TIER_LABEL[tier]}
+          {lecture && <span className="font-normal text-ink-4">· {lecture.sections} slides</span>}
+        </span>
+        {lecture && (
+          <>
+            <Link to={watch} className="text-[12.5px] font-medium text-accent hover:underline">
+              Watch
+            </Link>
+            <Link to={`/slides/${slug}/${tier}`} className="flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
+              <SlidesIcon />
+              Present
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );

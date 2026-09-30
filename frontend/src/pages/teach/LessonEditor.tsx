@@ -54,7 +54,7 @@ type Tab = "progress" | "plan" | "slides" | "students";
  * The parts of a lesson this page edits and saves together. Who the lesson is
  * for saves as soon as it changes, the way tailoring does, so it isn't here.
  */
-type Draft = Required<Omit<LessonEdit, "class_id" | "audience">>;
+type Draft = Required<Omit<LessonEdit, "class_id" | "audience" | "practice" | "practice_visible" | "practice_more">>;
 
 function draftOf(lesson: Lesson): Draft {
   return {
@@ -1186,12 +1186,7 @@ function ListHeader({
    ------------------------------------------------------------------------ */
 
 const SLIDE_KIND: Record<string, string> = {
-  title: "Title",
-  "builds-on": "Builds on",
-  section: "Section",
-  check: "Self-check",
-  classwork: "Classwork",
-  "leads-to": "Leads to",
+  lecture: "Lecture",
   custom: "Custom",
 };
 
@@ -1231,8 +1226,10 @@ function Slides({
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-[13px] text-ink-3">
           {plural(shown, "slide")} in this lesson's deck
-          {draft.hidden_slides.length > 0 && `, ${draft.hidden_slides.length} hidden`}. Slides come from the chapter at
-          this level; hide the ones you don't need and add your own.
+          {draft.hidden_slides.length > 0 && `, ${draft.hidden_slides.length} hidden`}.{" "}
+          {derived.length > 0
+            ? "Slides come from this level's lecture; hide the ones you don't need and add your own. A hidden slide's part of the video is skipped for students too."
+            : "This level has no lecture yet, so the deck holds only the slides you add."}
         </p>
         <button type="button" className="btn btn-secondary" onClick={() => setEditing("new")} disabled={editing !== null}>
           Add slide
@@ -1260,6 +1257,9 @@ function Slides({
             return (
               <li key={slide.id} className={`flex items-center gap-3 border-b border-rule py-2 ${hidden ? "opacity-55" : ""}`}>
                 <span className="w-6 shrink-0 text-right text-[12.5px] tabular-nums text-ink-4">{hidden ? "" : number}</span>
+                {slide.image && (
+                  <img src={slide.image} alt="" loading="lazy" className="aspect-video w-16 shrink-0 rounded bg-sunk object-cover" />
+                )}
                 <span className="min-w-0 flex-1">
                   <span className={`block text-[13.5px] leading-snug ${hidden ? "text-ink-3 line-through" : "text-ink-2"}`}>
                     <Markdown variant="inline">{slide.title}</Markdown>

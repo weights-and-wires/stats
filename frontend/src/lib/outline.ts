@@ -2,6 +2,10 @@
  * Reads the structure a chapter's Markdown already has: its `##` sections.
  * The reader uses them for the section menu and the reading bar, and
  * rehypeChapter uses the same ids and kinds, so the two always agree.
+ *
+ * `slugify`, `sectionId`, and `sections` have a Python port in
+ * backend/app/curriculum.py. Lessons store the ids, so the two must agree
+ * character for character, and a test pins the port to this file.
  */
 
 export type SectionKind =
@@ -16,7 +20,15 @@ export type SectionKind =
   | "practice"
   | "reading";
 
-export type Section = { id: string; title: string; kind: SectionKind };
+/** A `##` section. `deep` is true for a "Going deeper" section, whose id starts `d-`. */
+export type Section = { id: string; title: string; kind: SectionKind; deep?: boolean };
+
+/**
+ * A core section's id starts `s-` and a deep section's id starts `d-`, so the
+ * same heading in the core file and the deep file never gives one id twice.
+ */
+export const CORE_PREFIX = "s";
+export const DEEP_PREFIX = "d";
 
 export function slugify(text: string): string {
   return text
@@ -26,8 +38,12 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function sectionId(title: string): string {
-  return `s-${slugify(title)}`;
+export function sectionId(title: string, prefix: string = CORE_PREFIX): string {
+  return `${prefix}-${slugify(title)}`;
+}
+
+export function deepSectionId(title: string): string {
+  return sectionId(title, DEEP_PREFIX);
 }
 
 export function termId(term: string): string {
@@ -51,7 +67,7 @@ export function sectionKind(title: string): SectionKind {
   if (t.startsWith("what is settled")) return "settled";
   if (t.startsWith("open questions")) return "open";
   if (t.startsWith("in modern machine learning")) return "practice";
-  if (t.startsWith("where to start reading")) return "reading";
+  if (t.startsWith("where to start reading") || t.startsWith("further reading")) return "reading";
   return "concept";
 }
 
@@ -73,12 +89,14 @@ function withoutCode(markdown: string): string {
   return markdown.replace(/```[\s\S]*?```/g, "");
 }
 
-export function sections(markdown: string): Section[] {
+/** Every `##` section, ignoring anything inside a fence. Pass `deep` for a deep file. */
+export function sections(markdown: string, deep = false): Section[] {
   const out: Section[] = [];
+  const prefix = deep ? DEEP_PREFIX : CORE_PREFIX;
   for (const line of withoutCode(markdown).split("\n")) {
     const match = /^## (.+?)\s*$/.exec(line);
     if (!match) continue;
-    out.push({ id: sectionId(match[1]), title: match[1], kind: sectionKind(match[1]) });
+    out.push({ id: sectionId(match[1], prefix), title: match[1], kind: sectionKind(match[1]), ...(deep ? { deep } : {}) });
   }
   return out;
 }

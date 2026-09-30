@@ -76,6 +76,31 @@ def _backfill_share_codes(conn: sqlite3.Connection) -> None:
         conn.execute("UPDATE lessons_v2 SET share_code = ? WHERE id = ?", (code, lesson_id))
 
 
+def _drop_derived_slide_ids(conn: sqlite3.Connection) -> None:
+    """Forget slide ids from the derived decks, which lectures replaced.
+
+    Part of step 3, so it must not change once shipped. A hidden slide keeps
+    its id only if it names a lecture section, and a custom slide anchored
+    to a derived slide moves to the end of the deck.
+    """
+    rows = conn.execute("SELECT id, hidden_slides, extra_slides FROM lessons").fetchall()
+    for lesson_id, hidden, extra in rows:
+        hidden_ids = loads(hidden, [])
+        kept = [h for h in hidden_ids if isinstance(h, str) and h.startswith("lecture:")] if isinstance(hidden_ids, list) else []
+        slides = loads(extra, [])
+        if not isinstance(slides, list):
+            slides = []
+        for slide in slides:
+            if isinstance(slide, dict):
+                after = slide.get("after")
+                if not (isinstance(after, str) and after.startswith(("lecture:", "custom-"))):
+                    slide["after"] = None
+        conn.execute(
+            "UPDATE lessons SET hidden_slides = ?, extra_slides = ? WHERE id = ?",
+            (dumps(kept), dumps(slides), lesson_id),
+        )
+
+
 MIGRATIONS: list[list[str] | Step] = [
     [
         """
@@ -276,6 +301,23 @@ MIGRATIONS: list[list[str] | Step] = [
             )
             """,
             "CREATE INDEX lesson_activity_user ON lesson_activity (user_id)",
+        ),
+    ),
+    # Step 3: the practice pool, and lectures in place of derived slides.
+    # `practice` is a JSON list of practice refs, or null for the whole pool.
+    # Every lesson made before the pool existed gets an empty pool, so no
+    # student's percent changes under them. A teacher adds the pool by hand.
+    # `practice_visible` is how many a student sees first, or null for the
+    # default. The furthest slide reached counted slides of the old decks,
+    # so it starts again.
+    Step(
+        statements=(
+            "ALTER TABLE lessons ADD COLUMN practice TEXT",
+            "ALTER TABLE lessons ADD COLUMN practice_visible INTEGER",
+            "ALTER TABLE lessons ADD COLUMN practice_more INTEGER NOT NULL DEFAULT 1",
+            "UPDATE lessons SET practice = '[]'",
+            _drop_derived_slide_ids,
+            "UPDATE lesson_activity SET slides_seen = 0",
         ),
     ),
 ]

@@ -25,7 +25,22 @@ export type ChapterMeta = {
 
 export type Question = { q: string; a: string };
 
-/** One classwork or homework problem. `hint` is homework only. */
+/**
+ * How a problem is answered. `mcq` has one correct choice, `msq` one or more,
+ * and `nat` a number. `short` and `proof` are worked on paper.
+ */
+export type ProblemType = "mcq" | "msq" | "nat" | "short" | "proof";
+
+/** 1 routine, 2 standard, 3 hard. */
+export type Difficulty = 1 | 2 | 3;
+
+/**
+ * One classwork, homework, or practice problem. `hint` is homework and
+ * practice only. The fields from `type` on came with problems v2, so an
+ * older problem has them null or empty. The chapter API sends `answer`,
+ * `solution`, `correct`, and `numeric` to every reader, and the page reveals
+ * them only when asked.
+ */
 export type Problem = {
   title: string;
   problem: string;
@@ -33,10 +48,31 @@ export type Problem = {
   hint: string | null;
   answer: string;
   solution: string;
+  type: ProblemType | null;
+  difficulty: Difficulty | null;
+  /** The exam or book the problem is modelled on, such as `jam` or `cbse`. */
+  style: string | null;
+  topics: string[];
+  /** The correct letters of an `mcq` or `msq` problem, such as `["B"]`. */
+  correct: string[];
+  /** The checked value of a `nat` problem. An answer within `tolerance` of `value` is right. */
+  numeric: { value: number; tolerance: number } | null;
 };
 
-/** A tier's problems. Only the undergraduate and postgraduate tiers carry any. */
-export type Problems = { classwork: Problem[]; homework: Problem[] };
+export type ProblemKind = "classwork" | "homework" | "practice";
+
+/**
+ * A tier's problems. The school, undergraduate, and postgraduate tiers carry
+ * them. `practice` is the pool a reader draws from five at a time.
+ */
+export type Problems = { classwork: Problem[]; homework: Problem[]; practice: Problem[] };
+
+/** A tier's "Going deeper" file, which the web book shows after the core body. */
+export type DeepBody = {
+  minutes: number | null;
+  sources: { title: string; url: string }[];
+  body: string;
+};
 
 export type TierBody = {
   tier: Tier;
@@ -46,11 +82,55 @@ export type TierBody = {
   questions: Question[];
   problems: Problems;
   body: string;
+  deep: DeepBody | null;
 };
+
+/** One section of a lecture video, which is also one slide. */
+export type LectureSection = {
+  id: string;
+  title: string;
+  /** Seconds into the video. */
+  start: number;
+  end: number;
+  /** The slide: the section's final frame, as an absolute URL. */
+  image: string | null;
+  /** The narration, which doubles as the slide's speaker notes. */
+  notes: string;
+  /** The id of the core or deep section this slide teaches, when the manifest says. */
+  book_section: string | null;
+};
+
+/** One chapter's lecture at one tier. Every URL in it is absolute. */
+export type Lecture = {
+  slug: string;
+  tier: Tier;
+  title: string;
+  version: string;
+  base_url: string;
+  video: { src: string; duration: number; width: number; height: number; poster: string | null };
+  captions: string | null;
+  sections: LectureSection[];
+};
+
+/** A lecture without its sections, for an index of lectures. */
+export type LectureSummary = {
+  slug: string;
+  tier: Tier;
+  title: string;
+  version: string;
+  duration: number;
+  poster: string | null;
+  /** How many sections, and so slides, it has. */
+  sections: number;
+};
+
+export type LectureListing = LectureSummary & { chapter_title: string; chapter_index: number; part: string };
 
 export type Chapter = ChapterMeta & {
   opening: string;
   tiers: Partial<Record<Tier, TierBody>>;
+  /** The chapter's lectures, by tier. Research never has one, and a tier not rendered yet has none. */
+  lectures: Partial<Record<Tier, Lecture>>;
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
   index: number;
@@ -162,18 +242,28 @@ export type AuthState = {
 
 export type LessonStatus = "draft" | "planned" | "taught";
 
-/** `"{tier}:{kind}:{index}"`, such as `"undergrad:homework:2"`. The index counts from 0. */
+/**
+ * `"{tier}:{kind}:{index}"`, such as `"undergrad:homework:2"` or
+ * `"school:practice:14"`. The index counts from 0.
+ */
 export type ProblemRef = string;
 
 export type TierOverview = {
   minutes: number | null;
   words: number;
+  /** Core sections, with ids starting `s-`. */
   sections: { id: string; title: string }[];
+  /** "Going deeper" sections, with ids starting `d-`. */
+  deep_sections: { id: string; title: string }[];
+  deep_minutes: number | null;
   demos: string[];
   questions: number;
   classwork: number;
   homework: number;
+  practice: number;
+  /** The lecture's slides, or 0 when the tier has no lecture. */
   slides: number;
+  lecture: LectureSummary | null;
 };
 
 export type ChapterOverview = {
@@ -196,22 +286,45 @@ export type Overview = {
     questions: number;
     classwork: number;
     homework: number;
+    practice: number;
+    deep_sections: number;
     slides: number;
+    lectures: number;
   };
   chapters: ChapterOverview[];
 };
 
-/** One slide. `body` and `notes` are chapter Markdown, mathematics and demos included. */
-export type Slide = { id: string; kind: string; title: string; body: string; notes: string };
+/**
+ * One slide. A `lecture` slide is a section of the lecture video: its id is
+ * `lecture:<section id>`, `image` is its final frame, and `start` and `end`
+ * are its segment of the video. A `custom` slide is one a teacher wrote, in
+ * Markdown with mathematics, and has no image or segment. `notes` is the
+ * narration or the teacher's notes, and is empty for a student.
+ */
+export type Slide = {
+  id: string;
+  kind: "lecture" | "custom";
+  title: string;
+  body: string;
+  notes: string;
+  image: string | null;
+  start: number | null;
+  end: number | null;
+  book_section: string | null;
+};
 
 export type Deck = {
   slug: string;
   title: string;
   tier: Tier;
+  /** The lecture the slides come from, or null when the tier has none. */
+  lecture: Lecture | null;
   slides: Slide[];
-  /** Set on a lesson's deck, which is the chapter's deck as that lesson changes it. */
+  /** Set on a lesson's deck, which is the lecture's slides as that lesson changes them. */
   lesson_id?: number;
   lesson_title?: string;
+  /** The lesson's notes for the teacher. Empty for a student. */
+  teacher_notes?: string;
 };
 
 /** A slide a teacher wrote for one lesson, placed after the slide `after` names. */
@@ -271,10 +384,20 @@ export type Lesson = {
   objectives: string;
   teacher_notes: string;
   student_notes: string;
-  /** Section ids to teach, or null for the whole tier. */
+  /**
+   * Section ids to teach, or null for the tier's core sections. Deep
+   * sections, with ids starting `d-`, are taught only when listed.
+   */
   sections: string[] | null;
-  /** Problems to set, or null for every problem the tier has. */
+  /** Classwork and homework to set, or null for all of the tier's. */
   problems: ProblemRef[] | null;
+  /** Practice refs in the order a student sees them, or null for the whole pool. */
+  practice: ProblemRef[] | null;
+  /** How many pool problems a student sees first, and how many count toward the percent. The default is 5. */
+  practice_visible: number;
+  /** Whether a student may ask for more of the pool with "Solve more". */
+  practice_more: boolean;
+  /** Slide ids hidden from the deck, such as `lecture:sample-mean`. */
   hidden_slides: string[];
   extra_slides: ExtraSlide[];
   tailoring: Tailoring[];
@@ -304,6 +427,10 @@ export type StudentLesson = {
   note: string;
   sections: string[] | null;
   problems: ProblemRef[] | null;
+  /** The pool this student may open, in order. The first `practice_visible` show at once. */
+  practice: ProblemRef[];
+  practice_visible: number;
+  practice_more: boolean;
   done: boolean;
 };
 
@@ -331,6 +458,9 @@ export type LessonEdit = Partial<
     | "student_notes"
     | "sections"
     | "problems"
+    | "practice"
+    | "practice_visible"
+    | "practice_more"
     | "hidden_slides"
     | "extra_slides"
     | "class_id"
@@ -371,7 +501,14 @@ export type LessonProgress = {
   state: ProgressState;
   needs_help: boolean;
   sections_total: number;
+  /** Classwork and homework set. */
   problems_total: number;
+  /** Pool problems the student may open. */
+  practice_total: number;
+  /** Pool problems the percent asks for: `practice_visible`, or the whole pool when it is smaller. */
+  practice_required: number;
+  /** Pool problems marked attempted or solved, which may run past `practice_required`. */
+  practice_done: number;
   /** Ids of the sections the student has marked read. */
   sections_done: string[];
   /** Problem ref to the student's own status for it. Unmarked problems are absent. */
@@ -427,6 +564,9 @@ export type NewLessonV2 = {
   student_notes?: string;
   sections?: string[] | null;
   problems?: ProblemRef[] | null;
+  practice?: ProblemRef[] | null;
+  practice_visible?: number | null;
+  practice_more?: boolean;
 };
 
 export type LessonProgressReport = {
@@ -536,11 +676,14 @@ export const api = {
     ),
   book: () => request<{ editions: BookEdition[] }>("/api/book"),
   health: () =>
-    request<{ ok: boolean; commit: string; chapters: number; tiers: Tier[]; book: number }>(
+    request<{ ok: boolean; commit: string; chapters: number; lectures: number; tiers: Tier[]; book: number }>(
       "/api/health",
     ),
+  /** A tier's lecture slides as a deck. A tier with no lecture has `lecture: null` and no slides. */
   slides: (slug: string, tier: Tier) =>
     request<Deck>(`/api/chapters/${slug}/slides?tier=${encodeURIComponent(tier)}`),
+  lectures: () => request<{ tiers: Tier[]; lectures: LectureListing[] }>("/api/lectures"),
+  lecture: (slug: string, tier: Tier) => request<Lecture>(`/api/lectures/${slug}/${tier}`),
 
   me: () => request<AuthState>("/api/auth/me"),
   logout: () => send<{ logout_url: string | null }>("POST", "/api/auth/logout"),

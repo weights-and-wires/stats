@@ -12,6 +12,7 @@ import rehypeChapter from "../lib/rehypeChapter";
 const REMARK = [remarkGfm, remarkMath];
 const KATEX = [rehypeKatex, { throwOnError: false, strict: false }];
 const REHYPE_CHAPTER = [KATEX, rehypeHighlightCode, rehypeChapter] as never;
+const REHYPE_DEEP = [KATEX, rehypeHighlightCode, [rehypeChapter, { deep: true }]] as never;
 const REHYPE_PLAIN = [KATEX, rehypeHighlightCode] as never;
 
 /** The text inside a hast node, however deeply the highlighter nested it. */
@@ -158,6 +159,8 @@ const inlineComponents: Components = {
  * it rerenders whenever the reader moves a slider inside a demo.
  *
  * - `chapter` is a tier body, with its sections numbered and labelled.
+ * - `deep` is a tier's "Going deeper" file, structured like `chapter` with
+ *   section ids that start `d-`.
  * - `opening` is the shared opening, set a size up and left unstructured.
  * - `plain` is a short block, such as a self-check answer.
  * - `inline` is one sentence inside a button.
@@ -167,7 +170,7 @@ function Markdown({
   variant = "chapter",
 }: {
   children: string;
-  variant?: "chapter" | "opening" | "plain" | "inline";
+  variant?: "chapter" | "deep" | "opening" | "plain" | "inline";
 }) {
   if (variant === "inline") {
     return (
@@ -184,7 +187,7 @@ function Markdown({
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={REMARK}
-        rehypePlugins={variant === "chapter" ? REHYPE_CHAPTER : REHYPE_PLAIN}
+        rehypePlugins={variant === "chapter" ? REHYPE_CHAPTER : variant === "deep" ? REHYPE_DEEP : REHYPE_PLAIN}
         components={components}
       >
         {fenceDisplayMath(children)}

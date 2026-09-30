@@ -24,10 +24,14 @@ function slideFromHash(): number {
 /**
  * A deck on a full-window stage.
  *
- * The same presenter plays a chapter's derived deck at one level, a lesson's
- * deck for the teacher who planned it, and the same lesson's deck for a
- * student. The server decides which slides each of them gets; this only plays
- * them.
+ * The same presenter plays a chapter's lecture slides at one level, a
+ * lesson's deck for the teacher who planned it, and the same lesson's deck
+ * for a student. The server decides which slides each of them gets; this
+ * only plays them.
+ *
+ * A lecture slide is the final frame of one section of the lecture video,
+ * and **V** plays that section's stretch of the video in place. A teacher's
+ * own slide is Markdown with mathematics, rendered here.
  */
 export default function Presenter({ source }: { source: Source }) {
   const { user, loading } = useAuth();
@@ -75,6 +79,9 @@ function Loader({ source }: { source: Source }) {
         <Loading label="Loading the slides…" />
       </div>
     );
+  }
+  if (deck.data.slides.length === 0) {
+    return <NoSlides deck={deck.data} onExit={exit} lesson={source !== "chapter"} />;
   }
   // Speaker notes carry the answers and a teacher's own notes, so a student
   // watching the deck on their own doesn't get them.
@@ -140,6 +147,7 @@ function Stage({
   const [index, setIndex] = useState(() => Math.min(slideFromHash(), Math.max(0, slides.length - 1)));
   const [notes, setNotes] = useState(false);
   const [full, setFull] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -149,7 +157,14 @@ function Stage({
   useEffect(() => {
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${index + 1}`);
     frame.current?.scrollTo({ top: 0 });
+    setPlaying(false);
   }, [index]);
+
+  const current = slides[index];
+  const canPlay = !!deck.lecture && current?.kind === "lecture" && current.start !== null && current.end !== null;
+  const togglePlay = useCallback(() => {
+    if (canPlay) setPlaying((v) => !v);
+  }, [canPlay]);
 
   useEffect(() => {
     if (slides.length > 0) onSeen?.(index + 1);
@@ -200,23 +215,29 @@ function Stage({
         case "F":
           toggleFull();
           break;
+        case "v":
+        case "V":
+          event.preventDefault();
+          togglePlay();
+          break;
         case "Escape":
-          // In full screen the browser takes Escape to leave it; out of it,
-          // Escape leaves the deck.
-          if (!document.fullscreenElement) onExit();
+          // Escape first stops a playing segment. In full screen the browser
+          // takes Escape to leave it; out of it, Escape leaves the deck.
+          if (playing) setPlaying(false);
+          else if (!document.fullscreenElement) onExit();
           break;
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, index, last, onExit, toggleFull, withNotes]);
+  }, [go, index, last, onExit, playing, toggleFull, togglePlay, withNotes]);
 
   // A click on the slide moves on, and a click on its left quarter goes back,
   // unless the click was meant for a link, a control, or a demo, or ended a
   // text selection.
   function onStageClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest("a, button, input, select, textarea, label, summary, figure.demo, .codeblock")) return;
+    if (target.closest("a, button, input, select, textarea, label, summary, video, figure.demo, .codeblock")) return;
     if (window.getSelection()?.toString()) return;
     const box = event.currentTarget.getBoundingClientRect();
     go(event.clientX < box.left + box.width / 4 ? index - 1 : index + 1);
@@ -244,6 +265,19 @@ function Stage({
           <TierDot tier={deck.tier} />
           {TIER_LABEL[deck.tier] ?? deck.tier}
         </span>
+        {deck.lecture && (
+          <button
+            type="button"
+            onClick={togglePlay}
+            disabled={!canPlay}
+            aria-pressed={playing}
+            title={canPlay ? "Play this slide's part of the lecture (V)" : "This slide has no video"}
+            className="btn btn-ghost min-h-8! px-2!"
+          >
+            <PlayIcon playing={playing} />
+            <span className="hidden sm:inline">{playing ? "Stop" : "Play"}</span>
+          </button>
+        )}
         {withNotes && (
           <button
             type="button"
@@ -284,7 +318,19 @@ function Stage({
               aria-roledescription="slide"
               aria-label={`Slide ${index + 1} of ${slides.length}`}
             >
-              {slide && <SlideView key={slide.id} slide={slide} frame={frame} />}
+              {slide && playing && deck.lecture && slide.start !== null && slide.end !== null ? (
+                <Segment
+                  key={`${slide.id}-video`}
+                  src={deck.lecture.video.src}
+                  captions={deck.lecture.captions}
+                  poster={slide.image}
+                  start={slide.start}
+                  end={slide.end}
+                  onDone={() => setPlaying(false)}
+                />
+              ) : (
+                slide && <SlideView key={slide.id} slide={slide} frame={frame} />
+              )}
             </div>
           )}
         </div>
@@ -294,7 +340,9 @@ function Stage({
             aria-label="Speaker notes"
             className="max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-rule bg-chrome px-5 py-4 lg:max-h-none lg:w-[26rem] lg:border-l lg:border-t-0"
           >
-            <p className="text-[12px] font-semibold text-ink-3">Speaker notes</p>
+            <p className="text-[12px] font-semibold text-ink-3">
+              {slide?.kind === "lecture" ? "Narration" : "Speaker notes"}
+            </p>
             <div className="slide-notes mt-2 text-[14.5px] leading-relaxed text-ink-2">
               {slide?.notes?.trim() ? (
                 <Markdown variant="plain">{slide.notes}</Markdown>
@@ -302,6 +350,14 @@ function Stage({
                 <p className="text-[13px] text-ink-4">No notes for this slide.</p>
               )}
             </div>
+            {deck.teacher_notes?.trim() && (
+              <div className="mt-4 border-t border-rule pt-3">
+                <p className="text-[12px] font-semibold text-ink-3">Your notes for this lesson</p>
+                <div className="slide-notes mt-2 text-[14px] leading-relaxed text-ink-2">
+                  <Markdown variant="plain">{deck.teacher_notes}</Markdown>
+                </div>
+              </div>
+            )}
             {next && (
               <p className="mt-4 border-t border-rule pt-3 text-[12.5px] text-ink-3">
                 Next:{" "}
@@ -328,6 +384,11 @@ function Stage({
               <span className="kbd">N</span> notes ·{" "}
             </>
           )}
+          {deck.lecture && (
+            <>
+              <span className="kbd">V</span> play ·{" "}
+            </>
+          )}
           <span className="kbd">F</span> full screen
         </span>
         <button type="button" onClick={() => go(index + 1)} disabled={index >= last} className="btn btn-ghost">
@@ -339,6 +400,15 @@ function Stage({
 }
 
 function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTMLDivElement | null> }) {
+  // A lecture slide is a picture of the video's settled frame, so it is shown
+  // whole, letterboxed, rather than laid out as text.
+  if (slide.kind === "lecture" && slide.image) {
+    return (
+      <div ref={frame} className="fade-in absolute inset-0 bg-black">
+        <img src={slide.image} alt={slide.title} className="h-full w-full object-contain" draggable={false} />
+      </div>
+    );
+  }
   return (
     <div ref={frame} className="slide-frame fade-in" data-kind={slide.kind}>
       {slide.title && (
@@ -352,6 +422,100 @@ function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTML
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * One slide's stretch of the lecture video, played in place of the slide. It
+ * stops at the section's end and hands back to the slide.
+ */
+function Segment({
+  src,
+  captions,
+  poster,
+  start,
+  end,
+  onDone,
+}: {
+  src: string;
+  captions: string | null;
+  poster: string | null;
+  start: number;
+  end: number;
+  onDone: () => void;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const node = video.current;
+    if (!node) return;
+    const begin = () => {
+      node.currentTime = start;
+      void node.play().catch(() => undefined);
+    };
+    if (node.readyState >= 1) begin();
+    else node.addEventListener("loadedmetadata", begin, { once: true });
+    return () => node.removeEventListener("loadedmetadata", begin);
+  }, [start]);
+
+  return (
+    <div className="absolute inset-0 bg-black">
+      {failed ? (
+        <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-white/80">
+          The video didn't load. Press V or Esc to go back to the slide.
+        </div>
+      ) : (
+        <video
+          ref={video}
+          className="h-full w-full"
+          controls
+          playsInline
+          preload="auto"
+          poster={poster ?? undefined}
+          crossOrigin="anonymous"
+          onTimeUpdate={() => {
+            if (video.current && video.current.currentTime >= end) {
+              video.current.pause();
+              onDone();
+            }
+          }}
+          onEnded={onDone}
+          onError={() => setFailed(true)}
+        >
+          <source src={src} type="video/mp4" onError={() => setFailed(true)} />
+          {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}
+        </video>
+      )}
+    </div>
+  );
+}
+
+/** The honest empty state: a tier with no lecture yet, or a lesson with no slides. */
+function NoSlides({ deck, onExit, lesson }: { deck: Deck; onExit: () => void; lesson: boolean }) {
+  const level = (TIER_LABEL[deck.tier] ?? deck.tier).toLowerCase();
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-canvas p-8 text-center" data-tier={deck.tier}>
+      <p className="font-serif text-xl text-ink">{deck.lesson_title || deck.title}</p>
+      <p className="max-w-md text-[14px] leading-snug text-ink-3">
+        {deck.tier === "research"
+          ? "The research level has no lecture, so it has no slides."
+          : lesson
+            ? `This lesson has no slides yet. The ${level} lecture isn't ready, and no slides of your own have been added.`
+            : `The ${level} lecture for this chapter isn't ready yet, so it has no slides.`}
+      </p>
+      <button type="button" onClick={onExit} className="btn btn-secondary">
+        Go back
+      </button>
+    </div>
+  );
+}
+
+function PlayIcon({ playing }: { playing: boolean }) {
+  return (
+    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden>
+      {playing ? <rect x="3" y="3" width="8" height="8" rx="1" fill="currentColor" /> : <path d="M4 2.5v9l7.5-4.5z" fill="currentColor" />}
+    </svg>
   );
 }
 

@@ -36,10 +36,18 @@ content/chapters/NN-slug/
   undergrad.md    Undergraduate.
   postgrad.md     Postgraduate.
   research.md     PhD and research.
+  problems.yaml   Optional. Classwork, homework, and the practice pool.
+  deep/           Optional. One "Going deeper" file per tier.
+    school.md
+    undergrad.md
+    postgrad.md
+    research.md
 ```
 
 `NN` is the two-digit order prefix from `docs/CURRICULUM.md`, and `slug`
-matches the `slug` field in the front matter. All five files are required.
+matches the `slug` field in the front matter. The five Markdown files at the
+top are required. `problems.yaml` and `deep/` are optional, and the validator
+warns when they are missing so that a chapter still being written passes CI.
 
 ## `chapter.md`
 
@@ -215,19 +223,44 @@ notes, and they are the first place to look before you search. Every paper you
 cite must have a working link. Do not invent a paper, an author, a year, or an
 arXiv number. If you cannot verify a paper, leave it out.
 
-## Classwork and homework
+## Problems
 
-The undergraduate and postgraduate tiers also carry problems for a reader to
-work: classwork, solved in full as a teacher would at the board, and homework,
-which the reader attempts before opening anything. They live in one optional
-file per chapter, `content/chapters/NN-slug/problems.yaml`, and render after
-"Check yourself" on those two tiers.
+The school, undergraduate, and postgraduate tiers carry problems for a reader
+to work. They live in one optional file per chapter,
+`content/chapters/NN-slug/problems.yaml`, and render after "Check yourself"
+on those tiers. The research tier carries none. Each tier has three kinds of
+problem:
 
-The problems are modelled on IIT JAM (MS) and GATE statistics practice sets,
-which sit between a first course and a graduate sequence. They are written
-fresh for this site: the numbers, the wording, and the solutions are this
-site's own. A problem may test the same idea as a problem in a practice set,
+- **Classwork**: two to four problems, solved in full as a teacher would at
+  the board.
+- **Homework**: four to six problems, which the reader attempts before
+  opening anything.
+- **Practice**: the pool, 18 to 22 problems. A reader sees five at a time
+  and can ask for more. A teacher picks which ones a lesson uses.
+
+The problems are modelled on exam and textbook exercises for each tier. They
+are written fresh for this site: the numbers, the wording, and the solutions
+are this site's own. A problem may test the same idea as a published problem,
 and it never copies one.
+
+- School problems follow CBSE and ISC class 12 statistics and probability,
+  and JEE-level probability: numbers, tables, word problems, and
+  interpretation, with no calculus beyond class 12.
+- Undergraduate problems follow IIT JAM (MS), GATE (ST), ISI and CMI
+  entrance papers, and Wackerly's exercises.
+- Postgraduate problems follow Casella and Berger, Lehmann, ISI MStat PSB,
+  and PhD qualifying exams: general results, proofs, and counterexamples.
+
+### Refs are indexes, so append only
+
+A lesson stores each problem it sets as a ref, `tier:kind:index`, such as
+`undergrad:homework:2` or `school:practice:14`. The index counts from 0 in
+the order the file lists the problems. Reordering, deleting, or inserting a
+problem changes which problem every later ref names, in every lesson that
+has already been saved. Never reorder, delete, or rewrite a problem once it
+has shipped. Add a problem at the end of its list.
+
+### The file
 
 The file has the following shape:
 
@@ -238,53 +271,175 @@ undergrad:
       problem: |
         A machine is restarted until it boots. Across $n = 8$ days you record
         the number of attempts, $X_i$, each day ...
-      choices:            # optional, for a multiple-choice problem
-        - "$8/23$"
-        - "$15/23$"
       answer: "$\hat p = 8/23 \approx 0.348$."
       solution: |
         The pmf is $p(1-p)^{x-1}$ for $x = 1, 2, \dots$, so ...
-  homework:
-    - title: "..."
+  homework: [...]
+  practice:
+    - title: "Probability that a sample mean exceeds a threshold"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [sampling-distribution, normal]
+      problem: |
+        ... Give your answer to three decimal places.
+      numeric:
+        value: 0.0668
+        tolerance: 0.0005
+      hint: "Standardise the sample mean first."
+      answer: "$P(\bar X > 52) \approx 0.067$."
+      solution: |
+        ... every step ...
+    - title: "Which statements about the sample variance hold"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [sample-variance]
       problem: |
         ...
-      hint: "Optional. One sentence that points at the first step."
-      answer: "..."
+      choices:
+        - "$\mathbb{E}[S^2] = \sigma^2$"
+        - "..."
+        - "..."
+        - "..."
+      correct: [A, C]
+      answer: "A and C."
       solution: |
         ...
 postgrad:
   classwork: [...]
   homework: [...]
+  practice: [...]
+school:
+  classwork: [...]
+  homework: [...]
+  practice: [...]
 ```
 
-Each tier holds two to four classwork problems and four to six homework
-problems. The rules for each field are as follows:
+Every problem has the following fields:
 
 - `title` is sentence case, under 80 characters, and names what the problem
   asks rather than numbering it.
 - `problem` states everything the reader needs: the model, the numbers, and
-  exactly what to find or prove.
-- `choices` is optional. Use it for multiple-choice and multiple-select
-  problems, which the practice sets lean on. The site labels the choices A, B,
-  C, and D, so do not write the letters yourself. `answer` then names the
-  correct letters.
-- `hint` is optional and homework only.
+  exactly what to find or prove. A `nat` problem states the rounding it
+  wants, such as "to three decimal places".
 - `answer` is the final result in one or two sentences, so a reader can check
   their number without reading the working.
 - `solution` is the complete working: every step a reader needs to reproduce
   the answer, and a closing sentence on what the result means or where the
   common error lies.
 
+Every practice problem, and every school problem, also has the following
+fields. On an older undergraduate or postgraduate classwork or homework
+problem they are optional, and once a problem has any of them it needs all
+four:
+
+- `type` is how the problem is answered:
+  - `mcq`: one correct choice out of four.
+  - `msq`: one or more correct choices out of four.
+  - `nat`: a number, which the site checks.
+  - `short`: a short worked answer.
+  - `proof`: a proof or a counterexample.
+- `difficulty` is `1` for routine, `2` for standard, or `3` for hard.
+- `style` names the exam or book the problem is modelled on: `cbse`, `isc`,
+  `jee`, `jam`, `gate`, `isi`, `cmi`, `qual`, `textbook`, or `applied`.
+- `topics` holds one to four short kebab-case tags, such as
+  `degrees-of-freedom`.
+
+Some fields depend on the type:
+
+- `choices` holds exactly four choices for an `mcq` or `msq` problem. The site
+  labels them A to D, so don't write the letters yourself. An older problem
+  with no `type` may hold two to five.
+- `correct` lists the correct letters of an `mcq` or `msq` problem: exactly
+  one for `mcq`, one or more for `msq`. Each letter names one of the choices.
+- `numeric` is a `nat` problem's checked value: `value`, and `tolerance`, the
+  absolute distance from `value` that still counts as right. A reader's
+  answer is right when it lies within `tolerance` of `value`.
+- `hint` is optional, and only homework and practice problems carry one. It is
+  one sentence that points at the first step.
+
+A `short` or `proof` problem carries none of `choices`, `correct`, or
+`numeric`. The site checks an `mcq`, `msq`, or `nat` answer on the page, and
+shows the hint, the answer, and the solution each on request.
+
+### What a practice pool covers
+
+A tier's pool is a spread, not twenty problems on the easiest section. Aim
+for the following mix, which the validator warns about when a pool strays far
+from it:
+
+- About 30% `mcq` and `msq`, about 25% `nat`, and the rest `short`, `proof`,
+  and data interpretation.
+- Difficulties spread roughly 30%, 45%, and 25% over 1, 2, and 3.
+- At least three different styles.
+- Every core section of the tier, not just the first.
+
+### Writing the YAML
+
 Write `problem`, `hint`, and `solution` as YAML block scalars (`|`). Inside a
 block scalar, a backslash is a backslash, so KaTeX needs no escaping. A
 single-line value holding a colon must be quoted.
 
-A problem on the undergraduate tier is answerable with that tier's
-derivations: computations, distributions, and estimators worked by hand. A
-problem on the postgraduate tier asks for the general result, a proof, or a
-counterexample, at the level of Casella and Berger's exercises. Every number
-in an answer must be checked by computing it, and every claim in a solution
-carries the same accuracy burden as the chapter itself.
+Every number in an answer, a solution, a `numeric` value, and a `correct`
+list must be checked by computing it or by simulation. Every claim in a
+solution carries the same accuracy burden as the chapter itself.
+
+## Going deeper
+
+Each tier can have a "Going deeper" file, `deep/<tier>.md`, which holds what
+the core tier had no room for: full derivations and proofs, a second and a
+third worked example with every step, counterexamples, where the assumptions
+break with a concrete case, computational notes, history where it explains
+the idea, connections to other chapters, and, at the research tier, proof
+techniques and a map of the literature. It appears in the web book after the
+core body, under a "Going deeper" heading. The PDF build leaves it out.
+
+The front matter names the tier, an honest reading time, and what you
+researched:
+
+```yaml
+---
+tier: undergrad
+minutes: 24
+sources:
+  - title: "MIT 18.650 Statistics for Applications, lecture 4 notes"
+    url: "https://ocw.mit.edu/..."
+---
+```
+
+`tier` matches the filename, `minutes` is a whole number, and each source
+has a `title` and a `url` that loads.
+
+The body follows these rules:
+
+- Three to seven `##` sections. No `##` heading repeats a `##` heading in the
+  same tier's core file.
+- The last section is `## Further reading`, with three to six annotated
+  links: textbook sections, open lecture notes, and papers. Every link must
+  load.
+- Prose, excluding mathematics, runs to the following lengths. Under the
+  minimum fails, and over the maximum warns.
+
+  | Tier | Words |
+  |---|---|
+  | School | 1200 to 2200 |
+  | Undergraduate | 1800 to 3200 |
+  | Postgraduate | 2000 to 3500 |
+  | Research | 1500 to 3000 |
+
+- Never contradict the core tier. Extend it, in the same notation.
+- Keep to the tier's level. School deep content has no calculus beyond class
+  12, and undergraduate deep content has no measure theory. Postgraduate
+  deep content may use it.
+- Link to another chapter as `[chapter title](/book/NN-slug)`. The validator
+  checks that the chapter exists.
+- A short Python block in a `python` fence is allowed. Demos from the
+  registry go in a `demo` fence, as in the core files, at most two per file.
+
+A deep section's id starts `d-`, where a core section's starts `s-`, so the
+two files can't give one id twice. Lessons store these ids, so renaming a deep
+heading drops it from any lesson that chose it.
 
 ## Prose style
 
@@ -406,4 +561,7 @@ python3 scripts/check_content.py 11-sampling-distributions
 Omit the slug to check every chapter. The script checks the front matter, the
 required sections in order, the word counts, the demo ids, the notation, the
 banned words, and that `builds_on` and `leads_to` exist on every chapter. It
-runs in CI on every push.
+checks `problems.yaml` for the counts and the fields each type needs, and each
+`deep/` file for its front matter, sections, length, and further reading. A
+tier or kind that isn't written yet is a warning rather than a failure. The
+script runs in CI on every push.

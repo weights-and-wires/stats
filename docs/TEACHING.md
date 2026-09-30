@@ -5,8 +5,8 @@ signs in gets a view for planning lessons from the book and following each
 student's progress. A student who signs in gets the lessons their teacher
 shared with them, at the level their teacher chose, and marks their own
 progress through each one. This document describes the roles, what each view
-does, how sharing and progress work, how slides are made, and how sign-in
-and accounts work.
+does, how sharing and progress work, how lectures and slides work, and how
+sign-in and accounts work.
 
 ## Roles
 
@@ -56,7 +56,8 @@ The student's dashboard shows the following:
 ## The teacher view
 
 The teacher's pages share a row of links: **Home**, **Lessons**,
-**Students**, **Classes**, **Library**, and **Slides**.
+**Students**, **Classes**, **Library**, and **Slides**. **Slides** opens the
+lectures index at `/lectures`.
 
 To create a lesson, click **New lesson**. The page at `/teach/lessons/new`
 asks for the following, on one page:
@@ -87,7 +88,7 @@ four tabs:
 - **Plan**: title, date, length, status, level, objectives, notes for
   students, notes for the teacher alone, and which sections and problems the
   lesson covers.
-- **Slides**: hide any of the derived slides, and add slides of your own in
+- **Slides**: hide any of the lecture's slides, and add slides of your own in
   Markdown, with mathematics, after any slide.
 - **Who it's for**: the class and audience, the members, and tailoring. For
   each student, tailoring sets a different level, a note that only they see,
@@ -117,12 +118,17 @@ their teacher gives them. For more information, see [Sharing](#sharing).
 Their lessons appear on their dashboard and at `/learn`, which lists them all
 with filters.
 
-A lesson's page shows the objectives, the teacher's notes, and the sections
-and problems the teacher chose, at the student's level. **Open the slides**
-sits at the top. A bar that stays in view shows the lesson's progress. The
+A lesson's page shows the objectives, the teacher's notes, the lecture, and
+the sections and problems the teacher chose, at the student's level. The
+lecture plays only the sections whose slides the teacher kept. Deep sections
+appear under **Going deeper** when the teacher chose them. The practice pool
+shows as many problems as the teacher set, with **Solve more** when the
+teacher allows it. A bar that stays in view shows the lesson's progress. The
 student can do the following:
 
 - Mark each section as read.
+- Check a choice or numerical answer on the page. A right answer marks the
+  problem solved, and a wrong one marks it attempted.
 - Mark each problem as attempted, solved, or one they need help with.
 - Mark the whole lesson as done.
 
@@ -177,8 +183,8 @@ and link stop working.
 The site records the following for each student in each lesson:
 
 - When they first and last opened it.
-- The furthest slide they reached.
-- Each section they marked read.
+- The furthest slide they reached, in the presenter or in the lecture video.
+- Each section they marked read, core or deep.
 - Each problem they marked attempted, solved, or stuck on.
 - Whether they marked the whole lesson done.
 
@@ -188,6 +194,30 @@ problems tailored for them. It's the sections read plus the problems attempted
 or solved, divided by all the sections and problems, rounded to a whole
 number. A lesson marked done is 100%. A problem marked stuck doesn't count
 toward the percent, and it flags the student as needing help.
+
+A lesson chooses its content in the following ways:
+
+- **Sections**: a list of section ids, or every core section of the tier when
+  the lesson names none. A deep section, whose id starts `d-`, is part of the
+  lesson only when the lesson names it.
+- **Problems**: a list of classwork and homework refs, or all of them when
+  the lesson names none.
+- **Practice**: a list of pool refs in the order the student sees them, or
+  the whole pool when the lesson names none. `practice_visible` sets how many
+  show first, five by default, and `practice_more` sets whether **Solve
+  more** can show the rest. Without it, the student sees only the first
+  `practice_visible`.
+
+The practice pool counts toward the percent differently from the other
+problems. The percent asks for `practice_visible` pool problems, or the whole
+pool when it's smaller. A student who works more gets credit for them in the
+teacher's report, but they don't raise the percent past what the rest of the
+lesson allows. A tailored extra problem from the pool joins the student's
+pool.
+
+Every lesson that existed before the practice pool starts with an empty pool,
+so no student's percent changed when the pool arrived. A teacher adds the
+pool to such a lesson by hand.
 
 A lesson is **Not started** until the student opens it or marks anything,
 then **In progress**, then **Completed** once they mark it done. The percent is
@@ -207,30 +237,44 @@ The **Students** page lists every student in the teacher's classes and
 lessons, and each student's page shows their progress through every lesson
 and what they did most recently.
 
-## Slides
+## Lectures and slides
 
-Every chapter has a deck at every level, derived from the chapter itself by
-`backend/app/slides.py`. You can open one at `/slides/SLUG/TIER`. A deck is
-the following sequence of slides:
+Each chapter has a narrated lecture video at the school, undergraduate, and
+postgraduate levels. The research level has none. The lecture is cut into
+sections, and each section is one slide: the section's final, settled frame,
+with its narration as the speaker notes. `lectures/README.md` describes how a
+lecture is rendered and uploaded. The site reads one manifest per lecture from
+`content/lectures/SLUG/TIER.json`, and the video, captions, poster, and slide
+images come from the public media bucket at `https://stats-media.ifkash.dev`.
 
-1. The chapter's title and the question it answers.
-1. Where the chapter starts, from its `builds_on` line.
-1. One slide per `##` section. The slide keeps the section's lists, display
-   formulas, tables, and demos, or its first paragraph when it has none of
-   those. A long section continues onto more slides.
-1. The self-check questions.
-1. One slide per classwork problem.
-1. Where the chapter leads, from its `leads_to` line.
+The lectures appear in the following places:
 
-Condensing a section only ever selects whole blocks of the chapter, so a slide
-never states anything the chapter doesn't. Each slide's speaker notes hold the
-whole section, the answers, or the worked solution. The ids are stable, so a
-lesson's hidden and custom slides survive a change of wording in the chapter.
+- **The book**: each chapter shows its lecture above the text at the reader's
+  level, with captions, a list of sections to jump between, and a playback
+  speed. A level whose lecture isn't rendered yet says so.
+- **The lectures index**: `/lectures` lists every chapter at every level with
+  its poster, its length, and links to watch it or present its slides.
+- **The presenter**: `/slides/SLUG/TIER` shows a level's slides full screen.
+- **A lesson**: a lesson's deck is the lecture's slides, less the ones the
+  teacher hid, with the teacher's own slides placed among them. A student's
+  lesson page plays only the kept sections of the video.
+
+A lecture slide's id is `lecture:SECTION_ID`, and a custom slide's is
+`custom-` and a few hex digits. A lesson stores the ids it hides. A tier with
+no lecture gives a deck of the teacher's own slides alone.
 
 In the presenter, the arrow keys, **Space**, and **Page Up** or **Page Down**
-move between slides, **N** shows the speaker notes, **F** goes full screen,
-and **Esc** leaves. Students see a lesson's slides without speaker notes,
-because the notes hold the answers.
+move between slides, **V** plays the slide's stretch of the video in place and
+stops at its end, **N** shows the speaker notes, **F** goes full screen, and
+**Esc** stops the video or leaves. A teacher's speaker notes show the
+narration, a custom slide's notes, and the lesson's notes for the teacher.
+Students see a lesson's slides without speaker notes, because the notes may
+hold answers.
+
+The derived decks that earlier versions built from the chapter text are gone.
+When the database migrates, a lesson keeps only the hidden slides that name a
+lecture section, a custom slide anchored to a derived slide moves to the end,
+and each student's furthest slide starts again from zero.
 
 ## Sign-in
 
@@ -336,8 +380,8 @@ Everything the teaching views store lives in one SQLite file,
   in progress. An account on this site also has a password hash.
 - `classes` and `enrollments`: classes, their join codes, and who is in each.
 - `lessons`, `lesson_members`, and `tailoring`: lessons with their teacher,
-  class, share code, and audience, who each lesson is shared with, and how
-  it's tailored for each student.
+  class, share code, audience, sections, problems, practice pool, and slides,
+  who each lesson is shared with, and how it's tailored for each student.
 - `progress`, `item_progress`, and `lesson_activity`: lessons marked done,
   sections and problems marked, and when each lesson was opened and how far
   through its slides each student got.

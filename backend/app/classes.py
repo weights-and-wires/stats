@@ -30,7 +30,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from . import access, curriculum, db, progress, slides
+from . import access, curriculum, db, lectures, progress
 from .auth import User, require_teacher, require_user
 from .config import get_settings
 from .progress import effective_tier
@@ -58,7 +58,8 @@ def _iso_date(value: str | None) -> str | None:
 
 
 IsoDate = Annotated[str, Field(max_length=10), AfterValidator(_iso_date)]
-SlideId = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_-]+$")]
+# A lecture slide's id is `lecture:<section id>`, and a custom slide's is `custom-<hex>`.
+SlideId = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")]
 Ref = Annotated[str, Field(max_length=80)]
 
 
@@ -104,6 +105,12 @@ class LessonFields(Body):
     student_notes: str | None = Field(default=None, max_length=10000)
     sections: list[Annotated[str, Field(max_length=200)]] | None = Field(default=None, max_length=200)
     problems: list[Ref] | None = Field(default=None, max_length=500)
+    # The practice pool: chosen refs in the order a student sees them, or
+    # null for the whole pool. Then how many show first, null for the
+    # default, and whether a student may ask for more.
+    practice: list[Ref] | None = Field(default=None, max_length=200)
+    practice_visible: int | None = Field(default=None, ge=1, le=50)
+    practice_more: bool | None = None
     hidden_slides: list[SlideId] | None = Field(default=None, max_length=500)
     extra_slides: list[ExtraSlide] | None = Field(default=None, max_length=100)
     position: int | None = Field(default=None, ge=0)
@@ -178,23 +185,23 @@ def _default_tier(chapter: dict[str, Any], preferred: str | None) -> str:
     return chapter["available"][0]
 
 
-def _section_ids(chapter: dict[str, Any], tier: str) -> list[str]:
-    return progress.section_ids(chapter, tier)
-
-
 def _check_sections(chapter: dict[str, Any], tier: str, ids: list[str]) -> list[str]:
-    known = set(_section_ids(chapter, tier))
+    known = set(progress.all_section_ids(chapter, tier))
     for sid in ids:
         if sid not in known:
             raise _invalid(f"The {tier} tier has no section {sid}")
     return list(dict.fromkeys(ids))
 
 
-def _check_refs(chapter: dict[str, Any], refs: list[str]) -> list[str]:
-    known = slides.all_problem_refs(chapter)
+def _check_refs(chapter: dict[str, Any], refs: list[str], kinds: tuple[str, ...] | None = None) -> list[str]:
+    """Refs that name real problems, of `kinds` when it is given, without repeats."""
+    known = curriculum.all_problem_refs(chapter)
     for ref in refs:
         if ref not in known:
             raise _invalid(f"This chapter has no problem {ref}")
+        if kinds is not None and curriculum.ref_kind(ref) not in kinds:
+            where = "practice" if curriculum.ref_kind(ref) == "practice" else "problems"
+            raise _invalid(f"{ref} belongs in {where}")
     return list(dict.fromkeys(refs))
 
 
@@ -345,6 +352,9 @@ def _lesson_out(
         "student_notes": row["student_notes"],
         "sections": db.loads(row["sections"]),
         "problems": db.loads(row["problems"]),
+        "practice": db.loads(row["practice"]),
+        "practice_visible": row["practice_visible"] or progress.DEFAULT_PRACTICE_VISIBLE,
+        "practice_more": bool(row["practice_more"]),
         "hidden_slides": db.loads(row["hidden_slides"], []),
         "extra_slides": db.loads(row["extra_slides"], []),
         "tailoring": tailoring,
@@ -400,29 +410,34 @@ def student_lessons(
 def _student_lesson_out(
     row: sqlite3.Row, chapter: dict[str, Any] | None, records: progress.Records, user_id: int
 ) -> dict[str, Any]:
-    tier, sections, problems = progress.student_view(
-        chapter, row, row["enrollment_tier"], row["t_tier"], row["t_extra"]
-    )
+    view = progress.student_view(chapter, row, row["enrollment_tier"], row["t_tier"], row["t_extra"])
+    items = progress.item_lists(chapter, view)
     return {
         "id": row["id"],
         "class_id": row["class_id"],
         "class_name": row["class_name"],
         "teacher_name": row["teacher_name"],
         "slides_url": f"/learn/lessons/{row['id']}/slides",
-        "progress": progress.compute(records, row, user_id, chapter, tier, sections, problems),
+        "progress": progress.compute(records, row, user_id, chapter, view),
         "position": row["position"],
         "title": row["title"],
         "chapter_slug": row["chapter_slug"],
         "chapter_title": chapter["title"] if chapter else row["chapter_slug"],
-        "tier": tier,
+        "tier": view.tier,
         "scheduled_on": row["scheduled_on"],
         "duration_minutes": row["duration_minutes"],
         "status": row["status"],
         "objectives": row["objectives"],
         "student_notes": row["student_notes"],
         "note": row["t_note"] or "",
-        "sections": sections,
-        "problems": problems,
+        "sections": view.sections,
+        "problems": view.problems,
+        # The pool this student may open, in order: the first
+        # `practice_visible` show at once, and the rest behind "Solve more"
+        # when `practice_more` allows it.
+        "practice": items.practice,
+        "practice_visible": view.practice_visible,
+        "practice_more": view.practice_more,
         "done": row["done_at"] is not None,
     }
 
@@ -820,11 +835,21 @@ def _apply_fields(
         )
     elif current.get("sections") is not None and tier != current.get("tier"):
         # A new tier keeps the chosen sections it shares with the old one.
-        known = set(_section_ids(chapter, tier))
+        known = set(progress.all_section_ids(chapter, tier))
         kept = [s for s in current["sections"] if s in known]
         out["sections"] = db.dumps(kept) if kept else None
     if "problems" in given:
-        out["problems"] = None if body.problems is None else db.dumps(_check_refs(chapter, body.problems))
+        out["problems"] = (
+            None if body.problems is None else db.dumps(_check_refs(chapter, body.problems, curriculum.CORE_KINDS))
+        )
+    if "practice" in given:
+        out["practice"] = (
+            None if body.practice is None else db.dumps(_check_refs(chapter, body.practice, ("practice",)))
+        )
+    if "practice_visible" in given:
+        out["practice_visible"] = body.practice_visible
+    if "practice_more" in given:
+        out["practice_more"] = 1 if body.practice_more is None else int(body.practice_more)
     if "hidden_slides" in given:
         out["hidden_slides"] = db.dumps(list(dict.fromkeys(body.hidden_slides or [])))
     if "extra_slides" in given:
@@ -852,7 +877,7 @@ def create_lesson(
         "title": chapter["title"],
         "chapter_slug": chapter["slug"],
         "tier": tier,
-        "duration_minutes": slides.tier_minutes(chapter, tier),
+        "duration_minutes": curriculum.tier_minutes(chapter, tier),
         "status": "draft",
         "created_at": stamp,
         "updated_at": stamp,
@@ -899,7 +924,9 @@ def update_lesson(
         chapter = _require_chapter(body.chapter_slug or "")
         # Sections, problems, and hidden slides all name parts of the old
         # chapter, so they start again unless this edit sets them.
-        changes.update({"chapter_slug": chapter["slug"], "sections": None, "problems": None, "hidden_slides": "[]"})
+        changes.update(
+            {"chapter_slug": chapter["slug"], "sections": None, "problems": None, "practice": None, "hidden_slides": "[]"}
+        )
         current["sections"] = None
         # A title that was only ever the old chapter's follows the new one.
         old_chapter = _chapters().get(slug)
@@ -1016,7 +1043,8 @@ def duplicate_lesson(
         target, teacher_id = cls["id"], cls["teacher_id"]
     copied = (
         "title", "chapter_slug", "tier", "scheduled_on", "duration_minutes", "objectives",
-        "teacher_notes", "student_notes", "sections", "problems", "hidden_slides", "extra_slides",
+        "teacher_notes", "student_notes", "sections", "problems", "practice", "practice_visible",
+        "practice_more", "hidden_slides", "extra_slides",
     )
     stamp = db.now()
     columns: dict[str, Any] = {
@@ -1107,7 +1135,13 @@ def untailor_lesson(
 def lesson_slides(
     lesson_id: int, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> dict[str, Any]:
-    """The deck a lesson is taught from, at the tier the viewer reads it at."""
+    """The `Deck` a lesson is taught from, at the tier the viewer reads it at.
+
+    The slides are the lecture's sections, less the ones the teacher hid,
+    with the teacher's own slides placed among them. A tier with no lecture
+    gives the custom slides alone, and `lecture` is null. A student gets no
+    speaker notes, because a teacher's notes may hold answers.
+    """
     if user.is_teacher:
         row = teacher_lesson(conn, user, lesson_id)
         tier = row["tier"]
@@ -1117,16 +1151,20 @@ def lesson_slides(
     chapter = _chapters().get(row["chapter_slug"])
     if chapter is None or tier not in chapter["tiers"]:
         raise _not_found("chapter")
-    deck = slides.lesson_deck(
-        chapter, tier, db.loads(row["hidden_slides"], []), db.loads(row["extra_slides"], [])
+    deck = lectures.lesson_deck(
+        chapter["slug"], tier, db.loads(row["hidden_slides"], []), db.loads(row["extra_slides"], [])
     )
+    if not user.is_teacher:
+        deck = [{**slide, "notes": ""} for slide in deck]
     return {
         "slug": chapter["slug"],
         "title": chapter["title"],
         "tier": tier,
+        "lecture": lectures.get_lecture(chapter["slug"], tier),
         "slides": deck,
         "lesson_id": row["id"],
         "lesson_title": row["title"],
+        "teacher_notes": row["teacher_notes"] if user.is_teacher else "",
     }
 
 

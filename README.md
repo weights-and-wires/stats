@@ -26,17 +26,27 @@ and what technique the proofs use. One wants to do machine learning research,
 so every chapter names the classical object and the object it became, with
 papers.
 
-The undergraduate and postgraduate tiers also end with classwork and homework:
-problems modelled on IIT JAM (MS) and GATE statistics practice sets, written
-fresh for this site. Classwork is solved in full. Homework keeps its hint, its
-answer, and its working hidden until you ask for each one.
+The school, undergraduate, and postgraduate tiers also end with problems,
+modelled on the exams and textbooks of each level and written fresh for this
+site. Classwork is solved in full. Homework keeps its hint, its answer, and
+its working hidden until you ask for each one. The practice pool holds about
+twenty more per tier, shown five at a time, with choice and numerical answers
+checked on the page.
+
+Each tier can also have a **Going deeper** part after the core text: fuller
+derivations, more worked examples, counterexamples, and further reading. It
+appears in the web book only. Each of the school, undergraduate, and
+postgraduate tiers has a narrated lecture video, with captions, whose
+sections double as the slides a teacher presents.
 
 ## What is in here
 
 | Path | Contents |
 |---|---|
-| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork and homework. |
-| `backend/` | FastAPI: the contents, one chapter, search, slides, and the teaching API. Sign-in and lesson plans live in one SQLite file. |
+| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork, homework, and practice problems and a `deep/` directory of "Going deeper" files. |
+| `content/lectures/` | One manifest per lecture, `SLUG/TIER.json`, naming the video, captions, and slides in the media bucket. |
+| `lectures/` | The manim pipeline that renders, captions, and uploads the lectures. |
+| `backend/` | FastAPI: the contents, one chapter, search, lectures, and the teaching API. Sign-in and lesson plans live in one SQLite file. |
 | `backend/tests/` | The backend's tests, run with `pytest`. |
 | `frontend/` | React and Vite: the reader, the tier switch, and thirteen interactive demos. |
 | `frontend/src/demos/` | The demos, the shared plotting kit, and the numerics behind them. |
@@ -122,8 +132,19 @@ To run the backend's tests, run the following commands:
 .venv/bin/python -m pytest backend/tests
 ```
 
-The backend caches the chapters after the first read, so restart it when you
-add one.
+The backend caches the chapters and the lecture manifests after the first
+read, so restart it when you add one.
+
+The lectures have the following read-only routes:
+
+- `GET /api/lectures`: every lecture, in book order, with its poster and
+  length.
+- `GET /api/lectures/SLUG/TIER`: one lecture with its sections.
+- `GET /api/chapters/SLUG/slides?tier=TIER`: a tier's lecture slides as a
+  deck.
+
+`GET /api/chapters/SLUG` also carries the chapter's lectures by tier, and
+each tier's `deep` part and practice pool.
 
 ## Write a chapter
 
@@ -142,8 +163,11 @@ python3 scripts/check_content.py 11-sampling-distributions
 
 That checks the front matter, the required sections and their order, the word
 counts, the demo ids against the registry the app actually loads, the banned
-words, the mathematics for commands KaTeX cannot render, and the thread. Omit
-the slug to validate everything. The same script runs in CI on every push.
+words, the mathematics for commands KaTeX cannot render, and the thread. It
+also checks the problems, down to the fields each problem type needs, and the
+"Going deeper" files. A tier or kind that isn't written yet is a warning, so
+a chapter in progress still passes. Omit the slug to validate everything. The
+same script runs in CI on every push.
 
 Check the citations separately, because it goes out to the network:
 
@@ -189,11 +213,12 @@ node frontend/scripts/build-book.mjs
 ```
 
 The script dumps the chapters with the backend's own loader
-(`scripts/dump_book.py`), builds the print layout in `frontend/src/book/`
-with Vite, and prints it with headless Chrome. It prints each edition twice.
-The first pass records the page that each link target lands on. The script
-then fills those numbers into the contents, prints again, and adds the
-bookmark outline with pdf-lib.
+(`scripts/dump_book.py`), leaving out the "Going deeper" parts and the
+practice pools, which belong to the web book. It then builds the print
+layout in `frontend/src/book/` with Vite, and prints it with headless Chrome.
+It prints each edition twice. The first pass records the page that each link
+target lands on. The script then fills those numbers into the contents,
+prints again, and adds the bookmark outline with pdf-lib.
 
 The script needs Chrome or Chromium. It looks in the usual places on macOS and
 Linux, and `CHROME_PATH` overrides that search. For Python, it uses `PYTHON`,

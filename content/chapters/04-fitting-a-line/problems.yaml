@@ -1,6 +1,965 @@
+school:
+  classwork:
+    - title: "Fitting a line to temperature and ice-cream sales"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [least-squares, prediction, residuals, r-squared]
+      problem: |
+        A kiosk records the midday temperature $x$ (in °C) and the number of
+        ice creams $y$ it sells on five days.
+
+        | Temperature $x$ | 20 | 22 | 24 | 26 | 28 |
+        |---|---|---|---|---|---|
+        | Ice creams $y$ | 30 | 34 | 41 | 45 | 50 |
+
+        1. Find the least squares line $\hat y = a + bx$.
+        2. Predict the sales on a day at 25 °C.
+        3. Find the residual for each day and check that they add up to zero.
+        4. Find $R^2$.
+        5. Say what the intercept $a$ means here, and whether you should trust it.
+      answer: |
+        $\hat y = -21.2 + 2.55x$, which predicts 42.55, about 43 ice creams, at 25 °C. The residuals are $0.2, -0.9, 1.0, -0.1, -0.2$, which add to 0, and $R^2 \approx 0.993$. The intercept is a prediction at 0 °C, far outside the data, so it means nothing here.
+      solution: |
+        **Means.** $\sum x_i = 120$ and $\sum y_i = 200$, so $\bar x = 24$ and
+        $\bar y = 40$.
+
+        **Sums.** The deviations $x_i - \bar x$ are $-4, -2, 0, 2, 4$ and the
+        deviations $y_i - \bar y$ are $-10, -6, 1, 5, 10$. So
+
+        $$S_{xx} = 16 + 4 + 0 + 4 + 16 = 40, \qquad S_{xy} = 40 + 12 + 0 + 10 + 40 = 102$$
+
+        and $S_{yy} = 100 + 36 + 1 + 25 + 100 = 262$.
+
+        **Line.** $b = 102/40 = 2.55$ and $a = 40 - 2.55 \times 24 = 40 - 61.2 = -21.2$.
+        The line is $\hat y = -21.2 + 2.55x$.
+
+        **Prediction.** At $x = 25$, $\hat y = -21.2 + 63.75 = 42.55$, so about
+        43 ice creams.
+
+        **Residuals.** The fitted values at 20, 22, 24, 26, and 28 °C are 29.8,
+        34.9, 40.0, 45.1, and 50.2. The residuals, actual minus predicted, are
+        $0.2, -0.9, 1.0, -0.1, -0.2$, and they add up to 0. That always happens
+        for the least squares line, because it passes through $(\bar x, \bar y)$.
+
+        **Fit.** $R^2 = \dfrac{102^2}{40 \times 262} = \dfrac{10404}{10480} \approx 0.993$.
+        Temperature accounts for about 99% of the day-to-day variation in sales
+        on these five days.
+
+        **Intercept.** $a = -21.2$ is the line's prediction at 0 °C: minus 21
+        ice creams, which is impossible. The data run from 20 to 28 °C, and 0 °C
+        is far outside that range. The intercept is a point the line needs in
+        order to have the right height, not a forecast for a freezing day.
+    - title: "Means, correlation, and spread from two regression lines"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [regression-lines, correlation, regression-coefficients]
+      problem: |
+        The two regression lines for a set of paired data are
+        $2x - 5y + 28 = 0$ and $10x - 9y + 12 = 0$. The standard deviation of
+        $x$ is 3.
+
+        1. Find $\bar x$ and $\bar y$.
+        2. Decide which line is the regression of $y$ on $x$.
+        3. Find the correlation coefficient $r$ and the standard deviation of $y$.
+      answer: |
+        $\bar x = 6$ and $\bar y = 8$. The line $2x - 5y + 28 = 0$ is $y$ on $x$, with $b_{yx} = 0.4$, and the other is $x$ on $y$, with $b_{xy} = 0.9$. So $r = 0.6$ and $\sigma_y = 2$.
+      solution: |
+        **Means.** Both regression lines pass through $(\bar x, \bar y)$, so
+        solve them together. The first gives $y = (2x + 28)/5$. Substituting
+        into the second, $10x - \frac{9(2x + 28)}{5} + 12 = 0$. Multiply by 5:
+        $50x - 18x - 252 + 60 = 0$, so $32x = 192$ and $x = 6$. Then
+        $y = (12 + 28)/5 = 8$. So $\bar x = 6$ and $\bar y = 8$.
+
+        **Which line.** Try reading the first line as $y$ on $x$ and the second
+        as $x$ on $y$:
+
+        - $2x - 5y + 28 = 0$ gives $y = 0.4x + 5.6$, so $b_{yx} = 0.4$.
+        - $10x - 9y + 12 = 0$ gives $x = 0.9y - 1.2$, so $b_{xy} = 0.9$.
+
+        The product is $0.36$, which is at most 1, so this reading is possible.
+        The other reading gives $b_{xy} = 2.5$ from the first line and
+        $b_{yx} = 10/9$ from the second, with product $2.78 > 1$. That is
+        impossible, because $b_{yx}b_{xy} = r^2 \le 1$.
+
+        **Correlation.** $r^2 = 0.36$. Both slopes are positive, and $r$ has
+        the same sign as the slopes, so $r = 0.6$.
+
+        **Spread of $y$.** Dividing $b_{yx} = S_{xy}/S_{xx}$ by
+        $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$ gives
+        $b_{yx} = r\sqrt{S_{yy}/S_{xx}} = r\,\sigma_y/\sigma_x$, so
+        $0.4 = 0.6\,\sigma_y/3$ and $\sigma_y = 2$. As a check,
+        $b_{xy} = r\,\sigma_x/\sigma_y = 0.6 \times 3/2 = 0.9$.
+
+        The product test is the whole trick: two slopes whose product is more
+        than 1 cannot both be regression coefficients of the same data.
+    - title: "Predicting sons' heights from fathers' heights and back"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [regression-lines, regression-to-mean, prediction]
+      problem: |
+        For a group of fathers and their adult sons, fathers' heights $x$ have
+        mean 170 cm and standard deviation 6 cm, sons' heights $y$ have mean
+        172 cm and standard deviation 5 cm, and the correlation is $r = 0.6$.
+
+        1. Find the regression line of $y$ on $x$.
+        2. Predict the height of the son of a father who is 182 cm tall. How
+           many standard deviations above average are the father and the
+           predicted son?
+        3. A son is 178 cm tall. Predict his father's height.
+        4. What fraction of the variation in sons' heights does the line
+           account for?
+      answer: |
+        $\hat y = 87 + 0.5x$. A 182 cm father has a predicted son of 178 cm: the father is 2 standard deviations above average and the son only 1.2. A 178 cm son has a predicted father of 174.32 cm, not 182 cm. The line accounts for $r^2 = 0.36$, or 36%, of the variation.
+      solution: |
+        **Slope from $r$.** The slope is $b_{yx} = S_{xy}/S_{xx}$ and
+        $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$. Dividing,
+        $b_{yx} = r\sqrt{S_{yy}/S_{xx}} = r\,\sigma_y/\sigma_x$. Here
+        $b_{yx} = 0.6 \times 5/6 = 0.5$.
+
+        **Line.** $a = \bar y - b\bar x = 172 - 0.5 \times 170 = 87$, so
+        $\hat y = 87 + 0.5x$.
+
+        **Prediction.** For $x = 182$, $\hat y = 87 + 91 = 178$ cm. The father
+        is $(182 - 170)/6 = 2$ standard deviations above average. The predicted
+        son is $(178 - 172)/5 = 1.2$ standard deviations above average, which is
+        $r$ times the father's 2.
+
+        **Reverse prediction.** Predicting $x$ from $y$ needs the other line,
+        with slope $b_{xy} = r\,\sigma_x/\sigma_y = 0.6 \times 6/5 = 0.72$:
+        $\hat x = 170 + 0.72(178 - 172) = 174.32$ cm. Inverting the first line
+        would give 182 cm, which is the wrong answer to this question.
+
+        **Fit.** $R^2 = r^2 = 0.36$, so fathers' heights account for 36% of the
+        variation in sons' heights.
+
+        Tall fathers are predicted to have sons who are tall but closer to
+        average, and tall sons are predicted to have fathers who are tall but
+        closer to average. Both are true at once, because $r < 1$ pulls every
+        prediction back towards the mean of the variable being predicted.
+  homework:
+    - title: "Finding a residual from a fitted line"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [residuals, prediction]
+      problem: |
+        A shop fits the line $\hat y = 8.2 + 1.6x$, where $x$ is the monthly
+        advertising spend in lakh rupees and $y$ is the monthly sales in lakh
+        rupees. In a month with $x = 5$, the sales were 15.1 lakh rupees. What
+        is the residual for that month?
+      choices:
+        - '$-1.1$'
+        - '$1.1$'
+        - '$16.2$'
+        - '$5.3$'
+      correct: [A]
+      hint: 'A residual is the actual value minus the predicted value.'
+      answer: |
+        A. The line predicts 16.2, so the residual is $15.1 - 16.2 = -1.1$ lakh rupees.
+      solution: |
+        **Prediction.** $\hat y = 8.2 + 1.6 \times 5 = 8.2 + 8 = 16.2$.
+
+        **Residual.** Residual = actual $-$ predicted $= 15.1 - 16.2 = -1.1$.
+        The month's sales came in 1.1 lakh rupees below the line.
+
+        The other choices come from common slips. $1.1$ subtracts the wrong
+        way round, predicted minus actual. $16.2$ is the prediction, not the
+        residual. $5.3$ comes from $15.1 - 8.2 - 1.6$, which forgets to
+        multiply the slope by $x$.
+    - title: "Slope, intercept, and a prediction from summary sums"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [least-squares, summary-sums, prediction]
+      problem: |
+        For $n = 10$ pairs of observations, $\sum x_i = 50$, $\sum y_i = 120$,
+        $\sum x_i^2 = 290$, and $\sum x_iy_i = 660$. Find the least squares line
+        of $y$ on $x$, and give its prediction at $x = 8$, to one decimal place.
+      numeric:
+        value: 16.5
+        tolerance: 0.05
+      hint: 'Use $S_{xx} = \sum x_i^2 - (\sum x_i)^2/n$ and $S_{xy} = \sum x_iy_i - (\sum x_i)(\sum y_i)/n$.'
+      answer: |
+        The line is $\hat y = 4.5 + 1.5x$, and the prediction at $x = 8$ is 16.5.
+      solution: |
+        **Means.** $\bar x = 50/10 = 5$ and $\bar y = 120/10 = 12$.
+
+        **Sums.** Expanding the squares in the definitions gives shortcut
+        formulas:
+
+        $$S_{xx} = 290 - \frac{50^2}{10} = 40, \qquad S_{xy} = 660 - \frac{50 \times 120}{10} = 60$$
+
+        **Line.** $b = 60/40 = 1.5$ and $a = 12 - 1.5 \times 5 = 4.5$.
+
+        **Prediction.** $\hat y = 4.5 + 1.5 \times 8 = 16.5$.
+
+        A frequent slip is to use $\sum x_iy_i/\sum x_i^2 = 660/290$ as the
+        slope. That is the slope of a line forced through the origin, not the
+        least squares line with an intercept.
+    - title: "Find the error: a steeper slope means a stronger relationship"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [slope-intercept, r-squared, units]
+      problem: |
+        Priya fits two lines. For dataset P, the slope is 12 and $r = 0.3$. For
+        dataset Q, the slope is 0.4 and $r = 0.95$. She writes: "The slope for
+        P is thirty times the slope for Q, so the relationship in P is much
+        stronger."
+
+        1. Explain what is wrong with her argument.
+        2. In dataset Q, $x$ is a length in centimetres. What would the slope
+           be if $x$ were measured in metres instead?
+        3. Find $R^2$ for each dataset and say which relationship is stronger.
+      hint: 'Ask what happens to the slope, and to $r$, when you change the units of $x$.'
+      answer: |
+        The slope depends on units and says how steep the line is, not how closely the points follow it. In metres the slope for Q becomes 40. $R^2$ is 0.09 for P and about 0.90 for Q, so Q has the far stronger relationship.
+      solution: |
+        **What is wrong.** The slope $b$ says how many units $y$ changes, on
+        average, per unit of $x$. It depends on the units both variables are
+        measured in. Strength means how closely the points cling to the line,
+        and $r$ and $R^2$ measure that. They do not depend on units.
+
+        **Changing units.** A length of 1 metre is 100 cm, so one extra metre
+        is 100 extra centimetres. The predicted change in $y$ per metre is
+        $100 \times 0.4 = 40$. The slope of Q jumps from 0.4 to 40, bigger than
+        P's 12, and the scatter plot has not changed at all. Priya's argument
+        would then reach the opposite conclusion, which shows it was never
+        measuring strength.
+
+        **Strength.** $R^2 = r^2$, so P has $R^2 = 0.09$ and Q has
+        $R^2 = 0.9025$. The line explains about 9% of the variation in P and
+        about 90% in Q. Q is the much stronger relationship.
+    - title: "Which pairs can be regression coefficients of the same data"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [regression-coefficients, correlation]
+      problem: |
+        Each option gives a pair $(b_{yx}, b_{xy})$: the slope of the regression
+        of $y$ on $x$ and the slope of the regression of $x$ on $y$. Which pairs
+        could come from one set of data? Select all that apply.
+      choices:
+        - '$b_{yx} = 0.8$, $b_{xy} = 0.5$'
+        - '$b_{yx} = -0.5$, $b_{xy} = 0.9$'
+        - '$b_{yx} = 1.5$, $b_{xy} = 0.8$'
+        - '$b_{yx} = 2.0$, $b_{xy} = 0.3$'
+      correct: [A, D]
+      hint: 'The two slopes share the sign of $r$, and their product is $r^2$.'
+      answer: |
+        A and D.
+      solution: |
+        Two facts decide it. Both slopes have the sign of $r$, because both
+        have $S_{xy}$ on top and a positive sum of squares below. Their product
+        is $b_{yx}b_{xy} = r^2$, which lies between 0 and 1.
+
+        **A.** Both positive, product $0.4 \le 1$. Possible, with
+        $r = \sqrt{0.4} \approx 0.632$.
+
+        **B.** The slopes have opposite signs. Impossible.
+
+        **C.** Both positive, but the product is $1.2 > 1$. Impossible.
+
+        **D.** Both positive, product $0.6 \le 1$. Possible, with
+        $r \approx 0.775$. A single slope larger than 1 is fine: the slope
+        depends on units, and only the product is bounded.
+
+        The trap is D. Many students reject any regression coefficient above 1,
+        but only $r$ is confined to $[-1, 1]$.
+    - title: "Depreciation of a car, and a prediction that goes wrong"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [least-squares, prediction, extrapolation, r-squared]
+      problem: |
+        A dealer records the age $x$ (years) and the resale price $y$ (lakh
+        rupees) of six cars of the same model.
+
+        | Age $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | Price $y$ | 9.1 | 7.8 | 7.1 | 6.1 | 4.8 | 4.1 |
+
+        1. Fit the least squares line of price on age.
+        2. Predict the price of a car aged 4.5 years.
+        3. Find $R^2$.
+        4. Use the line to predict the price at 12 years, and explain why you
+           should not believe the answer.
+      hint: 'With $x = 1, \dots, 6$, the deviations $x_i - \bar x$ are $\pm 0.5$, $\pm 1.5$, and $\pm 2.5$.'
+      answer: |
+        $\hat y = 10 - 1.0x$, which predicts 5.5 lakh rupees at 4.5 years. $R^2 \approx 0.993$. At 12 years the line predicts $-2$ lakh rupees, an impossible negative price, because 12 years is far outside the ages in the data.
+      solution: |
+        **Means.** $\bar x = 21/6 = 3.5$ and $\bar y = 39/6 = 6.5$.
+
+        **Sums.** The $x$ deviations are $-2.5, -1.5, -0.5, 0.5, 1.5, 2.5$, so
+        $S_{xx} = 17.5$. The $y$ deviations are $2.6, 1.3, 0.6, -0.4, -1.7, -2.4$.
+        Multiplying pairs and adding,
+
+        $$S_{xy} = -6.5 - 1.95 - 0.3 - 0.2 - 2.55 - 6.0 = -17.5$$
+
+        **Line.** $b = -17.5/17.5 = -1.0$ and $a = 6.5 + 1.0 \times 3.5 = 10$.
+        So $\hat y = 10 - 1.0x$: each extra year of age knocks about 1 lakh
+        rupees off the price.
+
+        **Prediction.** $\hat y(4.5) = 10 - 4.5 = 5.5$ lakh rupees. Age 4.5
+        lies inside the range 1 to 6, so this is interpolation.
+
+        **Fit.** $S_{yy} = 6.76 + 1.69 + 0.36 + 0.16 + 2.89 + 5.76 = 17.62$, so
+        $R^2 = \dfrac{17.5^2}{17.5 \times 17.62} = \dfrac{17.5}{17.62} \approx 0.993$.
+
+        **Extrapolation.** $\hat y(12) = 10 - 12 = -2$. A negative price is
+        impossible. The data only cover ages 1 to 6, and real prices level off
+        as a car gets old rather than falling by the same amount every year.
+        A high $R^2$ inside the range says nothing about the pattern outside
+        it.
+  practice:
+    - title: "Reading the slope of a fitted line"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [slope-intercept, prediction]
+      problem: |
+        A courier company fits the line
+        $\text{time} = 12 + 0.8 \times \text{distance}$, where time is in
+        minutes and distance is in kilometres. What does the number 0.8 tell
+        you?
+      choices:
+        - 'Each extra kilometre adds about 0.8 minutes to the predicted delivery time.'
+        - 'Distance explains 80% of the variation in delivery time.'
+        - 'A delivery of 0 km is predicted to take 0.8 minutes.'
+        - 'The correlation between distance and time is 0.8.'
+      correct: [A]
+      hint: 'The slope is the change in the prediction when $x$ goes up by one unit.'
+      answer: |
+        A. The slope is the predicted extra time per extra kilometre.
+      solution: |
+        In $\hat y = a + bx$, the slope $b$ is the change in the predicted $y$
+        when $x$ increases by 1. Here one more kilometre raises the predicted
+        time by 0.8 minutes, so A is right.
+
+        B confuses the slope with $R^2$, which the line alone does not give
+        you. C confuses the slope with the intercept: the predicted time at
+        0 km is 12 minutes, not 0.8. D confuses the slope with $r$. The slope
+        is measured in minutes per kilometre, while $r$ has no units, so they
+        cannot be the same thing.
+    - title: "Predicting from the means and the regression coefficient"
+      type: nat
+      difficulty: 1
+      style: isc
+      topics: [regression-lines, prediction]
+      problem: |
+        For a set of paired data, $\bar x = 10$, $\bar y = 25$, and the
+        regression coefficient of $y$ on $x$ is $b_{yx} = 1.8$. Find the
+        predicted value of $y$ when $x = 14$, to one decimal place.
+      numeric:
+        value: 32.2
+        tolerance: 0.05
+      answer: |
+        $\hat y = 25 + 1.8(14 - 10) = 32.2$.
+      solution: |
+        The least squares line passes through $(\bar x, \bar y)$, so it can be
+        written as $\hat y - \bar y = b_{yx}(x - \bar x)$. This form comes from
+        substituting $a = \bar y - b\bar x$ into $\hat y = a + bx$.
+
+        With the numbers given,
+        $\hat y = 25 + 1.8 \times (14 - 10) = 25 + 7.2 = 32.2$.
+
+        Writing the line in terms of deviations from the means saves finding
+        the intercept, and it shows the prediction moving away from $\bar y$
+        in step with how far $x$ is from $\bar x$.
+    - title: "What the least squares line makes as small as possible"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [least-squares]
+      problem: |
+        The least squares line of $y$ on $x$ is the line $y = a + bx$ that
+        minimises which of the following?
+      choices:
+        - 'The sum of the vertical gaps $\sum (y_i - a - bx_i)$'
+        - 'The sum of the squared vertical gaps $\sum (y_i - a - bx_i)^2$'
+        - 'The sum of the squared perpendicular distances from the points to the line'
+        - 'The sum of the squared horizontal gaps between the points and the line'
+      correct: [B]
+      hint: 'Think about which direction the line is used to predict in.'
+      answer: |
+        B. It minimises the sum of the squared vertical gaps.
+      solution: |
+        The line predicts $y$ from $x$, so its errors are the vertical gaps
+        $y_i - \hat y_i$ between each point and the line. Least squares squares
+        those gaps and adds them, and chooses $a$ and $b$ to make that total as
+        small as possible. So B is right.
+
+        A cannot work as a criterion: gaps above and below cancel, and every
+        line through $(\bar x, \bar y)$ makes the signed sum zero. C describes
+        a different method that treats $x$ and $y$ the same way. D describes
+        the regression of $x$ on $y$, the other regression line.
+    - title: "Correlation from two regression lines"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [regression-lines, correlation, regression-coefficients]
+      problem: |
+        The two regression lines for a set of data are $8x - 5y + 3 = 0$ and
+        $5x - 2y - 6 = 0$. Find the correlation coefficient $r$, to two decimal
+        places.
+      numeric:
+        value: 0.80
+        tolerance: 0.005
+      hint: 'Try both ways of assigning the lines, and reject the one whose slopes multiply to more than 1.'
+      answer: |
+        $8x - 5y + 3 = 0$ is the line of $y$ on $x$ with $b_{yx} = 1.6$, and $5x - 2y - 6 = 0$ is $x$ on $y$ with $b_{xy} = 0.4$. So $r = \sqrt{0.64} = 0.80$.
+      solution: |
+        **First reading.** Take $8x - 5y + 3 = 0$ as $y$ on $x$:
+        $y = 1.6x + 0.6$, so $b_{yx} = 1.6$. Take $5x - 2y - 6 = 0$ as $x$ on
+        $y$: $x = 0.4y + 1.2$, so $b_{xy} = 0.4$. The product is $0.64$.
+
+        **Second reading.** Take $5x - 2y - 6 = 0$ as $y$ on $x$:
+        $y = 2.5x - 3$, so $b_{yx} = 2.5$. Take $8x - 5y + 3 = 0$ as $x$ on
+        $y$: $x = 0.625y - 0.375$, so $b_{xy} = 0.625$. The product is
+        $1.5625 > 1$, which is impossible.
+
+        **Correlation.** The first reading holds, $r^2 = 0.64$, and both slopes
+        are positive, so $r = 0.80$.
+
+        Getting the lines the wrong way round gives $\sqrt{1.5625} = 1.25$, a
+        correlation above 1, which is the signal that the assignment is wrong.
+    - title: "True statements about a pair of regression lines"
+      type: msq
+      difficulty: 3
+      style: isc
+      topics: [regression-lines, correlation, prediction]
+      problem: |
+        The two regression lines for a set of data are $3x + y = 13$ and
+        $x + 4y = 8$. Which statements are true? Select all that apply.
+      choices:
+        - '$\bar x = 4$ and $\bar y = 1$.'
+        - 'The regression line of $y$ on $x$ is $3x + y = 13$.'
+        - 'The correlation coefficient is $r \approx -0.289$.'
+        - 'The least squares prediction of $x$ when $y = 3$ is $-4$.'
+      correct: [A, C]
+      hint: 'Solve the lines together for the means, then test both assignments with $b_{yx}b_{xy} \le 1$.'
+      answer: |
+        A and C.
+      solution: |
+        **A.** Solve together: $y = 13 - 3x$, so $x + 52 - 12x = 8$ and
+        $x = 4$, $y = 1$. True.
+
+        **Which line is which.** If $3x + y = 13$ were $y$ on $x$, then
+        $b_{yx} = -3$, and $x + 4y = 8$ as $x$ on $y$ gives $b_{xy} = -4$. The
+        product 12 is impossible. The other assignment has $3x + y = 13$ as $x$
+        on $y$, so $x = (13 - y)/3$ and $b_{xy} = -1/3$, and $x + 4y = 8$ as $y$
+        on $x$, so $y = 2 - x/4$ and $b_{yx} = -1/4$. The product is $1/12$.
+
+        **B.** False: $3x + y = 13$ is the regression of $x$ on $y$.
+
+        **C.** $r^2 = 1/12$ and both slopes are negative, so
+        $r = -1/\sqrt{12} \approx -0.289$. True.
+
+        **D.** Predicting $x$ needs the line of $x$ on $y$:
+        $x = (13 - 3)/3 = 10/3 \approx 3.33$. The value $-4$ comes from solving
+        $x + 4y = 8$ for $x$, which uses the line built to predict $y$. False.
+    - title: "Residuals for a hand-fitted line"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [least-squares, residuals]
+      problem: |
+        Five students report hours of sleep $x$ the night before a quiz and
+        their quiz score $y$ out of 12.
+
+        | Sleep $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | Score $y$ | 3 | 7 | 6 | 11 | 8 |
+
+        Fit the least squares line, find all five residuals, check that they
+        add up to zero, and say which student the line fits worst.
+      hint: 'Find $\bar x$ and $\bar y$ first; the deviations of $x$ are $-2, -1, 0, 1, 2$.'
+      answer: |
+        $\hat y = 2.8 + 1.4x$. The residuals are $-1.2, 1.4, -1.0, 2.6, -1.8$, which add to 0. The line fits the fourth student worst, with a residual of 2.6.
+      solution: |
+        **Means.** $\bar x = 3$ and $\bar y = 35/5 = 7$.
+
+        **Sums.** The $x$ deviations are $-2, -1, 0, 1, 2$ and the $y$
+        deviations are $-4, 0, -1, 4, 1$. So $S_{xx} = 10$ and
+        $S_{xy} = 8 + 0 + 0 + 4 + 2 = 14$.
+
+        **Line.** $b = 14/10 = 1.4$ and $a = 7 - 1.4 \times 3 = 2.8$.
+
+        **Residuals.** The fitted values are 4.2, 5.6, 7.0, 8.4, and 9.8. The
+        residuals are $3 - 4.2 = -1.2$, $7 - 5.6 = 1.4$, $6 - 7.0 = -1.0$,
+        $11 - 8.4 = 2.6$, and $8 - 9.8 = -1.8$. They add up to
+        $-1.2 + 1.4 - 1.0 + 2.6 - 1.8 = 0$.
+
+        **Worst fit.** The largest residual in size is 2.6, for the fourth
+        student, who scored 2.6 marks above the line's prediction.
+
+        If your residuals do not add up to zero, you have made an arithmetic
+        slip: the least squares line always balances the gaps above it against
+        the gaps below it.
+    - title: "Fraction of variation explained from the correlation"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [r-squared, correlation]
+      problem: |
+        The correlation between the age of a machine and its hourly output is
+        $r = -0.7$. What fraction of the variation in output does the least
+        squares line of output on age account for?
+      choices:
+        - '$0.49$'
+        - '$-0.49$'
+        - '$0.70$'
+        - '$0.84$'
+      correct: [A]
+      answer: |
+        A. $R^2 = r^2 = 0.49$.
+      solution: |
+        For a straight line fitted by least squares, $R^2 = S_{xy}^2/(S_{xx}S_{yy})$,
+        which is the square of $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$. So
+        $R^2 = (-0.7)^2 = 0.49$: the line accounts for 49% of the variation in
+        output.
+
+        $-0.49$ keeps the sign, but a squared number cannot be negative, and a
+        fraction of variation explained cannot be below zero. $0.70$ forgets to
+        square. $0.84$ is $\sqrt{0.7}$, a square root taken instead of a
+        square.
+    - title: "Extrapolating a child's growth to adulthood"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [extrapolation, prediction]
+      problem: |
+        A paediatrician fits $\text{height} = 80 + 6 \times \text{age}$ (height
+        in cm, age in years) to children aged 3 to 10. Use the line to predict
+        the height of a 40-year-old, and explain what the answer tells you
+        about using the line.
+      hint: 'Compare the age you are predicting at with the ages in the data.'
+      answer: |
+        The line predicts $80 + 240 = 320$ cm, which is absurd. Children grow at a roughly steady rate between 3 and 10, and growth stops in the late teens, so the line cannot be used far outside the ages it was fitted on.
+      solution: |
+        **The arithmetic.** $80 + 6 \times 40 = 320$ cm, more than 3 metres.
+
+        **What went wrong.** The line describes growth between ages 3 and 10,
+        where children gain about 6 cm a year. Nothing in the data says what
+        happens after 10, and in fact growth slows in the teens and stops in
+        adulthood. Using the line at age 40 assumes the same straight-line
+        pattern continues for thirty more years.
+
+        This is extrapolation. A line fitted on a range of $x$ values is a
+        summary of that range only. The further a prediction lies outside it,
+        the less the data can support it, however good the fit looks inside
+        the range.
+    - title: "Find the error: predicting x by inverting the line of y on x"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [regression-lines, prediction]
+      problem: |
+        For a set of data, $\bar x = 50$, $\bar y = 30$, $\sigma_x = 10$,
+        $\sigma_y = 4$, and $r = 0.5$. Arjun wants to predict $x$ when $y = 34$.
+        He finds the line of $y$ on $x$, $\hat y = 30 + 0.2(x - 50)$, sets
+        $\hat y = 34$, and solves to get $x = 70$.
+
+        Explain Arjun's error and give the correct prediction.
+      hint: 'Which gaps does the line of $y$ on $x$ make small, vertical or horizontal?'
+      answer: |
+        The line of $y$ on $x$ minimises errors in $y$, so it is the wrong line for predicting $x$. The line of $x$ on $y$ has slope $0.5 \times 10/4 = 1.25$ and predicts $x = 50 + 1.25 \times 4 = 55$.
+      solution: |
+        **The error.** The line of $y$ on $x$ is chosen to make the vertical
+        gaps, the errors in $y$, small. It says nothing about which $x$ is most
+        likely for a given $y$. For that you need the line that makes the
+        horizontal gaps small, the regression of $x$ on $y$.
+
+        **The right line.** Its slope is
+        $b_{xy} = r\,\sigma_x/\sigma_y = 0.5 \times 10/4 = 1.25$, and it passes
+        through $(\bar x, \bar y)$:
+        $\hat x = 50 + 1.25(y - 30)$.
+
+        **Prediction.** At $y = 34$, $\hat x = 50 + 1.25 \times 4 = 55$.
+
+        Arjun's 70 is 2 standard deviations of $x$ above average, for a $y$
+        only 1 standard deviation above average. The correct 55 is half a
+        standard deviation above average, $r$ times the 1: the prediction is
+        pulled back towards the mean, as every regression prediction is when
+        $|r| < 1$.
+    - title: "R² from five summary sums"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [r-squared, summary-sums]
+      problem: |
+        For $n = 8$ pairs, $\sum x_i = 40$, $\sum y_i = 64$, $\sum x_i^2 = 240$,
+        $\sum y_i^2 = 560$, and $\sum x_iy_i = 352$. Find $R^2$ for the least
+        squares line of $y$ on $x$, to two decimal places.
+      numeric:
+        value: 0.53
+        tolerance: 0.005
+      hint: 'Find $S_{xx}$, $S_{yy}$, and $S_{xy}$ with the shortcut formulas first.'
+      answer: |
+        $S_{xx} = 40$, $S_{yy} = 48$, and $S_{xy} = 32$, so $R^2 = 1024/1920 \approx 0.53$.
+      solution: |
+        **Corrected sums.**
+
+        $$S_{xx} = 240 - \frac{40^2}{8} = 40, \qquad S_{yy} = 560 - \frac{64^2}{8} = 48, \qquad S_{xy} = 352 - \frac{40 \times 64}{8} = 32$$
+
+        **R².**
+
+        $$R^2 = \frac{S_{xy}^2}{S_{xx}S_{yy}} = \frac{32^2}{40 \times 48} = \frac{1024}{1920} \approx 0.533$$
+
+        To two decimal places, $R^2 = 0.53$. The line of $y$ on $x$ accounts
+        for a little over half of the variation in $y$. The slope is
+        $32/40 = 0.8$, and it plays no part in $R^2$ beyond its sign.
+    - title: "A high R² with a curved pattern in the residuals"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [residuals, r-squared, extrapolation]
+      problem: |
+        An engineer measures the area $y$ (cm²) of a patch of mould on day $x$.
+
+        | Day $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | Area $y$ | 2 | 5 | 10 | 17 | 26 | 37 |
+
+        1. Fit the least squares line and find the six residuals.
+        2. Find $R^2$.
+        3. The engineer says: "$R^2$ is above 0.95, so a straight line is a
+           good description, and I can use it to predict day 7." Use the
+           residuals to argue against this.
+      hint: 'Look at the signs of the residuals in order of $x$.'
+      answer: |
+        $\hat y = -25/3 + 7x$, with residuals $10/3, -2/3, -8/3, -8/3, -2/3, 10/3$ and $R^2 \approx 0.958$. The residuals run positive, negative, positive in a U shape, so the growth is curving upwards and the line underpredicts at both ends; at day 7 it predicts about 40.7 when the pattern points to about 50.
+      solution: |
+        **Line.** $\bar x = 3.5$ and $\bar y = 97/6 \approx 16.17$. The $x$
+        deviations are $\pm 0.5, \pm 1.5, \pm 2.5$, so $S_{xx} = 17.5$, and
+        $S_{xy} = \sum (x_i - \bar x)y_i = -5 - 7.5 - 5 + 8.5 + 39 + 92.5 = 122.5$.
+        So $b = 122.5/17.5 = 7$ and $a = 97/6 - 24.5 = -25/3 \approx -8.33$.
+
+        **Residuals.** The fitted values are $-1.33, 5.67, 12.67, 19.67, 26.67, 33.67$.
+        The residuals are $3.33, -0.67, -2.67, -2.67, -0.67, 3.33$.
+
+        **R².** $\sum y_i^2 = 2463$, so $S_{yy} = 2463 - 97^2/6 \approx 894.83$,
+        and $R^2 = 122.5^2/(17.5 \times 894.83) \approx 0.958$.
+
+        **The argument.** A good straight-line fit leaves residuals scattered
+        above and below the line with no pattern. These run $+, -, -, -, -, +$,
+        a U shape: the line is too high in the middle and too low at both ends.
+        That is the signature of a relationship that curves, here one that
+        grows faster each day. $R^2$ is high because the area rises steadily,
+        and a straight line catches most of that rise, but the pattern tells
+        you the line is the wrong shape.
+
+        **Day 7.** The line gives $-8.33 + 49 = 40.67$. The data follow
+        $y = x^2 + 1$ exactly, which gives 50 on day 7. The error at the edge
+        of the data is the largest, so predicting past the edge makes it worse.
+    - title: "Properties of every least squares line"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [least-squares, residuals, r-squared]
+      problem: |
+        A least squares line $\hat y = a + bx$ is fitted to $n \ge 3$ points
+        whose $x$ values are not all equal. Which statements are always true?
+        Select all that apply.
+      choices:
+        - 'The line passes through $(\bar x, \bar y)$.'
+        - 'The residuals add up to zero.'
+        - 'If $r = 0$, the slope $b$ is zero.'
+        - 'If every $y$ value is doubled, $R^2$ doubles.'
+      correct: [A, B, C]
+      hint: 'Use $a = \bar y - b\bar x$ and $b = S_{xy}/S_{xx}$.'
+      answer: |
+        A, B, and C.
+      solution: |
+        **A.** At $x = \bar x$, $\hat y = a + b\bar x = \bar y - b\bar x + b\bar x = \bar y$.
+        True.
+
+        **B.** The sum of residuals is
+        $\sum (y_i - a - bx_i) = n\bar y - na - bn\bar x = n(\bar y - a - b\bar x) = 0$,
+        because $a = \bar y - b\bar x$. True.
+
+        **C.** $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$, so $r = 0$ means $S_{xy} = 0$,
+        and then $b = S_{xy}/S_{xx} = 0$. The line is flat at $\bar y$. True.
+
+        **D.** Doubling every $y$ doubles $S_{xy}$ and multiplies $S_{yy}$ by 4,
+        so $R^2 = S_{xy}^2/(S_{xx}S_{yy})$ is unchanged. The slope doubles, but
+        the points sit exactly as close to the line, relative to their spread,
+        as before. False.
+    - title: "Recovering the intercept from the slope and the means"
+      type: nat
+      difficulty: 1
+      style: isc
+      topics: [slope-intercept, least-squares]
+      problem: |
+        The least squares line of $y$ on $x$ has slope $-1.2$. The means are
+        $\bar x = 15$ and $\bar y = 40$. Find the intercept.
+      numeric:
+        value: 58
+        tolerance: 0.05
+      answer: |
+        $a = \bar y - b\bar x = 40 + 1.2 \times 15 = 58$.
+      solution: |
+        The least squares line passes through the point of means, so
+        $\bar y = a + b\bar x$ and $a = \bar y - b\bar x$.
+
+        With $b = -1.2$: $a = 40 - (-1.2)(15) = 40 + 18 = 58$. The line is
+        $\hat y = 58 - 1.2x$.
+
+        The usual slip is the sign: $40 - 1.2 \times 15 = 22$ treats the slope
+        as positive. A negative slope means the line rises as you move left
+        from $\bar x$, so the intercept at $x = 0$ must sit above $\bar y = 40$.
+    - title: "How a change of units moves the slope, intercept, and R²"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [slope-intercept, units, r-squared]
+      problem: |
+        The study-hours example in this chapter has the fitted line
+        $\text{marks} = 43.57 + 3.76 \times \text{hours}$, with $R^2 = 0.988$,
+        where marks are out of 100.
+
+        The teacher rescales every mark to be out of 50 (halving it) and
+        records study time in minutes instead of hours. Find the slope,
+        intercept, and $R^2$ of the least squares line fitted to the rescaled
+        data. Explain each answer.
+      hint: 'Write the old line in terms of the rescaled variables and simplify.'
+      answer: |
+        The slope becomes $3.76/(2 \times 60) \approx 0.0313$ marks (out of 50) per minute, the intercept becomes $43.57/2 \approx 21.8$, and $R^2$ stays 0.988.
+      solution: |
+        **Substitute.** Call the rescaled variables $y' = y/2$ (marks out of 50) and
+        $x' = 60x$ (minutes). The old fitted values satisfy
+        $\hat y = 43.57 + 3.76x$. Halve both sides and put $x = x'/60$:
+
+        $$\hat y' = \frac{43.57}{2} + \frac{3.76}{2 \times 60}x' \approx 21.8 + 0.0313x'$$
+
+        **Why this is the least squares line.** Every residual in the rescaled
+        data is half the old residual, so every squared residual is a quarter
+        of the old one. A line that made the old total as small as possible
+        makes the rescaled total, a quarter of it, as small as possible too.
+
+        **R².** Halving $y$ multiplies $S_{xy}$ by $\tfrac12$ and $S_{yy}$ by
+        $\tfrac14$. Changing hours to minutes multiplies $S_{xy}$ by 60 and
+        $S_{xx}$ by 3600. In $R^2 = S_{xy}^2/(S_{xx}S_{yy})$ the factors cancel:
+        $\tfrac14 \times 3600 \div (3600 \times \tfrac14) = 1$. So $R^2 = 0.988$
+        still.
+
+        The slope changes with the units of both variables, the intercept
+        changes with the units of $y$ only, and $R^2$ changes with neither.
+    - title: "The other regression coefficient from one slope and the spreads"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [regression-coefficients, correlation]
+      problem: |
+        For a set of data, $\sigma_x = 5$, $\sigma_y = 8$, and the regression
+        coefficient of $y$ on $x$ is $b_{yx} = 0.8$. What is the regression
+        coefficient $b_{xy}$ of $x$ on $y$?
+      choices:
+        - '$0.3125$'
+        - '$1.25$'
+        - '$0.5$'
+        - '$1.28$'
+      correct: [A]
+      hint: 'Find $r$ from $b_{yx} = r\,\sigma_y/\sigma_x$ first.'
+      answer: |
+        A. $r = 0.8 \times 5/8 = 0.5$, so $b_{xy} = 0.5 \times 5/8 = 0.3125$.
+      solution: |
+        **Correlation.** $b_{yx} = r\,\sigma_y/\sigma_x$, so
+        $r = b_{yx}\,\sigma_x/\sigma_y = 0.8 \times 5/8 = 0.5$.
+
+        **Other slope.** $b_{xy} = r\,\sigma_x/\sigma_y = 0.5 \times 5/8 = 0.3125$.
+        As a check, $b_{yx}b_{xy} = 0.8 \times 0.3125 = 0.25 = r^2$.
+
+        The distractors are the usual errors. $1.25 = 1/0.8$ treats the second
+        line as the first one solved for $x$. $0.5$ is $r$, not a slope.
+        $1.28 = 0.8 \times 8/5$ multiplies by the ratio of spreads the wrong
+        way up.
+    - title: "Find the error: fire engines and fire damage"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [causation, r-squared]
+      problem: |
+        For 40 fires, a council fits a line of damage (lakh rupees) on the
+        number of fire engines sent, and finds a positive slope with
+        $R^2 = 0.8$. A councillor argues: "Every extra fire engine adds damage,
+        so we should send fewer." What is wrong with the argument?
+      hint: 'Ask what decides how many engines are sent.'
+      answer: |
+        A good fit shows that the two numbers move together, not that engines cause damage. Bigger fires cause both more damage and more engines being sent, so the slope reflects the size of the fire.
+      solution: |
+        **What the line shows.** A positive slope and $R^2 = 0.8$ say that
+        fires with more engines tended to have more damage, and that the number
+        of engines accounts for most of the variation in damage across these
+        40 fires.
+
+        **What it does not show.** The line cannot tell you what would happen
+        if you changed the number of engines for the same fire. The council
+        sends more engines to bigger fires, and bigger fires do more damage.
+        The size of the fire drives both numbers, so they rise together even
+        if every engine reduces the damage.
+
+        **The lesson.** A fitted slope describes how $y$ differs between cases
+        with different $x$. Reading it as the effect of changing $x$ needs
+        more than a good fit, and a later chapter on causal questions takes
+        that up.
+    - title: "A sales trend line with coded years"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [least-squares, prediction, extrapolation]
+      problem: |
+        A company's annual sales (crore rupees) are shown below.
+
+        | Year | 2019 | 2020 | 2021 | 2022 | 2023 |
+        |---|---|---|---|---|---|
+        | Sales $y$ | 12 | 15 | 19 | 22 | 27 |
+
+        Code the years as $t = \text{year} - 2021$ and fit the least squares
+        line of $y$ on $t$. Use it to predict the sales for 2025, to one decimal
+        place.
+      numeric:
+        value: 33.8
+        tolerance: 0.05
+      hint: 'With $t = -2, -1, 0, 1, 2$, the mean of $t$ is 0, so the intercept is $\bar y$.'
+      answer: |
+        $\hat y = 19 + 3.7t$, so the 2025 prediction ($t = 4$) is 33.8 crore rupees.
+      solution: |
+        **Coding.** $t = -2, -1, 0, 1, 2$, so $\bar t = 0$ and
+        $S_{tt} = 4 + 1 + 0 + 1 + 4 = 10$.
+
+        **Sums.** $\bar y = 95/5 = 19$. Since $\bar t = 0$,
+        $S_{ty} = \sum t_iy_i = -24 - 15 + 0 + 22 + 54 = 37$.
+
+        **Line.** $b = 37/10 = 3.7$ and $a = \bar y - b\bar t = 19$. So
+        $\hat y = 19 + 3.7t$.
+
+        **Prediction.** 2025 is $t = 4$, so $\hat y = 19 + 14.8 = 33.8$ crore
+        rupees.
+
+        Coding the years so that their mean is 0 makes the arithmetic short
+        and does not change the fitted line, only how you label it. The 2025
+        figure lies two years past the data, so it assumes the growth of the
+        last five years continues unchanged.
+    - title: "Recovering a missing value from the fitted slope"
+      type: nat
+      difficulty: 3
+      style: textbook
+      topics: [least-squares, slope-intercept]
+      problem: |
+        Five pairs are recorded, but one $y$ value was smudged.
+
+        | $x$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $y$ | 3 | 6 | 7 | ? | 11 |
+
+        The least squares line of $y$ on $x$ has slope exactly 2. Find the
+        intercept of the line, to one decimal place. (You will need the
+        missing value first.)
+      numeric:
+        value: 1.4
+        tolerance: 0.05
+      hint: 'Write $S_{xy} = \sum (x_i - \bar x)y_i$, which does not need $\bar y$, and call the missing value $k$.'
+      answer: |
+        The missing value is 10, and the line is $\hat y = 1.4 + 2x$, so the intercept is 1.4.
+      solution: |
+        **A sum that avoids $\bar y$.** Since $\sum (x_i - \bar x) = 0$,
+        $S_{xy} = \sum (x_i - \bar x)(y_i - \bar y) = \sum (x_i - \bar x)y_i$.
+        This is useful here, because $\bar y$ depends on the missing value.
+
+        **Missing value.** $\bar x = 3$, the deviations are $-2, -1, 0, 1, 2$,
+        and $S_{xx} = 10$. Call the missing value $k$. Then
+        $S_{xy} = -6 - 6 + 0 + k + 22 = k + 10$. The slope is
+        $(k + 10)/10 = 2$, so $k = 10$.
+
+        **Intercept.** $\bar y = (3 + 6 + 7 + 10 + 11)/5 = 7.4$, so
+        $a = 7.4 - 2 \times 3 = 1.4$.
+
+        The idea is that the slope pins down one unknown. With two values
+        missing you would need a second piece of information, such as the
+        intercept or $\bar y$.
+    - title: "Find the error: top students slacking off"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [regression-to-mean, regression-lines, prediction]
+      problem: |
+        On two class tests, the marks each have mean 60 and standard deviation
+        10, and the correlation between them is $r = 0.5$.
+
+        1. Predict the second-test mark of a student who scored 80 on the
+           first test, and of one who scored 40.
+        2. The teacher notices that the students who scored about 80 on the
+           first test averaged about 70 on the second, and says they became
+           complacent. Explain why the data do not support this.
+        3. Predict the first-test mark of a student who scored 80 on the
+           second test.
+      hint: 'With equal means and spreads, the line of the second test on the first is $\hat y - 60 = r(x - 60)$.'
+      answer: |
+        The predictions are 70 for a first-test 80 and 50 for a first-test 40. A drop from 80 to about 70 is what the line predicts for any pair of tests with $r = 0.5$, so it is no evidence of complacency. A second-test 80 predicts a first-test mark of 70, the same pull towards the mean in the other direction.
+      solution: |
+        **Predictions.** With equal standard deviations, $b_{yx} = r\,\sigma_y/\sigma_x = 0.5$,
+        and the line passes through $(60, 60)$: $\hat y = 60 + 0.5(x - 60)$.
+        For $x = 80$, $\hat y = 70$. For $x = 40$, $\hat y = 50$.
+
+        **Why the drop is expected.** A mark of 80 is partly ability and partly
+        a good day. The good day does not repeat on the second test, so the
+        average of those students falls back towards 60. The line puts a
+        number on this: it predicts 70 for them with no change in effort at
+        all. The students who scored 40 are predicted to improve to 50, by the
+        same reasoning, and nobody would credit that to complacency.
+
+        **The other direction.** By symmetry the line of the first test on the
+        second is $\hat x = 60 + 0.5(y - 60)$, so a second-test 80 predicts a
+        first-test 70. Students who did well on the second test were, on
+        average, less outstanding on the first. If the drop meant complacency,
+        this would have to mean the reverse, which shows that neither means
+        anything about effort.
+
+        This pull towards the mean is called regression to the mean, and it
+        appears whenever $|r| < 1$.
+    - title: "Why least squares squares the gaps"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [least-squares, residuals]
+      problem: |
+        Take the three points $(1, 2)$, $(2, 4)$, and $(3, 3)$.
+
+        1. For line A, $\hat y = 3$ (flat), find the residuals, their sum, and
+           the sum of their squares.
+        2. Find the least squares line B, and the same three quantities for it.
+        3. Explain why "make the sum of the residuals zero" cannot be the rule
+           for choosing a line.
+      hint: 'Any line through $(\bar x, \bar y)$ has residuals that add up to zero.'
+      answer: |
+        Line A has residuals $-1, 1, 0$, sum 0, and sum of squares 2. Line B is $\hat y = 2 + 0.5x$, with residuals $-0.5, 1, -0.5$, sum 0, and sum of squares 1.5. Both sums are zero, so the signed sum cannot tell the lines apart, while the sum of squares prefers B.
+      solution: |
+        **Line A.** The residuals are $2 - 3 = -1$, $4 - 3 = 1$, and
+        $3 - 3 = 0$. Their sum is 0, and the sum of squares is $1 + 1 + 0 = 2$.
+
+        **Line B.** $\bar x = 2$ and $\bar y = 3$. The $x$ deviations are
+        $-1, 0, 1$ and the $y$ deviations are $-1, 1, 0$, so $S_{xx} = 2$ and
+        $S_{xy} = 1$. Then $b = 0.5$ and $a = 3 - 1 = 2$. The fitted values are
+        2.5, 3, and 3.5, the residuals are $-0.5, 1, -0.5$, the sum is 0, and
+        the sum of squares is $0.25 + 1 + 0.25 = 1.5$.
+
+        **Why not the signed sum.** Any line through $(\bar x, \bar y) = (2, 3)$
+        has residuals adding to zero. The line $\hat y = 3 + 5(x - 2)$, which
+        is absurdly steep, has residuals $4, 1, -5$, and those add to zero too.
+        Positive and negative gaps cancel, so the signed sum cannot pick one
+        line out of infinitely many. Squaring makes every gap count, and
+        exactly one line makes the total of squares smallest.
 undergrad:
   classwork:
     - title: "Fitting a least squares line from summary sums"
+      type: short
+      difficulty: 1
+      style: jam
+      topics: [least-squares, summary-sums, r-squared, standard-error]
       problem: |
         For $n = 12$ market stalls, $x$ is the number of hours open on a Saturday
         and $y$ is the takings in hundreds of pounds. You have the following
@@ -35,6 +994,10 @@ undergrad:
         need the individual residuals to measure the fit, which is why the
         practice sets can give only five sums.
     - title: "Identifying the two regression lines and recovering r"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [regression-lines, correlation, regression-coefficients]
       problem: |
         For a set of paired data, the two least squares regression lines are
         $4x - 5y + 10 = 0$ and $20x - 9y - 110 = 0$. The standard deviation of
@@ -74,6 +1037,10 @@ undergrad:
         Both slopes carry the sign of $r$ and their product is $r^2$, and those
         two facts are all you need to tell the lines apart.
     - title: "Residuals, their constraints, and the variance partition"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [residuals, normal-equations, variance-partition, r-squared]
       problem: |
         Five observations are $(x, y) = (1, 2), (2, 4), (3, 5), (4, 4), (5, 5)$.
 
@@ -109,6 +1076,10 @@ undergrad:
         intercept breaks at least one of them.
   homework:
     - title: "Predicting from a fitted line"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [least-squares, prediction, extrapolation]
       problem: |
         A simple linear regression with unknown intercept and slope is fitted by
         least squares to the following data:
@@ -123,6 +1094,7 @@ undergrad:
         - "$17.1$"
         - "$22.8$"
         - "$11.4$"
+      correct: [B]
       hint: "Compute $\\bar x$, $\\bar y$, $S_{xx}$, and $S_{xy}$ before anything else."
       answer: |
         B. The line is $\hat y = 5.7 + 1.9x$, so $\hat y(6) = 17.1$.
@@ -145,6 +1117,10 @@ undergrad:
         so it leans on the straight-line assumption more than any fitted value
         does.
     - title: "Reading means, correlation, and predictions off two lines"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [regression-lines, correlation, prediction]
       problem: |
         Based on $n = 8$ observations, the least squares regression line of $y$
         on $x$ is $x + 2y = 16$, and the regression line of $x$ on $y$ is
@@ -154,6 +1130,7 @@ undergrad:
         - "$\\sum_{i=1}^8 x_i = 32$."
         - "$S_{yy}/S_{xx} = 1.44$."
         - "The least squares prediction of $x$ for an observation with $y = 10$ is $1.12$."
+      correct: [A, B, D]
       hint: "Solve the two lines together for the means, and multiply the two slopes to get $r^2$."
       answer: |
         A, B, and D.
@@ -180,6 +1157,10 @@ undergrad:
         The two lines answer two different questions, and each prediction has
         to use the line that minimises errors in the variable being predicted.
     - title: "Least squares through the origin"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [no-intercept, residuals, linear-estimator]
       problem: |
         A spring is loaded with weights $x_i$ of 1, 2, 3, and 4 kg, and its
         extension $y_i$ is 3, 5, 10, and 12 mm. Physics says the line passes
@@ -219,6 +1200,10 @@ undergrad:
         $\hat y = -0.5 + 3.2x$ has an intercept close enough to zero that the
         claim looks reasonable.
     - title: "Variance and covariance of the intercept and slope"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [slope-variance, intercept-variance, covariance]
       problem: |
         In the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with independent
         errors of mean 0 and variance $\sigma^2$, write
@@ -260,6 +1245,10 @@ undergrad:
         line through $(\bar x, \bar y)$. Centring $x$ at its mean makes the
         covariance zero.
     - title: "Predicting the midterm from the final"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [regression-to-mean, regression-lines]
       problem: |
         In a large class, midterm scores have mean 60 and standard deviation 10,
         final scores have mean 65 and standard deviation 12, and the correlation
@@ -272,6 +1261,7 @@ undergrad:
         - "$65$"
         - "$70$"
         - "$77$"
+      correct: [B]
       hint: "Work in $z$-scores: the prediction multiplies the $z$-score of the predictor by $r$."
       answer: |
         B. The predicted midterm is 65.
@@ -293,9 +1283,719 @@ undergrad:
         students are predicted to do less well on the final, and top final
         students are predicted to have done less well on the midterm, with no
         contradiction, because $|r| < 1$.
+  practice:
+    - title: "Variance of the slope estimator for a given design"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [slope-variance, design]
+      problem: |
+        In the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, $i = 1, \dots, 4$,
+        the errors are uncorrelated with mean 0 and variance $\sigma^2 = 5$. The
+        design points are $x = 1, 3, 5, 7$. What is
+        $\operatorname{Var}(\hat\beta_1)$ for the least squares slope?
+      choices:
+        - '$0.25$'
+        - '$5/84$'
+        - '$1.25$'
+        - '$0.5$'
+      correct: [A]
+      answer: |
+        A. $S_{xx} = 20$, so $\operatorname{Var}(\hat\beta_1) = 5/20 = 0.25$.
+      solution: |
+        **Formula.** $\operatorname{Var}(\hat\beta_1) = \sigma^2/S_{xx}$, which
+        needs only uncorrelated errors with common variance.
+
+        **Sum.** $\bar x = 4$, the deviations are $-3, -1, 1, 3$, and
+        $S_{xx} = 9 + 1 + 1 + 9 = 20$.
+
+        **Answer.** $\operatorname{Var}(\hat\beta_1) = 5/20 = 0.25$.
+
+        The distractors are the usual slips. $5/84$ uses the uncentred
+        $\sum x_i^2 = 84$, which is the variance for a line through the origin.
+        $1.25 = \sigma^2/n$ is the variance of $\bar Y$. $0.5$ is the standard
+        error $\sqrt{0.25}$, not the variance.
+    - title: "Unbiased estimate of the error variance from summary sums"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [error-variance, summary-sums, least-squares]
+      problem: |
+        For $n = 15$ observations from the model
+        $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with uncorrelated errors of
+        mean 0 and variance $\sigma^2$, you have $\sum x_i = 45$,
+        $\sum y_i = 90$, $\sum x_i^2 = 165$, $\sum y_i^2 = 606$, and
+        $\sum x_iy_i = 306$. Find the unbiased estimate $\hat\sigma^2$ of
+        $\sigma^2$, to three decimal places.
+      numeric:
+        value: 1.754
+        tolerance: 0.0005
+      hint: 'Use $\text{RSS} = S_{yy} - \hat\beta_1S_{xy}$, so you never need the individual residuals.'
+      answer: |
+        $\hat\beta_1 = 1.2$, $\text{RSS} = 22.8$, and $\hat\sigma^2 = 22.8/13 \approx 1.754$.
+      solution: |
+        **Corrected sums.**
+
+        $$S_{xx} = 165 - \frac{45^2}{15} = 30, \qquad S_{xy} = 306 - \frac{45 \times 90}{15} = 36, \qquad S_{yy} = 606 - \frac{90^2}{15} = 66$$
+
+        **Slope.** $\hat\beta_1 = 36/30 = 1.2$.
+
+        **Residual sum of squares.** Expanding
+        $\sum \big((y_i - \bar y) - \hat\beta_1(x_i - \bar x)\big)^2$ gives
+        $S_{yy} - 2\hat\beta_1S_{xy} + \hat\beta_1^2S_{xx} = S_{yy} - \hat\beta_1S_{xy}$,
+        because $\hat\beta_1S_{xx} = S_{xy}$. So
+        $\text{RSS} = 66 - 1.2 \times 36 = 22.8$.
+
+        **Estimate.** $\hat\sigma^2 = \text{RSS}/(n - 2) = 22.8/13 \approx 1.754$.
+
+        Dividing by $n = 15$ instead gives 1.52, which is biased downwards:
+        the fitted line has already used two degrees of freedom to get close
+        to the data.
+    - title: "What survives when the error variance is not constant"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [assumptions, heteroscedasticity, gauss-markov]
+      problem: |
+        In $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, the errors are
+        independent with mean 0, but $\operatorname{Var}(\varepsilon_i) = \sigma_i^2$
+        varies with $i$. Let $\hat\beta_1 = S_{xY}/S_{xx}$ be the ordinary least
+        squares slope and $e_i$ the residuals. Which statements are true?
+        Select all that apply.
+      choices:
+        - '$\hat\beta_1$ is unbiased for $\beta_1$.'
+        - '$\operatorname{Var}(\hat\beta_1) = \bar\sigma^2/S_{xx}$, where $\bar\sigma^2$ is the average of the $\sigma_i^2$.'
+        - 'The residuals satisfy $\sum_i e_i = 0$.'
+        - '$\hat\beta_1$ has the smallest variance among all linear unbiased estimators of $\beta_1$.'
+      correct: [A, C]
+      hint: 'Separate the facts that come from algebra, from expectation, and from the variance assumption.'
+      answer: |
+        A and C.
+      solution: |
+        Write $\hat\beta_1 = \sum_i c_iY_i$ with $c_i = (x_i - \bar x)/S_{xx}$.
+
+        **A.** $\mathbb{E}[\hat\beta_1] = \sum_i c_i(\beta_0 + \beta_1x_i) = \beta_1$
+        uses only $\mathbb{E}[\varepsilon_i] = 0$. True.
+
+        **B.** By independence,
+        $\operatorname{Var}(\hat\beta_1) = \sum_i c_i^2\sigma_i^2 = \sum_i (x_i - \bar x)^2\sigma_i^2/S_{xx}^2$.
+        This is a weighted average of the $\sigma_i^2$, with weights
+        $(x_i - \bar x)^2$, divided by $S_{xx}$. It equals $\bar\sigma^2/S_{xx}$
+        only in special cases. With $x = 0, 1, 2$ and $\sigma_i^2 = 1, 1, 4$, it
+        is $5/4$, while $\bar\sigma^2/S_{xx} = 1$. False.
+
+        **C.** $\sum_i e_i = 0$ is the first normal equation. It is algebra
+        about the fitted line and holds for any data. True.
+
+        **D.** The minimum-variance linear unbiased estimator weights each
+        observation by $1/\sigma_i^2$, and ordinary least squares does not.
+        False, unless the $\sigma_i^2$ happen to be equal.
+    - title: "The slope estimator as a weighted sum of the responses"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [least-squares, linear-estimator]
+      problem: |
+        For data $(x_i, y_i)$, $i = 1, \dots, n$, with not all $x_i$ equal, let
+        $c_i = (x_i - \bar x)/S_{xx}$.
+
+        1. Prove that $S_{xy} = \sum_i (x_i - \bar x)y_i$, and hence that
+           $\hat\beta_1 = \sum_i c_iy_i$.
+        2. Prove that $\sum_i c_i = 0$, $\sum_i c_ix_i = 1$, and
+           $\sum_i c_i^2 = 1/S_{xx}$.
+      hint: 'Every one of these uses $\sum_i (x_i - \bar x) = 0$.'
+      answer: |
+        Expanding $S_{xy}$ and using $\sum (x_i - \bar x) = 0$ removes the $\bar y$ term, so $\hat\beta_1 = \sum c_iy_i$. The three weight identities follow from the same fact and the definition of $S_{xx}$.
+      solution: |
+        **Part 1.** Expand the product:
+
+        $$S_{xy} = \sum_i (x_i - \bar x)(y_i - \bar y) = \sum_i (x_i - \bar x)y_i - \bar y\sum_i (x_i - \bar x)$$
+
+        The last sum is $\sum x_i - n\bar x = 0$, so
+        $S_{xy} = \sum_i (x_i - \bar x)y_i$. Dividing by $S_{xx}$,
+        $\hat\beta_1 = \sum_i \frac{x_i - \bar x}{S_{xx}}y_i = \sum_i c_iy_i$.
+
+        **Part 2.** $\sum_i c_i = \frac{1}{S_{xx}}\sum_i (x_i - \bar x) = 0$.
+
+        Next, $\sum_i c_ix_i = \frac{1}{S_{xx}}\sum_i (x_i - \bar x)x_i$. By the
+        same argument as in part 1 with $y$ replaced by $x$,
+        $\sum_i (x_i - \bar x)x_i = \sum_i (x_i - \bar x)^2 = S_{xx}$. So
+        $\sum_i c_ix_i = 1$.
+
+        Finally, $\sum_i c_i^2 = \frac{1}{S_{xx}^2}\sum_i (x_i - \bar x)^2 = \frac{S_{xx}}{S_{xx}^2} = \frac{1}{S_{xx}}$.
+
+        These three identities give, in one line each, unbiasedness
+        ($\beta_0\sum c_i + \beta_1\sum c_ix_i = \beta_1$) and the variance
+        $\sigma^2\sum c_i^2 = \sigma^2/S_{xx}$.
+    - title: "Find the error: the coach who shouts at the worst golfers"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [regression-to-mean, prediction]
+      problem: |
+        In a golf academy, scores on two rounds each have mean 72 and standard
+        deviation 4, with correlation $r = 0.4$ between rounds. (Lower is
+        better.) After round 1, the coach shouts at the ten players who
+        averaged 80. In round 2 those players average 75. The coach concludes
+        that shouting improved them by 5 strokes.
+
+        Use the regression of round 2 on round 1 to assess the claim.
+      hint: 'Predict round 2 for a round-1 score of 80 with $\hat z_2 = r z_1$.'
+      answer: |
+        The regression predicts $72 + 0.4 \times 8 = 75.2$ for players who scored 80, with no intervention at all. The observed 75 is what regression to the mean produces, so the data give no evidence that shouting helped.
+      solution: |
+        **Standardise.** A round-1 score of 80 is $z_1 = (80 - 72)/4 = 2$.
+
+        **Predict.** In standard units the fitted line is $\hat z_2 = r z_1$,
+        which follows from $\hat\beta_1 = r s_y/s_x$ and the line passing
+        through the means. So $\hat z_2 = 0.4 \times 2 = 0.8$, which is
+        $72 + 0.8 \times 4 = 75.2$ strokes.
+
+        **Compare.** The players averaged 75, within a fraction of a stroke of
+        what the line predicts for anyone who scored 80 in round 1. A round of
+        80 is partly bad form and partly bad luck, and the luck does not carry
+        over. The drop of about 5 strokes is the model's prediction, not an
+        effect of the shouting.
+
+        **What would show an effect.** A control group: ten players who also
+        scored about 80 but were left alone. If they also average about 75,
+        shouting did nothing. If the coach had praised the ten best players,
+        who shot about 64, the line predicts $72 - 3.2 = 68.8$ for them, and he
+        would have concluded that praise makes players worse.
+    - title: "R² from the analysis of variance quantities"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [r-squared, variance-partition, error-variance]
+      problem: |
+        A simple linear regression on $n = 20$ observations has regression sum
+        of squares $\text{SSR} = 180$ and unbiased error variance estimate
+        $\hat\sigma^2 = 5$. Find $R^2$, to three decimal places.
+      numeric:
+        value: 0.667
+        tolerance: 0.0005
+      answer: |
+        $\text{SSE} = 18 \times 5 = 90$ and $\text{SST} = 270$, so $R^2 = 180/270 \approx 0.667$.
+      solution: |
+        **Residual sum of squares.** $\hat\sigma^2 = \text{SSE}/(n - 2)$, so
+        $\text{SSE} = 18 \times 5 = 90$.
+
+        **Total.** $\text{SST} = \text{SSR} + \text{SSE} = 180 + 90 = 270$.
+
+        **R².** $R^2 = \text{SSR}/\text{SST} = 180/270 = 2/3 \approx 0.667$.
+
+        The common slip is $\text{SSE} = 20 \times 5 = 100$, dividing by $n$
+        instead of $n - 2$, which gives $R^2 = 180/280 \approx 0.643$.
+    - title: "Slope after converting both variables to other units"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [units, slope-intercept, r-squared]
+      problem: |
+        A least squares slope of temperature $y$ (°C) on depth $x$ (cm) is
+        $0.05$ °C per cm. Every temperature is converted to °F by
+        $y' = 32 + 1.8y$, and every depth to metres by $x' = x/100$. What is the
+        least squares slope of $y'$ on $x'$?
+      choices:
+        - '$9$'
+        - '$0.0009$'
+        - '$0.09$'
+        - '$41$'
+      correct: [A]
+      hint: 'Track how $S_{x''y''}$ and $S_{x''x''}$ scale; the shift by 32 disappears from every deviation.'
+      answer: |
+        A. The slope scales by $1.8 \times 100$, giving $0.05 \times 180 = 9$ °F per metre.
+      solution: |
+        **Scaling.** Deviations ignore shifts, so $y'_i - \bar y' = 1.8(y_i - \bar y)$
+        and $x'_i - \bar x' = (x_i - \bar x)/100$. Then
+        $S_{x'y'} = 1.8S_{xy}/100$ and $S_{x'x'} = S_{xx}/100^2$.
+
+        **Slope.** $\hat\beta'_1 = \frac{1.8S_{xy}/100}{S_{xx}/10^4} = 180\,\hat\beta_1 = 180 \times 0.05 = 9$.
+
+        **Distractors.** $0.0009 = 0.05 \times 1.8/100$ divides by 100 where it
+        should multiply: a metre is 100 cm, so the change per metre is 100
+        times the change per cm. $0.09$ forgets the change of depth units.
+        $41 = 32 + 9$ adds the shift, which moves the intercept but not the
+        slope.
+
+        $R^2$ is the same in both units, since it is the squared correlation,
+        and correlation ignores positive rescaling and shifts.
+    - title: "Choosing where to measure to estimate a slope"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [design, slope-variance, assumptions]
+      problem: |
+        You may take $n = 4$ measurements at any $x$ values in $[0, 10]$, from
+        the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with uncorrelated
+        errors of variance $\sigma^2$.
+
+        1. Prove that $S_{xx} \le 100$ for every choice of design points, and
+           find the design that achieves it.
+        2. Compare $\operatorname{Var}(\hat\beta_1)$ for that design with the
+           equally spaced design $x = 0, 10/3, 20/3, 10$.
+        3. Give one reason not to use the optimal design in practice.
+      hint: 'The mean $\bar x$ minimises $\sum (x_i - c)^2$ over $c$; compare with $c = 5$.'
+      answer: |
+        $S_{xx} \le \sum (x_i - 5)^2 \le 4 \times 25 = 100$, with equality for two points at 0 and two at 10, giving $\operatorname{Var}(\hat\beta_1) = \sigma^2/100$. Equal spacing gives $S_{xx} = 500/9$ and variance $0.018\sigma^2$, 1.8 times larger. The optimal design cannot detect curvature, because it has only two distinct $x$ values.
+      solution: |
+        **Bound.** For any constant $c$,
+        $\sum_i (x_i - c)^2 = S_{xx} + n(\bar x - c)^2 \ge S_{xx}$. Take $c = 5$.
+        Every $x_i \in [0, 10]$ has $(x_i - 5)^2 \le 25$, so
+        $S_{xx} \le \sum_i (x_i - 5)^2 \le 4 \times 25 = 100$.
+
+        **Equality.** Both inequalities are tight exactly when $\bar x = 5$ and
+        every $|x_i - 5| = 5$, so every point sits at 0 or 10, with equal
+        numbers at each end: $x = 0, 0, 10, 10$. Then
+        $\operatorname{Var}(\hat\beta_1) = \sigma^2/100$.
+
+        **Equal spacing.** $\bar x = 5$ and the deviations are
+        $\pm 5, \pm 5/3$, so $S_{xx} = 2(25 + 25/9) = 500/9 \approx 55.6$ and
+        $\operatorname{Var}(\hat\beta_1) = 9\sigma^2/500 = 0.018\sigma^2$. That
+        is 1.8 times the optimal variance.
+
+        **The catch.** With data at only two $x$ values, any curve through the
+        two group means fits exactly as well as the line. You cannot check the
+        linearity assumption at all, and if the truth curves, the slope
+        estimate is precise about the wrong thing. Spending a point or two in
+        the middle buys a check of the model at a modest cost in variance.
+    - title: "The expected residual sum of squares is (n − 2)σ²"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [error-variance, residuals, unbiasedness]
+      problem: |
+        In $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, $i = 1, \dots, n$, with
+        uncorrelated errors of mean 0 and variance $\sigma^2$ and not all $x_i$
+        equal, prove that $\mathbb{E}[\text{RSS}] = (n - 2)\sigma^2$.
+      hint: 'Show $\text{RSS} = S_{YY} - \hat\beta_1^2S_{xx}$, then find $\mathbb{E}[S_{YY}]$ and $\mathbb{E}[\hat\beta_1^2]$ separately.'
+      answer: |
+        $\text{RSS} = S_{YY} - \hat\beta_1^2S_{xx}$, with $\mathbb{E}[S_{YY}] = (n - 1)\sigma^2 + \beta_1^2S_{xx}$ and $\mathbb{E}[\hat\beta_1^2] = \sigma^2/S_{xx} + \beta_1^2$. Subtracting gives $(n - 2)\sigma^2$.
+      solution: |
+        **Step 1: a formula for RSS.** Since $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$,
+        each residual is $e_i = (Y_i - \bar Y) - \hat\beta_1(x_i - \bar x)$.
+        Squaring and summing,
+
+        $$\text{RSS} = S_{YY} - 2\hat\beta_1S_{xY} + \hat\beta_1^2S_{xx} = S_{YY} - \hat\beta_1^2S_{xx}$$
+
+        using $S_{xY} = \hat\beta_1S_{xx}$.
+
+        **Step 2: the mean of $S_{YY}$.** Write
+        $Y_i - \bar Y = \beta_1(x_i - \bar x) + (\varepsilon_i - \bar\varepsilon)$.
+        Then
+
+        $$S_{YY} = \beta_1^2S_{xx} + 2\beta_1\sum_i (x_i - \bar x)(\varepsilon_i - \bar\varepsilon) + \sum_i (\varepsilon_i - \bar\varepsilon)^2$$
+
+        The middle term has mean 0. For the last term,
+        $\sum_i (\varepsilon_i - \bar\varepsilon)^2 = \sum_i \varepsilon_i^2 - n\bar\varepsilon^2$,
+        with mean $n\sigma^2 - n \cdot \sigma^2/n = (n - 1)\sigma^2$, because
+        uncorrelated errors give $\operatorname{Var}(\bar\varepsilon) = \sigma^2/n$.
+        So $\mathbb{E}[S_{YY}] = \beta_1^2S_{xx} + (n - 1)\sigma^2$.
+
+        **Step 3: the mean of $\hat\beta_1^2$.**
+        $\mathbb{E}[\hat\beta_1^2] = \operatorname{Var}(\hat\beta_1) + (\mathbb{E}[\hat\beta_1])^2 = \sigma^2/S_{xx} + \beta_1^2$.
+
+        **Step 4: combine.**
+
+        $$\mathbb{E}[\text{RSS}] = \beta_1^2S_{xx} + (n - 1)\sigma^2 - S_{xx}\left(\frac{\sigma^2}{S_{xx}} + \beta_1^2\right) = (n - 2)\sigma^2$$
+
+        The proof needs only uncorrelated, equal-variance, mean-zero errors,
+        not normality. The two lost degrees of freedom appear as the
+        $\sigma^2$ subtracted in step 2, for estimating the mean, and the one
+        subtracted in step 4, for estimating the slope.
+    - title: "How many equally spaced points pin the slope down"
+      type: nat
+      difficulty: 3
+      style: cmi
+      topics: [design, slope-variance]
+      problem: |
+        Measurements are taken at $x = 1, 2, \dots, n$ from the model
+        $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with uncorrelated errors of
+        variance $\sigma^2$. Find the smallest $n$ for which
+        $\operatorname{Var}(\hat\beta_1) \le 0.001\sigma^2$.
+      numeric:
+        value: 23
+        tolerance: 0
+      hint: 'For $x = 1, \dots, n$, $S_{xx} = n(n^2 - 1)/12$.'
+      answer: |
+        The condition is $n(n^2 - 1) \ge 12000$. It fails at $n = 22$ ($10626$) and holds at $n = 23$ ($12144$), so $n = 23$.
+      solution: |
+        **Sum of squares.** For $x = 1, \dots, n$, $\bar x = (n + 1)/2$ and
+        $\sum x_i^2 = n(n + 1)(2n + 1)/6$, so
+
+        $$S_{xx} = \frac{n(n + 1)(2n + 1)}{6} - \frac{n(n + 1)^2}{4} = \frac{n(n + 1)(n - 1)}{12} = \frac{n(n^2 - 1)}{12}$$
+
+        **Condition.** $\sigma^2/S_{xx} \le 0.001\sigma^2$ means
+        $S_{xx} \ge 1000$, so $n(n^2 - 1) \ge 12000$.
+
+        **Search.** $n(n^2 - 1)$ increases with $n$. At $n = 22$ it is
+        $22 \times 483 = 10626$, too small. At $n = 23$ it is
+        $23 \times 528 = 12144$, enough. So $n = 23$.
+
+        Because $S_{xx}$ grows like $n^3/12$ on an expanding grid, the variance
+        falls like $1/n^3$, much faster than the $1/n$ you might expect. The
+        speed comes from spreading the design, not from the number of points
+        alone: 23 points crowded into $[1, 2]$ would do far worse.
+    - title: "The reverse slope from one slope and R²"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [regression-coefficients, r-squared]
+      problem: |
+        The least squares slope of $Y$ on $X$ is 0.5 and $R^2 = 0.25$. What is
+        the least squares slope of $X$ on $Y$?
+      choices:
+        - '$0.5$'
+        - '$2$'
+        - '$0.125$'
+        - '$0.25$'
+      correct: [A]
+      hint: 'The product of the two slopes is $r^2$, which equals $R^2$.'
+      answer: |
+        A. $b_{xy} = r^2/b_{yx} = 0.25/0.5 = 0.5$.
+      solution: |
+        **Product rule.** $b_{yx}b_{xy} = \frac{S_{xy}}{S_{xx}}\cdot\frac{S_{xy}}{S_{yy}} = r^2$,
+        and in simple regression $R^2 = r^2$.
+
+        **Answer.** $b_{xy} = 0.25/0.5 = 0.5$.
+
+        The two slopes happen to be equal here, which means $s_x = s_y$, since
+        $b_{yx}/b_{xy} = s_y^2/s_x^2$. The distractors: $2 = 1/0.5$ inverts the
+        first line, which is the classic error. $0.125 = 0.25 \times 0.5$
+        multiplies where it should divide. $0.25$ is $R^2$ itself.
+    - title: "Fitting a calibration line and its standard error"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [least-squares, residuals, error-variance, standard-error]
+      problem: |
+        A sensor is calibrated against six known concentrations $x$ (mg/L),
+        with readings $y$ (mV).
+
+        | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|---|
+        | $y$ | 2.3 | 2.9 | 5.3 | 6.7 | 7.6 | 9.7 |
+
+        1. Fit the least squares line.
+        2. Find the residuals, and check both normal equations.
+        3. Find $\hat\sigma^2$ and the standard error of $\hat\beta_1$.
+        4. Find $R^2$.
+      hint: 'With $\bar x = 2.5$, compute $S_{xy}$ as $\sum (x_i - \bar x)y_i$.'
+      answer: |
+        $\hat y = 2 + 1.5x$. The residuals are $0.3, -0.6, 0.3, 0.2, -0.4, 0.2$, which satisfy $\sum e_i = 0$ and $\sum x_ie_i = 0$. $\text{RSS} = 0.78$, $\hat\sigma^2 = 0.195$, $\operatorname{SE}(\hat\beta_1) \approx 0.106$, and $R^2 \approx 0.981$.
+      solution: |
+        **Line.** $\bar x = 2.5$ and $\bar y = 34.5/6 = 5.75$. The deviations
+        of $x$ are $\pm 0.5, \pm 1.5, \pm 2.5$, so $S_{xx} = 17.5$, and
+
+        $$S_{xy} = \sum (x_i - \bar x)y_i = -5.75 - 4.35 - 2.65 + 3.35 + 11.4 + 24.25 = 26.25$$
+
+        So $\hat\beta_1 = 26.25/17.5 = 1.5$ and
+        $\hat\beta_0 = 5.75 - 1.5 \times 2.5 = 2$.
+
+        **Residuals.** The fitted values are 2, 3.5, 5, 6.5, 8, and 9.5, so the
+        residuals are $0.3, -0.6, 0.3, 0.2, -0.4, 0.2$. Their sum is 0, and
+        $\sum x_ie_i = 0 - 0.6 + 0.6 + 0.6 - 1.6 + 1.0 = 0$.
+
+        **Error variance.** $\text{RSS} = 0.09 + 0.36 + 0.09 + 0.04 + 0.16 + 0.04 = 0.78$,
+        so $\hat\sigma^2 = 0.78/4 = 0.195$ and
+        $\operatorname{SE}(\hat\beta_1) = \sqrt{0.195/17.5} \approx 0.106$.
+
+        **R².** $\text{SSR} = \hat\beta_1S_{xy} = 1.5 \times 26.25 = 39.375$, and
+        $\text{SST} = 39.375 + 0.78 = 40.155$, so $R^2 \approx 0.981$.
+
+        The slope is about 14 standard errors from zero, so the sensor
+        responds to concentration with little doubt, and each mg/L adds about
+        1.5 mV to the reading.
+    - title: "Adding a point at the centroid"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [least-squares, error-variance, r-squared]
+      problem: |
+        A least squares line is fitted to $n \ge 3$ points, with not all $x_i$
+        equal and residual sum of squares $\text{RSS} > 0$. A further point is
+        added at exactly $(\bar x, \bar y)$, the mean of the original data, and
+        the line is refitted to all $n + 1$ points. Which statements are true?
+        Select all that apply.
+      choices:
+        - 'The fitted slope is unchanged.'
+        - 'The residual sum of squares is unchanged.'
+        - 'The unbiased estimate $\hat\sigma^2$ is unchanged.'
+        - '$R^2$ is unchanged.'
+      correct: [A, B, D]
+      hint: 'The added point has zero deviation from the means in both coordinates.'
+      answer: |
+        A, B, and D. The estimate $\hat\sigma^2$ falls from $\text{RSS}/(n - 2)$ to $\text{RSS}/(n - 1)$.
+      solution: |
+        **The means stay put.** Adding a point equal to the mean leaves both
+        means unchanged. Its deviations are $0$ and $0$, so it adds nothing
+        to $S_{xx}$, $S_{xy}$, or $S_{yy}$.
+
+        **A.** $\hat\beta_1 = S_{xy}/S_{xx}$ is unchanged, and so is
+        $\hat\beta_0 = \bar y - \hat\beta_1\bar x$. True.
+
+        **B.** The line is the same, so the old residuals are unchanged, and
+        the added point lies on the line, since every least squares line
+        passes through $(\bar x, \bar y)$. Its residual is 0. True.
+
+        **C.** $\hat\sigma^2$ goes from $\text{RSS}/(n - 2)$ to
+        $\text{RSS}/(n - 1)$, which is smaller because $\text{RSS} > 0$. False.
+
+        **D.** $R^2 = S_{xy}^2/(S_{xx}S_{yy})$ is built from unchanged sums.
+        True.
+
+        This is why an estimated error variance can be gamed: padding data
+        with points on the line makes the model look more precise without
+        adding any information about the slope.
+    - title: "Counterexamples: R² does not measure whether a line is right"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [r-squared, residuals, assumptions]
+      problem: |
+        Give a counterexample to each claim, with the computation.
+
+        1. "If $R^2$ is close to 1, the relationship is linear."
+        2. "If $R^2 = 0$, $y$ does not depend on $x$."
+      hint: 'Try $y = x^2$ on $x = 1, \dots, 10$, and then a parabola symmetric about $\bar x$.'
+      answer: |
+        For $y = x^2$ on $x = 1, \dots, 10$, $R^2 = 605/637 \approx 0.950$, yet $y$ is an exact curve, and the residuals form a U shape. For $y = (x - 5.5)^2$ on the same $x$, $S_{xy} = 0$ and $R^2 = 0$, although $y$ is an exact function of $x$.
+      solution: |
+        **Claim 1.** Take $x_i = i$ and $y_i = i^2$ for $i = 1, \dots, 10$.
+        Then $\bar x = 5.5$, $S_{xx} = 82.5$, $\bar y = 38.5$,
+        and $S_{xy} = \sum (x_i - \bar x)y_i = 907.5$. Since
+        $\sum y_i^2 = \sum i^4 = 25333$,
+        $S_{yy} = 25333 - 10 \times 38.5^2 = 10510.5$. Therefore
+
+        $$R^2 = \frac{907.5^2}{82.5 \times 10510.5} = \frac{605}{637} \approx 0.950$$
+
+        The fitted line is $\hat y = -22 + 11x$, and the residuals are
+        $12, 4, -2, -6, -8, -8, -6, -2, 4, 12$: positive at both ends and
+        negative in the middle. The relationship is a parabola with no noise
+        at all. A high $R^2$ says a line captures much of the variation, not
+        that a line is the right shape.
+
+        **Claim 2.** Take $y_i = (x_i - 5.5)^2$ on the same $x$. The
+        deviations $x_i - 5.5$ are symmetric about 0 and $y_i$ is the same for
+        $x_i - 5.5$ and $-(x_i - 5.5)$, so the terms of
+        $S_{xy} = \sum (x_i - 5.5)y_i$ cancel in pairs and $S_{xy} = 0$. Then
+        $\hat\beta_1 = 0$ and $R^2 = 0$, while $y$ is an exact function of $x$.
+
+        $R^2$ measures linear association only. The residual plot, not $R^2$,
+        is what tells you whether the straight-line model is adequate.
+    - title: "Correlation between the response and the fitted values"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [r-squared, correlation, fitted-values]
+      problem: |
+        A least squares line of $y$ on $x$ is fitted, and the sample correlation
+        between $x$ and $y$ is $r = -0.8$. What is the sample correlation
+        between $y$ and the fitted values $\hat y$?
+      choices:
+        - '$0.8$'
+        - '$-0.8$'
+        - '$0.64$'
+        - '$-0.64$'
+      correct: [A]
+      hint: 'The fitted values are a linear function of $x$ with the slope $\hat\beta_1$.'
+      answer: |
+        A. $\hat y = \hat\beta_0 + \hat\beta_1x$ with $\hat\beta_1 < 0$, so $\operatorname{corr}(y, \hat y) = -\operatorname{corr}(y, x) = 0.8$.
+      solution: |
+        **Linear function.** $\hat y_i = \hat\beta_0 + \hat\beta_1x_i$.
+        Correlation is unchanged by adding a constant and by multiplying by a
+        positive constant, and it changes sign when you multiply by a negative
+        one. Here $\hat\beta_1$ has the sign of $r$, which is negative.
+
+        **Answer.** $\operatorname{corr}(y, \hat y) = -\operatorname{corr}(y, x) = 0.8$.
+        In general $\operatorname{corr}(y, \hat y) = |r|$, and its square is
+        $R^2 = 0.64$.
+
+        $-0.8$ forgets that the negative slope flips the sign. $0.64$ is $R^2$,
+        the square of the answer. The fact that $\operatorname{corr}(y, \hat y)^2 = R^2$
+        is the version of $R^2$ that carries over to many predictors, where
+        there is no single $r$ to square.
+    - title: "Variance of the fitted mean at a chosen x"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [fitted-values, slope-variance, prediction]
+      problem: |
+        In $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$, $i = 1, \dots, 10$, the
+        errors are uncorrelated with variance $\sigma^2 = 2$, $\bar x = 5$, and
+        $S_{xx} = 40$. Find $\operatorname{Var}(\hat\beta_0 + 9\hat\beta_1)$, the
+        variance of the fitted mean response at $x = 9$, to two decimal places.
+      numeric:
+        value: 1.00
+        tolerance: 0.005
+      hint: 'Write $\hat\beta_0 + 9\hat\beta_1 = \bar Y + (9 - \bar x)\hat\beta_1$, and use $\operatorname{Cov}(\bar Y, \hat\beta_1) = 0$.'
+      answer: |
+        $\operatorname{Var} = \sigma^2\left(\frac{1}{n} + \frac{(9 - \bar x)^2}{S_{xx}}\right) = 2(0.1 + 0.4) = 1.00$.
+      solution: |
+        **Rewrite.** $\hat\beta_0 = \bar Y - \hat\beta_1\bar x$, so the fitted
+        mean at $x_0$ is $\bar Y + (x_0 - \bar x)\hat\beta_1$.
+
+        **Uncorrelated pieces.** $\bar Y = \sum_i Y_i/n$ and
+        $\hat\beta_1 = \sum_i c_iY_i$, so
+        $\operatorname{Cov}(\bar Y, \hat\beta_1) = \frac{\sigma^2}{n}\sum_i c_i = 0$.
+
+        **Variance.**
+
+        $$\operatorname{Var}\big(\bar Y + (x_0 - \bar x)\hat\beta_1\big) = \frac{\sigma^2}{n} + (x_0 - \bar x)^2\frac{\sigma^2}{S_{xx}} = 2\left(\frac{1}{10} + \frac{16}{40}\right) = 1.00$$
+
+        The variance is smallest at $x_0 = \bar x$ and grows with the square of
+        the distance from it. That is the precise version of the school tier's
+        warning about extrapolation: a line fitted on a range is least sure of
+        itself at the edges and beyond.
+    - title: "Matching failed assumptions to what you see"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [assumptions, residuals]
+      problem: |
+        For each situation, name the assumption of the simple linear regression
+        model that fails, and say what it does to $\hat\beta_1$ or to its
+        reported standard error.
+
+        1. Daily sales are regressed on daily temperature for 200 consecutive
+           days, and each day's residual resembles the previous day's.
+        2. A plot of residuals against $x$ fans out: small spread at small $x$,
+           large spread at large $x$.
+        3. The predictor is a self-reported weekly exercise time that people
+           recall roughly.
+        4. Residuals plotted against $x$ form an arch.
+      hint: 'The chapter lists linearity, independence, constant variance, and exact $x$.'
+      answer: |
+        1 breaks independence, and the usual standard error is then usually too small. 2 breaks constant variance: the slope stays unbiased but loses efficiency, and $\sigma^2/S_{xx}$ is the wrong variance. 3 breaks exact measurement of $x$, which biases the slope towards zero. 4 breaks linearity, so the line misrepresents the mean at different $x$.
+      solution: |
+        **1. Independence.** Neighbouring days share weather, promotions, and
+        habits, so the errors are correlated. The derivation of
+        $\operatorname{Var}(\hat\beta_1) = \sigma^2/S_{xx}$ assumed independent
+        errors, and with positively correlated errors in time-ordered data
+        the true standard error is typically larger than the formula reports.
+
+        **2. Constant variance.** The spread of the errors grows with $x$.
+        $\hat\beta_1$ is still unbiased, because unbiasedness used only
+        $\mathbb{E}[\varepsilon_i] = 0$, but the formula $\sigma^2/S_{xx}$ no
+        longer gives its variance, and it is no longer the most precise linear
+        unbiased estimator.
+
+        **3. $x$ measured without error.** Noise in the predictor stretches the
+        $x$ values horizontally, which flattens the fitted line. The slope is
+        biased towards zero, and more data do not remove the bias.
+
+        **4. Linearity.** An arch means the mean of $Y$ curves in $x$. The line
+        overpredicts at both ends and underpredicts in the middle, so the slope
+        describes an average tilt rather than a constant rate.
+    - title: "Intercept estimate from the normal equations"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [least-squares, summary-sums, normal-equations]
+      problem: |
+        For $n = 16$ observations, $\sum x_i = 64$, $\sum y_i = 48$,
+        $\sum x_i^2 = 320$, and $\sum x_iy_i = 208$. Find the least squares
+        estimate $\hat\beta_0$ of the intercept.
+      numeric:
+        value: 2
+        tolerance: 0.005
+      hint: 'Solve the two normal equations, or use $\hat\beta_1 = S_{xy}/S_{xx}$ and $\hat\beta_0 = \bar y - \hat\beta_1\bar x$.'
+      answer: |
+        $\hat\beta_1 = 16/64 = 0.25$ and $\hat\beta_0 = 3 - 0.25 \times 4 = 2$.
+      solution: |
+        **Normal equations.** They are
+
+        $$48 = 16\beta_0 + 64\beta_1, \qquad 208 = 64\beta_0 + 320\beta_1$$
+
+        Multiply the first by 4 and subtract it from the second:
+        $208 - 192 = (320 - 256)\beta_1$, so $\beta_1 = 16/64 = 0.25$.
+
+        **Intercept.** From the first equation, $16\beta_0 = 48 - 16 = 32$, so
+        $\hat\beta_0 = 2$.
+
+        **Check.** $S_{xx} = 320 - 64^2/16 = 64$ and
+        $S_{xy} = 208 - 64 \times 48/16 = 16$ give the same slope, and
+        $\hat\beta_0 = \bar y - \hat\beta_1\bar x = 3 - 1 = 2$. Solving the
+        normal equations and using the centred formulas are the same algebra
+        in two layouts.
+    - title: "Residuals are orthogonal to the fitted values"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [normal-equations, variance-partition, residuals]
+      problem: |
+        Fit a least squares line with an intercept to $n$ points with not all
+        $x_i$ equal. Using only the two normal equations
+        $\sum_i e_i = 0$ and $\sum_i x_ie_i = 0$, prove that
+
+        1. $\sum_i e_i(\hat y_i - \bar y) = 0$, and
+        2. $\text{SST} = \text{SSR} + \text{SSE}$.
+      hint: 'Write $\hat y_i - \bar y$ as a linear function of $x_i$.'
+      answer: |
+        $\hat y_i - \bar y = \hat\beta_1(x_i - \bar x)$, so $\sum e_i(\hat y_i - \bar y) = \hat\beta_1\left(\sum x_ie_i - \bar x\sum e_i\right) = 0$. Squaring $y_i - \bar y = (\hat y_i - \bar y) + e_i$ and summing kills the cross term.
+      solution: |
+        **Part 1.** The line passes through $(\bar x, \bar y)$, so
+        $\hat y_i - \bar y = \hat\beta_1(x_i - \bar x)$. Then
+
+        $$\sum_i e_i(\hat y_i - \bar y) = \hat\beta_1\sum_i e_i(x_i - \bar x) = \hat\beta_1\left(\sum_i x_ie_i - \bar x\sum_i e_i\right) = \hat\beta_1(0 - 0) = 0$$
+
+        **Part 2.** Write $y_i - \bar y = (\hat y_i - \bar y) + e_i$, square, and
+        sum:
+
+        $$\sum_i (y_i - \bar y)^2 = \sum_i (\hat y_i - \bar y)^2 + 2\sum_i e_i(\hat y_i - \bar y) + \sum_i e_i^2$$
+
+        The middle term is zero by part 1, which leaves
+        $\text{SST} = \text{SSR} + \text{SSE}$.
+
+        The cross term vanishes because of the normal equations, not because
+        of any assumption about errors. Without an intercept the first normal
+        equation is lost, and the identity with SST centred at $\bar y$ can
+        fail.
+    - title: "Find the error: regression to the mean shrinks the population"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [regression-to-mean, model, error-variance]
+      problem: |
+        Heights of fathers $X$ and sons $Y$ have the same mean $\mu$ and the
+        same variance $s^2$, with correlation $\rho$, $0 < \rho < 1$. Suppose
+        $Y = \mu + \rho(X - \mu) + \varepsilon$, where $\varepsilon$ is
+        uncorrelated with $X$ and has mean 0.
+
+        A student argues: "Each son is predicted to be closer to the mean than
+        his father, so the spread of heights shrinks every generation, and
+        eventually everyone will be the same height."
+
+        Find $\operatorname{Var}(\varepsilon)$ and use it to show where the
+        argument fails.
+      hint: 'Compute $\operatorname{Var}(Y)$ from the model and set it equal to $s^2$.'
+      answer: |
+        $\operatorname{Var}(Y) = \rho^2s^2 + \operatorname{Var}(\varepsilon) = s^2$ forces $\operatorname{Var}(\varepsilon) = (1 - \rho^2)s^2$. The predictions shrink towards the mean, but the scatter around them restores the variance exactly, so the spread does not change.
+      solution: |
+        **Variance of the error.** Since $\varepsilon$ is uncorrelated with $X$,
+
+        $$\operatorname{Var}(Y) = \rho^2\operatorname{Var}(X) + \operatorname{Var}(\varepsilon) = \rho^2s^2 + \operatorname{Var}(\varepsilon)$$
+
+        Setting this equal to $s^2$ gives $\operatorname{Var}(\varepsilon) = (1 - \rho^2)s^2$.
+
+        **The flaw.** The student looks only at the predictions
+        $\mu + \rho(X - \mu)$, whose variance is $\rho^2s^2 < s^2$. The
+        predictions do shrink. But sons are not their predictions: each son
+        also has his own $\varepsilon$, and those deviations add back exactly
+        the variance the shrinkage removed. Some sons of average fathers are
+        very tall and some very short.
+
+        **Reverse check.** The same argument run backwards, predicting fathers
+        from sons, would say the spread shrinks going back in time too. Both
+        conclusions cannot hold, and neither does. Regression to the mean is a
+        statement about conditional means, not about the whole distribution.
 postgrad:
   classwork:
     - title: "The two regression lines, their product, and the angle between them"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [regression-lines, correlation, geometry]
       problem: |
         For paired data with $s_x, s_y > 0$ and sample correlation $r \ne 0$,
         let $b_{yx}$ and $b_{xy}$ be the least squares slopes of $y$ on $x$ and
@@ -338,6 +2038,10 @@ postgrad:
         the $x$ on $y$ line is vertical at $\bar x$: each predicts its own mean
         whatever the other variable does.
     - title: "Leverage in simple linear regression"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [leverage, hat-matrix, residuals]
       problem: |
         In simple linear regression with an intercept, $n \ge 3$, and not all
         $x_i$ equal, the hat matrix has diagonal entries
@@ -381,6 +2085,10 @@ postgrad:
         residual there is evidence of leverage, not of a good fit. This is why
         diagnostics standardise each residual by $\sqrt{1 - h_{ii}}$.
     - title: "Best linear predictor of a curved conditional mean"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [conditional-expectation, best-linear-predictor]
       problem: |
         Let $X \sim \text{Uniform}(0, 1)$ and $Y = X^2 + \varepsilon$, where
         $\varepsilon$ is independent of $X$ with mean 0 and variance $\sigma^2$.
@@ -421,6 +2129,10 @@ postgrad:
         sampling error.
   homework:
     - title: "Gauss-Markov for the slope by Cauchy-Schwarz"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [gauss-markov, blue, cauchy-schwarz]
       problem: |
         In the model $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with
         uncorrelated errors of mean 0 and common variance $\sigma^2$, and not
@@ -466,6 +2178,10 @@ postgrad:
         errors with equal variance, which is the exact scope of the
         Gauss-Markov theorem.
     - title: "Bracketing a slope under measurement error in x"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [measurement-error, attenuation, consistency]
       problem: |
         The true relationship is $Y = \beta X + \varepsilon$ with $\beta > 0$,
         $\operatorname{Var}(X) = \sigma_X^2$, and $\varepsilon$ independent of $X$
@@ -507,6 +2223,10 @@ postgrad:
         regression is inflated by noise in $Y$, so the pair gives honest bounds
         when you cannot say which variable carries the error.
     - title: "Algebraic properties of least squares residuals"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [residuals, hat-matrix, no-intercept]
       problem: |
         Fit $y = \beta_0 + \beta_1x$ by least squares to $n \ge 3$ points with
         not all $x_i$ equal, and write $e_i = y_i - \hat y_i$. Assume the errors
@@ -517,6 +2237,7 @@ postgrad:
         - "$\\sum_i e_iy_i = \\sum_i e_i^2$."
         - "$\\operatorname{Cov}(e_i, e_j) = 0$ for $i \\ne j$."
         - "If you fit $y = \\beta x$ without an intercept, then $\\sum_i e_i = 0$."
+      correct: [A, B]
       answer: |
         A and B.
       solution: |
@@ -546,6 +2267,10 @@ postgrad:
         do not make independent residuals, so patterns in a small sample can be
         induced by the fit itself.
     - title: "Weighted least squares when variance grows with x"
+      type: proof
+      difficulty: 3
+      style: textbook
+      topics: [weighted-least-squares, heteroscedasticity, cauchy-schwarz]
       problem: |
         In the model $Y_i = \beta x_i + \varepsilon_i$ with $x_i > 0$, the
         errors are uncorrelated with mean 0 and
@@ -588,6 +2313,10 @@ postgrad:
         only efficiency, and the loss grows with the spread of the $x_i$,
         because it gives the noisiest observations the most weight.
     - title: "Population regression lines for a density on the unit square"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [correlation, best-linear-predictor, conditional-expectation]
       problem: |
         Let $(X, Y)$ have joint density $f(x, y) = x + y$ for
         $0 < x, y < 1$. What is the correlation $\rho$ between $X$ and $Y$?
@@ -598,6 +2327,7 @@ postgrad:
         - "$-1/144$"
         - "$-1/11$"
         - "$-1/12$"
+      correct: [C]
       hint: "The density is symmetric in $x$ and $y$, so $X$ and $Y$ have the same mean and variance."
       answer: |
         C. $\rho = -1/11$. The best linear predictor is $L(x) = 7/11 - x/11$, while $\mathbb{E}[Y \mid X = x] = \frac{3x + 2}{3(2x + 1)}$ is not linear.
@@ -629,3 +2359,779 @@ postgrad:
         The regression lines are always defined by the first two moments, and
         they coincide with the conditional means only when those means happen to
         be linear, as they are for the bivariate normal.
+  practice:
+    - title: "Expected residual sum of squares for a general design"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [hat-matrix, error-variance]
+      problem: |
+        In the model $Y = X\beta + \varepsilon$ with $n = 30$, $X$ of full column
+        rank with two columns (an intercept and one predictor),
+        $\mathbb{E}[\varepsilon] = 0$, and $\operatorname{Cov}(\varepsilon) = \sigma^2I$,
+        what is $\mathbb{E}\lVert e \rVert^2$, where $e$ is the least squares
+        residual vector?
+      choices:
+        - '$28\sigma^2$'
+        - '$30\sigma^2$'
+        - '$29\sigma^2$'
+        - '$2\sigma^2$'
+      correct: [A]
+      answer: |
+        A. $\mathbb{E}\lVert e\rVert^2 = \sigma^2\operatorname{tr}(I - H) = (n - p)\sigma^2 = 28\sigma^2$.
+      solution: |
+        The residual vector is $e = (I - H)Y = (I - H)\varepsilon$, because
+        $(I - H)X = 0$. So $\lVert e\rVert^2 = \varepsilon^\top(I - H)\varepsilon$,
+        using that $I - H$ is symmetric and idempotent. Taking expectations,
+        $\mathbb{E}[\varepsilon^\top A\varepsilon] = \operatorname{tr}(A\operatorname{Cov}(\varepsilon))$
+        for a mean-zero vector, so
+        $\mathbb{E}\lVert e\rVert^2 = \sigma^2\operatorname{tr}(I - H) = \sigma^2(30 - 2) = 28\sigma^2$.
+
+        $30\sigma^2$ is $\mathbb{E}\lVert\varepsilon\rVert^2$, which ignores the
+        fit. $29\sigma^2$ is what centring alone costs, the $n - 1$ of the
+        sample variance. $2\sigma^2$ is $\mathbb{E}\lVert H\varepsilon\rVert^2$,
+        the part the fit absorbs.
+    - title: "Unbiased error variance from the trace of the hat matrix"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [hat-matrix, error-variance, projection]
+      problem: |
+        Let $Y = X\beta + \varepsilon$, where $X$ is $n \times p$ of rank $p < n$,
+        $\mathbb{E}[\varepsilon] = 0$, and $\operatorname{Cov}(\varepsilon) = \sigma^2I_n$.
+        Let $H = X(X^\top X)^{-1}X^\top$ and $e = (I - H)Y$.
+
+        1. Prove that $H$ and $I - H$ are symmetric and idempotent, and that
+           $\operatorname{tr}H = p$.
+        2. Prove that $\hat\sigma^2 = \lVert e\rVert^2/(n - p)$ is unbiased for
+           $\sigma^2$, without assuming normality.
+      hint: 'Use $\operatorname{tr}(AB) = \operatorname{tr}(BA)$, and write a scalar quadratic form as its own trace.'
+      answer: |
+        $H^\top = H$ and $H^2 = H$ by direct multiplication, and $\operatorname{tr}H = \operatorname{tr}\big((X^\top X)^{-1}X^\top X\big) = p$. Since $e = (I - H)\varepsilon$, $\mathbb{E}\lVert e\rVert^2 = \sigma^2\operatorname{tr}(I - H) = (n - p)\sigma^2$.
+      solution: |
+        **Symmetry.** $(X^\top X)^{-1}$ is symmetric, so
+        $H^\top = X\big((X^\top X)^{-1}\big)^\top X^\top = H$.
+
+        **Idempotence.**
+        $H^2 = X(X^\top X)^{-1}(X^\top X)(X^\top X)^{-1}X^\top = H$. Then
+        $(I - H)^2 = I - 2H + H^2 = I - H$, and $I - H$ is symmetric because
+        $H$ is.
+
+        **Trace.** By the cyclic property,
+        $\operatorname{tr}H = \operatorname{tr}\big((X^\top X)^{-1}X^\top X\big) = \operatorname{tr}I_p = p$.
+
+        **Residuals in terms of errors.** $HX = X$, so $(I - H)X\beta = 0$ and
+        $e = (I - H)(X\beta + \varepsilon) = (I - H)\varepsilon$.
+
+        **Expectation.** Using symmetry and idempotence,
+        $\lVert e\rVert^2 = \varepsilon^\top(I - H)^\top(I - H)\varepsilon = \varepsilon^\top(I - H)\varepsilon$.
+        A scalar equals its trace, so
+
+        $$\mathbb{E}\lVert e\rVert^2 = \mathbb{E}\operatorname{tr}\big((I - H)\varepsilon\varepsilon^\top\big) = \operatorname{tr}\big((I - H)\,\sigma^2I\big) = \sigma^2(n - p)$$
+
+        Dividing by $n - p$ gives an unbiased estimator. Only the first two
+        moments of $\varepsilon$ were used; normality enters when you want the
+        distribution of $\hat\sigma^2$, not its mean.
+    - title: "Properties of the hat matrix with an intercept"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [hat-matrix, leverage, projection]
+      problem: |
+        Let $X$ be $n \times p$ of full column rank $p < n$, with a column of
+        ones, and $H = X(X^\top X)^{-1}X^\top$. Which statements are true?
+        Select all that apply.
+      choices:
+        - '$0 \le h_{ii} \le 1$ for every $i$.'
+        - 'Every row of $H$ sums to 1.'
+        - '$H$ is invertible.'
+        - 'Every eigenvalue of $H$ is 0 or 1.'
+      correct: [A, B, D]
+      hint: 'Use $H^2 = H = H^\top$, and ask what $H$ does to the vector of ones.'
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** $h_{ii} = (H^2)_{ii} = \sum_j h_{ij}^2 \ge h_{ii}^2$, using
+        symmetry. So $h_{ii} \ge 0$ and $h_{ii}(1 - h_{ii}) \ge 0$, which gives
+        $0 \le h_{ii} \le 1$. True.
+
+        **B.** $\mathbf{1}$ is a column of $X$, so it lies in
+        $\operatorname{col}(X)$, and a projection fixes vectors in its range:
+        $H\mathbf{1} = \mathbf{1}$. The $i$th entry of $H\mathbf{1}$ is the
+        $i$th row sum. True.
+
+        **C.** $H$ has rank $p < n$, so it is singular. Geometrically, it sends
+        every vector orthogonal to $\operatorname{col}(X)$ to zero. False.
+
+        **D.** If $Hv = \lambda v$ with $v \ne 0$, then
+        $\lambda v = Hv = H^2v = \lambda^2v$, so $\lambda^2 = \lambda$ and
+        $\lambda \in \{0, 1\}$. True. There are $p$ eigenvalues equal to 1,
+        matching $\operatorname{tr}H = p$.
+
+        Statement B fails without an intercept. It is the reason that, with an
+        intercept, the fitted values average to $\bar y$ and the residuals sum
+        to zero.
+    - title: "Gauss-Markov for any linear combination of coefficients"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [gauss-markov, blue, projection]
+      problem: |
+        Let $Y = X\beta + \varepsilon$ with $X$ of full column rank,
+        $\mathbb{E}[\varepsilon] = 0$, and $\operatorname{Cov}(\varepsilon) = \sigma^2I$.
+        Fix $c \in \mathbb{R}^p$. Prove that among all estimators $a^\top Y$
+        that are unbiased for $c^\top\beta$ for every $\beta$, the least squares
+        estimator $c^\top\hat\beta$ has the smallest variance, and that it is
+        the unique minimiser.
+      hint: 'Unbiasedness for every $\beta$ forces $X^\top a = c$; split $a$ into $a_0 = X(X^\top X)^{-1}c$ plus a remainder.'
+      answer: |
+        Unbiasedness means $X^\top a = c$. Writing $a = a_0 + d$ with $a_0 = X(X^\top X)^{-1}c$ gives $X^\top d = 0$, hence $a_0^\top d = 0$ and $\operatorname{Var}(a^\top Y) = \sigma^2(\lVert a_0\rVert^2 + \lVert d\rVert^2) \ge \operatorname{Var}(c^\top\hat\beta)$, with equality only when $d = 0$.
+      solution: |
+        **Unbiasedness.** $\mathbb{E}[a^\top Y] = a^\top X\beta$. This equals
+        $c^\top\beta$ for every $\beta$ exactly when $X^\top a = c$.
+
+        **The least squares weights.** $c^\top\hat\beta = c^\top(X^\top X)^{-1}X^\top Y = a_0^\top Y$
+        with $a_0 = X(X^\top X)^{-1}c$. It is unbiased, since
+        $X^\top a_0 = c$.
+
+        **Decomposition.** For any unbiased $a$, set $d = a - a_0$. Then
+        $X^\top d = c - c = 0$, and
+
+        $$a_0^\top d = c^\top(X^\top X)^{-1}X^\top d = 0$$
+
+        **Variance.** With $\operatorname{Cov}(Y) = \sigma^2I$,
+
+        $$\operatorname{Var}(a^\top Y) = \sigma^2\lVert a_0 + d\rVert^2 = \sigma^2\left(\lVert a_0\rVert^2 + 2a_0^\top d + \lVert d\rVert^2\right) = \operatorname{Var}(c^\top\hat\beta) + \sigma^2\lVert d\rVert^2$$
+
+        So $\operatorname{Var}(a^\top Y) \ge \operatorname{Var}(c^\top\hat\beta)$,
+        with equality if and only if $d = 0$, that is, $a = a_0$.
+
+        Since this holds for every $c$, the matrix
+        $\operatorname{Cov}(\tilde\beta) - \operatorname{Cov}(\hat\beta)$ is
+        positive semidefinite for any linear unbiased $\tilde\beta$, which is
+        the matrix form of the theorem. The proof uses $\operatorname{Cov}(\varepsilon) = \sigma^2I$
+        at the variance step and nowhere else.
+    - title: "A biased linear estimator that beats least squares"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [gauss-markov, shrinkage, mean-squared-error]
+      problem: |
+        In $Y_i = \beta_0 + \beta_1x_i + \varepsilon_i$ with uncorrelated errors
+        of variance $\sigma^2$, let $\hat\beta_1$ be the least squares slope, and
+        consider the shrunken estimator $\tilde\beta_1 = c\hat\beta_1$ for a
+        fixed $c \in (0, 1)$.
+
+        1. Find $\operatorname{MSE}(\tilde\beta_1) = \mathbb{E}[(\tilde\beta_1 - \beta_1)^2]$.
+        2. Find exactly which $\beta_1$ make
+           $\operatorname{MSE}(\tilde\beta_1) < \operatorname{MSE}(\hat\beta_1)$.
+           Evaluate the range for $c = 0.9$ and $\sigma^2/S_{xx} = 0.01$.
+        3. Explain why this does not contradict the Gauss-Markov theorem, and
+           why it does not show that $\tilde\beta_1$ is better.
+      hint: 'Mean squared error is variance plus squared bias.'
+      answer: |
+        $\operatorname{MSE}(\tilde\beta_1) = c^2\sigma^2/S_{xx} + (1 - c)^2\beta_1^2$. It is smaller than $\sigma^2/S_{xx}$ exactly when $\beta_1^2 < \frac{1 + c}{1 - c}\cdot\frac{\sigma^2}{S_{xx}}$, which is $|\beta_1| < \sqrt{0.19} \approx 0.436$ for the given values. The estimator is linear but biased, so Gauss-Markov says nothing about it, and it loses for large $|\beta_1|$.
+      solution: |
+        **MSE.** $\tilde\beta_1$ has mean $c\beta_1$ and variance
+        $c^2\sigma^2/S_{xx}$, so
+
+        $$\operatorname{MSE}(\tilde\beta_1) = \frac{c^2\sigma^2}{S_{xx}} + (1 - c)^2\beta_1^2$$
+
+        **Comparison.** $\operatorname{MSE}(\hat\beta_1) = \sigma^2/S_{xx}$. The
+        shrunken estimator wins when
+        $(1 - c)^2\beta_1^2 < (1 - c^2)\sigma^2/S_{xx}$. Dividing by
+        $(1 - c)^2 > 0$ and using $1 - c^2 = (1 - c)(1 + c)$,
+
+        $$\beta_1^2 < \frac{1 + c}{1 - c}\cdot\frac{\sigma^2}{S_{xx}}$$
+
+        For $c = 0.9$ and $\sigma^2/S_{xx} = 0.01$, the bound is
+        $19 \times 0.01 = 0.19$, so $|\beta_1| < 0.436$.
+
+        **No contradiction.** Gauss-Markov compares estimators that are linear
+        and unbiased. $\tilde\beta_1$ is linear in $Y$, but its bias is
+        $(c - 1)\beta_1 \ne 0$, so it is outside the class.
+
+        **Not uniformly better.** For $|\beta_1| > 0.436$ the squared bias
+        outweighs the saved variance, and the MSE grows without bound as
+        $|\beta_1| \to \infty$. Shrinkage bets that the truth is near zero.
+        Choosing $c$ from the data, as ridge regression does, is the subject
+        of the chapter on model selection and regularisation.
+    - title: "A nonlinear unbiased estimator that beats the BLUE"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [gauss-markov, blue, counterexample]
+      problem: |
+        Take the intercept-only model $Y_i = \mu + \varepsilon_i$,
+        $i = 1, \dots, n$, with $\varepsilon_i$ i.i.d. $\text{Uniform}(-1, 1)$.
+        Its design matrix is $X = \mathbf{1}$, and the least squares estimator
+        is $\bar Y$.
+
+        1. Show that the midrange $M = \big(Y_{(1)} + Y_{(n)}\big)/2$ is
+           unbiased for $\mu$.
+        2. You may use $\operatorname{Var}(M) = 2/\big((n + 1)(n + 2)\big)$.
+           Compare it with $\operatorname{Var}(\bar Y)$ for $n = 10$.
+        3. Explain why this is consistent with the Gauss-Markov theorem.
+      hint: 'The errors are symmetric about 0, so $M - \mu$ and $\mu - M$ have the same distribution.'
+      answer: |
+        $M - \mu$ is symmetric about 0 and bounded, so $\mathbb{E}[M] = \mu$. For $n = 10$, $\operatorname{Var}(M) = 1/66 \approx 0.0152$ against $\operatorname{Var}(\bar Y) = 1/30 \approx 0.0333$. $M$ is not linear in $Y$, and Gauss-Markov only ranks linear unbiased estimators.
+      solution: |
+        **Unbiasedness.** $M - \mu = \big(\varepsilon_{(1)} + \varepsilon_{(n)}\big)/2$.
+        Replacing every $\varepsilon_i$ by $-\varepsilon_i$ leaves the joint
+        law unchanged, since the errors are i.i.d. and symmetric, and it turns
+        $\varepsilon_{(1)}$ into $-\varepsilon_{(n)}$ and $\varepsilon_{(n)}$
+        into $-\varepsilon_{(1)}$. So $M - \mu$ has the same law as
+        $-(M - \mu)$. It is bounded by 1, so its mean exists, and a symmetric
+        law has mean 0. Hence $\mathbb{E}[M] = \mu$.
+
+        **Variances.** $\operatorname{Var}(\varepsilon_i) = (1 - (-1))^2/12 = 1/3$,
+        so $\operatorname{Var}(\bar Y) = 1/(3n) = 1/30 \approx 0.0333$. The
+        midrange has $2/(11 \times 12) = 1/66 \approx 0.0152$, less than half.
+        As $n$ grows the gap widens: $\operatorname{Var}(M)$ falls like
+        $2/n^2$ and $\operatorname{Var}(\bar Y)$ like $1/(3n)$.
+
+        **Consistency with Gauss-Markov.** $M$ depends on the data through the
+        smallest and largest values, which is not a linear function
+        $a^\top Y$. Gauss-Markov says $\bar Y$ is best among linear unbiased
+        estimators, and that remains true. It makes no claim against nonlinear
+        estimators.
+
+        The example shows why "best linear" is a real restriction. When the
+        errors are normal, $\bar Y$ is best among all unbiased estimators, a
+        result proved in the chapter on sufficiency, but that needs the
+        normal shape, which Gauss-Markov never assumes.
+    - title: "R² and the angle between the centred response and its fit"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [r-squared, projection, geometry]
+      problem: |
+        A least squares fit with an intercept has
+        $\lVert y - \bar y\mathbf{1}\rVert = 10$ and residual norm
+        $\lVert e\rVert = 6$. Find the angle, in degrees to two decimal places,
+        between $y - \bar y\mathbf{1}$ and $\hat y - \bar y\mathbf{1}$.
+      numeric:
+        value: 36.87
+        tolerance: 0.005
+      answer: |
+        $\lVert\hat y - \bar y\mathbf{1}\rVert = 8$ by Pythagoras, so $\cos\theta = 0.8$, $R^2 = 0.64$, and $\theta = \arccos 0.8 \approx 36.87^\circ$.
+      solution: |
+        **Right triangle.** With an intercept, $e$ is orthogonal to
+        $\hat y - \bar y\mathbf{1}$, and the two add to $y - \bar y\mathbf{1}$.
+        So $\lVert\hat y - \bar y\mathbf{1}\rVert^2 = 100 - 36 = 64$ and the
+        fitted leg has length 8.
+
+        **Angle.** The angle $\theta$ between the hypotenuse and the fitted leg
+        has $\cos\theta = 8/10 = 0.8$, so $R^2 = \cos^2\theta = 0.64$ and
+        $\theta = \arccos(0.8) \approx 36.87^\circ$.
+
+        The residual leg is opposite the angle, so $\sin\theta = 0.6$ and
+        $1 - R^2 = \sin^2\theta = 0.36$. A perfect fit is $\theta = 0$, and a
+        useless one is $\theta = 90^\circ$.
+    - title: "Conditional mean and best linear predictor from a joint table"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [conditional-expectation, best-linear-predictor, mean-squared-error]
+      problem: |
+        The pair $(X, Y)$ has the joint probability mass function below.
+
+        | | $Y = 0$ | $Y = 1$ | $Y = 2$ |
+        |---|---|---|---|
+        | $X = 0$ | 0.20 | 0.10 | 0.00 |
+        | $X = 1$ | 0.05 | 0.10 | 0.05 |
+        | $X = 2$ | 0.20 | 0.10 | 0.20 |
+
+        Find $\mathbb{E}[Y \mid X]$, the best linear predictor $L(X) = a + bX$,
+        and the extra mean squared error $\mathbb{E}[(Y - L(X))^2] - \mathbb{E}[(Y - \mathbb{E}[Y\mid X])^2]$.
+        Give the extra error to four decimal places.
+      numeric:
+        value: 0.0175
+        tolerance: 0.00005
+      hint: 'The extra error equals $\mathbb{E}[(\mathbb{E}[Y\mid X] - L(X))^2]$.'
+      answer: |
+        $\mathbb{E}[Y\mid X] = 1/3, 1, 1$ at $X = 0, 1, 2$. The best linear predictor is $L(X) = 8/19 + (6/19)X$, and the extra mean squared error is $1/57 \approx 0.0175$.
+      solution: |
+        **Marginal of $X$.** $P(X = 0) = 0.3$, $P(X = 1) = 0.2$, and
+        $P(X = 2) = 0.5$.
+
+        **Conditional mean.** At $X = 0$: $(0.10 \times 1 + 0 \times 2)/0.3 = 1/3$.
+        At $X = 1$: $(0.10 + 0.10)/0.2 = 1$. At $X = 2$: $(0.10 + 0.40)/0.5 = 1$.
+        It is not linear in $X$.
+
+        **Moments.** $\mathbb{E}[X] = 0.2 + 1.0 = 1.2$ and
+        $\mathbb{E}[X^2] = 0.2 + 2.0 = 2.2$, so $\operatorname{Var}(X) = 0.76$.
+        $\mathbb{E}[Y] = 0.3 \times \tfrac13 + 0.2 + 0.5 = 0.8$. By the tower
+        property, $\mathbb{E}[XY] = \mathbb{E}[X\,\mathbb{E}[Y\mid X]] = 0.2 \times 1 + 0.5 \times 2 = 1.2$,
+        so $\operatorname{Cov}(X, Y) = 1.2 - 0.96 = 0.24$.
+
+        **Best linear predictor.** $b = 0.24/0.76 = 6/19$ and
+        $a = 0.8 - (6/19)(1.2) = 8/19$. So $L(X) = 8/19 + 6X/19$, with values
+        $8/19$, $14/19$, and $20/19$ at $X = 0, 1, 2$.
+
+        **Extra error.** By the decomposition in the chapter, the extra error
+        is $\mathbb{E}[(\mathbb{E}[Y\mid X] - L(X))^2]$. The gaps are
+        $1/3 - 8/19 = -5/57$, $1 - 14/19 = 5/19$, and $1 - 20/19 = -1/19$, so
+
+        $$0.3 \cdot \frac{25}{3249} + 0.2 \cdot \frac{25}{361} + 0.5 \cdot \frac{1}{361} = \frac{1}{57} \approx 0.0175$$
+
+        The linear predictor does almost as well as the conditional mean,
+        because the curvature sits at a value of $X$ that carries only 30% of
+        the probability.
+    - title: "Measurement error in the response versus in the predictor"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [measurement-error, attenuation, consistency]
+      problem: |
+        The true model is $Y = \beta_0 + \beta_1X + \varepsilon$, with
+        $\operatorname{Var}(X) = \sigma_X^2 > 0$ and $\varepsilon$ independent of
+        $X$ with mean 0. You have a large i.i.d. sample.
+
+        1. Suppose you observe $X$ exactly but record $Y^* = Y + V$, with $V$
+           independent of $(X, \varepsilon)$, mean 0, variance $\sigma_V^2$.
+           Prove that the least squares slope of $Y^*$ on $X$ is consistent
+           for $\beta_1$.
+        2. Suppose instead you record $Y$ exactly but observe $W = X + U$, with
+           $U$ independent of $(X, \varepsilon)$, mean 0, and known variance
+           $\sigma_U^2$. Prove that $b_{YW}\cdot s_W^2/(s_W^2 - \sigma_U^2)$ is
+           consistent for $\beta_1$, where $b_{YW}$ is the slope of $Y$ on $W$
+           and $s_W^2$ the sample variance of $W$.
+        3. For $\beta_1 = 2$, $\sigma_X^2 = 3$, and $\sigma_U^2 = 1$, give the
+           limit of the uncorrected slope $b_{YW}$.
+      hint: 'Each slope is a ratio of sample moments; find the population moments and apply the continuous mapping theorem.'
+      answer: |
+        Noise in $Y$ leaves $\operatorname{Cov}(X, Y^*) = \beta_1\sigma_X^2$, so the slope stays consistent and only its variance grows. Noise in $X$ gives $b_{YW} \xrightarrow{p} \beta_1\sigma_X^2/(\sigma_X^2 + \sigma_U^2)$, and multiplying by $s_W^2/(s_W^2 - \sigma_U^2) \xrightarrow{p} (\sigma_X^2 + \sigma_U^2)/\sigma_X^2$ undoes it. For the numbers given, $b_{YW} \xrightarrow{p} 1.5$.
+      solution: |
+        **Part 1.** The slope is $b = \widehat{\operatorname{Cov}}(X, Y^*)/s_X^2$.
+        By the weak law of large numbers, the sample covariance and variance
+        converge in probability to $\operatorname{Cov}(X, Y^*)$ and $\sigma_X^2$.
+        By independence,
+        $\operatorname{Cov}(X, Y^*) = \operatorname{Cov}(X, \beta_1X + \varepsilon + V) = \beta_1\sigma_X^2$.
+        The ratio is continuous where the denominator is positive, so
+        $b \xrightarrow{p} \beta_1$. The noise $V$ joins the error term and
+        inflates the residual variance to $\operatorname{Var}(\varepsilon) + \sigma_V^2$,
+        which widens the standard error but introduces no bias.
+
+        **Part 2.** $\operatorname{Cov}(W, Y) = \operatorname{Cov}(X + U, \beta_1X + \varepsilon) = \beta_1\sigma_X^2$
+        and $\operatorname{Var}(W) = \sigma_X^2 + \sigma_U^2$. So
+        $b_{YW} \xrightarrow{p} \beta_1\sigma_X^2/(\sigma_X^2 + \sigma_U^2)$
+        and $s_W^2 \xrightarrow{p} \sigma_X^2 + \sigma_U^2$. The map
+        $(b, s) \mapsto bs/(s - \sigma_U^2)$ is continuous at
+        $s = \sigma_X^2 + \sigma_U^2$, where $s - \sigma_U^2 = \sigma_X^2 > 0$.
+        By the continuous mapping theorem,
+
+        $$b_{YW}\frac{s_W^2}{s_W^2 - \sigma_U^2} \xrightarrow{p} \frac{\beta_1\sigma_X^2}{\sigma_X^2 + \sigma_U^2}\cdot\frac{\sigma_X^2 + \sigma_U^2}{\sigma_X^2} = \beta_1$$
+
+        **Part 3.** $2 \times 3/(3 + 1) = 1.5$, a quarter below the truth.
+
+        The asymmetry is the point. Least squares minimises vertical errors,
+        so noise in $Y$ is part of the model, while noise in $X$ breaks the
+        assumption that the regressor is measured exactly. The correction
+        needs outside knowledge of $\sigma_U^2$, for example from repeated
+        measurements of the same units.
+    - title: "The response value that flips the sign of the slope"
+      type: nat
+      difficulty: 3
+      style: cmi
+      topics: [leverage, influence, linear-estimator]
+      problem: |
+        Five points have $x = 1, 2, 3, 4, 20$ and $y = 2, 4, 6, 8, y_5$. The
+        first four lie exactly on $y = 2x$.
+
+        1. Write the least squares slope $\hat\beta_1$ as a function of $y_5$.
+        2. Find the value of $y_5$ below which $\hat\beta_1 < 0$, to three
+           decimal places.
+        3. Find the leverage $h_{55}$ and explain the result.
+      numeric:
+        value: 4.286
+        tolerance: 0.0005
+      hint: 'Use $\hat\beta_1 = \sum_i c_iy_i$ with $c_i = (x_i - \bar x)/S_{xx}$.'
+      answer: |
+        $\hat\beta_1 = -0.24 + 0.056\,y_5$, which is negative for $y_5 < 30/7 \approx 4.286$. The leverage of the fifth point is $h_{55} = 0.984$, so that one point nearly decides the fit.
+      solution: |
+        **Weights.** $\bar x = 30/5 = 6$, the deviations are
+        $-5, -4, -3, -2, 14$, and $S_{xx} = 25 + 16 + 9 + 4 + 196 = 250$.
+
+        **Slope.** $\hat\beta_1 = \sum_i (x_i - \bar x)y_i/S_{xx}$. The first four
+        points contribute $(-10 - 16 - 18 - 16)/250 = -60/250 = -0.24$, and the
+        fifth contributes $14y_5/250 = 0.056\,y_5$. So
+        $\hat\beta_1 = -0.24 + 0.056\,y_5$.
+
+        **Sign change.** $\hat\beta_1 < 0$ exactly when $y_5 < 0.24/0.056 = 30/7 \approx 4.286$.
+        Four points lie on a line of slope 2, yet the fitted slope turns
+        negative if the fifth response falls below about 4.3, which is well
+        below the $2 \times 20 = 40$ that the first four predict.
+
+        **Leverage.** $h_{55} = 1/5 + 14^2/250 = 0.2 + 0.784 = 0.984$. The
+        fitted value at $x = 20$ is almost $y_5$ itself, and
+        $\operatorname{Var}(e_5) = 0.016\sigma^2$, so the residual there stays
+        tiny whatever $y_5$ is. Residuals alone cannot flag this point; the
+        leverage can.
+    - title: "Weighted least squares when the error spread grows with x"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [weighted-least-squares, heteroscedasticity, blue]
+      problem: |
+        In $Y_i = \beta x_i + \varepsilon_i$ with $x_i > 0$, the errors are
+        uncorrelated with mean 0 and $\operatorname{Var}(\varepsilon_i) = \sigma^2x_i^2$.
+        Which estimator is the best linear unbiased estimator of $\beta$?
+      choices:
+        - '$\frac{1}{n}\sum_i Y_i/x_i$'
+        - '$\sum_i x_iY_i/\sum_i x_i^2$'
+        - '$\sum_i Y_i/\sum_i x_i$'
+        - '$\sum_i (Y_i/x_i^2)\big/\sum_i (1/x_i)$'
+      correct: [A]
+      hint: 'Divide the model by $x_i$ to make the errors homoscedastic, then apply Gauss-Markov.'
+      answer: |
+        A. Dividing by $x_i$ gives $Y_i/x_i = \beta + \varepsilon_i/x_i$ with constant variance $\sigma^2$, and the least squares estimator of a constant mean is the average of $Y_i/x_i$.
+      solution: |
+        **Transform.** Let $Z_i = Y_i/x_i$. Then $Z_i = \beta + \eta_i$ with
+        $\eta_i = \varepsilon_i/x_i$ uncorrelated, mean 0, and variance
+        $\sigma^2$. This is an intercept-only model with homoscedastic errors,
+        so by Gauss-Markov its BLUE is $\bar Z = \frac1n\sum_i Y_i/x_i$. Every
+        linear estimator in $Y$ is linear in $Z$ and conversely, so it is also
+        the BLUE in the original model.
+
+        **As weighted least squares.** Minimising
+        $\sum_i (Y_i - \beta x_i)^2/x_i^2$ gives $\sum_i (Y_i - \beta x_i)/x_i = 0$,
+        the same estimator.
+
+        **Distractors.** B is ordinary least squares, unbiased but inefficient
+        here. C is the weighted estimator for $\operatorname{Var}(\varepsilon_i) \propto x_i$.
+        D is the weighted estimator for $\operatorname{Var}(\varepsilon_i) \propto x_i^3$.
+        All four are unbiased; only the weights matching the variance give the
+        minimum.
+    - title: "Least squares is the unique closest point"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [projection, normal-equations]
+      problem: |
+        Let $X$ be $n \times p$ of full column rank and let $\hat\beta$ solve
+        the normal equations $X^\top X\hat\beta = X^\top y$. Prove that for
+        every $b \in \mathbb{R}^p$,
+
+        $$\lVert y - Xb\rVert^2 = \lVert y - X\hat\beta\rVert^2 + \lVert X(\hat\beta - b)\rVert^2$$
+
+        and deduce that $\hat\beta$ is the unique minimiser of
+        $\lVert y - Xb\rVert^2$.
+      hint: 'Add and subtract $X\hat\beta$, and expand the square.'
+      answer: |
+        Write $y - Xb = e + X(\hat\beta - b)$ with $e = y - X\hat\beta$. The cross term is $2(\hat\beta - b)^\top X^\top e = 0$ by the normal equations. The second term is zero only when $X(\hat\beta - b) = 0$, which full column rank turns into $b = \hat\beta$.
+      solution: |
+        **Split.** Let $e = y - X\hat\beta$. Then
+        $y - Xb = e + X(\hat\beta - b)$.
+
+        **Expand.**
+
+        $$\lVert y - Xb\rVert^2 = \lVert e\rVert^2 + 2(\hat\beta - b)^\top X^\top e + \lVert X(\hat\beta - b)\rVert^2$$
+
+        The normal equations say $X^\top(y - X\hat\beta) = X^\top e = 0$, so
+        the cross term is zero. This gives the identity.
+
+        **Minimiser.** The second term is non-negative, so
+        $\lVert y - Xb\rVert^2 \ge \lVert e\rVert^2$ for every $b$, with
+        equality exactly when $X(\hat\beta - b) = 0$. Full column rank means
+        $Xv = 0$ only for $v = 0$, so equality forces $b = \hat\beta$.
+
+        The identity is Pythagoras: $e$ is orthogonal to
+        $\operatorname{col}(X)$, and $X(\hat\beta - b)$ lies in it. Without
+        full rank, the fitted vector $X\hat\beta$ is still unique, but
+        $\hat\beta$ is not.
+    - title: "Conditional mean versus best linear predictor"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [conditional-expectation, best-linear-predictor, counterexample]
+      problem: |
+        Let $(X, Y)$ have finite second moments and $\operatorname{Var}(X) > 0$.
+        Write $L(X)$ for the best linear predictor of $Y$ from $X$. Which
+        statements are true? Select all that apply.
+      choices:
+        - 'If $\mathbb{E}[Y\mid X]$ is linear in $X$, then $L(X) = \mathbb{E}[Y\mid X]$ almost surely.'
+        - 'If $\operatorname{Cov}(X, Y) = 0$, then $\mathbb{E}[Y\mid X]$ is constant.'
+        - 'If $X$ and $Y$ are independent, then $L(X) = \mathbb{E}[Y]$.'
+        - 'When $|\rho| < 1$, the best linear predictor of $X$ from $Y$ is the inverse function of $L$.'
+      correct: [A, C]
+      hint: 'For B, try $X$ symmetric about 0 and $Y = X^2$.'
+      answer: |
+        A and C.
+      solution: |
+        **A.** $\mathbb{E}[Y\mid X]$ minimises $\mathbb{E}[(Y - g(X))^2]$ over all
+        $g$. If it is linear, it is a candidate in the smaller linear class and
+        still the minimiser there, so it equals $L(X)$. The linear minimiser
+        is unique because $\operatorname{Var}(X) > 0$. True.
+
+        **B.** Let $X$ be uniform on $\{-1, 0, 1\}$ and $Y = X^2$. Then
+        $\operatorname{Cov}(X, Y) = \mathbb{E}[X^3] - \mathbb{E}[X]\mathbb{E}[X^2] = 0$,
+        but $\mathbb{E}[Y\mid X] = X^2$ is not constant. False. Zero covariance
+        rules out a linear trend, not dependence.
+
+        **C.** Independence gives $\operatorname{Cov}(X, Y) = 0$, so the slope
+        $\operatorname{Cov}(X, Y)/\operatorname{Var}(X)$ is 0 and
+        $L(X) = \mathbb{E}[Y]$. True.
+
+        **D.** $L$ has slope $\rho\sigma_Y/\sigma_X$. The best linear predictor
+        of $X$ from $Y$, written as a line in the $(x, y)$ plane, has slope
+        $\sigma_Y/(\rho\sigma_X)$. They agree only when $\rho^2 = 1$, and at
+        $\rho = 0$ the second is a constant, which has no inverse. False.
+    - title: "Selecting on the predictor keeps the slope but lowers the correlation"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [conditional-expectation, selection, correlation]
+      problem: |
+        Let $(X, Y)$ be bivariate normal with means 0, variances 1, and
+        correlation $\rho = 0.6$. A study keeps only the units with $X \ge 0$.
+
+        1. Explain why the population least squares slope of $Y$ on $X$ in the
+           kept units is still 0.6.
+        2. You may use $\operatorname{Var}(X \mid X \ge 0) = 1 - 2/\pi$. Find the
+           correlation between $X$ and $Y$ in the kept units, to three decimal
+           places.
+        3. Would selecting on $Y \ge 0$ instead also keep the slope? Say why.
+      numeric:
+        value: 0.412
+        tolerance: 0.0005
+      hint: 'Write $Y = 0.6X + \varepsilon$ with $\varepsilon$ independent of $X$, and ask what the selection does to $\varepsilon$.'
+      answer: |
+        Selection on $X$ leaves the law of $Y$ given $X$ unchanged, so $\mathbb{E}[Y\mid X] = 0.6X$ still and the slope is 0.6. The correlation falls to $0.6\sqrt{v}/\sqrt{0.36v + 0.64} \approx 0.412$ with $v = 1 - 2/\pi$. Selecting on $Y$ biases the slope, since it selects on the error.
+      solution: |
+        **Representation.** For a standard bivariate normal,
+        $Y = \rho X + \varepsilon$ with $\varepsilon \sim N(0, 1 - \rho^2)$
+        independent of $X$. Here $\operatorname{Var}(\varepsilon) = 0.64$.
+
+        **Part 1.** Keeping $X \ge 0$ is an event about $X$ alone, and
+        $\varepsilon$ is independent of $X$, so in the kept units
+        $\varepsilon$ is still independent of $X$ with mean 0. Then
+        $\operatorname{Cov}(X, Y \mid X \ge 0) = 0.6\operatorname{Var}(X \mid X \ge 0)$,
+        and the slope is $0.6$. The conditional mean $\mathbb{E}[Y\mid X] = 0.6X$
+        is linear, so the best linear predictor in any subpopulation defined by
+        $X$ is that same line.
+
+        **Part 2.** Write $v = 1 - 2/\pi \approx 0.3634$. In the kept units,
+        $\operatorname{Cov} = 0.6v$, $\operatorname{Var}(X) = v$, and
+        $\operatorname{Var}(Y) = 0.36v + 0.64$. So
+
+        $$\rho_{\text{kept}} = \frac{0.6v}{\sqrt{v(0.36v + 0.64)}} = \frac{0.6\sqrt{v}}{\sqrt{0.36v + 0.64}} \approx \frac{0.3617}{0.8780} \approx 0.412$$
+
+        A simulation with two million pairs agrees to about two decimal places.
+
+        **Part 3.** No. Keeping $Y \ge 0$ keeps units with large $\varepsilon$
+        at small $X$ more readily than at large $X$, so in the kept units
+        $\varepsilon$ is negatively correlated with $X$ and the slope is
+        biased towards zero. A simulation gives a slope near 0.28.
+
+        Restricting the range of the predictor lowers $R^2$ without biasing
+        the slope, while selecting on the response biases the slope. This is
+        why a correlation is not comparable across studies with different
+        ranges of $X$, but a slope can be.
+    - title: "Heavy-tailed residuals and what they do to least squares"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [assumptions, normality, gauss-markov]
+      problem: |
+        An analyst fits $Y = X\beta + \varepsilon$ by least squares with $n = 15$
+        and sees strongly heavy-tailed residuals in a normal quantile plot. The
+        errors have mean 0 and a finite common variance and are uncorrelated.
+        Which conclusion is correct?
+      choices:
+        - '$\hat\beta$ is biased, because the errors are not normal.'
+        - '$\hat\beta$ is still unbiased and BLUE, but exact $t$-based intervals for $\beta$ may be unreliable at this sample size.'
+        - '$\hat\beta$ is inconsistent, because the errors are not normal.'
+        - 'The Gauss-Markov theorem no longer applies, so another linear unbiased estimator has smaller variance.'
+      correct: [B]
+      answer: |
+        B. Unbiasedness and the Gauss-Markov optimality need only the first two moments, while exact $t$ distributions need normal errors.
+      solution: |
+        Unbiasedness of $\hat\beta = (X^\top X)^{-1}X^\top Y$ uses only
+        $\mathbb{E}[\varepsilon] = 0$. Gauss-Markov uses only
+        $\operatorname{Cov}(\varepsilon) = \sigma^2I$. Neither needs normality,
+        so A and D are false. Consistency needs the design to grow suitably
+        and finite variance, not normality, so C is false.
+
+        What normality buys is the exact distribution of the $t$ statistic and
+        of $\hat\sigma^2$. With 15 observations and heavy tails, the stated
+        coverage of a $t$ interval may be off, and a nonlinear estimator that
+        downweights outliers may beat $\hat\beta$, as Gauss-Markov allows. So
+        B is the correct reading.
+    - title: "The effect of deleting one observation"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [leverage, influence, hat-matrix]
+      problem: |
+        Let $X$ be $n \times p$ of full column rank, with rows $x_i^\top$, and
+        let $\hat\beta_{(i)}$ be the least squares estimate with observation
+        $i$ removed. Assume $h_{ii} < 1$, so that the reduced design still has
+        full rank.
+
+        1. Prove that
+           $\hat\beta - \hat\beta_{(i)} = \dfrac{(X^\top X)^{-1}x_ie_i}{1 - h_{ii}}$,
+           where $e_i$ is the full-data residual.
+        2. Deduce that in simple linear regression the slope changes by
+           $\dfrac{(x_i - \bar x)e_i}{S_{xx}(1 - h_{ii})}$.
+      hint: 'Use the Sherman-Morrison formula for $(A - uu^\top)^{-1}$ with $A = X^\top X$ and $u = x_i$.'
+      answer: |
+        Sherman-Morrison gives $(A - x_ix_i^\top)^{-1} = A^{-1} + A^{-1}x_ix_i^\top A^{-1}/(1 - h_{ii})$. Multiplying by $X^\top y - x_iy_i$ and simplifying leaves $\hat\beta_{(i)} = \hat\beta - A^{-1}x_ie_i/(1 - h_{ii})$. In simple regression, the slope component of $A^{-1}x_i$ is $(x_i - \bar x)/S_{xx}$.
+      solution: |
+        **Setup.** Let $A = X^\top X$ and $h = h_{ii} = x_i^\top A^{-1}x_i$.
+        Removing row $i$ gives $X_{(i)}^\top X_{(i)} = A - x_ix_i^\top$ and
+        $X_{(i)}^\top y_{(i)} = X^\top y - x_iy_i$.
+
+        **Inverse.** Sherman-Morrison, valid because $1 - h \ne 0$, gives
+
+        $$(A - x_ix_i^\top)^{-1} = A^{-1} + \frac{A^{-1}x_ix_i^\top A^{-1}}{1 - h}$$
+
+        **Multiply out.** Using $A^{-1}X^\top y = \hat\beta$ and
+        $x_i^\top\hat\beta = \hat y_i$,
+
+        $$\hat\beta_{(i)} = \hat\beta - A^{-1}x_iy_i + \frac{A^{-1}x_i\hat y_i}{1 - h} - \frac{A^{-1}x_i\,h\,y_i}{1 - h}$$
+
+        Put the last three terms over $1 - h$: their numerator is
+        $A^{-1}x_i\big(-y_i(1 - h) + \hat y_i - hy_i\big) = A^{-1}x_i(\hat y_i - y_i) = -A^{-1}x_ie_i$.
+        So $\hat\beta - \hat\beta_{(i)} = A^{-1}x_ie_i/(1 - h)$.
+
+        **Simple regression.** With rows $(1, x_i)$,
+
+        $$A^{-1} = \frac{1}{nS_{xx}}\begin{bmatrix}\sum_j x_j^2 & -n\bar x \\ -n\bar x & n\end{bmatrix}$$
+
+        so the second entry of $A^{-1}x_i$ is $(-n\bar x + nx_i)/(nS_{xx}) = (x_i - \bar x)/S_{xx}$.
+        The slope changes by $(x_i - \bar x)e_i/\big(S_{xx}(1 - h_{ii})\big)$.
+
+        A point moves the fit by an amount that grows with both its residual
+        and its leverage, through the factor $1/(1 - h_{ii})$. Cook's distance
+        and related diagnostics are built from exactly this quantity.
+    - title: "Leverage of an isolated design point"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [leverage, hat-matrix]
+      problem: |
+        In simple linear regression with an intercept, the design points are
+        $x = -2, -1, 0, 1, 2, 6$. Find the leverage of the point at $x = 6$, to
+        three decimal places.
+      numeric:
+        value: 0.792
+        tolerance: 0.0005
+      answer: |
+        $\bar x = 1$ and $S_{xx} = 40$, so $h = 1/6 + 25/40 = 19/24 \approx 0.792$.
+      solution: |
+        **Formula.** For simple regression,
+        $h_{ii} = \frac{1}{n} + \frac{(x_i - \bar x)^2}{S_{xx}}$.
+
+        **Sums.** $\bar x = 6/6 = 1$. The deviations are
+        $-3, -2, -1, 0, 1, 5$, so $S_{xx} = 9 + 4 + 1 + 0 + 1 + 25 = 40$.
+
+        **Leverage.** $h = 1/6 + 25/40 = 4/24 + 15/24 = 19/24 \approx 0.792$.
+
+        The six leverages add to 2, the number of parameters, so an average
+        point has leverage $1/3$. This one carries more than twice that, the
+        usual threshold for calling a point high leverage.
+    - title: "R² cannot fall when a predictor is added"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [r-squared, projection, model-comparison]
+      problem: |
+        Let $X$ be $n \times p$ with a column of ones and full column rank, and
+        let $X' = [X \; z]$ add one column $z \notin \operatorname{col}(X)$.
+        Prove that $R^2$ from regressing $y$ on $X'$ is at least $R^2$ from
+        regressing $y$ on $X$, and find the condition for equality.
+      hint: 'Write SSE as the minimum of $\lVert y - v\rVert^2$ over $v$ in a column space.'
+      answer: |
+        $\text{SSE} = \min_{v \in \operatorname{col}(X)}\lVert y - v\rVert^2$ and $\operatorname{col}(X) \subset \operatorname{col}(X')$, so $\text{SSE}' \le \text{SSE}$; SST is the same for both, so $R^2 = 1 - \text{SSE}/\text{SST}$ cannot fall. Equality holds exactly when the residual $e$ from $X$ is orthogonal to $z$.
+      solution: |
+        **SSE as a minimum.** By the projection property,
+        $\text{SSE} = \min_{v \in \operatorname{col}(X)}\lVert y - v\rVert^2$ and
+        $\text{SSE}' = \min_{v \in \operatorname{col}(X')}\lVert y - v\rVert^2$.
+        The second minimum is over a larger set, so $\text{SSE}' \le \text{SSE}$.
+
+        **SST.** Both models contain $\mathbf{1}$, so both use
+        $\text{SST} = \lVert y - \bar y\mathbf{1}\rVert^2$, which does not
+        depend on the model. Hence $R^{2\prime} = 1 - \text{SSE}'/\text{SST} \ge 1 - \text{SSE}/\text{SST} = R^2$.
+
+        **Equality.** Let $\tilde z = (I - H)z \ne 0$, the part of $z$
+        orthogonal to $\operatorname{col}(X)$. Then
+        $\operatorname{col}(X') = \operatorname{col}(X) \oplus \operatorname{span}(\tilde z)$,
+        with the two pieces orthogonal, so the projection onto $\operatorname{col}(X')$
+        is $Hy$ plus the projection of $y$ onto $\tilde z$. That gives
+
+        $$\text{SSE}' = \text{SSE} - \frac{(\tilde z^\top y)^2}{\lVert\tilde z\rVert^2}$$
+
+        and $\tilde z^\top y = z^\top(I - H)y = z^\top e$. So equality holds
+        exactly when $z^\top e = 0$.
+
+        Adding pure noise as a predictor therefore raises $R^2$ with
+        probability one when the noise is continuous and the fit is not already
+        perfect, which is why $R^2$ alone
+        cannot choose between models of different sizes.
+    - title: "Which condition Gauss-Markov does not need"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [gauss-markov, assumptions]
+      problem: |
+        For $Y = X\beta + \varepsilon$, the Gauss-Markov theorem concludes that
+        least squares is the best linear unbiased estimator of $\beta$. Which of
+        the following is **not** one of its conditions?
+      choices:
+        - '$\mathbb{E}[\varepsilon] = 0$'
+        - '$\operatorname{Cov}(\varepsilon) = \sigma^2I$'
+        - '$X$ has full column rank'
+        - '$\varepsilon$ is normally distributed'
+      correct: [D]
+      answer: |
+        D. Normality is not needed; the theorem uses only the mean, the covariance, and the rank of $X$.
+      solution: |
+        **Mean zero** makes $\hat\beta$ unbiased. **Spherical covariance**
+        $\sigma^2I$ is what the variance comparison uses: with a general
+        $\operatorname{Cov}(\varepsilon) = \sigma^2\Sigma$, generalised least
+        squares $(X^\top\Sigma^{-1}X)^{-1}X^\top\Sigma^{-1}Y$ is the BLUE
+        instead. **Full column rank** makes $\hat\beta$ exist uniquely and
+        makes every coefficient estimable.
+
+        **Normality** appears nowhere in the proof. It is needed for exact
+        $t$ and $F$ distributions, and under it least squares becomes best
+        among all unbiased estimators, not only linear ones. That stronger
+        statement is a different theorem.
+    - title: "An uncentred R² that flatters a useless fit"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [r-squared, no-intercept, projection]
+      problem: |
+        Three points are $(9, 10)$, $(10, 11)$, and $(11, 10)$.
+
+        1. Fit $y = \beta x$ without an intercept and compute the uncentred
+           ratio $\lVert\hat y\rVert^2/\lVert y\rVert^2$, which some software
+           reports as $R^2$ for such a fit.
+        2. Fit the line with an intercept and compute the usual $R^2$.
+        3. Explain the gap using the geometry of projections.
+      hint: 'In part 2, compute $S_{xy}$ first.'
+      answer: |
+        $\hat\beta = 310/302 \approx 1.026$, and the uncentred ratio is $(310^2/302)/321 \approx 0.991$. With an intercept, $S_{xy} = 0$, so the slope is 0 and $R^2 = 0$. The uncentred ratio measures the angle between $y$ and $\hat y$ from the origin, and it is near 1 whenever $y$ is far from the origin, whatever $x$ explains.
+      solution: |
+        **No intercept.** $\sum x_iy_i = 90 + 110 + 110 = 310$ and
+        $\sum x_i^2 = 81 + 100 + 121 = 302$, so $\hat\beta = 310/302 \approx 1.0265$.
+        Then $\lVert\hat y\rVert^2 = \hat\beta^2\sum x_i^2 = 310^2/302 \approx 318.21$,
+        and $\lVert y\rVert^2 = 100 + 121 + 100 = 321$. The ratio is about
+        $0.991$.
+
+        **With intercept.** $\bar x = 10$ and $\bar y = 31/3$. The
+        deviations of $x$ are $-1, 0, 1$ and of $y$ are $-1/3, 2/3, -1/3$, so
+        $S_{xy} = 1/3 + 0 - 1/3 = 0$. The slope is 0, the line is flat at
+        $\bar y$, and $R^2 = 0$: $x$ explains none of the variation in $y$.
+
+        **Geometry.** The usual $R^2$ is $\cos^2$ of the angle between
+        $y - \bar y\mathbf{1}$ and its projection, measured after removing the
+        mean. The uncentred ratio is $\cos^2$ of the angle between $y$ and its
+        projection onto $\operatorname{span}(x)$, measured from the origin.
+        Here $y$ and $x$ both point roughly along $\mathbf{1}$, so that angle
+        is small whatever the relationship. Without an intercept,
+        $\mathbf{1} \notin \operatorname{col}(X)$, the residuals need not sum
+        to zero, and SST = SSR + SSE with centred SST fails, so the two
+        numbers measure different things and cannot be compared.

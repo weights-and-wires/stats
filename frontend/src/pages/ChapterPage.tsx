@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import CheckYourself from "../components/CheckYourself";
+import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
 import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
-import { api, TIERS, type Chapter, type Tier, type TierInfo } from "../lib/api";
+import { api, TIERS, type Chapter, type Lecture, type Tier, type TierInfo } from "../lib/api";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
 
@@ -41,9 +42,29 @@ function typing(target: EventTarget | null): boolean {
   return !!node && (node.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(node.tagName));
 }
 
+/** The tiers that have lectures. The research tier has none. */
+const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
+
 export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: Props) {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // A link that ends `#lecture` opens the page with the lecture playing.
+  const [watching, setWatching] = useState(() => window.location.hash === "#lecture");
+
+  // A link such as the lectures index's can name the level to open at, with
+  // `?tier=`. It becomes the reader's level, and the address drops it.
+  const askedTier = params.get("tier");
+  useEffect(() => {
+    if (!askedTier) return;
+    if ((TIERS as readonly string[]).includes(askedTier) && askedTier !== tier) onTier(askedTier as Tier);
+    const copy = new URLSearchParams(params);
+    copy.delete("tier");
+    const search = copy.toString();
+    // Keep the hash, which may ask for the lecture.
+    navigate({ search: search ? `?${search}` : "", hash: window.location.hash }, { replace: true });
+  }, [askedTier, navigate, onTier, params, tier]);
+  useEffect(() => setWatching(window.location.hash === "#lecture"), [slug]);
   const scroller = useRef<HTMLElement>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +88,12 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   }, [slug]);
 
   const body = chapter?.tiers[tier];
-  const outline = useMemo(() => (body ? readSections(body.body) : []), [body]);
+  // The core sections, then the deep ones, in the order they appear on the page.
+  const core = useMemo(() => (body ? readSections(body.body) : []), [body]);
+  const outline = useMemo(
+    () => (body?.deep ? [...core, ...readSections(body.deep.body, true)] : core),
+    [body, core],
+  );
 
   // Work out which section is on screen, how far through the chapter the
   // reader is, and which sections they have scrolled past. The section classes
@@ -176,15 +202,18 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   const readAt = isRead(chapter.slug);
   const part = splitPart(chapter.part);
   const here = current >= 0 ? outline[current] : null;
+  const number = (index: number) => (index < core.length ? `§${index + 1}` : `D${index - core.length + 1}`);
   // The problem sets sit after the numbered sections, so the menu lists them
   // apart: they are work to do, not text to read past.
   const practice = body
     ? [
         { id: "classwork", title: "Classwork", count: body.problems.classwork.length },
         { id: "homework", title: "Homework", count: body.problems.homework.length },
+        { id: "practice", title: "Practice", count: body.problems.practice?.length ?? 0 },
       ].filter((entry) => entry.count > 0)
     : [];
   const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
+  const lecture = chapter.lectures?.[tier] ?? null;
 
   return (
     <article
@@ -204,7 +233,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
               className="flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)]"
             >
               <span className="shrink-0 text-[12.5px] tabular-nums text-ink-4">
-                {here ? `§${current + 1}` : "Intro"}
+                {here ? number(current) : "Intro"}
               </span>
               <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink-2">
                 {here ? here.title : chapter.title}
@@ -223,6 +252,11 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
                 <ul>
                   {outline.map((section, index) => (
                     <li key={section.id}>
+                      {index === core.length && (
+                        <p className="mt-1 border-t border-rule px-2.5 pb-1 pt-2 text-[11.5px] font-semibold text-ink-3">
+                          Going deeper
+                        </p>
+                      )}
                       <button
                         type="button"
                         role="menuitem"
@@ -233,7 +267,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
                         <span
                           className={`w-6 shrink-0 text-[12px] tabular-nums ${read.has(index) ? "text-good" : "text-ink-4"}`}
                         >
-                          {read.has(index) ? <Tick /> : `§${index + 1}`}
+                          {read.has(index) ? <Tick /> : number(index)}
                         </span>
                         <span className="min-w-0 flex-1 truncate">{section.title}</span>
                         {section.kind !== "concept" && (
@@ -269,11 +303,11 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           </div>
           <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
 
-          {body && (
+          {body && lecture && (
             <Link
               to={`/slides/${chapter.slug}/${tier}`}
-              aria-label={`Slides at the ${levelLabel.toLowerCase()} level`}
-              title={`Slides at the ${levelLabel.toLowerCase()} level`}
+              aria-label={`Present the ${levelLabel.toLowerCase()} lecture's slides`}
+              title={`Present the ${levelLabel.toLowerCase()} lecture's slides`}
               className="btn btn-ghost h-8 min-h-0! px-2!"
             >
               <SlidesIcon />
@@ -321,17 +355,20 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
         )}
 
-        {body && (
-          <div className="mt-5">
-            <Link to={`/slides/${chapter.slug}/${tier}`} className="btn btn-secondary">
-              <SlidesIcon />
-              View the slides
-              <span className="flex items-center gap-1.5 font-normal text-ink-3">
-                <TierDot tier={tier} />
-                {levelLabel}
-              </span>
-            </Link>
-          </div>
+        {body && lecture && (
+          <LectureCard
+            lecture={lecture}
+            level={levelLabel}
+            watching={watching}
+            onWatch={() => setWatching(true)}
+            present={`/slides/${chapter.slug}/${tier}`}
+          />
+        )}
+        {body && !lecture && LECTURE_TIERS.includes(tier) && (
+          <p className="mt-5 flex items-center gap-2 text-[13px] text-ink-4">
+            <SlidesIcon />
+            The {levelLabel.toLowerCase()} lecture for this chapter isn't ready yet.
+          </p>
         )}
 
         {chapter.builds_on && (
@@ -376,7 +413,40 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
 
             <CheckYourself questions={body.questions} />
 
-            <Problems problems={body.problems} />
+            {body.deep && (
+              <section aria-labelledby="deeper-title" className="mt-14 border-t-2 border-rule-strong pt-8">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-tier">Beyond the core</p>
+                <h2 id="deeper-title" className="mt-1 font-serif text-[1.7rem] font-semibold leading-tight text-ink">
+                  Going deeper
+                </h2>
+                <p className="mt-1.5 text-[14px] leading-snug text-ink-3">
+                  Derivations, further examples, and connections the {levelLabel.toLowerCase()} text had no room for.
+                  {body.deep.minutes ? ` About ${body.deep.minutes} min.` : ""} The printed book leaves this part out.
+                </p>
+                <div className="mt-6">
+                  <Markdown variant="deep">{body.deep.body}</Markdown>
+                </div>
+                {body.deep.sources.length > 0 && (
+                  <p className="mt-6 text-[12.5px] leading-relaxed text-ink-4">
+                    Drawn from{" "}
+                    {body.deep.sources.map((source, index) => (
+                      <span key={source.title}>
+                        {index > 0 && " · "}
+                        {source.url ? (
+                          <a href={source.url} target="_blank" rel="noreferrer" className="underline decoration-1 underline-offset-2 hover:text-ink-2">
+                            {source.title}
+                          </a>
+                        ) : (
+                          source.title
+                        )}
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </section>
+            )}
+
+            <Problems problems={body.problems} tier={tier} storage={chapter.slug} />
 
             <section className="mt-10 overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--accent)_35%,var(--rule))] bg-[color-mix(in_oklab,var(--accent)_7%,var(--raise))] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div>
@@ -578,6 +648,78 @@ function Tick() {
     <svg width="11" height="11" viewBox="0 0 10 10" aria-label="Read">
       <path d="M2 5.2 4.1 7.3 8 3" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/**
+ * The lecture for the reader's level: a poster with its length and number of
+ * sections until the reader asks to watch, then the player. It sits above
+ * the text, so a reader can watch first or skip straight to reading.
+ */
+function LectureCard({
+  lecture,
+  level,
+  watching,
+  onWatch,
+  present,
+}: {
+  lecture: Lecture;
+  level: string;
+  watching: boolean;
+  onWatch: () => void;
+  present: string;
+}) {
+  if (watching) {
+    return (
+      <div id="lecture" className="mt-6 scroll-mt-16">
+        <LecturePlayer lecture={lecture} autoPlay />
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[12.5px] text-ink-3">
+          <span>
+            The {level.toLowerCase()} lecture, with captions. The text below covers the same ground in full.
+          </span>
+          <Link to={present} className="text-accent underline decoration-1 underline-offset-[3px]">
+            Present the slides
+          </Link>
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div id="lecture" className="mt-6 flex scroll-mt-16 items-center gap-4 rounded-xl bg-raise p-3 shadow-[inset_0_0_0_1px_var(--rule-strong)]">
+      <button
+        type="button"
+        onClick={onWatch}
+        className="group relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-black sm:w-44"
+        aria-label={`Watch the ${level.toLowerCase()} lecture`}
+      >
+        {lecture.video.poster && (
+          <img src={lecture.video.poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
+        )}
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex size-9 items-center justify-center rounded-full bg-white/90 text-black shadow-md">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M4 2.5v9l7.5-4.5z" fill="currentColor" />
+            </svg>
+          </span>
+        </span>
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-ink">Watch the lecture</p>
+        <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-3">
+          <TierDot tier={lecture.tier} />
+          {level} · {minutes(lecture.video.duration)} · {lecture.sections.length} sections · captions
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={onWatch} className="btn btn-primary min-h-8!">
+            Watch
+          </button>
+          <Link to={present} className="btn btn-ghost min-h-8! shadow-[inset_0_0_0_1px_var(--rule-strong)]">
+            <SlidesIcon />
+            Slides
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -3,6 +3,11 @@
 Settings are cached with `lru_cache`, the schema is brought up once per path,
 and failed sign-ins are counted in memory, so all three are cleared around
 each test. Otherwise one test's state would leak into the next.
+
+Lectures come from `fixtures/lectures/`, not `content/lectures/`, so the tests
+don't depend on which lectures the render pipeline has produced. The fixture
+has the school and undergraduate lectures of 03-correlation, and no
+postgraduate one.
 """
 
 from __future__ import annotations
@@ -13,11 +18,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import accounts, auth, db
+from backend.app import accounts, auth, db, lectures
 from backend.app.config import get_settings
 from backend.app.main import app
 
 HEADERS = {"X-Requested-With": "stats"}
+FIXTURE_LECTURES = Path(__file__).parent / "fixtures" / "lectures"
 
 
 def _reset() -> None:
@@ -34,9 +40,12 @@ def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pat
     monkeypatch.setenv("STATS_DEV_LOGIN", "1")
     for name in ("STATS_OIDC_ISSUER", "STATS_OIDC_CLIENT_SECRET", "STATS_PUBLIC_URL", "STATS_REGISTRATION"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(lectures, "_lectures_dir", lambda: FIXTURE_LECTURES)
+    lectures.reload_lectures()
     _reset()
     yield data
     _reset()
+    lectures.reload_lectures()
 
 
 @pytest.fixture

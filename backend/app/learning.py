@@ -68,8 +68,18 @@ def mark_item(
     """Mark one section or problem, or clear its mark with a null status."""
     lesson = classes.student_lesson(conn, user, lesson_id)
     chapter = classes._chapters().get(lesson["chapter_slug"])
-    sections, problems = progress.item_lists(chapter, lesson["tier"], lesson["sections"], lesson["problems"])
-    if body.item not in (sections if body.kind == "section" else problems):
+    items = progress.item_lists(
+        chapter,
+        progress.View(
+            lesson["tier"],
+            lesson["sections"],
+            lesson["problems"],
+            lesson["practice"],
+            lesson["practice_visible"],
+            lesson["practice_more"],
+        ),
+    )
+    if body.item not in (items.sections if body.kind == "section" else items.markable):
         raise HTTPException(status_code=422, detail=f"This lesson has no {body.kind} {body.item} for you")
     allowed = progress.SECTION_STATUSES if body.kind == "section" else progress.PROBLEM_STATUSES
     if body.status is not None and body.status not in allowed:
@@ -112,15 +122,16 @@ def lesson_progress(
 ) -> dict[str, Any]:
     """Every student a lesson reaches, with their progress through it.
 
-    `items` covers the lesson at its own tier, then anything a student sees
-    at another tier or as an extra problem, so each column has a title.
+    `items` covers the lesson at its own tier, practice pool included, then
+    anything a student sees at another tier or as an extra problem, so each
+    column has a title.
     """
     row = classes.teacher_lesson(conn, user, lesson_id)
     chapter = classes._chapters().get(row["chapter_slug"])
     seats = progress.roster(conn, [row])[lesson_id]
-    sections, problems = progress.item_lists(
-        chapter, row["tier"], db.loads(row["sections"]), db.loads(row["problems"])
-    )
+    view = progress.student_view(chapter, row, None, None, None)
+    items = progress.item_lists(chapter, view)
+    sections, problems = items.sections, items.markable
     for seat in seats:
         sections += [s for s in seat.sections if s not in sections]
         problems += [p for p in seat.problems if p not in problems]
