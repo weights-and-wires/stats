@@ -11,8 +11,8 @@ questions:
     a: "Benign overfitting is when a model that fits every training point exactly, including its noise, still achieves prediction risk close to the best possible risk on new data. For minimum-norm linear interpolation, Bartlett, Long, Lugosi, and Tsigler (2020) show this happens when the covariance of the predictors has a large number of directions with very small variance, so the noise fitted in those directions contributes almost nothing to prediction error, while a comparatively small number of high-variance directions carry the real signal and are estimated well. The property is a condition on the effective rank of the spectrum, not on the raw number of parameters."
   - q: "In separable binary classification, what solution does gradient descent on logistic loss converge to, and why does that happen without an explicit regularisation term?"
     a: "Gradient descent converges in direction to the maximum-margin classifier, the same solution a hard-margin support vector machine would find. Logistic loss never reaches exactly zero for a finite weight vector, so gradient descent keeps pushing the weights to grow, and it grows them fastest in the direction that increases the margin, because that is the direction the loss's gradient favours once the data is correctly classified. No penalty term is added to the objective; the shape of the loss and the dynamics of gradient descent are doing the regularising, which is why the effect is called implicit."
-  - q: "Why can no single, data-independent penalty be both consistent for model selection and rate-optimal for prediction, according to Yang (2005)?"
-    a: "A penalty that grows fast enough in $n$ to drive the selection probability of every overly complex model to zero, which is what consistency requires, is by that same growth prevented from selecting a genuinely larger model when the extra complexity is buying a real, small reduction in predictive risk, which is what rate-optimality requires. The two goals impose opposite constraints on how the penalty must scale with $n$, so satisfying one asymptotically forecloses the other; the result is not a gap current methods happen to leave open, but a theorem about what any fixed penalty can achieve."
+  - q: "Why can no model-selection procedure be both consistent and rate-optimal for prediction, according to Yang (2005)?"
+    a: "A penalty that grows fast enough in $n$ to drive the selection probability of every overly complex model to zero, which is what consistency requires, is by that same growth prevented from selecting a genuinely larger model when the extra complexity is buying a real, small reduction in predictive risk, which is what rate-optimality requires. The two goals impose opposite constraints on how the penalty must scale with $n$, so satisfying one asymptotically forecloses the other; the result is not a gap current methods happen to leave open, but a theorem about every consistent selection rule, cross-validation included."
   - q: "Why does testing a lasso-selected coefficient with an ordinary $t$-test give an invalid p-value, and what does exact post-selection inference change?"
     a: "An ordinary $t$-test assumes the coefficient being tested was chosen independently of the data used to test it. A coefficient the lasso selected was kept precisely because the data made it look important, so conditioning on the selection event changes the coefficient's true sampling distribution away from the unconditional one the $t$-test assumes, inflating the apparent significance. Lee, Sun, Sun, and Taylor (2016) derive the exact conditional distribution of a test statistic given the lasso's selection event, which for many designs is a polyhedron in observation space, and show it is a truncated Gaussian, which restores a valid p-value without discarding data to a separate test set."
 ---
@@ -67,18 +67,20 @@ with adaptive optimisers is unfinished, and it matters because it is the
 only current explanation for why training finds a specific solution rather
 than an arbitrary one.
 
-**Is the consistency-efficiency trade-off as sharp as Yang's theorem
-suggests, once selection is done by cross-validation rather than by a fixed
-penalty?** Yang's
-[impossibility result](https://doi.org/10.1093/biomet/92.4.937) (2005) is
-proved for data-independent penalties. Lei's
+**How does cross-validation sit inside the consistency-efficiency trade-off
+at finite $n$?** Yang's
+[impossibility result](https://doi.org/10.1093/biomet/92.4.937) (2005)
+covers every consistent selection rule, cross-validation included, so the
+conflict itself is settled: a cross-validation scheme whose held-out
+fraction grows fast enough to be consistent, as Shao requires, pays the same
+unbounded worst-case risk inflation as BIC. Lei's
 [stability-based theory of cross-validation](https://arxiv.org/abs/2505.23592)
 (2025) and a companion study of the
 [relative instability of model comparison with cross-validation](https://arxiv.org/abs/2508.04409)
-(2025) suggest that data-dependent selection inherits a version of the same
-tension through a different mechanism, instability of the comparison itself
-rather than a fixed penalty rate, and a unified account connecting the two
-is not yet written down.
+(2025) locate the same tension in a different mechanism, instability of the
+comparison itself rather than a penalty rate. A finite-sample account of how
+the split ratio moves a procedure along the trade-off, connecting the two
+mechanisms, is not yet written down.
 
 **How much of post-selection inference's machinery survives outside the
 lasso's polyhedral selection events?** Lee, Sun, Sun, and Taylor's

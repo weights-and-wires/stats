@@ -151,10 +151,14 @@ cutoff, so any jump in the observed outcome is attributable to treatment.
 Consistency in potential-outcomes language, $Y = Y(T)$, and the do-operator's
 treatment of $do(X=x)$ as setting $X$ for everyone, express the same
 commitment: that an intervention corresponds to a well-defined outcome, with
-no hidden versions of the treatment. Positivity, $0 < e(X) < 1$, is the
-potential-outcomes name for what the graph enforces by having no
-deterministic edge into $T$: every stratum of $X$ must retain genuine
-variation in treatment for a comparison to exist. Ignorability given $X$ and
+no hidden versions of the treatment. Positivity, $0 < e(X) < 1$, has no
+counterpart in the graph: a directed acyclic graph records which variables
+may affect which, not whether every stratum of $X$ contains both treated
+and untreated units, and a structural equation for $T$ with its own noise
+can still assign a stratum to treatment with probability one. The graphical
+formulas need positivity all the same, because the adjustment formula
+evaluates $P(Y \mid T = t, X = x)$, which is undefined wherever
+$P(T = t \mid X = x) = 0$. Ignorability given $X$ and
 $X$ satisfying the backdoor criterion are the same claim stated in two
 notations, and the frontdoor criterion has no standard potential-outcomes
 formulation at all, because it is a genuinely graphical idea: it identifies

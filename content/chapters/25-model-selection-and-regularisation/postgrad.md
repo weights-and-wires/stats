@@ -8,7 +8,7 @@ questions:
   - q: "Sketch why AIC is an estimate of expected Kullback-Leibler divergence, and say what quantity BIC approximates instead."
     a: "AIC targets $\\mathbb{E}_{Y_0}\\!\\left[-2\\log f(Y_0 \\mid \\hat\\theta)\\right]$, the expected log-likelihood of a fresh observation under the fitted model, which is equivalent up to a model-independent constant to minimising Kullback-Leibler divergence from the truth. A Taylor expansion of the log-likelihood around the true parameter shows that the in-sample log-likelihood $\\hat\\ell$ overestimates this expectation by approximately $k$, the number of parameters, so $-2\\hat\\ell + 2k$ corrects the bias. BIC instead approximates $-2\\log p(y \\mid M)$, the log marginal likelihood of the model with the parameter integrated out, using a Laplace approximation around the maximum likelihood estimate, which produces the $k\\ln n$ penalty as the leading term. The two criteria are approximating different quantities, a predictive risk against a Bayesian model probability, and their disagreement follows from that."
   - q: "State Yang's result on the incompatibility of consistency and minimax-rate optimality in model selection, and explain in one sentence why the result is not a solvable inconsistency."
-    a: "Yang (2005) shows that no model-selection procedure based on a fixed, data-independent penalty can be simultaneously consistent, meaning it selects the true model with probability tending to one whenever the true model is among the candidates, and asymptotically minimax-rate optimal for estimation risk, meaning its predictive risk matches the best achievable rate across all models including misspecified ones. It is not solvable because the two goals make opposite demands on how the penalty must scale with $n$: consistency needs a penalty that grows fast enough to rule out overfit models almost surely, and minimax optimality needs a penalty that stays small enough not to rule out a slightly more complex model that is buying a real, if small, reduction in approximation error."
+    a: "Yang (2005) shows that no model-selection procedure, whatever its penalty and whether or not it adapts to the data, can be simultaneously consistent, meaning it selects the true model with probability tending to one whenever the true model is among the candidates, and asymptotically minimax-rate optimal for estimation risk, meaning its worst-case risk matches the best achievable rate; the same paper shows Bayesian model averaging cannot be minimax-rate optimal either. It is not solvable because the two goals make opposite demands on how the penalty must scale with $n$: consistency needs a penalty that grows fast enough to rule out overfit models almost surely, and minimax optimality needs a penalty that stays small enough not to rule out a slightly more complex model that is buying a real, if small, reduction in approximation error."
   - q: "Explain why ridge regression is the posterior mean under a Gaussian prior on the coefficients, and give the relationship between the ridge penalty $\\lambda$ and the prior variance $\\tau^2$."
     a: "Suppose $y \\mid X, \\beta \\sim N(X\\beta, \\sigma^2 I)$ and $\\beta \\sim N(0, \\tau^2 I)$ independently. The log posterior is, up to an additive constant, $-\\frac{1}{2\\sigma^2}\\lVert y - X\\beta \\rVert^2 - \\frac{1}{2\\tau^2}\\lVert\\beta\\rVert^2$, and maximising it is equivalent to minimising $\\lVert y - X\\beta\\rVert^2 + \\frac{\\sigma^2}{\\tau^2}\\lVert\\beta\\rVert^2$, which is exactly the ridge objective with $\\lambda = \\sigma^2/\\tau^2$. The posterior is Gaussian because the model is a conjugate normal-normal pair, so the posterior mean equals the posterior mode, and it equals $\\hat\\beta_{\\text{ridge}}$ at that $\\lambda$."
   - q: "State the restricted eigenvalue condition informally and say what the lasso's oracle inequality delivers under it."
@@ -94,11 +94,11 @@ overwhelms any residual improvement in fit from an unnecessary parameter.
 
 ## The consistency-efficiency trade-off
 
-Consistency and predictive optimality are not both available from a single,
-data-independent penalty. Yang (2005) shows that no such penalty can be
-simultaneously consistent for model identification and asymptotically
-minimax-rate optimal for estimation risk across the full class of candidate
-models, including misspecified ones. A consistency-seeking penalty like
+No single selection rule delivers both consistency and predictive
+optimality. Yang (2005) shows that no model-selection procedure, penalised
+or data-driven, can be simultaneously consistent for model identification
+and asymptotically minimax-rate optimal for estimation risk, and that
+Bayesian model averaging cannot be minimax-rate optimal either. A consistency-seeking penalty like
 BIC's must grow fast enough in $n$ to drive the selection probability of
 every wrong model to zero, which forces it to occasionally reject a
 genuinely useful larger model at finite $n$; a risk-seeking penalty like

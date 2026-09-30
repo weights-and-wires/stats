@@ -223,9 +223,13 @@ for lam in (0.0, 1.0, 10.0):
 ```
 
 At $\lambda = 0$ the ridge solution matches `beta_ols` exactly. As $\lambda$
-rises to 1 and then 10, every coefficient shrinks toward zero, and the two
-coefficients that are truly zero in `beta_true` shrink fastest, since ridge
-has no signal to resist the penalty on them.
+rises to 1 and then 10, the large coefficients lose the most in absolute
+terms: the first falls from about 1.97 to 1.42. The two coefficients that
+are truly zero barely move, and the fourth ends slightly larger in magnitude
+than its least-squares value, because ridge shrinks along the principal
+directions of the design rather than coordinate by coordinate. Ridge cannot
+tell a truly zero coefficient from a small one, which is why it never sets
+any coefficient to zero.
 
 ## Stepping up
 
