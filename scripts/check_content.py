@@ -32,6 +32,7 @@ no citation.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -456,6 +457,23 @@ def check_problem_v2(report: Report, at: str, item: dict, required: bool) -> Non
                 report.error(at, "numeric.value must be a number")
             if not _is_number(numeric.get("tolerance")) or numeric.get("tolerance", -1) < 0:
                 report.error(at, "numeric.tolerance must be a number at least 0")
+            elif _is_number(numeric.get("value")) and numeric["tolerance"] > 0:
+                # The site accepts |entry - value| <= tolerance, boundary included, so a
+                # value halfway between two roundings accepts both of them.
+                value, tolerance = float(numeric["value"]), float(numeric["tolerance"])
+                step = 2 * tolerance
+                below = math.floor((value - tolerance) / step - 1e-12) * step
+                accepted = [
+                    below + j * step
+                    for j in range(4)
+                    if abs(below + j * step - value) <= tolerance + 1e-9
+                ]
+                if len(accepted) > 1:
+                    report.error(
+                        at,
+                        f"numeric.value {value} sits halfway between two roundings, so both "
+                        "are marked right; store the unrounded value",
+                    )
         if choices is not None or correct is not None:
             report.error(at, "a nat problem carries choices or correct, which only mcq and msq use")
     elif kind in ("short", "proof"):
