@@ -491,6 +491,26 @@ def check_pool_mix(report: Report, where: str, items: list) -> None:
         report.warn(where, f"the pool uses {len(styles)} styles, and the target is at least three")
 
 
+def check_parsed_escapes(report: Report, where: str, value: object, at: str = "") -> None:
+    """Flags a string that YAML itself turned into a control character.
+
+    In a double-quoted YAML string, `"\\to"` parses as a tab followed by "o",
+    so the file looks clean while the page shows a broken formula.
+    """
+    if isinstance(value, dict):
+        for key, item in value.items():
+            check_parsed_escapes(report, where, item, f"{at}.{key}" if at else str(key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            check_parsed_escapes(report, where, item, f"{at}[{index}]")
+    elif isinstance(value, str) and re.search(r"[\x00-\x08\t\x0b-\x0d\x0e-\x1f]", value):
+        report.error(
+            where,
+            f"{at} holds a tab or control character after parsing; in a double-quoted "
+            "string write each backslash twice, or use a block scalar",
+        )
+
+
 def check_problems(report: Report, directory: Path) -> None:
     """Checks `problems.yaml`, which is optional."""
     where = f"{directory.name}/problems.yaml"
@@ -503,6 +523,7 @@ def check_problems(report: Report, directory: Path) -> None:
     except yaml.YAMLError as exc:
         report.error(where, f"is not valid YAML: {exc}")
         return
+    check_parsed_escapes(report, where, data)
     if not isinstance(data, dict):
         report.error(where, "must be a mapping of tier to classwork, homework, and practice")
         return
