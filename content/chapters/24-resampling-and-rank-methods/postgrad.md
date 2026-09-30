@@ -8,7 +8,7 @@ questions:
   - q: "State the functional delta method's role in justifying the bootstrap, and name the condition on the functional that the argument needs."
     a: "Write $\\theta = T(F)$ and $\\hat\\theta = T(\\hat F_n)$. If $T$ is Hadamard differentiable at $F$ with derivative $T'_F$, then $\\sqrt n (T(\\hat F_n) - T(F))$ converges in distribution to $T'_F(\\mathbb{G}_F)$, where $\\mathbb{G}_F$ is the Gaussian process arising as the limit of $\\sqrt n(\\hat F_n - F)$. The same argument, applied conditionally on the data, shows $\\sqrt n(T(\\hat F_n^*) - T(\\hat F_n))$ converges to the same limit in probability. The bootstrap distribution and the true sampling distribution share a limit because the same differentiable map is applied to two empirical processes with the same limiting Gaussian behaviour. Hadamard differentiability of $T$ at $F$ is the condition the argument needs, and it is exactly what fails for the maximum."
   - q: "Explain why the studentised bootstrap and BCa intervals are second-order accurate while the percentile interval is only first-order accurate."
-    a: "An Edgeworth expansion writes the distribution function of a standardised statistic as the normal distribution function plus correction terms of order $n^{-1/2}$, $n^{-1}$, and so on, with the leading correction driven by the statistic's skewness. The percentile interval implicitly assumes this leading correction is negligible, leaving a coverage error of order $n^{-1/2}$. Studentising the statistic before bootstrapping, or applying the BCa bias and acceleration corrections, cancels the leading $n^{-1/2}$ term in the expansion, leaving a coverage error of order $n^{-1}$. The gain comes from matching one more term of the expansion, not from a different resampling scheme."
+    a: "An Edgeworth expansion writes the distribution function of a standardised statistic as the normal distribution function plus correction terms of order $n^{-1/2}$, $n^{-1}$, and so on, with the leading correction driven by the statistic's skewness. The percentile interval implicitly assumes this leading correction is negligible, so each endpoint, used as a one-sided bound, has coverage error of order $n^{-1/2}$. Studentising the statistic before bootstrapping, or applying the BCa bias and acceleration corrections, cancels the leading term, leaving one-sided coverage error of order $n^{-1}$. In an equal-tailed two-sided interval the leading terms cancel between the tails for all three methods, so the difference shows in each tail separately. The gain comes from matching one more term of the expansion, not from a different resampling scheme."
   - q: "Give the theorem that makes a randomisation test's level exact, and identify the object it conditions on."
     a: "Under the sharp null of no unit-level effect, the vector of observed values is exchangeable under the group of relabellings of the treatment assignment, and conditional on the multiset of observed values, each of the $n!/(n_1! n_2!)$ assignments consistent with that multiset is equally likely. The p-value computed as the proportion of assignments giving a statistic at least as extreme as the one observed therefore satisfies $P_{H_0}(p \\le \\alpha) \\le \\alpha$ exactly, for every finite $n$, with no appeal to a limit. The conditioning is on the unordered set of values actually observed, which is sufficient for the null model of pure exchangeability."
   - q: "State the Hodges-Lehmann result on the asymptotic relative efficiency of the Wilcoxon rank-sum test, and say what happens away from its worst case."
@@ -78,16 +78,18 @@ $Z_n = \sqrt n(\hat\theta - \theta)/\sigma$ writes
 
 $$P(Z_n \le z) = \Phi(z) + \frac{p_1(z)}{\sqrt n}\phi(z) + \frac{p_2(z)}{n}\phi(z) + O(n^{-3/2})$$
 
-where $p_1$ is a polynomial built from the statistic's skewness. The
-percentile interval's coverage error inherits the $n^{-1/2}$ term
-uncorrected, giving coverage $1 - \alpha + O(n^{-1/2})$: **first-order
-accuracy**.
+where $p_1$ is an even polynomial built from the statistic's skewness. A
+one-sided percentile bound inherits the $n^{-1/2}$ term uncorrected, giving
+coverage $1 - \alpha + O(n^{-1/2})$: **first-order accuracy**. In an
+equal-tailed two-sided interval the two tails' $n^{-1/2}$ errors cancel,
+because $p_1$ is even, so even the percentile interval's two-sided error is
+$O(n^{-1})$.
 
 Studentising the statistic before resampling, using $(\hat\theta^* -
 \hat\theta)/\hat{\operatorname{se}}^*$ in place of $\hat\theta^* -
 \hat\theta$, or applying the bias-correction and acceleration adjustments of
-the **BCa** interval, cancels the $p_1$ term in the expansion. What remains
-is coverage $1 - \alpha + O(n^{-1})$: **second-order accuracy**. Neither
+the **BCa** interval, cancels the $p_1$ term in each tail. What remains is
+one-sided coverage $1 - \alpha + O(n^{-1})$: **second-order accuracy**. Neither
 method changes how the resampling is done; both change which pivot the
 resampling is applied to, and that choice is what the extra order of
 accuracy is bought with. This is Marden's and Casella and Berger's account
@@ -122,7 +124,7 @@ The **Pitman asymptotic relative efficiency (ARE)** of test 2 relative to
 test 1 is $\lim_{n\to\infty} n_1/n_2$, where $n_1$ and $n_2$ are the sample
 sizes each test needs to achieve the same power against the same sequence
 of local alternatives shrinking toward the null at rate $n^{-1/2}$. An ARE
-below 1 means test 2 needs fewer observations than test 1 for the same
+below 1 means test 2 needs more observations than test 1 for the same
 power.
 
 Under a normal population, the ARE of the Wilcoxon rank-sum test relative

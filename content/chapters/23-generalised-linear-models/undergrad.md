@@ -208,7 +208,7 @@ the standard errors without changing the estimated coefficients themselves.
 ## A worked example
 
 Four observations have a single predictor $x = (-1, 0, 1, 2)$ and a binary
-outcome $y = (0, 0, 1, 1)$. Starting the iteratively reweighted least squares
+outcome $y = (0, 1, 0, 1)$. Starting the iteratively reweighted least squares
 algorithm at $\boldsymbol\beta^{(0)} = (0, 0)$, work out the first update.
 
 **Step 1.** At $\boldsymbol\beta^{(0)} = (0,0)$, every $\eta_i = 0$, so every
@@ -217,22 +217,24 @@ fitted probability is $p_i = 1/(1+e^0) = 0.5$.
 **Step 2.** The weight at each point is $w_i = p_i(1-p_i) = 0.25$.
 
 **Step 3.** The working response is $z_i = \eta_i + (y_i - p_i)/w_i = 0 +
-(y_i - 0.5)/0.25$, giving $z = (-2, -2, 2, 2)$.
+(y_i - 0.5)/0.25$, giving $z = (-2, 2, -2, 2)$.
 
 **Step 4.** With $X$ the design matrix with an intercept column and the $x$
 column, and $W = 0.25I$,
 
-$$X^\top W X = 0.25\begin{bmatrix}4 & 2 \\ 2 & 6\end{bmatrix} = \begin{bmatrix}1 & 0.5 \\ 0.5 & 1.5\end{bmatrix}, \qquad X^\top W \mathbf{z} = 0.25\begin{bmatrix}0 \\ 8\end{bmatrix} = \begin{bmatrix}0 \\ 2\end{bmatrix}$$
+$$X^\top W X = 0.25\begin{bmatrix}4 & 2 \\ 2 & 6\end{bmatrix} = \begin{bmatrix}1 & 0.5 \\ 0.5 & 1.5\end{bmatrix}, \qquad X^\top W \mathbf{z} = 0.25\begin{bmatrix}0 \\ 4\end{bmatrix} = \begin{bmatrix}0 \\ 1\end{bmatrix}$$
 
 **Step 5.** Solving $\begin{bmatrix}1 & 0.5 \\ 0.5 &
-1.5\end{bmatrix}\boldsymbol\beta^{(1)} = \begin{bmatrix}0 \\ 2\end{bmatrix}$
-gives $\beta_1^{(1)} = 1.6$ and $\beta_0^{(1)} = -0.8$.
+1.5\end{bmatrix}\boldsymbol\beta^{(1)} = \begin{bmatrix}0 \\ 1\end{bmatrix}$
+gives $\beta_1^{(1)} = 0.8$ and $\beta_0^{(1)} = -0.4$.
 
 One step already moves the intercept and slope away from zero in the
-direction the data favours: $y$ rises with $x$, and the updated slope is
-positive. A real fit repeats these five steps, recomputing $p_i$, $w_i$, and
-$z_i$ from the newest $\boldsymbol\beta$ each time, until the coefficients
-stop changing.
+direction the data favours: $y$ tends to rise with $x$, and the updated slope
+is positive. A real fit repeats these five steps, recomputing $p_i$, $w_i$, and
+$z_i$ from the updated $\boldsymbol\beta$ each time. Here two more steps reach
+$\hat{\boldsymbol\beta} = (-0.454, 0.908)$ to three decimal places. With
+$y = (0, 0, 1, 1)$ the steps would never settle, because $x = 0.5$ separates
+the outcomes perfectly.
 
 ## Stepping up
 

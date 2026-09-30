@@ -160,9 +160,11 @@ small bias toward zero in cases where separation was never a problem.
 Quasi-likelihood drops the assumption of a full distribution and specifies
 only the first two moments, $\mathbb{E}[Y_i] = \mu_i$ and
 $\operatorname{Var}(Y_i) = \phi V(\mu_i)$, then estimates $\boldsymbol\beta$
-by solving the same-shaped equation $X^\top W^{-1}(\mathbf{y}-\boldsymbol\mu)
-= \mathbf{0}$ that a full likelihood would have produced, without $\phi$
-needing to be known in advance. **Generalised estimating equations** extend
+by solving $D^\top\operatorname{diag}\{V(\mu_i)\}^{-1}(\mathbf{y}-\boldsymbol\mu) = \mathbf{0}$,
+with $D = \partial\boldsymbol\mu/\partial\boldsymbol\beta^\top$. This is the
+score a full likelihood would have produced, reducing to
+$X^\top(\mathbf{y}-\boldsymbol\mu)$ under the canonical link, and $\phi$
+cancels from it, so it need not be known in advance. **Generalised estimating equations** extend
 this to correlated or clustered responses by specifying a working
 correlation matrix for observations within a cluster; the resulting
 estimator of $\boldsymbol\beta$ stays consistent even when that working

@@ -218,5 +218,5 @@ proving any of them or saying how good the resulting intervals are. The
 postgraduate tier states the bootstrap's validity as a theorem about
 functionals of the empirical distribution, explains why a studentised
 bootstrap interval is more accurate than the plain percentile interval by
-an order of $n$, and gives the precise number for how much a rank test can
-possibly cost you against the $t$ test, and how much it can save you.
+a factor of order $n^{1/2}$ in one-sided coverage error, and gives the
+precise number for how much a rank test can possibly cost you against the $t$ test, and how much it can save you.
