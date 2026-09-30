@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Odds ratios and a fitted probability from a logistic model"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [odds-ratio, logistic-regression]
       problem: |
         A clinic fits a logistic regression for whether a patient develops
         high blood pressure within five years. The predictors are age in years,
@@ -39,6 +43,10 @@ undergrad:
         on where on the logistic curve you start.
 
     - title: "Poisson regression with an exposure offset, and a deviance test"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson-regression, offset, deviance]
       problem: |
         A retailer counts customer complaints at five shops. Shops of type A
         ($x_i = 0$) and type B ($x_i = 1$) are open for different numbers of
@@ -96,6 +104,10 @@ undergrad:
         that type B shops open for fewer hours.
 
     - title: "One reweighted least squares step for Poisson regression"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [irls, poisson-regression]
       problem: |
         Three observations have $x = (0, 1, 2)$ and counts $y = (1, 2, 6)$.
         You fit the Poisson model $\ln\mu_i = \beta_0 + \beta_1 x_i$ by
@@ -135,6 +147,11 @@ undergrad:
 
   homework:
     - title: "What a negative logistic coefficient does to the odds"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [odds-ratio, logistic-regression]
+      correct: [A]
       problem: |
         In a logistic regression for whether a seedling survives, the
         coefficient on fertiliser dose (in grams) is $\hat\beta = -0.4$, with
@@ -164,6 +181,10 @@ undergrad:
         probability.
 
     - title: "Logistic regression on a two-by-two table"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [logistic-regression, score-equations, deviance]
       problem: |
         In a trial, 10 of 40 patients on a placebo recover, and 20 of 40 on a
         drug recover. Let $x_i = 1$ for the drug group, and fit
@@ -207,6 +228,11 @@ undergrad:
         table.
 
     - title: "What goes wrong under complete separation"
+      type: mcq
+      difficulty: 2
+      style: cmi
+      topics: [separation, logistic-regression]
+      correct: [B]
       problem: |
         You fit $\ln(p_i/(1-p_i)) = \beta_0 + \beta_1 x_i$ to six observations
         with $x = (1, 2, 3, 4, 5, 6)$ and $y = (0, 0, 0, 1, 1, 1)$. Which
@@ -241,6 +267,11 @@ undergrad:
         a bug in the fitting routine.
 
     - title: "The canonical link for a geometric count"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [canonical-link, exponential-family]
+      correct: [B]
       problem: |
         The number of failed attempts $Y$ before a first success has
         $P(Y = y) = \pi(1 - \pi)^y$ for $y = 0, 1, 2, \dots$, with mean
@@ -277,6 +308,10 @@ undergrad:
         the Poisson variance $\mu$ at the same mean.
 
     - title: "Correcting a Poisson fit for overdispersion"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [overdispersion, quasi-likelihood]
       problem: |
         A Poisson regression of weekly accident counts on 22 road segments
         has two coefficients, so the residual degrees of freedom are $20$.
@@ -315,9 +350,764 @@ undergrad:
         its uncertainty, and here that turns a non-significant effect into an
         apparently significant one.
 
+  practice:
+    - title: "The canonical link for a Poisson mean"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [canonical-link, poisson-regression]
+      problem: |
+        A count $Y$ has a Poisson distribution with mean $\mu > 0$. Which link
+        function $g(\mu)$ is canonical for this family?
+      choices:
+        - '$\ln\mu$'
+        - '$\ln\{\mu/(1-\mu)\}$'
+        - '$\mu$'
+        - '$1/\mu$'
+      correct: [A]
+      hint: "Write $\\ln P(Y = y)$ as $y\\theta - b(\\theta)$ plus a term free of $\\mu$, and read off $\\theta$."
+      answer: |
+        A: $\ln P(Y = y) = y\ln\mu - \mu - \ln y!$, so the natural parameter is $\theta = \ln\mu$.
+      solution: |
+        The Poisson mass function gives
+
+        $$\ln P(Y = y) = y\ln\mu - \mu - \ln(y!).$$
+
+        The coefficient of $y$ is the natural parameter, $\theta = \ln\mu$,
+        and $b(\theta) = e^\theta = \mu$. The canonical link sets
+        $\eta = \theta$, so $g(\mu) = \ln\mu$, which is choice A.
+
+        Choice B is the logit, canonical for a Bernoulli mean in $(0, 1)$,
+        and it isn't defined for $\mu \ge 1$. Choice C, the identity, is
+        canonical for the normal family, and it can give a negative mean.
+        Choice D is, up to sign, the gamma family's canonical link.
+
+    - title: "True statements about the logistic model's pieces"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [glm-components, logistic-regression]
+      problem: |
+        A logistic regression has $Y_i \sim \text{Bernoulli}(p_i)$,
+        $\eta_i = \mathbf{x}_i^\top\boldsymbol\beta$, and the logit link.
+        Select all that apply.
+      choices:
+        - 'The linear predictor $\eta_i$ must lie in $(0, 1)$.'
+        - 'The fitted probability equals the linear predictor, $\hat p_i = \hat\eta_i$.'
+        - "The logit link maps the mean, which lies in $(0, 1)$, onto the whole real line."
+        - '$\operatorname{Var}(Y_i) = p_i(1 - p_i)$, so the variance changes with the mean.'
+      correct: [C, D]
+      hint: "Keep the three pieces separate: the distribution, the linear predictor, and the link between them."
+      answer: |
+        C and D.
+      solution: |
+        **C is true.** $g(\mu) = \ln\{\mu/(1-\mu)\}$ tends to $-\infty$ as
+        $\mu \to 0$ and to $+\infty$ as $\mu \to 1$, and it is continuous and
+        increasing, so it maps $(0, 1)$ onto $\mathbb{R}$.
+
+        **D is true.** A Bernoulli variable has variance $p_i(1 - p_i)$,
+        which depends on its mean. This is one of the two failures of the
+        linear model that a generalised linear model repairs.
+
+        **A is false.** $\eta_i$ can be any real number. The link exists so
+        that it can.
+
+        **B is false.** The fitted probability is
+        $\hat p_i = 1/(1 + e^{-\hat\eta_i})$. Setting $\hat p_i = \hat\eta_i$
+        is the linear probability model, which the logit link replaces.
+
+    - title: "A fitted probability from two predictors"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [logistic-regression, prediction]
+      problem: |
+        A fitted logistic regression is
+
+        $$\operatorname{logit}(\hat p) = 0.4 - 1.1x_1 + 0.3x_2.$$
+
+        Find $\hat p$ at $x_1 = 1$ and $x_2 = 2$. Enter $\hat p$, to three
+        decimal places.
+      numeric:
+        value: 0.475
+        tolerance: 0.0005
+      hint: "Compute $\\hat\\eta$ first, then apply the inverse logit."
+      answer: |
+        $\hat\eta = -0.1$, so $\hat p = 1/(1 + e^{0.1}) \approx 0.475$.
+      solution: |
+        $$\hat\eta = 0.4 - 1.1(1) + 0.3(2) = -0.1, \qquad \hat p = \frac{1}{1 + e^{0.1}} = \frac{1}{2.1052} \approx 0.475.$$
+
+        A linear predictor close to 0 gives a probability close to $0.5$.
+        Entering $-0.1$ reports the log-odds instead of the probability.
+
+    - title: "Expected faults on a cable from a Poisson model with an offset"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [poisson-regression, offset]
+      problem: |
+        An electricity company models the number of faults on a cable in a
+        year by $Y_i \sim \text{Poisson}(\mu_i)$ with
+
+        $$\ln\mu_i = \ln t_i + \beta_0 + \beta_1 x_i,$$
+
+        where $t_i$ is the cable's length in km and $x_i = 1$ for an
+        underground cable and $0$ for an overhead one. The fit gives
+        $\hat\beta_0 = -2.3$ and $\hat\beta_1 = 0.4$. Find the expected number
+        of faults in a year on 50 km of underground cable. Enter it, to two
+        decimal places.
+      numeric:
+        value: 7.48
+        tolerance: 0.005
+      hint: "The offset means $\\hat\\mu = t\\,e^{\\hat\\beta_0 + \\hat\\beta_1 x}$."
+      answer: |
+        $\hat\mu = 50\,e^{-1.9} \approx 7.48$ faults.
+      solution: |
+        With the offset, $\hat\mu = t\,e^{\hat\beta_0 + \hat\beta_1 x}$. For
+        $t = 50$ and $x = 1$,
+
+        $$\hat\mu = 50\,e^{-2.3 + 0.4} = 50\,e^{-1.9} = 50 \times 0.14957 \approx 7.48.$$
+
+        The fault rate is $e^{-1.9} \approx 0.150$ per km on underground cable
+        and $e^{-2.3} \approx 0.100$ per km overhead, a rate ratio of
+        $e^{0.4} \approx 1.49$. Forgetting the offset gives $0.150$, the rate
+        for a single kilometre.
+
+    - title: "What the logistic score equations force on the fitted values"
+      type: proof
+      difficulty: 2
+      style: jam
+      topics: [score-equations, logistic-regression]
+      problem: |
+        Fit $\operatorname{logit}(p_i) = \beta_0 + \beta_1 x_i$ by maximum
+        likelihood to binary data $(x_i, y_i)$, $i = 1, \dots, n$, and
+        suppose the estimate $\hat{\boldsymbol\beta}$ exists. Write
+        $\hat p_i$ for the fitted probabilities.
+
+        **(a)** Prove that $\sum_i \hat p_i = \sum_i y_i$ and
+        $\sum_i x_i\hat p_i = \sum_i x_i y_i$.
+
+        **(b)** Deduce that the average fitted probability equals the sample
+        proportion of ones, and that the residuals $y_i - \hat p_i$ have zero
+        sample covariance with $x_i$.
+      hint: "The score is $X^\\top(\\mathbf{y} - \\mathbf{p})$, and $X$ has a column of ones and a column of $x_i$."
+      answer: |
+        The two rows of $X^\top(\mathbf{y} - \hat{\mathbf{p}}) = \mathbf{0}$ are exactly the two identities in (a), and (b) follows by dividing by $n$ and expanding the sample covariance.
+      solution: |
+        **(a)** The log-likelihood is
+        $\ell(\boldsymbol\beta) = \sum_i[y_i\eta_i - \ln(1 + e^{\eta_i})]$ with
+        $\eta_i = \beta_0 + \beta_1x_i$. Since
+        $\partial\ln(1 + e^{\eta})/\partial\eta = p$,
+
+        $$\frac{\partial\ell}{\partial\beta_0} = \sum_i (y_i - p_i), \qquad \frac{\partial\ell}{\partial\beta_1} = \sum_i x_i(y_i - p_i).$$
+
+        The estimate is an interior maximum of a differentiable function, so
+        both derivatives vanish at $\hat{\boldsymbol\beta}$. That gives
+        $\sum_i \hat p_i = \sum_i y_i$ and $\sum_i x_i\hat p_i = \sum_i x_iy_i$.
+
+        **(b)** Dividing the first identity by $n$ gives
+        $\frac1n\sum_i\hat p_i = \bar y$, the sample proportion of ones. Write
+        $r_i = y_i - \hat p_i$. The first identity says $\sum_i r_i = 0$, so
+        $\bar r = 0$, and the sample covariance of $r$ and $x$ is
+
+        $$\frac{1}{n-1}\sum_i (x_i - \bar x)(r_i - \bar r) = \frac{1}{n-1}\left[\sum_i x_ir_i - \bar x\sum_i r_i\right] = 0,$$
+
+        because the second identity says $\sum_i x_ir_i = 0$.
+
+        These are the same two facts that least squares residuals satisfy.
+        Both come from a canonical link, where the score is
+        $X^\top(\mathbf{y} - \boldsymbol\mu)$. The intercept is what makes the
+        first one hold, so it fails for a model fitted without one.
+
+    - title: "P-value for a two-parameter deviance drop"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [deviance, likelihood-ratio]
+      problem: |
+        Two nested logistic regressions are fitted to the same 40 binary
+        outcomes. The smaller model has deviance $41.3$ on 38 residual
+        degrees of freedom. The larger model adds two predictors and has
+        deviance $35.1$ on 36. Using the $\chi^2$ approximation, find the
+        p-value for testing that the two extra coefficients are both zero.
+        Enter the p-value, to three decimal places.
+      numeric:
+        value: 0.045
+        tolerance: 0.0005
+      hint: "A $\\chi^2_2$ variable is exponential with mean 2, so $P(\\chi^2_2 > c) = e^{-c/2}$."
+      answer: |
+        The statistic is $41.3 - 35.1 = 6.2$ on 2 degrees of freedom, and $P(\chi^2_2 > 6.2) = e^{-3.1} \approx 0.045$.
+      solution: |
+        The deviance difference between nested models is the likelihood ratio
+        statistic:
+
+        $$D_0 - D_1 = 41.3 - 35.1 = 6.2,$$
+
+        on $38 - 36 = 2$ degrees of freedom. The $\chi^2_2$ distribution has
+        density $\tfrac12 e^{-u/2}$, so
+
+        $$P(\chi^2_2 > 6.2) = e^{-6.2/2} = e^{-3.1} \approx 0.045.$$
+
+        The p-value is slightly below $0.05$ (the critical value is
+        $\chi^2_{2,0.05} = 5.991$), so the two predictors together improve the
+        fit at the 5% level. Comparing $6.2$ with $\chi^2_1$ instead would
+        use the wrong degrees of freedom and overstate the evidence.
+
+    - title: "A reweighted least squares step for five binary outcomes"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [irls, logistic-regression]
+      problem: |
+        Five observations have $x = (0, 1, 2, 3, 4)$ and binary outcomes
+        $y = (0, 1, 0, 1, 1)$. You fit
+        $\operatorname{logit}(p_i) = \beta_0 + \beta_1 x_i$ by iteratively
+        reweighted least squares from $\boldsymbol\beta^{(0)} = (0, 0)$.
+
+        **(a)** Find the weights $w_i$ and the working responses $z_i$ at
+        $\boldsymbol\beta^{(0)}$.
+
+        **(b)** Compute $\boldsymbol\beta^{(1)}$.
+
+        **(c)** Software reports $\hat{\boldsymbol\beta} = (-1.558, 1.090)$.
+        Check that it satisfies both score equations to two decimal places.
+      hint: "With equal weights the step is ordinary least squares of $\\mathbf{z}$ on $x$."
+      answer: |
+        (a) $w_i = 0.25$ and $\mathbf{z} = (-2, 2, -2, 2, 2)$. (b) $\boldsymbol\beta^{(1)} = (-1.2, 0.8)$. (c) The fitted probabilities are about $(0.174, 0.385, 0.651, 0.847, 0.943)$, which sum to $3.00 = \sum y_i$, and $\sum x_i\hat p_i \approx 8.00 = \sum x_iy_i$.
+      solution: |
+        **(a)** At $\boldsymbol\beta^{(0)} = \mathbf{0}$, every $\eta_i = 0$ and
+        every $p_i = 0.5$. For the logit link $\partial\mu/\partial\eta = p(1-p)$
+        and $\operatorname{Var}(Y_i) = p_i(1 - p_i)$, so
+        $w_i = p_i(1 - p_i) = 0.25$ and
+
+        $$z_i = \eta_i + \frac{y_i - p_i}{p_i(1 - p_i)} = \frac{y_i - 0.5}{0.25} = 4y_i - 2,$$
+
+        which gives $\mathbf{z} = (-2, 2, -2, 2, 2)$.
+
+        **(b)** The weights are equal, so they cancel, and the step is least
+        squares of $\mathbf{z}$ on $x$. Here $\bar x = 2$,
+        $\bar z = 2/5 = 0.4$, $\sum(x_i - \bar x)^2 = 10$, and
+
+        $$\sum(x_i - \bar x)z_i = (-2)(-2) + (-1)(2) + 0 + (1)(2) + (2)(2) = 8.$$
+
+        So $\beta_1^{(1)} = 8/10 = 0.8$ and
+        $\beta_0^{(1)} = 0.4 - 0.8 \times 2 = -1.2$.
+
+        **(c)** With $\hat\eta_i = -1.558 + 1.090x_i$, the fitted probabilities
+        are about $0.1739$, $0.3851$, $0.6507$, $0.8471$, and $0.9428$. Their
+        sum is $2.9996 \approx 3.00 = \sum y_i$, and
+        $\sum x_i\hat p_i \approx 7.9989 \approx 8.00 = 1 + 3 + 4 = \sum x_iy_i$.
+        Both rows of $X^\top(\mathbf{y} - \hat{\mathbf{p}}) = \mathbf{0}$
+        hold to rounding.
+
+        The first step already has the right signs, and three more steps
+        reach $(-1.558, 1.090)$. The data aren't separated, because the zero
+        at $x = 2$ sits between two ones, so the iteration settles.
+
+    - title: "Which response and link pair is canonical"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [canonical-link, exponential-family]
+      problem: |
+        For which of the following pairs is the link canonical for the
+        response's distribution?
+      choices:
+        - "A Poisson response with the identity link"
+        - "A normal response, with known variance, and the identity link"
+        - "A Bernoulli response with the probit link"
+        - "A gamma response with the log link"
+      correct: [B]
+      hint: "The canonical link makes $\\eta$ equal the natural parameter $\\theta$."
+      answer: |
+        B: for the normal family, $\theta = \mu$, so the identity is canonical.
+      solution: |
+        For $N(\mu, \sigma^2)$ with $\sigma^2$ known,
+
+        $$\ln f(y) = \frac{y\mu - \mu^2/2}{\sigma^2} - \frac{y^2}{2\sigma^2} - \tfrac12\ln(2\pi\sigma^2),$$
+
+        so $\theta = \mu$ and $b(\theta) = \theta^2/2$. The canonical link is
+        the identity, choice B. The ordinary linear model is the canonical
+        generalised linear model for normal responses.
+
+        The others aren't canonical. Poisson has canonical link $\ln\mu$
+        (choice A uses the identity). Bernoulli has the logit (choice C uses
+        the probit). Gamma has $-1/\mu$ (choice D uses the log). All three
+        non-canonical pairs are still legitimate models. They lose the clean
+        score $X^\top(\mathbf{y} - \boldsymbol\mu)$, not their validity.
+
+    - title: "Reading a dispersion estimate of 2"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [overdispersion, quasi-likelihood]
+      problem: |
+        A Poisson regression with $p = 3$ coefficients is fitted to $n = 50$
+        counts, and the Pearson statistic is
+        $X^2 = \sum_i(y_i - \hat\mu_i)^2/\hat\mu_i = 94$. You refit it as a
+        quasi-Poisson model with $\operatorname{Var}(Y_i) = \phi\mu_i$. Select
+        all that apply.
+      choices:
+        - "The quasi-Poisson coefficient estimates equal the Poisson ones."
+        - 'The quasi-Poisson standard errors are the Poisson ones multiplied by $\sqrt2 \approx 1.41$.'
+        - "Because the dispersion exceeds 1, the Poisson model's standard errors were too large."
+        - 'The dispersion estimate is $\hat\phi = X^2/(n - p) = 2$.'
+      correct: [A, B, D]
+      hint: "Quasi-likelihood solves the same estimating equations and rescales the variance."
+      answer: |
+        A, B, and D.
+      solution: |
+        **D is true.** $\hat\phi = 94/(50 - 3) = 94/47 = 2$.
+
+        **A is true.** The quasi-likelihood estimating equations are
+        $X^\top(\mathbf{y} - \boldsymbol\mu) = \mathbf{0}$, the Poisson score
+        equations, and $\phi$ cancels from them. The estimates don't change.
+
+        **B is true.** The estimated covariance becomes
+        $\hat\phi(X^\top\hat WX)^{-1}$, so every standard error is
+        multiplied by $\sqrt{\hat\phi} = \sqrt2 \approx 1.414$.
+
+        **C is false.** It is backwards. The counts vary about twice as much
+        as the Poisson model allows, so the Poisson standard errors were too
+        *small*, and its p-values too optimistic.
+
+    - title: "The binomial with known trials as an exponential family"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential-family, canonical-link, binomial]
+      problem: |
+        Let $Y \sim \text{Binomial}(m, \pi)$ with $m$ known.
+
+        **(a)** Write $\ln P(Y = y)$ as $y\theta - b(\theta) + c(y)$, and
+        identify $\theta$, $b(\theta)$, and $c(y)$.
+
+        **(b)** Check that $b'(\theta) = \mathbb{E}[Y]$ and
+        $b''(\theta) = \operatorname{Var}(Y)$.
+
+        **(c)** Find the canonical link for the mean $\mu = m\pi$, and
+        express it in terms of $\pi$.
+      hint: "Collect the terms that multiply $y$ after taking logarithms."
+      answer: |
+        (a) $\theta = \ln\{\pi/(1-\pi)\}$, $b(\theta) = m\ln(1 + e^\theta)$, $c(y) = \ln\binom{m}{y}$. (b) $b' = m\pi$ and $b'' = m\pi(1-\pi)$. (c) $g(\mu) = \ln\{\mu/(m - \mu)\} = \operatorname{logit}(\pi)$.
+      solution: |
+        **(a)** Taking logarithms,
+
+        $$\ln P(Y = y) = y\ln\pi + (m - y)\ln(1 - \pi) + \ln\binom{m}{y} = y\ln\frac{\pi}{1 - \pi} + m\ln(1 - \pi) + \ln\binom{m}{y}.$$
+
+        So $\theta = \ln\{\pi/(1 - \pi)\}$. Then $\pi = e^\theta/(1 + e^\theta)$
+        and $1 - \pi = 1/(1 + e^\theta)$, so
+        $m\ln(1 - \pi) = -m\ln(1 + e^\theta)$ and
+        $b(\theta) = m\ln(1 + e^\theta)$. The rest is
+        $c(y) = \ln\binom{m}{y}$.
+
+        **(b)** Differentiating,
+
+        $$b'(\theta) = \frac{me^\theta}{1 + e^\theta} = m\pi, \qquad b''(\theta) = \frac{me^\theta}{(1 + e^\theta)^2} = m\pi(1 - \pi),$$
+
+        the binomial mean and variance.
+
+        **(c)** The canonical link sets $\eta = \theta = \ln\{\pi/(1 - \pi)\}$.
+        With $\pi = \mu/m$, this is $g(\mu) = \ln\{\mu/(m - \mu)\}$. It is the
+        logit of the success probability, so grouped binomial data and
+        ungrouped Bernoulli data share the logit as their canonical link.
+
+    - title: "The probit score does not reduce to the canonical form"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [non-canonical-link, score-equations, probit]
+      problem: |
+        Let $Y_i \sim \text{Bernoulli}(p_i)$ independently, with the probit
+        link $p_i = \Phi(\eta_i)$ and $\eta_i = \mathbf{x}_i^\top\boldsymbol\beta$.
+
+        **(a)** Show that the score is
+
+        $$U(\boldsymbol\beta) = \sum_{i=1}^n \frac{(y_i - p_i)\,\phi(\eta_i)}{p_i(1 - p_i)}\,\mathbf{x}_i.$$
+
+        **(b)** Show that $U(\boldsymbol\beta)$ is not
+        $X^\top(\mathbf{y} - \mathbf{p})$ in general, and explain why the
+        logit link gives that simpler form.
+      hint: 'Differentiate $y\ln\Phi(\eta) + (1 - y)\ln\{1 - \Phi(\eta)\}$ with respect to $\eta$, then use the chain rule.'
+      answer: |
+        (a) $\partial\ell_i/\partial\eta_i = \phi(\eta_i)(y_i - p_i)/\{p_i(1 - p_i)\}$, times $\mathbf{x}_i$. (b) The extra factor $\phi(\eta_i)/\{p_i(1 - p_i)\}$ isn't 1: at $\eta_i = 0$ it is $0.3989/0.25 \approx 1.60$. For the logit, $dp/d\eta = p(1 - p)$ cancels the variance exactly.
+      solution: |
+        **(a)** Observation $i$ contributes
+        $\ell_i = y_i\ln\Phi(\eta_i) + (1 - y_i)\ln\{1 - \Phi(\eta_i)\}$.
+        Using $\Phi' = \phi$,
+
+        $$\frac{\partial\ell_i}{\partial\eta_i} = \frac{y_i\phi(\eta_i)}{p_i} - \frac{(1 - y_i)\phi(\eta_i)}{1 - p_i} = \phi(\eta_i)\,\frac{y_i(1 - p_i) - (1 - y_i)p_i}{p_i(1 - p_i)} = \frac{\phi(\eta_i)(y_i - p_i)}{p_i(1 - p_i)}.$$
+
+        Since $\partial\eta_i/\partial\boldsymbol\beta = \mathbf{x}_i$, summing
+        over $i$ gives the stated $U(\boldsymbol\beta)$.
+
+        **(b)** The score equals $X^\top(\mathbf{y} - \mathbf{p})$ for every
+        $\mathbf{y}$ only if $\phi(\eta) = \Phi(\eta)\{1 - \Phi(\eta)\}$ for
+        every $\eta$. At $\eta = 0$, the left side is
+        $1/\sqrt{2\pi} \approx 0.3989$ and the right side is $0.25$, so the
+        identity fails. For example, with one observation $x_1 = 1$, $y_1 = 1$,
+        and $\beta = 0$, the probit score is $0.3989 \times 0.5/0.25 \approx 0.798$,
+        while $x_1(y_1 - p_1) = 0.5$.
+
+        In general the score has the form
+        $\sum_i (y_i - \mu_i)\,(d\mu_i/d\eta_i)\,\mathbf{x}_i/\operatorname{Var}(Y_i)$.
+        For the logit, $p = 1/(1 + e^{-\eta})$ has
+        $dp/d\eta = p(1 - p)$, which equals $\operatorname{Var}(Y_i)$, so the
+        ratio is 1. That cancellation is what makes the logit canonical. The
+        probit's $d\mu/d\eta = \phi(\eta)$ doesn't match the variance, so the
+        factor stays.
+
+    - title: "A 95% interval for an odds ratio"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [odds-ratio, wald-interval]
+      problem: |
+        A logistic regression gives a treatment coefficient of
+        $\hat\beta = 0.62$ with standard error $0.21$. Using
+        $z_{0.025} = 1.96$, find the 95% Wald interval for the odds ratio
+        $e^\beta$. Enter the lower limit, to three decimal places.
+      numeric:
+        value: 1.232
+        tolerance: 0.0005
+      hint: "Build the interval for $\\beta$ first, then exponentiate both ends."
+      answer: |
+        $0.62 \pm 1.96(0.21) = (0.2084, 1.0316)$, so the interval for $e^\beta$ is about $(1.232, 2.806)$.
+      solution: |
+        **Interval for $\beta$.** $0.62 \pm 1.96 \times 0.21 = 0.62 \pm 0.4116$,
+        which is $(0.2084, 1.0316)$.
+
+        **Interval for $e^\beta$.** The exponential is increasing, so the
+        endpoints transform directly:
+
+        $$\left(e^{0.2084},\ e^{1.0316}\right) \approx (1.232,\ 2.806).$$
+
+        The point estimate $e^{0.62} \approx 1.859$ is not in the middle of
+        this interval, because exponentiating stretches the upper end.
+        Computing $1.859 \pm 1.96 \times 0.21$ would build a symmetric
+        interval on the wrong scale. The interval excludes 1, which matches
+        the Wald statistic $0.62/0.21 \approx 2.95 > 1.96$.
+
+    - title: "Reading a logistic regression output table"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [logistic-regression, wald-test, data-interpretation]
+      problem: |
+        A drug trial models whether a patient reports a side effect. The
+        predictors are the dose in mg/kg and an indicator for a female
+        patient. The software output is as follows.
+
+        | Term | Estimate | Standard error |
+        |---|---|---|
+        | Intercept | $-1.80$ | $0.40$ |
+        | Dose | $0.45$ | $0.15$ |
+        | Female | $-0.30$ | $0.25$ |
+
+        **(a)** Interpret the dose coefficient as an odds ratio for a 1 mg/kg
+        and a 2 mg/kg increase.
+
+        **(b)** Compute the Wald statistic for each predictor, and say which
+        is significant at the 5% level ($z_{0.025} = 1.96$).
+
+        **(c)** Find the fitted probability of a side effect at a dose of
+        4 mg/kg for a male and for a female patient, to three decimal places.
+      hint: "Each Wald statistic is the estimate divided by its standard error."
+      answer: |
+        (a) $e^{0.45} \approx 1.57$ per mg/kg and $e^{0.9} \approx 2.46$ per 2 mg/kg. (b) Dose $z = 3.0$ (significant), female $z = -1.2$ (not significant). (c) $0.500$ for a male and $0.426$ for a female.
+      solution: |
+        **(a)** Holding sex fixed, 1 mg/kg more raises the log-odds by $0.45$
+        and multiplies the odds of a side effect by $e^{0.45} \approx 1.568$.
+        Two mg/kg multiply them by $e^{0.9} \approx 2.460$, not by
+        $2 \times 1.568$.
+
+        **(b)** Dose: $z = 0.45/0.15 = 3.0$, and $|z| > 1.96$, so the dose
+        effect is significant. Female: $z = -0.30/0.25 = -1.2$, and
+        $|z| < 1.96$, so the data don't show a difference between the sexes
+        at the 5% level. That is not evidence that no difference exists.
+
+        **(c)** For a male at 4 mg/kg, $\hat\eta = -1.80 + 0.45 \times 4 = 0$,
+        so $\hat p = 0.500$. For a female, $\hat\eta = -0.30$, so
+        $\hat p = 1/(1 + e^{0.3}) \approx 0.426$.
+
+        The female odds ratio $e^{-0.30} \approx 0.74$ is the same at every
+        dose, but the gap in probability, $0.074$ here, depends on where on
+        the curve the comparison is made.
+
+    - title: "Which of four datasets gives a finite estimate"
+      type: mcq
+      difficulty: 2
+      style: cmi
+      topics: [separation, existence]
+      problem: |
+        You fit $\operatorname{logit}(p_i) = \beta_0 + \beta_1 x_i$ at
+        $x = (1, 2, 3, 4)$. For which outcome vector $y$ does a finite
+        maximum likelihood estimate exist?
+      choices:
+        - "$y = (0, 0, 1, 1)$"
+        - "$y = (1, 1, 1, 0)$"
+        - "$y = (0, 0, 0, 0)$"
+        - "$y = (1, 0, 0, 1)$"
+      correct: [D]
+      hint: "Ask whether some line $\\beta_0 + \\beta_1 x = 0$, with either sign of slope, puts all the ones on one side and all the zeros on the other."
+      answer: |
+        D: only $(1, 0, 0, 1)$ can't be split by a threshold in either direction; the estimate is $\hat{\boldsymbol\beta} = (0, 0)$.
+      solution: |
+        **A** is separated by $x = 2.5$: the ones lie above it and the zeros
+        below, so the slope runs to $+\infty$.
+
+        **B** is separated too, in the other direction: the ones lie below
+        $x = 3.5$ and the zero above. The slope runs to $-\infty$. Checking
+        only for increasing separation misses this case.
+
+        **C** has no ones, so $\ell = \sum_i\ln(1 - p_i)$ increases towards 0
+        as $\beta_0 \to -\infty$. The intercept alone runs off to infinity.
+
+        **D** can't be split, because the ones at $x = 1$ and $x = 4$ sit on
+        both sides of the zeros. The estimate exists. By the symmetry of the
+        data about $x = 2.5$, it is $\hat\beta_1 = 0$, and then
+        $\sum\hat p_i = \sum y_i = 2$ gives $\hat p = 0.5$ and $\hat\beta_0 = 0$.
+        Check the second score equation: $\sum x_i y_i = 5$ and
+        $\sum x_i\hat p_i = 0.5 \times 10 = 5$.
+
+    - title: "Concavity of the logistic log-likelihood"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [concavity, logistic-regression]
+      problem: |
+        For logistic regression with design matrix $X$ ($n \times p$) and
+        log-likelihood
+        $\ell(\boldsymbol\beta) = \sum_i[y_i\eta_i - \ln(1 + e^{\eta_i})]$,
+        $\eta_i = \mathbf{x}_i^\top\boldsymbol\beta$:
+
+        **(a)** Show that the Hessian is $-X^\top WX$ with
+        $W = \operatorname{diag}\{p_i(1 - p_i)\}$.
+
+        **(b)** Prove that $\ell$ is concave, and strictly concave when $X$ has
+        full column rank.
+
+        **(c)** Explain why part (b) does not prove that the maximum
+        likelihood estimate exists.
+      hint: "For any vector $\\mathbf{v}$, write $\\mathbf{v}^\\top X^\\top WX\\mathbf{v}$ as a weighted sum of squares."
+      answer: |
+        (a) Differentiating the score $\sum_i(y_i - p_i)\mathbf{x}_i$ gives $-\sum_i p_i(1 - p_i)\mathbf{x}_i\mathbf{x}_i^\top$. (b) $\mathbf{v}^\top X^\top WX\mathbf{v} = \sum_i p_i(1 - p_i)(\mathbf{x}_i^\top\mathbf{v})^2 \ge 0$, with equality only if $X\mathbf{v} = \mathbf{0}$. (c) Concavity gives uniqueness of a maximiser, not existence: under separation, $\ell$ keeps increasing along a ray.
+      solution: |
+        **(a)** The score is $U(\boldsymbol\beta) = \sum_i(y_i - p_i)\mathbf{x}_i$
+        with $p_i = 1/(1 + e^{-\eta_i})$. Since
+        $dp/d\eta = p(1 - p)$ and $\partial\eta_i/\partial\boldsymbol\beta^\top = \mathbf{x}_i^\top$,
+
+        $$\frac{\partial^2\ell}{\partial\boldsymbol\beta\,\partial\boldsymbol\beta^\top} = -\sum_i p_i(1 - p_i)\,\mathbf{x}_i\mathbf{x}_i^\top = -X^\top WX.$$
+
+        **(b)** For any $\mathbf{v} \in \mathbb{R}^p$,
+
+        $$\mathbf{v}^\top X^\top WX\mathbf{v} = \sum_i p_i(1 - p_i)\,(\mathbf{x}_i^\top\mathbf{v})^2 \ge 0,$$
+
+        so the Hessian is negative semi-definite at every
+        $\boldsymbol\beta$, and $\ell$ is concave. Each $p_i(1 - p_i) > 0$
+        for finite $\boldsymbol\beta$, so the sum is 0 only if
+        $\mathbf{x}_i^\top\mathbf{v} = 0$ for every $i$, that is
+        $X\mathbf{v} = \mathbf{0}$. Full column rank rules that out for
+        $\mathbf{v} \ne \mathbf{0}$, so the Hessian is negative definite
+        everywhere and $\ell$ is strictly concave.
+
+        **(c)** A strictly concave function has at most one maximiser, but it
+        need not have any: $-e^{-t}$ is strictly concave on $\mathbb{R}$ and
+        never attains its supremum 0. Under complete separation, the
+        logistic $\ell$ behaves the same way along the separating
+        direction. The data can make the estimate fail to exist while the
+        log-likelihood stays strictly concave.
+
+    - title: "Find the error in reading a Poisson coefficient"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [poisson-regression, coefficient]
+      problem: |
+        A Poisson regression for the number of goals a team scores in a match
+        has $\ln\mu = \beta_0 + \beta_1x$, where $x$ is 1 for a home match
+        and 0 for an away match, and $e^{\hat\beta_1} = 1.5$. A reporter
+        writes: "Playing at home adds 1.5 goals per match."
+
+        **(a)** What is wrong with the statement?
+
+        **(b)** If the team averages $1.2$ goals away, how many does the model
+        predict at home, and what is the difference?
+      hint: "Adding $\\beta_1$ to $\\ln\\mu$ multiplies $\\mu$ by $e^{\\beta_1}$."
+      answer: |
+        (a) $e^{\hat\beta_1}$ multiplies the mean; it doesn't add to it. (b) $1.2 \times 1.5 = 1.8$ goals at home, a difference of $0.6$ goals.
+      solution: |
+        **(a)** Under the log link, going from away to home adds $\hat\beta_1$
+        to $\ln\mu$, so it multiplies $\mu$ by $e^{\hat\beta_1} = 1.5$. Playing
+        at home raises the expected number of goals by 50%, whatever the
+        baseline. It doesn't add a fixed 1.5 goals.
+
+        **(b)** The home mean is $1.2 \times 1.5 = 1.8$ goals, which is $0.6$
+        goals more than away. For a team averaging $2.4$ away, the same
+        coefficient predicts $3.6$ at home, a difference of $1.2$. The
+        additive difference depends on the baseline, and the ratio doesn't.
+
+    - title: "Deviance of an intercept-only Poisson fit"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [deviance, poisson-regression]
+      problem: |
+        Three counts $y = (2, 3, 7)$ are fitted by the intercept-only
+        Poisson model $\ln\mu_i = \beta_0$. The Poisson deviance is
+        $D = 2\sum_i[y_i\ln(y_i/\hat\mu_i) - (y_i - \hat\mu_i)]$. Find $D$.
+        Enter $D$, to three decimal places.
+      numeric:
+        value: 3.336
+        tolerance: 0.0005
+      hint: "The intercept-only fit sets every $\\hat\\mu_i$ equal to $\\bar y$."
+      answer: |
+        $\hat\mu_i = 4$, the residuals sum to 0, and $D = 2[2\ln 0.5 + 3\ln 0.75 + 7\ln 1.75] \approx 3.336$.
+      solution: |
+        **Fit.** The score equation is $\sum_i(y_i - e^{\beta_0}) = 0$, so
+        $e^{\hat\beta_0} = \bar y = 12/3 = 4$ and every $\hat\mu_i = 4$.
+
+        **Deviance.** The terms $y_i - \hat\mu_i$ are $-2, -1, 3$, which sum
+        to 0. The remaining terms are
+
+        $$2\ln\tfrac24 + 3\ln\tfrac34 + 7\ln\tfrac74 = -1.3863 - 0.8630 + 3.9173 = 1.6680,$$
+
+        so $D = 2 \times 1.6680 \approx 3.336$.
+
+        Comparing with $\chi^2_2$, on $n - 1 = 2$ degrees of freedom,
+        $P(\chi^2_2 > 3.336) = e^{-1.668} \approx 0.19$, so three counts this
+        spread out are not unusual for a common Poisson mean. With counts
+        this small the $\chi^2$ approximation is rough.
+
+    - title: "Logit and probit links from a latent threshold"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [latent-variable, probit, logistic-regression]
+      problem: |
+        Suppose a patient recovers ($Y = 1$) exactly when an unobserved score
+        $Y^* = \beta_0 + \beta_1 x + \varepsilon$ is positive, where
+        $\varepsilon$ has a continuous distribution function $F$ that is
+        symmetric about 0.
+
+        **(a)** Show that $P(Y = 1 \mid x) = F(\beta_0 + \beta_1x)$.
+
+        **(b)** Which $F$ gives logistic regression, and which gives the
+        probit model?
+
+        **(c)** Show that the scale of $\varepsilon$ can't be estimated from
+        the binary data, and explain why logit coefficients are typically
+        between about $1.6$ and $1.8$ times the probit coefficients fitted
+        to the same data.
+      hint: "Symmetry gives $P(\\varepsilon > -t) = F(t)$."
+      answer: |
+        (a) $P(Y^* > 0) = P(\varepsilon > -\eta) = 1 - F(-\eta) = F(\eta)$. (b) The logistic $F(t) = 1/(1 + e^{-t})$ gives the logit; $F = \Phi$ gives the probit. (c) Scaling $Y^*$ by $c > 0$ leaves $Y$ unchanged, so the scale is fixed by convention; the logistic has standard deviation $\pi/\sqrt3 \approx 1.81$ and central density $0.25$ against $\phi(0) \approx 0.399$, a slope ratio of $1.60$.
+      solution: |
+        **(a)** With $\eta = \beta_0 + \beta_1x$,
+        $P(Y = 1 \mid x) = P(\eta + \varepsilon > 0) = P(\varepsilon > -\eta) = 1 - F(-\eta)$.
+        Symmetry about 0 gives $1 - F(-\eta) = F(\eta)$.
+
+        **(b)** If $\varepsilon$ has the standard logistic distribution,
+        $F(t) = 1/(1 + e^{-t})$, then $P(Y = 1) = 1/(1 + e^{-\eta})$, which is
+        logistic regression. If $\varepsilon \sim N(0, 1)$, then
+        $P(Y = 1) = \Phi(\eta)$, which is the probit model.
+
+        **(c)** For any $c > 0$, $cY^* = c\beta_0 + c\beta_1x + c\varepsilon$
+        is positive exactly when $Y^*$ is. So $(\beta_0, \beta_1, \varepsilon)$
+        and $(c\beta_0, c\beta_1, c\varepsilon)$ give the same distribution of
+        $Y$, and the data can't tell them apart. Each model fixes the scale
+        of $\varepsilon$ by convention: variance 1 for the probit and
+        $\pi^2/3$ for the standard logistic.
+
+        Matching standard deviations, logit coefficients come out about
+        $\pi/\sqrt3 \approx 1.81$ times the probit ones. Matching the slopes
+        of the two curves at their centre gives $\phi(0)/0.25 \approx 0.399/0.25 \approx 1.60$.
+        Real fits usually fall between the two. Coefficients from different
+        links are on different scales and can't be compared directly.
+
+    - title: "Statements about the deviance"
+      type: msq
+      difficulty: 3
+      style: jam
+      topics: [deviance, likelihood-ratio]
+      problem: |
+        All models here are generalised linear models fitted by maximum
+        likelihood, and the deviance is
+        $D = 2[\ell(\text{saturated}) - \ell(\hat{\boldsymbol\beta})]$. Select
+        all that apply.
+      choices:
+        - "$D \\ge 0$ for every dataset."
+        - "For two nested models, $D_{\\text{small}} - D_{\\text{large}}$ is approximately $\\chi^2$ with degrees of freedom equal to the number of extra parameters, when the smaller model holds."
+        - "Adding a predictor to a model can increase its deviance."
+        - "For a normal linear model with known $\\sigma^2 = 1$, the deviance equals the residual sum of squares."
+      correct: [A, B, D]
+      hint: "The saturated model reaches the largest possible log-likelihood, and a larger model contains every fit the smaller one can make."
+      answer: |
+        A, B, and D.
+      solution: |
+        **A is true.** The saturated model fits each observation's mean
+        separately and reaches the largest log-likelihood any model in the
+        family can reach, so $\ell(\text{saturated}) \ge \ell(\hat{\boldsymbol\beta})$.
+
+        **B is true.** The difference is
+        $2[\ell(\hat{\boldsymbol\beta}_{\text{large}}) - \ell(\hat{\boldsymbol\beta}_{\text{small}})]$,
+        the likelihood ratio statistic, which is approximately $\chi^2$ on the
+        number of extra parameters under the smaller model, in large samples.
+
+        **C is false.** The larger model can set the added coefficient to 0 and
+        reproduce the smaller fit, so its maximised log-likelihood is at least
+        as large, and its deviance is at most as large.
+
+        **D is true.** With $\sigma^2 = 1$,
+        $\ell(\boldsymbol\mu) = -\tfrac12\sum_i(y_i - \mu_i)^2 + \text{const}$.
+        The saturated fit $\mu_i = y_i$ leaves only the constant, so
+        $D = \sum_i(y_i - \hat\mu_i)^2$, the residual sum of squares. With a
+        general $\sigma^2$, the scaled deviance is
+        $\text{RSS}/\sigma^2$.
+
+    - title: "A one-parameter Poisson fit with a closed-form estimate"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [score-equations, poisson-regression]
+      problem: |
+        Two independent counts are observed: $y_1 = 3$ at $x_1 = 1$ and
+        $y_2 = 4$ at $x_2 = 2$. The model is $Y_i \sim \text{Poisson}(\mu_i)$
+        with $\ln\mu_i = \beta x_i$ and no intercept. Find the maximum
+        likelihood estimate $\hat\beta$. Enter $\hat\beta$, to three decimal
+        places.
+      numeric:
+        value: 0.746
+        tolerance: 0.0005
+      hint: "Put $u = e^\\beta$ in the score equation and solve the quadratic."
+      answer: |
+        The score equation $3 + 8 = u + 2u^2$ with $u = e^\beta$ gives $u = (\sqrt{89} - 1)/4 \approx 2.1085$, so $\hat\beta \approx 0.746$.
+      solution: |
+        The log-likelihood is
+        $\ell(\beta) = \sum_i[y_i\beta x_i - e^{\beta x_i}] + \text{const}$, so
+
+        $$U(\beta) = \sum_i x_i(y_i - e^{\beta x_i}) = (3 + 8) - (e^\beta + 2e^{2\beta}).$$
+
+        Put $u = e^\beta > 0$. The equation $U = 0$ becomes
+        $2u^2 + u - 11 = 0$, whose positive root is
+
+        $$u = \frac{-1 + \sqrt{1 + 88}}{4} = \frac{\sqrt{89} - 1}{4} \approx 2.1085.$$
+
+        So $\hat\beta = \ln 2.1085 \approx 0.746$. The other root is negative,
+        and $U'(\beta) = -(e^\beta + 4e^{2\beta}) < 0$, so this is the unique
+        maximum.
+
+        The fitted means are $2.108$ and $4.446$. They satisfy
+        $\sum x_i\hat\mu_i = \sum x_iy_i = 11$, but without an intercept
+        $\sum\hat\mu_i = 6.554 \ne 7 = \sum y_i$.
+
 postgrad:
   classwork:
     - title: "The gamma distribution as an exponential dispersion family"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential-dispersion-family, canonical-link, gamma]
       problem: |
         Let $Y$ have the gamma density with known shape $\nu > 0$ and mean
         $\mu > 0$:
@@ -369,6 +1159,10 @@ postgrad:
         makes a link algebraically convenient, not automatically sensible.
 
     - title: "Newton's method and Fisher scoring part ways under an identity link"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [fisher-scoring, newton-method, non-canonical-link]
       problem: |
         Let $Y_1, \dots, Y_n$ be independent with
         $Y_i \sim \operatorname{Poisson}(\mu_i)$ and the identity link
@@ -416,6 +1210,10 @@ postgrad:
         canonical link.
 
     - title: "Complete, quasi-complete, and no separation in logistic regression"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [separation, existence]
       problem: |
         Consider logistic regression with an intercept and one predictor,
         $\eta_i = \beta_0 + \beta_1 x_i$.
@@ -472,6 +1270,10 @@ postgrad:
 
   homework:
     - title: "Deviance identities under a canonical link"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [deviance, canonical-link]
       problem: |
         **(a)** For Poisson regression with the log link and an intercept,
         show that the deviance
@@ -515,6 +1317,11 @@ postgrad:
         $\chi^2_{n - p}$.
 
     - title: "Properties of a canonical-link model"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [canonical-link, sufficiency, separation]
+      correct: [A, B]
       problem: |
         Consider a generalised linear model with a canonical link, known
         $a(\phi) = 1$, and a design matrix $X$ of full column rank. Select
@@ -554,6 +1361,10 @@ postgrad:
         correction removes.
 
     - title: "Wald, score, and likelihood ratio tests for two Poisson rates"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [wald-test, score-test, likelihood-ratio]
       problem: |
         Two call centres each record hourly complaint counts over $m$ hours.
         Model the counts as independent Poisson with
@@ -611,6 +1422,10 @@ postgrad:
         alternative fitted at all.
 
     - title: "Fisher scoring as reweighted least squares for any link"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [fisher-scoring, irls]
       problem: |
         Let $Y_i$ follow an exponential dispersion family with
         $\mathbb{E}[Y_i] = \mu_i$ and $\operatorname{Var}(Y_i) = a(\phi)V(\mu_i)$,
@@ -662,6 +1477,11 @@ postgrad:
         Hessian drop its $(y_i - \mu_i)$ term.
 
     - title: "Variance function and canonical link of the inverse Gaussian"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [canonical-link, variance-function]
+      correct: [A]
       problem: |
         The inverse Gaussian density with mean $\mu > 0$ and shape
         $\lambda > 0$ is
@@ -699,3 +1519,1762 @@ postgrad:
         D mixes the inverse Gaussian's link with the gamma's variance
         function. The variance powers $0$, $1$, $2$, and $3$ run through the
         normal, Poisson, gamma, and inverse Gaussian families.
+
+  practice:
+    - title: "The family whose variance function is the square of the mean"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [variance-function, exponential-dispersion-family]
+      problem: |
+        In an exponential dispersion family,
+        $\operatorname{Var}(Y) = a(\phi)V(\mu)$. Which family has
+        $V(\mu) = \mu^2$?
+      choices:
+        - "Gamma"
+        - "Poisson"
+        - "Inverse Gaussian"
+        - "Bernoulli"
+      correct: [A]
+      hint: "Recall which families have constant variance, variance equal to the mean, and constant coefficient of variation."
+      answer: |
+        A: the gamma family has $b(\theta) = -\ln(-\theta)$, so $b''(\theta) = \theta^{-2} = \mu^2$.
+      solution: |
+        For the gamma family with known shape, $\theta = -1/\mu$ and
+        $b(\theta) = -\ln(-\theta)$, so $b''(\theta) = 1/\theta^2 = \mu^2$.
+        The standard deviation is proportional to the mean, and the
+        coefficient of variation is constant. That is choice A.
+
+        The others have $V(\mu) = \mu$ (Poisson), $V(\mu) = \mu^3$ (inverse
+        Gaussian), and $V(\mu) = \mu(1 - \mu)$ (Bernoulli).
+
+    - title: "When Newton's method and Fisher scoring coincide"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [fisher-scoring, newton-method, canonical-link]
+      problem: |
+        For which of these models do Newton's method and Fisher scoring
+        produce identical iterates from every starting value?
+      choices:
+        - "Poisson regression with the identity link"
+        - "Poisson regression with the log link"
+        - "Binary regression with the probit link"
+        - "Gamma regression with the log link"
+      correct: [B]
+      hint: "The two algorithms agree when the observed Hessian doesn't involve $\\mathbf{y}$."
+      answer: |
+        B: only the log link is canonical for the Poisson family among these, and a canonical link makes the Hessian free of $\mathbf{y}$.
+      solution: |
+        Under a canonical link the Hessian is $-X^\top WX/a(\phi)$ with
+        $W = \operatorname{diag}\{b''(\eta_i)\}$, which depends on
+        $\boldsymbol\beta$ but not on $\mathbf{y}$. So the observed
+        information equals the expected information at every
+        $\boldsymbol\beta$, and the two algorithms coincide. The log link is
+        canonical for the Poisson family, which gives choice B.
+
+        The other three links are not canonical for their families: the
+        Poisson canonical link is $\ln\mu$, the Bernoulli canonical link is
+        the logit, and the gamma canonical link is $-1/\mu$. In each, the
+        observed Hessian has a term proportional to $y_i - \mu_i$, and the
+        algorithms differ away from the maximum.
+
+    - title: "The cumulant generating function of an exponential dispersion family"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [exponential-dispersion-family, cumulants]
+      problem: |
+        Let $Y$ have density
+        $f(y \mid \theta, \phi) = \exp\{[y\theta - b(\theta)]/a(\phi) + c(y, \phi)\}$,
+        with $\theta$ in the interior of the natural parameter space.
+
+        **(a)** Prove that, for $t$ near 0, the cumulant generating function is
+
+        $$K(t) = \ln\mathbb{E}[e^{tY}] = \frac{b(\theta + t\,a(\phi)) - b(\theta)}{a(\phi)}.$$
+
+        **(b)** Deduce $\mathbb{E}[Y] = b'(\theta)$,
+        $\operatorname{Var}(Y) = a(\phi)b''(\theta)$, and the third cumulant.
+
+        **(c)** Check your answers for the Poisson family.
+      hint: "Absorb $e^{ty}$ into the exponent and recognise a density with a shifted natural parameter."
+      answer: |
+        (a) The integrand is a density at $\theta + t\,a(\phi)$ times $\exp\{[b(\theta + ta(\phi)) - b(\theta)]/a(\phi)\}$. (b) $K^{(r)}(0) = a(\phi)^{r-1}b^{(r)}(\theta)$, so the third cumulant is $a(\phi)^2b'''(\theta)$. (c) For Poisson every cumulant equals $e^\theta = \mu$.
+      solution: |
+        **(a)** Write $a = a(\phi)$. For $t$ small enough that
+        $\theta + ta$ stays in the natural parameter space, which is open
+        around $\theta$,
+
+        $$\mathbb{E}[e^{tY}] = \int \exp\left\{\frac{y(\theta + ta) - b(\theta)}{a} + c(y, \phi)\right\}dy = \exp\left\{\frac{b(\theta + ta) - b(\theta)}{a}\right\}\int f(y \mid \theta + ta, \phi)\,dy.$$
+
+        The last integral is 1, and taking logarithms gives $K(t)$. For a
+        discrete $Y$ replace the integral by a sum.
+
+        **(b)** Differentiating $r$ times with the chain rule,
+        $K^{(r)}(t) = a^{r-1}b^{(r)}(\theta + ta)$, so the $r$th cumulant is
+        $\kappa_r = K^{(r)}(0) = a^{r-1}b^{(r)}(\theta)$. This gives
+        $\kappa_1 = b'(\theta) = \mathbb{E}[Y]$,
+        $\kappa_2 = a\,b''(\theta) = \operatorname{Var}(Y)$, and
+        $\kappa_3 = a^2b'''(\theta)$.
+
+        **(c)** For Poisson($\mu$), $\theta = \ln\mu$, $b(\theta) = e^\theta$,
+        and $a = 1$. Then $K(t) = e^{\theta + t} - e^\theta = \mu(e^t - 1)$,
+        the familiar Poisson cumulant generating function, and every
+        $b^{(r)}(\theta) = e^\theta = \mu$, so every cumulant equals $\mu$.
+
+        The result shows that $b$ determines the whole distribution for a
+        fixed $a(\phi)$. The mean and variance are the first two cases of
+        that fact.
+
+    - title: "The negative binomial with known shape as a dispersion family"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [exponential-dispersion-family, negative-binomial, overdispersion]
+      problem: |
+        For known $k > 0$, the negative binomial mass function with mean
+        $\mu > 0$ is
+
+        $$P(Y = y) = \frac{\Gamma(y + k)}{\Gamma(k)\,y!}\left(\frac{k}{\mu + k}\right)^k\left(\frac{\mu}{\mu + k}\right)^y, \qquad y = 0, 1, 2, \dots$$
+
+        **(a)** Show that it is an exponential dispersion family with
+        $a(\phi) = 1$, and find $\theta$ and $b(\theta)$.
+
+        **(b)** Find the variance function, and compare it with the Poisson.
+
+        **(c)** Find the canonical link, and say why a log link is usually
+        preferred.
+      hint: "The coefficient of $y$ in the log mass function is $\\ln\\{\\mu/(\\mu + k)\\}$."
+      answer: |
+        (a) $\theta = \ln\{\mu/(\mu + k)\} < 0$ and $b(\theta) = -k\ln(1 - e^\theta)$. (b) $V(\mu) = \mu + \mu^2/k$, which exceeds $\mu$ and tends to it as $k \to \infty$. (c) $g(\mu) = \ln\{\mu/(\mu + k)\}$; it depends on $k$ and restricts $\eta < 0$, while the log link is free of $k$ and matches Poisson rate ratios.
+      solution: |
+        **(a)** Taking logarithms,
+
+        $$\ln P(Y = y) = y\ln\frac{\mu}{\mu + k} + k\ln\frac{k}{\mu + k} + \ln\frac{\Gamma(y + k)}{\Gamma(k)\,y!}.$$
+
+        Set $\theta = \ln\{\mu/(\mu + k)\}$, which is negative. Then
+        $e^\theta = \mu/(\mu + k)$ and $1 - e^\theta = k/(\mu + k)$, so the
+        middle term is $k\ln(1 - e^\theta) = -b(\theta)$ with
+        $b(\theta) = -k\ln(1 - e^\theta)$. The last term is $c(y)$, and
+        $a(\phi) = 1$.
+
+        **(b)** Differentiating,
+
+        $$b'(\theta) = \frac{ke^\theta}{1 - e^\theta} = k\cdot\frac{\mu/(\mu + k)}{k/(\mu + k)} = \mu, \qquad b''(\theta) = \frac{ke^\theta}{(1 - e^\theta)^2} = \frac{\mu(\mu + k)}{k}.$$
+
+        So $V(\mu) = \mu + \mu^2/k$. The extra $\mu^2/k$ is the
+        overdispersion relative to the Poisson, and it vanishes as
+        $k \to \infty$. With $k = 1$ the family is the geometric, with
+        $V(\mu) = \mu(1 + \mu)$.
+
+        **(c)** The canonical link is $g(\mu) = \theta = \ln\{\mu/(\mu + k)\}$.
+        It forces $\eta < 0$, which a linear predictor doesn't respect, and
+        it changes with $k$, which is usually estimated. The log link keeps
+        $\mu > 0$ for every $\boldsymbol\beta$ and gives coefficients that
+        are log rate ratios, directly comparable with a Poisson fit.
+
+    - title: "The gamma deviance and an intercept-only example"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [deviance, gamma]
+      problem: |
+        Let $Y_i$ be independent gamma with means $\mu_i$ and common shape
+        $\nu$, so that $\ell_i(\mu_i) = \nu[-y_i/\mu_i - \ln\mu_i] + \text{const}$.
+
+        **(a)** Show that the deviance, defined as $\phi = 1/\nu$ times twice
+        the log-likelihood gap to the saturated model, is
+
+        $$D = 2\sum_i\left[-\ln\frac{y_i}{\hat\mu_i} + \frac{y_i - \hat\mu_i}{\hat\mu_i}\right].$$
+
+        **(b)** For $y = (1, 4)$ and the intercept-only model, find
+        $\hat\mu$ and $D$ to three decimal places.
+      hint: "The saturated model sets $\\mu_i = y_i$."
+      answer: |
+        (a) The saturated term is $\nu(-1 - \ln y_i)$, and the difference gives the stated form. (b) $\hat\mu = 2.5$ and $D = -2\ln 0.64 \approx 0.893$.
+      solution: |
+        **(a)** The term $-y/\mu - \ln\mu$ is maximised at $\mu = y$, where it
+        equals $-1 - \ln y$. So
+
+        $$\frac{2}{\nu}\left[\ell(\text{sat}) - \ell(\hat{\boldsymbol\mu})\right] = 2\sum_i\left[-1 - \ln y_i + \frac{y_i}{\hat\mu_i} + \ln\hat\mu_i\right] = 2\sum_i\left[-\ln\frac{y_i}{\hat\mu_i} + \frac{y_i - \hat\mu_i}{\hat\mu_i}\right].$$
+
+        **(b)** With a common mean $\mu$, the score is
+        $\nu\sum_i(y_i - \mu)/\mu^2$, which vanishes at $\hat\mu = \bar y = 2.5$,
+        whatever the link. Then $\sum_i(y_i - \hat\mu)/\hat\mu = 0$, and
+
+        $$D = -2\left[\ln 0.4 + \ln 1.6\right] = -2\ln 0.64 \approx 0.893.$$
+
+        Each term $-\ln u + u - 1$, with $u = y_i/\hat\mu_i$, is at least 0
+        and equals 0 only at $u = 1$. The gamma deviance measures ratios
+        $y_i/\hat\mu_i$, not differences, which suits a response whose spread
+        grows with its mean.
+
+    - title: "Strict concavity without a maximiser"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [concavity, existence, poisson-regression]
+      problem: |
+        Consider the claim: "A strictly concave log-likelihood always has a
+        unique maximiser."
+
+        **(a)** Let $Y_1, \dots, Y_n$ be independent Poisson with
+        $\ln\mu_i = \beta_0$, and suppose every $y_i = 0$. Show that
+        $\ell(\beta_0)$ is strictly concave and has no maximiser.
+
+        **(b)** Show that a maximiser exists when $\sum_i y_i > 0$, and give
+        a condition on a concave function that guarantees one.
+      hint: "Write $\\ell(\\beta_0) = \\beta_0\\sum y_i - ne^{\\beta_0}$ and look at both ends of the real line."
+      answer: |
+        (a) $\ell = -ne^{\beta_0}$ has $\ell'' < 0$ and increases towards its supremum 0 as $\beta_0 \to -\infty$. (b) For $s = \sum y_i > 0$, $\ell \to -\infty$ at both ends and $\hat\beta_0 = \ln(s/n)$; a continuous concave function that tends to $-\infty$ in every direction attains its maximum.
+      solution: |
+        Up to a constant, $\ell(\beta_0) = s\beta_0 - ne^{\beta_0}$ with
+        $s = \sum_i y_i$, and $\ell''(\beta_0) = -ne^{\beta_0} < 0$, so $\ell$
+        is strictly concave for every dataset.
+
+        **(a)** With $s = 0$, $\ell(\beta_0) = -ne^{\beta_0} < 0$ for every
+        $\beta_0$, and $\ell \to 0$ as $\beta_0 \to -\infty$. The supremum 0
+        is never attained, so no maximiser exists. The claim is false:
+        strict concavity gives *at most* one maximiser.
+
+        **(b)** If $s > 0$, then as $\beta_0 \to +\infty$ the term
+        $-ne^{\beta_0}$ dominates and $\ell \to -\infty$, and as
+        $\beta_0 \to -\infty$ the term $s\beta_0 \to -\infty$. So $\ell$ is
+        continuous and tends to $-\infty$ at both ends, which makes its upper
+        level sets compact, and it attains its maximum. Solving
+        $\ell' = s - ne^{\beta_0} = 0$ gives $\hat\beta_0 = \ln(s/n) = \ln\bar y$.
+
+        The general condition is coercivity: $\ell(\boldsymbol\beta) \to -\infty$
+        as $\|\boldsymbol\beta\| \to \infty$. All zeros is the Poisson
+        analogue of separation in logistic regression, and it happens with
+        probability $e^{-\sum\mu_i} > 0$ at every sample size.
+
+    - title: "A log-likelihood that is not concave under the identity link"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [concavity, non-canonical-link, gamma]
+      problem: |
+        A student claims that the log-likelihood of every generalised linear
+        model is concave in $\boldsymbol\beta$. Take a single gamma
+        observation $y > 0$ with known shape $\nu$ and the identity link
+        $\mu = \beta > 0$, so that
+        $\ell(\beta) = -\nu(y/\beta + \ln\beta) + \text{const}$.
+
+        **(a)** Show that $\ell$ is not concave on $\beta > 0$.
+
+        **(b)** Show that $\ell$ still has a unique maximiser, and explain
+        what this says about concavity as a condition.
+
+        **(c)** Show that the same observation gives a concave
+        log-likelihood under the log link $\mu = e^\eta$.
+      hint: "Compute $\\ell''(\\beta)$ and find where it changes sign."
+      answer: |
+        (a) $\ell''(\beta) = \nu(\beta - 2y)/\beta^3 > 0$ for $\beta > 2y$. (b) $\ell'(\beta) = \nu(y - \beta)/\beta^2$ vanishes only at $\beta = y$, a unique maximum: concavity is sufficient, not necessary. (c) $\ell(\eta) = -\nu(ye^{-\eta} + \eta)$ has $\ell'' = -\nu ye^{-\eta} < 0$.
+      solution: |
+        **(a)** Differentiating,
+
+        $$\ell'(\beta) = \nu\left(\frac{y}{\beta^2} - \frac{1}{\beta}\right) = \frac{\nu(y - \beta)}{\beta^2}, \qquad \ell''(\beta) = \nu\left(-\frac{2y}{\beta^3} + \frac{1}{\beta^2}\right) = \frac{\nu(\beta - 2y)}{\beta^3}.$$
+
+        For $\beta > 2y$, $\ell'' > 0$, so $\ell$ is strictly convex there and
+        not concave on $\beta > 0$. The claim is false.
+
+        **(b)** $\ell'(\beta) > 0$ for $\beta < y$ and $\ell'(\beta) < 0$ for
+        $\beta > y$, so $\ell$ rises to a unique maximum at $\hat\beta = y$
+        and then falls. Concavity guarantees that any stationary point is
+        the global maximum, but a function can have a unique maximum
+        without being concave. What fails here is the guarantee: with more
+        observations and predictors, a non-concave likelihood can have
+        several stationary points.
+
+        **(c)** With $\mu = e^\eta$,
+        $\ell(\eta) = -\nu(ye^{-\eta} + \eta)$, so
+        $\ell''(\eta) = -\nu ye^{-\eta} < 0$. Under the canonical link
+        $\theta = -1/\mu$ the log-likelihood is
+        $\nu[y\theta + \ln(-\theta)]$, which is also concave. The theorem
+        in the core text covers canonical links, and some non-canonical
+        links keep concavity while others lose it.
+
+    - title: "Wald statistic for an even-chance hypothesis"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [wald-test, logistic-regression]
+      problem: |
+        Forty independent binary outcomes contain 14 ones. Fit the
+        intercept-only logistic model $\operatorname{logit}(p) = \beta_0$ and
+        test $H_0: \beta_0 = 0$. Compute the Wald statistic
+        $W = \hat\beta_0^2\,I(\hat\beta_0)$. Enter $W$, to three decimal
+        places.
+      numeric:
+        value: 3.487
+        tolerance: 0.0005
+      hint: "The information for $\\beta_0$ is $n\\,p(1-p)$, evaluated at $\\hat p = 14/40$."
+      answer: |
+        $\hat\beta_0 = \ln(14/26) \approx -0.6190$ and $I(\hat\beta_0) = 40(0.35)(0.65) = 9.1$, so $W \approx 3.487$.
+      solution: |
+        **Estimate.** $\hat p = 0.35$ and
+        $\hat\beta_0 = \ln(0.35/0.65) = \ln(14/26) \approx -0.6190$.
+
+        **Information.** $I(\beta_0) = \sum_i p(1 - p) = np(1 - p)$, so
+        $I(\hat\beta_0) = 40 \times 0.35 \times 0.65 = 9.1$.
+
+        **Statistic.** $W = 0.6190^2 \times 9.1 \approx 3.487$.
+
+        For comparison, the score statistic is
+        $U(0)^2/I(0) = (14 - 20)^2/10 = 3.600$, and the likelihood ratio
+        statistic is $2[14\ln(0.35/0.5) + 26\ln(0.65/0.5)] \approx 3.656$.
+        All three fall below $\chi^2_{1,0.05} = 3.841$, with p-values from
+        $0.056$ to $0.062$, so none rejects at the 5% level.
+
+    - title: "Standard error of a log odds ratio from a two-by-two table"
+      type: nat
+      difficulty: 2
+      style: cmi
+      topics: [fisher-information, odds-ratio, logistic-regression]
+      problem: |
+        In a cohort study, 30 of 50 exposed people and 15 of 60 unexposed
+        people develop a condition. Fit
+        $\operatorname{logit}(p_i) = \beta_0 + \beta_1x_i$ with $x_i = 1$ for
+        exposure. Using the inverse Fisher information at the estimate, find
+        the standard error of $\hat\beta_1$. Enter it, to three decimal
+        places.
+      numeric:
+        value: 0.415
+        tolerance: 0.0005
+      hint: "The information matrix is $\\begin{bmatrix} w_0 + w_1 & w_1 \\\\ w_1 & w_1\\end{bmatrix}$ with $w_g = n_g\\hat p_g(1 - \\hat p_g)$."
+      answer: |
+        $\widehat{\operatorname{Var}}(\hat\beta_1) = 1/w_1 + 1/w_0 = 1/12 + 1/11.25 \approx 0.1722$, so the standard error is about $0.415$.
+      solution: |
+        **Fit.** With a group indicator, the score equations make each fitted
+        probability equal its group proportion: $\hat p_1 = 0.6$ and
+        $\hat p_0 = 0.25$. So $\hat\beta_1 = \ln\{(0.6/0.4)/(0.25/0.75)\} = \ln 4.5 \approx 1.504$.
+
+        **Information.** $I = X^\top WX$ with weights $\hat p(1 - \hat p)$.
+        Summing within groups, with $w_1 = 50(0.6)(0.4) = 12$ and
+        $w_0 = 60(0.25)(0.75) = 11.25$,
+
+        $$I(\hat{\boldsymbol\beta}) = \begin{bmatrix} w_0 + w_1 & w_1 \\ w_1 & w_1\end{bmatrix}, \qquad [I^{-1}]_{22} = \frac{w_0 + w_1}{(w_0 + w_1)w_1 - w_1^2} = \frac{1}{w_0} + \frac{1}{w_1}.$$
+
+        **Standard error.** $1/12 + 1/11.25 = 0.08333 + 0.08889 = 0.17222$,
+        and $\sqrt{0.17222} \approx 0.415$.
+
+        This is Woolf's formula, $1/a + 1/b + 1/c + 1/d$ over the four cells:
+        $1/30 + 1/20 + 1/15 + 1/45 = 0.17222$. The Wald statistic is
+        $1.504/0.415 \approx 3.62$.
+
+    - title: "The Fisher scoring weight of a probit model at the centre"
+      type: nat
+      difficulty: 1
+      style: qual
+      topics: [fisher-scoring, probit, irls]
+      problem: |
+        For a binary response with the probit link $p = \Phi(\eta)$, the
+        Fisher scoring weight is
+        $w = (\partial\mu/\partial\eta)^2/\operatorname{Var}(Y)$. Find $w$ at
+        $\eta = 0$. Enter $w$, to four decimal places.
+      numeric:
+        value: 0.6366
+        tolerance: 0.00005
+      hint: "Use $\\phi(0)^2 = 1/(2\\pi)$ and $\\Phi(0) = 1/2$."
+      answer: |
+        $w = \phi(0)^2/\{\Phi(0)(1 - \Phi(0))\} = (1/2\pi)/(1/4) = 2/\pi \approx 0.6366$.
+      solution: |
+        For the probit, $\partial\mu/\partial\eta = \phi(\eta)$ and
+        $\operatorname{Var}(Y) = \Phi(\eta)\{1 - \Phi(\eta)\}$. At $\eta = 0$,
+        $\phi(0)^2 = 1/(2\pi)$ and $\Phi(0)\{1 - \Phi(0)\} = 1/4$, so
+
+        $$w = \frac{1/(2\pi)}{1/4} = \frac{2}{\pi} \approx 0.6366.$$
+
+        The logit weight at $\eta = 0$ is $p(1 - p) = 0.25$. The ratio
+        $0.6366/0.25 \approx 2.55 \approx 1.60^2$ reflects the probit curve
+        being about $1.6$ times steeper at its centre, so probit
+        coefficients are smaller and their information per unit of $\eta$
+        larger.
+
+    - title: "The score test for a slope equals n times the squared correlation"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [score-test, logistic-regression, pearson-chi-square]
+      problem: |
+        Fit $\operatorname{logit}(p_i) = \beta_0 + \beta_1x_i$ to binary
+        $y_1, \dots, y_n$, with $0 < \bar y < 1$ and the $x_i$ not all equal.
+
+        **(a)** Prove that the score statistic for $H_0: \beta_1 = 0$ is
+        $S = nr^2$, where $r$ is the sample correlation of $x$ and $y$.
+
+        **(b)** When $x$ is binary, deduce that $S$ is the Pearson chi-square
+        statistic of the two-by-two table of $x$ against $y$.
+
+        **(c)** Evaluate $S$ for a table with 30 of 50 exposed and 15 of 60
+        unexposed cases.
+      hint: "Under $H_0$ every fitted probability is $\\bar y$, and $\\sum_i(y_i - \\bar y)^2 = n\\bar y(1 - \\bar y)$."
+      answer: |
+        (a) $S = S_{xy}^2/\{\bar y(1 - \bar y)S_{xx}\} = nS_{xy}^2/(S_{xx}S_{yy}) = nr^2$. (b) For binary $x$, $nr^2 = n(ad - bc)^2/(n_1n_0m_1m_0)$, the Pearson statistic. (c) $S \approx 13.82$.
+      solution: |
+        **(a)** Under $H_0$ the model has only an intercept, so its score
+        equation gives $\tilde p_i = \bar y$ for all $i$. Write
+        $S_{xx} = \sum(x_i - \bar x)^2$,
+        $S_{xy} = \sum(x_i - \bar x)(y_i - \bar y)$, and
+        $S_{yy} = \sum(y_i - \bar y)^2$. The full score at the restricted fit is
+
+        $$U = \begin{bmatrix}\sum_i(y_i - \bar y) \\ \sum_i x_i(y_i - \bar y)\end{bmatrix} = \begin{bmatrix} 0 \\ S_{xy}\end{bmatrix}.$$
+
+        The information there is
+        $\bar y(1 - \bar y)\begin{bmatrix} n & \sum x_i \\ \sum x_i & \sum x_i^2\end{bmatrix}$,
+        whose determinant is $\bar y^2(1 - \bar y)^2\,nS_{xx}$, so its inverse
+        has $(2, 2)$ entry $1/\{\bar y(1 - \bar y)S_{xx}\}$. Only the second
+        component of $U$ is nonzero, so
+
+        $$S = U^\top I^{-1}U = \frac{S_{xy}^2}{\bar y(1 - \bar y)S_{xx}}.$$
+
+        Because $y_i^2 = y_i$, $S_{yy} = n\bar y - n\bar y^2 = n\bar y(1 - \bar y)$.
+        Substituting, $S = nS_{xy}^2/(S_{xx}S_{yy}) = nr^2$.
+
+        **(b)** Let $a$, $b$ be the counts of $y = 1$, $y = 0$ with $x = 1$,
+        and $c$, $d$ those with $x = 0$. Write $n_1 = a + b$, $n_0 = c + d$,
+        $m_1 = a + c$, and $m_0 = b + d$. Then
+        $S_{xy} = a - n_1m_1/n = (ad - bc)/n$, $S_{xx} = n_1n_0/n$, and
+        $S_{yy} = m_1m_0/n$, so
+
+        $$nr^2 = \frac{n(ad - bc)^2}{n_1n_0m_1m_0},$$
+
+        which is the standard form of the Pearson chi-square for a
+        two-by-two table, without continuity correction.
+
+        **(c)** With $a = 30$, $b = 20$, $c = 15$, $d = 45$, and $n = 110$:
+        $ad - bc = 1050$ and $n_1n_0m_1m_0 = 50 \times 60 \times 45 \times 65 = 8{,}775{,}000$,
+        so $S = 110 \times 1050^2/8{,}775{,}000 \approx 13.82$.
+
+        The score test needs only the null fit, which is why the classical
+        chi-square test of independence never had to fit a logistic model.
+
+    - title: "A Wald statistic that falls as the evidence grows"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [wald-test, likelihood-ratio, hauck-donner]
+      problem: |
+        Twenty independent binary outcomes are fitted by
+        $\operatorname{logit}(p) = \beta_0$, and you test $H_0: \beta_0 = 0$.
+        With $s$ ones, $\hat p = s/20$ and the Wald statistic is
+        $W(s) = n\hat p(1 - \hat p)\{\operatorname{logit}\hat p\}^2$.
+
+        **(a)** Compute $W$ and the likelihood ratio statistic for $s = 18$
+        and $s = 19$.
+
+        **(b)** Show that $W \to 0$ as $\hat p \to 1$, treating $\hat p$ as a
+        continuous variable.
+
+        **(c)** Explain the cause, and say which test to prefer near the
+        boundary.
+      hint: "Write $q = 1 - \\hat p$ and study $q\\ln^2 q$ as $q \\to 0$."
+      answer: |
+        (a) $W(18) \approx 8.690$ and $W(19) \approx 8.236$, while the likelihood ratio rises from $14.723$ to $19.785$. (b) $W \approx nq\ln^2 q \to 0$. (c) The Wald standard error is evaluated at $\hat\beta_0$, and the information $n\hat p(1 - \hat p)$ collapses near the boundary faster than $\hat\beta_0^2$ grows; prefer the likelihood ratio or score test.
+      solution: |
+        **(a)** For $s = 18$, $\hat p = 0.9$ and
+        $W = 20 \times 0.9 \times 0.1 \times (\ln 9)^2 = 1.8 \times 4.828 \approx 8.690$.
+        For $s = 19$, $\hat p = 0.95$ and
+        $W = 20 \times 0.95 \times 0.05 \times (\ln 19)^2 = 0.95 \times 8.670 \approx 8.236$.
+
+        The likelihood ratio statistic is
+        $2[s\ln(\hat p/0.5) + (n - s)\ln\{(1 - \hat p)/0.5\}]$, which gives
+        $2[18\ln 1.8 + 2\ln 0.2] \approx 14.723$ and
+        $2[19\ln 1.9 + \ln 0.1] \approx 19.785$. The score statistic,
+        $(s - 10)^2/5$, gives $12.8$ and $16.2$. Both grow with $s$, and the
+        Wald statistic shrinks.
+
+        **(b)** With $q = 1 - \hat p$,
+        $W = n(1 - q)\,q\,\{\ln(1 - q) - \ln q\}^2$. As $q \to 0$,
+        $\ln(1 - q) \to 0$ and $q\ln^2 q \to 0$ (put $q = e^{-u}$, so
+        $q\ln^2q = u^2e^{-u} \to 0$). So $W \to 0$: at $\hat p = 0.999$ it is
+        already below 1.
+
+        **(c)** $W = \hat\beta_0^2/\widehat{\operatorname{Var}}(\hat\beta_0)$
+        with $\widehat{\operatorname{Var}} = 1/\{n\hat p(1 - \hat p)\}$. As
+        $\hat p \to 1$, $\hat\beta_0$ grows like $\ln(1/q)$, but its estimated
+        variance grows like $1/q$, much faster. This is the Hauck-Donner
+        effect. The quadratic approximation behind the Wald test is taken at
+        $\hat\beta_0$, which is where it is worst. Near the boundary, or
+        near separation, use the likelihood ratio or score test.
+
+    - title: "Firth's estimate when every outcome is zero"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [firth, separation, penalised-likelihood]
+      problem: |
+        Eight independent binary outcomes are all 0. For the intercept-only
+        model $\operatorname{logit}(p) = \beta_0$ the maximum likelihood
+        estimate does not exist. Firth's method maximises
+        $\ell^*(\beta_0) = \ell(\beta_0) + \tfrac12\ln I(\beta_0)$, with
+        $I(\beta_0) = np(1 - p)$. Find the Firth estimate $\tilde\beta_0$.
+        Enter $\tilde\beta_0$, to three decimal places.
+      numeric:
+        value: -2.833
+        tolerance: 0.0005
+      hint: "The penalised estimate is $\\operatorname{logit}\\{(s + 1/2)/(n + 1)\\}$ with $n = 8$."
+      answer: |
+        The penalised likelihood is that of $s + \tfrac12$ successes in $n + 1$ trials, so $\tilde p = 0.5/9$ and $\tilde\beta_0 = \ln(0.5/8.5) \approx -2.833$.
+      solution: |
+        With $s$ ones and $\eta = \beta_0$, the log-likelihood is
+        $\ell = s\eta - n\ln(1 + e^\eta)$. Since
+        $\ln p = \eta - \ln(1 + e^\eta)$ and $\ln(1 - p) = -\ln(1 + e^\eta)$,
+
+        $$\tfrac12\ln I = \tfrac12\ln n + \tfrac12\eta - \ln(1 + e^\eta).$$
+
+        So, up to a constant,
+        $\ell^* = (s + \tfrac12)\eta - (n + 1)\ln(1 + e^\eta)$. This is the
+        log-likelihood of $s + \tfrac12$ successes in $n + 1$ trials, and it
+        is maximised at
+
+        $$\tilde p = \frac{s + 1/2}{n + 1}.$$
+
+        With $s = 0$ and $n = 8$, $\tilde p = 0.5/9 \approx 0.05556$ and
+
+        $$\tilde\beta_0 = \ln\frac{0.5}{8.5} = -\ln 17 \approx -2.833.$$
+
+        The ordinary estimate is $-\infty$. Firth's penalty acts like adding
+        half a success and half a failure, which keeps the estimate finite
+        and shrinks it towards $p = 1/2$.
+
+    - title: "Sandwich standard error for clustered counts"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [gee, sandwich-variance, poisson-regression]
+      problem: |
+        Four clinics each report a count of adverse events in two
+        consecutive months: $(1, 3)$, $(0, 0)$, $(5, 7)$, and $(2, 2)$. You fit
+        $\ln\mu = \beta_0$ by generalised estimating equations with an
+        independence working correlation, which gives the Poisson estimate.
+        The robust (sandwich) variance for this model is
+
+        $$\widehat{\operatorname{Var}}_{\text{rob}}(\hat\beta_0) = \frac{\sum_c\left\{\sum_{j}(y_{cj} - \hat\mu)\right\}^2}{\left(\sum_{c,j}\hat\mu\right)^2},$$
+
+        where $c$ runs over clinics and $j$ over months. Find the robust
+        standard error of $\hat\beta_0$. Enter it, to three decimal places.
+      numeric:
+        value: 0.436
+        tolerance: 0.0005
+      hint: "First find $\\hat\\mu = \\bar y$, then each clinic's total residual."
+      answer: |
+        $\hat\mu = 2.5$, the clinic residual totals are $(-1, -5, 7, -1)$, and the robust variance is $76/400 = 0.19$, so the robust standard error is about $0.436$, against a model-based $0.224$.
+      solution: |
+        **Estimate.** The score is $\sum_{c,j}(y_{cj} - e^{\beta_0})$, so
+        $\hat\mu = \bar y = 20/8 = 2.5$ and $\hat\beta_0 = \ln 2.5$.
+
+        **Model-based variance.** The Poisson information is
+        $\sum_{c,j}\hat\mu = 8 \times 2.5 = 20$, so the model-based variance
+        is $1/20 = 0.05$ and the standard error is $0.224$.
+
+        **Robust variance.** Each clinic's total is $4$, $0$, $12$, and $4$,
+        against a fitted total of $5$, so the residual totals are $-1$, $-5$,
+        $7$, and $-1$. Their squares sum to $1 + 25 + 49 + 1 = 76$, and
+
+        $$\widehat{\operatorname{Var}}_{\text{rob}} = \frac{76}{20^2} = 0.19, \qquad \sqrt{0.19} \approx 0.436.$$
+
+        The formula is $A^{-1}BA^{-1}$, with $A$ the information and $B$ the
+        sum over independent clinics of the squared clinic scores. The
+        robust variance is $3.8$ times the model-based one, because the
+        clinics differ far more than a common Poisson mean allows. The
+        estimate is unchanged, and only the inference about it moves. With
+        four clusters the sandwich estimate is itself very noisy, and its
+        justification is asymptotic in the number of clusters.
+
+    - title: "Properties of the Wald, score, and likelihood ratio tests"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [wald-test, score-test, likelihood-ratio]
+      problem: |
+        For testing $r$ restrictions on $\boldsymbol\beta$ in a generalised
+        linear model under standard regularity conditions, select all that
+        apply.
+      choices:
+        - "The likelihood ratio statistic is unchanged by a smooth one-to-one reparametrisation of the model."
+        - "The Wald statistic is unchanged by a smooth one-to-one reparametrisation of the model."
+        - "The score statistic needs only the fit under the null hypothesis."
+        - 'Under $H_0$, all three statistics converge in distribution to $\chi^2_r$.'
+      correct: [A, C, D]
+      hint: "Try the one-parameter Bernoulli test of $p = 1/2$ on the $p$ scale and on the logit scale."
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is true.** The maximised log-likelihoods under $H_0$ and $H_1$
+        don't depend on how the parameters are labelled, so neither does
+        their difference.
+
+        **B is false.** With 14 ones in 40 Bernoulli trials, the Wald test of
+        $\beta_0 = 0$ on the logit scale gives $W \approx 3.487$. The Wald test
+        of the same hypothesis, $p = 0.5$, on the $p$ scale gives
+        $(0.35 - 0.5)^2/\{0.35 \times 0.65/40\} \approx 3.956$. The quadratic
+        approximation depends on the scale.
+
+        **C is true.** $U(\tilde{\boldsymbol\beta})^\top I(\tilde{\boldsymbol\beta})^{-1}U(\tilde{\boldsymbol\beta})$
+        uses only the restricted estimate $\tilde{\boldsymbol\beta}$.
+
+        **D is true.** All three are asymptotically equivalent under $H_0$,
+        with a $\chi^2_r$ limit for a fixed number of parameters as
+        $n \to \infty$.
+
+    - title: "What quasi-likelihood and estimating equations guarantee"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [quasi-likelihood, gee, robustness]
+      problem: |
+        Select all that apply.
+      choices:
+        - "A GEE estimate of $\\boldsymbol\\beta$ is consistent when the mean model $g(\\mu_i) = \\mathbf{x}_i^\\top\\boldsymbol\\beta$ is correct, even if the working correlation is wrong."
+        - "A quasi-likelihood estimate of $\\boldsymbol\\beta$ can't be computed until the dispersion $\\phi$ is known."
+        - "The sandwich standard errors remain valid under a wrong working correlation, as the number of independent clusters grows."
+        - "Quasi-likelihood gives a consistent estimate of $\\boldsymbol\\beta$ even when the link function is wrong."
+      correct: [A, C]
+      hint: "Ask which assumption each method relaxes: the variance and correlation, or the mean."
+      answer: |
+        A and C.
+      solution: |
+        **A is true.** The estimating equation
+        $\sum_c D_c^\top V_c^{-1}(\mathbf{y}_c - \boldsymbol\mu_c) = \mathbf{0}$
+        has expectation zero at the true $\boldsymbol\beta$ whenever the mean
+        model is right, whatever working $V_c$ is used. Under regularity
+        conditions an unbiased estimating equation gives a consistent root.
+
+        **B is false.** In
+        $D^\top\operatorname{diag}\{\phi V(\mu_i)\}^{-1}(\mathbf{y} - \boldsymbol\mu) = \mathbf{0}$,
+        the constant $\phi$ factors out and cancels. You estimate $\phi$
+        afterwards, only for the standard errors.
+
+        **C is true.** The sandwich $A^{-1}BA^{-1}$ estimates $B$ from the
+        empirical cluster scores rather than from the working model, so it
+        is consistent for the true variance as the number of clusters grows.
+
+        **D is false.** A wrong link makes the mean model wrong, so the
+        estimating equation no longer has mean zero at any
+        $\boldsymbol\beta$ that describes the truth. Quasi-likelihood buys
+        robustness to the variance, not to the mean.
+
+    - title: "Firth's estimate under complete separation"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [firth, separation]
+      problem: |
+        A logistic regression with a full-rank design is fitted to data with
+        complete separation, so the maximum likelihood estimate does not
+        exist. What happens to Firth's estimate, which maximises
+        $\ell(\boldsymbol\beta) + \tfrac12\ln\det I(\boldsymbol\beta)$?
+      choices:
+        - "It equals the maximum likelihood estimate, because the penalty is negligible."
+        - "It is exactly zero, because the penalty shrinks every coefficient to zero."
+        - "It is finite, because the penalty tends to $-\\infty$ as the fitted probabilities approach 0 or 1."
+        - "It is infinite like the maximum likelihood estimate, but has a finite standard error."
+      correct: [C]
+      hint: "Look at what happens to $I(\\boldsymbol\\beta) = X^\\top WX$ as the weights $p_i(1 - p_i)$ go to 0."
+      answer: |
+        C: along the separating direction $\ell$ stays bounded by 0 while $\ln\det I(\boldsymbol\beta) \to -\infty$, so the penalised likelihood has a finite maximiser.
+      solution: |
+        Along the separating ray, every fitted probability tends to 0 or 1,
+        so every weight $p_i(1 - p_i) \to 0$ and
+        $\det(X^\top WX) \to 0$. The penalty
+        $\tfrac12\ln\det I(\boldsymbol\beta)$ then tends to $-\infty$, while
+        $\ell \le 0$. So the penalised likelihood falls instead of rising
+        along the ray, and its maximiser is finite. That is choice C.
+
+        Choice A confuses a penalty of order 1 with a negligible one: it
+        matters most exactly when the likelihood is flat towards infinity.
+        Choice D describes no actual estimator. Choice B overstates the
+        shrinkage: in the one-parameter case the Firth estimate is
+        $\operatorname{logit}\{(s + 1/2)/(n + 1)\}$, which is shrunk towards
+        0, not equal to it.
+
+    - title: "Unbiasedness and the variance of the quasi-score"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [quasi-likelihood, estimating-equations, dispersion]
+      problem: |
+        Let $Y_1, \dots, Y_n$ be independent with
+        $\mathbb{E}[Y_i] = \mu_i(\boldsymbol\beta)$ and
+        $\operatorname{Var}(Y_i) = \phi V(\mu_i)$, and no further
+        distributional assumption. Define the quasi-score
+
+        $$\Psi(\boldsymbol\beta) = \sum_{i=1}^n \mathbf{d}_i\,\frac{Y_i - \mu_i}{\phi V(\mu_i)}, \qquad \mathbf{d}_i = \frac{\partial\mu_i}{\partial\boldsymbol\beta}.$$
+
+        **(a)** Show that $\mathbb{E}[\Psi(\boldsymbol\beta)] = \mathbf{0}$ at
+        the true $\boldsymbol\beta$, using only the mean assumption.
+
+        **(b)** Show that $\operatorname{Var}\{\Psi(\boldsymbol\beta)\} = -\mathbb{E}[\partial\Psi/\partial\boldsymbol\beta^\top]$
+        when the variance assumption also holds, and give the resulting
+        asymptotic covariance of $\hat{\boldsymbol\beta}$.
+
+        **(c)** Justify $\hat\phi = \frac{1}{n - p}\sum_i (Y_i - \hat\mu_i)^2/V(\hat\mu_i)$.
+      hint: "The derivative of $\\Psi$ has one term with $Y_i - \\mu_i$ in it and one without."
+      answer: |
+        (a) Each term has mean $\mathbf{d}_i\,\mathbb{E}[Y_i - \mu_i]/\{\phi V(\mu_i)\} = \mathbf{0}$. (b) Both sides equal $\sum_i\mathbf{d}_i\mathbf{d}_i^\top/\{\phi V(\mu_i)\}$, so $\hat{\boldsymbol\beta}$ has asymptotic covariance $\phi(D^\top V^{-1}D)^{-1}$. (c) $\mathbb{E}[(Y_i - \mu_i)^2/V(\mu_i)] = \phi$, and $n - p$ corrects for fitting $p$ parameters.
+      solution: |
+        **(a)** The weights $\mathbf{d}_i/\{\phi V(\mu_i)\}$ are non-random
+        functions of $\boldsymbol\beta$, and $\mathbb{E}[Y_i - \mu_i] = 0$, so
+        each term has mean zero. No variance assumption is needed.
+
+        **(b)** By independence,
+
+        $$\operatorname{Var}(\Psi) = \sum_i\frac{\mathbf{d}_i\mathbf{d}_i^\top\operatorname{Var}(Y_i)}{\phi^2V(\mu_i)^2} = \sum_i\frac{\mathbf{d}_i\mathbf{d}_i^\top}{\phi V(\mu_i)}.$$
+
+        Differentiating $\Psi$, the product rule gives
+        $-\sum_i\mathbf{d}_i\mathbf{d}_i^\top/\{\phi V(\mu_i)\}$ plus terms
+        that each carry a factor $Y_i - \mu_i$, which have mean zero. So
+        $-\mathbb{E}[\partial\Psi/\partial\boldsymbol\beta^\top]$ equals the
+        same matrix. This mimics the information identity of a true
+        likelihood. The usual sandwich argument then gives
+        $\hat{\boldsymbol\beta}$ an asymptotic covariance of
+        $\phi(D^\top V^{-1}D)^{-1}$, with $D$ the matrix whose rows are
+        $\mathbf{d}_i^\top$ and $V = \operatorname{diag}\{V(\mu_i)\}$.
+
+        **(c)** $\mathbb{E}[(Y_i - \mu_i)^2/V(\mu_i)] = \phi$ for each $i$, so
+        the average of the standardised squared residuals estimates $\phi$.
+        Dividing by $n - p$ instead of $n$ is the same degrees-of-freedom
+        correction as in $S^2$ for the linear model. The estimate is
+        consistent, but not exactly unbiased, because $\hat\mu_i$ enters
+        nonlinearly.
+
+        If the variance function is wrong, (a) still holds and (b) fails,
+        which is why the sandwich variance, not
+        $\phi(D^\top V^{-1}D)^{-1}$, is the safe choice then.
+
+    - title: "Poisson log-linear models and the multinomial logit give the same slopes"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [poisson-regression, multinomial, profile-likelihood]
+      problem: |
+        Let $Y_1, \dots, Y_k$ be independent Poisson with
+        $\ln\mu_i = \alpha + \mathbf{z}_i^\top\boldsymbol\gamma$, and let
+        $N = \sum_i Y_i$.
+
+        **(a)** Show that, conditional on $N = m$, $(Y_1, \dots, Y_k)$ is
+        multinomial with $\pi_i(\boldsymbol\gamma) = e^{\mathbf{z}_i^\top\boldsymbol\gamma}/\sum_j e^{\mathbf{z}_j^\top\boldsymbol\gamma}$,
+        free of $\alpha$.
+
+        **(b)** Show that the Poisson log-likelihood, maximised over $\alpha$
+        for fixed $\boldsymbol\gamma$, equals the multinomial log-likelihood
+        plus a term free of $\boldsymbol\gamma$. Deduce that both models give
+        the same $\hat{\boldsymbol\gamma}$.
+      hint: "The score equation for $\\alpha$ says $e^{\\alpha}\\sum_j e^{\\mathbf{z}_j^\\top\\boldsymbol\\gamma} = N$."
+      answer: |
+        (a) Divide the product of Poisson probabilities by $P(N = m) = e^{-\Lambda}\Lambda^m/m!$, with $\Lambda = \sum\mu_i$; the $e^\alpha$ factors cancel. (b) The profile is $\sum_i y_i\ln\pi_i(\boldsymbol\gamma) + N\ln N - N$, so maximising either gives the same $\hat{\boldsymbol\gamma}$.
+      solution: |
+        **(a)** $N$ is Poisson with mean $\Lambda = \sum_i\mu_i$, so for
+        $\sum_i y_i = m$,
+
+        $$P(Y_1 = y_1, \dots, Y_k = y_k \mid N = m) = \frac{\prod_i e^{-\mu_i}\mu_i^{y_i}/y_i!}{e^{-\Lambda}\Lambda^m/m!} = \frac{m!}{\prod_i y_i!}\prod_i\left(\frac{\mu_i}{\Lambda}\right)^{y_i}.$$
+
+        This is multinomial with $\pi_i = \mu_i/\Lambda$. Since
+        $\mu_i = e^\alpha e^{\mathbf{z}_i^\top\boldsymbol\gamma}$, the factor
+        $e^\alpha$ cancels from $\mu_i/\Lambda$, which leaves
+        $\pi_i(\boldsymbol\gamma)$.
+
+        **(b)** Up to a constant, the Poisson log-likelihood is
+
+        $$\ell(\alpha, \boldsymbol\gamma) = \sum_i y_i(\alpha + \mathbf{z}_i^\top\boldsymbol\gamma) - e^\alpha S(\boldsymbol\gamma), \qquad S(\boldsymbol\gamma) = \sum_j e^{\mathbf{z}_j^\top\boldsymbol\gamma}.$$
+
+        For fixed $\boldsymbol\gamma$, this is strictly concave in $\alpha$,
+        and when $N > 0$ it is maximised where $N = e^{\alpha}S(\boldsymbol\gamma)$,
+        that is $\hat\alpha(\boldsymbol\gamma) = \ln N - \ln S(\boldsymbol\gamma)$.
+        Substituting,
+
+        $$\ell(\hat\alpha(\boldsymbol\gamma), \boldsymbol\gamma) = \sum_i y_i\left[\ln N + \mathbf{z}_i^\top\boldsymbol\gamma - \ln S(\boldsymbol\gamma)\right] - N = \sum_i y_i\ln\pi_i(\boldsymbol\gamma) + N\ln N - N.$$
+
+        The first sum is the multinomial log-likelihood, and $N\ln N - N$
+        doesn't involve $\boldsymbol\gamma$. So $\hat{\boldsymbol\gamma}$
+        maximises both. Because maximising $\ell$ over $(\alpha, \boldsymbol\gamma)$
+        jointly is the same as maximising the profile over $\boldsymbol\gamma$
+        and then setting $\alpha = \hat\alpha(\hat{\boldsymbol\gamma})$, the
+        Poisson and multinomial estimates of $\boldsymbol\gamma$ coincide.
+
+        The intercept is essential: it absorbs the total, and without it the
+        Poisson model also fits $N$, so the equivalence breaks. The
+        standard errors for $\boldsymbol\gamma$ agree too, since the profile
+        curvature equals the multinomial curvature.
+
+    - title: "Estimating a gamma regression without knowing the shape"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [dispersion, gamma, orthogonality]
+      problem: |
+        A gamma regression with a log link has unknown shape $\nu$, so
+        $a(\phi) = \phi = 1/\nu$ is unknown. Which statement about the maximum
+        likelihood estimate $\hat{\boldsymbol\beta}$ is correct?
+      choices:
+        - '$\phi$ must be estimated first, because the score for $\boldsymbol\beta$ depends on it.'
+        - '$\hat{\boldsymbol\beta}$ is the least squares fit of $\ln y$ on the predictors.'
+        - '$\hat{\boldsymbol\beta}$ and $\hat\phi$ are asymptotically correlated, so an error in $\hat\phi$ biases $\hat{\boldsymbol\beta}$.'
+        - '$\hat{\boldsymbol\beta}$ solves the same equations for every value of $\phi$, so you can compute it without knowing $\phi$.'
+      correct: [D]
+      hint: "Write the score for $\\boldsymbol\\beta$ and look at where $a(\\phi)$ appears."
+      answer: |
+        D: the score is $\sum_i (y_i - \mu_i)(\partial\mu_i/\partial\eta_i)\mathbf{x}_i/\{\phi V(\mu_i)\}$, and $\phi$ factors out of the equation $U = \mathbf{0}$.
+      solution: |
+        The score for $\boldsymbol\beta$ is
+        $\phi^{-1}\sum_i (y_i - \mu_i)(\partial\mu_i/\partial\eta_i)\mathbf{x}_i/V(\mu_i)$,
+        so $U(\boldsymbol\beta) = \mathbf{0}$ has the same roots for every
+        $\phi > 0$. That is choice D. You need $\phi$ only for the standard
+        errors.
+
+        Choice A is false for the same reason. Choice B describes a different
+        estimator. Least squares on $\ln y$ targets $\mathbb{E}[\ln Y]$,
+        which differs from $\ln\mathbb{E}[Y]$ by a term that depends on
+        $\nu$. That shifts the intercept, and the result isn't the maximum
+        likelihood fit. Choice C is false: in an exponential dispersion
+        family the expected cross-derivative
+        $\mathbb{E}[\partial^2\ell/\partial\boldsymbol\beta\,\partial\phi]$
+        is proportional to $\mathbb{E}[Y_i - \mu_i] = 0$, so $\boldsymbol\beta$
+        and $\phi$ are orthogonal, and $\hat{\boldsymbol\beta}$ and
+        $\hat\phi$ are asymptotically independent.
+
+school:
+  classwork:
+    - title: "Moving between probability, odds, and log-odds"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [odds, log-odds]
+      problem: |
+        Complete each conversion. Give answers to three decimal places where
+        they are not exact.
+
+        **(a)** In a town, the probability that a bus arrives late is $0.2$.
+        Find the odds that it arrives late, and the log-odds.
+
+        **(b)** A bookmaker quotes the odds of a team winning as 3 to 2. Find
+        the probability that the team wins.
+
+        **(c)** A model gives a patient a log-odds of recovery of $-0.5$. Find
+        the odds of recovery and the probability of recovery.
+      answer: |
+        (a) Odds $= 0.25$ (1 to 4) and log-odds $= \ln 0.25 \approx -1.386$. (b) $p = 3/5 = 0.6$. (c) Odds $= e^{-0.5} \approx 0.607$ and $p \approx 0.378$.
+      solution: |
+        **(a)** The odds compare the chance of being late with the chance of
+        not being late:
+
+        $$\text{odds} = \frac{p}{1 - p} = \frac{0.2}{0.8} = 0.25$$
+
+        That is 1 late arrival for every 4 on-time arrivals. The log-odds is
+        $\ln 0.25 \approx -1.386$. It is negative because being late is less
+        likely than not.
+
+        **(b)** Odds of 3 to 2 mean 3 wins for every 2 losses, so 3 wins in
+        every 5 games:
+
+        $$p = \frac{3}{3 + 2} = 0.6$$
+
+        In general, odds of $k$ give $p = k/(1 + k)$. Here $k = 1.5$ and
+        $1.5/2.5 = 0.6$.
+
+        **(c)** Undo the logarithm first, then turn the odds into a
+        probability:
+
+        $$\text{odds} = e^{-0.5} \approx 0.6065, \qquad p = \frac{0.6065}{1 + 0.6065} \approx 0.378$$
+
+        A negative log-odds always gives a probability below $0.5$, and a
+        log-odds of $0$ gives exactly $0.5$.
+
+    - title: "Predictions from a fitted logistic model and its halfway point"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [logistic-curve, prediction]
+      problem: |
+        A coaching centre fits the model
+
+        $$\ln\left(\frac{p}{1-p}\right) = -4 + 0.8x,$$
+
+        where $p$ is the probability that a student clears an entrance test
+        and $x$ is the number of mock tests the student has taken.
+
+        **(a)** Find the predicted probability of clearing the test for a
+        student who took 3, 5, and 8 mock tests. Give each to three decimal
+        places.
+
+        **(b)** How many mock tests give a predicted probability of exactly
+        $0.5$?
+
+        **(c)** By what factor are the odds multiplied for each extra mock
+        test?
+      answer: |
+        (a) $0.168$, $0.500$, and $0.917$. (b) $x = 5$. (c) $e^{0.8} \approx 2.23$.
+      solution: |
+        **(a)** For each $x$, compute the log-odds, then use
+        $p = 1/(1 + e^{-(\text{log-odds})})$.
+
+        - $x = 3$: log-odds $= -4 + 2.4 = -1.6$, so $p = 1/(1 + e^{1.6}) = 1/(1 + 4.953) \approx 0.168$.
+        - $x = 5$: log-odds $= -4 + 4 = 0$, so $p = 1/(1 + 1) = 0.500$.
+        - $x = 8$: log-odds $= -4 + 6.4 = 2.4$, so $p = 1/(1 + e^{-2.4}) = 1/(1 + 0.0907) \approx 0.917$.
+
+        **(b)** A probability of $0.5$ has odds $1$ and log-odds $0$. Solve
+        $-4 + 0.8x = 0$ to get $x = 5$, which agrees with part (a).
+
+        **(c)** One more mock test raises the log-odds by $0.8$, so the odds
+        are multiplied by $e^{0.8} \approx 2.23$.
+
+        The curve is symmetric about its halfway point. Three tests below
+        $x = 5$ and three above give log-odds of $-2.4$ and $+2.4$, and the
+        probabilities $0.083$ and $0.917$ add to $1$.
+
+    - title: "Why a straight line fails for a probability, and what replaces it"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [linear-probability, logistic-curve]
+      problem: |
+        A researcher records whether each of 60 volunteers finishes a
+        10 km run, against the number of weeks $x$ each has trained, for
+        $x$ between 2 and 11. A straight line fitted to the 0 and 1 outcomes
+        gives
+
+        $$\hat p = -0.2 + 0.1x.$$
+
+        A logistic model fitted to the same data gives
+
+        $$\ln\left(\frac{p}{1-p}\right) = -2.5 + 0.5x.$$
+
+        **(a)** Use the straight line to predict the probability of finishing
+        for $x = 1$ and $x = 13$. What is wrong with these predictions?
+
+        **(b)** Use the logistic model for the same two values, to three
+        decimal places.
+
+        **(c)** Explain in one or two sentences why the logistic model can
+        never make the mistake in part (a).
+      answer: |
+        (a) The line gives $-0.1$ and $1.1$, which are impossible probabilities. (b) The logistic model gives $0.119$ and $0.982$. (c) Any real log-odds converts back to a probability strictly between 0 and 1.
+      solution: |
+        **(a)** For $x = 1$, $\hat p = -0.2 + 0.1 = -0.1$. For $x = 13$,
+        $\hat p = -0.2 + 1.3 = 1.1$. A probability must lie between 0 and 1,
+        so both predictions are impossible. A straight line keeps rising or
+        falling forever, and outside the middle of the data it crosses
+        these limits.
+
+        **(b)** For $x = 1$, the log-odds is $-2.5 + 0.5 = -2$, and
+
+        $$p = \frac{1}{1 + e^{2}} = \frac{1}{8.389} \approx 0.119.$$
+
+        For $x = 13$, the log-odds is $-2.5 + 6.5 = 4$, and
+
+        $$p = \frac{1}{1 + e^{-4}} = \frac{1}{1.0183} \approx 0.982.$$
+
+        **(c)** The logistic model puts the straight line on the log-odds
+        scale, which runs over every real number. Converting any log-odds
+        back gives $p = 1/(1 + e^{-(\text{log-odds})})$, and because
+        $e^{-(\text{log-odds})} > 0$, the denominator is greater than 1, so
+        $p$ is always strictly between 0 and 1.
+
+        Both models are still guesses outside the training range of 2 to 11
+        weeks, but the logistic guess is at least a possible probability.
+
+  homework:
+    - title: "The odds that match a probability of 0.75"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [odds]
+      problem: |
+        A seed germinates with probability $0.75$. What are the odds that
+        it germinates?
+      choices:
+        - "3 (that is, 3 to 1)"
+        - "0.75"
+        - "1/3"
+        - "4"
+      correct: [A]
+      hint: "Divide the chance that it happens by the chance that it doesn't."
+      answer: |
+        A: the odds are $0.75/0.25 = 3$, or 3 to 1.
+      solution: |
+        $$\text{odds} = \frac{p}{1 - p} = \frac{0.75}{0.25} = 3$$
+
+        Three seeds germinate for every one that doesn't.
+
+        Each wrong choice comes from a common slip. Choice B repeats the
+        probability. Choice C, $0.25/0.75$, is the odds that the seed does
+        *not* germinate. Choice D, $1/0.25$, divides 1 by the chance of
+        failure instead of dividing the chance of success by it.
+
+    - title: "Odds multiplier for three extra hours of practice"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [odds-ratio, coefficient]
+      problem: |
+        A logistic model for whether a learner passes a driving test has a
+        slope of $b_1 = 0.3$ for hours of practice. By what factor are the
+        odds of passing multiplied when a learner practises 3 more hours?
+        Enter the factor, to two decimal places.
+      numeric:
+        value: 2.46
+        tolerance: 0.005
+      hint: "Three extra hours raise the log-odds by $3 \\times 0.3$."
+      answer: |
+        The odds are multiplied by $e^{0.9} \approx 2.46$.
+      solution: |
+        Each extra hour adds $b_1 = 0.3$ to the log-odds, so 3 extra hours
+        add $0.9$. Adding $0.9$ to the log-odds multiplies the odds by
+
+        $$e^{0.9} \approx 2.46.$$
+
+        You get the same answer by multiplying three one-hour factors:
+        $e^{0.3} \times e^{0.3} \times e^{0.3} = 1.3499^3 \approx 2.46$.
+
+        The common error is $3e^{0.3} \approx 4.05$, which adds the odds
+        multipliers instead of multiplying them.
+
+    - title: "Chance of buying at two discount levels"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [prediction, odds-ratio]
+      problem: |
+        An online shop models whether a visitor buys, using the discount
+        $x$ (in percent) shown on the page:
+
+        $$\ln\left(\frac{p}{1-p}\right) = -2 + 0.1x.$$
+
+        **(a)** Find the probability of buying at a 10% discount and at a
+        30% discount, to three decimal places.
+
+        **(b)** By what factor do the odds of buying change when the
+        discount rises by 10 percentage points?
+
+        **(c)** The probability rose by about 0.46 from 10% to 30%. Does it
+        follow that it rises by about 0.23 for every 10 points? Check the
+        rise from 30% to 40%.
+      hint: "Find the log-odds at each discount first, then convert."
+      answer: |
+        (a) $0.269$ at 10% and $0.731$ at 30%. (b) The odds are multiplied by $e^{1} \approx 2.718$. (c) No: from 30% to 40% the probability rises only from $0.731$ to $0.881$, by $0.150$.
+      solution: |
+        **(a)** At $x = 10$ the log-odds is $-2 + 1 = -1$, so
+        $p = 1/(1 + e^{1}) \approx 0.269$. At $x = 30$ the log-odds is
+        $-2 + 3 = 1$, so $p = 1/(1 + e^{-1}) \approx 0.731$.
+
+        **(b)** Ten more points add $10 \times 0.1 = 1$ to the log-odds, so the
+        odds are multiplied by $e^{1} \approx 2.718$.
+
+        **(c)** At $x = 40$ the log-odds is $2$ and
+        $p = 1/(1 + e^{-2}) \approx 0.881$. The rise from 30% to 40% is
+        $0.881 - 0.731 = 0.150$, not $0.23$. From 20% to 30% the rise was
+        $0.731 - 0.5 = 0.231$.
+
+        The odds change by the same factor for every 10 points, but the
+        probability changes by different amounts, most near $p = 0.5$ and
+        less as $p$ nears 1.
+
+    - title: "Reading a negative slope for absences"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [coefficient, odds-ratio]
+      problem: |
+        A school fits a logistic model for whether a student passes the final
+        exam. The slope for the number of days absent is $b_1 = -0.7$. Which
+        statement describes one extra day of absence correctly?
+      choices:
+        - "The probability of passing falls by 0.7."
+        - 'The odds of passing are multiplied by $e^{-0.7} \approx 0.50$, so they roughly halve.'
+        - "The probability of passing falls by 70%."
+        - "The odds of passing fall by 0.7."
+      correct: [B]
+      hint: "The slope is the change in log-odds, so exponentiate it to see its effect on the odds."
+      answer: |
+        B: each extra absence multiplies the odds of passing by $e^{-0.7} \approx 0.497$.
+      solution: |
+        One extra day adds $-0.7$ to the log-odds. Adding $-0.7$ to the
+        log-odds multiplies the odds by $e^{-0.7} \approx 0.497$, so the odds
+        roughly halve. That is choice B.
+
+        Choices A and D read $-0.7$ as a change on the probability scale or
+        the odds scale, but it is a change in log-odds. Choice C treats
+        $0.7$ as a percentage change in probability. A probability can't
+        fall by 0.7 when it starts below 0.7, so A can't hold in general.
+
+        For example, a student whose odds of passing are 4 (so $p = 0.8$)
+        has odds $4 \times 0.497 \approx 1.99$ after one more absence, so
+        $p \approx 1.99/2.99 \approx 0.665$.
+
+    - title: "Recover the intercept and slope from two probabilities"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [log-odds, coefficient]
+      problem: |
+        A logistic model $\ln(p/(1-p)) = b_0 + b_1 x$ predicts a probability
+        of $0.2$ at $x = 2$ and a probability of $0.8$ at $x = 6$.
+
+        **(a)** Find $b_1$ and $b_0$ exactly, in terms of logarithms, and to
+        three decimal places.
+
+        **(b)** Show that each extra unit of $x$ doubles the odds.
+
+        **(c)** Find the predicted probability at $x = 4$.
+      hint: "Write down the log-odds at each point and subtract the two equations."
+      answer: |
+        (a) $b_1 = \ln 2 \approx 0.693$ and $b_0 = -\ln 16 \approx -2.773$. (b) $e^{b_1} = 2$. (c) $p = 0.5$.
+      solution: |
+        **(a)** The log-odds at $x = 2$ is $\ln(0.2/0.8) = \ln(1/4) = -\ln 4$.
+        The log-odds at $x = 6$ is $\ln(0.8/0.2) = \ln 4$. So
+
+        $$b_0 + 2b_1 = -\ln 4, \qquad b_0 + 6b_1 = \ln 4.$$
+
+        Subtracting, $4b_1 = 2\ln 4 = 4\ln 2$, so $b_1 = \ln 2 \approx 0.693$.
+        Then $b_0 = -\ln 4 - 2\ln 2 = -4\ln 2 = -\ln 16 \approx -2.773$.
+
+        **(b)** One more unit multiplies the odds by $e^{b_1} = e^{\ln 2} = 2$.
+        As a check, the odds go from $1/4$ at $x = 2$ to $4$ at $x = 6$, a
+        factor of $16 = 2^4$ over 4 units.
+
+        **(c)** At $x = 4$, the log-odds is $-4\ln 2 + 4\ln 2 = 0$, so
+        $p = 0.5$. The point $x = 4$ is midway between 2 and 6, and $0.2$
+        and $0.8$ are the same distance from $0.5$, so the halfway point of
+        the S-curve sits exactly in the middle.
+
+  practice:
+    - title: "The log-odds of an even chance"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [log-odds]
+      problem: |
+        An event has probability $0.5$. What is its log-odds?
+      choices:
+        - "1"
+        - "0.5"
+        - "0"
+        - '$\ln 0.5 \approx -0.693$'
+      correct: [C]
+      hint: "Find the odds first, then take the natural logarithm."
+      answer: |
+        C: the odds are $0.5/0.5 = 1$, and $\ln 1 = 0$.
+      solution: |
+        $$\text{logit}(0.5) = \ln\left(\frac{0.5}{1 - 0.5}\right) = \ln 1 = 0$$
+
+        Choice A is the odds, not the log-odds. Choice B is the probability
+        itself. Choice D takes the logarithm of the probability and forgets
+        to form the odds first.
+
+        A log-odds of 0 marks the middle of the S-curve: positive log-odds
+        mean more likely than not, and negative log-odds mean less likely.
+
+    - title: "Odds for a probability of 0.9"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [odds]
+      problem: |
+        A vaccine protects a person with probability $0.9$. What are the odds
+        of protection?
+      choices:
+        - "0.9"
+        - "0.1"
+        - '$1/0.9 \approx 1.11$'
+        - "9 (that is, 9 to 1)"
+      correct: [D]
+      hint: "Odds are $p/(1-p)$."
+      answer: |
+        D: the odds are $0.9/0.1 = 9$, or 9 to 1.
+      solution: |
+        $$\text{odds} = \frac{0.9}{1 - 0.9} = \frac{0.9}{0.1} = 9$$
+
+        Nine people are protected for every one who isn't.
+
+        Choice A repeats the probability. Choice B is $1 - p$, the chance of
+        no protection. Choice C, $1/0.9$, divides 1 by the probability
+        instead of dividing the chance of protection by the chance of none.
+
+    - title: "Rise in fitted probability from a recovery table"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [logistic-curve, data-interpretation]
+      problem: |
+        A clinic publishes fitted probabilities from the logistic model
+        $\ln(p/(1-p)) = -3 + 0.5x$, where $x$ is days of physiotherapy and
+        $p$ is the probability of recovery.
+
+        | Days | Fitted probability |
+        |---|---|
+        | 2 | $0.119$ |
+        | 4 | $0.269$ |
+        | 6 | $0.500$ |
+        | 8 | $0.731$ |
+
+        How much larger is the fitted probability at 8 days than at 4 days?
+        Enter the difference, to three decimal places.
+      numeric:
+        value: 0.462
+        tolerance: 0.0005
+      hint: "Read the rows for 8 days and 4 days, then subtract."
+      answer: |
+        $0.731 - 0.269 = 0.462$.
+      solution: |
+        The table already lists the fitted probabilities, so subtract the
+        two rows asked for:
+
+        $$0.731 - 0.269 = 0.462.$$
+
+        As a check, 4 days have log-odds $-3 + 2 = -1$ and 8 days have
+        log-odds $-3 + 4 = 1$, so the probabilities are $1/(1 + e)$ and
+        $1/(1 + e^{-1})$, and their difference is $0.731 - 0.269 = 0.462$.
+        The rise from 2 days to 6 days is smaller, $0.381$, because that
+        interval sits more on the left of the S-curve.
+
+    - title: "Probability from a log-odds of 1.6"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [log-odds, logistic-curve]
+      problem: |
+        A fitted logistic model gives a borrower a log-odds of repaying a
+        loan of $1.6$. Find the probability that the borrower repays. Enter
+        the probability, to three decimal places.
+      numeric:
+        value: 0.832
+        tolerance: 0.0005
+      hint: "Exponentiate to get the odds, then use $p = \\text{odds}/(1 + \\text{odds})$."
+      answer: |
+        Odds $= e^{1.6} \approx 4.953$, so $p \approx 0.832$.
+      solution: |
+        **Odds.** $e^{1.6} \approx 4.9530$.
+
+        **Probability.**
+
+        $$p = \frac{4.9530}{1 + 4.9530} = \frac{4.9530}{5.9530} \approx 0.832$$
+
+        The same number comes from the logistic curve directly:
+        $p = 1/(1 + e^{-1.6}) = 1/(1 + 0.2019) \approx 0.832$.
+
+    - title: "Which statements about odds are true"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [odds, log-odds]
+      problem: |
+        Select all that apply.
+      choices:
+        - "Odds can be negative when an event is very unlikely."
+        - "Odds of 1 correspond to a probability of 0.5."
+        - "A log-odds always lies between 0 and 1."
+        - "If the probability of an event increases, its odds increase too."
+      correct: [B, D]
+      hint: "Test each statement with a few probabilities, such as 0.1, 0.5, and 0.9."
+      answer: |
+        B and D.
+      solution: |
+        **B is true.** Odds of 1 mean $p/(1 - p) = 1$, so $p = 1 - p$ and
+        $p = 0.5$.
+
+        **A is false.** Both $p$ and $1 - p$ are at least 0, so the odds are
+        at least 0. An unlikely event has small positive odds, such as
+        $0.01/0.99 \approx 0.0101$.
+
+        **D is true.** As $p$ grows, the top of $p/(1 - p)$ grows and the
+        bottom shrinks, so the odds grow. For example, $p = 0.1, 0.5, 0.9$
+        give odds $0.111, 1, 9$.
+
+        **C is false.** The log-odds can be any real number: $\ln 9 \approx 2.197$
+        for $p = 0.9$ and $\ln(1/9) \approx -2.197$ for $p = 0.1$. It's the
+        probability that lies between 0 and 1.
+
+    - title: "Is the log-odds a straight line in this pass-rate table"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [log-odds, data-interpretation]
+      problem: |
+        A tutor groups 200 students by weekly hours of revision and records
+        how many pass, as the following table shows.
+
+        | Hours | Students | Passed |
+        |---|---|---|
+        | 2 | 50 | 10 |
+        | 4 | 50 | 25 |
+        | 6 | 50 | 40 |
+        | 8 | 50 | 47 |
+
+        **(a)** For each group, find the pass rate and its log-odds, to
+        three decimal places.
+
+        **(b)** Which is closer to a straight line in hours: the pass rate
+        or the log-odds? Use the changes between consecutive groups.
+
+        **(c)** Estimate the slope $b_1$ of a logistic model from the first
+        two groups, and say what it means for the odds.
+      hint: "Work out the differences between consecutive rows for both columns."
+      answer: |
+        (a) Pass rates $0.2, 0.5, 0.8, 0.94$ and log-odds $-1.386, 0, 1.386, 2.752$. (b) The log-odds rises by about 1.37 to 1.39 each step, while the pass rate rises by 0.3, 0.3, then only 0.14, so the log-odds is closer to a straight line. (c) $b_1 \approx 1.386/2 \approx 0.693$ per hour: each hour roughly doubles the odds.
+      solution: |
+        **(a)** The pass rates are $10/50 = 0.2$, $25/50 = 0.5$,
+        $40/50 = 0.8$, and $47/50 = 0.94$. Their log-odds are
+
+        - $\ln(0.2/0.8) = \ln 0.25 \approx -1.386$,
+        - $\ln(0.5/0.5) = 0$,
+        - $\ln(0.8/0.2) = \ln 4 \approx 1.386$,
+        - $\ln(0.94/0.06) \approx \ln 15.667 \approx 2.752$.
+
+        **(b)** The pass rate rises by $0.3$, $0.3$, and then $0.14$: it is
+        levelling off as it nears 1, as the S-curve says it must. The
+        log-odds rises by $1.386$, $1.386$, and $1.366$, which is close to
+        constant. So the log-odds is the one that follows a straight line
+        in hours.
+
+        **(c)** Two hours raise the log-odds by $1.386$, so
+        $b_1 \approx 1.386/2 \approx 0.693$ per hour. Then
+        $e^{0.693} \approx 2.0$: each extra hour of revision about doubles the
+        odds of passing.
+
+        A straight line on the pass rate would predict $0.8 + 0.3 = 1.1$ at
+        8 hours, which is impossible, while the log-odds line predicts
+        $1.386 + 1.386 = 2.772$, or a pass rate of about $0.941$, close to
+        the observed $0.94$.
+
+    - title: "Odds multiplier for two extra units"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [odds-ratio, coefficient]
+      problem: |
+        In a logistic model, the slope on $x$ is $b_1 = 0.4$. By what factor
+        are the odds multiplied when $x$ rises by 2?
+      choices:
+        - '$2e^{0.4} \approx 2.98$'
+        - '$e^{0.8} \approx 2.23$'
+        - "$0.8$"
+        - '$e^{0.16} \approx 1.17$'
+      correct: [B]
+      hint: "A rise of 2 in $x$ adds $2b_1$ to the log-odds."
+      answer: |
+        B: the factor is $e^{2 \times 0.4} = e^{0.8} \approx 2.23$.
+      solution: |
+        Two units add $2 \times 0.4 = 0.8$ to the log-odds, so the odds are
+        multiplied by $e^{0.8} \approx 2.23$. Equivalently,
+        $e^{0.4} \times e^{0.4} = 1.492^2 \approx 2.23$.
+
+        Choice A doubles the one-unit multiplier instead of squaring it.
+        Choice C is the change in log-odds, not a factor on the odds. Choice
+        D squares the slope, $0.4^2 = 0.16$, before exponentiating.
+
+    - title: "Chance that a 12-month member renews"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [prediction, logistic-curve]
+      problem: |
+        A gym models whether a member renews their membership, using the
+        number of months $x$ they have been a member:
+
+        $$\ln\left(\frac{p}{1-p}\right) = -1.2 + 0.15x.$$
+
+        Find the probability that a member of 12 months renews. Enter the
+        probability, to three decimal places.
+      numeric:
+        value: 0.646
+        tolerance: 0.0005
+      hint: "The log-odds at $x = 12$ is $-1.2 + 0.15 \\times 12$."
+      answer: |
+        The log-odds is $0.6$, so $p = 1/(1 + e^{-0.6}) \approx 0.646$.
+      solution: |
+        **Log-odds.** $-1.2 + 0.15 \times 12 = -1.2 + 1.8 = 0.6$.
+
+        **Odds.** $e^{0.6} \approx 1.8221$.
+
+        **Probability.** $p = 1.8221/2.8221 \approx 0.646$.
+
+        About 65% of members at 12 months renew, according to this model.
+        Reporting $0.6$ as the probability is the slip to avoid: $0.6$ is
+        the log-odds.
+
+    - title: "The temperature at which failure becomes an even chance"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [logistic-curve, prediction]
+      problem: |
+        An engineer models whether a battery fails a cold-weather test, with
+        $x$ the number of degrees below freezing:
+
+        $$\ln\left(\frac{p}{1-p}\right) = -6 + 0.4x.$$
+
+        **(a)** Find the value of $x$ at which failure and survival are
+        equally likely.
+
+        **(b)** Find the probability of failure at $x = 10$ and at $x = 20$,
+        to three decimal places.
+
+        **(c)** Explain why your two answers in part (b) add to 1.
+      hint: "Equally likely means $p = 0.5$, which means the log-odds is 0."
+      answer: |
+        (a) $x = 15$. (b) $0.119$ at $x = 10$ and $0.881$ at $x = 20$. (c) The two points are the same distance either side of $x = 15$, so their log-odds are $-2$ and $+2$, and the logistic curve is symmetric about $p = 0.5$.
+      solution: |
+        **(a)** Set the log-odds to 0: $-6 + 0.4x = 0$, so $x = 15$.
+
+        **(b)** At $x = 10$ the log-odds is $-6 + 4 = -2$, so
+        $p = 1/(1 + e^{2}) \approx 0.119$. At $x = 20$ the log-odds is
+        $-6 + 8 = 2$, so $p = 1/(1 + e^{-2}) \approx 0.881$.
+
+        **(c)** Changing the sign of the log-odds turns the odds $k$ into
+        $1/k$, and the probability $k/(1 + k)$ into $1/(1 + k)$. These two
+        probabilities add to 1. At $x = 10$ and $x = 20$ the log-odds are
+        $-2$ and $+2$, so $0.119 + 0.881 = 1$.
+
+    - title: "Find the error in a probability update"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [odds-ratio, common-mistakes]
+      problem: |
+        A logistic model for whether a website visitor signs up has slope
+        $b_1 = 0.5$ for the number of pages viewed. A visitor who has viewed
+        some pages has a predicted probability of $0.7$ of signing up. An
+        analyst argues as follows:
+
+        > Since $e^{0.5} \approx 1.65$, one more page raises the probability
+        > of signing up by 65%. So the probability becomes
+        > $0.7 \times 1.65 \approx 1.15$.
+
+        **(a)** Explain what is wrong with the argument.
+
+        **(b)** Find the correct probability after one more page, to three
+        decimal places.
+      hint: "Apply the multiplier to the odds, not to the probability."
+      answer: |
+        (a) $e^{b_1}$ multiplies the odds, not the probability; the analyst's answer isn't even a valid probability. (b) Odds go from $0.7/0.3 \approx 2.333$ to $\approx 3.847$, so $p \approx 0.794$.
+      solution: |
+        **(a)** The slope changes the log-odds by $0.5$, which multiplies the
+        *odds* by $e^{0.5} \approx 1.6487$. The analyst applied the factor to
+        the probability instead. The result, $1.15$, is above 1, which no
+        probability can be, and that alone shows the argument is broken.
+
+        **(b)** The odds at $p = 0.7$ are $0.7/0.3 \approx 2.3333$. After one
+        more page they are
+
+        $$2.3333 \times 1.6487 \approx 3.8470,$$
+
+        and the probability is
+
+        $$p = \frac{3.8470}{1 + 3.8470} \approx 0.794.$$
+
+        The probability rises by about $0.094$, from $0.7$ to $0.794$. A 65%
+        rise in the odds is a much smaller rise in the probability when the
+        probability is already high.
+
+    - title: "Choosing a model for complaints per day"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [poisson-regression, model-choice]
+      problem: |
+        A bank wants to predict the number of complaints it receives each day
+        (0, 1, 2, and so on) from the number of staff on duty. Which model
+        from this chapter suits the response?
+      choices:
+        - "Logistic regression, with a straight line for the log-odds of a complaint"
+        - "A straight line fitted directly to the number of complaints"
+        - "Poisson regression, with a straight line for the logarithm of the average count"
+        - "Logistic regression, with a straight line for the log-odds of the count"
+      correct: [C]
+      hint: "Is the response a yes or no, or a whole-number count?"
+      answer: |
+        C: counts use Poisson regression, which models the logarithm of the average count.
+      solution: |
+        The response is a count, not a yes or no, so logistic regression
+        doesn't fit it (choices A and D). Choice D is not even defined:
+        log-odds needs a probability between 0 and 1, and a count can be 5.
+
+        A straight line fitted directly to counts (choice B) can predict a
+        negative number of complaints. Poisson regression (choice C) fits a
+        straight line to the logarithm of the average count, and
+        exponentiating any real number gives a positive average.
+
+    - title: "Weekday and weekend averages from a Poisson regression"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [poisson-regression, prediction]
+      problem: |
+        A café models the average number of cakes left unsold at closing
+        time. With $x = 1$ on weekends and $x = 0$ on weekdays, the fitted
+        model is
+
+        $$\ln(\text{average count}) = 1.2 + 0.3x.$$
+
+        **(a)** Find the average number of unsold cakes on a weekday and on a
+        weekend, to two decimal places.
+
+        **(b)** By what factor is the weekend average larger? Is this a
+        difference or a ratio?
+      hint: "Exponentiate the fitted value of the logarithm to get the average."
+      answer: |
+        (a) $e^{1.2} \approx 3.32$ on weekdays and $e^{1.5} \approx 4.48$ on weekends. (b) The weekend average is $e^{0.3} \approx 1.35$ times the weekday average: a ratio, not a difference.
+      solution: |
+        **(a)** On a weekday, $\ln(\text{average}) = 1.2$, so the average is
+        $e^{1.2} \approx 3.32$ cakes. On a weekend it is $1.2 + 0.3 = 1.5$, so
+        the average is $e^{1.5} \approx 4.48$ cakes.
+
+        **(b)** $4.48/3.32 \approx 1.35 = e^{0.3}$. Adding $0.3$ to the
+        logarithm multiplies the average by $e^{0.3}$, the same way adding
+        $b_1$ to the log-odds multiplies the odds by $e^{b_1}$. The
+        weekend average is about 35% higher. The difference, about $1.16$
+        cakes, isn't what the coefficient describes, because it would change
+        if the weekday average changed.
+
+    - title: "Odds ratio and probability ratio for two students"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [odds-ratio, prediction]
+      problem: |
+        A model for passing a language exam is
+        $\ln(p/(1-p)) = -2 + 0.35x$, where $x$ is months of study. Asha
+        studied for 4 months and Bilal for 7.
+
+        **(a)** Find each student's predicted probability of passing, to
+        three decimal places.
+
+        **(b)** Find the odds ratio for Bilal against Asha, and compare it
+        with the ratio of their probabilities.
+      hint: "Three extra months add $3 \\times 0.35$ to the log-odds."
+      answer: |
+        (a) Asha $0.354$ and Bilal $0.611$. (b) The odds ratio is $e^{1.05} \approx 2.86$, while the probability ratio is only about $1.72$.
+      solution: |
+        **(a)** Asha: log-odds $= -2 + 1.4 = -0.6$, so
+        $p = 1/(1 + e^{0.6}) \approx 0.354$. Bilal: log-odds
+        $= -2 + 2.45 = 0.45$, so $p = 1/(1 + e^{-0.45}) \approx 0.611$.
+
+        **(b)** Three extra months add $1.05$ to the log-odds, so the odds
+        ratio is $e^{1.05} \approx 2.86$. As a check, Asha's odds are
+        $0.354/0.646 \approx 0.549$ and Bilal's are $0.611/0.389 \approx 1.568$,
+        and $1.568/0.549 \approx 2.86$.
+
+        The probability ratio is $0.611/0.354 \approx 1.72$. An odds ratio of
+        nearly 3 doesn't make Bilal nearly 3 times as likely to pass. The two
+        ratios are close only when both probabilities are small.
+
+    - title: "Where one more unit changes the probability most"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [logistic-curve, coefficient]
+      problem: |
+        A logistic model has slope $b_1 = 0.5 > 0$. Where along the $x$-axis
+        does a one-unit increase in $x$ raise the probability by the largest
+        amount?
+      choices:
+        - "Near $x = 0$, whatever the intercept"
+        - "At the largest values of $x$, where $p$ is closest to 1"
+        - "Nowhere in particular: the rise is the same for every $x$"
+        - "Near the value of $x$ where $p = 0.5$"
+      correct: [D]
+      hint: "Compare the rise from $p = 0.5$ with the rise from $p = 0.9$ for the same change in log-odds."
+      answer: |
+        D: the S-curve is steepest at its halfway point, where $p = 0.5$.
+      solution: |
+        The rate at which $p = 1/(1 + e^{-(b_0 + b_1x)})$ changes with $x$ is
+
+        $$\frac{dp}{dx} = b_1\,p(1 - p),$$
+
+        and $p(1 - p)$ is largest at $p = 0.5$, where it equals $0.25$. So the
+        curve is steepest at the $x$ where $p = 0.5$, which is
+        $x = -b_0/b_1$ (choice D).
+
+        A numerical check with $b_1 = 0.5$: from $p = 0.5$, one unit takes the
+        odds from 1 to $1.6487$, and $p$ to $0.622$, a rise of $0.122$. From
+        $p = 0.9$, one unit takes the odds from 9 to $14.84$, and $p$ to
+        $0.937$, a rise of only $0.037$.
+
+        Choice A ignores the intercept, which decides where the halfway point
+        sits. Choice B is backwards: near $p = 1$ the curve flattens. Choice C
+        describes a straight line, not the logistic curve.
+
+    - title: "Extra hours that match the effect of tutoring"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [coefficient, odds-ratio, prediction]
+      problem: |
+        A model for passing an exam uses hours of study per week, $h$, and
+        whether a student attends tutoring, $t$ ($t = 1$ if they do and
+        $t = 0$ if they don't):
+
+        $$\ln\left(\frac{p}{1-p}\right) = -3 + 0.5h + 1.2t.$$
+
+        **(a)** Find the predicted probability of passing for a student who
+        studies 4 hours a week, without tutoring and with tutoring, to three
+        decimal places.
+
+        **(b)** Find the odds ratio for tutoring, for students with the same
+        hours.
+
+        **(c)** How many extra hours of study per week raise the odds by the
+        same factor as tutoring does?
+      hint: "Tutoring adds 1.2 to the log-odds, and each hour adds 0.5."
+      answer: |
+        (a) $0.269$ without tutoring and $0.550$ with it. (b) $e^{1.2} \approx 3.32$. (c) $1.2/0.5 = 2.4$ hours a week.
+      solution: |
+        **(a)** Without tutoring, the log-odds is $-3 + 2 + 0 = -1$, so
+        $p = 1/(1 + e^{1}) \approx 0.269$. With tutoring, it is
+        $-3 + 2 + 1.2 = 0.2$, so $p = 1/(1 + e^{-0.2}) \approx 0.550$.
+
+        **(b)** For the same $h$, tutoring adds $1.2$ to the log-odds, so the
+        odds ratio is $e^{1.2} \approx 3.32$, whatever $h$ is.
+
+        **(c)** Extra hours $k$ add $0.5k$ to the log-odds. Setting
+        $0.5k = 1.2$ gives $k = 2.4$ hours a week. Both then multiply the
+        odds by $e^{1.2}$.
+
+        The probability rises by $0.28$ here, from $0.269$ to $0.550$. For a
+        student at 10 hours the same tutoring effect raises it only from
+        $0.881$ to $0.961$, because the odds ratio is fixed and the
+        probability change isn't.
+
+    - title: "Which claims about a slope of 0.2 are right"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [odds-ratio, common-mistakes]
+      problem: |
+        A logistic model has slope $b_1 = 0.2$ on $x$. Select all that apply.
+      choices:
+        - 'Two extra units of $x$ multiply the odds by $2e^{0.2}$.'
+        - 'Two extra units of $x$ multiply the odds by $e^{0.4}$.'
+        - 'The odds ratio for one extra unit, $e^{0.2}$, is the same at every value of $x$.'
+        - "The probability rises by the same amount for every extra unit of $x$."
+      correct: [B, C]
+      hint: "The model is a straight line for the log-odds, not for the odds or the probability."
+      answer: |
+        B and C.
+      solution: |
+        **B is true.** Two units add $2 \times 0.2 = 0.4$ to the log-odds, so
+        the odds are multiplied by $e^{0.4} \approx 1.49$.
+
+        **A is false.** $2e^{0.2} \approx 2.44$ adds the two multipliers.
+        The correct factor is $e^{0.2} \times e^{0.2} = e^{0.4}$.
+
+        **C is true.** The log-odds rises by exactly $0.2$ for every unit,
+        wherever you start, so the odds ratio is always $e^{0.2} \approx 1.22$.
+
+        **D is false.** The probability follows an S-curve, so its rise per
+        unit is largest near $p = 0.5$ and small near 0 or 1.
+
+    - title: "Slope needed for odds to triple over five years"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [coefficient, odds-ratio]
+      problem: |
+        In a logistic model for whether a machine breaks down within a month,
+        $x$ is the machine's age in years. Engineers find that the odds of a
+        breakdown triple over 5 years of age. Find the slope $b_1$ of the
+        model. Enter $b_1$, to three decimal places.
+      numeric:
+        value: 0.220
+        tolerance: 0.0005
+      hint: "Five years multiply the odds by $e^{5b_1}$, so set that equal to 3."
+      answer: |
+        $e^{5b_1} = 3$, so $b_1 = (\ln 3)/5 \approx 0.220$.
+      solution: |
+        Five extra years add $5b_1$ to the log-odds and multiply the odds by
+        $e^{5b_1}$. So
+
+        $$e^{5b_1} = 3 \quad\Longrightarrow\quad 5b_1 = \ln 3 \approx 1.0986 \quad\Longrightarrow\quad b_1 \approx 0.220.$$
+
+        Each year multiplies the odds by $e^{0.2197} \approx 1.246$, and
+        $1.246^5 \approx 3$. The tempting answer $3/5 = 0.6$ treats the
+        tripling as five equal additions to the odds.
+
+    - title: "A table of probabilities for five log-odds"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [log-odds, logistic-curve]
+      problem: |
+        Complete the following table of probabilities, to three decimal
+        places, and describe the pattern you see.
+
+        | Log-odds | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+        |---|---|---|---|---|---|
+        | Probability | | | | | |
+      hint: "Use $p = 1/(1 + e^{-(\\text{log-odds})})$ for each entry."
+      answer: |
+        The probabilities are $0.119$, $0.269$, $0.500$, $0.731$, and $0.881$; entries at $\pm t$ add to 1.
+      solution: |
+        Each entry is $p = 1/(1 + e^{-t})$ for log-odds $t$:
+
+        - $t = -2$: $1/(1 + 7.389) \approx 0.119$.
+        - $t = -1$: $1/(1 + 2.718) \approx 0.269$.
+        - $t = 0$: $1/2 = 0.500$.
+        - $t = 1$: $1/(1 + 0.368) \approx 0.731$.
+        - $t = 2$: $1/(1 + 0.135) \approx 0.881$.
+
+        Two patterns stand out. The probabilities at $t$ and $-t$ add to 1,
+        such as $0.119 + 0.881$, so the S-curve is symmetric about $p = 0.5$.
+        Each step of 1 in log-odds moves the probability by $0.231$ near the
+        middle, but by only $0.150$ between $t = 1$ and $t = 2$.
+
+    - title: "Fewest whole hours for a 90% chance of passing"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [log-odds, prediction]
+      problem: |
+        A fitted model for passing an exam is
+        $\ln(p/(1-p)) = -3 + 0.5x$, where $x$ is hours of study per week.
+        Find the smallest whole number of hours for which the predicted
+        probability of passing is at least $0.9$. Enter that whole number.
+      numeric:
+        value: 11
+        tolerance: 0
+      hint: "Turn $p = 0.9$ into a log-odds, then solve for $x$."
+      answer: |
+        $p \ge 0.9$ needs $x \ge (3 + \ln 9)/0.5 \approx 10.39$, so 11 hours.
+      solution: |
+        A probability of $0.9$ has odds $9$ and log-odds $\ln 9 \approx 2.197$.
+        The probability increases with $x$, because $b_1 > 0$, so $p \ge 0.9$
+        exactly when
+
+        $$-3 + 0.5x \ge 2.197 \quad\Longrightarrow\quad x \ge \frac{5.197}{0.5} \approx 10.39.$$
+
+        The smallest whole number is 11. As a check, $x = 10$ gives log-odds
+        2 and $p \approx 0.881 < 0.9$, and $x = 11$ gives log-odds $2.5$ and
+        $p \approx 0.924$.
+
+        Rounding $10.39$ down to 10 is the trap: 10 hours falls short of 90%.
+
+    - title: "The log-odds of failing"
+      type: mcq
+      difficulty: 2
+      style: isc
+      topics: [log-odds, odds]
+      problem: |
+        A student's log-odds of passing a test is $1.2$. What is the student's
+        log-odds of failing?
+      choices:
+        - "$-1.2$"
+        - '$1/1.2 \approx 0.833$'
+        - "$-0.2$"
+        - '$e^{-1.2} \approx 0.301$'
+      correct: [A]
+      hint: "Write the odds of failing in terms of the odds of passing."
+      answer: |
+        A: the odds of failing are the reciprocal of the odds of passing, so the log-odds changes sign.
+      solution: |
+        If the odds of passing are $k = p/(1 - p)$, the odds of failing are
+        $(1 - p)/p = 1/k$. Taking logarithms, $\ln(1/k) = -\ln k$, so the
+        log-odds of failing is $-1.2$.
+
+        As a check, $p = 1/(1 + e^{-1.2}) \approx 0.769$, so the chance of
+        failing is $0.231$, and $\ln(0.231/0.769) \approx -1.2$.
+
+        Choice B takes the reciprocal of the log-odds instead of the odds.
+        Choice C computes $1 - 1.2$, which works for probabilities, not for
+        log-odds. Choice D is the odds of failing, not its log-odds.
