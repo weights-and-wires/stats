@@ -1,0 +1,1922 @@
+school:
+  classwork:
+    - title: "Adjusted R-squared for study hours and coffee"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [adjusted-r-squared, overfitting, predictors]
+      problem: |
+        A tutor has marks for $n = 16$ students. Model A predicts the mark
+        from study hours alone ($p = 1$) and gets $R^2 = 0.58$. Model B adds
+        cups of tea drunk before the exam ($p = 2$) and gets $R^2 = 0.64$.
+
+        1. Compute adjusted $R^2$ for each model, to three decimal places.
+        2. Which model does adjusted $R^2$ prefer, and why might that differ
+           from a preference based on $R^2$ alone?
+      answer: |
+        Model A has adjusted $R^2 = 0.550$ and model B has adjusted $R^2 = 0.585$. Adjusted $R^2$ prefers model B. Ordinary $R^2$ always prefers the larger model, so the two criteria can disagree when the gain in fit is tiny; here they agree.
+      solution: |
+        Adjusted $R^2$ is
+
+        $$R^2_{\mathrm{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}.$$
+
+        For model A, $p = 1$:
+
+        $$R^2_{\mathrm{adj,A}} = 1 - (1 - 0.58)\frac{15}{14} = 1 - 0.42 \times \frac{15}{14} = 1 - 0.45 = 0.550.$$
+
+        For model B, $p = 2$:
+
+        $$R^2_{\mathrm{adj,B}} = 1 - (1 - 0.64)\frac{15}{13} = 1 - 0.36 \times \frac{15}{13} = 1 - 0.4153846\ldots = 0.585.$$
+
+        Adjusted $R^2$ is higher for B, so it prefers adding tea. Ordinary $R^2$
+        rose from $0.58$ to $0.64$ and cannot fall when a predictor is added, so
+        it always leans toward the larger model. Adjusted $R^2$ can fall when
+        the extra predictor buys too little fit; here the gain was enough that
+        both criteria prefer B.
+
+    - title: "Training and test MSE from a five-point table"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [mse, train-test-split, overfitting]
+      problem: |
+        Five held-out exam marks are $y = (10, 14, 18, 22, 26)$. Two models,
+        fitted only on other students, give the predictions
+
+        | Student | $y$ | Model A | Model B |
+        |---|---|---|---|
+        | 1 | 10 | 11 | 12 |
+        | 2 | 14 | 13 | 12 |
+        | 3 | 18 | 19 | 18 |
+        | 4 | 22 | 21 | 24 |
+        | 5 | 26 | 25 | 24 |
+
+        1. Compute the test MSE of each model.
+        2. Which model should you use for a new student, and why is that
+           decision not settled by whichever model fitted its training data
+           more tightly?
+      answer: |
+        Model A has test MSE $1$ and model B has test MSE $3.2$. Prefer model A. Training fit is not the right score for comparing models that will be used on new students.
+      solution: |
+        Test MSE is $\frac{1}{5}\sum_i (y_i - \hat y_i)^2$ on these five held-out
+        points.
+
+        Model A residuals: $-1, 1, -1, 1, 1$. Squared and averaged:
+        $(1+1+1+1+1)/5 = 1$.
+
+        Model B residuals: $-2, 2, 0, -2, 2$. Squared and averaged:
+        $(4+4+0+4+4)/5 = 3.2$.
+
+        Prefer A. The training MSE of either model is irrelevant for this
+        choice, because fitting already made training residuals as small as
+        that model's flexibility allowed. A more flexible model can look
+        better on training data and worse on held-out data, which is exactly
+        the overfitting trap this chapter is about.
+
+    - title: "Why a perfect training fit is a warning"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [overfitting, training-error, test-error]
+      problem: |
+        A student fits a curve through all $12$ points of a study-hours
+        dataset with zero residual sum of squares. A classmate fits a
+        straight line that misses most points by a little. Both are asked
+        which model will predict a thirteenth student better.
+
+        Give the answer you expect in most realistic cases, and explain the
+        trap in one short paragraph.
+      answer: |
+        Prefer the classmate's line in most realistic cases. Zero training error usually means the curve memorised noise in these $12$ points rather than a stable rule, so a new point tends to land far from the wiggles.
+      solution: |
+        The curve that hits every training point has used its flexibility to
+        chase sampling quirks as well as any real pattern. Those quirks will
+        not repeat for a new student drawn from the same population, so the
+        curve's test error tends to be large. The line refused to chase the
+        quirks, so its small, steady misses are more likely to carry over.
+        Training error of zero is therefore a warning about overfitting, not
+        evidence that the curve has found the true relationship.
+  homework:
+    - title: "Adjusted R-squared for a single model"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [adjusted-r-squared]
+      problem: |
+        A regression on $n = 16$ observations with $p = 2$ predictors has
+        $R^2 = 0.64$. Compute adjusted $R^2$ to three decimal places.
+      numeric:
+        value: 0.585
+        tolerance: 0.0005
+      hint: 'Use $R^2_{\mathrm{adj}} = 1 - (1-R^2)(n-1)/(n-p-1)$.'
+      answer: "Adjusted $R^2 = 0.585$."
+      solution: |
+        $$R^2_{\mathrm{adj}} = 1 - (1 - 0.64)\frac{15}{13} = 1 - 0.36 \times \frac{15}{13} = 1 - \frac{5.4}{13} = 1 - 0.4153846\ldots = 0.584615\ldots$$
+
+        Rounded to three decimal places this is $0.585$.
+
+    - title: "What a training error of zero usually signals"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [overfitting, training-error]
+      problem: |
+        A flexible curve is fitted to $12$ data points and has training MSE
+        exactly zero. Which statement is the best reading of that fact?
+      choices:
+        - "The curve has recovered the true relationship generating the data."
+        - "The curve has almost certainly overfit the sample noise as well as any pattern."
+        - "The curve will have zero test MSE on a new independent sample."
+        - "Adjusted $R^2$ for the curve must equal $1$."
+      correct: [B]
+      hint: 'Perfect training fit is the memorising-last-year''s-paper trap.'
+      answer: "Choice B."
+      solution: |
+        Training MSE of zero means the curve threaded every training point.
+        With a flexible enough model that is usually achieved by bending around
+        sample noise, so the honest reading is overfitting (B). It does not
+        prove the true relationship was recovered (A), and a new sample will
+        not share the same noise, so test MSE need not be zero (C). Adjusted
+        $R^2$ still penalises complexity and need not equal $1$ even when
+        $R^2 = 1$ if the formula's degrees-of-freedom correction is applied
+        carefully, and in any case (D) is not the intended reading of a zero
+        training MSE.
+
+    - title: "Find the error in comparing three pricing models"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [train-test-split, overfitting, model-comparison]
+      problem: |
+        A shop owner fits three pricing models to last year's full sales
+        record and picks the model with the smallest residual sum of squares
+        on that same record.
+
+        Find the error in this procedure, and say what should replace the
+        comparison.
+      answer: |
+        Every model is scored on the data used to fit it, so the comparison rewards flexibility rather than out-of-sample accuracy. Hold out a test set (or use cross-validation) that none of the models sees while fitting, and compare test errors there.
+      solution: |
+        Fitting minimises residuals on the data in front of you. Scoring the
+        three fitted models on that same record therefore favours whichever
+        model is flexible enough to chase quirks in last year's sales, not
+        whichever model will predict next year. The fix is to hold back a
+        test portion before any fitting, fit each candidate only on the
+        remainder, and compare residual sums of squares (or MSE) on the
+        held-out portion. The model with the smallest held-out error is the
+        one worth trusting.
+
+    - title: "Mean squared error of four predictions"
+      type: nat
+      difficulty: 1
+      style: isc
+      topics: [mse]
+      problem: |
+        Observed outcomes are $4, 6, 8, 10$ and a model's predictions are
+        $5, 5, 9, 9$. Compute the MSE to one decimal place.
+        Enter that MSE.
+      numeric:
+        value: 1.0
+        tolerance: 0.05
+      hint: "Average the four squared residuals."
+      answer: "The MSE is $1.0$."
+      solution: |
+        Subtract each prediction from the corresponding outcome to get the
+        residuals $-1$, $1$, $-1$, and $1$. Square them to obtain $1$, $1$,
+        $1$, and $1$. The mean squared error is the average of those four
+        squared residuals:
+
+        $$\mathrm{MSE} = \frac{1+1+1+1}{4} = 1.0.$$
+
+    - title: "Which claims about R-squared are true"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [r-squared, adjusted-r-squared]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "Adding a useless predictor can never raise ordinary $R^2$."
+        - "Ordinary $R^2$ cannot fall when a predictor is added to a nested regression."
+        - "Adjusted $R^2$ can fall when a predictor is added, even if ordinary $R^2$ rises."
+        - "A higher adjusted $R^2$ proves that the fitted relationship is causal."
+      correct: [B, C]
+      hint: "Ordinary $R^2$ is monotone in nested models; adjusted $R^2$ is not."
+      answer: "B and C."
+      solution: |
+        Ordinary least squares can always set a new coefficient to zero and
+        leave the fit unchanged, or nudge it slightly and improve the fit, so
+        $R^2$ never falls when a predictor is added (B). It can rise even for a
+        useless predictor, so (A) is false. Adjusted $R^2$ subtracts a penalty
+        for $p$, so it can drop while $R^2$ rises (C). Neither $R^2$ nor
+        adjusted $R^2$ says anything about causation (D).
+  practice:
+    - title: "Reading a rise in ordinary R-squared"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [r-squared, predictors]
+      problem: |
+        Model A uses one predictor and has $R^2 = 0.60$. Model B adds four
+        more predictors and has $R^2 = 0.63$. What does the rise from $0.60$
+        to $0.63$ tell you on its own?
+      choices:
+        - "Almost nothing about whether the four extra predictors earn their place."
+        - "That model B must have higher adjusted $R^2$ than model A."
+        - "That model B will have lower test MSE than model A."
+        - "That the four extra predictors are jointly significant at the 5% level."
+      correct: [A]
+      hint: "Ordinary $R^2$ is almost forced to rise when predictors are added."
+      answer: "Choice A."
+      solution: |
+        Ordinary $R^2$ cannot fall in a nested comparison, so a small rise can
+        come from useless predictors. It does not imply higher adjusted $R^2$
+        (B), lower test MSE (C), or a significant F test (D). So on its own the
+        rise tells you almost nothing about whether the extras earn their place
+        (A).
+
+    - title: "Adjusted R-squared when R-squared is 0.50"
+      type: nat
+      difficulty: 1
+      style: isc
+      topics: [adjusted-r-squared]
+      problem: |
+        For $n = 30$ and $p = 1$, a model has $R^2 = 0.50$. Compute adjusted
+        $R^2$ to three decimal places.
+      numeric:
+        value: 0.482
+        tolerance: 0.0005
+      hint: "Plug into $1 - (1-R^2)(n-1)/(n-p-1)$."
+      answer: "Adjusted $R^2 = 0.482$."
+      solution: |
+        Substitute $R^2 = 0.50$, $n = 30$, and $p = 1$ into the adjusted
+        formula:
+
+        $$R^2_{\mathrm{adj}} = 1 - (1 - 0.50)\frac{29}{28} = 1 - 0.5 \times \frac{29}{28} = 1 - \frac{14.5}{28} = 1 - 0.517857\ldots = 0.482143\ldots$$
+
+        The penalty factor $29/28 > 1$ pulls adjusted $R^2$ a little below
+        ordinary $R^2$. Rounded to three decimal places the value is $0.482$.
+
+    - title: "Purpose of a held-out test set"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [train-test-split, test-error]
+      problem: |
+        Why hold back a test set before fitting candidate models?
+      choices:
+        - "To give every model more data so training MSE falls."
+        - "To make ordinary $R^2$ comparable across models with different $p$."
+        - "To guarantee that the selected model is causal."
+        - "To estimate how each model will perform on data it was not fitted to."
+      correct: [D]
+      hint: "The test set is the data the models are not allowed to mark their own work on."
+      answer: "Choice D."
+      solution: |
+        A test set is held out so that comparison uses data none of the models
+        saw while fitting, which estimates generalisation (D). Holding data
+        out reduces, not increases, training sample size (A). Adjusted $R^2$,
+        not a test set, is the rough correction for different $p$ (B). No
+        held-out error proves causation (C).
+
+    - title: "R-squared from residual and total sums of squares"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [r-squared, rss]
+      problem: |
+        A fitted regression has $\mathrm{RSS} = 48$ and $\mathrm{TSS} = 200$.
+        Compute $R^2$ to two decimal places.
+      numeric:
+        value: 0.76
+        tolerance: 0.005
+      hint: '$R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}$.'
+      answer: "$R^2 = 0.76$."
+      solution: |
+        By definition $R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}$. Plug in the
+        given sums of squares:
+
+        $$R^2 = 1 - \frac{48}{200} = 1 - 0.24 = 0.76.$$
+
+        So the fitted model accounts for $76\%$ of the total variation in $y$.
+
+    - title: "Comparing two adjusted R-squared values"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [adjusted-r-squared, model-comparison]
+      problem: |
+        For $n = 20$ students, model A with $p = 3$ has $R^2 = 0.75$ and model
+        B with $p = 5$ has $R^2 = 0.78$.
+
+        1. Compute both adjusted $R^2$ values to three decimal places.
+        2. Which model does adjusted $R^2$ prefer?
+      answer: |
+        Model A has adjusted $R^2 = 0.703$ and model B has adjusted $R^2 = 0.701$. Prefer model A.
+      solution: |
+        $$R^2_{\mathrm{adj,A}} = 1 - (1 - 0.75)\frac{19}{16} = 1 - 0.25 \times 1.1875 = 1 - 0.296875 = 0.703125 \to 0.703.$$
+
+        $$R^2_{\mathrm{adj,B}} = 1 - (1 - 0.78)\frac{19}{14} = 1 - 0.22 \times \frac{19}{14} = 1 - 0.298571\ldots = 0.701429\ldots \to 0.701.$$
+
+        Adjusted $R^2$ prefers A even though ordinary $R^2$ prefers B: the two
+        extra predictors did not buy enough fit to pay the penalty.
+
+    - title: "True statements about overfitting"
+      type: msq
+      difficulty: 2
+      style: jee
+      topics: [overfitting, training-error, test-error]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "Training error is always larger than test error for every model."
+        - "A more flexible model can drive training error toward zero while test error rises."
+        - "Overfitting is typically worse in small samples than in large ones."
+        - "If training MSE is zero, the model must generalise perfectly."
+      correct: [B, C]
+      hint: "Training error is optimistic; flexibility and small $n$ make the optimism worse."
+      answer: "B and C."
+      solution: |
+        Training error is typically smaller than test error, not larger, so (A)
+        is false. Flexible models can interpolate the training sample while
+        generalising poorly (B). With fewer points there is less constraint on
+        wiggles, so overfitting is worse in small samples (C). Zero training
+        MSE does not imply perfect generalisation (D).
+
+    - title: "Test MSE from three residuals"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [mse, test-error]
+      problem: |
+        On a test set of three observations, the prediction errors are
+        $2$, $-1$, and $2$. Compute the test MSE to two decimal places.
+      numeric:
+        value: 3.00
+        tolerance: 0.005
+      hint: "Average the squared errors."
+      answer: "The test MSE is $3.00$."
+      solution: |
+        Square the three prediction errors: $2^2 = 4$, $(-1)^2 = 1$, and
+        $2^2 = 4$. Average them to get the test MSE:
+
+        $$\mathrm{MSE} = \frac{4+1+4}{3} = \frac{9}{3} = 3.$$
+
+        To two decimal places that is $3.00$.
+
+    - title: "Find the error: picking the highest training R-squared"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [overfitting, r-squared, find-the-error]
+      problem: |
+        A student writes: "Among five nested regressions I should pick the
+        one with the largest $R^2$ on the training data, because that model
+        explains the most variation."
+
+        Find the error in this argument.
+      answer: |
+        Ordinary training $R^2$ is almost guaranteed to favour the largest model, whether or not the extra predictors help on new data. Prefer adjusted $R^2$ or, better, a held-out test comparison.
+      solution: |
+        In a nested sequence, ordinary $R^2$ cannot fall when predictors are
+        added, so "largest $R^2$" selects the most complex candidate.
+        That rewards flexibility on the training sample, not generalisation.
+        Adjusted $R^2$ applies a rough penalty; a proper fix is to compare
+        models on held-out test error (or cross-validation, once that tool is
+        available).
+
+    - title: "Which quantity is the right score for model choice"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [test-error, training-error, model-comparison]
+      problem: |
+        You have already fitted several candidate models on a training set.
+        Which single number is the most appropriate for choosing among them?
+      choices:
+        - "Training MSE"
+        - "Ordinary training $R^2$"
+        - "Test MSE on a held-out set none of the models saw while fitting"
+        - "The number of predictors $p$"
+      correct: [C]
+      hint: "Do not let a model mark its own work."
+      answer: "Choice C."
+      solution: |
+        Training MSE and training $R^2$ are optimistic and favour flexible
+        models (A, B). The number of predictors alone is not a performance
+        score (D). Held-out test MSE estimates the error that matters for
+        new data (C).
+
+    - title: "Adjusted R-squared for n = 25 and p = 2"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [adjusted-r-squared]
+      problem: |
+        A model with $n = 25$ and $p = 2$ has $R^2 = 0.81$. Compute adjusted
+        $R^2$ to three decimal places.
+      numeric:
+        value: 0.793
+        tolerance: 0.0005
+      hint: "Use the usual adjusted-$R^2$ formula."
+      answer: "Adjusted $R^2 = 0.793$."
+      solution: |
+        With $n = 25$ and $p = 2$,
+
+        $$R^2_{\mathrm{adj}} = 1 - (1 - 0.81)\frac{24}{22} = 1 - 0.19 \times \frac{12}{11} = 1 - 0.207272\ldots = 0.792727\ldots$$
+
+        The factor $24/22$ is the usual degrees-of-freedom correction. Rounded
+        to three decimal places the adjusted $R^2$ is $0.793$.
+
+    - title: "Interpreting a small table of train and test errors"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [train-test-split, overfitting, data-interpretation]
+      problem: |
+        Three models are fitted on the same training set and scored on the
+        same held-out test set. The mean squared errors are
+
+        | Model | Predictors | Training MSE | Test MSE |
+        |---|---|---|---|
+        | L1 | 1 | 12.4 | 13.1 |
+        | L2 | 3 | 8.0 | 9.5 |
+        | L3 | 8 | 2.1 | 14.8 |
+
+        1. Which model would you deploy, and why?
+        2. What does the pattern for L3 suggest?
+      answer: |
+        Deploy L2, which has the smallest test MSE ($9.5$). L3 shows classic overfitting: very low training error but the worst test error.
+      solution: |
+        Deployment should follow test MSE, so L2 wins at $9.5$, ahead of L1
+        at $13.1$ and L3 at $14.8$. L3's training MSE of $2.1$ looks best, but
+        its test MSE is the worst of the three: the eight predictors chased
+        training noise. L1 is too simple (higher bias), L3 is too flexible
+        (higher variance on new data), and L2 sits in between.
+
+    - title: "A claim that zero training error proves success"
+      type: mcq
+      difficulty: 1
+      style: jee
+      topics: [overfitting, training-error]
+      problem: |
+        Which reply correctly answers a classmate who says "My model has
+        training error zero, so it must be the best model"?
+      choices:
+        - "Disagree: zero training error often signals overfitting, and test error is what matters."
+        - "Agreed: zero training error is the definition of the best model."
+        - "Agreed only if adjusted $R^2$ is also zero."
+        - "Disagree only because $R^2$ must then be zero as well."
+      correct: [A]
+      hint: "Memorising the training sample is not the same as learning the pattern."
+      answer: "Choice A."
+      solution: |
+        Zero training error is often a red flag for overfitting, not a trophy.
+        The right reply is (A). Adjusted $R^2$ near $1$, not $0$, would accompany
+        a perfect fit (C is muddled), and $R^2$ would be $1$, not $0$ (D).
+
+    - title: "Penalty factor in adjusted R-squared"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [adjusted-r-squared]
+      problem: |
+        For $n = 40$ and $p = 2$, the factor $(n-1)/(n-p-1)$ that appears in
+        adjusted $R^2$ equals what, to three decimal places?
+      numeric:
+        value: 1.054
+        tolerance: 0.0005
+      hint: "Compute $39/37$."
+      answer: "The factor equals $1.054$."
+      solution: |
+        The factor appearing in adjusted $R^2$ is $(n-1)/(n-p-1)$. With
+        $n = 40$ and $p = 2$ that is
+
+        $$\frac{39}{37} = 1.054054\ldots$$
+
+        To three decimal places the factor equals $1.054$. Values above $1$
+        are what make adjusted $R^2$ able to fall when $p$ grows.
+
+    - title: "Why adjusted R-squared can fall"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [adjusted-r-squared]
+      problem: |
+        Explain in two or three sentences why adjusted $R^2$ can fall when a
+        new predictor is added, even though ordinary $R^2$ rises.
+      answer: |
+        Ordinary $R^2$ only rewards a smaller RSS. Adjusted $R^2$ multiplies the remaining unexplained fraction by $(n-1)/(n-p-1)$, which grows with $p$, so a tiny drop in RSS can be outweighed by the larger penalty and adjusted $R^2$ falls.
+      solution: |
+        Write $R^2_{\mathrm{adj}} = 1 - (1-R^2)\frac{n-1}{n-p-1}$. Adding a
+        predictor weakly raises $R^2$ (so $1-R^2$ falls a little) but also
+        raises the factor $(n-1)/(n-p-1)$. If the second effect dominates, the
+        product grows and adjusted $R^2$ falls. That is the mechanism that
+        charges predictors for a place in the model.
+
+    - title: "Statements about judging models"
+      type: msq
+      difficulty: 3
+      style: isc
+      topics: [test-error, adjusted-r-squared, overfitting]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "A high adjusted $R^2$ proves the fitted relationship is stable outside the sample."
+        - "Comparing models only by training MSE favours overly flexible candidates."
+        - "A held-out test set should not be used to refit the final chosen model before reporting test error."
+        - "If two models have the same number of predictors, ordinary $R^2$ and adjusted $R^2$ rank them the same way."
+      correct: [B, C, D]
+      hint: "Adjusted $R^2$ is still an in-sample summary; test data must stay untouched for evaluation."
+      answer: "B, C, and D."
+      solution: |
+        Adjusted $R^2$ does not certify out-of-sample stability (A false).
+        Training MSE rewards flexibility (B). Peeking at the test set to refit
+        or to tune destroys it as an honest score (C). For fixed $p$ and $n$,
+        adjusted $R^2$ is a strictly increasing function of $R^2$, so they
+        rank same-$p$ models identically (D).
+
+    - title: "MSE when every residual equals 3"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [mse]
+      problem: |
+        A model makes $n = 8$ predictions, each with residual $3$ or $-3$.
+        What is the MSE? Enter the exact value.
+      numeric:
+        value: 9
+        tolerance: 0.05
+      hint: "Every squared residual is $9$."
+      answer: "The MSE is $9$."
+      solution: |
+        Every residual is $\pm 3$, so every squared residual is $9$. Averaging
+        eight copies of $9$ gives
+
+        $$\mathrm{MSE} = \frac{1}{8}\sum_{i=1}^{8} 9 = 9.$$
+
+        The signs of the residuals do not matter once they are squared.
+
+    - title: "Preferring the simpler of two close models"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [adjusted-r-squared, parsimony, model-comparison]
+      problem: |
+        On $n = 40$ observations, model A with $p = 2$ has $R^2 = 0.60$ and
+        model B with $p = 5$ has $R^2 = 0.63$.
+
+        1. Compute both adjusted $R^2$ values to three decimal places.
+        2. Which model would you prefer on that basis, and what else would
+           you still want before trusting the choice?
+      answer: |
+        Adjusted $R^2$ is $0.578$ for A and $0.576$ for B, so prefer A on that score. You should still check held-out test error (or cross-validation), because adjusted $R^2$ remains an in-sample summary.
+      solution: |
+        $$R^2_{\mathrm{adj,A}} = 1 - (1-0.60)\frac{39}{37} = 1 - 0.4 \times \frac{39}{37} = 1 - 0.421621\ldots = 0.578378\ldots \to 0.578.$$
+
+        $$R^2_{\mathrm{adj,B}} = 1 - (1-0.63)\frac{39}{34} = 1 - 0.37 \times \frac{39}{34} = 1 - 0.424412\ldots = 0.575588\ldots \to 0.576.$$
+
+        Prefer A. Adjusted $R^2$ is only a rough correction; a held-out
+        comparison is the more trustworthy check before deployment.
+
+    - title: "Role of the mean prediction in R-squared"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [r-squared, tss]
+      problem: |
+        In the formula $R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}$, what does
+        $\mathrm{TSS}$ measure?
+      choices:
+        - "The residual variation left after fitting the model"
+        - "The total variation of $y$ about its sample mean, before using predictors"
+        - "The sum of absolute residuals"
+        - "The number of predictors times $n$"
+      correct: [B]
+      hint: "TSS is the error of the constant-mean prediction."
+      answer: "Choice B."
+      solution: |
+        $\mathrm{TSS} = \sum_i (y_i - \bar y)^2$ is the variation of $y$ about
+        its mean: the error of always predicting $\bar y$ (B). RSS is the
+        residual variation after fitting (A). Absolute residuals and $np$ are
+        unrelated (C, D).
+
+    - title: "A shop's three pricing models on hold-out weeks"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [train-test-split, data-interpretation, mse]
+      problem: |
+        A shop fits three pricing models on weeks 1–40 and scores them on
+        weeks 41–50. The average weekly squared prediction errors on the
+        hold-out weeks are $18.2$ (model P), $11.7$ (model Q), and $12.4$
+        (model R). On the training weeks the averages were $9.1$, $10.5$, and
+        $4.0$ respectively.
+
+        Which model should the shop use next quarter, and what trap would
+        training-only comparison have fallen into?
+      answer: |
+        Use model Q (hold-out MSE $11.7$). Training-only comparison would have picked R, whose very low training error and worse hold-out error signal overfitting.
+      solution: |
+        Next-quarter performance is estimated by hold-out MSE, so Q wins at
+        $11.7$, ahead of R at $12.4$ and P at $18.2$. Training-only comparison
+        would have chosen R at $4.0$, the most flexible-looking fit, and that
+        is exactly the overfitting trap: R memorised quirks of weeks 1–40
+        that did not repeat in weeks 41–50.
+
+    - title: "When ordinary R-squared stays the same after adding a predictor"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [r-squared, ols]
+      problem: |
+        You add a new predictor to a least-squares regression and ordinary
+        $R^2$ does not change at all. What must be true of the fitted
+        coefficient on the new predictor?
+      choices:
+        - "It must be strictly positive."
+        - "It must be strictly negative."
+        - "It must be exactly zero."
+        - "It must equal the correlation between the new predictor and $y$."
+      correct: [C]
+      hint: "If the RSS does not fall, the optimiser gained nothing from the new direction."
+      answer: "Choice C."
+      solution: |
+        Ordinary $R^2$ rises precisely when RSS falls. If $R^2$ is unchanged,
+        RSS is unchanged, so the least-squares fit gained nothing from the new
+        column: its coefficient is zero (C). Sign and correlation claims (A, B,
+        D) need not hold.
+
+undergrad:
+  classwork:
+    - title: "Bias-variance decomposition of expected prediction error"
+      type: proof
+      difficulty: 2
+      style: jam
+      topics: [bias-variance, expected-prediction-error]
+      problem: |
+        Let $Y_0 = f(x_0) + \varepsilon$ with $\mathbb{E}[\varepsilon] = 0$,
+        $\operatorname{Var}(\varepsilon) = \sigma^2$, and $\varepsilon$
+        independent of the training data that produces $\hat f(x_0)$.
+
+        Derive
+        $$\mathbb{E}\big[(Y_0 - \hat f(x_0))^2\big]
+        = \sigma^2 + \operatorname{Bias}(\hat f(x_0))^2 + \operatorname{Var}(\hat f(x_0)).$$
+      answer: |
+        After adding and subtracting $\mathbb{E}[\hat f(x_0)]$, the cross terms vanish by independence and mean zero, leaving irreducible error, squared bias, and variance.
+      solution: |
+        Write $\mu = \mathbb{E}[\hat f(x_0)]$ and expand
+        $$Y_0 - \hat f(x_0) = \varepsilon + \big(f(x_0) - \mu\big) + \big(\mu - \hat f(x_0)\big).$$
+
+        Squaring and taking expectations, the three cross terms are zero:
+        $\mathbb{E}[\varepsilon(f-\mu)] = 0$ because $\varepsilon$ has mean zero
+        and is independent of the (non-random given training) bias term;
+        $\mathbb{E}[\varepsilon(\mu-\hat f)] = 0$ by the same independence and
+        $\mathbb{E}[\varepsilon]=0$; and
+        $\mathbb{E}[(f-\mu)(\mu-\hat f)] = (f-\mu)\mathbb{E}[\mu-\hat f] = 0$.
+
+        What remains is
+        $\mathbb{E}[\varepsilon^2] + (f-\mu)^2 + \mathbb{E}[(\mu-\hat f)^2]
+        = \sigma^2 + \operatorname{Bias}(\hat f(x_0))^2 + \operatorname{Var}(\hat f(x_0))$.
+
+    - title: "Leave-one-out CV from residuals and leverages"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [loocv, hat-matrix, leverage]
+      problem: |
+        A linear regression on $n = 5$ points has residuals
+        $e = (1.0, -1.0, 0.5, -0.5, 2.0)$ and constant leverage
+        $h_{ii} = 0.2$ for every $i$.
+
+        1. Compute the leave-one-out CV estimate
+           $\mathrm{CV}_{(n)} = \frac{1}{n}\sum_i \big(e_i/(1-h_{ii})\big)^2$.
+        2. In one sentence, say what dividing by $1-h_{ii}$ is correcting for.
+      answer: |
+        $\mathrm{CV}_{(n)} = 2.03125$. Dividing by $1-h_{ii}$ recovers exactly the residual that would have been seen had point $i$ been left out of the fit (the PRESS identity).
+      solution: |
+        Each corrected residual is $e_i/(1-0.2) = e_i/0.8$, so the squared
+        corrected residuals are
+        $(1/0.8)^2$, $1$, $(0.5/0.8)^2$, $(0.5/0.8)^2$, $(2/0.8)^2$, namely
+        $1.5625$, $1.5625$, $0.390625$, $0.390625$, $6.25$.
+
+        Their mean is
+        $(1.5625 \times 2 + 0.390625 \times 2 + 6.25)/5 = 10.15625/5 = 2.03125$.
+
+        The leverage $h_{ii}$ is how strongly point $i$ pulls its own fitted
+        value. For ordinary least squares the PRESS identity is exact:
+        $y_i - \hat y_{(-i)} = e_i/(1-h_{ii})$, so dividing by $1-h_{ii}$
+        recovers the leave-one-out residual without refitting $n$ times.
+
+    - title: "AIC versus BIC for three nested linear models"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [aic, bic, model-comparison]
+      problem: |
+        For normal-error linear models one may compare
+        $n\ln(\mathrm{RSS}/n) + 2k$ (AIC up to an additive constant) and
+        $n\ln(\mathrm{RSS}/n) + k\ln n$ (BIC up to the same constant).
+
+        With $n = 50$, three candidates have $(\mathrm{RSS}, k)$ equal to
+        $(80, 2)$, $(70, 4)$, and $(68, 6)$.
+
+        1. Compute both criteria for each model (to three decimals).
+        2. Which model does each criterion select?
+      answer: |
+        AIC values are $27.500$, $24.824$, and $27.374$; BIC values are $31.324$, $32.472$, and $38.846$. AIC selects $k=4$; BIC selects $k=2$.
+      solution: |
+        Write $C(k) = 50\ln(\mathrm{RSS}/50) + \mathrm{penalty}$.
+
+        For $(80,2)$: $50\ln(1.6) = 23.500181\ldots$, plus $4$ gives AIC
+        $27.500$, plus $2\ln 50 = 7.824046\ldots$ gives BIC $31.324$.
+
+        For $(70,4)$: $50\ln(1.4) = 16.823612\ldots$, plus $8$ gives AIC
+        $24.824$, plus $4\ln 50 = 15.648093\ldots$ gives BIC $32.472$.
+
+        For $(68,6)$: $50\ln(1.36) = 15.374235\ldots$, plus $12$ gives AIC
+        $27.374$, plus $6\ln 50 = 23.472139\ldots$ gives BIC $38.846$.
+
+        AIC is minimised at $k=4$; BIC, with the heavier $\ln n$ penalty, at
+        $k=2$.
+  homework:
+    - title: "Expected prediction error from its three pieces"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [bias-variance, expected-prediction-error]
+      problem: |
+        At a fixed $x_0$, the irreducible error is $\sigma^2 = 4$, the bias of
+        $\hat f(x_0)$ is $1.5$, and $\operatorname{Var}(\hat f(x_0)) = 2.25$.
+        Compute the expected prediction error to two decimal places.
+      numeric:
+        value: 8.50
+        tolerance: 0.005
+      hint: 'EPE $= \sigma^2 + \mathrm{Bias}^2 + \mathrm{Var}$.'
+      answer: "The expected prediction error is $8.50$."
+      solution: |
+        Expected prediction error splits as irreducible error plus squared bias
+        plus variance:
+
+        $$\mathbb{E}\big[(Y_0-\hat f(x_0))^2\big] = \sigma^2 + \mathrm{Bias}^2 + \mathrm{Var}.$$
+
+        Substitute the given pieces: $4 + (1.5)^2 + 2.25 = 4 + 2.25 + 2.25 = 8.50$.
+
+    - title: "Geometry of ridge versus the lasso"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [ridge, lasso, geometry]
+      problem: |
+        In the constrained form of penalised least squares, why does the lasso
+        tend to produce exact zeros while ridge regression does not?
+      choices:
+        - 'Because the $\ell_1$ ball is a diamond with corners on the axes, where RSS contours typically first touch.'
+
+        - 'Because the $\ell_2$ ball has sharper corners than the $\ell_1$ ball.'
+
+        - "Because ridge has no closed-form solution while the lasso does."
+        - "Because the lasso penalty grows faster than the ridge penalty for every coefficient magnitude."
+      correct: [A]
+      hint: "Compare a diamond constraint with a disc constraint."
+      answer: "Choice A."
+      solution: |
+        The lasso constraint $\sum_j|\beta_j|\le t$ is a diamond with corners on
+        the coordinate axes; an elliptical RSS contour is likely to meet it at a
+        corner, forcing some coordinates to zero (A). The $\ell_2$ ball is
+        smooth, not sharper (B). Ridge, not the lasso, has the closed form (C).
+        For $|\beta_j|<1$ the $\ell_1$ penalty is larger, but that alone does not
+        explain exact zeros (D).
+
+    - title: "Find the error in reporting cross-validated lambda"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [cross-validation, nested-cv, selection-bias]
+      problem: |
+        A student chooses the ridge penalty $\lambda$ by minimising $10$-fold
+        CV error, then reports that minimised CV error as the model's
+        estimated test error.
+
+        Find the error, and name the fix.
+      answer: |
+        The same folds were used both to select $\lambda$ and to score the selected fit, so the reported error is optimistic. Use nested cross-validation (or a separate final hold-out) so evaluation data never enter the selection step.
+      solution: |
+        Searching over $\lambda$ for the value that looks best on these folds
+        already peeks at the evaluation data. Reporting that same minimum
+        therefore understates the error of the whole select-then-fit
+        procedure. Nested CV reserves an outer loop purely for evaluation and
+        repeats the entire $\lambda$-selection inside each outer training fold.
+
+    - title: "BIC penalty relative to AIC at n = 50"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [aic, bic]
+      problem: |
+        For a model with $k = 4$ parameters and $n = 50$, compute the
+        difference $\mathrm{BIC} - \mathrm{AIC} = k\ln n - 2k$ to three
+        decimal places. (Both criteria share the $-2\hat\ell$ term.)
+      numeric:
+        value: 7.648
+        tolerance: 0.0005
+      hint: 'Compute $4\ln 50 - 8$.'
+      answer: "The difference is $7.648$."
+      solution: |
+        Both criteria share $-2\hat\ell$, so their difference is only the
+        penalty gap $k\ln n - 2k$. With $k = 4$ and $n = 50$,
+
+        $$4\ln 50 - 8 = 4 \times 3.912023\ldots - 8 = 15.648093\ldots - 8 = 7.648093\ldots$$
+
+        To three decimal places the difference is $7.648$: BIC's heavier
+        penalty at this sample size.
+
+    - title: "Which statements about ridge regression are true"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [ridge, shrinkage]
+      problem: |
+        Which of the following statements about ridge regression are true?
+      choices:
+        - 'As $\lambda \to 0$, the ridge estimator approaches ordinary least squares (when $X^\top X$ is invertible).'
+
+        - "Ridge regression routinely sets some coefficients exactly to zero."
+        - 'Predictors should be placed on a common scale before applying a single $\lambda$.'
+
+        - 'Adding $\lambda I$ before inverting $X^\top X$ typically reduces the variance of the coefficient estimates.'
+
+      correct: [A, C, D]
+      hint: "Ridge shrinks but does not sparsify; standardise before penalising."
+      answer: "A, C, and D."
+      solution: |
+        The ridge formula $(X^\top X+\lambda I)^{-1}X^\top y$ tends to the OLS
+        formula as $\lambda\to 0$ (A). Exact zeros are a lasso feature, not a
+        ridge feature (B false). A shared $\lambda$ only makes sense when
+        coefficients are comparable, so standardise (C). The $\lambda I$ term
+        improves conditioning and cuts variance at the cost of bias (D).
+  practice:
+    - title: "Which term rises with model flexibility"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [bias-variance, flexibility]
+      problem: |
+        In the bias–variance decomposition of expected prediction error, which
+        term does a more flexible model always tend to increase?
+      choices:
+        - 'Irreducible error $\sigma^2$'
+
+        - "Squared bias"
+        - "The training sample size $n$"
+        - 'Variance of $\hat f(x_0)$'
+
+      correct: [D]
+      hint: "Flexibility lets the fit move with whichever training sample it saw."
+      answer: "Choice D."
+      solution: |
+        Irreducible error $\sigma^2$ is a property of the noise in $Y_0$, not
+        of how flexible $\hat f$ is, so (A) is wrong. A more flexible model
+        can represent $f$ more closely, which typically reduces squared bias
+        (B), while responding more strongly to whichever training sample it
+        saw, which raises $\mathrm{Var}(\hat f(x_0))$ (D). Flexibility does
+        not change the sample size $n$ (C).
+
+    - title: "AIC for a linear model with RSS = 75"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [aic, linear-model]
+      problem: |
+        Using the comparable criterion $n\ln(\mathrm{RSS}/n) + 2k$ with
+        $n = 50$, $k = 4$, and $\mathrm{RSS} = 75$, compute the value to three
+        decimal places.
+      numeric:
+        value: 28.273
+        tolerance: 0.0005
+      hint: 'Compute $50\ln(75/50) + 8$.'
+      answer: "The criterion equals $28.273$."
+      solution: |
+        The comparable AIC for a normal linear model is $n\ln(\mathrm{RSS}/n)+2k$.
+        Here $n = 50$, $\mathrm{RSS} = 75$, and $k = 4$, so
+
+        $$50\ln(75/50) + 8 = 50\ln(1.5) + 8 = 50 \times 0.405465\ldots + 8 = 20.273255\ldots + 8 = 28.273255\ldots$$
+
+        To three decimal places the criterion equals $28.273$.
+
+    - title: "Closed form of the ridge estimator"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [ridge, closed-form]
+      problem: |
+        The ridge estimator with penalty $\lambda \ge 0$ is
+      choices:
+        - '$(X^\top X)^{-1}X^\top y$'
+
+        - '$(X^\top X + \lambda I)^{-1}X^\top y$'
+
+        - '$(X^\top X + \lambda I)^{-1}X^\top X y$'
+
+        - '$X(X^\top X + \lambda I)^{-1}y$'
+
+      correct: [B]
+      hint: 'Add $\lambda I$ inside the Gram matrix before inverting.'
+      answer: "Choice B."
+      solution: |
+        Differentiating $\lVert y-X\beta\rVert^2 + \lambda\lVert\beta\rVert^2$ and
+        setting the gradient to zero yields
+        $(X^\top X+\lambda I)\hat\beta = X^\top y$, hence (B). Choice (A) is OLS;
+        (C) and (D) scramble the factors.
+
+    - title: "LOOCV from four residuals and leverages"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [loocv, leverage]
+      problem: |
+        Four points $(x_i, y_i)$ are $(1,7)$, $(2,7)$, $(3,1)$, and $(4,-1)$.
+        The ordinary least-squares line with intercept is
+        $\hat y = 11 - 3x$, with residuals
+        $e = (-1, 2, -1, 0)$ and leverages $h = (0.7, 0.3, 0.3, 0.7)$.
+
+        Compute the leave-one-out CV estimate
+        $\mathrm{CV}_{(n)} = \frac{1}{4}\sum_i \big(e_i/(1-h_i)\big)^2$ to
+        three decimal places.
+      numeric:
+        value: 5.329
+        tolerance: 0.0005
+      hint: "Correct each residual by $1-h_i$, square, then average."
+      answer: '$\mathrm{CV}_{(n)} = 5.329$.'
+      solution: |
+        First confirm these are the OLS residuals and leverages for this
+        design. The fit $\hat y = 11-3x$ gives fitted values
+        $8, 5, 2, -1$, so
+        $e = (7-8, 7-5, 1-2, -1-(-1)) = (-1, 2, -1, 0)$. With
+        $\bar x = 2.5$ and $S_{xx} = 5$,
+        $$
+        h_{ii} = \frac{1}{4} + \frac{(x_i-\bar x)^2}{5}
+        $$
+        recovers $(0.7, 0.3, 0.3, 0.7)$. The three OLS checks hold:
+        $\sum e_i = 0$, $\sum h_{ii} = 2$, and
+        $\sum e_i(x_i-\bar x) = 0$.
+
+        The PRESS-corrected residuals are
+        $$
+        \frac{-1}{0.3} = -\tfrac{10}{3},\quad
+        \frac{2}{0.7} = \tfrac{20}{7},\quad
+        \frac{-1}{0.7} = -\tfrac{10}{7},\quad
+        \frac{0}{0.3} = 0.
+        $$
+        Squaring and averaging,
+        $$
+        \mathrm{CV}_{(n)}
+        = \frac{1}{4}\left(\frac{100}{9} + \frac{400}{49} + \frac{100}{49} + 0\right)
+        = \frac{1}{4}\left(\frac{100}{9} + \frac{500}{49}\right)
+        = \frac{2350}{441} = 5.328798\ldots,
+        $$
+        which is $5.329$ to three decimal places.
+
+    - title: "Why training error underestimates test error"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [training-error, optimism]
+      problem: |
+        In two or three sentences, explain why training MSE underestimates
+        expected test MSE, and why the gap widens as the model becomes more
+        flexible.
+      answer: |
+        The fit was chosen to make training residuals small, so those residuals are optimistically small. A more flexible model can chase training noise harder, driving training error toward zero while harming generalisation, which widens the gap.
+      solution: |
+        Training MSE is computed on the same pairs $(x_i,y_i)$ used to choose
+        $\hat f$, so the fitting step has already optimised against exactly
+        those residuals. Test MSE uses fresh data, so it does not enjoy that
+        optimisation. Greater flexibility lets the fit bend around training
+        noise, which can push training error near zero while raising variance
+        on new points, so optimism grows with flexibility.
+
+    - title: "True claims about AIC and BIC"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [aic, bic]
+      problem: |
+        Which of the following statements are true for the usual AIC and BIC
+        penalties on the same maximised log-likelihood?
+      choices:
+        - "AIC is consistent for selecting the true model whenever it is among the candidates."
+        - 'BIC''s penalty exceeds AIC''s once $n > e^2 \approx 7.4$.'
+        - 'Under normal linear models, comparing AIC across models reduces to comparing $n\ln(\mathrm{RSS}/n)+2k$.'
+        - "BIC prefers smaller models than AIC for large $n$, all else equal."
+      correct: [B, C, D]
+      hint: 'BIC uses $k\ln n$; AIC uses $2k$. Consistency is BIC''s property, not AIC''s.'
+      answer: "B, C, and D."
+      solution: |
+        AIC is not consistent; BIC is (A false). $k\ln n > 2k$ precisely when
+        $\ln n > 2$, so when $n > e^2$ (B). The Gaussian log-likelihood
+        contributes $n\ln(\mathrm{RSS}/n)$ plus a model-free constant (C).
+        The heavier BIC penalty prefers smaller models at large $n$ (D).
+
+    - title: "Ridge coefficient at a chosen lambda"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [ridge, closed-form]
+      problem: |
+        In the simple case $p = 1$ with no intercept, $X^\top X = 10$ and
+        $X^\top y = 20$. Compute the ridge estimate $\hat\beta_{\mathrm{ridge}}$
+        at $\lambda = 5$, to three decimal places.
+      numeric:
+        value: 1.333
+        tolerance: 0.0005
+      hint: '$\hat\beta = (X^\top X+\lambda)^{-1}X^\top y$.'
+      answer: '$\hat\beta_{\mathrm{ridge}} = 1.333$.'
+      solution: |
+        In one dimension the ridge closed form is
+        $\hat\beta = (X^\top X + \lambda)^{-1} X^\top y$. Substitute
+        $X^\top X = 10$, $X^\top y = 20$, and $\lambda = 5$:
+
+        $$\hat\beta_{\mathrm{ridge}} = \frac{20}{10+5} = \frac{20}{15} = \frac{4}{3} = 1.3333\ldots$$
+
+        To three decimal places the estimate is $1.333$. Ordinary least squares
+        at $\lambda = 0$ would have given $20/10 = 2$, so the penalty has
+        shrunk the coefficient toward zero.
+
+    - title: "Nested cross-validation in one paragraph"
+      type: short
+      difficulty: 3
+      style: gate
+      topics: [nested-cv, selection-bias]
+      problem: |
+        Explain what nested cross-validation does that ordinary $k$-fold CV
+        used both for tuning and reporting does not, and why that matters.
+      answer: |
+        Nested CV keeps an outer loop of folds purely for evaluation and repeats the entire tuning procedure inside each outer training fold. That stops the reported error from being optimistically selected on the same folds used to choose the tuning parameter.
+      solution: |
+        Ordinary CV that both picks $\lambda$ and reports the minimised CV
+        score reuses evaluation data in the selection step, so the score is
+        biased low. Nested CV's outer loop never informs the choice of
+        $\lambda$; each outer test fold sees a model whose tuning was
+        completed without it. The price is roughly $k$ times the computation.
+
+    - title: "Effect of standardising before the lasso"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [lasso, standardisation]
+      problem: |
+        Why standardise predictors before fitting a lasso with a single
+        $\lambda$?
+      choices:
+        - 'Because the lasso penalty sums $|\beta_j|$, so a predictor''s units would otherwise change how hard it is penalised.'
+
+        - "Because standardisation makes the lasso objective identical to ridge."
+        - "Because the lasso has a closed form only after standardisation."
+        - "Because standardisation removes the need for a tuning parameter."
+      correct: [A]
+      hint: "Think about measuring the same variable in metres versus millimetres."
+      answer: "Choice A."
+      solution: |
+        Changing units rescales $\beta_j$ and therefore $|\beta_j|$, so an
+        unstandardised $\lambda$ treats predictors unfairly (A). 
+        Standardisation does not turn the lasso into ridge (B), create a
+        closed form (C), or remove $\lambda$ (D).
+
+    - title: "BIC for RSS = 80 and k = 2"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [bic]
+      problem: |
+        Using $n\ln(\mathrm{RSS}/n) + k\ln n$ with $n = 50$, $k = 2$, and
+        $\mathrm{RSS} = 80$, compute the value to three decimal places.
+      numeric:
+        value: 31.324
+        tolerance: 0.0005
+      hint: 'Compute $50\ln(1.6) + 2\ln 50$.'
+      answer: "The criterion equals $31.324$."
+      solution: |
+        The comparable BIC is $n\ln(\mathrm{RSS}/n) + k\ln n$. With
+        $n = 50$, $\mathrm{RSS} = 80$, and $k = 2$,
+
+        $$50\ln(80/50) + 2\ln 50 = 50\ln(1.6) + 2\ln 50 = 23.500181\ldots + 7.824046\ldots = 31.324227\ldots$$
+
+        To three decimal places the criterion equals $31.324$.
+
+    - title: "Counterexample idea for training versus test curves"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [bias-variance, overfitting, counterexample]
+      problem: |
+        Give a short argument (not a full simulation) showing that training
+        MSE can be driven to zero by increasing flexibility while expected
+        test MSE need not decrease. State the modelling ingredients you rely
+        on.
+      answer: |
+        Take $Y=f(X)+\varepsilon$ with $\mathrm{Var}(\varepsilon)=\sigma^2>0$ and an interpolating flexible class. Training MSE can be $0$ after interpolation, while test EPE is at least $\sigma^2$ plus any variance from which interpolant the sample chose.
+      solution: |
+        Assume $Y = f(X)+\varepsilon$ with independent noise of variance
+        $\sigma^2>0$. Let the model class be rich enough to interpolate any
+        $n$ distinct training points (for example, polynomials of degree $n-1$ in one
+        dimension). Then a fitted member can achieve training MSE $=0$.
+        For a fresh $Y_0=f(x_0)+\varepsilon_0$, 
+        $\mathbb{E}[(Y_0-\hat f(x_0))^2] \ge \sigma^2$, with strict inequality
+        unless $\hat f(x_0)=f(x_0)$ almost surely. An interpolant that chased
+        training noise will not equal $f$ at a new $x_0$, so expected test
+        MSE stays above $\sigma^2$ even as training MSE hits zero. Thus the
+        two curves need not move together.
+
+    - title: "Hat-matrix diagonal interpretation"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [hat-matrix, leverage]
+      problem: |
+        In a linear regression, the leverage $h_{ii}$ is
+      choices:
+        - 'The residual $y_i-\hat y_i$'
+
+        - 'The $i$-th diagonal entry of $H = X(X^\top X)^{-1}X^\top$, measuring how much $y_i$ influences $\hat y_i$'
+
+        - "Always equal to $1/n$ for every design"
+        - 'The ridge penalty $\lambda$'
+
+      correct: [B]
+      hint: '$\hat y = Hy$ for OLS.'
+      answer: "Choice B."
+      solution: |
+        By definition $h_{ii}$ is the $i$-th diagonal of the hat matrix, and
+        $\partial\hat y_i/\partial y_i = h_{ii}$ (B). It is not the residual
+        (A), not always $1/n$ (C), and not $\lambda$ (D).
+
+    - title: "Squared bias when the mean fit misses the truth"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [bias-variance]
+      problem: |
+        Suppose $\mathbb{E}[\hat f(x_0)] = 3$ and $f(x_0) = 5$. What is
+        $\operatorname{Bias}(\hat f(x_0))^2$? Enter the exact value.
+      numeric:
+        value: 4
+        tolerance: 0.05
+      hint: "Bias is mean fit minus truth; then square."
+      answer: "Squared bias equals $4$."
+      solution: |
+        Bias is the gap between the mean of the fitted value and the true
+        regression function at $x_0$:
+
+        $$\operatorname{Bias}(\hat f(x_0)) = \mathbb{E}[\hat f(x_0)] - f(x_0) = 3 - 5 = -2.$$
+
+        Squaring removes the sign: $\operatorname{Bias}^2 = (-2)^2 = 4$. That
+        squared bias is the middle term in the expected prediction error
+        decomposition.
+
+    - title: "Time-ordered data and ordinary k-fold CV"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [cross-validation, assumptions]
+      problem: |
+        Why can ordinary random $k$-fold CV be misleading for time-ordered
+        sales data, and what kind of split is more appropriate?
+      answer: |
+        Random folds can train on future weeks and test on past weeks, leaking information that will not be available in genuine forecasting. Prefer a forward-chaining (rolling) split that always trains on the past and evaluates on the future.
+      solution: |
+        Cross-validation assumes exchangeable observations. With time order,
+        a random fold may place later weeks in the training set and earlier
+        weeks in the test set, so the model sees the future while being
+        scored on the past. A forward-chaining split respects time: train on
+        weeks $1..t$, test on $t+1$, then advance $t$.
+
+    - title: "Which method performs variable selection by shrinkage"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [lasso, ridge, variable-selection]
+      problem: |
+        Which method both shrinks coefficients and can set some of them
+        exactly to zero?
+      choices:
+        - "Ordinary least squares"
+        - "Ridge regression"
+        - "Leave-one-out cross-validation"
+        - "The lasso"
+      correct: [D]
+      hint: "Only one of the penalised regressions sparsifies."
+      answer: "Choice D."
+      solution: |
+        OLS does not shrink toward zero in the penalised sense (A). Ridge
+        shrinks but does not sparsify (B). LOOCV is an estimation tool, not a
+        shrinkage estimator (C). The lasso does both (D).
+
+    - title: "Difference of two AIC values"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [aic, model-comparison]
+      problem: |
+        Using $n\ln(\mathrm{RSS}/n)+2k$ with $n=40$, model A has
+        $(\mathrm{RSS},k)=(120,3)$ and model B has $(100,5)$. Compute
+        $\mathrm{AIC}_A - \mathrm{AIC}_B$ to three decimal places. Enter that
+        difference.
+      numeric:
+        value: 3.293
+        tolerance: 0.0005
+      hint: "Compute each criterion, then subtract."
+      answer: "The difference is $3.293$."
+      solution: |
+        $$\mathrm{AIC}_A = 40\ln(120/40) + 6 = 40\ln 3 + 6 = 43.944492\ldots + 6 = 49.944492\ldots$$
+
+        $$\mathrm{AIC}_B = 40\ln(100/40)+10 = 40\ln(2.5)+10 = 36.651629\ldots+10 = 46.651629\ldots$$
+
+        Difference: $49.944492\ldots - 46.651629\ldots = 3.292863\ldots \to 3.293$.
+
+    - title: "Find the error: claiming ridge never helps"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [ridge, bias-variance, find-the-error]
+      problem: |
+        A student writes: "Ridge regression is biased, so its expected
+        prediction error is always worse than ordinary least squares."
+
+        Find the error.
+      answer: |
+        Bias is only one term in EPE. Ridge can cut variance enough — especially under collinearity — that total EPE falls even though bias rises.
+      solution: |
+        Expected prediction error is $\sigma^2 + \mathrm{Bias}^2 + \mathrm{Var}$.
+        Ridge trades a controlled increase in bias for a decrease in variance
+        by improving the conditioning of $X^\top X$. When predictors are highly
+        correlated, OLS variance is large; the variance reduction can dominate,
+        so ridge EPE can be smaller despite the bias.
+
+    - title: "Interpreting a small CV table"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [cross-validation, data-interpretation, ridge]
+      problem: |
+        Five-fold CV mean squared errors for ridge at three penalties are
+
+        | $\lambda$ | CV MSE |
+        |---|---|
+        | $0.1$ | $4.80$ |
+        | $1$ | $3.55$ |
+        | $10$ | $5.10$ |
+
+        1. Which $\lambda$ would you pick on this evidence?
+        2. What must you still avoid when reporting the model's error?
+      answer: |
+        Pick $\lambda=1$. Do not report this same $3.55$ as an unbiased test error if these folds were also used to choose $\lambda$; use nested CV or a fresh hold-out.
+      solution: |
+        The CV MSE is smallest at $\lambda=1$, so that is the preferred
+        penalty among the three. If the reported error is exactly that
+        minimum, it is optimistic for the select-then-fit procedure. Nest the
+        selection or evaluate on data untouched by the $\lambda$ search.
+
+    - title: "Optimism gap and flexibility"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [optimism, flexibility, training-error]
+      problem: |
+        As model flexibility increases along a nested path, which pattern is
+        typical?
+      choices:
+        - "Training error and test error both decrease monotonically forever."
+        - "Test error decreases toward zero while training error rises."
+        - "Training error decreases toward zero while test error eventually rises, widening the optimism gap."
+        - "Both errors are constant in flexibility."
+      correct: [C]
+      hint: "Training error is monotone; test error is U-shaped."
+      answer: "Choice C."
+      solution: |
+        Training error falls with flexibility and can approach zero. Test
+        error typically falls then rises as variance overtakes bias reduction,
+        so the gap (optimism) widens (C). The other patterns contradict that
+        picture.
+
+    - title: "Proof that AIC's penalty is lighter than BIC's for large n"
+      type: proof
+      difficulty: 1
+      style: cmi
+      topics: [aic, bic]
+      problem: |
+        Prove that for every fixed $k \ge 1$ and every $n > e^2$, the BIC
+        penalty $k\ln n$ strictly exceeds the AIC penalty $2k$.
+      answer: |
+        Equivalent to $\ln n > 2$, hence $n > e^2$. For such $n$, $k\ln n > 2k$.
+      solution: |
+        Compare $k\ln n$ and $2k$. For $k>0$ the inequality $k\ln n > 2k$
+        divides to $\ln n > 2$, hence $n > e^2$. Whenever $n > e^2$, BIC
+        penalises each additional parameter more heavily than AIC.
+
+postgrad:
+  classwork:
+    - title: "AIC as a bias-corrected predictive risk estimate"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [aic, kullback-leibler, predictive-risk]
+      problem: |
+        Sketch why $\mathrm{AIC} = -2\hat\ell + 2k$ is an approximately
+        unbiased estimate of
+        $-2\,\mathbb{E}_{Y_0}[\log f(Y_0 \mid \hat\theta)]$, the expected
+        log-likelihood of a fresh observation under the fitted model.
+      answer: |
+        A Taylor argument shows that the in-sample maximised log-likelihood overestimates the expected out-of-sample log-likelihood by about $k$, so adding $2k$ after multiplying by $-2$ corrects the bias.
+      solution: |
+        Akaike's target is the expected log predictive density of a new
+        $Y_0$ under the fitted parameter $\hat\theta$. Expanding
+        $\log f(Y_0\mid\theta)$ around the true (or pseudo-true) parameter and
+        using asymptotic normality of $\hat\theta$ shows that
+        $\mathbb{E}[\hat\ell]$ exceeds
+        $\mathbb{E}_{Y_0}[\log f(Y_0\mid\hat\theta)]$ by approximately $k$, one
+        unit of optimism per free parameter — the same phenomenon that makes
+        training error optimistic. Multiplying by $-2$ and adding $2k$
+        therefore cancels that bias to first order, yielding AIC as an
+        approximately unbiased estimate of predictive risk (equivalently, of
+        Kullback–Leibler divergence up to a model-free constant).
+
+    - title: "Ridge as the posterior mean under a Gaussian prior"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [ridge, bayesian, posterior-mean]
+      problem: |
+        Suppose $y \mid X,\beta \sim N(X\beta, \sigma^2 I)$ and independently
+        $\beta \sim N(0, \tau^2 I)$. Show that the posterior mean of $\beta$
+        equals the ridge estimator at $\lambda = \sigma^2/\tau^2$.
+      answer: |
+        The log posterior is proportional to $-\frac{1}{2\sigma^2}\lVert y-X\beta\rVert^2 - \frac{1}{2\tau^2}\lVert\beta\rVert^2$, whose maximiser (and mean, by conjugacy) is the ridge solution at $\lambda=\sigma^2/\tau^2$.
+      solution: |
+        The log posterior, up to an additive constant free of $\beta$, is
+        $$-\frac{1}{2\sigma^2}\lVert y - X\beta\rVert^2 - \frac{1}{2\tau^2}\lVert\beta\rVert^2.$$
+        Maximising it is equivalent to minimising
+        $\lVert y-X\beta\rVert^2 + (\sigma^2/\tau^2)\lVert\beta\rVert^2$, which
+        is the ridge objective with $\lambda = \sigma^2/\tau^2$. The
+        normal–normal model is conjugate, so the posterior is Gaussian and
+        its mean equals its mode, hence equals $\hat\beta_{\mathrm{ridge}}$ at
+        that $\lambda$.
+
+    - title: "Yang's consistency–efficiency trade-off"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [yang, consistency, minimax]
+      problem: |
+        State Yang's (2005) incompatibility result for model selection, and
+        explain in one sentence why it is not resolved by picking a better
+        constant in front of a $k\log n$ or $2k$ penalty.
+      answer: |
+        No selection rule can be both consistent for identifying a true candidate model and asymptotically minimax-rate optimal for estimation risk. The two goals demand incompatible rates for how the penalty must grow with $n$, not merely incompatible constants.
+      solution: |
+        Yang (2005) shows that consistency (selecting the true model with
+        probability tending to one when it is among the candidates) and
+        asymptotic minimax-rate optimality for estimation risk cannot hold
+        simultaneously for any model-selection procedure, and that Bayesian
+        model averaging cannot be minimax-rate optimal either. Consistency
+        needs a penalty that grows fast enough in $n$ to drive the selection
+        probability of every wrong model to zero; minimax optimality needs a
+        penalty small enough not to reject a slightly larger model that still
+        reduces risk. Those are different rates in $n$, so changing the
+        constant in front of $2k$ or $k\log n$ cannot reconcile them.
+  homework:
+    - title: "Laplace origin of the BIC penalty"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [bic, laplace, marginal-likelihood]
+      problem: |
+        Explain how a Laplace approximation to the marginal likelihood
+        $p(y \mid M) = \int f(y \mid \theta)\,\pi(\theta)\,d\theta$ produces the
+        $k\log n$ term in BIC.
+      answer: |
+        Expanding the log-likelihood to second order about the MLE and integrating the resulting Gaussian yields a volume factor whose leading $n$-dependent piece is $-\frac{k}{2}\log n$ on the log-marginal scale, hence $+k\log n$ in $-2\log p(y\mid M)$.
+      solution: |
+        Near $\hat\theta$ the integrand is approximately
+        $f(y\mid\hat\theta)\,\pi(\hat\theta)$ times a Gaussian with covariance
+        of order $1/n$ (Hessian $-nI(\theta_0)$). The Gaussian integral
+        contributes a factor $(2\pi)^{k/2}n^{-k/2}(\det I)^{-1/2}$. Taking
+        $-2\log$ of the marginal likelihood, the $n^{-k/2}$ piece becomes
+        $k\log n$, which is the BIC penalty. Lower-order terms (prior density,
+        Fisher determinant) are dropped in the usual BIC approximation.
+
+    - title: "Lambda corresponding to a prior variance"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [ridge, bayesian]
+      problem: |
+        In the Gaussian–Gaussian ridge correspondence, $\lambda = \sigma^2/\tau^2$.
+        If $\sigma^2 = 4$ and $\tau^2 = 2$, what is $\lambda$? Enter the exact
+        value.
+      numeric:
+        value: 2
+        tolerance: 0.05
+      hint: 'Divide $\sigma^2$ by $\tau^2$.'
+      answer: '$\lambda = 2$.'
+      solution: |
+        Under the Gaussian–Gaussian correspondence the ridge penalty equals
+        the noise-to-prior variance ratio $\lambda = \sigma^2/\tau^2$. With
+        $\sigma^2 = 4$ and $\tau^2 = 2$,
+
+        $$\lambda = \frac{4}{2} = 2.$$
+
+        A larger prior variance would shrink less (smaller $\lambda$); here the
+        prior is moderately informative relative to the noise.
+
+    - title: "Find the error: treating BIC as a predictive risk estimate"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [bic, aic, find-the-error]
+      problem: |
+        A student writes: "BIC estimates the same predictive risk as AIC, just
+        with a heavier penalty, so for large $n$ the two criteria must agree."
+
+        Find the error.
+      answer: |
+        BIC approximates a log marginal likelihood (model probability), not Akaike's predictive risk. Because the targets differ, disagreement as $n$ grows is expected rather than a paradox.
+      solution: |
+        AIC targets expected out-of-sample log-likelihood (Kullback–Leibler
+        risk). BIC targets $-2\log p(y\mid M)$ via a Laplace approximation.
+        Heavier versus lighter is a symptom of that difference in target, not
+        the whole story. AIC keeps a positive asymptotic probability of
+        picking an overly complex model; BIC is consistent when the true model
+        is among the candidates. They need not agree for large $n$.
+
+    - title: "Oracle rate factor for the lasso"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [lasso, oracle-inequality]
+      problem: |
+        Under the restricted eigenvalue condition, the lasso prediction-error
+        bound is of order $(s\log p)/n$. If $s = 4$, $p = 100$, and $n = 200$,
+        compute $(s\log p)/n$ using natural log, to three decimal places.
+      numeric:
+        value: 0.092
+        tolerance: 0.0005
+      hint: 'Compute $4\ln(100)/200$.'
+      answer: 'The rate factor equals $0.092$.'
+      solution: |
+        The oracle inequality's leading rate factor is $(s\log p)/n$. Substitute
+        $s = 4$, $p = 100$, and $n = 200$, using the natural logarithm:
+
+        $$\frac{4\ln 100}{200} = \frac{4 \times 4.605170\ldots}{200} = \frac{18.420680\ldots}{200} = 0.092103\ldots$$
+
+        To three decimal places the factor is $0.092$. The $\ln p$ term is the
+        price of not knowing which $s$ variables matter in advance.
+
+    - title: "Which claims about cross-validation are true"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [cross-validation, shao, nested-cv]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - 'Leave-one-out CV is consistent for choosing among a fixed finite set of nested linear models as $n\to\infty$.'
+        - 'Reusing the same folds to tune $\lambda$ and to report error makes the reported error optimistic.'
+        - 'Nested CV removes selection bias by keeping an outer evaluation loop untouched by tuning.'
+        - 'Shao (1993) shows that consistent selection by CV needs the held-out fraction to grow with $n$, not shrink.'
+      correct: [B, C, D]
+      hint: 'LOOCV behaves like an in-sample criterion for nested linear models.'
+      answer: 'B, C, and D.'
+      solution: |
+        Shao (1993) shows LOOCV selects overly large nested linear models with
+        probability bounded away from zero, so (A) is false and (D) is true.
+        Reusing folds for tuning and reporting is optimistic (B). Nested CV is
+        the standard repair (C).
+  practice:
+    - title: "What AIC and BIC approximate"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [aic, bic]
+      problem: |
+        Which pairing is correct?
+      choices:
+        - 'AIC approximates predictive KL risk; BIC approximates a log marginal likelihood.'
+        - 'AIC approximates a log marginal likelihood; BIC approximates predictive KL risk.'
+        - 'Both approximate the same predictive risk and differ only by a universal constant.'
+        - 'Neither depends on the maximised log-likelihood.'
+      correct: [A]
+      hint: 'Akaike is predictive; Schwarz is Bayesian model probability.'
+      answer: 'Choice A.'
+      solution: |
+        AIC corrects the in-sample log-likelihood to estimate expected
+        out-of-sample log-likelihood (KL risk). BIC's $k\log n$ term comes from
+        a Laplace approximation to the marginal likelihood. So (A) is right and
+        (B) reverses the pairing. They are not the same target (C), and both
+        use $\hat\ell$ (D).
+
+    - title: "Prior variance implied by a ridge penalty"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [ridge, bayesian]
+      problem: |
+        If $\sigma^2 = 9$ and the ridge penalty is $\lambda = 0.5$, what prior
+        variance $\tau^2 = \sigma^2/\lambda$ does the Gaussian–Gaussian
+        correspondence assign? Enter the exact value.
+      numeric:
+        value: 18
+        tolerance: 0.05
+      hint: '$\tau^2 = \sigma^2/\lambda$.'
+      answer: '$\tau^2 = 18$.'
+      solution: |
+        Rearrange $\lambda = \sigma^2/\tau^2$ to $\tau^2 = \sigma^2/\lambda$.
+        With $\sigma^2 = 9$ and $\lambda = 0.5$,
+
+        $$\tau^2 = \frac{9}{0.5} = 18.$$
+
+        That prior variance is the Gaussian prior on $\beta$ for which the
+        posterior mean coincides with ridge at this $\lambda$.
+
+    - title: "Restricted eigenvalue condition, informally"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [restricted-eigenvalue, lasso]
+      problem: |
+        State the restricted eigenvalue condition informally, and say why it
+        can hold even when $p > n$.
+      answer: |
+        The design must be well conditioned on a cone of approximately sparse directions, not on every direction in $\mathbb{R}^p$. That weaker demand can hold for $p\gg n$, where $X^\top X$ is singular on the whole space.
+      solution: |
+        RE requires
+        $\lVert X\delta\rVert^2/(n\lVert\delta\rVert^2)\ge\kappa>0$ for vectors
+        $\delta$ whose $\ell_1$ mass outside a small support is controlled by
+        their mass on that support. Full-rank invertibility of $X^\top X$ fails
+        whenever $p>n$, but RE never asks for a bound on arbitrary $\delta$,
+        only on that sparse cone, which random designs can satisfy with high
+        probability even for $p\gg n$.
+
+    - title: "BIC penalty minus AIC penalty at n = 100"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [aic, bic]
+      problem: |
+        For $k = 5$ and $n = 100$, compute $k\ln n - 2k$ to three decimal
+        places.
+      numeric:
+        value: 13.026
+        tolerance: 0.0005
+      hint: 'Compute $5\ln 100 - 10$.'
+      answer: 'The difference is $13.026$.'
+      solution: |
+        The penalty gap is $k\ln n - 2k$. With $k = 5$ and $n = 100$,
+
+        $$5\ln 100 - 10 = 5 \times 4.605170\ldots - 10 = 23.025850\ldots - 10 = 13.025850\ldots$$
+
+        To three decimal places that difference is $13.026$. BIC therefore
+        charges each of the five parameters much more than AIC at this $n$.
+
+    - title: "Counterexample sketch for BIC consistency"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [bic, consistency, misspecification]
+      problem: |
+        BIC is consistent when the true model lies in the candidate set.
+        Give a one-paragraph counterexample sketch showing why the phrase
+        "selects the true model with probability tending to one" is the wrong
+        description when every candidate is misspecified.
+      answer: |
+        If every candidate is misspecified there is no true model in the set to converge to; BIC still picks the candidate closest in KL divergence, but consistency-for-truth no longer applies.
+      solution: |
+        Suppose the data are generated from a density $g$ that lies in none of
+        the parametric families $\{f(\cdot\mid\theta_M): M\in\mathcal{M}\}$.
+        Then there is no "true model" among the candidates. BIC remains well
+        defined and, under standard conditions, selects the candidate
+        minimising Kullback–Leibler divergence from $g$, but the consistency
+        theorem's conclusion — probability of selecting the true model tends
+        to one — is vacuous because that event is empty. The right claim is
+        selection of the best KL approximation, not recovery of truth.
+
+    - title: "True statements about the lasso's oracle inequality"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [lasso, oracle-inequality, restricted-eigenvalue]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - 'Under RE, the lasso prediction error is $O((s\log p)/n)$ with high probability for suitable $\lambda$.'
+        - 'The oracle inequality identifies which variable within a perfectly collinear pair is selected.'
+        - 'An oracle who knew the support would achieve rate $s/n$ by OLS on those variables alone.'
+        - 'The $\log p$ factor is the price the lasso pays for not knowing the support in advance.'
+      correct: [A, C, D]
+      hint: 'RE controls prediction error, not which collinear twin is picked.'
+      answer: 'A, C, and D.'
+      solution: |
+        The Bickel–Ritov–Tsybakov oracle inequality gives (A) and compares to
+        the $s/n$ oracle rate (C), with $\log p$ searching cost (D). Under
+        strong collinearity RE can fail or the inequality can be silent about
+        which twin is selected (B false).
+
+    - title: "Stone's link between AIC and leave-one-out CV"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [aic, loocv]
+      problem: |
+        Stone (1977) showed that, under regularity conditions, minimising AIC
+        is asymptotically equivalent to
+      choices:
+        - 'minimising the BIC'
+        - 'maximising ordinary training $R^2$'
+        - 'taking $\lambda\to\infty$ in ridge regression'
+        - 'minimising leave-one-out cross-validation error'
+      correct: [D]
+      hint: 'Penalty-based and resampling-based routes to the same predictive target coincide.'
+      answer: 'Choice D.'
+      solution: |
+        Stone (1977) showed that, under regularity conditions, choosing the
+        model that minimises AIC is asymptotically the same as choosing the
+        model that minimises leave-one-out cross-validation error, so (D) is
+        correct. The result links two routes to the same predictive target; it
+        does not identify AIC with BIC (A), with maximising training $R^2$
+        (B), or with sending a ridge penalty to infinity (C).
+
+    - title: "Rate factor s log p over n with p = 50"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [lasso, oracle-inequality]
+      problem: |
+        Compute $(s\log p)/n$ for $s=3$, $p=50$, $n=150$ using natural log, to
+        three decimal places.
+      numeric:
+        value: 0.078
+        tolerance: 0.0005
+      hint: 'Compute $3\ln 50 / 150$.'
+      answer: 'The factor equals $0.078$.'
+      solution: |
+        Compute the oracle-rate factor $(s\log p)/n$ with $s = 3$, $p = 50$,
+        and $n = 150$:
+
+        $$\frac{3\ln 50}{150} = \frac{3 \times 3.912023\ldots}{150} = \frac{11.736068\ldots}{150} = 0.078240\ldots$$
+
+        To three decimal places the value is $0.078$. Up to constants, this is
+        the prediction-error rate the lasso matches under RE.
+
+    - title: "Why post-selection OLS standard errors are invalid"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [post-selection-inference, lasso]
+      problem: |
+        After the lasso selects a subset of variables, why is it invalid to
+        report ordinary least-squares standard errors and $p$-values computed
+        on that subset as if the subset had been fixed in advance?
+      answer: |
+        The selection event changes the conditional distribution of the subsequent OLS statistics; treating the selected model as pre-specified ignores that data-dependent truncation and yields anti-conservative inference.
+      solution: |
+        Ordinary OLS theory conditions on a fixed design and a pre-chosen
+        model. The event "lasso kept these variables" is a data-dependent
+        subset of observation space (often a polyhedron). Conditional on that
+        event, the OLS pivot is no longer standard normal / $t$, typically
+        producing overstated significance. Valid post-selection inference
+        (Lee–Sun–Sun–Taylor, among others) uses the conditional truncated law; the
+        debiased lasso is another route to asymptotic normality without
+        pretending selection never happened.
+
+    - title: "AIC retains positive probability of overfitting"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [aic, consistency]
+      problem: |
+        As $n\to\infty$, with the true model among finitely many candidates,
+        AIC
+      choices:
+        - 'selects the true model with probability tending to one'
+        - 'is identical to BIC for all $n$'
+        - 'retains a positive asymptotic probability of selecting an overly complex model'
+        - 'never selects a model with more parameters than the truth'
+      correct: [C]
+      hint: 'AIC is efficient for prediction, not consistent for identification.'
+      answer: 'Choice C.'
+      solution: |
+        Consistency is BIC's asymptotic property (A false for AIC). AIC and BIC
+        differ for $n>e^2$ (B). AIC keeps a positive probability of picking a
+        larger model because a little extra complexity can still reduce
+        predictive risk (C). AIC can overselect (D false).
+
+    - title: "Nested CV versus single-loop CV"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [nested-cv, selection-bias]
+      problem: |
+        Contrast, in two or three sentences, what a single $k$-fold CV loop
+        used for both tuning and reporting estimates, versus what nested CV
+        estimates.
+      answer: |
+        Single-loop CV that reports its own minimum estimates an optimistic score for the selected configuration. Nested CV estimates the risk of the entire tune-then-fit procedure by evaluating on outer folds never seen during tuning.
+      solution: |
+        When the same folds choose $\lambda$ and supply the reported error,
+        the number is the minimum of several noisy risk estimates and is
+        biased low for the selected rule. Nested CV's outer loop asks a
+        different question: how well does the whole selection procedure
+        generalise? That is the quantity relevant for deployment.
+
+    - title: "Log p searching cost at p = 1000"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [lasso, high-dimension]
+      problem: |
+        The lasso's oracle bound carries a $\log p$ factor. For $p = 1000$,
+        compute $\log p$ (natural log) to three decimal places.
+      numeric:
+        value: 6.908
+        tolerance: 0.0005
+      hint: '$\ln 1000 = 3\ln 10$.'
+      answer: '$\ln 1000 = 6.908$.'
+      solution: |
+        Factor $1000 = 10^3$, so
+
+        $$\ln 1000 = 3\ln 10 = 3 \times 2.302585\ldots = 6.907755\ldots$$
+
+        Rounded to three decimal places, $\ln 1000 = 6.908$. In the lasso
+        oracle bound this $\log p$ factor is the cost of searching over which
+        of the $p$ variables belong in the support.
+
+    - title: "Proof that BIC's penalty dominates AIC's"
+      type: proof
+      difficulty: 1
+      style: cmi
+      topics: [aic, bic]
+      problem: |
+        Prove that $k\log n > 2k$ for every integer $k\ge 1$ and every real
+        $n > e^2$. Deduce which criterion prefers smaller models for large
+        samples when RSS values are equal.
+      answer: |
+        Equivalent to $\log n>2$. With equal RSS, BIC's larger penalty selects the smaller $k$.
+      solution: |
+        For $k\ge 1$, $k\log n > 2k \iff \log n > 2 \iff n > e^2$. Thus for
+        large $n$, at a common maximised likelihood (or common RSS in the
+        Gaussian comparison), BIC charges more per parameter than AIC and
+        therefore prefers the smaller model.
+
+    - title: "Debiased lasso motivation"
+      type: mcq
+      difficulty: 3
+      style: qual
+      topics: [debiased-lasso, inference]
+      problem: |
+        The debiased (desparsified) lasso is motivated primarily by the fact
+        that
+      choices:
+        - 'the ordinary lasso estimator is exactly unbiased for every coefficient'
+        - 'exact zeros and shrinkage bias break classical normal approximations for inference after selection'
+        - 'ridge regression has no Bayesian interpretation'
+        - 'AIC and BIC always agree after debiasing'
+      correct: [B]
+      hint: 'Think about confidence intervals after $\ell_1$ shrinkage.'
+      answer: 'Choice B.'
+      solution: |
+        Soft-thresholding biases selected coefficients toward zero and leaves
+        unselected ones without a standard error under classical OLS theory
+        (B). The lasso is not unbiased (A). Ridge does have a Bayesian reading
+        (C false as motivation). Debiasing is not about AIC/BIC agreement (D).
+
+    - title: "Instability of model comparisons under CV"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [cross-validation, stability]
+      problem: |
+        Even when each model's CV risk estimate is stable, why can the
+        comparison between two close competitors still be unreliable?
+      answer: |
+        The comparison is a difference of two noisy estimates; small training-set perturbations can flip which model looks better even when each separate risk estimate looks stable.
+      solution: |
+        Stability of $\widehat{R}(M_1)$ and $\widehat{R}(M_2)$ separately does
+        not imply stability of $\widehat{R}(M_1)-\widehat{R}(M_2)$. When the
+        true risks are close, that difference is dominated by CV noise, so
+        which model "wins" can flip under tiny data perturbations. Lei's
+        stability theory formalises when a reported gap is smaller than the
+        procedure can resolve.
+
+    - title: "Sigma-squared over tau-squared for lambda"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [ridge, bayesian]
+      problem: |
+        Compute $\lambda = \sigma^2/\tau^2$ for $\sigma^2 = 5$ and $\tau^2 = 4$,
+        to three decimal places.
+      numeric:
+        value: 1.250
+        tolerance: 0.0005
+      hint: 'Divide 5 by 4.'
+      answer: '$\lambda = 1.250$.'
+      solution: |
+        Again $\lambda = \sigma^2/\tau^2$. With $\sigma^2 = 5$ and
+        $\tau^2 = 4$,
+
+        $$\lambda = \frac{5}{4} = 1.25.$$
+
+        Written to three decimal places that is $1.250$. The correspondence
+        identifies this ridge penalty with a $N(0,4)$ prior when the noise
+        variance is $5$.
+
+    - title: "Find the error: LOOCV is always consistent"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [loocv, shao, find-the-error]
+      problem: |
+        A student writes: "Leave-one-out CV always selects the true model
+        with probability tending to one as $n\to\infty$, because each test
+        point is truly held out."
+
+        Find the error.
+      answer: |
+        Held-out points alone do not give consistency. For nested linear models Shao (1993) shows LOOCV overselects with probability bounded away from zero; consistent CV needs a held-out fraction that grows with $n$.
+      solution: |
+        Each LOOCV training set has size $n-1$ and is almost the full sample,
+        so the procedure behaves like an in-sample criterion. Shao's result
+        makes the failure precise for nested linear models: the probability of
+        picking an overly large model stays positive. Consistency requires
+        holding out a non-vanishing (indeed growing) fraction of the data.
+
+    - title: "Which failure mode is selection bias from reusing folds"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [selection-bias, cross-validation]
+      problem: |
+        Reporting the minimised $k$-fold CV error after using those same folds
+        to choose $\lambda$ is best described as
+      choices:
+        - 'a Laplace approximation to a marginal likelihood'
+        - 'a consistent estimator of the true model''s dimension'
+        - 'the restricted eigenvalue condition'
+        - 'an optimistic estimate of the selected procedure''s risk'
+      correct: [D]
+      hint: 'Same trap as training error, one level up.'
+      answer: 'Choice D.'
+      solution: |
+        Searching for the $\lambda$ that looks best on these folds and then
+        quoting that best score is optimistic for the tune-then-fit rule (D).
+        It is not BIC (A), not consistent dimension recovery (B), and not RE
+        (C).
+
+    - title: "Proof outline of the Gaussian ridge posterior"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [ridge, bayesian, conjugacy]
+      problem: |
+        Starting from $y\mid\beta\sim N(X\beta,\sigma^2 I)$ and
+        $\beta\sim N(0,\tau^2 I)$, write the posterior precision and mean, and
+        verify that the mean matches $(X^\top X + \lambda I)^{-1}X^\top y$ at
+        $\lambda=\sigma^2/\tau^2$.
+      answer: |
+        Posterior precision is $\sigma^{-2}X^\top X + \tau^{-2}I$; posterior mean is $(\sigma^{-2}X^\top X + \tau^{-2}I)^{-1}\sigma^{-2}X^\top y$, which equals the ridge formula at $\lambda=\sigma^2/\tau^2$.
+      solution: |
+        Completing the square in the joint exponent, or using standard
+        conjugate-update formulae, the posterior is Gaussian with precision
+        $$\sigma^{-2}X^\top X + \tau^{-2}I$$
+        and mean
+        $$(\sigma^{-2}X^\top X + \tau^{-2}I)^{-1}\sigma^{-2}X^\top y.$$
+        Factor $\sigma^{-2}$ out of the inverse:
+        $$(X^\top X + (\sigma^2/\tau^2)I)^{-1}X^\top y,$$
+        which is $\hat\beta_{\mathrm{ridge}}$ at $\lambda=\sigma^2/\tau^2$.
+
+    - title: "Reading a table of AIC and BIC"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [aic, bic, data-interpretation]
+      problem: |
+        For $n = 80$, three models give the comparable criteria
+        $n\ln(\mathrm{RSS}/n)+2k$ and $n\ln(\mathrm{RSS}/n)+k\ln n$ as follows.
+
+        | Model | $k$ | AIC-like | BIC-like |
+        |---|---|---|---|
+        | M1 | 2 | 36.437 | 41.201 |
+        | M2 | 4 | 40.437 | 49.965 |
+        | M3 | 6 | 44.437 | 58.729 |
+
+        1. Which model does each criterion select?
+        2. Why is the agreement here unsurprising given the table?
+      answer: |
+        Both criteria select M1. The larger models have both worse fit-plus-penalty scores; with these RSS values the extra parameters never pay their way under either penalty.
+      solution: |
+        Smallest AIC-like value: $36.437$ at M1. Smallest BIC-like value:
+        $41.201$ at M1. Both select M1. Looking across rows, each added pair of
+        parameters raises both scores, so the data do not support the larger
+        models under either target. (If a larger model had substantially
+        smaller RSS, AIC and BIC could disagree; this table does not
+        show that case.)
