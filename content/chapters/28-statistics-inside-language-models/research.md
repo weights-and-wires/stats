@@ -71,7 +71,7 @@ rather than one Elo-like number, is a concrete statistics problem current
 leaderboards have not adopted a solution for.
 
 **Bias in the group-relative policy-gradient baseline.** [Group-relative REINFORCE is secretly an off-policy algorithm](https://arxiv.org/abs/2509.24203)
-(2026) shows that reusing a sampled group across multiple gradient steps
+(2025) shows that reusing a sampled group across multiple gradient steps
 turns GRPO's control-variate baseline into an importance-weighted, off-policy
 estimator. A finite-sample bias-variance decomposition for this baseline,
 comparable to what is known for classical leave-one-out baselines in Monte

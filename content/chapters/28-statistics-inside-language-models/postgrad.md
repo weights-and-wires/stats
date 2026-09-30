@@ -13,7 +13,7 @@ questions:
   - q: "State the exact distributional claim behind speculative decoding and identify which classical technique it instantiates."
     a: "Draw a candidate token from a draft distribution $q$, accept it with probability $\\min(1, p(x)/q(x))$ where $p$ is the target model's distribution, and if rejected, resample from the residual distribution proportional to $\\max(0, p(x') - q(x'))$. The accepted output is exactly distributed as $p$, with no approximation. This is the accept-reject decomposition of classical rejection sampling, applied with a token-dependent proposal, and the residual-correction step is precisely what restores the target marginal after a rejection."
   - q: "Why does the standard unbiasedness argument for a policy-gradient baseline fail for GRPO's group-relative baseline once a policy takes several gradient steps on the same sampled group?"
-    a: "The REINFORCE baseline argument needs $b$ to be independent of the specific sample used to form the gradient at that update, so that $\\mathbb{E}[(R(y)-b)\\nabla_\\theta \\log \\pi_\\theta(y)] = \\mathbb{E}[R(y)\\nabla_\\theta \\log \\pi_\\theta(y)]$. GRPO's baseline is the empirical mean reward across the same group used for the gradient. If the policy is updated once and the group resampled, the baseline is independent of the next sample and the argument holds; if several gradient steps reuse the same group, later steps evaluate a policy that already moved away from the one that generated the group, so the sample is no longer distributed according to the current policy and the estimator is an importance-weighted, off-policy quantity rather than the on-policy unbiased estimator the derivation assumed."
+    a: "The REINFORCE argument needs $b$ to be independent of the sample it multiplies, so that $\\mathbb{E}[b\\nabla_\\theta \\log \\pi_\\theta(y_i)] = 0$. GRPO's group mean includes $R(y_i)$ itself, so the argument fails even with a single update per group: expanding the mean gives $\\mathbb{E}[(R_i - \\bar R)\\nabla_\\theta \\log \\pi_\\theta(y_i)] = (1 - 1/G)\\nabla J$, a shrunken but correctly directed gradient, and the leave-one-out mean removes the factor exactly. Taking several gradient steps on the same group adds a second, larger problem. After the first step the policy has moved away from the one that generated the group, so the samples are no longer on-policy, and the estimator becomes an importance-weighted, off-policy quantity whose bias the single-step derivation never accounts for."
 ---
 
 The undergraduate tier used cross-entropy, temperature, scaling-law
@@ -147,13 +147,16 @@ nobody would have thought to test before language models existed.
 ## Where the conditions bite
 
 **GRPO's baseline independence condition.** The unbiasedness argument above
-needs $b$ independent of the sample used to compute the gradient at that
-update. When several gradient steps reuse the same sampled group before
-resampling, later steps evaluate a policy that has already moved from the one
-that generated the group, so the samples are no longer on-policy for the
-current parameters. The group-mean baseline is then an importance-weighted,
-off-policy quantity, and the bias this introduces is not accounted for in the
-basic derivation.
+needs $b$ independent of the sample used to compute the gradient. GRPO's group
+mean includes the sample's own reward, so the condition fails even with one
+update per group, and the expected gradient is $(1 - 1/G)\nabla J$ rather than
+$\nabla J$. That bias only rescales the gradient, and the leave-one-out mean
+removes it. When several gradient steps reuse the same sampled group before
+resampling, a second bias appears. Later steps evaluate a policy that has
+already moved from the one that generated the group, so the samples are no
+longer on-policy for the current parameters. The group-mean baseline is then
+an importance-weighted, off-policy quantity, and the bias this introduces is
+not accounted for in the basic derivation.
 
 **Bradley-Terry's single global strength.** The model attributes one scalar
 $r(y)$ to each response, which assumes a single, shared preference ordering.

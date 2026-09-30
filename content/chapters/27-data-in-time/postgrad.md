@@ -6,7 +6,7 @@ sources:
   - "Hamilton, Time Series Analysis, ch. 15–17"
 questions:
   - q: "State the Wold decomposition and say what its deterministic component $V_t$ represents."
-    a: "Every purely non-deterministic weakly stationary process can be written as $X_t = \\sum_{j=0}^{\\infty}\\psi_j \\varepsilon_{t-j} + V_t$, with $\\{\\varepsilon_t\\}$ white noise and $\\sum_j \\psi_j^2 < \\infty$. $V_t$ is a component that is perfectly predictable, in the $L^2$ sense, from the process's own past: its best linear predictor given the past has zero forecast error. A process with no such component, $V_t \\equiv 0$, is exactly what 'purely non-deterministic' means."
+    a: "Every weakly stationary process whose one-step prediction error variance is positive can be written as $X_t = \\sum_{j=0}^{\\infty}\\psi_j \\varepsilon_{t-j} + V_t$, with $\\{\\varepsilon_t\\}$ white noise and $\\sum_j \\psi_j^2 < \\infty$. $V_t$ is a component that is perfectly predictable, in the $L^2$ sense, from the process's own past: its best linear predictor given the past has zero forecast error. A process with no such component, $V_t \\equiv 0$, is exactly what 'purely non-deterministic' means."
   - q: "Why does testing $\\phi = 1$ in an AR(1) need a different limiting distribution than testing any other fixed value of $\\phi$?"
     a: "Away from $\\phi = 1$ the process is stationary with finite variance, the ordinary central limit theorem applies to the least-squares estimator of $\\phi$, and the usual t-statistic converges to a standard normal or t distribution. At $\\phi = 1$ the process is a random walk, its variance grows with $t$ instead of settling at a constant, and the estimator and its test statistic converge instead to functionals of a Wiener process, the Dickey-Fuller distribution, with critical values that differ from and are more conservative than the standard tables."
   - q: "State the Wald-Wolfowitz optimality property of the sequential probability ratio test, and say what class of tests it is optimal against."
@@ -63,15 +63,17 @@ component there. The AR(1) process has spectral density $f(\lambda) =
 $\lambda = 0$ when $\phi$ is close to 1: the frequency-domain statement of "a
 persistent AR(1) looks like a slow trend."
 
-**Wold's decomposition theorem** states that every purely non-deterministic
-weakly stationary process can be written as
+**Wold's decomposition theorem** states that every weakly stationary process
+whose one-step prediction error variance $\sigma^2$ is positive can be written
+as
 
 $$X_t = \sum_{j=0}^{\infty}\psi_j \varepsilon_{t-j} + V_t, \qquad \sum_{j=0}^{\infty}\psi_j^2 < \infty$$
 
 where $\{\varepsilon_t\}$ is white noise, specifically the one-step-ahead
 prediction errors from the best linear predictor of $X_t$ given its own past,
 and $V_t$ is a deterministic component perfectly predictable, in the $L^2$
-sense, from the process's own past. The proof projects $X_t$ onto the closed
+sense, from the process's own past. The process is purely non-deterministic
+exactly when $V_t \equiv 0$. The proof projects $X_t$ onto the closed
 linear span of $\{X_s : s < t\}$, defines $\varepsilon_t$ as the residual,
 and iterates; Brockwell and Davis give the full argument. The consequence
 for this chapter is structural: an AR(1) or an MA(1) is a truncation of the
