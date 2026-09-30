@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Family-wise error for ten independent tests, with and without correction"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [family-wise-error, bonferroni, sidak]
       problem: |
         A quality team runs $m = 10$ independent tests, each at level
         $\alpha = 0.05$, and every null hypothesis is true.
@@ -38,6 +42,10 @@ undergrad:
         least one, which is why controlling the average count and controlling
         the chance of any error are different targets.
     - title: "Bonferroni, Holm, and Benjamini-Hochberg on the same ten p-values"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [bonferroni, holm, benjamini-hochberg]
       problem: |
         A lab screens ten compounds and obtains these p-values, already
         sorted: $0.0008$, $0.0030$, $0.0062$, $0.0095$, $0.0180$, $0.0270$,
@@ -75,6 +83,11 @@ undergrad:
         Benjamini-Hochberg gains three more by answering a different question,
         the expected share of false discoveries.
     - title: "Bonferroni bounds for three simultaneous confidence statements"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [boole-inequality, simultaneous-intervals]
+      correct: [D]
       problem: |
         A report states three confidence intervals. Let $A$, $B$, and $C$ be
         the events that each interval covers its parameter, with
@@ -112,6 +125,11 @@ undergrad:
         jointly with probability at least $0.70$, whatever the dependence.
   homework:
     - title: "How many uncorrected tests before a false alarm is more likely than not"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [family-wise-error]
+      correct: [C]
       problem: |
         You run $m$ independent tests at level $0.05$ each with no correction,
         and every null hypothesis is true. What is the smallest $m$ for which
@@ -141,6 +159,10 @@ undergrad:
         one false alarm, and so to confuse the expected count with the chance
         of at least one.
     - title: "Expected false discoveries in a genome scan"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [false-discovery-rate, bonferroni, expected-count]
       problem: |
         A scan tests $m = 2000$ genes. In truth $m_0 = 1800$ nulls are true,
         and each of the other $200$ genes is detected with probability $0.8$
@@ -173,6 +195,11 @@ undergrad:
         discovery in ten is false; Bonferroni removes nearly all false
         discoveries at the cost of power for the $200$ real effects.
     - title: "Which procedures reject what"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [holm, benjamini-hochberg, sidak]
+      correct: [A, B]
       problem: |
         You have $m$ p-values and apply each procedure at the same level,
         $\alpha = q$. Select all that apply. Which of the following statements
@@ -210,6 +237,10 @@ undergrad:
         Both true statements say that the stricter guarantee buys fewer
         rejections, never more.
     - title: "Benjamini-Hochberg is step-up, so do not stop at the first failure"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [benjamini-hochberg, holm, step-up]
       problem: |
         Six hypotheses give sorted p-values $0.004$, $0.040$, $0.046$,
         $0.062$, $0.071$, and $0.300$. Apply Benjamini-Hochberg at $q = 0.10$.
@@ -240,6 +271,10 @@ undergrad:
         step-down rule it is not, and here that mistake would report $1$
         discovery instead of $5$.
     - title: "Bonferroni and Šidák widths for six simultaneous intervals"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [simultaneous-intervals, sidak, bonferroni]
       problem: |
         You report $95\%$ simultaneous normal-theory intervals
         $\hat\theta_j \pm z\,\sigma_j$ for $j = 1, \dots, 6$, with independent
@@ -269,9 +304,756 @@ undergrad:
         The two multipliers differ in the third decimal, so under independence
         the Šidák gain is real but small, and Bonferroni's slight excess
         coverage is the price of a bound that holds under any dependence.
+  practice:
+    - title: "Holm's step-down procedure on five p-values"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [holm, bonferroni]
+      problem: |
+        Five hypotheses give the sorted p-values $0.004$, $0.011$, $0.013$,
+        $0.020$, and $0.600$. Apply Holm's procedure at $\alpha = 0.05$.
+        Enter the number of hypotheses Holm rejects.
+      numeric:
+        value: 4
+        tolerance: 0
+      hint: "The threshold at step k is alpha divided by m minus k plus 1."
+      answer: |
+        Holm rejects $4$; Bonferroni, with threshold $0.01$, rejects only $1$.
+      solution: |
+        With $m = 5$, the Holm threshold at step $k$ is $0.05/(6 - k)$:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.004 | 0.011 | 0.013 | 0.020 | 0.600 |
+        | $0.05/(6-k)$ | 0.0100 | 0.0125 | 0.0167 | 0.0250 | 0.0500 |
+
+        Steps 1 to 4 pass: $0.004 \le 0.0100$, $0.011 \le 0.0125$,
+        $0.013 \le 0.0167$, and $0.020 \le 0.0250$. Step 5 fails, since
+        $0.600 > 0.05$, so Holm rejects $H_{(1)}, \dots, H_{(4)}$.
+
+        Bonferroni compares every p-value with $0.05/5 = 0.01$ and rejects
+        only the first. The gain here is large because the p-values sit a little
+        under Holm's rising thresholds, and both procedures carry the same
+        family-wise guarantee.
+    - title: "Benjamini-Hochberg on twelve p-values with gaps in the passing ranks"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [benjamini-hochberg, step-up]
+      problem: |
+        Twelve hypotheses give the following sorted p-values:
+
+        $$0.001,\ 0.009,\ 0.010,\ 0.019,\ 0.020,\ 0.024,\ 0.031,\ 0.033,\ 0.21,\ 0.35,\ 0.62,\ 0.88$$
+
+        Apply the Benjamini-Hochberg procedure at $q = 0.05$. Enter the number
+        of hypotheses it rejects.
+      numeric:
+        value: 8
+        tolerance: 0
+      hint: "Compare every p-value with its threshold k q / m, then take the largest passing rank."
+      answer: |
+        Benjamini-Hochberg rejects $8$, because rank $8$ passes ($0.033 \le 0.0333$) even though ranks $2$, $4$, and $7$ fail.
+      solution: |
+        The threshold at rank $k$ is $kq/m = 0.05k/12$:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+        |---|---|---|---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.001 | 0.009 | 0.010 | 0.019 | 0.020 | 0.024 | 0.031 | 0.033 | 0.21 |
+        | $0.05k/12$ | 0.00417 | 0.00833 | 0.0125 | 0.01667 | 0.02083 | 0.025 | 0.02917 | 0.03333 | 0.0375 |
+        | passes | yes | no | yes | no | yes | yes | no | yes | no |
+
+        Ranks 10 to 12 fail too, since their p-values exceed $0.05$ and every
+        threshold is at most $0.05$. The largest passing rank is $k = 8$, so
+        the procedure rejects the eight smallest p-values, including those at
+        ranks 2, 4, and 7 that fail their own comparisons.
+
+        Stopping at the first failure would reject only $1$. The step-up rule
+        looks for the last crossing of the line $kq/m$, not the first.
+    - title: "The Šidák per-test level for five independent tests"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [sidak, family-wise-error]
+      problem: |
+        Five independent tests are to be run with family-wise error rate
+        exactly $0.05$ when all nulls are true. Which per-test level does
+        Šidák's correction give, to five decimal places?
+      choices:
+        - '$0.01000$'
+        - '$0.01021$'
+        - '$0.22622$'
+        - '$0.98979$'
+      correct: [B]
+      hint: "Solve 1 minus (1 minus alpha star) to the fifth equals 0.05."
+      answer: |
+        B. $\alpha^* = 1 - 0.95^{1/5} \approx 0.01021$.
+      solution: |
+        Under independence, $\text{FWER} = 1 - (1 - \alpha^*)^5$. Setting this
+        equal to $0.05$ gives $(1 - \alpha^*)^5 = 0.95$, so
+
+        $$\alpha^* = 1 - 0.95^{1/5} = 1 - 0.989794 = 0.010206 \approx 0.01021$$
+
+        Choice A is Bonferroni's $0.05/5$, a little stricter. Choice C is
+        $1 - 0.95^5$, the uncorrected family-wise error rate, which solves the
+        wrong equation. Choice D is $0.95^{1/5}$ with the final subtraction
+        from $1$ forgotten.
+    - title: "Bonferroni, Holm, and Benjamini-Hochberg adjusted p-values"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [adjusted-p-value, holm, benjamini-hochberg]
+      problem: |
+        Four hypotheses give the sorted p-values $0.010$, $0.020$, $0.030$,
+        and $0.040$. Select all that apply.
+      choices:
+        - 'Bonferroni at $\alpha = 0.05$ rejects exactly one hypothesis.'
+        - "Holm's procedure at $\\alpha = 0.05$ rejects all four hypotheses."
+        - 'Benjamini-Hochberg at $q = 0.05$ rejects all four hypotheses.'
+        - "Holm's adjusted p-value for the second-smallest p-value is $0.06$."
+      correct: [A, C, D]
+      hint: "Holm's adjusted p-value is the running maximum of (m minus k plus 1) times p sub k."
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is true.** The Bonferroni threshold is $0.05/4 = 0.0125$, and only
+        $0.010$ is below it.
+
+        **B is false.** Holm's first step passes, $0.010 \le 0.0125$, but the
+        second fails, $0.020 > 0.05/3 = 0.0167$, so Holm rejects one.
+
+        **C is true.** At rank $4$ the Benjamini-Hochberg threshold is
+        $4 \times 0.05/4 = 0.05$, and $0.040 \le 0.05$. The largest passing
+        rank is $4$, so all four are rejected.
+
+        **D is true.** Holm's adjusted values are the running maximum of
+        $(m - k + 1)p_{(k)}$:
+
+        $$4(0.010) = 0.04, \quad 3(0.020) = 0.06, \quad 2(0.030) = 0.06, \quad 1(0.040) = 0.04$$
+
+        The running maximum is $0.04, 0.06, 0.06, 0.06$, so the second
+        adjusted value is $0.06$.
+
+        The same four numbers give one rejection under a family-wise
+        guarantee and four under a false discovery guarantee. When p-values
+        cluster a little below $q$, the two targets part company most.
+    - title: "The false discovery rate never exceeds the family-wise error rate"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [false-discovery-rate, family-wise-error]
+      problem: |
+        For any multiple testing procedure, let $V$ be the number of false
+        rejections and $R$ the total number of rejections.
+
+        1. Prove that $\text{FDR} \le \text{FWER}$.
+        2. Prove that the two are equal when every null hypothesis is true.
+        3. Give an example with $m = 2$ in which the inequality is strict.
+      hint: "Compare the random variables V over max(R, 1) and the indicator that V is at least 1 outcome by outcome."
+      answer: |
+        Since $0 \le V \le R$, $V/\max(R, 1) \le \mathbf 1\{V \ge 1\}$ on every outcome, and taking expectations gives $\text{FDR} \le \text{FWER}$. Under the global null $V = R$, so the two variables coincide. With one false null always rejected and one true null rejected with probability $\alpha$, $\text{FWER} = \alpha$ while $\text{FDR} = \alpha/2$.
+      solution: |
+        **Part 1.** On any outcome, $0 \le V \le R$. If $V = 0$, then
+        $V/\max(R, 1) = 0 = \mathbf 1\{V \ge 1\}$. If $V \ge 1$, then
+        $R \ge V \ge 1$, so $V/\max(R, 1) = V/R \le 1 = \mathbf 1\{V \ge 1\}$.
+        So $V/\max(R, 1) \le \mathbf 1\{V \ge 1\}$ always. Taking
+        expectations,
+
+        $$\text{FDR} = \mathbb{E}\left[\frac{V}{\max(R, 1)}\right] \le \mathbb{E}[\mathbf 1\{V \ge 1\}] = P(V \ge 1) = \text{FWER}$$
+
+        **Part 2.** If every null is true, every rejection is false, so
+        $V = R$. Then $V/\max(R, 1)$ is $1$ when $R \ge 1$ and $0$ when
+        $R = 0$, which is exactly $\mathbf 1\{V \ge 1\}$. The expectations
+        agree.
+
+        **Part 3.** Let $H_1$ be false and suppose its p-value is always
+        small enough to be rejected. Let $H_2$ be true and rejected with
+        probability $\alpha$. Then $V = \mathbf 1\{H_2 \text{ rejected}\}$ and
+        $R = 1 + V$, so
+
+        $$\text{FWER} = P(V = 1) = \alpha, \qquad \text{FDR} = \frac{1}{2}P(V = 1) = \frac{\alpha}{2}$$
+
+        So any procedure that controls FWER at $\alpha$ also controls FDR at
+        $\alpha$, but not the reverse. The two agree only when there are no
+        real effects to dilute the false ones.
+    - title: "Limit of the Bonferroni family-wise error rate as tests multiply"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [bonferroni, family-wise-error, limits]
+      problem: |
+        You test $m$ true null hypotheses with independent exact tests, each
+        at the Bonferroni level $0.05/m$. Find
+        $\lim_{m \to \infty}\text{FWER}$, to four decimal places.
+      numeric:
+        value: 0.0488
+        tolerance: 0.00005
+      hint: "Use the limit of (1 minus x over m) to the power m."
+      answer: |
+        $\text{FWER} = 1 - (1 - 0.05/m)^m \to 1 - e^{-0.05} \approx 0.0488$.
+      solution: |
+        Under independence the exact family-wise error rate is
+
+        $$\text{FWER}(m) = 1 - \left(1 - \frac{0.05}{m}\right)^m$$
+
+        Since $(1 - x/m)^m \to e^{-x}$ as $m \to \infty$,
+
+        $$\lim_{m \to \infty}\text{FWER}(m) = 1 - e^{-0.05} = 1 - 0.951229 = 0.048771 \approx 0.0488$$
+
+        The sequence $(1 - x/m)^m$ increases in $m$, so $\text{FWER}(m)$
+        decreases towards this limit: $0.05$ at $m = 1$, $0.0494$ at $m = 2$,
+        $0.0489$ at $m = 10$. Under independence Bonferroni never wastes more
+        than about $0.0012$ of a $0.05$ budget, which is why Šidák's
+        improvement is so small.
+    - title: "How large the uncorrected family-wise error can be under dependence"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [family-wise-error, boole-inequality, dependence]
+      problem: |
+        Test $m$ true null hypotheses, each with an exact level-$\alpha$ test
+        (so each rejection event has probability exactly $\alpha$), with no
+        correction and no assumption about dependence.
+
+        1. Prove that $\alpha \le \text{FWER} \le \min(1, m\alpha)$.
+        2. Show that both bounds are attained: construct p-values, each $\text{Uniform}(0, 1)$, for which $\text{FWER} = \alpha$, and others for which $\text{FWER} = \min(1, m\alpha)$.
+        3. Conclude that, with no dependence assumption, a common per-test level $c$ controls FWER at $\alpha$ only if $c \le \alpha/m$.
+      hint: "For the upper bound, shift one uniform variable around the circle so that the rejection intervals do not overlap."
+      answer: |
+        The union of the rejection events contains each event and has probability at most the sum. Identical p-values attain $\alpha$. With $U$ uniform and $p_i = (U - (i-1)/m) \bmod 1$, the rejection intervals are disjoint when $m\alpha \le 1$ and cover $[0, 1)$ otherwise, attaining $\min(1, m\alpha)$. So Bonferroni's $\alpha/m$ is the largest common level that is safe under every dependence.
+      solution: |
+        Let $A_i = \{p_i \le \alpha\}$, with $P(A_i) = \alpha$.
+
+        **Part 1.** $\bigcup_i A_i \supseteq A_1$, so
+        $\text{FWER} \ge P(A_1) = \alpha$. Boole's inequality gives
+        $\text{FWER} \le \sum_i P(A_i) = m\alpha$, and a probability is at
+        most $1$.
+
+        **Part 2, lower bound.** Let $p_1 = \dots = p_m = U$ with
+        $U \sim \text{Uniform}(0, 1)$. All the events coincide, so
+        $\text{FWER} = P(U \le \alpha) = \alpha$.
+
+        **Part 2, upper bound.** Let $p_i = (U - (i-1)/m) \bmod 1$. A shift
+        of a uniform variable around the circle is again uniform, so each
+        $p_i$ is $\text{Uniform}(0, 1)$. The event $p_i \le \alpha$ is
+        $U \in [(i-1)/m, (i-1)/m + \alpha]$, read modulo $1$.
+
+        - If $m\alpha \le 1$, these $m$ intervals of length $\alpha$ start $1/m$ apart, so they overlap at most at endpoints, which have probability $0$. Then $\text{FWER} = m\alpha$.
+        - If $m\alpha > 1$, each interval is longer than the gap $1/m$ to the next start, so together they cover the whole circle and $\text{FWER} = 1$.
+
+        **Part 3.** Run every test at level $c$ in place of $\alpha$. By
+        Part 2, some valid joint law gives $\text{FWER} = \min(1, mc)$. If
+        $c > \alpha/m$, then $\min(1, mc) > \alpha$ whenever $\alpha < 1$.
+        So only $c \le \alpha/m$ is safe for every dependence structure, and
+        Bonferroni's level is exactly this largest safe value.
+
+        The same construction shows that Bonferroni's bound is attained,
+        not only approached: under the right negative dependence, its FWER
+        is exactly $\alpha$.
+    - title: "Šidák's level is never below Bonferroni's"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [sidak, bonferroni, bernoulli-inequality]
+      problem: |
+        For $\alpha \in (0, 1)$ and a whole number $m \ge 1$, prove that
+
+        $$1 - (1 - \alpha)^{1/m} \ge \frac{\alpha}{m}$$
+
+        with equality only when $m = 1$. Prove Bernoulli's inequality,
+        $(1 + x)^n \ge 1 + nx$ for $x \ge -1$ and whole $n \ge 1$, as part of
+        your answer.
+      hint: "Apply Bernoulli's inequality with x equal to minus alpha over m, then take m-th roots."
+      answer: |
+        Bernoulli's inequality with $x = -\alpha/m$ gives $(1 - \alpha/m)^m \ge 1 - \alpha$. Taking $m$-th roots, $1 - \alpha/m \ge (1 - \alpha)^{1/m}$, which rearranges to the claim. The inequality is strict for $m \ge 2$ because Bernoulli's is strict when $x \ne 0$ and $n \ge 2$.
+      solution: |
+        **Bernoulli's inequality, by induction on $n$.** For $n = 1$ both
+        sides equal $1 + x$. Suppose $(1 + x)^n \ge 1 + nx$. Since
+        $1 + x \ge 0$, multiplying both sides by $1 + x$ keeps the direction:
+
+        $$(1 + x)^{n+1} \ge (1 + nx)(1 + x) = 1 + (n + 1)x + nx^2 \ge 1 + (n + 1)x$$
+
+        The last step drops $nx^2 \ge 0$, and it is strict when $x \ne 0$.
+        So for $n \ge 2$ and $x \ne 0$ the inequality is strict.
+
+        **The claim.** Put $x = -\alpha/m$, which lies in $(-1, 0)$, and
+        $n = m$:
+
+        $$\left(1 - \frac{\alpha}{m}\right)^m \ge 1 - \alpha$$
+
+        Both sides are positive, and $t \mapsto t^{1/m}$ is increasing on
+        $(0, \infty)$, so
+
+        $$1 - \frac{\alpha}{m} \ge (1 - \alpha)^{1/m}, \qquad \text{that is,} \qquad 1 - (1 - \alpha)^{1/m} \ge \frac{\alpha}{m}$$
+
+        For $m = 1$ both sides equal $\alpha$. For $m \ge 2$ Bernoulli's
+        inequality is strict, so the claim is strict.
+
+        Read in testing terms, Šidák's per-test level is always at least as
+        generous as Bonferroni's. For $\alpha = 0.05$ and $m = 10$ the two
+        are $0.005116$ and $0.005$, so the extra power is real but small.
+    - title: "Exact family-wise error of Bonferroni for four independent tests"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [bonferroni, family-wise-error]
+      problem: |
+        Four independent exact tests of true nulls are each run at the
+        Bonferroni level for $\alpha = 0.10$. What is the exact family-wise
+        error rate, to four decimal places?
+      choices:
+        - '$0.1000$'
+        - '$0.3439$'
+        - '$0.0250$'
+        - '$0.0963$'
+      correct: [D]
+      hint: "Each test runs at 0.025, so each stays quiet with probability 0.975."
+      answer: |
+        D. $1 - 0.975^4 \approx 0.0963$.
+      solution: |
+        The per-test level is $0.10/4 = 0.025$. Under independence,
+
+        $$\text{FWER} = 1 - (1 - 0.025)^4 = 1 - 0.975^4 = 1 - 0.903688 = 0.096312 \approx 0.0963$$
+
+        Choice A is the Boole bound $4 \times 0.025$, which is an upper bound
+        and not the exact value. Choice B is $1 - 0.9^4$, the uncorrected rate
+        at level $0.10$ per test. Choice C is the per-test level, confused with
+        the family-wise rate.
+    - title: "Choosing between family-wise and false discovery control"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [family-wise-error, false-discovery-rate, choice-of-error-rate]
+      problem: |
+        For each of the following settings, say whether you would control the
+        family-wise error rate or the false discovery rate, and give a
+        one-sentence reason.
+
+        1. A regulator reviews a candidate vaccine against five pre-specified safety outcomes.
+        2. A lab screens 8000 genes to pick a short list for cheaper follow-up experiments.
+        3. An online shop tests 40 page layouts to choose a handful for a longer trial.
+        4. A prosecutor wants to cite one significant comparison, out of 30 run, as evidence against a named company.
+      hint: "Ask whether one false claim is costly wherever it lands, or whether a known share of false leads is affordable."
+      answer: |
+        Family-wise error for 1 and 4, where a single false claim is costly. False discovery rate for 2 and 3, where the output is a list of leads and a controlled fraction of false ones is affordable.
+      solution: |
+        **1. Family-wise error.** A single false safety signal, or a missed
+        one masked by a lenient rule, has serious consequences. With only
+        five pre-specified outcomes, Bonferroni or Holm costs little power.
+
+        **2. False discovery rate.** Many genes are expected to matter, the
+        output is a list for further checking, and a known small share of
+        false leads is cheap to weed out. Family-wise control at $m = 8000$
+        would bury most real effects.
+
+        **3. False discovery rate.** The goal is to shortlist promising
+        layouts, and a longer trial will test them again. A false lead costs
+        one slot in the next round.
+
+        **4. Family-wise error.** A single false claim against a named party
+        is the costly error, whichever comparison it is. The evidence must
+        survive a correction for all 30 comparisons.
+
+        The choice turns on the cost of one false claim, not on the number
+        of tests alone.
+    - title: "Benjamini-Hochberg as a comparison of adjusted p-values"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [benjamini-hochberg, adjusted-p-value, step-up]
+      problem: |
+        Given sorted p-values $p_{(1)} \le \dots \le p_{(m)}$, define
+
+        $$\tilde p_{(k)} = \min_{j \ge k}\frac{m\,p_{(j)}}{j}$$
+
+        1. Prove that Benjamini-Hochberg at level $q$ rejects $H_{(k)}$ if and only if $\tilde p_{(k)} \le q$.
+        2. Prove that $\tilde p_{(1)} \le \tilde p_{(2)} \le \dots \le \tilde p_{(m)}$.
+        3. Compute the adjusted values for the sorted p-values $0.004$, $0.040$, $0.046$, $0.062$, $0.071$, $0.300$, and say which hypotheses are rejected at $q = 0.10$.
+      hint: "Benjamini-Hochberg rejects H sub (k) exactly when some rank j at or above k passes its own comparison."
+      answer: |
+        The procedure rejects $H_{(k)}$ exactly when some $j \ge k$ has $p_{(j)} \le jq/m$, which is the statement $\tilde p_{(k)} \le q$. The minimum is taken over a shrinking set as $k$ grows, so it can only increase. For the data, $\tilde p = 0.024, 0.0852, 0.0852, 0.0852, 0.0852, 0.300$, and the five smallest are rejected.
+      solution: |
+        Let $R = \max\{j : p_{(j)} \le jq/m\}$, with $R = 0$ when no $j$
+        qualifies. The procedure rejects $H_{(1)}, \dots, H_{(R)}$, so it
+        rejects $H_{(k)}$ if and only if $k \le R$.
+
+        **Part 1.** Suppose $k \le R$. Then $j = R$ satisfies $j \ge k$ and
+        $p_{(R)} \le Rq/m$, that is, $m\,p_{(R)}/R \le q$. The minimum over
+        $j \ge k$ is at most this value, so $\tilde p_{(k)} \le q$.
+
+        Conversely, suppose $\tilde p_{(k)} \le q$. The minimum is over a
+        finite set, so some $j \ge k$ attains it, with
+        $m\,p_{(j)}/j \le q$, that is, $p_{(j)} \le jq/m$. By the definition
+        of $R$, $R \ge j \ge k$, so $H_{(k)}$ is rejected.
+
+        **Part 2.** The set $\{j : j \ge k + 1\}$ is contained in
+        $\{j : j \ge k\}$. A minimum over a smaller set is at least as large,
+        so $\tilde p_{(k+1)} \ge \tilde p_{(k)}$.
+
+        **Part 3.** With $m = 6$, the ratios $6p_{(j)}/j$ are
+
+        | $j$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $p_{(j)}$ | 0.004 | 0.040 | 0.046 | 0.062 | 0.071 | 0.300 |
+        | $6p_{(j)}/j$ | 0.024 | 0.120 | 0.092 | 0.093 | 0.0852 | 0.300 |
+        | $\tilde p_{(j)}$ | 0.024 | 0.0852 | 0.0852 | 0.0852 | 0.0852 | 0.300 |
+
+        Each $\tilde p_{(j)}$ is the smallest ratio from column $j$ rightwards.
+        At $q = 0.10$, the first five adjusted values are at most $0.10$, so
+        $H_{(1)}, \dots, H_{(5)}$ are rejected.
+
+        The minimum over later ranks is the algebraic form of "step up": the
+        rank-2 ratio $0.120$ fails on its own, and rank 5 rescues it.
+    - title: "Expected number of Benjamini-Hochberg rejections for two true nulls"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [benjamini-hochberg, global-null, false-discovery-rate]
+      problem: |
+        Two true null hypotheses have independent $\text{Uniform}(0, 1)$
+        p-values. Apply Benjamini-Hochberg at $q = 0.10$. Compute
+        $P(R \ge 1)$ and $P(R = 2)$, where $R$ is the number of rejections.
+        Enter $\mathbb{E}[R]$, to two decimal places.
+      numeric:
+        value: 0.11
+        tolerance: 0.005
+      hint: "The procedure rejects both when the larger p-value is at most 0.10, and at least one when also the smaller one is at most 0.05."
+      answer: |
+        $P(R \ge 1) = 0.10$ and $P(R = 2) = 0.01$, so $\mathbb{E}[R] = 0.11$.
+      solution: |
+        With $m = 2$ the thresholds are $q/2 = 0.05$ at rank 1 and $q = 0.10$
+        at rank 2. Write $p_{(1)} \le p_{(2)}$.
+
+        **Both rejected.** Rank 2 passes when $p_{(2)} \le 0.10$, that is,
+        when both p-values are at most $0.10$:
+
+        $$P(R = 2) = 0.10^2 = 0.01$$
+
+        **None rejected.** This needs rank 2 to fail, $p_{(2)} > 0.10$, and
+        rank 1 to fail, $p_{(1)} > 0.05$. So both p-values exceed $0.05$ and
+        not both lie in $(0.05, 0.10]$:
+
+        $$P(R = 0) = 0.95^2 - 0.05^2 = 0.9025 - 0.0025 = 0.9$$
+
+        So $P(R \ge 1) = 0.10$, and
+
+        $$\mathbb{E}[R] = P(R \ge 1) + P(R = 2) = 0.10 + 0.01 = 0.11$$
+
+        Under the global null every rejection is false, so
+        $\text{FWER} = \text{FDR} = P(R \ge 1) = 0.10 = q$, which checks the
+        Benjamini-Hochberg bound with equality here. The expected number of
+        false rejections, $0.11$, is larger, because sometimes both are
+        rejected.
+    - title: "False positives from twelve forking paths"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [forking-paths, p-hacking, preregistration]
+      problem: |
+        An analyst studying one question has three choices to make: whether
+        to exclude outliers (yes or no), whether to adjust for age (yes or
+        no), and which of three subgroups to report. Each combination gives a
+        valid level-$0.05$ test of the same true null, and the analyst reports
+        whichever combination gives the smallest p-value.
+
+        1. How many analyses are available?
+        2. If the analyses behaved like independent tests, what would the false-positive rate of this practice be, to three decimal places?
+        3. Without independence, what range must the false-positive rate lie in?
+        4. Explain how preregistration changes the count, and why a vague preregistration does not.
+      hint: "Multiply the number of options for each choice, then use the same bounds as for any union of events."
+      answer: |
+        There are $2 \times 2 \times 3 = 12$ analyses. Independence would give $1 - 0.95^{12} \approx 0.460$. In general the rate lies in $[0.05, 0.60]$. Preregistration fixes one path, so $m = 1$; a vague plan leaves several paths open.
+      solution: |
+        **Part 1.** $2 \times 2 \times 3 = 12$.
+
+        **Part 2.** Reporting the smallest p-value rejects when any of the 12
+        tests rejects. For independent tests,
+
+        $$1 - 0.95^{12} = 1 - 0.5404 = 0.4596 \approx 0.460$$
+
+        **Part 3.** The event "some analysis gives $p \le 0.05$" contains each
+        single event, so its probability is at least $0.05$, and Boole's
+        inequality caps it at $12 \times 0.05 = 0.60$. Analyses of the same
+        data are usually positively related, which typically pulls the rate below the
+        independent value, but only the range $[0.05, 0.60]$ holds without
+        assumptions.
+
+        **Part 4.** A preregistration that names the exclusion rule, the
+        adjustment, and the subgroup before the data arrive leaves one
+        analysis, so the reported test has level $0.05$. A plan that says
+        "adjust for relevant covariates" leaves the analyst free to choose,
+        and each choice made after seeing the data is one more path.
+
+        Nothing in any single analysis looks wrong, which is why the forking
+        paths are hard to see from the published paper.
+    - title: "Rejection counts for Benjamini-Hochberg and Holm on twenty tests"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [benjamini-hochberg, holm]
+      problem: |
+        Twenty hypotheses give the eight smallest sorted p-values
+
+        $$0.0001,\ 0.0008,\ 0.0021,\ 0.0049,\ 0.0061,\ 0.0090,\ 0.0140,\ 0.0205$$
+
+        and the other twelve p-values are all above $0.05$. With
+        $q = \alpha = 0.05$, how many hypotheses do Benjamini-Hochberg and
+        Holm reject?
+      choices:
+        - 'Benjamini-Hochberg rejects 7 and Holm rejects 7.'
+        - 'Benjamini-Hochberg rejects 8 and Holm rejects 3.'
+        - 'Benjamini-Hochberg rejects 7 and Holm rejects 3.'
+        - 'Benjamini-Hochberg rejects 3 and Holm rejects 7.'
+      correct: [C]
+      hint: "The Benjamini-Hochberg thresholds are 0.0025 k, and Holm's are 0.05 divided by 21 minus k."
+      answer: |
+        C. Benjamini-Hochberg rejects $7$ and Holm rejects $3$.
+      solution: |
+        **Benjamini-Hochberg.** The threshold at rank $k$ is
+        $0.05k/20 = 0.0025k$:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.0001 | 0.0008 | 0.0021 | 0.0049 | 0.0061 | 0.0090 | 0.0140 | 0.0205 |
+        | $0.0025k$ | 0.0025 | 0.0050 | 0.0075 | 0.0100 | 0.0125 | 0.0150 | 0.0175 | 0.0200 |
+
+        Ranks 1 to 7 pass and rank 8 fails ($0.0205 > 0.0200$). Every later
+        rank has $p_{(k)} > 0.05 \ge 0.0025k$, so it fails too. So $R = 7$.
+
+        **Holm.** The thresholds $0.05/(21 - k)$ start $0.00250$, $0.00263$,
+        $0.00278$, $0.00294$. The first three p-values pass, and
+        $0.0049 > 0.00294$ at step 4, so Holm rejects $3$. Bonferroni, with
+        threshold $0.0025$, also rejects $3$.
+
+        Choice B counts the eight p-values below $0.05$ with no correction.
+        Choices A and D give Holm the Benjamini-Hochberg count, as if the two
+        guarantees were the same.
+    - title: "Which facts about Bonferroni hold under every dependence"
+      type: msq
+      difficulty: 3
+      style: cmi
+      topics: [bonferroni, dependence, family-wise-error]
+      problem: |
+        Consider $m \ge 2$ exact tests of true nulls, each at level $\alpha$
+        or at the Bonferroni level $\alpha/m$ as stated, with
+        $0 < \alpha < 1$. Select all that apply.
+      choices:
+        - "Holm's procedure controls the family-wise error rate at $\\alpha$ only when the tests are independent."
+        - 'If all $m$ test statistics are identical, Bonferroni at level $\alpha/m$ per test has family-wise error rate exactly $\alpha/m$.'
+        - 'If the tests are independent, Bonferroni has family-wise error rate at least $1 - e^{-\alpha}$.'
+        - 'Uncorrected testing at level $\alpha$ per test has family-wise error rate at most $\min(1, m\alpha)$.'
+      correct: [B, C, D]
+      hint: "For C, check whether 1 minus (1 minus alpha over m) to the m rises or falls with m."
+      answer: |
+        B, C, and D.
+      solution: |
+        **A is false.** Holm's proof uses only Boole's inequality on the true
+        nulls, so it holds under any dependence.
+
+        **B is true.** Identical statistics reject together, so the union of
+        the rejection events is one event, with probability $\alpha/m$. This
+        is the most wasteful case for Bonferroni: it spends $\alpha$ and uses
+        $\alpha/m$.
+
+        **C is true.** Under independence the rate is
+        $1 - (1 - \alpha/m)^m$. The sequence $(1 - \alpha/m)^m$ increases in
+        $m$ towards $e^{-\alpha}$, so the rate decreases towards
+        $1 - e^{-\alpha}$ and stays above it. For $\alpha = 0.05$ the limit is
+        $0.0488$.
+
+        **D is true.** Boole's inequality gives at most $m\alpha$, and any
+        probability is at most $1$.
+
+        Statements B and C bracket the Bonferroni rate for independent and
+        for perfectly dependent tests; the construction with disjoint
+        rejection events shows that $\alpha$ itself is also attained.
+    - title: "Holm adjusted p-values need a running maximum"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [holm, adjusted-p-value, data-interpretation]
+      problem: |
+        A clinic compares six treatments with a control and obtains the
+        following sorted p-values.
+
+        | Rank $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.0020 | 0.0090 | 0.0130 | 0.0150 | 0.0600 | 0.3100 |
+
+        1. Compute $(m - k + 1)p_{(k)}$ for each rank, and then Holm's adjusted p-values, which are the running maximum of these products, capped at $1$.
+        2. Which hypotheses does Holm reject at $\alpha = 0.05$? Check your answer against the step-down comparisons.
+        3. A colleague reports rank 4's adjusted p-value as $0.045$. Explain the error.
+      hint: "Once a step fails, every later step fails too, so an adjusted p-value can never fall below the one before it."
+      answer: |
+        The products are $0.012, 0.045, 0.052, 0.045, 0.120, 0.310$, and the adjusted values are $0.012, 0.045, 0.052, 0.052, 0.120, 0.310$. Holm rejects the first two. Reporting $0.045$ for rank 4 skips the running maximum.
+      solution: |
+        **Part 1.** With $m = 6$, the multipliers are $6, 5, 4, 3, 2, 1$:
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $(7 - k)p_{(k)}$ | 0.012 | 0.045 | 0.052 | 0.045 | 0.120 | 0.310 |
+        | adjusted | 0.012 | 0.045 | 0.052 | 0.052 | 0.120 | 0.310 |
+
+        **Part 2.** The adjusted values at or below $0.05$ are ranks 1 and 2.
+        Step-down check: $0.0020 \le 0.05/6 = 0.00833$, $0.0090 \le 0.05/5 = 0.0100$,
+        and $0.0130 > 0.05/4 = 0.0125$, so Holm stops at step 3 and rejects
+        two. The two methods agree.
+
+        **Part 3.** Rank 4's raw product, $3 \times 0.015 = 0.045$, is below
+        $0.05$, but Holm never reaches rank 4, because it stops at rank 3.
+        The running maximum encodes that: rank 4 can be rejected only if
+        rank 3 is, so its adjusted value is at least rank 3's, $0.052$.
+
+        Adjusted p-values let a reader apply any $\alpha$ to a published
+        table, and that only works if each value already carries the
+        step-down order.
+    - title: "Bonferroni multiplier for four simultaneous intervals"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [bonferroni, simultaneous-intervals, normal-quantile]
+      problem: |
+        You want four two-sided normal-theory intervals
+        $\hat\theta_j \pm z\,\sigma_j$ that cover all four parameters together
+        with probability at least $0.95$, whatever the dependence between the
+        estimates. Using the Bonferroni split, find $z$ to three decimal
+        places.
+      numeric:
+        value: 2.498
+        tolerance: 0.0005
+      hint: "Each interval may miss with probability 0.05 over 4, split equally between its two tails."
+      answer: |
+        $z = z_{0.00625} \approx 2.498$.
+      solution: |
+        Bonferroni gives each interval a miss probability of
+        $0.05/4 = 0.0125$. Each two-sided interval splits its miss chance
+        between two tails, so the multiplier is the upper
+        $0.0125/2 = 0.00625$ point of the standard normal:
+
+        $$z = z_{0.00625} = \Phi^{-1}(0.99375) \approx 2.498$$
+
+        By Boole's inequality applied to the four miss events, all four
+        intervals cover together with probability at least
+        $1 - 4 \times 0.0125 = 0.95$. The usual single-interval multiplier,
+        $1.960$, would give joint coverage as low as $0.80$ under the worst
+        dependence.
+    - title: "Holm's exact family-wise error with one false null present"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [holm, family-wise-error, strong-control]
+      problem: |
+        Three hypotheses are tested with Holm's procedure at
+        $\alpha = 0.05$. $H_1$ is false and its p-value is always $0$. $H_2$
+        and $H_3$ are true, with independent $\text{Uniform}(0, 1)$ p-values.
+        Find the exact family-wise error rate of Holm's procedure, to four
+        decimal places. For comparison, also find the rate for Bonferroni.
+        Enter Holm's rate.
+      numeric:
+        value: 0.0494
+        tolerance: 0.00005
+      hint: "The zero p-value takes rank 1, so the smaller true-null p-value competes against alpha over 2."
+      answer: |
+        Holm's rate is $1 - 0.975^2 \approx 0.0494$; Bonferroni's is $1 - (1 - 0.05/3)^2 \approx 0.0331$.
+      solution: |
+        **Holm.** The p-value $0$ is ranked first and passes
+        $0 \le 0.05/3$. At step 2 the smaller of the two true-null p-values,
+        $\min(p_2, p_3)$, is compared with $0.05/2 = 0.025$. If it passes, a
+        true null is rejected. If it fails, Holm stops, and no true null is
+        rejected. So
+
+        $$\text{FWER} = P(\min(p_2, p_3) \le 0.025) = 1 - 0.975^2 = 1 - 0.950625 = 0.049375 \approx 0.0494$$
+
+        **Bonferroni.** Each true null is rejected when its p-value is at
+        most $0.05/3$:
+
+        $$\text{FWER} = 1 - \left(1 - \frac{0.05}{3}\right)^2 = 1 - 0.966944 = 0.033056 \approx 0.0331$$
+
+        Both stay below $0.05$, as strong control requires. Holm spends the
+        budget far better: once the false null is removed, it tests the two
+        true nulls as if $m = 2$, and its rate matches Bonferroni's for two
+        tests exactly.
+    - title: "A discrete test's p-value is valid but not uniform"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [p-value, discrete-test, bonferroni]
+      problem: |
+        You toss a coin 10 times to test $H_0: p = 1/2$ against $p > 1/2$,
+        and use the p-value $P_{H_0}(X \ge x)$, where $X$ is the number of
+        heads and $x$ the observed value.
+
+        1. Find $P_{H_0}(\text{p-value} \le 0.05)$ exactly.
+        2. Explain why this p-value satisfies $P(\text{p-value} \le u) \le u$ for every $u \in [0, 1]$, but is not uniform.
+        3. Five such tests, all of true nulls, are combined with Bonferroni at $\alpha = 0.05$. Give an upper bound on the family-wise error rate, and say why Bonferroni still applies.
+      hint: "List the upper-tail probabilities P(X at least 10), P(X at least 9), and P(X at least 8)."
+      answer: |
+        $P(\text{p-value} \le 0.05) = P(X \ge 9) = 11/1024 \approx 0.0107$. The p-value takes only 11 values, so it is not uniform, but it never undershoots. At level $0.01$ each test rejects only when $X = 10$, with probability $1/1024$, so $\text{FWER} \le 5/1024 \approx 0.0049$.
+      solution: |
+        **Part 1.** Under $H_0$, $X \sim \text{Bin}(10, 1/2)$. The upper
+        tails are
+
+        $$P(X \ge 10) = \frac{1}{1024} = 0.00098, \quad P(X \ge 9) = \frac{11}{1024} = 0.0107, \quad P(X \ge 8) = \frac{56}{1024} = 0.0547$$
+
+        The p-value is at most $0.05$ exactly when $x \ge 9$, so
+        $P(\text{p-value} \le 0.05) = 11/1024 \approx 0.0107$.
+
+        **Part 2.** For any $u$, let $x_u$ be the smallest $x$ with
+        $P(X \ge x) \le u$. The p-value is at most $u$ exactly when
+        $X \ge x_u$, which has probability $P(X \ge x_u) \le u$. The p-value
+        takes only the 11 values $P(X \ge x)$ for $x = 0, \dots, 10$, so it
+        cannot be uniform, and the inequality is strict for most $u$.
+
+        **Part 3.** Bonferroni tests each at $0.05/5 = 0.01$. Only $x = 10$
+        gives a p-value at most $0.01$, so each true null is rejected with
+        probability $1/1024$. Boole's inequality gives
+        $\text{FWER} \le 5/1024 \approx 0.0049$.
+
+        The Bonferroni proof needs only $P(p_i \le \alpha/m) \le \alpha/m$,
+        which a valid discrete p-value satisfies. The price is conservatism:
+        here the family spends less than a tenth of its $0.05$ budget.
+    - title: "Which research practice leaves the false-positive rate at 5%"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [p-hacking, preregistration, forking-paths]
+      problem: |
+        A researcher tests one hypothesis at the 5% level. Which one of the
+        following practices keeps the chance of a false positive at 5% when
+        the null hypothesis is true?
+      choices:
+        - 'Fixing the sample size, the outcome, and the analysis before collecting data, and reporting that analysis.'
+        - 'Trying three rules for excluding outliers and reporting the one with the smallest p-value.'
+        - 'Collecting data in batches and stopping as soon as $p < 0.05$.'
+        - 'Testing several subgroups and reporting only the subgroup where $p < 0.05$.'
+      correct: [A]
+      hint: "Count how many chances each practice gives luck to cross the line."
+      answer: |
+        A. Fixing the analysis in advance leaves one test at level $0.05$.
+      solution: |
+        **A keeps the level.** One test, chosen before the data, rejects a
+        true null with probability $0.05$.
+
+        **B inflates it.** Three analyses of the same null, with the best one
+        reported, give a rate between $0.05$ and $0.15$.
+
+        **C inflates it.** Each interim look is another test, and stopping at
+        the first $p < 0.05$ reports the union of the rejection events. With
+        enough looks the false-positive rate climbs towards $1$.
+
+        **D inflates it.** Each subgroup is another test, and reporting only
+        the winner hides the others from any correction.
+
+        Every inflating practice is multiple testing with the family left
+        out of the report.
+
 postgrad:
   classwork:
     - title: "Holm's procedure controls family-wise error under any dependence"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [holm, family-wise-error, strong-control]
       problem: |
         Let $p_1, \dots, p_m$ be p-values for $H_1, \dots, H_m$, and let
         $I_0$ be the set of true nulls, with $m_0 = |I_0| \ge 1$. Assume only
@@ -312,6 +1094,10 @@ postgrad:
         can sit no deeper than position $m - m_0 + 1$, so dividing by the
         number of remaining hypotheses never divides by more than $m_0$.
     - title: "A proof that Benjamini-Hochberg controls the false discovery rate"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [benjamini-hochberg, false-discovery-rate]
       problem: |
         Let $p_1, \dots, p_m$ be independent, with each true-null p-value
         exactly $\text{Uniform}(0, 1)$, and let $I_0$ be the set of true nulls,
@@ -364,6 +1150,10 @@ postgrad:
         into a product, and that step is what positive regression dependency
         replaces with an inequality.
     - title: "The positive false discovery rate as a posterior probability"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [positive-fdr, two-groups-model]
       problem: |
         Pairs $(H_i, p_i)$, $i = 1, \dots, m$, are independent and identically
         distributed. Each $H_i$ is null with probability $\pi_0$; a null
@@ -407,6 +1197,11 @@ postgrad:
         rejection region.
   homework:
     - title: "The Benjamini-Yekutieli threshold for ten tests"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [benjamini-yekutieli, harmonic-number]
+      correct: [A]
       problem: |
         You apply the Benjamini-Yekutieli procedure at $q = 0.05$ to $m = 10$
         p-values with unknown dependence. What threshold does the largest
@@ -438,6 +1233,10 @@ postgrad:
         times below plain Benjamini-Hochberg's, which is the price of a
         guarantee under arbitrary dependence.
     - title: "Šidák's correction fails under negative dependence"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [sidak, negative-dependence, counterexample]
       problem: |
         Show that Šidák's per-test level $\alpha^* = 1 - (1-\alpha)^{1/m}$
         does not control the family-wise error rate under arbitrary
@@ -470,6 +1269,10 @@ postgrad:
         independent ones, so their union is more likely than the formula
         assumes.
     - title: "Benjamini-Hochberg controls family-wise error only under the global null"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [benjamini-hochberg, family-wise-error, global-null]
       problem: |
         Take $m = 10$ hypotheses. Five are false nulls whose p-values are
         $0$, and five are true nulls with independent $\text{Uniform}(0, 1)$
@@ -509,6 +1312,10 @@ postgrad:
         proportion but not rare in occurrence once real effects fill the top
         ranks.
     - title: "Storey's estimate of the null proportion is conservative"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [storey, null-proportion]
       problem: |
         For a tuning constant $\lambda \in (0, 1)$, Storey's estimator is
         $\hat\pi_0(\lambda) = \#\{i : p_i > \lambda\}/\bigl(m(1-\lambda)\bigr)$.
@@ -541,6 +1348,11 @@ postgrad:
         $\pi_0$ makes the adaptive level smaller, so the gain in power never
         comes from an estimate that systematically undercounts the nulls.
     - title: "Local and tail-area false discovery rates in a two-groups model"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [local-fdr, two-groups-model]
+      correct: [A, B, C]
       problem: |
         Test statistics follow the two-groups model
         $f(z) = \pi_0f_0(z) + (1-\pi_0)f_1(z)$ with $\pi_0 = 0.8$,
@@ -586,3 +1398,1793 @@ postgrad:
         borderline cases whose individual error probability is much higher,
         which is the distinction between a tail-area and a local false
         discovery rate.
+  practice:
+    - title: "Benjamini-Yekutieli and Benjamini-Hochberg on the same twenty p-values"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [benjamini-yekutieli, benjamini-hochberg, arbitrary-dependence]
+      problem: |
+        Twenty hypotheses have unknown dependence. The ten smallest sorted
+        p-values are
+
+        $$0.0002,\ 0.0011,\ 0.0035,\ 0.0050,\ 0.0081,\ 0.0090,\ 0.0180,\ 0.0220,\ 0.0300,\ 0.0410$$
+
+        and the other ten all exceed $0.10$. Apply the Benjamini-Yekutieli
+        procedure at $q = 0.10$, using $c(20) = \sum_{i=1}^{20} 1/i \approx 3.5977$.
+        Enter the number of hypotheses it rejects. For comparison, also find
+        how many plain Benjamini-Hochberg rejects at the same $q$.
+      numeric:
+        value: 4
+        tolerance: 0
+      hint: "The Benjamini-Yekutieli threshold at rank k is k q divided by m c(m), about 0.00139 k here."
+      answer: |
+        Benjamini-Yekutieli rejects $4$. Plain Benjamini-Hochberg, with thresholds $0.005k$, rejects $10$.
+      solution: |
+        **Benjamini-Yekutieli.** The threshold at rank $k$ is
+
+        $$\frac{kq}{m\,c(m)} = \frac{0.10\,k}{20 \times 3.5977} = 0.0013898\,k$$
+
+        | $k$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+        |---|---|---|---|---|---|---|---|
+        | $p_{(k)}$ | 0.0002 | 0.0011 | 0.0035 | 0.0050 | 0.0081 | 0.0090 | 0.0180 |
+        | threshold | 0.00139 | 0.00278 | 0.00417 | 0.00556 | 0.00695 | 0.00834 | 0.00973 |
+
+        Ranks 1 to 4 pass. From rank 5 on, every p-value exceeds its
+        threshold: ranks 8 to 10 have thresholds $0.0111$, $0.0125$, and
+        $0.0139$, below $0.022$, $0.030$, and $0.041$, and the largest
+        threshold, at rank 20, is $0.0278$, below every p-value from rank 11
+        on. So the procedure rejects $4$.
+
+        **Benjamini-Hochberg.** The thresholds are $0.10k/20 = 0.005k$. Each
+        of the ten listed p-values passes: for instance $0.0081 \le 0.025$,
+        $0.030 \le 0.045$, and $0.041 \le 0.050$. Ranks 11 to 20 have
+        thresholds at most $0.10$ and p-values above $0.10$, so they fail. So
+        plain Benjamini-Hochberg rejects $10$.
+
+        The factor $c(20) \approx 3.6$ costs six of ten rejections here. That
+        is the price of a guarantee that holds under any dependence, and it
+        is worth paying only when positive dependence cannot be argued.
+    - title: "Simes' global test from the Benjamini-Hochberg theorem"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [simes, benjamini-hochberg, global-null]
+      problem: |
+        Let $p_1, \dots, p_m$ be independent $\text{Uniform}(0, 1)$ p-values
+        (every null true). Using the Benjamini-Hochberg theorem in its exact
+        form under independence, $\text{FDR} = (m_0/m)q$, prove Simes'
+        identity
+
+        $$P\Bigl(p_{(k)} \le \frac{k\alpha}{m} \text{ for some } k\Bigr) = \alpha$$
+
+        Then show that Simes' test of the global null, which rejects when the
+        event above occurs, rejects whenever the Bonferroni global test
+        ($\min_i p_i \le \alpha/m$) does.
+      hint: "Under the global null, every rejection is false, so the false discovery rate is the chance of any rejection."
+      answer: |
+        Benjamini-Hochberg at $q = \alpha$ rejects something exactly when the Simes event occurs. Under the global null $V = R$, so $\text{FDR} = P(R \ge 1)$, and the theorem with $m_0 = m$ gives $P(R \ge 1) = \alpha$. Bonferroni's event is the $k = 1$ case of Simes'.
+      solution: |
+        **Step 1.** Benjamini-Hochberg at level $q = \alpha$ has
+        $R = \max\{k : p_{(k)} \le k\alpha/m\}$, so $R \ge 1$ exactly when
+        $p_{(k)} \le k\alpha/m$ for some $k$. The Simes event is $\{R \ge 1\}$.
+
+        **Step 2.** Every null is true, so every rejection is false and
+        $V = R$. Then $V/\max(R, 1) = \mathbf 1\{R \ge 1\}$, and
+
+        $$\text{FDR} = P(R \ge 1)$$
+
+        **Step 3.** The theorem, with $m_0 = m$, gives
+        $\text{FDR} = (m/m)\alpha = \alpha$. So the Simes event has
+        probability exactly $\alpha$.
+
+        **Comparison with Bonferroni.** The Bonferroni global test rejects
+        when $p_{(1)} \le \alpha/m$, which is the Simes condition at $k = 1$.
+        So the Simes event contains the Bonferroni event, and Simes' test
+        rejects whenever Bonferroni's does, at the same exact level under
+        independence.
+
+        The gain comes from ranks $k \ge 2$: several moderately small
+        p-values can reject the global null even when none is below
+        $\alpha/m$. The price is that Simes' identity needs independence, or
+        positive dependence, where Bonferroni needs nothing.
+    - title: "Benjamini-Yekutieli controls the false discovery rate under any dependence"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [benjamini-yekutieli, arbitrary-dependence, false-discovery-rate]
+      problem: |
+        Let $p_1, \dots, p_m$ have an arbitrary joint distribution, and let
+        each true-null p-value be valid: $P(p_i \le u) \le u$ for
+        $u \in [0, 1]$, $i \in I_0$. Put $c(m) = \sum_{j=1}^m 1/j$,
+        $q' = q/c(m)$, and $t_j = jq'/m$ for $j = 0, 1, \dots, m$. The
+        Benjamini-Yekutieli procedure rejects $H_{(1)}, \dots, H_{(R)}$, where
+        $R = \max\{j : p_{(j)} \le t_j\}$ (or $R = 0$).
+
+        Prove that $\text{FDR} \le (m_0/m)q$.
+      hint: "Bound 1 over R on the event p_i at most t_R by a function of p_i alone, then sum."
+      answer: |
+        For $i \in I_0$, $\mathbf 1\{p_i \le t_R\}/R \le \sum_{j=1}^m \frac1j\mathbf 1\{t_{j-1} < p_i \le t_j\}$, a bound that does not involve $R$. Its expectation is at most $\sum_j \frac1j \cdot \frac{q'}{m} = q/m$ by summation by parts and validity, and summing over $I_0$ gives $(m_0/m)q$.
+      solution: |
+        **The rejection event.** The procedure rejects $H_i$ exactly when
+        $p_i \le t_R$ (with $R \ge 1$). So
+
+        $$\frac{V}{\max(R, 1)} = \sum_{i \in I_0}\frac{\mathbf 1\{p_i \le t_R\}}{\max(R, 1)}$$
+
+        **A bound free of $R$.** Fix $i \in I_0$ and suppose $p_i \le t_R$
+        with $R \ge 1$. Let $k$ be the index with $t_{k-1} < p_i \le t_k$,
+        reading the first interval as $[0, t_1]$; it exists and satisfies
+        $k \le R$, because $p_i \le t_R$ and the $t_j$ increase. Then $1/R \le 1/k$. When $p_i > t_R$ the left side is $0$.
+        So on every outcome
+
+        $$\frac{\mathbf 1\{p_i \le t_R\}}{\max(R, 1)} \le \sum_{j=1}^{m}\frac1j\,\mathbf 1\{t_{j-1} < p_i \le t_j\}$$
+
+        with the $j = 1$ indicator read as $\mathbf 1\{p_i \le t_1\}$. No
+        property of the joint law entered this step.
+
+        **Its expectation.** Write $F(u) = P(p_i \le u)$, so $F(u) \le u$,
+        and set $F(t_0) = 0$ to match the convention for $j = 1$. Summation by parts gives
+
+        $$\sum_{j=1}^{m}\frac1j\bigl(F(t_j) - F(t_{j-1})\bigr) = \sum_{j=1}^{m-1}F(t_j)\Bigl(\frac1j - \frac1{j+1}\Bigr) + \frac{F(t_m)}{m}$$
+
+        Every coefficient is nonnegative, so replacing $F(t_j)$ by the larger
+        $t_j = jq'/m$ can only increase the sum. With that replacement the
+        right side equals the left side for a uniform $p_i$:
+
+        $$\sum_{j=1}^{m}\frac1j\cdot\frac{q'}{m} = \frac{q'\,c(m)}{m} = \frac{q}{m}$$
+
+        **Summing.** Each true null contributes at most $q/m$, so
+
+        $$\text{FDR} \le \frac{m_0}{m}q \le q$$
+
+        The whole argument never compared $p_i$ with the other p-values, so
+        any dependence is allowed. The harmonic number appears because the
+        bound $1/R \le 1/k$ gives up the cancellation of $1/k$ against
+        $kq/m$ that independence buys in the Benjamini-Hochberg proof.
+    - title: "Expected value of Storey's estimator under a beta alternative"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [storey, null-proportion, two-groups-model]
+      problem: |
+        Each of $m$ p-values is null with probability $\pi_0 = 0.8$, in which
+        case it is $\text{Uniform}(0, 1)$, and otherwise has distribution
+        function $G(t) = t^{1/4}$ on $[0, 1]$. Find
+        $\mathbb{E}[\hat\pi_0(\lambda)]$ for Storey's estimator
+        $\hat\pi_0(\lambda) = \#\{i : p_i > \lambda\}/\bigl(m(1-\lambda)\bigr)$
+        at $\lambda = 0.5$, to three decimal places.
+      numeric:
+        value: 0.864
+        tolerance: 0.0005
+      hint: "Each p-value exceeds lambda with probability pi0 (1 minus lambda) plus (1 minus pi0)(1 minus G(lambda))."
+      answer: |
+        $\mathbb{E}[\hat\pi_0(0.5)] = 0.8 + 0.2\,(1 - 0.5^{1/4})/0.5 \approx 0.864$, an upward bias of about $0.064$.
+      solution: |
+        Each p-value exceeds $\lambda$ with probability
+
+        $$P(p > \lambda) = \pi_0(1 - \lambda) + (1 - \pi_0)\bigl(1 - G(\lambda)\bigr)$$
+
+        By linearity, $\mathbb{E}[\#\{i : p_i > \lambda\}] = m\,P(p > \lambda)$,
+        so
+
+        $$\mathbb{E}[\hat\pi_0(\lambda)] = \pi_0 + (1 - \pi_0)\frac{1 - G(\lambda)}{1 - \lambda}$$
+
+        With $G(0.5) = 0.5^{1/4} = 0.840896$,
+
+        $$\mathbb{E}[\hat\pi_0(0.5)] = 0.8 + 0.2 \times \frac{0.159104}{0.5} = 0.8 + 0.063641 = 0.863641 \approx 0.864$$
+
+        The bias, $0.064$, is the share of non-null p-values above
+        $\lambda$, rescaled. This alternative is weak, so $16\%$ of its
+        p-values exceed $0.5$ and the estimate overshoots. The bias is
+        upward, which is the conservative direction on average: a larger
+        $\hat\pi_0$ means smaller adaptive thresholds. But a bias in
+        expectation does not bound the false discovery rate, because a
+        small $\hat\pi_0$ can still arise by chance and let the procedure
+        reject too much. Exact finite-sample control under independence
+        needs the Storey-Taylor-Siegmund changes: add one to the count of
+        p-values above $\lambda$, and never reject a p-value above
+        $\lambda$.
+    - title: "The z-score where the local false discovery rate reaches 0.1"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [local-fdr, two-groups-model, likelihood-ratio]
+      problem: |
+        In the two-groups model $f(z) = \pi_0 f_0(z) + (1 - \pi_0)f_1(z)$
+        with $\pi_0 = 0.9$, $f_0 = N(0, 1)$, and $f_1 = N(3, 1)$, find the
+        value $z^*$ at which $\text{fdr}(z^*) = 0.1$, and say which $z$
+        have $\text{fdr}(z) \le 0.1$. Enter $z^*$, to three decimal places.
+      numeric:
+        value: 2.965
+        tolerance: 0.0005
+      hint: "fdr(z) = 0.1 is the same as (1 - pi0) f1(z) = 9 pi0 f0(z)."
+      answer: |
+        $z^* = (4.5 + \ln 81)/3 \approx 2.965$, and $\text{fdr}(z) \le 0.1$ exactly for $z \ge 2.965$.
+      solution: |
+        Setting $\text{fdr}(z) = \pi_0 f_0(z)/f(z) = 0.1$ gives
+        $\pi_0 f_0 = 0.1\bigl(\pi_0 f_0 + (1 - \pi_0)f_1\bigr)$, so
+
+        $$\frac{f_1(z)}{f_0(z)} = \frac{0.9\,\pi_0}{0.1\,(1 - \pi_0)} = \frac{9 \times 0.9}{0.1} = 81$$
+
+        The likelihood ratio is
+
+        $$\frac{f_1(z)}{f_0(z)} = \exp\Bigl(-\tfrac12(z - 3)^2 + \tfrac12 z^2\Bigr) = \exp(3z - 4.5)$$
+
+        So $3z - 4.5 = \ln 81 = 4.394449$, and
+
+        $$z^* = \frac{4.5 + 4.394449}{3} = 2.964816 \approx 2.965$$
+
+        The ratio increases in $z$, so $\text{fdr}(z)$ decreases, and
+        $\text{fdr}(z) \le 0.1$ exactly when $z \ge 2.965$.
+
+        Efron's usual reporting rule uses local false discovery rate at
+        most $0.2$; this stricter cut-off still sits below the one-sided $z_{0.001} = 3.090$,
+        because a strong alternative in $10\%$ of cases makes moderate
+        z-scores fairly likely to be real.
+    - title: "The knockoff+ threshold and selection count"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [knockoffs, false-discovery-rate]
+      problem: |
+        A knockoff analysis gives the following statistics $W_j$ for 15
+        variables:
+
+        $$5.1,\ 4.2,\ 3.8,\ 3.3,\ 2.9,\ 2.5,\ -2.2,\ 2.0,\ 1.7,\ -1.5,\ 1.2,\ -0.9,\ 0.8,\ -0.6,\ 0.4$$
+
+        Using the knockoff+ threshold at $q = 0.2$,
+
+        $$\tau = \min\left\{t > 0 : \frac{1 + \#\{j : W_j \le -t\}}{\#\{j : W_j \ge t\}} \le q\right\}$$
+
+        with $t$ ranging over the values $|W_j|$, find $\tau$. Enter the
+        number of variables selected.
+      numeric:
+        value: 6
+        tolerance: 0
+      hint: "Tabulate the numerator and denominator at each |W_j|, starting from the smallest."
+      answer: |
+        $\tau = 2.5$, the first candidate at which the ratio, $(1 + 0)/6 \approx 0.167$, is at most $0.2$. Six variables are selected.
+      solution: |
+        For each candidate $t$, count the negatives at or below $-t$ and the
+        positives at or above $t$:
+
+        | $t$ | 0.4 | 0.6 | 0.8 | 0.9 | 1.2 | 1.5 | 1.7 | 2.0 | 2.2 | 2.5 |
+        |---|---|---|---|---|---|---|---|---|---|---|
+        | $\#\{W_j \le -t\}$ | 4 | 4 | 3 | 3 | 2 | 2 | 1 | 1 | 1 | 0 |
+        | $\#\{W_j \ge t\}$ | 11 | 10 | 10 | 9 | 9 | 8 | 8 | 7 | 6 | 6 |
+        | ratio with $+1$ | 0.455 | 0.500 | 0.400 | 0.444 | 0.333 | 0.375 | 0.250 | 0.286 | 0.333 | 0.167 |
+
+        The first $t$ with ratio at most $0.2$ is $t = 2.5$, so $\tau = 2.5$,
+        and the selected set $\{j : W_j \ge 2.5\}$ has $6$ variables.
+
+        The plain knockoff threshold drops the $+1$. Its ratio at $t = 1.7$ is
+        $1/8 = 0.125 \le 0.2$, and it first falls to $0.2$ or below there, so
+        it would select $8$. The $+1$ is what gives the finite-sample
+        guarantee $\text{FDR} \le q$; the plain version controls only a
+        modified rate, $\mathbb{E}[V/(R + 1/q)]$. The difference matters most when few
+        variables are selected, as here.
+    - title: "The Benjamini-Yekutieli factor for four tests"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [benjamini-yekutieli, harmonic-number]
+      problem: |
+        For $m = 4$, the Benjamini-Yekutieli thresholds are smaller than the
+        Benjamini-Hochberg thresholds at every rank by the factor $c(4)$.
+        What is $c(4)$, to three decimal places?
+      choices:
+        - '$2.083$'
+        - '$1.386$'
+        - '$1.964$'
+        - '$4.000$'
+      correct: [A]
+      hint: "c(m) is the sum of 1/i for i from 1 to m."
+      answer: |
+        A. $c(4) = 1 + \tfrac12 + \tfrac13 + \tfrac14 = 25/12 \approx 2.083$.
+      solution: |
+        The factor is the harmonic number
+
+        $$c(4) = 1 + \frac12 + \frac13 + \frac14 = \frac{12 + 6 + 4 + 3}{12} = \frac{25}{12} = 2.0833$$
+
+        Choice B is $\ln 4 = 1.386$, the leading term of the approximation
+        $c(m) \approx \ln m + \gamma$, which undershoots badly at small $m$.
+        Choice C is $\ln 4 + \gamma = 1.964$, closer but still an
+        approximation. Choice D is $m$, the factor that turns the
+        Benjamini-Hochberg rank-1 threshold into Bonferroni's.
+
+        Because $c(m)$ grows only like $\ln m$, the Benjamini-Yekutieli
+        penalty is modest at $m = 4$ and about $7.5$ at $m = 10^3$.
+    - title: "What positive regression dependence does and does not give"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [prds, benjamini-hochberg, benjamini-yekutieli]
+      problem: |
+        Select all that apply.
+      choices:
+        - 'Whether PRDS holds can be checked from the observed list of p-values.'
+        - 'One-sided p-values computed from jointly normal test statistics with nonnegative pairwise correlations satisfy PRDS on the set of true nulls.'
+        - 'Under PRDS, plain Benjamini-Hochberg has false discovery rate exactly $(m_0/m)q$.'
+        - 'The Benjamini-Yekutieli procedure controls the false discovery rate at $q$ whatever the dependence between the p-values.'
+      correct: [B, D]
+      hint: "Separate what is a property of the joint distribution from what is visible in one data set."
+      answer: |
+        B and D.
+      solution: |
+        **A is false.** PRDS is a property of the joint law of the
+        true-null p-values. One observed list is a single draw from that law
+        and cannot reveal conditional monotonicity; it has to be argued from
+        how the statistics are built.
+
+        **B is true.** This is the leading case in Benjamini and Yekutieli
+        (2001): nonnegatively correlated jointly normal statistics, tested
+        one-sided, satisfy PRDS, so plain Benjamini-Hochberg keeps
+        $\text{FDR} \le (m_0/m)q$.
+
+        **C is false.** Under PRDS the theorem gives only the inequality
+        $\text{FDR} \le (m_0/m)q$. Equality is the independent, continuous
+        case. With strongly positively correlated nulls, the false
+        rejections tend to arrive together or not at all, and the FDR falls
+        below $(m_0/m)q$.
+
+        **D is true.** Replacing $q$ by $q/c(m)$ gives
+        $\text{FDR} \le (m_0/m)q$ under any joint law with valid true-null
+        p-values.
+    - title: "Benjamini-Hochberg can exceed its level under negative dependence"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [benjamini-hochberg, negative-dependence, counterexample]
+      problem: |
+        Take $m = 2$ true nulls and $0 < q \le 2/3$. Let
+        $U \sim \text{Uniform}(0, 1)$, $p_1 = U$, and $p_2 = T(U)$, where
+
+        $$T(u) = \begin{cases} u + 1 - q/2, & 0 \le u \le q/2 \\ u, & q/2 < u \le 1 - q/2 \\ u - (1 - q/2), & 1 - q/2 < u \le 1 \end{cases}$$
+
+        1. Show that $p_2$ is $\text{Uniform}(0, 1)$.
+        2. Show that Benjamini-Hochberg at level $q$ has $\text{FDR} = 3q/2$.
+        3. Build the same pair with $2q/3$ in place of $q$ in $T$. Show that the Benjamini-Yekutieli procedure at level $q$ has $\text{FDR} = q$ exactly on that pair.
+      hint: "Split [0, 1] for U into the pieces where T acts differently, and find which rank passes on each piece."
+      answer: |
+        $T$ is a piecewise translation that permutes three intervals, so it preserves Lebesgue measure. Benjamini-Hochberg rejects on three disjoint pieces of $U$-space, each of length $q/2$, so $\text{FDR} = P(R \ge 1) = 3q/2$. With $c(2) = 3/2$, Benjamini-Yekutieli at level $q$ is plain Benjamini-Hochberg at $2q/3$, so on the pair built with $2q/3$ it has $\text{FDR} = \tfrac32 \cdot \tfrac{2q}{3} = q$ exactly.
+      solution: |
+        **Part 1.** $T$ maps $[0, q/2]$ onto $[1 - q/2, 1]$, fixes
+        $(q/2, 1 - q/2]$, and maps $(1 - q/2, 1]$ onto $(0, q/2]$, each by a
+        translation. Translations preserve length, and the three images
+        partition $[0, 1]$ up to endpoints, so $P(T(U) \in B) = |B|$ for
+        every interval $B$. So $p_2 \sim \text{Uniform}(0, 1)$. The condition
+        $q \le 2/3$ makes $q/2 \le 1 - q$, so the middle piece contains
+        $(q/2, q]$ and the pieces do not overlap.
+
+        **Part 2.** With $m = 2$, Benjamini-Hochberg rejects at least one
+        hypothesis when $p_{(1)} \le q/2$ or $p_{(2)} \le q$. Go through the
+        values of $U$.
+
+        - $U \le q/2$: $p_1 = U \le q/2$, so $R \ge 1$.
+        - $q/2 < U \le q$: $p_2 = p_1 = U$, so $p_{(2)} = U \le q$ and $R = 2$.
+        - $q < U \le 1 - q/2$: $p_1 = p_2 = U > q$, so no rank passes and $R = 0$.
+        - $U > 1 - q/2$: $p_2 = U - (1 - q/2) \le q/2$, so $R \ge 1$.
+
+        So $R \ge 1$ on a set of $U$-values of total length
+        $q/2 + q/2 + q/2 = 3q/2$. Every null is true, so $V = R$ and
+        $\text{FDR} = P(R \ge 1) = 3q/2 > q$.
+
+        **Part 3.** Benjamini-Yekutieli with $m = 2$ is plain
+        Benjamini-Hochberg at $q' = q/c(2) = q/(3/2) = 2q/3$. Parts 1 and 2
+        hold with $q'$ in place of $q$, since $q' < q \le 2/3$: for the pair
+        built with $q'$ in $T$, Benjamini-Hochberg at level $q'$ has
+        $\text{FDR} = 3q'/2 = q$. So Benjamini-Yekutieli at level $q$ attains
+        its bound exactly on that pair.
+
+        On the pair built with $q$ itself, Benjamini-Yekutieli has a smaller
+        FDR, because its thresholds $q/3$ and $2q/3$ no longer line up with
+        the pieces of $T$; a simulation at $q = 0.1$ gives about $0.083$.
+
+        The example makes the harmonic factor tight at $m = 2$: no smaller
+        correction than $c(2)$ works under arbitrary dependence. The
+        dependence here is negative in the tails: when one p-value is tiny,
+        the other is close to $1$, which spreads the rejection events apart.
+    - title: "A selective p-value for the larger of two observations"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [selective-inference, truncated-normal, winners-curse]
+      problem: |
+        Let $y = (y_1, y_2) \sim N(\mu, I_2)$. An analyst looks at both
+        coordinates, selects the larger one, and tests whether its mean is
+        $0$. She observes $y_1 = 2.5$ and $y_2 = 2.0$, so she selects
+        coordinate 1 and tests $H_0: \mu_1 = 0$.
+
+        1. Show that, conditional on the selection event $\{y_1 > y_2\}$ and on $y_2$, the law of $y_1$ is $N(\mu_1, 1)$ truncated to $(y_2, \infty)$.
+        2. Find the selective p-value $P_{H_0}(y_1 \ge 2.5 \mid y_1 > y_2, y_2 = 2.0)$, to three decimal places, and compare it with the naive one-sided p-value. Enter the selective p-value.
+      numeric:
+        value: 0.273
+        tolerance: 0.0005
+      hint: "y1 and y2 are independent, so conditioning on y2 leaves y1 normal, and the selection event becomes y1 greater than a known number."
+      answer: |
+        The selective p-value is $(1 - \Phi(2.5))/(1 - \Phi(2)) \approx 0.273$, against a naive $1 - \Phi(2.5) \approx 0.0062$.
+      solution: |
+        **Part 1.** The coordinates are independent, so conditional on
+        $y_2$, $y_1 \sim N(\mu_1, 1)$. Given $y_2$, the selection event
+        $\{y_1 > y_2\}$ is the event that $y_1$ lies in $(y_2, \infty)$.
+        Conditioning a normal variable on lying in an interval gives the
+        normal truncated to that interval. This is the polyhedral lemma in
+        its smallest case: the event is the half-plane
+        $\{y : -y_1 + y_2 < 0\}$, and $y_2$ is the part of $y$ that the
+        contrast $\eta = e_1$ leaves free.
+
+        **Part 2.** Under $H_0$, $y_1$ given the event and $y_2 = 2$ is a
+        standard normal truncated to $(2, \infty)$:
+
+        $$p = \frac{P(Z \ge 2.5)}{P(Z > 2.0)} = \frac{0.0062097}{0.0227501} = 0.27295 \approx 0.273$$
+
+        The naive p-value, which ignores the selection, is
+        $1 - \Phi(2.5) = 0.0062$.
+
+        By construction, the selective p-value is $\text{Uniform}(0, 1)$
+        under $H_0$ conditional on the selection, so it gives valid inference
+        for the coordinate the data chose. The naive value is small largely
+        because the analyst picked the winner: $y_1 = 2.5$ is only half a
+        unit above the bar that selection itself imposed.
+    - title: "What a Benjamini-Hochberg list of forty discoveries guarantees"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [benjamini-hochberg, interpretation, false-discovery-rate]
+      problem: |
+        A study applies Benjamini-Hochberg at $q = 0.05$ to 5000 independent
+        tests and reports 40 discoveries. Which one of the following
+        statements is justified?
+      choices:
+        - 'At most 2 of the 40 discoveries are false.'
+        - 'Averaged over repetitions of the study, the proportion of false discoveries among those reported is at most $0.05$.'
+        - 'Each of the 40 discoveries has posterior probability at most $0.05$ of being null.'
+        - 'The chance that the list contains at least one false discovery is at most $0.05$.'
+      correct: [B]
+      hint: "The false discovery rate is an expectation over repeated experiments."
+      answer: |
+        B. Benjamini-Hochberg bounds the expected value of $V/\max(R, 1)$, not the realised count or any single hypothesis's probability.
+      solution: |
+        **B is justified.** Under independence the theorem gives
+        $\mathbb{E}[V/\max(R, 1)] \le (m_0/m)q \le 0.05$. This is a statement
+        about the long-run average proportion.
+
+        **A is not justified.** The realised proportion $V/R$ varies around
+        its mean; in a given study more than $2$ of $40$ can be false. The
+        bound is on an expectation, not on $V$.
+
+        **C is not justified.** A discovery at the edge of the list has local
+        false discovery rate larger than the average over the list, often
+        several times larger.
+
+        **D is not justified.** That would be family-wise control. With real
+        effects filling the top ranks, the chance of at least one false
+        discovery can far exceed $q$.
+    - title: "The positive false discovery rate under the global null"
+      type: short
+      difficulty: 1
+      style: qual
+      topics: [positive-fdr, global-null, false-discovery-rate]
+      problem: |
+        The positive false discovery rate of a procedure is
+        $\text{pFDR} = \mathbb{E}[V/R \mid R > 0]$. Show that
+        $\text{FDR} = \text{pFDR} \cdot P(R > 0)$. Then show that, when every
+        null hypothesis is true, $\text{pFDR} = 1$ for any procedure with
+        $P(R > 0) > 0$, and explain what this means for controlling pFDR.
+      hint: "Split the expectation defining FDR on the events R = 0 and R > 0."
+      answer: |
+        $V/\max(R, 1)$ is $0$ when $R = 0$, so $\text{FDR} = \mathbb{E}[V/R \mid R > 0]P(R > 0)$. Under the global null $V = R$, so $V/R = 1$ whenever $R > 0$, and $\text{pFDR} = 1$. No procedure that ever rejects can control pFDR below $1$ in that case.
+      solution: |
+        **The identity.** On $\{R = 0\}$ also $V = 0$, so $V/\max(R, 1) = 0$.
+        Split the expectation:
+
+        $$\text{FDR} = \mathbb{E}\Bigl[\frac{V}{R}\mathbf 1\{R > 0\}\Bigr] = \mathbb{E}\Bigl[\frac{V}{R} \Bigm| R > 0\Bigr]P(R > 0) = \text{pFDR}\cdot P(R > 0)$$
+
+        **The global null.** Every rejection is false, so $V = R$ and
+        $V/R = 1$ on $\{R > 0\}$. So $\text{pFDR} = 1$ whenever
+        $P(R > 0) > 0$.
+
+        **Meaning.** A procedure can guarantee $\text{pFDR} \le q < 1$ for all
+        configurations only by never rejecting under the global null, which
+        makes it useless when effects exist. For this reason pFDR is used as
+        an estimated quantity under a model with $\pi_0 < 1$, as in Storey's
+        approach, rather than as an error rate controlled over all
+        configurations. The ordinary FDR escapes the problem through the
+        factor $P(R > 0)$, which is small under the global null for a sensible
+        procedure.
+    - title: "Which facts about adaptive Benjamini-Hochberg hold"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [adaptive-bh, storey, null-proportion]
+      problem: |
+        Independent p-values, true-null ones $\text{Uniform}(0, 1)$, with
+        $m_0$ true nulls among $m$. Adaptive Benjamini-Hochberg runs the plain
+        procedure at level $q/\hat\pi_0$ for an estimate $\hat\pi_0$ of
+        $\pi_0 = m_0/m$. Select all that apply.
+      choices:
+        - 'If $\pi_0$ is known and $q/\pi_0 \le 1$, running plain Benjamini-Hochberg at $q/\pi_0$ gives false discovery rate exactly $q$.'
+        - "Storey's estimator $\\hat\\pi_0(\\lambda)$ is biased downwards, so adaptive Benjamini-Hochberg is anti-conservative."
+        - 'On a given data set, replacing $\hat\pi_0$ by a larger value can only shrink the rejection set.'
+        - 'On a given data set with $\hat\pi_0 < 1$, adaptive Benjamini-Hochberg rejects every hypothesis that plain Benjamini-Hochberg at $q$ rejects.'
+      correct: [A, C, D]
+      hint: "Use the exact form of the theorem, and the fact that the step-up rule is monotone in its thresholds."
+      answer: |
+        A, C, and D.
+      solution: |
+        **A is true.** Under independence with uniform nulls, plain
+        Benjamini-Hochberg at level $q'$ has $\text{FDR} = (m_0/m)q'$. With
+        $q' = q/\pi_0 = qm/m_0$, this is $q$. The condition $q' \le 1$ keeps
+        the thresholds meaningful.
+
+        **B is false.** For uniform nulls,
+        $\mathbb{E}[\hat\pi_0(\lambda)] \ge \pi_0$, because non-null p-values
+        above $\lambda$ can only add to the count. The bias is upward, the
+        conservative direction.
+
+        **C is true.** A larger $\hat\pi_0$ lowers every threshold
+        $kq/(m\hat\pi_0)$. If rank $k$ passes a lower threshold it passes a
+        higher one, so the largest passing rank can only fall.
+
+        **D is true.** With $\hat\pi_0 < 1$, every threshold is higher than
+        plain Benjamini-Hochberg's, so the largest passing rank is at least as
+        large, and the rejected set, an initial segment, contains plain
+        Benjamini-Hochberg's.
+
+        The oracle in A shows exactly what adaptation recovers: the unused
+        fraction $1 - \pi_0$ of the budget that plain Benjamini-Hochberg
+        leaves on the table.
+    - title: "How a too-narrow theoretical null inflates discoveries"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [empirical-null, two-groups-model, data-interpretation]
+      problem: |
+        A study computes $10\,000$ z-scores, all from true nulls. Because of
+        unmodelled correlation, each is in fact $N(0, 1.3^2)$, while the
+        analysis assumes $N(0, 1)$.
+
+        1. How many z-scores with $|z| > 3$ does the analysis expect, and how many actually occur on average? Give one decimal place.
+        2. Explain how an empirical null repairs this, and why it matters most in the tails.
+      hint: "Standardise 3 by the true standard deviation 1.3."
+      answer: |
+        The theoretical null predicts $2(1 - \Phi(3)) \times 10\,000 \approx 27.0$; the actual expectation is $2(1 - \Phi(3/1.3)) \times 10\,000 \approx 210.2$. An empirical null estimates the centre and spread from the bulk of the z-scores and uses them in place of $N(0, 1)$.
+      solution: |
+        **Part 1.** Under $N(0, 1)$,
+
+        $$10\,000 \times 2\bigl(1 - \Phi(3)\bigr) = 10\,000 \times 2 \times 0.0013499 = 27.0$$
+
+        Under the true $N(0, 1.3^2)$, standardise $3/1.3 = 2.3077$:
+
+        $$10\,000 \times 2\bigl(1 - \Phi(2.3077)\bigr) = 10\,000 \times 0.021016 = 210.2$$
+
+        About 183 of the $|z| > 3$ cases would look like discoveries that the
+        theoretical null cannot explain, and every one is null.
+
+        **Part 2.** Efron's empirical null fits $N(\delta, \sigma_0^2)$ to the
+        central part of the histogram of z-scores, where almost all cases are
+        null, and uses the fitted law as $f_0$. Here it would find
+        $\sigma_0 \approx 1.3$ and restore the expected count of about 210.
+
+        A 30% error in the spread multiplies the tail probability by nearly
+        eight at $|z| = 3$, and by more further out. Tail probabilities are
+        what every procedure in this chapter compares with its thresholds, so
+        the wrong null does its greatest damage exactly where decisions are
+        made.
+    - title: "The property of null knockoff statistics that the guarantee uses"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [knockoffs, exchangeability]
+      problem: |
+        In the knockoff filter, each variable gets a statistic
+        $W_j$, such as $|\hat\beta_j| - |\hat\beta_{\tilde\jmath}|$. Which
+        property of the null $W_j$ does the finite-sample false discovery
+        rate guarantee rest on?
+      choices:
+        - 'Each null $W_j$ is standard normal, which holds as $n$ grows.'
+        - 'Each null $|W_j|$ is smaller than every non-null $|W_j|$.'
+        - 'The null $W_j$ are independent of $y$.'
+        - 'The signs of the null $W_j$ are independent fair coin flips, independent of the magnitudes $|W_1|, \dots, |W_p|$ and of the non-null signs.'
+      correct: [D]
+      hint: "Ask what swapping a null variable with its knockoff does to its statistic."
+      answer: |
+        D. Swapping $X_j$ with $\tilde X_j$ flips the sign of $W_j$ and leaves the joint law unchanged for a null $j$, which makes the null signs fair coins given the magnitudes.
+      solution: |
+        **D is correct.** For a null variable, exchangeability means that
+        swapping $X_j$ and $\tilde X_j$ leaves the joint law of the data
+        unchanged, while it turns $W_j$ into $-W_j$. So, conditional on all
+        the magnitudes $|W_k|$ and the non-null signs, the null signs are
+        independent fair coins. Counting negatives below $-t$ then estimates
+        the number of null positives above $t$, which is what the ratio in
+        $\tau$ uses.
+
+        **A is wrong.** The guarantee is finite-sample and needs no
+        distributional limit for $W_j$.
+
+        **B is wrong.** Nothing orders the magnitudes. Null variables can
+        have large $|W_j|$; they are then equally likely to be positive or
+        negative.
+
+        **C is wrong.** $W_j$ is computed from a fit to $y$, so it depends on
+        $y$. The guarantee uses a symmetry of its sign, not independence.
+    - title: "Benjamini-Hochberg with valid but non-uniform null p-values"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [benjamini-hochberg, valid-p-value, discrete-test]
+      problem: |
+        Let $p_1, \dots, p_m$ be independent, and let each true-null p-value
+        be valid but not necessarily uniform: $P(p_i \le u) \le u$ for
+        $u \in [0, 1]$. For $i \in I_0$, let $R^{(i)}$ be the number of
+        Benjamini-Hochberg rejections at level $q$ when $p_i$ is replaced by
+        $0$. You may use the deterministic lemma
+
+        $$\{H_i \text{ rejected},\ R = k\} = \Bigl\{p_i \le \frac{kq}{m},\ R^{(i)} = k\Bigr\}, \qquad k = 1, \dots, m$$
+
+        Prove that $\text{FDR} \le (m_0/m)q$, and give an example in which
+        the inequality is strict.
+      hint: "Follow the uniform proof, and replace the one equality that used uniformity by the validity inequality."
+      answer: |
+        Independence splits $P(p_i \le kq/m, R^{(i)} = k)$ into a product, validity bounds the first factor by $kq/m$, and the $1/k$ cancels to leave $\sum_k (q/m)P(R^{(i)} = k) = q/m$. With $m = 1$ and a p-value that never falls below $0.5$, the rate is $0 < q$.
+      solution: |
+        **The expectation as a sum.** Write $V/\max(R, 1)$ over the true nulls
+        and the value of $R$:
+
+        $$\text{FDR} = \sum_{i \in I_0}\sum_{k=1}^{m}\frac1k P(H_i \text{ rejected}, R = k) = \sum_{i \in I_0}\sum_{k=1}^{m}\frac1k P\Bigl(p_i \le \frac{kq}{m},\ R^{(i)} = k\Bigr)$$
+
+        The second equality is the lemma, which holds on every outcome
+        whatever the p-values' laws.
+
+        **Independence and validity.** $R^{(i)}$ depends only on the other
+        p-values, so it is independent of $p_i$. So
+
+        $$P\Bigl(p_i \le \frac{kq}{m},\ R^{(i)} = k\Bigr) = P\Bigl(p_i \le \frac{kq}{m}\Bigr)P(R^{(i)} = k) \le \frac{kq}{m}P(R^{(i)} = k)$$
+
+        **Summing.**
+
+        $$\text{FDR} \le \sum_{i \in I_0}\frac{q}{m}\sum_{k=1}^{m}P(R^{(i)} = k) = \sum_{i \in I_0}\frac{q}{m} = \frac{m_0}{m}q$$
+
+        The inner sum is $1$ because $R^{(i)} \ge 1$ always.
+
+        **A strict example.** Take $m = m_0 = 1$, $q = 0.1$, and a true-null
+        p-value that is $0.5$ or $1$ with probability $1/2$ each. It is valid:
+        $P(p \le u)$ is $0$ for $u < 0.5$ and $1/2 \le u$ for
+        $0.5 \le u < 1$. The procedure rejects only if $p \le 0.1$, which never
+        happens, so $\text{FDR} = 0 < 0.1$.
+
+        Discrete tests, such as exact binomial or permutation tests with few
+        permutations, produce valid non-uniform p-values, and the theorem
+        covers them at the cost of some conservatism.
+    - title: "The lasso selection event for an orthonormal design"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [lasso, polyhedral-lemma, selective-inference]
+      problem: |
+        Let $y \sim N(\mu, \sigma^2 I_n)$ and let $X$ be $n \times p$ with
+        $X^\top X = I_p$ and columns $x_1, \dots, x_p$. Fix $\lambda > 0$.
+
+        1. Show that the lasso solution is $\hat\beta_j = \operatorname{sign}(u_j)\bigl(|u_j| - \lambda\bigr)_+$, where $u = X^\top y$.
+        2. Show that the event $\{\hat A = A, \hat s = s\}$ is a polyhedron $\{y : \Gamma y \le b\}$ (up to a null set), and write down $\Gamma$ and $b$.
+        3. For $j \in A$ with $s_j = +1$, show that conditional on the event, $u_j$ is $N(x_j^\top\mu, \sigma^2)$ truncated to $(\lambda, \infty)$. With $\sigma = 1$, $\lambda = 2$, and observed $u_j = 2.4$, find the selective p-value for $H_0: x_j^\top\mu = 0$ to three decimal places.
+      hint: "With an orthonormal design the objective separates into p one-dimensional problems in the coordinates of u."
+      answer: |
+        The objective separates into $\tfrac12\beta_j^2 - \beta_ju_j + \lambda|\beta_j|$, solved by soft-thresholding. The event is $\{s_ju_j > \lambda \text{ for } j \in A,\ |u_j| \le \lambda \text{ for } j \notin A\}$, linear in $y$. The $u_j$ are independent, so only $u_j$'s own constraint truncates it, and the selective p-value is $(1 - \Phi(2.4))/(1 - \Phi(2)) \approx 0.360$.
+      solution: |
+        **Part 1.** Expand, using $X^\top X = I_p$:
+
+        $$\tfrac12\lVert y - X\beta\rVert_2^2 + \lambda\lVert\beta\rVert_1 = \tfrac12\lVert y\rVert_2^2 + \sum_{j=1}^{p}\Bigl(\tfrac12\beta_j^2 - \beta_ju_j + \lambda|\beta_j|\Bigr)$$
+
+        Each term is minimised separately. For $\beta_j > 0$ the derivative
+        $\beta_j - u_j + \lambda$ vanishes at $u_j - \lambda$, which is
+        positive only if $u_j > \lambda$; the case $\beta_j < 0$ is
+        symmetric; otherwise the minimum is at $0$. This gives
+        $\hat\beta_j = \operatorname{sign}(u_j)(|u_j| - \lambda)_+$.
+
+        **Part 2.** So $j$ is active with sign $s_j$ exactly when
+        $s_ju_j > \lambda$, and inactive exactly when $|u_j| \le \lambda$.
+        Each condition is linear in $y$, since $u_j = x_j^\top y$. The event
+        is, up to the null set where some $|u_j| = \lambda$,
+
+        $$\{y : -s_jx_j^\top y \le -\lambda \ (j \in A),\ \ x_j^\top y \le \lambda \ \text{and} \ -x_j^\top y \le \lambda \ (j \notin A)\}$$
+
+        So $\Gamma$ stacks the rows $-s_jx_j^\top$ for $j \in A$ and the rows
+        $x_j^\top$ and $-x_j^\top$ for $j \notin A$, and $b$ has entry
+        $-\lambda$ for each active row and $\lambda$ for each inactive row.
+
+        **Part 3.** $u = X^\top y \sim N(X^\top\mu, \sigma^2X^\top X) = N(X^\top\mu, \sigma^2I_p)$,
+        so the $u_k$ are independent. The event is an intersection of
+        conditions each on a single $u_k$, and the only one on $u_j$ is
+        $u_j > \lambda$. So conditional on the event, $u_j$ is
+        $N(x_j^\top\mu, \sigma^2)$ truncated to $(\lambda, \infty)$, which is
+        what the general polyhedral lemma gives with $\eta = x_j$.
+
+        Under $H_0$ with $\sigma = 1$ and $\lambda = 2$,
+
+        $$p = \frac{1 - \Phi(2.4)}{1 - \Phi(2)} = \frac{0.0081975}{0.0227501} = 0.3603 \approx 0.360$$
+
+        The naive p-value, $1 - \Phi(2.4) = 0.0082$, ignores that $u_j$ was
+        seen only because it cleared $\lambda$. Conditioning on that fact
+        turns an apparent strong signal into weak evidence.
+    - title: "Estimating the null proportion from a p-value histogram"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [storey, null-proportion, data-interpretation]
+      problem: |
+        A screen of $m = 1000$ hypotheses gives p-values with the following
+        counts in bins of width $0.1$.
+
+        | Bin | 0–0.1 | 0.1–0.2 | 0.2–0.3 | 0.3–0.4 | 0.4–0.5 | 0.5–0.6 | 0.6–0.7 | 0.7–0.8 | 0.8–0.9 | 0.9–1 |
+        |---|---|---|---|---|---|---|---|---|---|---|
+        | Count | 262 | 96 | 84 | 78 | 83 | 79 | 80 | 82 | 76 | 80 |
+
+        1. Compute Storey's $\hat\pi_0$ at $\lambda = 0.5$ and at $\lambda = 0.8$.
+        2. Using $\hat\pi_0(0.5)$, estimate the false discovery rate of rejecting every $p \le 0.1$, and compare it with the estimate that assumes $\pi_0 = 1$.
+        3. Estimate how many non-null hypotheses have $p > 0.1$.
+      hint: "Under the null the histogram is flat, so the right-hand bins show the null height."
+      answer: |
+        $\hat\pi_0(0.5) = 397/500 = 0.794$ and $\hat\pi_0(0.8) = 156/200 = 0.78$. The estimated FDR at $t = 0.1$ is $0.794 \times 100/262 \approx 0.303$, against $100/262 \approx 0.382$ with $\pi_0 = 1$. About 23 non-nulls lie above $0.1$.
+      solution: |
+        **Part 1.** Above $0.5$ there are $79 + 80 + 82 + 76 + 80 = 397$
+        p-values, so
+
+        $$\hat\pi_0(0.5) = \frac{397}{1000 \times 0.5} = 0.794$$
+
+        Above $0.8$ there are $76 + 80 = 156$, so
+        $\hat\pi_0(0.8) = 156/(1000 \times 0.2) = 0.78$. The two agree
+        closely, which suggests few non-null p-values above $0.5$. The
+        estimate at $0.8$ uses fewer counts, so it is noisier.
+
+        **Part 2.** Rejecting $p \le 0.1$ gives $R = 262$. The expected number
+        of nulls below $0.1$ is $\hat\pi_0 m t = 0.794 \times 1000 \times 0.1 = 79.4$,
+        so
+
+        $$\widehat{\text{Fdr}}(0.1) = \frac{79.4}{262} = 0.303$$
+
+        Assuming $\pi_0 = 1$ gives $100/262 = 0.382$, the conservative figure
+        that plain Benjamini-Hochberg implicitly uses.
+
+        **Part 3.** The estimated number of non-nulls is
+        $1000(1 - 0.794) = 206$. Below $0.1$ there are about
+        $262 - 79.4 = 182.6$ of them, so about $206 - 182.6 = 23.4$ lie above
+        $0.1$, mostly in the $0.1$–$0.2$ bin, where the count $96$ sits above
+        the null height of about $79$.
+
+        Rejecting at $0.1$ here would make roughly three in ten discoveries
+        false, so a stricter threshold, or Benjamini-Hochberg at a stated
+        $q$, is the defensible report.
+    - title: "Which procedure keeps its guarantee under arbitrary dependence"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [arbitrary-dependence, benjamini-yekutieli, sidak]
+      problem: |
+        The p-values in a study may have any joint distribution, with valid
+        true-null p-values. Which one of the following procedures still
+        controls its stated error rate at the nominal level?
+      choices:
+        - 'Plain Benjamini-Hochberg, for the false discovery rate at $q$.'
+        - "Šidák's correction, for the family-wise error rate at $\\alpha$."
+        - 'Benjamini-Yekutieli, for the false discovery rate at $q$.'
+        - "Storey's adaptive Benjamini-Hochberg, for the false discovery rate at $q$."
+      correct: [C]
+      hint: "Ask which proof never needs to factor a joint probability."
+      answer: |
+        C. Benjamini-Yekutieli's harmonic factor pays for arbitrary dependence; the others rely on independence or positive dependence.
+      solution: |
+        **C holds.** The Benjamini-Yekutieli proof bounds each true null's
+        contribution by a function of its own p-value, so no dependence
+        assumption enters.
+
+        **A fails.** Plain Benjamini-Hochberg needs independence or PRDS.
+        With two negatively dependent true nulls its FDR can reach $3q/2$.
+
+        **B fails.** Šidák's identity $1 - (1 - \alpha^*)^m = \alpha$ is exact
+        under independence. With $p_2 = 1 - p_1$ and $m = 2$ its FWER is
+        $2(1 - \sqrt{0.95}) \approx 0.0506 > 0.05$.
+
+        **D fails.** Its guarantees are proved under independence, and the
+        estimate $\hat\pi_0$ can be badly off when the p-values are strongly
+        correlated.
+
+        Bonferroni and Holm, for the family-wise error rate, would also be
+        correct answers had they been listed.
+    - title: "The false discovery rate and the ratio of expectations can disagree"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [false-discovery-rate, marginal-fdr, counterexample]
+      problem: |
+        The marginal false discovery rate is
+        $\text{mFDR} = \mathbb{E}[V]/\mathbb{E}[R]$, while
+        $\text{FDR} = \mathbb{E}[V/\max(R, 1)]$. Here $V$ and $R$ are the
+        counts of false and total rejections of a procedure, possibly
+        randomised, on $m = 1000$ hypotheses.
+
+        1. With 999 true nulls and 1 false null, give a joint law of $(V, R)$ with $\text{FDR} \le 0.01$ and $\text{mFDR} > 0.9$.
+        2. With 1 true null and 999 false nulls, give a joint law of $(V, R)$ with $\text{FDR} = 0.5$ and $\text{mFDR} < 0.01$.
+        3. Say under what condition the two are close.
+      hint: "Put a small probability on a very large, mostly false rejection set, or a large probability on a single false rejection."
+      answer: |
+        With probability $0.01$ let $(V, R) = (999, 1000)$, and otherwise $(V, R) = (0, 1)$: $\text{FDR} = 0.00999$ and $\text{mFDR} = 9.99/10.99 \approx 0.909$. With probability $1/2$ each let $(V, R) = (1, 1)$ or $(0, 100)$: $\text{FDR} = 0.5$ and $\text{mFDR} = 0.5/50.5 \approx 0.0099$. They are close when $R$ is concentrated around a large mean.
+      solution: |
+        **Part 1.** Let $(V, R) = (999, 1000)$ with probability $0.01$, which
+        rejects everything, and $(0, 1)$ with probability $0.99$, which
+        rejects only the false null. Then $V/\max(R, 1)$ is $0.999$ or $0$,
+        so
+
+        $$\text{FDR} = 0.01 \times 0.999 = 0.00999, \qquad \text{mFDR} = \frac{0.01 \times 999}{0.01 \times 1000 + 0.99 \times 1} = \frac{9.99}{10.99} = 0.909$$
+
+        A rare, huge, almost entirely false rejection set dominates both
+        expectations in the ratio, yet contributes only its probability to
+        the FDR.
+
+        **Part 2.** Let $(V, R) = (1, 1)$ with probability $1/2$, rejecting
+        only the true null, and $(0, 100)$ with probability $1/2$, rejecting
+        100 of the false nulls. Then
+
+        $$\text{FDR} = \tfrac12 \times 1 + \tfrac12 \times 0 = 0.5, \qquad \text{mFDR} = \frac{0.5}{0.5 + 50} = \frac{0.5}{50.5} = 0.0099$$
+
+        Here the large, clean rejection set swamps the denominator of the
+        ratio, while the FDR counts the frequent single false rejection at
+        full weight.
+
+        **Part 3.** If $R$ concentrates, with $R/\mathbb{E}[R] \to 1$ in
+        probability and $\mathbb{E}[R] \to \infty$, then $V/R$ and
+        $V/\mathbb{E}[R]$ are close and the two rates agree in the limit. This
+        is the regime of large-scale screens with many rejections, where the
+        two rates agree to two or three decimals in practice. The laws in
+        Parts 1 and 2 are each produced by a randomised procedure that
+        chooses its rejection set with an independent coin, so the two rates
+        are genuinely different targets, not two names for one.
+school:
+  classwork:
+    - title: "Chance of at least one false alarm among eight warm-up tests"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [family-wise-error, bonferroni, expected-count]
+      problem: |
+        A sports teacher tests whether each of 8 warm-up routines is linked to
+        faster sprint times. Each test uses the 5% significance level. In
+        truth, none of the routines makes any difference, and the 8 tests are
+        independent of one another.
+
+        1. Find the chance that at least one test comes back significant.
+        2. Find the expected number of significant results.
+        3. Find the Bonferroni per-test level that keeps the chance of any false alarm at or below 5%.
+        4. Using that per-test level, find the chance of at least one false alarm.
+
+        Give probabilities to four decimal places.
+      answer: |
+        The chance of at least one false alarm is $1 - 0.95^8 \approx 0.3366$, and the expected number of significant results is $0.4$. Bonferroni uses $0.05/8 = 0.00625$, which brings the chance of any false alarm down to $1 - 0.99375^8 \approx 0.0489$.
+      solution: |
+        **Part 1.** A single test stays quiet with probability
+        $1 - 0.05 = 0.95$. The tests are independent, so all 8 stay quiet
+        with probability $0.95^8$. The complement rule gives
+
+        $$P(\text{at least one false alarm}) = 1 - 0.95^8 = 1 - 0.6634 = 0.3366$$
+
+        **Part 2.** Each test raises a false alarm with probability $0.05$,
+        and the count of false alarms is binomial with $n = 8$ and
+        $p = 0.05$. Its mean is $np = 8 \times 0.05 = 0.4$.
+
+        **Part 3.** Divide the overall level by the number of tests:
+
+        $$\alpha^* = \frac{0.05}{8} = 0.00625$$
+
+        **Part 4.** Each test at level $0.00625$ stays quiet with probability
+        $0.99375$, so
+
+        $$P(\text{at least one false alarm}) = 1 - 0.99375^8 = 1 - 0.9511 = 0.0489$$
+
+        This is a little under the 5% the fix promises. An average of $0.4$
+        false alarms sits alongside a one-in-three chance of at least one,
+        because the average counts how many, while the chance counts whether
+        any happen at all.
+    - title: "Number of false alarms in twelve tests as a binomial count"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [binomial, family-wise-error, expected-count]
+      problem: |
+        A nutrition club runs 12 independent tests, each at the 5% level, on
+        12 claims that are all false (every null hypothesis is true). Let $X$
+        be the number of tests that come back significant.
+
+        1. Name the distribution of $X$ and find its mean.
+        2. Find $P(X = 0)$, $P(X = 1)$, and $P(X \ge 2)$ to four decimal places.
+        3. The club reports "on average fewer than one false alarm, so any significant result is probably real". Say what is wrong with this.
+      answer: |
+        $X$ is binomial with $n = 12$ and $p = 0.05$, with mean $0.6$. $P(X = 0) \approx 0.5404$, $P(X = 1) \approx 0.3413$, and $P(X \ge 2) \approx 0.1184$, so a false alarm happens with probability about $0.46$.
+      solution: |
+        **Part 1.** Each test is a trial with two outcomes, significant or
+        not, and the chance of "significant" is $0.05$ on every trial. The
+        trials are independent, so $X \sim \text{Bin}(12, 0.05)$, with mean
+        $np = 12 \times 0.05 = 0.6$.
+
+        **Part 2.** Using $P(X = r) = \binom{12}{r}(0.05)^r(0.95)^{12-r}$:
+
+        $$P(X = 0) = 0.95^{12} = 0.5404$$
+
+        $$P(X = 1) = 12 \times 0.05 \times 0.95^{11} = 0.6 \times 0.5688 = 0.3413$$
+
+        $$P(X \ge 2) = 1 - 0.5404 - 0.3413 = 0.1184$$
+
+        (The last line uses the unrounded values; with the rounded ones you
+        get $0.1183$.)
+
+        **Part 3.** A mean of $0.6$ does not make a false alarm unlikely. The
+        chance of at least one false alarm is
+        $1 - P(X = 0) = 1 - 0.5404 = 0.4596$, close to a coin toss, and more
+        than one time in nine there are two or more. Here every claim is
+        false, so every significant result the club sees is a false alarm.
+
+        The mean and the chance of at least one are two different summaries
+        of the same binomial distribution, and only the second tells you how
+        often a search like this produces a spurious "finding".
+    - title: "Which subject results survive the Bonferroni fix"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [bonferroni, data-interpretation, adjusted-p-value]
+      problem: |
+        A school tests whether a revised timetable changed average marks in six
+        subjects. Each test gives a p-value, shown in the following table.
+
+        | Subject | Mathematics | Physics | Chemistry | Biology | English | Hindi |
+        |---|---|---|---|---|---|---|
+        | p-value | 0.002 | 0.009 | 0.015 | 0.040 | 0.210 | 0.630 |
+
+        1. At the usual 5% level with no correction, how many subjects show a significant change?
+        2. Find the Bonferroni per-test level for an overall level of 5%, and say which subjects survive it.
+        3. An equivalent way to apply Bonferroni multiplies each p-value by 6 (capping the result at 1) and compares it with $0.05$. Compute these adjusted values and check that they give the same decision.
+      answer: |
+        Four subjects are significant with no correction. The Bonferroni level is $0.05/6 \approx 0.00833$, and only Mathematics survives. The adjusted values are $0.012$, $0.054$, $0.090$, $0.240$, $1$, and $1$, and only the first is below $0.05$.
+      solution: |
+        **Part 1.** Compare each p-value with $0.05$. Mathematics ($0.002$),
+        Physics ($0.009$), Chemistry ($0.015$), and Biology ($0.040$) are all
+        below $0.05$, so four subjects look significant.
+
+        **Part 2.** With $m = 6$ tests,
+
+        $$\alpha^* = \frac{0.05}{6} = 0.00833$$
+
+        Only Mathematics, with $0.002 < 0.00833$, clears this bar. Physics
+        misses narrowly: $0.009 > 0.00833$.
+
+        **Part 3.** Multiply each p-value by 6:
+
+        | Subject | Mathematics | Physics | Chemistry | Biology | English | Hindi |
+        |---|---|---|---|---|---|---|
+        | $6 \times p$ | 0.012 | 0.054 | 0.090 | 0.240 | 1.26, so 1 | 3.78, so 1 |
+
+        Only Mathematics has an adjusted value below $0.05$. The two methods
+        always agree, because $p \le 0.05/6$ is the same statement as
+        $6p \le 0.05$.
+
+        The other three subjects are not shown to be unaffected. Their
+        evidence is not strong enough to survive a search across six
+        subjects, so the fair report names Mathematics as the finding and the
+        rest as leads to check with fresh data.
+  homework:
+    - title: "Chance of a false alarm among fifteen tests at the 1% level"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [family-wise-error]
+      problem: |
+        A company runs 15 independent tests, each at the 1% significance
+        level, and every null hypothesis is true. Find the chance that at
+        least one test comes back significant. Give your answer to three
+        decimal places.
+      numeric:
+        value: 0.140
+        tolerance: 0.0005
+      hint: "Find the chance that all fifteen tests stay quiet, then use the complement rule."
+      answer: |
+        $1 - 0.99^{15} \approx 0.140$.
+      solution: |
+        A single test at the 1% level stays quiet with probability $0.99$.
+        The tests are independent, so all 15 stay quiet with probability
+
+        $$0.99^{15} = 0.8601$$
+
+        The chance of at least one false alarm is the complement:
+
+        $$1 - 0.8601 = 0.1399 \approx 0.140$$
+
+        A stricter per-test level slows the growth but does not stop it: even
+        at 1% per test, fifteen tests carry a 14% chance of a spurious
+        result. Adding the chances instead, $15 \times 0.01 = 0.15$, gives an
+        upper bound, not the exact value, because it counts the outcomes with
+        two or more false alarms more than once.
+    - title: "Bonferroni level for 25 tests at an overall 10% level"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [bonferroni]
+      problem: |
+        A survey team will run 25 tests and wants the chance of any false
+        alarm across all 25 to be at most 10%. Which per-test significance
+        level does the Bonferroni fix give?
+      choices:
+        - '$0.04$'
+        - '$0.002$'
+        - '$0.004$'
+        - '$0.10$'
+      correct: [C]
+      hint: "Divide the overall level the team chose, not the usual 5%, by the number of tests."
+      answer: |
+        C. The per-test level is $0.10/25 = 0.004$.
+      solution: |
+        The Bonferroni fix divides the overall level by the number of tests:
+
+        $$\alpha^* = \frac{\alpha}{m} = \frac{0.10}{25} = 0.004$$
+
+        Each distractor comes from a common slip.
+
+        - $0.04$ misplaces the decimal point: $0.10/25$ is $0.004$, not $0.04$.
+        - $0.002$ divides the usual $0.05$ by 25, ignoring the 10% the team asked for.
+        - $0.10$ applies no correction, so the overall chance of a false alarm could reach $1 - 0.9^{25} \approx 0.93$ for independent tests.
+
+        With $0.004$ per test, the chance of any false alarm is at most
+        $25 \times 0.004 = 0.10$.
+    - title: "Find the error in the claim that one test in twenty is the fluke"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [expected-count, binomial, interpretation]
+      problem: |
+        A student runs 20 independent tests at the 5% level and finds 3
+        significant results. She argues: "At 5%, exactly one test in twenty
+        is a fluke. I have three significant results, so two of them are
+        real." Explain what is wrong with this argument. Support your answer
+        with the chance of 3 or more significant results when every null
+        hypothesis is true, to four decimal places.
+      hint: "The number of false alarms among 20 true nulls is binomial, so find the chance of 0, 1, and 2 first."
+      answer: |
+        "One in twenty" is the average number of false alarms, not an exact count. With all 20 nulls true, $P(X \ge 3) \approx 0.0755$, so three significant results can arise from chance alone, and nothing says which, if any, are real.
+      solution: |
+        **What 5% promises.** Each true null has a 5% chance of a false alarm.
+        With 20 true nulls, the number of false alarms $X$ is
+        $\text{Bin}(20, 0.05)$. Its mean is $20 \times 0.05 = 1$, but $X$
+        varies from one study to the next.
+
+        **The chance of 3 or more.**
+
+        $$P(X = 0) = 0.95^{20} = 0.358486$$
+
+        $$P(X = 1) = 20 \times 0.05 \times 0.95^{19} = 0.377354$$
+
+        $$P(X = 2) = \binom{20}{2}(0.05)^2(0.95)^{18} = 190 \times 0.0025 \times 0.397214 = 0.188677$$
+
+        $$P(X \ge 3) = 1 - P(X = 0) - P(X = 1) - P(X = 2) = 0.075483 \approx 0.0755$$
+
+        Keep six decimals in the three terms: rounding each to four
+        decimals first makes the subtraction come out at $0.0754$.
+
+        **The errors.**
+
+        1. "Exactly one" confuses the mean with a certainty. About $7.5\%$ of the time, three or more false alarms appear with nothing real at all.
+        2. Even if some effects are real, the argument cannot say which two. Every significant result looks the same from the outside.
+        3. To decide which results to trust, the student needs a correction such as Bonferroni, which here uses $0.05/20 = 0.0025$ per test.
+
+        Three hits out of twenty is mildly more than chance usually gives,
+        which is a reason to test again with fresh data, not a proof that two
+        effects are real.
+    - title: "Fewest tests before the chance of a false alarm passes one quarter"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [family-wise-error]
+      problem: |
+        You run $m$ independent tests at the 5% level, and every null
+        hypothesis is true. Find the smallest whole number $m$ for which the
+        chance of at least one false alarm is greater than $0.25$. Enter $m$.
+      numeric:
+        value: 6
+        tolerance: 0
+      hint: "You need 0.95 to the power m to fall below 0.75; try m = 5 and m = 6."
+      answer: |
+        $m = 6$, since $1 - 0.95^5 \approx 0.226$ and $1 - 0.95^6 \approx 0.265$.
+      solution: |
+        The chance of at least one false alarm is $1 - 0.95^m$. It is greater
+        than $0.25$ exactly when $0.95^m < 0.75$.
+
+        Try whole numbers:
+
+        | $m$ | 4 | 5 | 6 |
+        |---|---|---|---|
+        | $0.95^m$ | 0.8145 | 0.7738 | 0.7351 |
+        | $1 - 0.95^m$ | 0.1855 | 0.2262 | 0.2649 |
+
+        The value first passes $0.25$ at $m = 6$. With logarithms,
+        $m > \log 0.75/\log 0.95 = 5.61$, which gives the same answer.
+
+        A common slip is to solve $0.05m > 0.25$, which gives $m = 6$ too but
+        only by luck: adding the chances overstates the true value, and for
+        larger targets the two methods part ways. For a target of $0.5$,
+        adding gives $m = 11$, while the true answer is $m = 14$.
+    - title: "Fraction of announced discoveries that are false"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [false-discoveries, conditional-probability, tree-diagram]
+      problem: |
+        A laboratory screens 500 compounds for an effect on a fungus. In
+        truth, 450 do nothing and 50 work. Each test uses the 5% level. When
+        a compound works, its test comes back significant with probability
+        $0.6$.
+
+        1. Find the expected number of significant results that are false alarms, and the expected number that are true finds.
+        2. A compound picked at random from the significant ones: find the probability that it does nothing, as a fraction and to three decimal places.
+        3. Explain why this is not 5%.
+      hint: "Draw a tree with 'works' and 'does nothing' as the first branches and 'significant' as the second."
+      answer: |
+        Expect $22.5$ false alarms and $30$ true finds. A randomly chosen significant compound does nothing with probability $22.5/52.5 = 3/7 \approx 0.429$.
+      solution: |
+        **Part 1.** Of the 450 compounds that do nothing, each comes back
+        significant with probability $0.05$, so the expected number of false
+        alarms is $450 \times 0.05 = 22.5$. Of the 50 that work, the expected
+        number of true finds is $50 \times 0.6 = 30$.
+
+        **Part 2.** The expected number of significant results is
+        $22.5 + 30 = 52.5$. By Bayes' theorem, with $N$ for "does nothing"
+        and $S$ for "significant",
+
+        $$P(N \mid S) = \frac{P(N)P(S \mid N)}{P(N)P(S \mid N) + P(W)P(S \mid W)} = \frac{0.9 \times 0.05}{0.9 \times 0.05 + 0.1 \times 0.6} = \frac{0.045}{0.105} = \frac{3}{7}$$
+
+        which is $0.429$ to three decimal places, the same as $22.5/52.5$.
+
+        **Part 3.** The 5% is $P(S \mid N)$: the chance that a useless
+        compound looks significant. The question asks for $P(N \mid S)$, the
+        reverse conditional probability. It depends also on how many
+        compounds work to begin with and how often a working one is detected.
+        With nine useless compounds for every working one, more than two in
+        five announced discoveries are false, even though every test kept its
+        own 5% promise.
+  practice:
+    - title: "Chance of at least one false alarm in three tests"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [family-wise-error, complement-rule]
+      problem: |
+        Three independent tests are each run at the 5% level, and all three
+        null hypotheses are true. What is the chance that at least one test
+        comes back significant, to three decimal places?
+      choices:
+        - '$0.143$'
+        - '$0.150$'
+        - '$0.857$'
+        - '$0.000125$'
+      correct: [A]
+      hint: "Find the chance that none of the three tests is significant first."
+      answer: |
+        A. $1 - 0.95^3 = 1 - 0.857375 = 0.142625 \approx 0.143$.
+      solution: |
+        All three tests stay quiet with probability
+        $0.95 \times 0.95 \times 0.95 = 0.857375$, so
+
+        $$P(\text{at least one}) = 1 - 0.857375 = 0.142625 \approx 0.143$$
+
+        The distractors come from three slips.
+
+        - $0.150$ adds the chances, $3 \times 0.05$, which counts the outcomes with two or three false alarms more than once.
+        - $0.857$ is the chance of no false alarm, forgetting to take the complement.
+        - $0.000125 = 0.05^3$ is the chance that all three are false alarms.
+    - title: "Bonferroni threshold for forty tests"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [bonferroni]
+      problem: |
+        A study runs 40 tests and wants the chance of any false alarm across
+        all of them to be at most 5%. Find the per-test significance level
+        given by the Bonferroni fix, to five decimal places.
+      numeric:
+        value: 0.00125
+        tolerance: 0.000005
+      hint: "Divide the overall level by the number of tests."
+      answer: |
+        $0.05/40 = 0.00125$.
+      solution: |
+        The Bonferroni fix tests each hypothesis at
+
+        $$\alpha^* = \frac{\alpha}{m} = \frac{0.05}{40} = 0.00125$$
+
+        A result counts as significant only when its p-value is at or below
+        $0.00125$. The chance of any false alarm is then at most
+        $40 \times 0.00125 = 0.05$, whatever the relationship between the 40
+        tests. A p-value of $0.004$, which looks convincing on its own, does
+        not survive this search.
+    - title: "Expected number of false alarms in sixty tests"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [expected-count, binomial]
+      problem: |
+        A marketing team runs 60 independent tests of slogans, each at the
+        5% level, and none of the slogans has any real effect. Find the
+        expected number of tests that come back significant.
+      numeric:
+        value: 3
+        tolerance: 0
+      hint: "The count of false alarms is binomial, and a binomial mean is n times p."
+      answer: |
+        $60 \times 0.05 = 3$.
+      solution: |
+        Each of the 60 tests is significant with probability $0.05$, so the
+        number of significant results is binomial with $n = 60$ and
+        $p = 0.05$. Its mean is
+
+        $$np = 60 \times 0.05 = 3$$
+
+        This holds whether or not the tests are independent, because an
+        expected count is a sum of expected values, and each test contributes
+        $0.05$. The team should expect about three "winning" slogans from
+        pure chance, so a report of two or three significant slogans is no
+        evidence that any slogan works.
+    - title: "Chance of exactly one false alarm in two tests"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [family-wise-error, binomial]
+      problem: |
+        Two independent tests are each run at the 5% level, and both null
+        hypotheses are true. What is the probability that exactly one of the
+        two comes back significant?
+      choices:
+        - '$0.0975$'
+        - '$0.0950$'
+        - '$0.1000$'
+        - '$0.0025$'
+      correct: [B]
+      hint: "Exactly one can happen in two ways: the first test only, or the second test only."
+      answer: |
+        B. $2 \times 0.05 \times 0.95 = 0.095$.
+      solution: |
+        Exactly one false alarm happens when the first test is significant
+        and the second is not, or the other way round. These two outcomes
+        cannot happen together, so add them:
+
+        $$P(\text{exactly one}) = 0.05 \times 0.95 + 0.95 \times 0.05 = 0.095$$
+
+        The distractors answer different questions.
+
+        - $0.0975 = 1 - 0.95^2$ is the chance of at least one, which also includes both.
+        - $0.1000 = 0.05 + 0.05$ adds the two chances and double-counts "both".
+        - $0.0025 = 0.05^2$ is the chance of both.
+
+        Check: $0.095 + 0.0025 = 0.0975$, so "exactly one" and "both"
+        together make up "at least one".
+    - title: "Chance of exactly two false alarms in ten tests"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [binomial, expected-count]
+      problem: |
+        Ten independent tests are each run at the 5% level, and every null
+        hypothesis is true. Find the probability that exactly two tests come
+        back significant. Give your answer to three decimal places.
+      numeric:
+        value: 0.075
+        tolerance: 0.0005
+      hint: "Use the binomial formula with n = 10, p = 0.05, and r = 2."
+      answer: |
+        $\binom{10}{2}(0.05)^2(0.95)^8 \approx 0.075$.
+      solution: |
+        The number of false alarms is $X \sim \text{Bin}(10, 0.05)$, so
+
+        $$P(X = 2) = \binom{10}{2}(0.05)^2(0.95)^8 = 45 \times 0.0025 \times 0.6634 = 0.0746$$
+
+        which is $0.075$ to three decimal places.
+
+        So in about one search in thirteen, two of ten useless treatments look
+        significant together. Two "findings" are not by themselves evidence
+        that something is real.
+    - title: "Survivors of the Bonferroni fix in a coaching study"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [bonferroni, data-interpretation, family-wise-error]
+      problem: |
+        A coaching centre tests whether extra classes raise marks in five
+        subjects. The p-values are in the following table.
+
+        | Subject | Mathematics | Science | English | History | Art |
+        |---|---|---|---|---|---|
+        | p-value | 0.003 | 0.012 | 0.028 | 0.190 | 0.450 |
+
+        1. How many subjects are significant at 5% with no correction?
+        2. If extra classes did nothing in any subject and the tests were independent, what is the chance of at least one significant result at 5%? Give three decimal places.
+        3. Which subjects survive the Bonferroni fix at an overall 5% level?
+      hint: "With five tests, Bonferroni compares each p-value with 0.05 divided by 5."
+      answer: |
+        Three subjects are significant uncorrected. With no real effects, the chance of at least one significant result is $1 - 0.95^5 \approx 0.226$. Only Mathematics survives the Bonferroni level $0.01$.
+      solution: |
+        **Part 1.** Mathematics ($0.003$), Science ($0.012$), and English
+        ($0.028$) are below $0.05$, so three subjects look significant.
+
+        **Part 2.** All five tests stay quiet with probability
+        $0.95^5 = 0.7738$, so
+
+        $$P(\text{at least one}) = 1 - 0.7738 = 0.2262 \approx 0.226$$
+
+        **Part 3.** The Bonferroni level is $0.05/5 = 0.01$. Only Mathematics,
+        with $0.003 \le 0.01$, survives. Science misses narrowly at $0.012$.
+
+        The centre can advertise the Mathematics result. The Science and
+        English results are worth a second study, but a one-in-four chance of
+        a spurious hit from five subjects means they are not findings yet.
+    - title: "What the Bonferroni fix does to each test"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [bonferroni, interpretation]
+      problem: |
+        A researcher applies the Bonferroni fix to $m$ tests at an overall
+        level $\alpha$. Which one of the following statements is correct?
+      choices:
+        - 'Each p-value is divided by $m$ before it is compared with $\alpha$.'
+        - 'The fix works only when the $m$ tests are independent of one another.'
+        - 'The fix guarantees that at least one real effect will be found.'
+        - 'Each test is judged against the stricter threshold $\alpha/m$.'
+      correct: [D]
+      hint: "Ask whether the fix makes a test easier or harder to pass."
+      answer: |
+        D. Bonferroni judges each p-value against $\alpha/m$, which is the same as multiplying the p-value by $m$ and comparing it with $\alpha$.
+      solution: |
+        **D is correct.** The fix replaces the threshold $\alpha$ by
+        $\alpha/m$ for every test.
+
+        **A is wrong.** Dividing a p-value by $m$ makes it smaller, so the
+        test gets easier to pass, the opposite of the fix. The equivalent form
+        multiplies the p-value by $m$.
+
+        **B is wrong.** The guarantee comes from the addition rule: the
+        chance that at least one of several events happens is at most the sum
+        of their chances. That rule holds for any events, so the fix works
+        whether or not the tests are related. What does need independence is
+        the exact formula $1 - (1 - \alpha)^m$.
+
+        **C is wrong.** The fix controls false alarms. It makes real effects
+        harder to detect, never guaranteed.
+    - title: "Find the error in a green-button result"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [interpretation, family-wise-error, bonferroni]
+      problem: |
+        A website tests 20 button colours, one test per colour at the 5%
+        level, to see whether any colour changes how often visitors click.
+        Green gives a p-value of $0.04$. The manager announces: "Green raises
+        clicks, and we are 96% sure of it." Give two things wrong with this
+        announcement.
+      hint: "Think about what a p-value measures, and how many colours were tried."
+      answer: |
+        A p-value of $0.04$ is not a 4% chance that the finding is false, so "96% sure" is a misreading. And with 20 colours tested, $0.04$ does not clear the Bonferroni level $0.05/20 = 0.0025$.
+      solution: |
+        **Error 1: the meaning of the p-value.** A p-value of $0.04$ says
+        that, if green made no difference, a result at least this extreme
+        would turn up 4% of the time. It is computed assuming "no effect".
+        It is not the chance that "no effect" is true, so $1 - 0.04 = 0.96$
+        is not a measure of certainty.
+
+        **Error 2: twenty tries.** With 20 colours and no real effect
+        anywhere, the chance that at least one colour looks significant is
+        $1 - 0.95^{20} = 1 - 0.358 = 0.642$ for independent tests. A single
+        $0.04$ among twenty is what chance produces most of the time. Under
+        the Bonferroni fix, green would need $p \le 0.0025$.
+
+        The fair report is that no colour showed an effect once the search
+        is taken into account, and that green is worth testing again on its
+        own.
+    - title: "Exact overall error of thirty tests at the 0.1% level"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [family-wise-error, bonferroni]
+      problem: |
+        Thirty independent tests are each run at the $0.1\%$ level
+        ($\alpha^* = 0.001$), and every null hypothesis is true. Find the
+        chance that at least one test comes back significant, to four
+        decimal places.
+      numeric:
+        value: 0.0296
+        tolerance: 0.00005
+      hint: "Use 1 minus 0.999 to the power 30."
+      answer: |
+        $1 - 0.999^{30} \approx 0.0296$, a little below the Bonferroni bound $30 \times 0.001 = 0.03$.
+      solution: |
+        Each test stays quiet with probability $0.999$, so
+
+        $$P(\text{at least one}) = 1 - 0.999^{30} = 1 - 0.97043 = 0.02957 \approx 0.0296$$
+
+        The Bonferroni bound, which adds the chances, gives
+        $30 \times 0.001 = 0.03$. The exact value is slightly smaller, because
+        adding counts the rare outcomes with two or more false alarms more
+        than once. When each per-test level is small, the two numbers are
+        close, which is why the Bonferroni fix gives away very little for
+        independent tests.
+    - title: "Two tests of the same question on the same data"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [family-wise-error, dependence, bonferroni]
+      problem: |
+        A student runs the same 5% test twice, on the same data, and reports
+        a finding if either run is significant. She says the chance of a
+        false alarm is $1 - 0.95^2 = 0.0975$.
+
+        1. Find the true chance of a false alarm when the null hypothesis is true.
+        2. Explain which assumption of the formula $1 - (1 - \alpha)^m$ fails.
+        3. For any two tests at the 5% level, however they are related, show that the chance of at least one false alarm lies between $0.05$ and $0.10$.
+      hint: "The two runs give identical results, so the event 'either is significant' is the same as 'the first is significant'."
+      answer: |
+        The runs always agree, so the chance is $0.05$, not $0.0975$. The formula assumes independent tests. For any two tests, $P(A) \le P(A \cup B) \le P(A) + P(B)$, which gives the range $0.05$ to $0.10$.
+      solution: |
+        **Part 1.** Let $A$ and $B$ be the events that the first and second
+        runs are significant. The runs use the same data and the same test,
+        so they always agree, and $A = B$. Then
+        $P(A \cup B) = P(A) = 0.05$.
+
+        **Part 2.** The formula multiplies $0.95 \times 0.95$ for "both stay
+        quiet", which is the multiplication rule for independent events. Here
+        $P(\text{both quiet}) = 0.95$, not $0.9025$, because the second run
+        gives luck no second chance.
+
+        **Part 3.** The event $A \cup B$ contains $A$, so
+        $P(A \cup B) \ge P(A) = 0.05$. The addition theorem gives
+
+        $$P(A \cup B) = P(A) + P(B) - P(A \cap B) \le 0.05 + 0.05 = 0.10$$
+
+        The lower end is reached when the tests always agree, as here. The
+        upper end is reached when the two rejection events never happen
+        together.
+
+        The Bonferroni bound $0.10$ is safe in every case, and the exact
+        formula $0.0975$ is right only for independent tests. Rerunning a test
+        on the same data is not a second test, so it adds neither evidence
+        nor risk; testing different analyses of the same data sits
+        somewhere between the two ends.
+    - title: "Which facts hold for ten independent tests of true nulls"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [family-wise-error, expected-count, bonferroni]
+      problem: |
+        Ten independent tests are each run at the 5% level, and all ten null
+        hypotheses are true. Select all that apply.
+      choices:
+        - 'The chance of at least one significant result is $0.5$.'
+        - 'The expected number of significant results is $0.5$.'
+        - 'The chance that no test is significant is $0.95^{10} \approx 0.599$.'
+        - 'At a per-test level of $0.005$, the chance of at least one significant result is at most $0.05$.'
+      correct: [B, C, D]
+      hint: "Keep the expected count and the chance of at least one apart."
+      answer: |
+        B, C, and D.
+      solution: |
+        **A is false.** The chance of at least one is
+        $1 - 0.95^{10} = 1 - 0.599 = 0.401$, not $0.5$. Multiplying $10$ by
+        $0.05$ gives the expected count, not this chance.
+
+        **B is true.** The count is $\text{Bin}(10, 0.05)$, with mean
+        $10 \times 0.05 = 0.5$.
+
+        **C is true.** All ten stay quiet with probability
+        $0.95^{10} = 0.5987 \approx 0.599$.
+
+        **D is true.** This is the Bonferroni level $0.05/10$. The chance of
+        at least one is at most $10 \times 0.005 = 0.05$; for independent
+        tests it is $1 - 0.995^{10} \approx 0.0489$.
+    - title: "Tests you can run at the 1% level before a false alarm is likely"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [family-wise-error, logarithms]
+      problem: |
+        Every test in a long series is run at the 1% level, the tests are
+        independent, and every null hypothesis is true. Find the smallest
+        number of tests $m$ for which the chance of at least one false alarm
+        exceeds $0.5$. Enter $m$.
+      numeric:
+        value: 69
+        tolerance: 0
+      hint: "Solve 0.99 to the power m less than 0.5 with logarithms, remembering that log 0.99 is negative."
+      answer: |
+        $m = 69$, since $1 - 0.99^{68} \approx 0.4951$ and $1 - 0.99^{69} \approx 0.5002$.
+      solution: |
+        The chance of at least one false alarm exceeds $0.5$ when
+        $0.99^m < 0.5$. Take logarithms. Since $\log 0.99 < 0$, dividing by
+        it reverses the inequality:
+
+        $$m > \frac{\log 0.5}{\log 0.99} = \frac{-0.30103}{-0.0043648} = 68.97$$
+
+        So the smallest whole number is $m = 69$. Check both neighbours:
+
+        $$1 - 0.99^{68} = 0.4951, \qquad 1 - 0.99^{69} = 0.5002$$
+
+        The margin at $m = 69$ is tiny, so the check matters. A
+        student who uses the sum $0.01m > 0.5$ gets $m = 51$, far too small,
+        because the sum overstates the chance.
+    - title: "Four ways to analyse one question"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [forking-paths, family-wise-error, bonferroni]
+      problem: |
+        A student compares two teaching methods using one set of test scores.
+        She tries four analyses: comparing means, comparing medians, and each
+        of these again after removing the lowest score in each group. She
+        reports the analysis with the smallest p-value, which is $0.03$.
+
+        1. Explain why this is a form of multiple testing.
+        2. If the four analyses behaved like independent tests, what would be the chance of at least one p-value below $0.05$ when the methods are equally good? Give four decimal places.
+        3. The four analyses use the same data, so they are not independent. Give the smallest and largest values the true chance could take.
+        4. What should she have done instead?
+      hint: "For part 3, use the same bounds as for any events: at least the largest single chance, at most the sum."
+      answer: |
+        Each analysis is another chance for luck to cross $0.05$. For independent analyses the chance is $1 - 0.95^4 \approx 0.1855$. In general it lies between $0.05$ and $0.20$. She should have chosen one analysis before looking at the data.
+      solution: |
+        **Part 1.** Each of the four analyses tests the same "no difference"
+        claim. Reporting the best of four gives chance four tries at
+        producing a small p-value, the same failure as testing four separate
+        snacks and reporting the winner.
+
+        **Part 2.** For independent analyses,
+
+        $$1 - 0.95^4 = 1 - 0.814506 = 0.185494 \approx 0.1855$$
+
+        **Part 3.** Let $A_1, \dots, A_4$ be the events that each analysis
+        gives $p < 0.05$, each with chance $0.05$. The union contains each
+        event, so its chance is at least $0.05$; this lower end holds when
+        the analyses always agree. The addition rule bounds it by
+        $4 \times 0.05 = 0.20$. Analyses of the same data usually agree
+        often, so the true value typically falls between $0.05$ and
+        $0.1855$, but only the range $0.05$ to $0.20$ is guaranteed.
+
+        **Part 4.** She should have fixed one analysis before seeing the
+        scores and reported that one, whatever its p-value. If she wants to
+        report all four, she can apply Bonferroni, $0.05/4 = 0.0125$, and
+        $0.03$ does not survive.
+    - title: "How many results survive among four p-values"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [bonferroni]
+      problem: |
+        Four tests give p-values $0.010$, $0.013$, $0.030$, and $0.049$. How
+        many of them are significant after the Bonferroni fix at an overall
+        level of 5%?
+      choices:
+        - '$4$'
+        - '$1$'
+        - '$2$'
+        - '$0$'
+      correct: [B]
+      hint: "The corrected threshold is 0.05 divided by 4."
+      answer: |
+        B. The threshold is $0.05/4 = 0.0125$, and only $0.010$ is below it.
+      solution: |
+        The Bonferroni threshold is
+
+        $$\frac{0.05}{4} = 0.0125$$
+
+        Compare each p-value: $0.010 \le 0.0125$ survives; $0.013 > 0.0125$
+        does not, and neither do $0.030$ and $0.049$. So one result survives.
+
+        Choice A counts the p-values below $0.05$ with no correction. Choice
+        C comes from reading $0.013$ as below $0.0125$, a comparison worth
+        checking digit by digit. Choice D comes from dividing by a larger
+        number than the four tests actually run.
+    - title: "False discoveries among two thousand genes"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [false-discoveries, conditional-probability, tree-diagram]
+      problem: |
+        A scan tests 2000 genes for a link to a disease. In truth, 1900 genes
+        have no link and 100 do.
+
+        1. Each test uses the 1% level, and a linked gene is detected with probability $0.7$. Find the expected number of false alarms, the expected number of true finds, and the fraction of significant genes that are false alarms, to three decimal places.
+        2. Repeat with the 5% level, at which a linked gene is detected with probability $0.9$.
+        3. Which level would you choose if the significant genes go on to an expensive follow-up study, and why?
+      hint: "Multiply the number of genes in each group by its chance of coming back significant."
+      answer: |
+        At 1%: 19 false alarms and 70 true finds, so $19/89 \approx 0.213$ of the significant genes are false. At 5%: 95 false alarms and 90 true finds, so $95/185 \approx 0.514$ are false. The 1% level suits an expensive follow-up.
+      solution: |
+        **Part 1.** False alarms: $1900 \times 0.01 = 19$. True finds:
+        $100 \times 0.7 = 70$. The fraction of significant genes that are
+        false is
+
+        $$\frac{19}{19 + 70} = \frac{19}{89} = 0.2135 \approx 0.213$$
+
+        **Part 2.** False alarms: $1900 \times 0.05 = 95$. True finds:
+        $100 \times 0.9 = 90$. The fraction is
+
+        $$\frac{95}{95 + 90} = \frac{95}{185} = 0.5135 \approx 0.514$$
+
+        **Part 3.** The 5% level finds 20 more linked genes on average, but
+        more than half its list is false, so most of the follow-up money
+        would chase noise. The 1% level misses 30 linked genes on average,
+        yet four in five of its hits are real. For an expensive follow-up,
+        the 1% level is the better buy.
+
+        The fraction of false discoveries depends on the level, on the
+        detection rate, and on how many genes are linked at all. None of
+        these alone fixes it, which is why a 5% level can leave half a list
+        false.
+    - title: "Exact overall error of the Bonferroni fix at a 10% target"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [bonferroni, family-wise-error]
+      problem: |
+        Five independent tests are run with the Bonferroni fix at an overall
+        level of 10%, and all five null hypotheses are true. Find the exact
+        chance of at least one false alarm, to four decimal places.
+      numeric:
+        value: 0.0961
+        tolerance: 0.00005
+      hint: "The per-test level is 0.10 divided by 5."
+      answer: |
+        Each test runs at $0.02$, and $1 - 0.98^5 \approx 0.0961$.
+      solution: |
+        The Bonferroni level is $0.10/5 = 0.02$. Each test stays quiet with
+        probability $0.98$, so
+
+        $$P(\text{at least one}) = 1 - 0.98^5 = 1 - 0.90392 = 0.09608 \approx 0.0961$$
+
+        This sits below the 10% target, as the fix promises. The gap is
+        larger than in a 5% example with the same number of tests, because
+        the double counting that makes the sum too big grows with the size
+        of each per-test chance.
+    - title: "Twelve significant results out of two hundred"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [expected-count, binomial, data-interpretation]
+      problem: |
+        A health website tests 200 home remedies against the common cold,
+        each at the 5% level, and reports that 12 remedies "work". The tests
+        are independent.
+
+        1. How many significant results would you expect if no remedy worked?
+        2. Using software or a binomial table, the chance of 12 or more significant results when no remedy works is about $0.30$. What does this tell you about the website's claim?
+        3. What per-test level would Bonferroni use?
+      hint: "Compare the 12 reported remedies with what chance alone produces."
+      answer: |
+        With no working remedy, expect $200 \times 0.05 = 10$ significant results. Twelve or more happen about 30% of the time by chance, so the report gives no real evidence that any remedy works. Bonferroni would use $0.05/200 = 0.00025$.
+      solution: |
+        **Part 1.** The count of significant results is
+        $\text{Bin}(200, 0.05)$ when no remedy works, with mean
+        $200 \times 0.05 = 10$.
+
+        **Part 2.** A binomial calculation gives $P(X \ge 12) \approx 0.300$.
+        So nearly a third of all searches like this, with nothing real to
+        find, report 12 or more "working" remedies. The website's list is
+        about what pure chance produces. Some remedies on it may work, but
+        the count gives no sign of it.
+
+        **Part 3.** The Bonferroni level is
+
+        $$\frac{0.05}{200} = 0.00025$$
+
+        A remedy would need a p-value at or below $0.00025$ before the website
+        could call it a finding.
+    - title: "Stop at the first significant result"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [family-wise-error, stopping-rule, expected-count]
+      problem: |
+        A researcher tests one idea after another, each at the 5% level, and
+        stops as soon as a test is significant or after 10 tests, whichever
+        comes first. Every idea is in fact useless, and the tests are
+        independent. What is the expected number of tests she runs, to one
+        decimal place?
+      choices:
+        - '$8.0$'
+        - '$10.0$'
+        - '$20.0$'
+        - '$0.4$'
+      correct: [A]
+      hint: "She runs a k-th test exactly when the first k minus 1 tests were all quiet."
+      answer: |
+        A. The expected number is $1 + 0.95 + 0.95^2 + \dots + 0.95^9 = (1 - 0.95^{10})/0.05 \approx 8.0$.
+      solution: |
+        Let $T$ be the number of tests run. She runs test $k$ exactly when the
+        first $k - 1$ tests were all quiet, which has probability $0.95^{k-1}$.
+
+        Write $T = I_1 + I_2 + \dots + I_{10}$, where $I_k = 1$ if test $k$
+        is run and $I_k = 0$ if not. Each $I_k$ has expected value
+        $1 \times P(\text{test } k \text{ is run}) = 0.95^{k-1}$, and the
+        expected value of a sum is the sum of the expected values, so
+
+        $$\mathbb{E}[T] = \sum_{k=1}^{10} 0.95^{k-1} = \frac{1 - 0.95^{10}}{1 - 0.95} = \frac{1 - 0.5987}{0.05} = 8.03 \approx 8.0$$
+
+        The distractors come from three slips.
+
+        - $10.0$ ignores the chance of stopping early.
+        - $20.0 = 1/0.05$ is the average wait for a significant result with no cap of 10.
+        - $0.4$ rounds $1 - 0.95^{10} = 0.401$, the chance that she ends with a "discovery", which answers a different question.
+
+        That last number is the real warning: stopping at the first success
+        turns ten useless ideas into a 40% chance of announcing one.
+    - title: "Which plan keeps the overall false-alarm chance at 5%"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [bonferroni, reporting, interpretation]
+      problem: |
+        A researcher wants to test ten foods for a link to headaches while
+        keeping the chance of any false alarm across the whole study at 5%.
+        Which plan achieves this?
+      choices:
+        - 'Test each food at 5% and report only the foods that come back significant.'
+        - 'Test each food at 5%, and repeat any test that is not significant until it is.'
+        - 'Test each food at 5%, then divide 0.05 by the number of significant foods and recheck those.'
+        - 'Test each food at the level 0.005 and report every result.'
+      correct: [D]
+      hint: "Bonferroni divides by the number of tests run, not the number reported."
+      answer: |
+        D. Testing each of the ten foods at $0.05/10 = 0.005$ keeps the chance of any false alarm at or below 5%.
+      solution: |
+        **D works.** This is the Bonferroni fix with $m = 10$: the chance of
+        at least one false alarm is at most $10 \times 0.005 = 0.05$.
+
+        **A fails.** Hiding the non-significant foods does not change the
+        risk that one of the ten comes up by chance, which is
+        $1 - 0.95^{10} \approx 0.40$ for independent tests.
+
+        **B fails.** Repeating a test until it succeeds gives chance as many
+        tries as you like, so a "significant" result becomes close to
+        certain.
+
+        **C fails.** The divisor must be the number of tests run, which is
+        ten, not the number that happened to be significant. Dividing by a
+        smaller number gives a looser bar than the search deserves.
+    - title: "Sharing a 5% budget unequally between tests"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [bonferroni, weighted-bonferroni, family-wise-error]
+      problem: |
+        A medical trial has one main question and four side questions. The
+        team gives the main question the level $0.04$ and shares the
+        remaining $0.01$ equally among the four side questions.
+
+        1. Find the level for each side question, and show that the chance of any false alarm across all five tests is at most $0.05$.
+        2. The p-values are $0.03$ for the main question and $0.002$, $0.004$, $0.020$, and $0.300$ for the side questions. Which results are significant under this plan?
+        3. Which results would be significant under the ordinary Bonferroni fix, with $0.01$ for every test?
+      hint: "The addition rule only needs the five per-test levels to add up to 0.05."
+      answer: |
+        Each side question gets $0.0025$, and the levels add to $0.04 + 4 \times 0.0025 = 0.05$. This plan declares the main result ($0.03$) and the side result $0.002$ significant. Ordinary Bonferroni declares only $0.002$ and $0.004$.
+      solution: |
+        **Part 1.** Each side question gets $0.01/4 = 0.0025$. Let $A$ be a
+        false alarm on the main question and $B_1, \dots, B_4$ false alarms
+        on the side questions. The addition rule gives
+
+        $$P(A \text{ or } B_1 \text{ or } \dots \text{ or } B_4) \le 0.04 + 4 \times 0.0025 = 0.05$$
+
+        The proof of the Bonferroni fix never used equal shares. It only
+        needs the per-test levels to add up to the overall level.
+
+        **Part 2.** Main: $0.03 \le 0.04$, significant. Side questions:
+        $0.002 \le 0.0025$ is significant; $0.004 > 0.0025$ is not, and nor
+        are $0.020$ and $0.300$. Two results are significant: the main
+        question and the first side question.
+
+        **Part 3.** With $0.01$ for every test, the main result $0.03$ fails,
+        while $0.002$ and $0.004$ pass. Two results are significant here too,
+        but not the same two.
+
+        Both plans are valid. The unequal plan must be chosen before the
+        data arrive. Picking the split after seeing the p-values would let
+        the data choose the rule, which brings back the problem the fix was
+        meant to solve.
