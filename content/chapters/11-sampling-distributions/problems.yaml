@@ -1,6 +1,10 @@
 undergrad:
   classwork:
     - title: "Probabilities for the sample mean and sample standard deviation together"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [sample-mean, chi-square, independence]
       problem: |
         A filling machine delivers volumes that are normal with mean $\mu = 500$ ml and standard deviation $\sigma = 6$ ml. An inspector takes a random sample of $n = 9$ bottles.
 
@@ -23,6 +27,11 @@ undergrad:
         The product rule is legitimate only because the population is normal; for a skewed population a high sample mean and a high sample spread tend to arrive together.
 
     - title: "Recognising chi-square, t, and F constructions"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [chi-square, t-distribution, f-distribution]
+      correct: [A, B, D]
       problem: |
         Let $X_1, \dots, X_5$ be i.i.d. $N(0, \sigma^2)$.
 
@@ -49,6 +58,10 @@ undergrad:
         Choice C is the recurring trap: the chi-square in a $t$ denominator must be divided by its degrees of freedom before the square root is taken.
 
     - title: "An F critical value for comparing two variances"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [f-distribution, critical-value, power]
       problem: |
         Two independent normal samples, of sizes $n_1 = 8$ and $n_2 = 11$, give sample variances $S_1^2$ and $S_2^2$.
 
@@ -72,6 +85,11 @@ undergrad:
 
   homework:
     - title: "Tail probability of a squared t statistic"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [t-distribution, f-distribution]
+      correct: [A]
       problem: |
         Let $T \sim t_{12}$. Using the table values $t_{12,0.025} = 2.179$ and $F_{1,12,0.05} = 4.75$, find $P(T^2 > 4.75)$.
       choices:
@@ -90,6 +108,10 @@ undergrad:
         The two routes agree because $F_{1,\nu,\alpha} = t_{\nu,\alpha/2}^2$ exactly. Choice B forgets the lower tail $T < -2.179$, which squaring folds onto the upper tail.
 
     - title: "Moments and a tail probability for the sample variance"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [sample-variance, chi-square]
       problem: |
         A normal population has variance $\sigma^2 = 4$. For a random sample of size $n = 16$, find $\mathbb{E}[S^2]$, $\operatorname{Var}(S^2)$, and $P(S^2 \le 2.4)$.
       hint: |
@@ -108,6 +130,11 @@ undergrad:
         Even at $n = 16$ the sample variance has a standard deviation of about 1.46 around a true value of 4, so a single $S^2$ is a much noisier guess than a single $\bar X$.
 
     - title: "Chance that the smallest of four exceeds the population median"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [order-statistics, probability-integral-transform]
+      correct: [A]
       problem: |
         A random sample $X_1, \dots, X_4$ is drawn from the density $f(x) = 3x^2$ on $0 < x < 1$. Find the probability that the smallest observation exceeds the median of the population.
       choices:
@@ -132,6 +159,10 @@ undergrad:
         The answer is the same for every continuous population, because $F(X_i)$ is uniform on $(0,1)$ whatever the density.
 
     - title: "A one-sample t statistic with sigma unknown"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [t-statistic, t-distribution]
       problem: |
         A laboratory measures the nitrate level in $n = 10$ water samples, assumed normal, and obtains $\bar x = 12.6$ mg/L and $s = 1.8$ mg/L. The regulatory target is $\mu_0 = 11.5$ mg/L.
 
@@ -154,6 +185,10 @@ undergrad:
         The heavier tail of $t_{n-1}$ is the price of estimating $\sigma$, and it matters most at small $n$.
 
     - title: "Pooled two-sample t statistic and its degrees of freedom"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [pooled-variance, t-distribution, degrees-of-freedom]
       problem: |
         Independent normal samples with a common unknown variance $\sigma^2$ give the following summaries: group 1 has $n_1 = 6$, $\bar x = 14.2$, and $s_1^2 = 2.5$; group 2 has $n_2 = 8$, $\bar y = 12.9$, and $s_2^2 = 3.1$.
 
@@ -177,9 +212,667 @@ undergrad:
 
         The degrees of freedom are $n_1 + n_2 - 2$ because each sample spends one degree of freedom estimating its own mean; the common variance assumption is what lets the two sums of squares be pooled into one chi-square.
 
+  practice:
+    - title: "Distribution of the mean of four normal observations"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [sample-mean, normal]
+      problem: |
+        Let $X_1, X_2, X_3, X_4$ be i.i.d. $N(2, 9)$, where 9 is the variance.
+        Which is the distribution of $\bar X$?
+      choices:
+        - '$N(2,\ 3/2)$'
+        - '$N(2,\ 9/16)$'
+        - '$N(2,\ 9/4)$'
+        - '$N(8,\ 36)$'
+      correct: [C]
+      hint: "Divide the variance, not the standard deviation, by $n$."
+      answer: "C: $\\bar X \\sim N(2, 9/4)$."
+      solution: |
+        By the moment generating function argument,
+        $M_{\bar X}(t) = \exp(\mu t + \sigma^2 t^2/(2n))$, so
+        $\bar X \sim N(\mu, \sigma^2/n) = N(2, 9/4)$.
+
+        Choice A gives the standard deviation $3/2$ in the variance slot.
+        Choice B divides the variance by $n^2$. Choice D is the distribution of
+        the sum $X_1 + \dots + X_4$, not of the mean.
+
+    - title: "Variance of the sample variance for eleven normal observations"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [sample-variance, chi-square]
+      problem: |
+        Let $X_1, \dots, X_{11}$ be a random sample from $N(\mu, 5)$, where 5
+        is the variance. Find $\operatorname{Var}(S^2)$. Enter it to two
+        decimal places.
+      numeric:
+        value: 5.00
+        tolerance: 0.005
+      hint: "$(n-1)S^2/\\sigma^2$ has variance $2(n-1)$."
+      answer: "$\\operatorname{Var}(S^2) = 2\\sigma^4/(n-1) = 2 \\times 25/10 = 5.00$."
+      solution: |
+        $Q = 10S^2/5 = 2S^2 \sim \chi^2_{10}$, which has variance 20. So
+
+        $$\operatorname{Var}(S^2) = \operatorname{Var}(Q/2) = \frac{20}{4} = 5$$
+
+        The general formula is $2\sigma^4/(n-1) = 2 \times 25/10 = 5$. Using
+        $n$ in place of $n - 1$ gives $50/11 \approx 4.55$, the usual slip.
+
+    - title: "Upper 5% point of the sample variance"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [sample-variance, chi-square, critical-value]
+      problem: |
+        A random sample of size $n = 10$ is drawn from $N(\mu, 4)$, where 4 is
+        the variance. Find $c$ such that $P(S^2 > c) = 0.05$, using
+        $\chi^2_{9,0.05} = 16.919$. Enter $c$ to two decimal places.
+      numeric:
+        value: 7.52
+        tolerance: 0.005
+      hint: "Rewrite $S^2 > c$ as an event about $9S^2/4$."
+      answer: "$c = 4 \\times 16.919/9 \\approx 7.52$."
+      solution: |
+        $9S^2/4 \sim \chi^2_9$, so
+
+        $$P(S^2 > c) = P\left(\chi^2_9 > \frac{9c}{4}\right) = 0.05 \quad\Longleftrightarrow\quad \frac{9c}{4} = 16.919$$
+
+        and $c = 4 \times 16.919/9 \approx 7.52$.
+
+        The sample variance exceeds its true value 4 by almost 90% one time in
+        twenty at this sample size, which shows how skewed the sampling
+        distribution of $S^2$ is.
+
+    - title: "Which ratios and sums of normal squares have the named laws"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [chi-square, t-distribution, f-distribution, independence]
+      problem: |
+        Let $X_1, \dots, X_5$ be i.i.d. $N(0, 1)$. Select all the true
+        statements.
+      choices:
+        - '$X_1^2 + \dfrac{(X_1 + X_2)^2}{2}$ has a $\chi^2_2$ distribution.'
+        - '$\dfrac{(X_1 + X_2)^2}{(X_1 - X_2)^2}$ has an $F_{1,1}$ distribution.'
+        - '$\dfrac{X_1^2 + X_2^2}{X_3^2 + X_4^2 + X_5^2}$ has an $F_{2,3}$ distribution.'
+        - '$\dfrac{\sqrt 3\, X_1}{\sqrt{X_2^2 + X_3^2 + X_4^2}}$ has a $t_3$ distribution.'
+      correct: [B, D]
+      hint: "Two terms can be added or divided as chi-squares only if they are independent, and each must be divided by its degrees of freedom."
+      answer: "B and D."
+      solution: |
+        **A is false.** With $Y = (X_1 + X_2)/\sqrt 2 \sim N(0,1)$, the sum is
+        $X_1^2 + Y^2$, but $X_1$ and $Y$ have correlation $1/\sqrt 2$. The mean
+        is 2, as for $\chi^2_2$. The variance is not: for standard normals with
+        correlation $\rho$, $\operatorname{Cov}(X_1^2, Y^2) = 2\rho^2 = 1$, so
+        the variance is $2 + 2 + 2 = 6$, whereas $\chi^2_2$ has variance 4.
+
+        **B is true.** $U = (X_1 + X_2)/\sqrt 2$ and $W = (X_1 - X_2)/\sqrt 2$
+        are jointly normal with $\operatorname{Cov}(U, W) = (1 - 1)/2 = 0$, so
+        they are independent $N(0,1)$ variables. The ratio is
+        $U^2/W^2 = (U^2/1)/(W^2/1) \sim F_{1,1}$, even though both terms use
+        the same two observations.
+
+        **C is false.** $F_{2,3}$ needs each chi-square divided by its degrees
+        of freedom. The ratio in C equals $\tfrac23 F$ with $F \sim F_{2,3}$.
+
+        **D is true.** $X_1 \sim N(0,1)$ is independent of
+        $V = X_2^2 + X_3^2 + X_4^2 \sim \chi^2_3$, and
+        $\sqrt 3\, X_1/\sqrt V = X_1/\sqrt{V/3} \sim t_3$.
+
+    - title: "Distribution of the square of a t variable"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [t-distribution, f-distribution]
+      problem: |
+        Let $T \sim t_{10}$. Which is the distribution of $T^2$?
+      choices:
+        - '$F_{10,1}$'
+        - '$F_{1,10}$'
+        - '$\chi^2_{10}$'
+        - '$\chi^2_1$'
+      correct: [B]
+      hint: "Write $T = Z/\\sqrt{V/10}$ and square it."
+      answer: "B: $T^2 \\sim F_{1,10}$."
+      solution: |
+        $T = Z/\sqrt{V/10}$ with $Z \sim N(0,1)$ independent of
+        $V \sim \chi^2_{10}$. Squaring gives
+
+        $$T^2 = \frac{Z^2/1}{V/10}$$
+
+        with $Z^2 \sim \chi^2_1$ in the numerator, so $T^2 \sim F_{1,10}$.
+
+        Choice A is the law of $1/T^2$. Choice D is the limit of $T^2$ as the
+        degrees of freedom grow, and it ignores the randomness of $V$.
+
+    - title: "Chance that the mean lies within half a sample deviation of mu"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [t-distribution, t-statistic]
+      problem: |
+        Let $X_1, \dots, X_{16}$ be a random sample from $N(\mu, \sigma^2)$,
+        with both parameters unknown. Find $P\big(|\bar X - \mu| < S/2\big)$,
+        using $P(t_{15} \le 2) = 0.968$. Enter the probability to three
+        decimal places.
+      numeric:
+        value: 0.936
+        tolerance: 0.0005
+      hint: "Divide both sides of the inequality by $S/\\sqrt{16}$."
+      answer: "The event is $|T| < 2$ with $T \\sim t_{15}$, so the probability is $2(0.968) - 1 = 0.936$."
+      solution: |
+        **Rewrite the event.** With $n = 16$, $S/\sqrt n = S/4$, and
+
+        $$|\bar X - \mu| < \frac S2 \quad\Longleftrightarrow\quad \left|\frac{\bar X - \mu}{S/4}\right| < 2 \quad\Longleftrightarrow\quad |T| < 2$$
+
+        **The law of $T$.** $T = (\bar X - \mu)/(S/\sqrt n) \sim t_{15}$.
+
+        **The probability.** By symmetry,
+        $P(|T| < 2) = 2P(T \le 2) - 1 = 2(0.968) - 1 = 0.936$.
+
+        Treating $S$ as if it were $\sigma$ gives $P(|Z| < 2) \approx 0.954$,
+        which overstates the chance because it ignores the randomness of $S$.
+
+    - title: "Chance that one sample mean exceeds another by MGFs"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [sample-mean, mgf, difference-of-means]
+      problem: |
+        Let $X_1, \dots, X_4$ be i.i.d. $N(10, 9)$ and $Y_1, \dots, Y_8$ be
+        i.i.d. $N(12.5, 32)$, with the two samples independent and the second
+        parameter of each normal the variance. Use moment generating
+        functions to find the distribution of $\bar X - \bar Y$, and then find
+        $P(\bar X > \bar Y)$. Enter the probability to three decimal places.
+      numeric:
+        value: 0.159
+        tolerance: 0.0005
+      hint: "Multiply $M_{\\bar X}(t)$ by $M_{\\bar Y}(-t)$."
+      answer: "$\\bar X - \\bar Y \\sim N(-2.5, 6.25)$, so $P(\\bar X > \\bar Y) = 1 - \\Phi(1) \\approx 0.159$."
+      solution: |
+        **Each mean.** $M_{\bar X}(t) = \exp(10t + \tfrac{9}{4}\cdot\tfrac{t^2}{2})$
+        and $M_{\bar Y}(t) = \exp(12.5t + \tfrac{32}{8}\cdot\tfrac{t^2}{2})$, so
+        $\bar X \sim N(10, 2.25)$ and $\bar Y \sim N(12.5, 4)$.
+
+        **The difference.** The samples are independent, so
+
+        $$M_{\bar X - \bar Y}(t) = M_{\bar X}(t)\,M_{\bar Y}(-t) = \exp\left(-2.5t + \frac{6.25\,t^2}{2}\right)$$
+
+        which is the MGF of $N(-2.5, 6.25)$. Its standard deviation is 2.5.
+
+        **The probability.**
+
+        $$P(\bar X - \bar Y > 0) = P\left(Z > \frac{0 - (-2.5)}{2.5}\right) = P(Z > 1) \approx 0.159$$
+
+        The variances add, $2.25 + 4 = 6.25$, even though the means subtract.
+
+    - title: "Sum-of-squares identity and the unbiasedness of the sample variance"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [sample-variance, unbiasedness]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with mean $\mu$ and finite variance
+        $\sigma^2$, not necessarily normal. Prove that
+
+        $$\sum_{i=1}^n (X_i - \mu)^2 = \sum_{i=1}^n (X_i - \bar X)^2 + n(\bar X - \mu)^2$$
+
+        and deduce that $\mathbb{E}[S^2] = \sigma^2$.
+      hint: "Write $X_i - \\mu = (X_i - \\bar X) + (\\bar X - \\mu)$ and expand the square."
+      answer: |
+        The cross term vanishes because $\sum_i(X_i - \bar X) = 0$. Taking
+        expectations gives $n\sigma^2 = \mathbb{E}[(n-1)S^2] + \sigma^2$, so
+        $\mathbb{E}[S^2] = \sigma^2$.
+      solution: |
+        **The identity.** Write $X_i - \mu = (X_i - \bar X) + (\bar X - \mu)$
+        and square:
+
+        $$\sum_i (X_i - \mu)^2 = \sum_i (X_i - \bar X)^2 + 2(\bar X - \mu)\sum_i (X_i - \bar X) + n(\bar X - \mu)^2$$
+
+        Since $\sum_i X_i = n\bar X$, the middle sum is 0, which proves the
+        identity.
+
+        **Expectations.** $\mathbb{E}[(X_i - \mu)^2] = \sigma^2$, so the left
+        side has expectation $n\sigma^2$. Also
+        $\mathbb{E}[n(\bar X - \mu)^2] = n\operatorname{Var}(\bar X) = n\cdot\sigma^2/n = \sigma^2$.
+        So
+
+        $$\mathbb{E}\left[\sum_i (X_i - \bar X)^2\right] = n\sigma^2 - \sigma^2 = (n-1)\sigma^2$$
+
+        and dividing by $n - 1$ gives $\mathbb{E}[S^2] = \sigma^2$.
+
+        The proof uses only independence and a finite variance. Normality is
+        needed for the distribution of $S^2$, not for its mean.
+
+    - title: "Independence of the mean and variance for two normal observations"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [independence, chi-square]
+      problem: |
+        Let $X_1, X_2$ be i.i.d. $N(\mu, \sigma^2)$. Show that
+        $S^2 = (X_1 - X_2)^2/2$, prove that $\bar X$ and $S^2$ are independent,
+        and deduce that $S^2/\sigma^2 \sim \chi^2_1$.
+      hint: "Show that $X_1 + X_2$ and $X_1 - X_2$ are jointly normal and uncorrelated."
+      answer: |
+        $\bar X$ and $X_1 - X_2$ are jointly normal with zero covariance, so
+        they are independent, and $S^2$ is a function of $X_1 - X_2$. Then
+        $(X_1 - X_2)/(\sigma\sqrt2) \sim N(0,1)$, so $S^2/\sigma^2 \sim \chi^2_1$.
+      solution: |
+        **The formula for $S^2$.** With $n = 2$,
+        $X_1 - \bar X = (X_1 - X_2)/2$ and $X_2 - \bar X = -(X_1 - X_2)/2$, so
+
+        $$S^2 = \frac{1}{2 - 1}\left[\frac{(X_1 - X_2)^2}{4} + \frac{(X_1 - X_2)^2}{4}\right] = \frac{(X_1 - X_2)^2}{2}$$
+
+        **Joint normality.** $(U, W) = (X_1 + X_2, X_1 - X_2)$ is a linear map
+        of the normal vector $(X_1, X_2)$, so it is bivariate normal.
+
+        **Zero covariance.**
+        $\operatorname{Cov}(U, W) = \operatorname{Var}(X_1) - \operatorname{Var}(X_2) = 0$.
+        For a bivariate normal pair, zero covariance implies independence. So
+        $U$ is independent of $W$, and therefore $\bar X = U/2$ is independent
+        of $S^2 = W^2/2$.
+
+        **The chi-square law.** $W \sim N(0, 2\sigma^2)$, so
+        $W/(\sigma\sqrt2) \sim N(0,1)$ and
+        $S^2/\sigma^2 = W^2/(2\sigma^2) \sim \chi^2_1$. This matches
+        $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ at $n = 2$.
+
+        The step that needs normality is "zero covariance implies
+        independence"; for other populations it fails.
+
+    - title: "Dependence of the mean and variance for a uniform sample of two"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [independence, counterexample, uniform]
+      problem: |
+        Let $X_1, X_2$ be i.i.d. uniform on $(0, 1)$. By computing
+        $P(\bar X < 1/4)$, $P(S^2 > 1/8)$, and the probability that both events
+        happen, prove that $\bar X$ and $S^2$ are not independent.
+      hint: "If $X_1 + X_2 < 1/2$, how far apart can $X_1$ and $X_2$ be?"
+      answer: |
+        $P(\bar X < 1/4) = 1/8$ and $P(S^2 > 1/8) = 1/4$, but the joint
+        probability is 0, not $1/32$, so the two are dependent.
+      solution: |
+        **Rewrite the events.** $\bar X < 1/4$ is $X_1 + X_2 < 1/2$. With
+        $n = 2$, $S^2 = (X_1 - X_2)^2/2$, so $S^2 > 1/8$ is
+        $|X_1 - X_2| > 1/2$.
+
+        **The first probability.** $X_1 + X_2 < 1/2$ is a triangle in the unit
+        square with legs $1/2$, so its area is $\tfrac12\cdot\tfrac14 = 1/8$.
+
+        **The second probability.** $|X_1 - X_2| > 1/2$ is two triangles, one
+        at each off-diagonal corner, each with legs $1/2$. Their total area is
+        $2 \times \tfrac18 = 1/4$.
+
+        **Both together.** If $X_1 + X_2 < 1/2$, then both values lie in
+        $(0, 1/2)$, so $|X_1 - X_2| < 1/2$. The two events cannot happen
+        together, and the joint probability is 0.
+
+        **Conclusion.** Independence would need
+        $P(\text{both}) = \tfrac18 \cdot \tfrac14 = \tfrac1{32}$. Since
+        $0 \ne 1/32$, $\bar X$ and $S^2$ are dependent. A small mean forces a
+        small spread here because the support is bounded below by 0.
+
+    - title: "Chance an F ratio falls below the reciprocal of its critical value"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [f-distribution, reciprocal]
+      problem: |
+        Independent random samples of size 11 are drawn from two normal
+        populations with equal variances. Given $F_{10,10,0.05} = 2.978$, find
+        $P(S_1^2/S_2^2 < 0.336)$, where $0.336 \approx 1/2.978$.
+      choices:
+        - "0.95"
+        - "0.025"
+        - "0.336"
+        - "0.05"
+      correct: [D]
+      hint: "If $F \\sim F_{d_1,d_2}$, then $1/F \\sim F_{d_2,d_1}$."
+      answer: "D: $P(F < 1/2.978) = P(1/F > 2.978) = 0.05$."
+      solution: |
+        $F = S_1^2/S_2^2 \sim F_{10,10}$ under equal variances. Its reciprocal
+        $S_2^2/S_1^2$ is $F_{10,10}$ too, because swapping numerator and
+        denominator swaps the degrees of freedom, and here they are equal. So
+
+        $$P\left(F < \frac{1}{2.978}\right) = P\left(\frac1F > 2.978\right) = 0.05$$
+
+        Choice A is the complement. Choice B halves the tail as if the
+        question were two-sided. The general rule is
+        $F_{d_1,d_2,1-\alpha} = 1/F_{d_2,d_1,\alpha}$, which is how tables
+        supply lower-tail $F$ values.
+
+    - title: "Chance that two normal squares sum past twice the variance"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [chi-square, exponential]
+      problem: |
+        Let $X_1, X_2$ be i.i.d. $N(0, 9)$, where 9 is the variance. Find
+        $P(X_1^2 + X_2^2 > 18)$ exactly, and enter it to three decimal places.
+      numeric:
+        value: 0.368
+        tolerance: 0.0005
+      hint: "A $\\chi^2_2$ variable is exponential with mean 2."
+      answer: "$P(\\chi^2_2 > 2) = e^{-1} \\approx 0.368$."
+      solution: |
+        $(X_1^2 + X_2^2)/9 \sim \chi^2_2$, so the event is $\chi^2_2 > 2$.
+
+        The $\chi^2_2$ density is $\tfrac12 e^{-x/2}$ for $x > 0$, the
+        exponential density with mean 2. So
+
+        $$P(\chi^2_2 > 2) = e^{-2/2} = e^{-1} \approx 0.368$$
+
+        The two-degree-of-freedom chi-square is the one case with a
+        closed-form tail, which is why exam questions favour it.
+
+    - title: "Comparing the spread of two filling machines from summary data"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [f-distribution, data-interpretation]
+      problem: |
+        A plant records fill volumes, in ml, from two machines. The volumes are
+        normal, and the samples are independent. The following table gives the
+        summaries.
+
+        | Machine | Sample size | Sample variance |
+        |---|---|---|
+        | A | 9 | 5.2 |
+        | B | 13 | 2.1 |
+
+        Compute the ratio $s_A^2/s_B^2$, state its distribution when the two
+        machines are equally variable, and compare it with
+        $F_{8,12,0.05} = 2.85$. What do you conclude?
+      hint: "The degrees of freedom are $9 - 1$ and $13 - 1$, in that order."
+      answer: |
+        $s_A^2/s_B^2 \approx 2.48$, which under equal variances is a draw from
+        $F_{8,12}$. It is below 2.85, so the data do not show at the 5% level
+        that machine A is more variable.
+      solution: |
+        **The ratio.** $5.2/2.1 \approx 2.48$.
+
+        **Its distribution.** Each $(n_i - 1)S_i^2/\sigma_i^2$ is chi-square
+        with $n_i - 1$ degrees of freedom, and the samples are independent, so
+        under $\sigma_A^2 = \sigma_B^2$ the ratio $S_A^2/S_B^2$ has an
+        $F_{8,12}$ distribution.
+
+        **The comparison.** $2.48 < 2.85$, so a ratio this large happens more
+        than 5% of the time when the machines are equally variable. Software
+        gives $P(F_{8,12} > 2.48) \approx 0.076$.
+
+        **Conclusion.** Machine A's sample variance is more than twice
+        machine B's, yet with these small samples that is not strong evidence.
+        Variance ratios are noisy, and small samples detect only large
+        differences in spread.
+
+    - title: "Find the error in an argument that the mean and variance are always independent"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [independence, counterexample, bernoulli]
+      problem: |
+        A student writes the following.
+
+        > For any i.i.d. sample with finite variance,
+        > $\operatorname{Cov}(X_i - \bar X, \bar X) = \sigma^2/n - \sigma^2/n = 0$.
+        > So the deviations are independent of $\bar X$, and so is $S^2$,
+        > which is built from them. The $t$ statistic therefore has a $t_{n-1}$
+        > distribution for every population.
+
+        Find the error. Give a population and a sample size for which $S^2$
+        is a function of $\bar X$, and say which step of the argument needs
+        normality.
+      hint: "Try a Bernoulli population with $n = 2$."
+      answer: |
+        Zero covariance implies independence only for jointly normal
+        variables. For $X_1, X_2$ i.i.d. Bernoulli($p$) with $0 < p < 1$,
+        $S^2 = \tfrac12$ exactly when $\bar X = \tfrac12$ and $S^2 = 0$
+        otherwise, so $S^2$ is a function of $\bar X$.
+      solution: |
+        **The covariance is right.**
+        $\operatorname{Cov}(X_i, \bar X) = \sigma^2/n$ and
+        $\operatorname{Var}(\bar X) = \sigma^2/n$, so each deviation is
+        uncorrelated with $\bar X$ for any population with finite variance.
+
+        **The error.** Uncorrelated does not mean independent. The step
+        "zero covariance, so independent" holds when the deviations and
+        $\bar X$ are jointly normal, which is true for a normal sample and
+        false in general.
+
+        **A counterexample.** Take $X_1, X_2$ i.i.d. Bernoulli($p$),
+        $0 < p < 1$. Then $S^2 = (X_1 - X_2)^2/2$, which is $\tfrac12$ when the
+        two values differ and 0 when they agree. They differ exactly when
+        $\bar X = \tfrac12$. So $S^2 = \tfrac12\,\mathbb 1\{\bar X = \tfrac12\}$
+        is a function of $\bar X$. Neither is constant, since
+        $P(\bar X = \tfrac12) = 2p(1-p)$ lies strictly between 0 and 1, so they
+        are dependent.
+
+        **What else fails.** Even with independence, the $t_{n-1}$ law also
+        needs $\bar X$ normal and $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$, and
+        both of those need a normal population too.
+
+    - title: "Cut-off that a future observation exceeds with probability 0.05"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [t-distribution, prediction, independence]
+      problem: |
+        Let $X_1, \dots, X_{10}$ be i.i.d. $N(\mu, \sigma^2)$ with both
+        parameters unknown. Let $\bar X$ and $S$ be the mean and standard
+        deviation of the first nine observations only. Find the constant $k$
+        such that $P(X_{10} > \bar X + kS) = 0.05$, using
+        $t_{8,0.05} = 1.860$. Enter $k$ to two decimal places.
+      numeric:
+        value: 1.96
+        tolerance: 0.005
+      hint: "Find the distribution of $X_{10} - \\bar X$, and check what it is independent of."
+      answer: "$(X_{10} - \\bar X)/(S\\sqrt{10/9}) \\sim t_8$, so $k = 1.860\\sqrt{10/9} \\approx 1.96$."
+      solution: |
+        **The numerator.** $X_{10}$ is independent of $\bar X$, so
+        $X_{10} - \bar X \sim N\big(0, \sigma^2(1 + 1/9)\big) = N(0, 10\sigma^2/9)$.
+
+        **Independence.** $S^2$ is independent of $\bar X$, because the first
+        nine observations are normal, and it is independent of $X_{10}$, which
+        is a separate observation. So $S^2$ is independent of
+        $X_{10} - \bar X$.
+
+        **The pivot.** $8S^2/\sigma^2 \sim \chi^2_8$, so
+
+        $$T = \frac{(X_{10} - \bar X)/(\sigma\sqrt{10/9})}{\sqrt{(8S^2/\sigma^2)/8}} = \frac{X_{10} - \bar X}{S\sqrt{10/9}} \sim t_8$$
+
+        **Solve for $k$.** $P(X_{10} > \bar X + kS) = P\big(T > k/\sqrt{10/9}\big) = 0.05$,
+        so $k/\sqrt{10/9} = 1.860$ and $k = 1.860 \times 1.0541 \approx 1.96$.
+
+        The factor $\sqrt{1 + 1/n}$ is the extra spread of a single future
+        observation. Forgetting it gives $k = 1.86$, which is too small.
+
+    - title: "Distribution of a scaled ratio of between and within squares"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [f-distribution, chi-square, independence]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(0, 1)$ with $n \ge 2$, and let
+        $U = n\bar X^2$ and $V = \sum_{i=1}^n (X_i - \bar X)^2$. Which is the
+        distribution of $(n-1)U/V$?
+      choices:
+        - '$F_{1,\,n-1}$'
+        - '$t_{n-1}$'
+        - '$F_{n-1,\,1}$'
+        - '$\chi^2_1$'
+      correct: [A]
+      hint: "Identify the laws of $U$ and $V$ and check whether they are independent."
+      answer: "A: $(n-1)U/V \\sim F_{1,n-1}$."
+      solution: |
+        $\sqrt n\,\bar X \sim N(0,1)$, so $U = (\sqrt n\,\bar X)^2 \sim \chi^2_1$.
+        $V = (n-1)S^2 \sim \chi^2_{n-1}$, and $V$ is independent of $\bar X$
+        for a normal sample. So
+
+        $$\frac{(n-1)U}{V} = \frac{U/1}{V/(n-1)} \sim F_{1,n-1}$$
+
+        It is also $T^2$, where $T = \sqrt n\,\bar X/S \sim t_{n-1}$, which is
+        why choice B is tempting: $T$ is $t_{n-1}$, but its square is not.
+        Choice C inverts the ratio, and choice D ignores the randomness of $V$.
+
+    - title: "Chance that a sample of two has variance above sigma squared"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [sample-variance, chi-square]
+      problem: |
+        Let $X_1, X_2$ be i.i.d. $N(\mu, \sigma^2)$. Find $P(S^2 > \sigma^2)$,
+        and enter it to three decimal places.
+      numeric:
+        value: 0.317
+        tolerance: 0.0005
+      hint: "With $n = 2$, $S^2/\\sigma^2$ is the square of one standard normal."
+      answer: "$S^2/\\sigma^2 \\sim \\chi^2_1$, so $P(S^2 > \\sigma^2) = P(|Z| > 1) \\approx 0.317$."
+      solution: |
+        $(n-1)S^2/\sigma^2 = S^2/\sigma^2 \sim \chi^2_1$ when $n = 2$. A
+        $\chi^2_1$ variable is $Z^2$ for standard normal $Z$, so
+
+        $$P(S^2 > \sigma^2) = P(Z^2 > 1) = P(|Z| > 1) = 2\big(1 - \Phi(1)\big) \approx 2(0.1587) = 0.317$$
+
+        Even though $\mathbb{E}[S^2] = \sigma^2$, the sample variance falls
+        below $\sigma^2$ more than two times in three at $n = 2$, because the
+        distribution of $S^2$ is strongly right-skewed.
+
+    - title: "Which exact results survive for an exponential population"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [non-normal-population, gamma, sample-variance]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with rate 1, so
+        $\mathbb{E}[X_i] = \operatorname{Var}(X_i) = 1$, and let $n \ge 2$.
+        Select all the true statements.
+      choices:
+        - '$\bar X$ has a Gamma distribution with shape $n$ and rate $n$.'
+        - '$(n-1)S^2 \sim \chi^2_{n-1}$.'
+        - '$2n\bar X \sim \chi^2_{2n}$.'
+        - '$\mathbb{E}[S^2] = 1$.'
+      correct: [A, C, D]
+      hint: "A sum of independent exponentials is Gamma, and $\\chi^2_k$ is Gamma with shape $k/2$ and rate $1/2$."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** $\sum_i X_i$ is Gamma with shape $n$ and rate 1, by
+        multiplying $n$ exponential MGFs: $(1 - t)^{-n}$. Dividing by $n$
+        multiplies the rate by $n$.
+
+        **B is false.** $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$ needs a normal
+        population. For $n = 2$, $S^2 = D^2/2$, where $D = X_1 - X_2$ has the
+        Laplace density $\tfrac12 e^{-|x|}$, with $\mathbb{E}[D^2] = 2$ and
+        $\mathbb{E}[D^4] = 4! = 24$. So $\mathbb{E}[S^2] = 1$ and
+        $\operatorname{Var}(S^2) = \mathbb{E}[D^4]/4 - 1 = 6 - 1 = 5$. Here
+        $\sigma^2 = 1$, so $(n-1)S^2/\sigma^2 = S^2$, and its variance 5 is not
+        the variance 2 of $\chi^2_1$.
+
+        **C is true.** $2n\bar X = 2\sum_i X_i$ has MGF
+        $(1 - 2t)^{-n} = (1 - 2t)^{-2n/2}$, the MGF of $\chi^2_{2n}$.
+
+        **D is true.** $\mathbb{E}[S^2] = \sigma^2$ for any population with a
+        finite variance, and here $\sigma^2 = 1$.
+
+        The exact results that survive are those for the sum, which come from
+        the exponential family's own MGF. Every result that used normality, the
+        chi-square law of $S^2$ among them, fails.
+
+    - title: "Reading t critical values against the normal one"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [t-distribution, critical-value, data-interpretation]
+      problem: |
+        The following table gives upper 2.5% points $t_{\nu,0.025}$ of the
+        t-distribution.
+
+        | $\nu$ | 2 | 5 | 10 | 30 | $\infty$ |
+        |---|---|---|---|---|---|
+        | $t_{\nu,0.025}$ | 4.303 | 2.571 | 2.228 | 2.042 | 1.960 |
+
+        1. Explain why the values fall towards 1.960 as $\nu$ grows.
+        2. An analyst with $n = 6$ normal observations uses 1.960 instead of
+           $t_{5,0.025}$ as the cut-off for $|T|$. Software gives
+           $P(|t_5| \le 1.96) = 0.893$. What is the true probability that
+           $|T| \le 1.96$ when the null mean is correct, and how does it
+           compare with the 0.95 the analyst believes?
+      hint: "$T = Z/\\sqrt{V/\\nu}$, and $V/\\nu$ settles near 1 as $\\nu$ grows."
+      answer: |
+        $V/\nu \to 1$ in probability, so $t_\nu \to N(0,1)$ and the cut-offs
+        approach 1.960. With $n = 6$ the true chance that $|T| \le 1.96$ is
+        0.893, not 0.95, so the analyst's nominal 5% error rate is really about
+        10.7%.
+      solution: |
+        **Part 1.** $T = Z/\sqrt{V/\nu}$ with $V \sim \chi^2_\nu$. $V/\nu$ is
+        an average of $\nu$ independent $\chi^2_1$ variables, each with mean
+        1, so it converges in probability to 1. Then $T$ converges in
+        distribution to $Z$, and its quantiles converge to the normal ones.
+        With few degrees of freedom $V/\nu$ is often well below 1, which
+        pushes $|T|$ out and the cut-off up; at $\nu = 2$ it is more than
+        twice 1.960.
+
+        **Part 2.** The statistic is $T \sim t_5$ when the null mean is
+        correct. The analyst's rule treats $|T| \le 1.96$ as a 95% event, but
+        its true probability is 0.893. So the chance of a false alarm is
+        $1 - 0.893 = 0.107$, more than double the intended 0.05.
+
+        The correct cut-off, 2.571, is about 31% larger than 1.960, and that
+        margin is what restores the 5% rate.
+
+    - title: "A function of a t variable with a beta distribution"
+      type: proof
+      difficulty: 3
+      style: jam
+      topics: [t-distribution, beta, chi-square]
+      problem: |
+        Let $T \sim t_\nu$. Prove that
+
+        $$Y = \frac{1}{1 + T^2/\nu}$$
+
+        has a $\text{Beta}(\nu/2,\ 1/2)$ distribution. You may use the result
+        from chapter 10 that if $G_1 \sim \text{Gamma}(a, \lambda)$ and
+        $G_2 \sim \text{Gamma}(b, \lambda)$ are independent with a common rate,
+        then $G_1/(G_1 + G_2) \sim \text{Beta}(a, b)$.
+      hint: "Write $T = Z/\\sqrt{V/\\nu}$ and simplify $1 + T^2/\\nu$."
+      answer: |
+        $Y = V/(V + Z^2)$ with $V \sim \chi^2_\nu$ independent of
+        $Z^2 \sim \chi^2_1$, which are Gamma with shapes $\nu/2$ and $1/2$ and
+        a common rate $1/2$, so $Y \sim \text{Beta}(\nu/2, 1/2)$.
+      solution: |
+        **Rewrite $Y$.** Write $T = Z/\sqrt{V/\nu}$ with $Z \sim N(0,1)$
+        independent of $V \sim \chi^2_\nu$. Then $T^2/\nu = Z^2/V$, and
+
+        $$Y = \frac{1}{1 + Z^2/V} = \frac{V}{V + Z^2}$$
+
+        **Identify the pieces.** $V \sim \chi^2_\nu$ is
+        $\text{Gamma}(\nu/2, \text{rate } 1/2)$. $Z^2 \sim \chi^2_1$ is
+        $\text{Gamma}(1/2, \text{rate } 1/2)$. $Z^2$ is a function of $Z$, so
+        it is independent of $V$.
+
+        **Apply the gamma proportion result.** With $G_1 = V$, $a = \nu/2$,
+        $G_2 = Z^2$, $b = 1/2$, and the common rate $1/2$,
+
+        $$Y = \frac{G_1}{G_1 + G_2} \sim \text{Beta}\left(\frac\nu2, \frac12\right)$$
+
+        **A check.** $\mathbb{E}[Y] = (\nu/2)/(\nu/2 + 1/2) = \nu/(\nu + 1)$,
+        which tends to 1 as $\nu \to \infty$, consistent with $T^2/\nu \to 0$.
+
+        The same route shows that $T^2/(\nu + T^2) = Z^2/(Z^2 + V)$ is
+        $\text{Beta}(1/2, \nu/2)$, which is how tables of $t$ and of the beta
+        distribution are linked.
+
 postgrad:
   classwork:
     - title: "Within-group and between-group sums of squares by Cochran's theorem"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [cochran, anova, f-distribution]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. $N(\mu, \sigma^2)$, split into a first group of size $n_1$ and a second of size $n_2 = n - n_1$, with group means $\bar X_1$ and $\bar X_2$ and overall mean $\bar X$. Define
 
@@ -202,6 +895,10 @@ postgrad:
         This is the one-way analysis of variance with two groups, and $F_{1,n-2}$ is the square of the pooled two-sample $t_{n-2}$ statistic; the ranks count exactly how many free directions each sum of squares lives in.
 
     - title: "Moments of the t and F distributions from their constructions"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [t-distribution, f-distribution, moments]
       problem: |
         Let $Z \sim N(0,1)$ and $V \sim \chi^2_\nu$ be independent, and let $T = Z/\sqrt{V/\nu}$.
 
@@ -226,6 +923,10 @@ postgrad:
         Every moment condition comes from the behaviour of the chi-square density near zero: a small denominator is what gives $t$ and $F$ their heavy tails.
 
     - title: "Distribution of the sample range from a uniform population"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [order-statistics, beta, uniform]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, 1)$, with minimum $X_{(1)}$ and maximum $X_{(n)}$.
 
@@ -251,6 +952,10 @@ postgrad:
 
   homework:
     - title: "Spacings of exponential order statistics"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [order-statistics, exponential, spacings]
       problem: |
         Let $X_1, \dots, X_n$ be i.i.d. exponential with rate $\lambda$. Prove that the normalised spacings
 
@@ -279,6 +984,11 @@ postgrad:
         The memoryless property is what makes the spacings independent: after each failure the survivors restart as fresh exponentials, fewer in number.
 
     - title: "Which sampling facts hold beyond the obvious ones"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [sample-variance, independence, non-normal-population]
+      correct: [B, C]
       problem: |
         Let $X_1, \dots, X_n$ be a random sample with $n \ge 3$. Unless a statement says otherwise, the population is $N(\mu, \sigma^2)$.
 
@@ -303,6 +1013,10 @@ postgrad:
         Normality gives independence of $\bar X$ from every function of the deviations, not only from $S^2$; outside it, even zero correlation fails for a skewed population.
 
     - title: "Power of a chi-square test through the noncentral chi-square"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [noncentral-chi-square, power]
       problem: |
         Let $X_1, \dots, X_{25}$ be i.i.d. $N(\mu, 1)$. To test $\mu = 0$, you reject when $25\bar X^2 > \chi^2_{1,0.05} = 3.841$.
 
@@ -325,6 +1039,10 @@ postgrad:
         The two routes agree because a one-degree-of-freedom noncentral chi-square is the square of a shifted normal; with more degrees of freedom only the noncentral route remains available.
 
     - title: "Sample mean and variance fully dependent for a Bernoulli population"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [independence, bernoulli, counterexample]
       problem: |
         Let $X_1, X_2$ be i.i.d. Bernoulli with success probability $p \in (0, 1)$, a sample of size $n = 2$.
 
@@ -347,6 +1065,11 @@ postgrad:
         **At $p = 1/2$.** The covariance is 0 because the population is symmetric, but $S^2$ is still a function of $\bar X$. Zero correlation is a statement about symmetry of the third moment, while independence of $\bar X$ and $S^2$ is special to the normal family.
 
     - title: "Share of a chi-square sum carried by a few coordinates"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [chi-square, beta]
+      correct: [A]
       problem: |
         Let $X_1, \dots, X_8$ be i.i.d. $N(0, \sigma^2)$ and
 
@@ -373,3 +1096,1710 @@ postgrad:
         **The distractors.** D doubles both parameters, confusing degrees of freedom with gamma shapes. C describes $(A/3)/(C/5)$, a ratio with an independent denominator, whereas here the numerator also appears in the denominator. B uses the total degrees of freedom 8 instead of the 5 left over.
 
         The numerator and denominator of $U$ are dependent, which is why $U$ is not an $F$ variable, even though it is a monotone function of one: $U = 3F/(3F + 5)$ with $F \sim F_{3,5}$.
+
+  practice:
+    - title: "Derive the t density by a change of variables"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [t-distribution, change-of-variables, density]
+      problem: |
+        Let $Z \sim N(0,1)$ and $V \sim \chi^2_\nu$ be independent, and let
+        $T = Z/\sqrt{V/\nu}$. Derive the density of $T$ by transforming
+        $(Z, V)$ to $(T, V)$ and integrating out $V$.
+      hint: "The map $z = t\\sqrt{v/\\nu}$ has $\\partial z/\\partial t = \\sqrt{v/\\nu}$, and the $v$-integral is a Gamma integral."
+      answer: |
+        $f_T(t) = \dfrac{\Gamma\big(\frac{\nu+1}{2}\big)}{\sqrt{\nu\pi}\,\Gamma\big(\frac\nu2\big)}\left(1 + \dfrac{t^2}{\nu}\right)^{-(\nu+1)/2}$
+        for $t \in \mathbb R$.
+      solution: |
+        **The joint density.** By independence,
+
+        $$f_{Z,V}(z, v) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}\cdot\frac{v^{\nu/2 - 1}e^{-v/2}}{2^{\nu/2}\Gamma(\nu/2)}, \qquad z \in \mathbb R,\ v > 0$$
+
+        **The transformation.** Map $(z, v) \mapsto (t, v)$ with
+        $t = z/\sqrt{v/\nu}$. It is one to one on $\mathbb R \times (0, \infty)$
+        with inverse $z = t\sqrt{v/\nu}$, and the Jacobian of the inverse is
+
+        $$\left|\det\begin{bmatrix} \sqrt{v/\nu} & \cdot \\ 0 & 1\end{bmatrix}\right| = \sqrt{v/\nu}$$
+
+        where the entry marked $\cdot$ does not affect the determinant.
+
+        **The joint density of $(T, V)$.**
+
+        $$f_{T,V}(t, v) = \frac{1}{\sqrt{2\pi\nu}\,2^{\nu/2}\Gamma(\nu/2)}\,v^{(\nu+1)/2 - 1}\exp\left(-\frac v2\left(1 + \frac{t^2}{\nu}\right)\right)$$
+
+        **Integrate out $v$.** With $a = (\nu+1)/2$ and $b = (1 + t^2/\nu)/2$,
+        $\int_0^\infty v^{a-1}e^{-bv}\,dv = \Gamma(a)/b^a$, so
+
+        $$f_T(t) = \frac{\Gamma\big(\frac{\nu+1}{2}\big)}{\sqrt{2\pi\nu}\,2^{\nu/2}\Gamma(\nu/2)}\cdot 2^{(\nu+1)/2}\left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
+
+        **Simplify the constant.** $2^{(\nu+1)/2}/\big(\sqrt{2\pi\nu}\,2^{\nu/2}\big) = \sqrt2/\sqrt{2\pi\nu} = 1/\sqrt{\pi\nu}$,
+        which gives the stated density.
+
+        At $\nu = 1$ the constant is $\Gamma(1)/(\sqrt\pi\,\Gamma(1/2)) = 1/\pi$
+        and the density is Cauchy. The polynomial tail
+        $|t|^{-(\nu+1)}$ is why only moments of order below $\nu$ exist.
+
+    - title: "A normal quadratic form is chi-square exactly when its matrix is idempotent"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [cochran, quadratic-form, chi-square, mgf]
+      problem: |
+        Let $\mathbf Z \sim N(\mathbf 0, I_n)$ and let $A$ be a symmetric
+        $n \times n$ matrix. Prove that $\mathbf Z^\top A\mathbf Z \sim \chi^2_r$
+        if and only if $A$ is idempotent with rank $r$.
+      hint: "Diagonalise $A$ orthogonally, write the MGF of the quadratic form as a product, and compare it with $(1-2t)^{-r/2}$ as polynomials."
+      answer: |
+        With $A = P\Lambda P^\top$, the form is $\sum_i \lambda_i Y_i^2$ for
+        i.i.d. standard normal $Y_i$, whose MGF is
+        $\prod_i(1 - 2\lambda_i t)^{-1/2}$. It equals $(1 - 2t)^{-r/2}$ near 0
+        exactly when $r$ eigenvalues are 1 and the rest are 0.
+      solution: |
+        **Diagonalise.** Write $A = P\Lambda P^\top$ with $P$ orthogonal and
+        $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$. Then
+        $\mathbf Y = P^\top\mathbf Z \sim N(\mathbf 0, P^\top P) = N(\mathbf 0, I_n)$,
+        so $Y_1, \dots, Y_n$ are i.i.d. $N(0,1)$ and
+
+        $$Q = \mathbf Z^\top A\mathbf Z = \mathbf Y^\top\Lambda\mathbf Y = \sum_{i=1}^n \lambda_i Y_i^2$$
+
+        **If $A$ is idempotent of rank $r$.** $A^2 = A$ gives $\lambda_i^2 = \lambda_i$,
+        so each $\lambda_i \in \{0, 1\}$, and the rank counts the ones. Then
+        $Q$ is a sum of $r$ squared independent standard normals, which is
+        $\chi^2_r$.
+
+        **The MGF in general.** $\mathbb{E}[e^{t\lambda Y^2}] = (1 - 2\lambda t)^{-1/2}$
+        for $2\lambda t < 1$. By independence,
+
+        $$M_Q(t) = \prod_{i=1}^n (1 - 2\lambda_i t)^{-1/2}, \qquad |t| < \frac{1}{2\max_i|\lambda_i|}$$
+
+        with the bound read as $\infty$ if every $\lambda_i = 0$.
+
+        **If $Q \sim \chi^2_r$.** Then $M_Q(t) = (1 - 2t)^{-r/2}$ on an interval
+        around 0. Both sides are positive there, so squaring and inverting
+        gives
+
+        $$\prod_{i=1}^n (1 - 2\lambda_i t) = (1 - 2t)^r$$
+
+        on an interval. Two polynomials that agree on an interval are equal,
+        so they have the same roots with the same multiplicities. The right
+        side has the single root $1/2$ with multiplicity $r$, and the left side
+        has a root $1/(2\lambda_i)$ for each non-zero $\lambda_i$. So every
+        non-zero eigenvalue equals 1, and exactly $r$ of them are non-zero.
+
+        **Conclude.** $\Lambda$ has $r$ ones and $n - r$ zeros, so
+        $\Lambda^2 = \Lambda$ and $A^2 = P\Lambda^2 P^\top = A$, with rank $r$.
+
+        This is the one-matrix core of Cochran's theorem. The symmetric
+        assumption matters: $\mathbf Z^\top A\mathbf Z$ only sees
+        $(A + A^\top)/2$, so the statement is about that symmetric part.
+
+    - title: "Power of a chi-square test through the noncentral chi-square"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [noncentral-chi-square, power]
+      problem: |
+        Let $X_1, \dots, X_4$ be independent with $X_i \sim N(\mu_i, 1)$. To
+        test $\mu_1 = \dots = \mu_4 = 0$, you reject when
+        $\sum_i X_i^2 > \chi^2_{4,0.05} = 9.488$. Find the power of the test
+        at $(\mu_1, \mu_2, \mu_3, \mu_4) = (1, -1, 2, 0)$. Use software for
+        the noncentral tail, and enter the power to three decimal places.
+      numeric:
+        value: 0.470
+        tolerance: 0.0005
+      hint: "The noncentrality parameter is $\\sum_i \\mu_i^2$."
+      answer: "$\\sum_i X_i^2 \\sim \\chi^2_4(6)$, and $P(\\chi^2_4(6) > 9.488) \\approx 0.470$."
+      solution: |
+        **The law under the alternative.** A sum of squares of independent
+        $N(\mu_i, 1)$ variables is noncentral chi-square with 4 degrees of
+        freedom and noncentrality $\lambda = 1 + 1 + 4 + 0 = 6$.
+
+        **A check on the mean.** $\mathbb{E}[\sum_i X_i^2] = \sum_i(1 + \mu_i^2) = 4 + 6 = 10$,
+        matching $\nu + \lambda$.
+
+        **The power.** Software, for example
+        `scipy.stats.ncx2.sf(9.488, 4, 6)`, gives
+        $P(\chi^2_4(6) > 9.488) \approx 0.470$.
+
+        The power depends on $\boldsymbol\mu$ only through
+        $\lambda = \lVert\boldsymbol\mu\rVert^2$, so every alternative at the
+        same distance from the origin has the same power. The mean of the
+        statistic under this alternative is barely above the cut-off, which
+        is why the power is close to one half.
+
+    - title: "Power of a one-sided one-sample t-test"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [noncentral-t, power, t-distribution]
+      problem: |
+        Let $X_1, \dots, X_{10}$ be i.i.d. $N(\mu, \sigma^2)$. You test
+        $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$ by rejecting when
+        $T = \sqrt{10}(\bar X - \mu_0)/S > t_{9,0.05} = 1.833$. Find the power
+        at $\mu = \mu_0 + 0.9\sigma$. Use software for the noncentral tail,
+        and enter the power to three decimal places.
+      numeric:
+        value: 0.836
+        tolerance: 0.0005
+      hint: "Under $\\mu = \\mu_0 + \\delta$, $T$ is noncentral $t_9$ with noncentrality $\\delta\\sqrt{10}/\\sigma$."
+      answer: "$T \\sim t_9(0.9\\sqrt{10})$ under the alternative, and $P(t_9(2.846) > 1.833) \\approx 0.836$."
+      solution: |
+        **Rewrite $T$.** With $\delta = \mu - \mu_0 = 0.9\sigma$,
+
+        $$T = \frac{\sqrt{10}(\bar X - \mu)/\sigma + \sqrt{10}\,\delta/\sigma}{\sqrt{(9S^2/\sigma^2)/9}}$$
+
+        The numerator is $N(0.9\sqrt{10}, 1)$, the denominator is
+        $\sqrt{\chi^2_9/9}$, and the two are independent. That is the
+        noncentral $t_9$ distribution with noncentrality
+        $\sqrt{10}\,\delta/\sigma = 0.9\sqrt{10} \approx 2.846$.
+
+        **The power.** Software, for example
+        `scipy.stats.nct.sf(1.833, 9, 0.9 * 10**0.5)`, gives about 0.836.
+
+        A rough check replaces $S$ by $\sigma$: $P(Z > 1.833 - 2.846) = \Phi(1.013) \approx 0.844$.
+        The exact power is a little lower, because the noncentral $t$ is more
+        spread out than the shifted normal.
+
+    - title: "Mean of the third smallest of four uniforms"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [order-statistics, beta, uniform]
+      problem: |
+        Let $X_1, \dots, X_4$ be i.i.d. uniform on $(0, 1)$. What is
+        $\mathbb{E}[X_{(3)}]$?
+      choices:
+        - '$3/4$'
+        - '$3/5$'
+        - '$1/2$'
+        - '$2/5$'
+      correct: [B]
+      hint: "$X_{(k)}$ from a uniform sample of size $n$ is $\\text{Beta}(k, n-k+1)$."
+      answer: "B: $X_{(3)} \\sim \\text{Beta}(3, 2)$, with mean $3/5$."
+      solution: |
+        The order-statistic density with $F(x) = x$ and $f(x) = 1$ is
+
+        $$f_{X_{(3)}}(x) = \frac{4!}{2!\,1!}x^2(1 - x) = 12x^2(1 - x), \qquad 0 < x < 1$$
+
+        the $\text{Beta}(3, 2)$ density. Its mean is $3/(3 + 2) = 3/5$, the
+        general $k/(n+1)$.
+
+        The four order statistics split $(0, 1)$ into five gaps of equal mean
+        length $1/5$, so the third one sits at $3/5$ on average. Choice A is
+        $k/n$, which ignores the gap above the maximum. Choice D is the mean
+        of $X_{(2)}$, from counting the order statistics from the top.
+
+    - title: "Chance that the median of three exponentials exceeds 1"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [order-statistics, exponential, binomial-counting]
+      problem: |
+        Let $X_1, X_2, X_3$ be i.i.d. exponential with rate 1. Which is
+        $P(X_{(2)} > 1)$?
+      choices:
+        - '$e^{-3}$'
+        - '$1 - (1 - e^{-1})^3$'
+        - '$3e^{-2}(1 - e^{-1})$'
+        - '$3e^{-2} - 2e^{-3}$'
+      correct: [D]
+      hint: "The median exceeds 1 exactly when at most one observation is below 1."
+      answer: "D: $P(X_{(2)} > 1) = e^{-3} + 3(1 - e^{-1})e^{-2} = 3e^{-2} - 2e^{-3} \\approx 0.306$."
+      solution: |
+        **Count.** Let $N$ be the number of observations at or below 1. Each
+        is below 1 with probability $q = 1 - e^{-1}$, independently, so
+        $N \sim \text{Binomial}(3, q)$. The median exceeds 1 exactly when
+        $N \le 1$.
+
+        **Compute.**
+
+        $$P(N \le 1) = (1 - q)^3 + 3q(1 - q)^2 = e^{-3} + 3(1 - e^{-1})e^{-2} = 3e^{-2} - 2e^{-3} \approx 0.306$$
+
+        **The distractors.** A is $P(N = 0)$, the chance the minimum exceeds
+        1. B is $P(N \le 2)$, the chance the maximum exceeds 1. C is
+        $P(N = 1)$ alone, which forgets the case with no observation below 1.
+
+    - title: "Independence of the maximum and the min-to-max ratio for uniforms"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [order-statistics, independence, change-of-variables]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, 1)$ with $n \ge 2$.
+        Prove that $X_{(n)}$ and $W = X_{(1)}/X_{(n)}$ are independent, and
+        find the distribution of $W$.
+      hint: "Start from the joint density $n(n-1)(y - x)^{n-2}$ of the minimum and maximum and substitute $x = wy$."
+      answer: |
+        The joint density of $(W, X_{(n)})$ is
+        $\big[(n-1)(1-w)^{n-2}\big]\big[n y^{n-1}\big]$ on $(0,1)^2$, so the two
+        are independent, with $W \sim \text{Beta}(1, n-1)$ and
+        $X_{(n)} \sim \text{Beta}(n, 1)$.
+      solution: |
+        **The joint density of the extremes.** By the counting argument,
+
+        $$f_{X_{(1)},X_{(n)}}(x, y) = n(n-1)(y - x)^{n-2}, \qquad 0 < x < y < 1$$
+
+        **The transformation.** Set $w = x/y$ and keep $y$. The inverse is
+        $x = wy$, $y = y$, with Jacobian
+        $\left|\det\begin{bmatrix} y & w \\ 0 & 1\end{bmatrix}\right| = y$.
+        The region $0 < x < y < 1$ maps onto $0 < w < 1$, $0 < y < 1$.
+
+        **Substitute.** $y - x = y(1 - w)$, so
+
+        $$f_{W,Y}(w, y) = n(n-1)\,y^{n-2}(1-w)^{n-2}\cdot y = \big[(n-1)(1-w)^{n-2}\big]\cdot\big[n y^{n-1}\big]$$
+
+        on the rectangle $(0,1)^2$.
+
+        **Conclude.** The density factorises into a function of $w$ times a
+        function of $y$ on a product set, so $W$ and $X_{(n)}$ are independent.
+        Each factor integrates to 1: $W$ has density $(n-1)(1-w)^{n-2}$, the
+        $\text{Beta}(1, n-1)$ law, and $X_{(n)}$ has density $ny^{n-1}$.
+
+        The result is a scale-invariance fact: given the maximum, the other
+        $n - 1$ observations are i.i.d. uniform on $(0, X_{(n)})$, so their
+        minimum divided by $X_{(n)}$ does not depend on $X_{(n)}$.
+
+    - title: "Which independence and moment claims hold for classical samples"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [independence, cauchy, t-distribution, sample-median]
+      problem: |
+        Select all the true statements. In B and D, $X_1, \dots, X_n$ is an
+        i.i.d. $N(\mu, \sigma^2)$ sample with $n \ge 2$, $\sigma > 0$, and
+        sample median $M$.
+      choices:
+        - 'A $t_2$ random variable has a finite variance.'
+        - '$\bar X$ and $M - \bar X$ are independent.'
+        - 'If $X_1, \dots, X_n$ are i.i.d. standard Cauchy, then $\bar X$ is standard Cauchy.'
+        - '$\bar X$ and $M$ are independent.'
+      correct: [B, C]
+      hint: "Write $M = \\bar X + (M - \\bar X)$ and compute $\\operatorname{Cov}(\\bar X, M)$."
+      answer: "B and C."
+      solution: |
+        **A is false.** $\operatorname{Var}(T) = \nu\,\mathbb{E}[1/V]$ with
+        $V \sim \chi^2_\nu$, and for $\nu = 2$,
+        $\mathbb{E}[1/V] = \int_0^\infty v^{-1}\tfrac12 e^{-v/2}\,dv = \infty$
+        because of the behaviour at 0. The $t_\nu$ variance is finite only for
+        $\nu > 2$.
+
+        **B is true.** $M - \bar X$ is the median of the deviations
+        $X_i - \bar X$, so it is a function of the deviation vector. For a
+        normal sample that vector is jointly normal with $\bar X$ and has zero
+        covariance with it, so it is independent of $\bar X$, and so is every
+        function of it.
+
+        **C is true.** The standard Cauchy characteristic function is
+        $e^{-|t|}$. By independence,
+        $\varphi_{\bar X}(t) = \big(e^{-|t|/n}\big)^n = e^{-|t|}$, so $\bar X$
+        has the same law as one observation. Averaging does not help without
+        a finite mean.
+
+        **D is false.** Using B,
+        $\operatorname{Cov}(\bar X, M) = \operatorname{Var}(\bar X) + \operatorname{Cov}(\bar X, M - \bar X) = \sigma^2/n > 0$,
+        so $\bar X$ and $M$ are correlated and hence dependent.
+
+        D against B is the point: normality makes $\bar X$ independent of
+        every location-free function of the sample, but a statistic that moves
+        with location, such as $M$, shares $\bar X$'s randomness.
+
+    - title: "Variance of the scaled sample variance for an exponential population"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [non-normal-population, sample-variance, kurtosis]
+      problem: |
+        For an i.i.d. sample with variance $\sigma^2$ and fourth central
+        moment $\mu_4$, the sample variance satisfies
+
+        $$\operatorname{Var}(S^2) = \frac1n\left(\mu_4 - \frac{n-3}{n-1}\sigma^4\right)$$
+
+        Let $X_1, \dots, X_{10}$ be i.i.d. exponential with rate 1. Compute
+        $\operatorname{Var}(9S^2)$ and divide it by 18, the variance that the
+        $\chi^2_9$ approximation assigns to $9S^2/\sigma^2$. Enter the ratio to
+        one decimal place.
+      numeric:
+        value: 3.7
+        tolerance: 0.05
+      hint: "For the rate-1 exponential, $\\sigma^2 = 1$ and $\\mu_4 = 9$."
+      answer: "$\\operatorname{Var}(9S^2) = 81(9 - 7/9)/10 = 66.6$, and $66.6/18 = 3.7$."
+      solution: |
+        **The moments.** For the rate-1 exponential, $\sigma^2 = 1$, and the
+        central moments are $\mu_3 = 2$ and $\mu_4 = 9$.
+
+        **The variance of $S^2$.** With $n = 10$,
+
+        $$\operatorname{Var}(S^2) = \frac{1}{10}\left(9 - \frac79\right) = \frac{1}{10}\cdot\frac{74}{9} = \frac{74}{90} \approx 0.822$$
+
+        **The scaled statistic.** $\operatorname{Var}(9S^2) = 81 \times 74/90 = 66.6$.
+        The $\chi^2_9$ approximation gives 18, so the ratio is $66.6/18 = 3.7$.
+
+        **A check.** For a normal population $\mu_4 = 3\sigma^4$, and the
+        formula gives $\frac1n\big(3 - \frac{n-3}{n-1}\big)\sigma^4 = \frac{2\sigma^4}{n-1}$,
+        the chi-square answer.
+
+        The chi-square test for a variance treats $9S^2$ as having variance
+        18. For exponential data its true variance is 3.7 times larger, so
+        the test's stated level is badly wrong. Unlike the $t$ test for a
+        mean, this does not improve with $n$: as $n \to \infty$ the ratio
+        tends to $(\mu_4/\sigma^4 - 1)/2 = 4$.
+
+    - title: "Reciprocal of an F variable and lower-tail critical values"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [f-distribution, critical-value]
+      problem: |
+        Prove that if $F \sim F_{d_1,d_2}$ then $1/F \sim F_{d_2,d_1}$, and
+        deduce that $F_{d_1,d_2,1-\alpha} = 1/F_{d_2,d_1,\alpha}$, where
+        $F_{d_1,d_2,\alpha}$ is the upper-$\alpha$ point.
+      hint: "Use the construction $F = (U/d_1)/(V/d_2)$."
+      answer: |
+        $1/F = (V/d_2)/(U/d_1)$ is $F_{d_2,d_1}$ by definition, and
+        $P(F < 1/F_{d_2,d_1,\alpha}) = P(1/F > F_{d_2,d_1,\alpha}) = \alpha$.
+      solution: |
+        **The reciprocal.** Write $F = (U/d_1)/(V/d_2)$ with
+        $U \sim \chi^2_{d_1}$ and $V \sim \chi^2_{d_2}$ independent. Then
+
+        $$\frac1F = \frac{V/d_2}{U/d_1}$$
+
+        is a ratio of independent chi-squares, each divided by its degrees of
+        freedom, with $d_2$ in the numerator. By definition it is
+        $F_{d_2,d_1}$.
+
+        **The critical values.** Let $c = F_{d_2,d_1,\alpha}$, so
+        $P(1/F > c) = \alpha$. Since $F > 0$,
+
+        $$P\left(F < \frac1c\right) = P\left(\frac1F > c\right) = \alpha$$
+
+        so $1/c$ is the point with probability $\alpha$ below it, that is, the
+        upper-$(1-\alpha)$ point of $F_{d_1,d_2}$. Hence
+        $F_{d_1,d_2,1-\alpha} = 1/F_{d_2,d_1,\alpha}$.
+
+        With $d_1 = d_2$ the two laws coincide, so $F$ and $1/F$ have the same
+        distribution and the median of $F_{d,d}$ is 1.
+
+    - title: "Sample size for the maximum of uniforms to pass 0.9 theta"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [order-statistics, uniform, sample-size]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, \theta)$. Find the
+        smallest $n$ for which $P(X_{(n)} > 0.9\theta) \ge 0.95$. Enter $n$.
+      numeric:
+        value: 29
+        tolerance: 0
+      hint: "$P(X_{(n)} \\le x) = (x/\\theta)^n$."
+      answer: "$1 - 0.9^n \\ge 0.95$ needs $n \\ge \\log 0.05/\\log 0.9 \\approx 28.4$, so $n = 29$."
+      solution: |
+        **The distribution of the maximum.** $X_{(n)} \le x$ exactly when every
+        observation is at most $x$, so $P(X_{(n)} \le x) = (x/\theta)^n$ for
+        $0 < x < \theta$.
+
+        **The condition.** $P(X_{(n)} > 0.9\theta) = 1 - 0.9^n \ge 0.95$, that is,
+        $0.9^n \le 0.05$.
+
+        **Solve.** Taking logarithms, which are negative, reverses the
+        inequality: $n \ge \log 0.05/\log 0.9 \approx 28.43$. So $n = 29$.
+
+        A check: $0.9^{28} \approx 0.0523$ is too large, and
+        $0.9^{29} \approx 0.0471$ is below 0.05. The answer does not depend on
+        $\theta$.
+
+    - title: "Variance of a noncentral chi-square"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [noncentral-chi-square, moments]
+      problem: |
+        Let $\mathbf X \sim N_5(\boldsymbol\mu, I_5)$ with
+        $\lVert\boldsymbol\mu\rVert^2 = 3$. What is
+        $\operatorname{Var}(\lVert\mathbf X\rVert^2)$?
+      choices:
+        - '10'
+        - '16'
+        - '22'
+        - '34'
+      correct: [C]
+      hint: "$\\lVert\\mathbf X\\rVert^2 \\sim \\chi^2_5(3)$, with variance $2\\nu + 4\\lambda$."
+      answer: "C: $2(5) + 4(3) = 22$."
+      solution: |
+        $\lVert\mathbf X\rVert^2 = \sum_i X_i^2$ with $X_i \sim N(\mu_i, 1)$
+        independent, which is $\chi^2_5(\lambda)$ with
+        $\lambda = \lVert\boldsymbol\mu\rVert^2 = 3$.
+
+        **From one coordinate.** For $X \sim N(m, 1)$,
+        $\operatorname{Var}(X^2) = \mathbb{E}[X^4] - (\mathbb{E}[X^2])^2 = (m^4 + 6m^2 + 3) - (1 + m^2)^2 = 2 + 4m^2$.
+        Adding over independent coordinates gives
+        $2\nu + 4\lambda = 10 + 12 = 22$.
+
+        Choice A is the central variance $2\nu$. Choice B uses $2\lambda$
+        instead of $4\lambda$, and choice D uses $8\lambda$.
+
+    - title: "Correlation between the minimum and maximum of five uniforms"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [order-statistics, uniform, correlation]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, 1)$. Using the joint
+        density of $(X_{(1)}, X_{(n)})$, show that
+        $\operatorname{Corr}(X_{(1)}, X_{(n)}) = 1/n$. Enter its value for
+        $n = 5$, to three decimal places.
+      numeric:
+        value: 0.200
+        tolerance: 0.0005
+      hint: "Show $\\mathbb{E}[X_{(1)}X_{(n)}] = 1/(n+2)$; the two marginals are $\\text{Beta}(1, n)$ and $\\text{Beta}(n, 1)$."
+      answer: "$\\operatorname{Cov} = 1/[(n+1)^2(n+2)]$ and each variance is $n/[(n+1)^2(n+2)]$, so the correlation is $1/n = 0.200$."
+      solution: |
+        **The marginals.** $X_{(1)} \sim \text{Beta}(1, n)$ and
+        $X_{(n)} \sim \text{Beta}(n, 1)$, with means $1/(n+1)$ and $n/(n+1)$
+        and the common variance $n/\big[(n+1)^2(n+2)\big]$.
+
+        **The product moment.** With the joint density
+        $n(n-1)(y - x)^{n-2}$ on $0 < x < y < 1$, substitute $x = wy$:
+
+        $$\mathbb{E}[X_{(1)}X_{(n)}] = \int_0^1\!\!\int_0^1 n(n-1)\,(wy)\,y\cdot y^{n-2}(1-w)^{n-2}\cdot y\,dw\,dy = n(n-1)\int_0^1 y^{n+1}dy\int_0^1 w(1-w)^{n-2}dw$$
+
+        The integrals are $1/(n+2)$ and $B(2, n-1) = 1/[n(n-1)]$, so
+        $\mathbb{E}[X_{(1)}X_{(n)}] = 1/(n+2)$.
+
+        **The covariance.**
+
+        $$\operatorname{Cov} = \frac{1}{n+2} - \frac{n}{(n+1)^2} = \frac{(n+1)^2 - n(n+2)}{(n+1)^2(n+2)} = \frac{1}{(n+1)^2(n+2)}$$
+
+        **The correlation.** Dividing by the common variance gives $1/n$, which
+        is $0.200$ at $n = 5$.
+
+        The dependence comes only from the ordering $X_{(1)} < X_{(n)}$, and it
+        fades like $1/n$ as the extremes move to opposite ends of the interval.
+
+    - title: "Helmert's transformation and the independence of mean and variance"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [helmert, independence, chi-square]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\mu, \sigma^2)$ with $n \ge 2$, and
+        $Z_i = (X_i - \mu)/\sigma$. Let $H$ be an orthogonal $n \times n$
+        matrix whose first row is $(1/\sqrt n, \dots, 1/\sqrt n)$, which
+        exists because that row is a unit vector. Let $\mathbf Y = H\mathbf Z$.
+        Prove that $Y_1 = \sqrt n(\bar X - \mu)/\sigma$, that
+        $\sum_{i=2}^n Y_i^2 = (n-1)S^2/\sigma^2$, and deduce that $\bar X$ and
+        $S^2$ are independent with $(n-1)S^2/\sigma^2 \sim \chi^2_{n-1}$.
+      hint: "Orthogonal maps preserve both the $N(\\mathbf 0, I_n)$ law and the length $\\lVert\\mathbf Z\\rVert^2$."
+      answer: |
+        $\mathbf Y \sim N(\mathbf 0, I_n)$, $Y_1 = \sqrt n\bar Z$, and
+        $\sum_{i\ge2} Y_i^2 = \lVert\mathbf Z\rVert^2 - n\bar Z^2 = \sum_i(Z_i - \bar Z)^2$,
+        which is a function of $Y_2, \dots, Y_n$ only.
+      solution: |
+        **The law of $\mathbf Y$.** $\mathbf Z \sim N(\mathbf 0, I_n)$, so
+        $\mathbf Y = H\mathbf Z \sim N(\mathbf 0, HH^\top) = N(\mathbf 0, I_n)$.
+        The $Y_i$ are i.i.d. standard normal.
+
+        **The first coordinate.** $Y_1 = \sum_i Z_i/\sqrt n = \sqrt n\,\bar Z$, and
+        $\bar Z = (\bar X - \mu)/\sigma$, so $Y_1 = \sqrt n(\bar X - \mu)/\sigma$.
+
+        **The other coordinates.** Orthogonality preserves length, so
+
+        $$\sum_{i=2}^n Y_i^2 = \lVert\mathbf Y\rVert^2 - Y_1^2 = \sum_i Z_i^2 - n\bar Z^2 = \sum_i (Z_i - \bar Z)^2 = \frac{(n-1)S^2}{\sigma^2}$$
+
+        using $\sum_i(Z_i - \bar Z)^2 = \sum_i Z_i^2 - n\bar Z^2$ and
+        $Z_i - \bar Z = (X_i - \bar X)/\sigma$.
+
+        **Deduce.** $\bar X$ is a function of $Y_1$ alone, and $S^2$ is a
+        function of $(Y_2, \dots, Y_n)$ alone. These are independent, so
+        $\bar X$ and $S^2$ are independent. And $(n-1)S^2/\sigma^2$ is a sum of
+        $n - 1$ squared i.i.d. standard normals, which is $\chi^2_{n-1}$.
+
+        One concrete choice of $H$ is Helmert's matrix, whose row $k \ge 2$ is
+        $\big(1, \dots, 1, -(k-1), 0, \dots, 0\big)/\sqrt{k(k-1)}$ with $k - 1$
+        ones. The proof needs only the first row.
+
+    - title: "Constant that makes a multiple of S unbiased for sigma"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [sample-standard-deviation, chi-distribution, unbiasedness]
+      problem: |
+        Let $X_1, \dots, X_5$ be i.i.d. $N(\mu, \sigma^2)$. Find the constant
+        $c$ with $\mathbb{E}[cS] = \sigma$. Enter $c$ to three decimal places.
+      numeric:
+        value: 1.064
+        tolerance: 0.0005
+      hint: "$\\sqrt{4S^2/\\sigma^2}$ is the square root of a $\\chi^2_4$ variable; compute $\\mathbb{E}[V^{1/2}]$ from the Gamma integral."
+      answer: "$\\mathbb{E}[S] = \\sigma\\sqrt{1/2}\\,\\Gamma(5/2)/\\Gamma(2) = 3\\sqrt{2\\pi}\\,\\sigma/8$, so $c = 8/(3\\sqrt{2\\pi}) \\approx 1.064$."
+      solution: |
+        **The half moment of a chi-square.** For $V \sim \chi^2_k$,
+
+        $$\mathbb{E}[V^{1/2}] = \frac{1}{2^{k/2}\Gamma(k/2)}\int_0^\infty v^{(k+1)/2 - 1}e^{-v/2}\,dv = \frac{2^{(k+1)/2}\Gamma\big(\frac{k+1}{2}\big)}{2^{k/2}\Gamma\big(\frac k2\big)} = \sqrt2\,\frac{\Gamma\big(\frac{k+1}{2}\big)}{\Gamma\big(\frac k2\big)}$$
+
+        **Apply it.** $S = \sigma\sqrt{V/4}$ with $V \sim \chi^2_4$, so
+
+        $$\mathbb{E}[S] = \frac{\sigma}{2}\sqrt2\,\frac{\Gamma(5/2)}{\Gamma(2)} = \frac{\sigma}{\sqrt2}\cdot\frac{3\sqrt\pi}{4} = \frac{3\sqrt{2\pi}}{8}\,\sigma \approx 0.940\,\sigma$$
+
+        using $\Gamma(5/2) = \tfrac32\cdot\tfrac12\sqrt\pi = 3\sqrt\pi/4$ and
+        $\Gamma(2) = 1$.
+
+        **The constant.** $c = 8/(3\sqrt{2\pi}) \approx 1.064$.
+
+        $S$ underestimates $\sigma$ on average by about 6% at $n = 5$, as
+        Jensen's inequality predicts for the concave square root, even though
+        $S^2$ is unbiased for $\sigma^2$.
+
+    - title: "Find the error in trusting the t-test for a uniform population"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [non-normal-population, sample-variance, independence]
+      problem: |
+        A student argues as follows about an i.i.d. sample of size $n = 10$
+        from the uniform distribution on $(0, 1)$.
+
+        > The population is symmetric, so $\mu_3 = 0$ and
+        > $\operatorname{Cov}(\bar X, S^2) = \mu_3/n = 0$. Uncorrelated means
+        > independent, and $\bar X$ is close to normal, so
+        > $T = \sqrt n(\bar X - \mu)/S$ is exactly $t_9$.
+
+        Identify every error. To show that $9S^2/\sigma^2$ is not $\chi^2_9$,
+        use $\operatorname{Var}(S^2) = \big(\mu_4 - \frac{n-3}{n-1}\sigma^4\big)/n$
+        with $\sigma^2 = 1/12$ and $\mu_4 = 1/80$, and compare
+        $\operatorname{Var}(S^2)/\sigma^4$ with the chi-square value $2/(n-1)$.
+      hint: "Compute $\\mu_4/\\sigma^4$ for the uniform distribution first."
+      answer: |
+        Zero correlation does not give independence, "close to normal" does
+        not give an exact law, and $S^2$ has the wrong distribution:
+        $\operatorname{Var}(S^2)/\sigma^4 = (1.8 - 7/9)/10 \approx 0.102$,
+        about 0.46 times the chi-square value $2/9 \approx 0.222$.
+      solution: |
+        **Error 1.** $\operatorname{Cov}(\bar X, S^2) = 0$ is correct for a
+        symmetric population, but zero covariance implies independence only
+        for jointly normal variables. For a uniform sample, $\bar X$ and $S^2$
+        are dependent: a mean near 0 forces every observation near 0 and so a
+        small spread.
+
+        **Error 2.** $\bar X$ is approximately normal, but $\bar X$ of ten
+        uniforms has a piecewise-polynomial density, not a normal one. An
+        approximation cannot deliver an exact $t_9$ law.
+
+        **Error 3.** The $t_9$ law needs $9S^2/\sigma^2 \sim \chi^2_9$. Here
+        $\mu_4/\sigma^4 = (1/80)\cdot 144 = 1.8$, so
+
+        $$\frac{\operatorname{Var}(S^2)}{\sigma^4} = \frac{1}{10}\left(1.8 - \frac79\right) = \frac{1}{10}\cdot\frac{9.2}{9} \approx 0.102$$
+
+        whereas $\chi^2_9$ requires $2/9 \approx 0.222$. The ratio is
+        $0.102/0.222 = 0.46$: the uniform sample variance is far less variable
+        than the normal theory says, because the uniform has light tails.
+
+        The $t$ statistic is still useful for uniform data, because its
+        distribution approaches $N(0,1)$ as $n$ grows, but that is the
+        large-sample argument of the next chapter, not an exact result.
+
+    - title: "Which statements about the F distribution hold"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [f-distribution, t-distribution, limits]
+      problem: |
+        Select all the true statements.
+      choices:
+        - 'If $F \sim F_{d_1,d_2}$ with $d_1 > 2$, then $\mathbb{E}[F] = d_1/(d_1 - 2)$.'
+        - 'If $T \sim t_\nu$, then $T^2 \sim F_{1,\nu}$.'
+        - 'If $F_{d_2} \sim F_{d_1,d_2}$, then $d_1 F_{d_2} \xrightarrow{d} \chi^2_{d_1}$ as $d_2 \to \infty$ with $d_1$ fixed.'
+        - 'The median of $F_{d,d}$ is 1 for every $d \ge 1$.'
+      correct: [B, C, D]
+      hint: "For C, use $V/d_2 \\xrightarrow{p} 1$; for A, recall which chi-square sits in the denominator."
+      answer: "B, C, and D."
+      solution: |
+        **A is false.** $\mathbb{E}[F] = \frac{d_2}{d_1}\mathbb{E}[U]\,\mathbb{E}[1/V] = \frac{d_2}{d_1}\cdot d_1\cdot\frac{1}{d_2 - 2} = \frac{d_2}{d_2 - 2}$
+        for $d_2 > 2$. The mean depends on the denominator degrees of freedom,
+        not on $d_1$.
+
+        **B is true.** $T^2 = Z^2/(V/\nu)$ with $Z^2 \sim \chi^2_1$ independent of
+        $V \sim \chi^2_\nu$, which is $F_{1,\nu}$ by definition.
+
+        **C is true.** $d_1 F_{d_2} = U/(V/d_2)$ with $U \sim \chi^2_{d_1}$ fixed
+        in law. $V/d_2$ is an average of $d_2$ independent $\chi^2_1$ variables,
+        so $V/d_2 \xrightarrow{p} 1$, and by Slutsky's theorem
+        $U/(V/d_2) \xrightarrow{d} \chi^2_{d_1}$.
+
+        **D is true.** $F$ and $1/F$ have the same law when $d_1 = d_2 = d$,
+        so $P(F < 1) = P(1/F < 1) = P(F > 1)$. $F$ is continuous, so
+        $P(F = 1) = 0$ and each side is $1/2$.
+
+    - title: "Power of a pooled two-sample t-test through the noncentral t"
+      type: nat
+      difficulty: 3
+      style: qual
+      topics: [noncentral-t, power, pooled-variance]
+      problem: |
+        Two independent samples of size 8 are drawn from $N(\mu_1, \sigma^2)$
+        and $N(\mu_2, \sigma^2)$. The pooled two-sample $t$ statistic
+        $T = (\bar X - \bar Y)/(S_p\sqrt{2/8})$ rejects $\mu_1 = \mu_2$ when
+        $|T| > t_{14,0.025} = 2.145$. Find the noncentrality parameter and the
+        power when $\mu_1 - \mu_2 = 1.25\sigma$. Use software for the
+        noncentral tails, and enter the power to three decimal places.
+      numeric:
+        value: 0.643
+        tolerance: 0.0005
+      hint: "The numerator divided by $\\sigma\\sqrt{2/8}$ is $N(1.25/\\sqrt{1/4}, 1)$."
+      answer: "$T \\sim t_{14}(2.5)$, and $P(|t_{14}(2.5)| > 2.145) \\approx 0.643$."
+      solution: |
+        **The pieces.** $\bar X - \bar Y \sim N\big(1.25\sigma, \sigma^2(1/8 + 1/8)\big)$,
+        so $Z' = (\bar X - \bar Y)/(\sigma/2) \sim N(2.5, 1)$. The pooled
+        variance satisfies $14S_p^2/\sigma^2 \sim \chi^2_{14}$, independent of
+        $Z'$, because within each normal sample the mean is independent of the
+        sample variance.
+
+        **The law of $T$.** $T = Z'/\sqrt{(14S_p^2/\sigma^2)/14}$ is
+        noncentral $t$ with 14 degrees of freedom and noncentrality
+        $\delta = 1.25/\sqrt{1/8 + 1/8} = 1.25 \times 2 = 2.5$.
+
+        **The power.** Both tails count:
+
+        $$P(T > 2.145) + P(T < -2.145) \approx 0.643 + 0.000 = 0.643$$
+
+        from `scipy.stats.nct` with 14 degrees of freedom and noncentrality 2.5.
+        The lower tail is below $10^{-4}$.
+
+        The noncentrality grows like $\sqrt{n/2}$ times the standardised
+        difference for equal groups of size $n$, which is how the familiar
+        sample-size tables are built.
+
+    - title: "Distribution of a scaled ratio of two projections"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [cochran, f-distribution, projection]
+      problem: |
+        Let $\mathbf Z \sim N(\mathbf 0, I_n)$ and let $P$ be a symmetric
+        idempotent matrix of rank $r$ with $0 < r < n$. Which is the
+        distribution of
+
+        $$\frac{\mathbf Z^\top P\mathbf Z/r}{\mathbf Z^\top(I - P)\mathbf Z/(n - r)}$$
+      choices:
+        - '$F_{r,\,n-r}$'
+        - '$F_{n-r,\,r}$'
+        - '$\text{Beta}(r/2,\ (n-r)/2)$'
+        - '$\chi^2_r$'
+      correct: [A]
+      hint: "$I - P$ is a projection too, and the ranks add to $n$."
+      answer: "A: the ratio is $F_{r,n-r}$."
+      solution: |
+        $I - P$ is symmetric and idempotent with rank $n - r$, and
+        $\lVert\mathbf Z\rVert^2 = \mathbf Z^\top P\mathbf Z + \mathbf Z^\top(I - P)\mathbf Z$
+        with ranks adding to $n$. Cochran's theorem gives
+        $\mathbf Z^\top P\mathbf Z \sim \chi^2_r$ and
+        $\mathbf Z^\top(I - P)\mathbf Z \sim \chi^2_{n-r}$, independent. The
+        ratio of each divided by its degrees of freedom is $F_{r,n-r}$.
+
+        Choice C is the law of $\mathbf Z^\top P\mathbf Z/\lVert\mathbf Z\rVert^2$,
+        whose denominator contains the numerator. Choice B inverts the
+        ratio.
+
+    - title: "A weighted sum of normal squares that is no scaled chi-square"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [quadratic-form, chi-square, mgf, counterexample]
+      problem: |
+        Let $Z_1, Z_2$ be i.i.d. $N(0, 1)$ and $Q = Z_1^2 + 2Z_2^2$. Prove that
+        there are no constants $c > 0$ and $k > 0$ with $Q \sim c\,\chi^2_k$,
+        where $\chi^2_k$ for non-integer $k$ means the
+        $\text{Gamma}(k/2, \text{rate } 1/2)$ law. Then find the $c$ and $k$
+        that match the mean and variance of $Q$.
+      hint: "Compare where the two moment generating functions blow up."
+      answer: |
+        $M_Q(t) = (1 - 2t)^{-1/2}(1 - 4t)^{-1/2}$, and no
+        $(1 - 2ct)^{-k/2}$ equals it on an interval around 0. Matching the
+        mean 3 and variance 10 gives $c = 5/3$ and $k = 9/5$, an approximation
+        only.
+      solution: |
+        **The MGF of $Q$.** By independence and
+        $\mathbb{E}[e^{taZ^2}] = (1 - 2at)^{-1/2}$ for $2at < 1$,
+
+        $$M_Q(t) = (1 - 2t)^{-1/2}(1 - 4t)^{-1/2}, \qquad t < \tfrac14$$
+
+        **The MGF of $cV$ with $V \sim \chi^2_k$.** $M(t) = (1 - 2ct)^{-k/2}$ for
+        $t < 1/(2c)$.
+
+        **Suppose they were equal in law.** Then their MGFs agree at every
+        $t$, so they are finite on the same set. $M_Q$ is finite exactly for
+        $t < 1/4$, and $M_{cV}$ exactly for $t < 1/(2c)$, so $1/(2c) = 1/4$
+        and $c = 2$.
+
+        With $c = 2$, equality on $t < 1/4$ gives, after taking logarithms,
+
+        $$-\tfrac12\log(1 - 2t) = \left(\tfrac12 - \tfrac k2\right)\log(1 - 4t)$$
+
+        As $t \uparrow 1/4$ the left side tends to $\tfrac12\log 2$, which is
+        finite. The right side tends to $\pm\infty$ unless $k = 1$, and with
+        $k = 1$ it is identically 0, while the left side is non-zero for
+        $t \ne 0$. Both cases contradict equality, so no $c$ and $k$ exist.
+
+        **Moment matching.** $\mathbb{E}[Q] = 1 + 2 = 3$ and
+        $\operatorname{Var}(Q) = 2 + 4 \times 2 = 10$. For $cV$, the mean is $ck$
+        and the variance is $2c^2k$. Solving $ck = 3$ and $2c^2k = 10$ gives
+        $c = 5/3$ and $k = 9/5$.
+
+        This is Satterthwaite's approximation, used for Welch's two-sample
+        test. The idempotent criterion gives a quicker partial answer: $Q/c$
+        is the quadratic form of $\operatorname{diag}(1/c, 2/c)$, which is
+        never idempotent, so $Q/c$ is not $\chi^2_r$ for any integer $r$. The
+        MGF argument also rules out fractional $k$, so moment matching gives
+        an approximation, never an exact law.
+school:
+  classwork:
+    - title: "Chance that the average of 16 apples falls below 145.5 grams"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [sampling-distribution, standard-error, normal]
+      problem: |
+        The weight of an apple from an orchard follows a normal distribution
+        with mean $\mu = 150$ g and standard deviation $\sigma = 12$ g. A buyer
+        picks a random sample of 16 apples and works out their average weight
+        $\bar X$.
+
+        Find the standard error of $\bar X$, and then find $P(\bar X < 145.5)$.
+        Enter $P(\bar X < 145.5)$, to three decimal places.
+      numeric:
+        value: 0.067
+        tolerance: 0.0005
+      answer: |
+        The standard error is $12/\sqrt{16} = 3$ g, and
+        $P(\bar X < 145.5) = P(Z < -1.5) \approx 0.067$.
+      solution: |
+        **Step 1. The sampling distribution.** The apple weights are normal,
+        so $\bar X$ is normal too. Its mean is $\mu = 150$ g, and its standard
+        deviation, the standard error, is
+
+        $$\operatorname{SE}(\bar X) = \frac{\sigma}{\sqrt n} = \frac{12}{\sqrt{16}} = \frac{12}{4} = 3 \text{ g}$$
+
+        **Step 2. Standardise.** Use the mean and standard deviation of
+        $\bar X$, not those of one apple:
+
+        $$Z = \frac{145.5 - 150}{3} = \frac{-4.5}{3} = -1.5$$
+
+        **Step 3. Read the table.** $P(Z < -1.5) = 1 - \Phi(1.5) = 1 - 0.9332 = 0.0668$,
+        which is $0.067$ to three decimal places.
+
+        **Step 4. Compare with one apple.** A single apple is lighter than
+        145.5 g with probability $P\big(Z < (145.5 - 150)/12\big) = P(Z < -0.375)$,
+        about $0.35$. Roughly one apple in three is that light, but only about
+        one sample of 16 in fifteen averages that light. Averaging cancels
+        much of the apple-to-apple variation.
+
+    - title: "A t statistic from eight packets of chips"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [t-statistic, degrees-of-freedom, sample-standard-deviation]
+      problem: |
+        A snack company says its packets of chips hold 50 g on average. A
+        student weighs a random sample of eight packets and records these
+        weights, in grams.
+
+        | Packet | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+        |---|---|---|---|---|---|---|---|---|
+        | Weight | 48 | 51 | 47 | 49 | 50 | 46 | 49 | 48 |
+
+        Assume the weights are normal, with an unknown standard deviation.
+        Compute $\bar x$, $s$, and the statistic
+        $t = (\bar x - 50)/(s/\sqrt n)$. State its degrees of freedom, and
+        compare $|t|$ with the table value $t_{7,0.025} = 2.365$. Enter the
+        value of $t$, to two decimal places.
+      numeric:
+        value: -2.65
+        tolerance: 0.005
+      answer: |
+        $\bar x = 48.5$, $s = \sqrt{18/7} \approx 1.604$, and
+        $t \approx -2.65$ on 7 degrees of freedom. Since $|t| > 2.365$, the
+        sample is unusual if the true mean is 50 g.
+      solution: |
+        **Step 1. The mean.** The weights add to 388, so
+        $\bar x = 388/8 = 48.5$ g.
+
+        **Step 2. The deviations.** Subtract 48.5 from each weight and square
+        the result, as the following table shows.
+
+        | Weight | 48 | 51 | 47 | 49 | 50 | 46 | 49 | 48 |
+        |---|---|---|---|---|---|---|---|---|
+        | $x - \bar x$ | $-0.5$ | 2.5 | $-1.5$ | 0.5 | 1.5 | $-2.5$ | 0.5 | $-0.5$ |
+        | $(x - \bar x)^2$ | 0.25 | 6.25 | 2.25 | 0.25 | 2.25 | 6.25 | 0.25 | 0.25 |
+
+        The deviations add to 0, which confirms the mean. The squares add
+        to 18.
+
+        **Step 3. The sample standard deviation.** Divide by $n - 1 = 7$, not
+        by 8:
+
+        $$s^2 = \frac{18}{7} \approx 2.571, \qquad s \approx 1.604 \text{ g}$$
+
+        **Step 4. The statistic.** The estimated standard error is
+        $s/\sqrt 8 = 1.604/2.828 \approx 0.567$ g, so
+
+        $$t = \frac{48.5 - 50}{0.567} \approx -2.65$$
+
+        **Step 5. Compare.** $\sigma$ is estimated by $s$, so $t$ follows a
+        t-distribution with $n - 1 = 7$ degrees of freedom when the true mean
+        is 50 g. $|t| = 2.65$ is larger than $t_{7,0.025} = 2.365$, so a value
+        this far from 0 happens less than 5% of the time if the company's
+        claim holds. The sample is evidence that the packets average less
+        than 50 g.
+
+        A student who compared 2.65 with the normal value 1.96 reaches the
+        same verdict here, but for a smaller $|t|$, such as 2.2, the two
+        references disagree.
+
+    - title: "Choosing among z, t, chi-square, and F for four questions"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [choosing-a-distribution, degrees-of-freedom]
+      problem: |
+        In each situation the measurements are normal. Name the distribution
+        of the statistic you would use, with its degrees of freedom where it
+        has them.
+
+        1. A dairy knows that the fat content of its milk has standard
+           deviation 0.2%. It tests whether the mean fat content of 30
+           cartons matches the label.
+        2. A teacher has the marks of 10 students and no knowledge of the
+           population standard deviation. She tests whether the mean mark is
+           60.
+        3. A factory checks whether the spread of 15 bolt lengths is larger
+           than the specification $\sigma = 0.1$ mm allows.
+        4. A lab compares the spread of 12 readings from one balance with the
+           spread of 9 readings from another.
+      answer: |
+        1: standard normal $Z$. 2: $t$ with 9 degrees of freedom.
+        3: chi-square with 14 degrees of freedom. 4: $F$ with 11 and 8
+        degrees of freedom.
+      solution: |
+        Ask two questions each time: is the question about a mean or about
+        spread, and is $\sigma$ known?
+
+        1. The question is about a mean, and $\sigma = 0.2$ is known. The
+           statistic $Z = (\bar X - \mu)/(\sigma/\sqrt{30})$ is standard
+           normal.
+        2. The question is about a mean, but $\sigma$ is unknown and has to
+           be replaced by $S$. The statistic $T = (\bar X - 60)/(S/\sqrt{10})$
+           has a t-distribution with $10 - 1 = 9$ degrees of freedom.
+        3. The question is about spread in one sample. The statistic
+           $(n-1)S^2/\sigma^2 = 14S^2/0.01$ has a chi-square distribution with
+           $15 - 1 = 14$ degrees of freedom.
+        4. The question compares the spread of two independent samples. The
+           ratio $S_1^2/S_2^2$ has an $F$ distribution with $12 - 1 = 11$ and
+           $9 - 1 = 8$ degrees of freedom when the two balances are equally
+           variable.
+
+        In every case the degrees of freedom are one less than the sample
+        size, because each sample spends one piece of information on its own
+        mean.
+
+  homework:
+    - title: "What happens to the standard error when the sample grows fourfold"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [standard-error, sample-size]
+      problem: |
+        A researcher increases the size of a random sample from 25 to 100,
+        drawn from the same population. What happens to the standard error of
+        the sample mean?
+      choices:
+        - "It becomes a quarter of its old value."
+        - "It doubles."
+        - "It is halved."
+        - "It stays the same, because the population has not changed."
+      correct: [C]
+      hint: "The standard error is $\\sigma/\\sqrt n$, so compare $\\sqrt{25}$ with $\\sqrt{100}$."
+      answer: "C: the standard error falls from $\\sigma/5$ to $\\sigma/10$, so it is halved."
+      solution: |
+        The standard error is $\sigma/\sqrt n$. With $n = 25$ it is
+        $\sigma/5$, and with $n = 100$ it is $\sigma/10$, which is half as
+        large.
+
+        Choice A divides by $n$ instead of $\sqrt n$. Choice D confuses the
+        population standard deviation $\sigma$, which does not change, with
+        the standard error of $\bar X$, which does. To halve the standard
+        error you need four times as much data, not twice as much.
+
+    - title: "Smallest sample that brings the standard error below 0.8"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [standard-error, sample-size]
+      problem: |
+        The time a machine takes to fill a crate has standard deviation
+        $\sigma = 6$ seconds. What is the smallest sample size $n$ for which
+        the standard error of the mean fill time is at most 0.8 seconds?
+        Enter $n$.
+      numeric:
+        value: 57
+        tolerance: 0
+      hint: "Solve $6/\\sqrt n \\le 0.8$ for $n$, and round up."
+      answer: "$n \\ge (6/0.8)^2 = 56.25$, so the smallest sample size is 57."
+      solution: |
+        **Set up the inequality.** You need
+
+        $$\frac{6}{\sqrt n} \le 0.8 \quad\Longleftrightarrow\quad \sqrt n \ge \frac{6}{0.8} = 7.5 \quad\Longleftrightarrow\quad n \ge 56.25$$
+
+        **Round up.** The sample size is a whole number, and $n = 56$ gives
+        $6/\sqrt{56} \approx 0.802$, slightly too large. So the smallest
+        sample size is $n = 57$, with standard error
+        $6/\sqrt{57} \approx 0.795$.
+
+        Rounding 56.25 down to the nearest whole number is the common slip:
+        a sample size from this kind of inequality always rounds up.
+
+    - title: "Chance that the mean of nine bus journeys lies within 3 minutes"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sampling-distribution, standard-error, normal]
+      problem: |
+        A bus journey takes a time that is normal with mean 40 minutes and
+        standard deviation 6 minutes. A commuter times nine journeys, chosen
+        at random. Find the probability that the average of the nine times
+        lies between 37 and 43 minutes. Enter the probability, to three
+        decimal places.
+      numeric:
+        value: 0.866
+        tolerance: 0.0005
+      hint: "The standard error is $6/\\sqrt 9$; standardise both ends of the interval."
+      answer: "$\\operatorname{SE} = 2$, so $P(37 < \\bar X < 43) = P(-1.5 < Z < 1.5) \\approx 0.866$."
+      solution: |
+        **The standard error.** $\operatorname{SE}(\bar X) = 6/\sqrt 9 = 2$
+        minutes, and $\bar X$ is normal with mean 40.
+
+        **Standardise both ends.**
+
+        $$\frac{37 - 40}{2} = -1.5, \qquad \frac{43 - 40}{2} = 1.5$$
+
+        **The probability.**
+
+        $$P(-1.5 < Z < 1.5) = 2\Phi(1.5) - 1 = 2(0.9332) - 1 = 0.8664$$
+
+        which is $0.866$ to three decimal places.
+
+        For a single journey the same interval has probability
+        $P(-0.5 < Z < 0.5) = 2(0.6915) - 1 = 0.383$. The average of nine
+        journeys is far more predictable than any one journey.
+
+    - title: "Find the error in a probability for the mean height of four people"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [standard-error, common-mistakes]
+      problem: |
+        Adult heights in a town are normal with mean 160 cm and standard
+        deviation 8 cm. A student is asked for the probability that the
+        average height of four randomly chosen adults exceeds 168 cm, and
+        writes the following.
+
+        > $Z = (168 - 160)/8 = 1$, so the probability is
+        > $P(Z > 1) = 0.1587$.
+
+        Explain what is wrong, and find the correct probability.
+      hint: "Ask which standard deviation belongs to an average of four people."
+      answer: |
+        The student used the standard deviation of one person. The average of
+        four has standard error $8/\sqrt 4 = 4$, so $Z = 2$ and the
+        probability is $P(Z > 2) \approx 0.0228$.
+      solution: |
+        **The error.** The student standardised with $\sigma = 8$, which is the
+        spread of a single height. The question is about $\bar X$, the average
+        of four heights, and its spread is the standard error.
+
+        **The correct working.**
+
+        $$\operatorname{SE}(\bar X) = \frac{8}{\sqrt 4} = 4, \qquad Z = \frac{168 - 160}{4} = 2$$
+
+        $$P(\bar X > 168) = P(Z > 2) = 1 - 0.9772 = 0.0228$$
+
+        **What the student found.** The value 0.1587 is the probability that
+        one adult is taller than 168 cm. Four adults averaging over 168 cm is
+        only about one seventh as likely, because a tall person in the group
+        is usually balanced by shorter ones.
+
+    - title: "Which statements about the t-distribution are true"
+      type: msq
+      difficulty: 1
+      style: cbse
+      topics: [t-distribution, degrees-of-freedom]
+      problem: |
+        The statistic $T = (\bar X - \mu)/(S/\sqrt n)$ is computed from a
+        random sample of size $n$ from a normal population. Select all the
+        true statements.
+      choices:
+        - "The distribution of $T$ has $n$ degrees of freedom."
+        - "The distribution of $T$ is symmetric about 0."
+        - "The distribution of $T$ has heavier tails than the standard normal distribution."
+        - "As $n$ grows, the distribution of $T$ gets closer to the standard normal distribution."
+      correct: [B, C, D]
+      hint: "Recall how many pieces of information remain once $\\bar X$ is used to compute $S$."
+      answer: "B, C, and D."
+      solution: |
+        **A is false.** $T$ has $n - 1$ degrees of freedom, because computing
+        $S$ uses $\bar X$, which spends one piece of the sample's information.
+
+        **B is true.** Reflecting every observation about $\mu$ turns $T$
+        into $-T$ and leaves $S$ unchanged. A normal population is symmetric
+        about $\mu$, so the reflected sample is as likely as the original,
+        and the t-distribution is symmetric about 0.
+
+        **C is true.** $S$ varies from sample to sample. When $S$ happens to
+        be small, $T$ is large, so $T$ takes extreme values more often than
+        $Z$ does. That is what heavier tails means.
+
+        **D is true.** With a large sample, $S$ is very close to $\sigma$, so
+        $T$ behaves almost exactly like $Z$. Tables show this:
+        $t_{4,0.025} = 2.776$, $t_{29,0.025} = 2.045$, and $z_{0.025} = 1.96$.
+
+  practice:
+    - title: "Centre of the sampling distribution of the mean"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [sampling-distribution, expectation]
+      problem: |
+        A population has mean 72 and standard deviation 10. Random samples of
+        size 25 are drawn from it again and again, and the mean of each sample
+        is recorded. Around which value is the distribution of these sample
+        means centred?
+      choices:
+        - "14.4"
+        - "72"
+        - "2"
+        - "2.88"
+      correct: [B]
+      hint: "Averaging changes the spread of a distribution, not its centre."
+      answer: "B: the sampling distribution of $\\bar X$ is centred on $\\mu = 72$."
+      solution: |
+        The mean of the sampling distribution of $\bar X$ is always the
+        population mean, $\mathbb{E}[\bar X] = \mu = 72$.
+
+        The distractors come from mixing up centre and spread. Choice C,
+        $10/\sqrt{25} = 2$, is the standard error, which measures spread.
+        Choice A divides 72 by 5, and choice D divides 72 by 25; both treat
+        the centre as if it shrank with $n$, which only the spread does.
+
+    - title: "Standard error of the mean for a sample of 36"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [standard-error]
+      problem: |
+        The daily screen time of teenagers in a city has standard deviation
+        18 minutes. Find the standard error of the mean screen time of a random
+        sample of 36 teenagers. Enter it in minutes, to one decimal place.
+      numeric:
+        value: 3.0
+        tolerance: 0.05
+      hint: "Divide the population standard deviation by the square root of the sample size."
+      answer: "$\\operatorname{SE}(\\bar X) = 18/\\sqrt{36} = 3.0$ minutes."
+      solution: |
+        $$\operatorname{SE}(\bar X) = \frac{\sigma}{\sqrt n} = \frac{18}{\sqrt{36}} = \frac{18}{6} = 3.0 \text{ minutes}$$
+
+        A typical sample mean misses the population mean by about 3 minutes,
+        while a typical teenager differs from it by about 18 minutes.
+
+    - title: "Chance that 64 batteries average under 290 hours"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [sampling-distribution, normal, standard-error]
+      problem: |
+        The life of a battery is normal with mean 300 hours and standard
+        deviation 40 hours. A shop tests a random sample of 64 batteries. Find
+        the probability that their mean life is less than 290 hours. Enter the
+        probability, to three decimal places.
+      numeric:
+        value: 0.023
+        tolerance: 0.0005
+      hint: "Find the standard error first, then standardise 290."
+      answer: "$\\operatorname{SE} = 5$, $Z = -2$, and $P(\\bar X < 290) \\approx 0.023$."
+      solution: |
+        **Standard error.** $40/\sqrt{64} = 40/8 = 5$ hours.
+
+        **Standardise.** $Z = (290 - 300)/5 = -2$.
+
+        **Probability.** $P(Z < -2) = 1 - 0.9772 = 0.0228$, which is $0.023$
+        to three decimal places.
+
+        A sample of 64 batteries averaging under 290 hours happens only about
+        twice in a hundred samples, so the shop would have reason to doubt
+        the 300-hour claim.
+
+    - title: "Cut-off that the mean of 36 readings exceeds only 5% of the time"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sampling-distribution, critical-value, normal]
+      problem: |
+        A pollution sensor's readings are normal with mean 70 units and
+        standard deviation 12 units when the air is clean. An alarm sounds
+        when the mean of 36 readings exceeds a cut-off $c$. Choose $c$ so that
+        the alarm sounds on clean air only 5% of the time, using
+        $z_{0.05} = 1.645$. Enter $c$, to two decimal places.
+      numeric:
+        value: 73.29
+        tolerance: 0.005
+      hint: "Solve $P(\\bar X > c) = 0.05$ with the standard error of the mean of 36 readings."
+      answer: "$c = 70 + 1.645 \\times 2 = 73.29$ units."
+      solution: |
+        **Standard error.** $12/\sqrt{36} = 2$ units.
+
+        **Set up the equation.** You need $P(\bar X > c) = 0.05$, which means
+
+        $$\frac{c - 70}{2} = z_{0.05} = 1.645$$
+
+        **Solve.** $c = 70 + 1.645 \times 2 = 70 + 3.29 = 73.29$ units.
+
+        Using the single-reading standard deviation 12 instead of 2 would set
+        the cut-off at 89.74 units, and the alarm would hardly ever sound
+        even when the air is polluted.
+
+    - title: "One reading against an average of nine above the same line"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [standard-error, sampling-distribution]
+      problem: |
+        IQ scores are normal with mean 100 and standard deviation 15. Let $p_1$
+        be the probability that one randomly chosen person scores above 105,
+        and $p_9$ the probability that the average of nine randomly chosen
+        people is above 105. Which pair is correct, to three decimal places?
+      choices:
+        - "$p_1 = 0.159$ and $p_9 = 0.369$"
+        - "$p_1 = 0.369$ and $p_9 = 0.369$"
+        - "$p_1 = 0.369$ and $p_9 = 0.001$"
+        - "$p_1 = 0.369$ and $p_9 = 0.159$"
+      correct: [D]
+      hint: "The average of nine has standard error $15/3 = 5$."
+      answer: "D: $p_1 = P(Z > 1/3) \\approx 0.369$ and $p_9 = P(Z > 1) \\approx 0.159$."
+      solution: |
+        **One person.** $Z = (105 - 100)/15 = 1/3$, and
+        $p_1 = P(Z > 0.333) \approx 0.369$.
+
+        **An average of nine.** The standard error is $15/\sqrt 9 = 5$, so
+        $Z = (105 - 100)/5 = 1$ and $p_9 = P(Z > 1) = 1 - 0.8413 \approx 0.159$.
+
+        **The distractors.** A swaps the two. B forgets that averaging
+        narrows the distribution. C divides 15 by $n = 9$ instead of by
+        $\sqrt 9$, which gives a standard error of $5/3$, $Z = 3$, and a
+        probability of about 0.001.
+
+    - title: "Deciding whether students read for 30 minutes a day"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [t-statistic, data-interpretation]
+      problem: |
+        A school claims its students read for 30 minutes a day on average. A
+        random sample of ten students recorded the following daily reading
+        times, in minutes.
+
+        | Student | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+        |---|---|---|---|---|---|---|---|---|---|---|
+        | Minutes | 32 | 35 | 28 | 31 | 36 | 33 | 29 | 34 | 30 | 32 |
+
+        Assume reading times are normal. Compute $\bar x$, $s$, and
+        $t = (\bar x - 30)/(s/\sqrt{10})$. Using $t_{9,0.025} = 2.262$, decide
+        whether the sample mean is unusually far from 30 in either direction.
+      hint: "Divide the sum of squared deviations by 9, not 10."
+      answer: |
+        $\bar x = 32$, $s = \sqrt{60/9} \approx 2.582$, and $t \approx 2.45$.
+        Since $2.45 > 2.262$, the sample mean is unusually far from 30 at the
+        5% level.
+      solution: |
+        **Mean.** The times add to 320, so $\bar x = 32$.
+
+        **Deviations.** Subtracting 32 gives $0, 3, -4, -1, 4, 1, -3, 2, -2, 0$.
+        They add to 0. Their squares are $0, 9, 16, 1, 16, 1, 9, 4, 4, 0$,
+        which add to 60.
+
+        **Standard deviation.** $s^2 = 60/9 \approx 6.667$, so $s \approx 2.582$.
+
+        **The statistic.** The estimated standard error is
+        $2.582/\sqrt{10} \approx 0.816$, so
+
+        $$t = \frac{32 - 30}{0.816} \approx 2.45$$
+
+        **Decision.** With $n - 1 = 9$ degrees of freedom, $|t|$ exceeds
+        2.262 less than 5% of the time when the true mean is 30. Here
+        $|t| = 2.45$ is beyond that line, so the data suggest the students
+        read for more than 30 minutes on average.
+
+    - title: "Degrees of freedom for a t statistic from 15 observations"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [degrees-of-freedom, t-distribution]
+      problem: |
+        A random sample of 15 observations from a normal population gives the
+        statistic $T = (\bar X - \mu)/(S/\sqrt{15})$. How many degrees of
+        freedom does its t-distribution have?
+      choices:
+        - "14"
+        - "15"
+        - "16"
+        - "13"
+      correct: [A]
+      hint: "Computing $S$ uses the sample mean."
+      answer: "A: $n - 1 = 14$."
+      solution: |
+        The degrees of freedom are $n - 1 = 15 - 1 = 14$. The deviations
+        $x_i - \bar x$ always add to 0, so once 14 of them are known the
+        fifteenth is fixed. Only 14 of them are free to vary, and $S$ is built
+        from them.
+
+        Choice B uses $n$, the most common slip. Choice D subtracts 2, which
+        is the count for a pooled two-sample statistic, not a one-sample one.
+
+    - title: "Which facts about the mean of a normal sample hold"
+      type: msq
+      difficulty: 1
+      style: isc
+      topics: [sampling-distribution, standard-error]
+      problem: |
+        $\bar X$ is the mean of a random sample of size $n$ from a normal
+        population with mean $\mu$ and standard deviation $\sigma$. Select all
+        the true statements.
+      choices:
+        - "$\\bar X$ has a normal distribution."
+        - "The standard deviation of the sampling distribution of $\\bar X$ is $\\sigma/n$."
+        - "The mean of the sampling distribution of $\\bar X$ is $\\mu$."
+        - "The sampling distribution of $\\bar X$ gets narrower as $n$ increases."
+      correct: [A, C, D]
+      hint: "Check the power of $n$ in the standard error."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** For a normal population, $\bar X$ is exactly normal for
+        every sample size.
+
+        **B is false.** The standard deviation of $\bar X$ is $\sigma/\sqrt n$,
+        not $\sigma/n$. With $n = 25$ and $\sigma = 10$, the correct value is
+        2, not 0.4.
+
+        **C is true.** $\mathbb{E}[\bar X] = \mu$: averaging does not move the
+        centre.
+
+        **D is true.** $\sigma/\sqrt n$ falls as $n$ grows, so the sampling
+        distribution gets narrower, though it keeps the same centre.
+
+    - title: "Find the error in using 1.96 for a sample of six"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [t-distribution, critical-value, common-mistakes]
+      problem: |
+        A nutritionist measures the sugar content of six randomly chosen
+        breakfast bars, assumed normal, and computes
+        $t = (\bar x - \mu_0)/(s/\sqrt 6) = 2.3$. She writes the following.
+
+        > Since $2.3 > 1.96$, the sample mean is unusually far from $\mu_0$ at
+        > the 5% level.
+
+        Explain what is wrong, and give the correct conclusion. Use
+        $t_{5,0.025} = 2.571$.
+      hint: "Ask which distribution $t$ follows when $\\sigma$ is estimated from six observations."
+      answer: |
+        She compared $t$ with a normal cut-off. $t$ follows a t-distribution
+        with 5 degrees of freedom, whose 5% two-sided cut-off is 2.571, and
+        $2.3 < 2.571$, so the sample mean is not unusually far from $\mu_0$.
+      solution: |
+        **The error.** The value 1.96 is the cut-off for a standard normal
+        $Z$, which applies only when $\sigma$ is known. Here $\sigma$ has been
+        replaced by $s$, computed from the same six bars.
+
+        **The right reference.** The statistic follows a t-distribution with
+        $n - 1 = 5$ degrees of freedom. Its tails are heavier than the normal
+        ones, so its cut-off is further out: $t_{5,0.025} = 2.571$.
+
+        **The conclusion.** $|t| = 2.3$ is less than 2.571, so at the 5% level
+        the sample gives no strong evidence that the mean differs from
+        $\mu_0$. Using 1.96 overstates how surprising the sample is, and the
+        smaller the sample, the larger that overstatement.
+
+    - title: "Sample size that keeps the mean within 1 unit with 95% chance"
+      type: nat
+      difficulty: 3
+      style: applied
+      topics: [sample-size, standard-error, normal]
+      problem: |
+        A chemist measures the concentration of a solution with an instrument
+        whose readings are normal around the true value, with standard
+        deviation 4 units. She wants the average of $n$ readings to lie within
+        1 unit of the true value with probability at least 0.95. Using
+        $z_{0.025} = 1.96$, find the smallest $n$ that achieves this. Enter
+        $n$.
+      numeric:
+        value: 62
+        tolerance: 0
+      hint: "Write $P(|\\bar X - \\mu| < 1) \\ge 0.95$ as a condition on $1/(4/\\sqrt n)$."
+      answer: "$\\sqrt n \\ge 1.96 \\times 4 = 7.84$, so $n \\ge 61.47$ and the smallest sample size is 62."
+      solution: |
+        **Standardise.** $\bar X$ is normal with mean $\mu$ and standard error
+        $4/\sqrt n$, so
+
+        $$P(|\bar X - \mu| < 1) = P\left(|Z| < \frac{1}{4/\sqrt n}\right) = P\left(|Z| < \frac{\sqrt n}{4}\right)$$
+
+        **Set the condition.** This is at least 0.95 when
+        $\sqrt n/4 \ge z_{0.025} = 1.96$, because $P(|Z| < 1.96) = 0.95$.
+
+        **Solve.** $\sqrt n \ge 7.84$, so $n \ge 7.84^2 = 61.4656$. The sample
+        size must be a whole number, so round up to $n = 62$.
+
+        Two slips give the wrong answer here: rounding down to 61, which falls
+        slightly short of 0.95, and using $z_{0.05} = 1.645$, which answers a
+        one-sided question.
+
+    - title: "Chance that one class's mean mark beats another's"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [difference-of-means, sampling-distribution, normal]
+      problem: |
+        Marks in section A of an exam are normal with mean 62 and standard
+        deviation 9. Marks in section B are normal with mean 58 and standard
+        deviation 12. A random sample of nine students is taken from each
+        section, independently. Find the probability that the sample mean of
+        section B is higher than that of section A.
+
+        You may use the fact that the difference of two independent normal
+        variables is normal, and its variance is the sum of their variances.
+        Enter the probability, to three decimal places.
+      numeric:
+        value: 0.212
+        tolerance: 0.0005
+      hint: "Find the standard error of each sample mean, then the mean and standard deviation of $\\bar X_A - \\bar X_B$."
+      answer: |
+        $\bar X_A - \bar X_B$ is normal with mean 4 and standard deviation 5,
+        so $P(\bar X_B > \bar X_A) = P(Z < -0.8) \approx 0.212$.
+      solution: |
+        **Each sample mean.** $\bar X_A$ has standard error $9/\sqrt 9 = 3$,
+        and $\bar X_B$ has standard error $12/\sqrt 9 = 4$.
+
+        **The difference.** $D = \bar X_A - \bar X_B$ is normal with mean
+        $62 - 58 = 4$ and variance $3^2 + 4^2 = 25$, so its standard deviation
+        is 5.
+
+        **The probability.** Section B's mean is higher exactly when $D < 0$:
+
+        $$P(D < 0) = P\left(Z < \frac{0 - 4}{5}\right) = P(Z < -0.8) = 1 - 0.7881 = 0.2119$$
+
+        which is $0.212$ to three decimal places.
+
+        The variances add even though the means subtract. Subtracting the
+        standard errors, $4 - 3 = 1$, is the tempting error, and it would give
+        $P(Z < -4)$, which is almost 0.
+
+    - title: "Chi-square statistic for the spread of 20 tea bags"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [chi-square, sample-variance]
+      problem: |
+        A tea-packing machine is meant to fill bags with standard deviation
+        $\sigma = 5$ g. A supervisor weighs a random sample of 20 bags, which
+        are normal, and finds $s = 6$ g. Compute the statistic
+        $(n-1)s^2/\sigma^2$, and compare it with the table value
+        $\chi^2_{19,0.05} = 30.14$. Enter the value of the statistic, to two
+        decimal places.
+      numeric:
+        value: 27.36
+        tolerance: 0.005
+      hint: "Use $n - 1 = 19$ and square both standard deviations."
+      answer: |
+        $19 \times 36/25 = 27.36$, which is below 30.14, so a sample spread
+        this large is not unusual for a machine working to specification.
+      solution: |
+        **The statistic.** With $n - 1 = 19$, $s^2 = 36$, and $\sigma^2 = 25$,
+
+        $$\frac{(n-1)s^2}{\sigma^2} = \frac{19 \times 36}{25} = \frac{684}{25} = 27.36$$
+
+        **Its distribution.** When the bag weights are normal with
+        $\sigma = 5$, this statistic follows a chi-square distribution with
+        19 degrees of freedom.
+
+        **The comparison.** Values above 30.14 occur only 5% of the time
+        under the specification. The observed 27.36 is below that line, so
+        the sample does not give strong evidence that the machine has become
+        more variable, even though $s = 6$ is larger than 5.
+
+        Squaring matters: using standard deviations instead of variances gives
+        $19 \times 6/5 = 22.8$, a different and meaningless number.
+
+    - title: "Sampling distribution against the distribution of one sample"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [sampling-distribution, statistic]
+      problem: |
+        A student draws one random sample of 40 households and plots a
+        histogram of their monthly electricity bills. Her friend says the
+        histogram is the sampling distribution of the mean. Explain, in two or
+        three sentences, what the histogram shows and what the sampling
+        distribution of the mean is instead.
+      hint: "Ask how many values of $\\bar X$ the histogram contains."
+      answer: |
+        The histogram shows how the 40 bills in one sample are spread. The
+        sampling distribution of the mean is the distribution of $\bar X$
+        across all possible samples of 40 households, and her single sample
+        supplies only one value of $\bar X$.
+      solution: |
+        The histogram describes the data: 40 individual bills, and its spread
+        estimates the spread $\sigma$ of single households.
+
+        The sampling distribution of $\bar X$ is a different object. Imagine
+        drawing every possible sample of 40 households and computing each
+        sample's mean. The distribution of all those means is the sampling
+        distribution. It is centred at $\mu$, and its spread is
+        $\sigma/\sqrt{40}$, about one sixth of the spread in the histogram.
+
+        One sample gives one point of the sampling distribution. You never see
+        the sampling distribution directly; you work out its shape from the
+        formulas.
+
+    - title: "Two F degrees of freedom for comparing two machines"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [f-distribution, degrees-of-freedom]
+      problem: |
+        An engineer draws a random sample of 10 parts from machine 1 and an
+        independent random sample of 13 parts from machine 2. Both machines
+        produce normal lengths with the same standard deviation. Which
+        distribution does the ratio $S_1^2/S_2^2$ follow?
+      choices:
+        - "$F$ with 10 and 13 degrees of freedom"
+        - "$F$ with 9 and 12 degrees of freedom"
+        - "$F$ with 12 and 9 degrees of freedom"
+        - "$t$ with 21 degrees of freedom"
+      correct: [B]
+      hint: "Each sample variance carries one less degree of freedom than its sample size, and the order matters."
+      answer: "B: $S_1^2/S_2^2$ follows $F$ with $10 - 1 = 9$ and $13 - 1 = 12$ degrees of freedom."
+      solution: |
+        Each sample variance has one degree of freedom less than its sample
+        size: 9 for machine 1 and 12 for machine 2. The numerator's degrees of
+        freedom come first, so $S_1^2/S_2^2$ has an $F$ distribution with 9 and
+        12 degrees of freedom.
+
+        Choice A uses the sample sizes instead of $n - 1$. Choice C reverses the
+        order, which describes $S_2^2/S_1^2$. Choice D is the pooled
+        two-sample t statistic's degrees of freedom, $10 + 13 - 2$, which
+        belongs to a comparison of means, not of spreads.
+
+    - title: "Reading the population spread from simulated sample means"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [standard-error, data-interpretation, sample-size]
+      problem: |
+        A class simulates a normal population on a computer. For each sample
+        size $n$, they draw 1000 samples, compute the 1000 sample means, and
+        record the standard deviation of those means, as the following table
+        shows.
+
+        | Sample size $n$ | 4 | 16 | 64 |
+        |---|---|---|---|
+        | Standard deviation of the 1000 means | 2.51 | 1.24 | 0.63 |
+
+        Use each row to estimate the population standard deviation $\sigma$.
+        Then predict the standard deviation of the means for $n = 100$.
+      hint: "The standard deviation of the means is about $\\sigma/\\sqrt n$, so multiply by $\\sqrt n$."
+      answer: |
+        The estimates of $\sigma$ are 5.02, 4.96, and 5.04, all close to 5. For
+        $n = 100$ the means should have standard deviation about
+        $5/\sqrt{100} = 0.5$.
+      solution: |
+        **The rule.** The standard deviation of the sampling distribution of
+        $\bar X$ is $\sigma/\sqrt n$, so $\sigma$ is about the table value
+        times $\sqrt n$.
+
+        **Each row.**
+
+        | $n$ | $\sqrt n$ | Table value | Estimate of $\sigma$ |
+        |---|---|---|---|
+        | 4 | 2 | 2.51 | 5.02 |
+        | 16 | 4 | 1.24 | 4.96 |
+        | 64 | 8 | 0.63 | 5.04 |
+
+        All three estimates are close to 5, and they differ slightly only
+        because 1000 samples is a finite simulation.
+
+        **Prediction.** With $\sigma \approx 5$ and $n = 100$, the standard
+        deviation of the means is about $5/10 = 0.5$.
+
+        Each quadrupling of $n$ in the table roughly halves the spread of the
+        means, which is the $\sqrt n$ rule in action.
+
+    - title: "Find the error in combining two inspectors' averages"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [standard-error, common-mistakes]
+      problem: |
+        Tea bag weights are normal with standard deviation 5 g. Two inspectors
+        each weigh an independent random sample of 25 bags. A trainee
+        averages the two sample means and argues as follows.
+
+        > Each sample mean has standard error $5/\sqrt{25} = 1$ g. Averaging
+        > two of them halves the error, so the combined estimate has standard
+        > error 0.5 g.
+
+        Find the error, and give the correct standard error.
+      hint: "The average of the two sample means is the mean of how many bags?"
+      answer: |
+        The combined estimate is the mean of 50 bags, so its standard error is
+        $5/\sqrt{50} \approx 0.707$ g, not 0.5 g. Doubling the data divides
+        the standard error by $\sqrt 2$, not by 2.
+      solution: |
+        **The error.** The trainee assumed the standard error falls in
+        proportion to the number of samples. It falls in proportion to the
+        square root of the number of observations.
+
+        **The correct value.** Both samples have the same size, so the average
+        of the two sample means equals the mean of all 50 bags:
+
+        $$\frac{\bar X_1 + \bar X_2}{2} = \frac{1}{50}\sum_{i=1}^{50} X_i$$
+
+        Its standard error is therefore
+
+        $$\frac{5}{\sqrt{50}} \approx 0.707 \text{ g}$$
+
+        **The check.** To reach 0.5 g you need $5/\sqrt n = 0.5$, so
+        $n = 100$ bags: four inspectors' samples, not two.
+
+    - title: "Chance that 16 packets together weigh more than 8.1 kg"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [sampling-distribution, sum-of-observations, normal]
+      problem: |
+        A packet of flour has a weight that is normal with mean 500 g and
+        standard deviation 20 g. A carton holds 16 randomly chosen packets.
+        Find the probability that the total weight of the flour in the carton
+        exceeds 8.1 kg. Enter the probability, to three decimal places.
+      numeric:
+        value: 0.106
+        tolerance: 0.0005
+      hint: "The total exceeds 8100 g exactly when the mean packet weight exceeds $8100/16$ g."
+      answer: "The total exceeds 8100 g when $\\bar X > 506.25$ g, so the probability is $P(Z > 1.25) \\approx 0.106$."
+      solution: |
+        **Turn the total into a mean.** The total of 16 packets exceeds
+        8100 g exactly when their mean exceeds $8100/16 = 506.25$ g.
+
+        **Standard error.** $20/\sqrt{16} = 5$ g.
+
+        **Standardise.** $Z = (506.25 - 500)/5 = 1.25$.
+
+        **Probability.** $P(Z > 1.25) = 1 - 0.8944 = 0.1056$, which is $0.106$
+        to three decimal places.
+
+        You can also work with the total directly. It has mean
+        $16 \times 500 = 8000$ g and standard deviation $20\sqrt{16} = 80$ g,
+        and $(8100 - 8000)/80 = 1.25$ again. The tempting error is to give the
+        total a standard deviation of $16 \times 20 = 320$ g.
+
+    - title: "A single reading as surprising as a mean one unit high"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [standard-error, standardisation]
+      problem: |
+        Readings from a normal population have standard deviation 4. For a
+        random sample of 16 readings, $P(\bar X - \mu > 1) = P(X - \mu > k)$,
+        where $X$ is one reading. Find $k$.
+      choices:
+        - "1"
+        - "16"
+        - "4"
+        - "0.25"
+      correct: [C]
+      hint: "Standardise both sides and set the $Z$ values equal."
+      answer: "C: $k = 4$, because both events are $Z > 1$."
+      solution: |
+        **The mean.** The standard error is $4/\sqrt{16} = 1$, so
+        $P(\bar X - \mu > 1) = P(Z > 1/1) = P(Z > 1)$.
+
+        **One reading.** $P(X - \mu > k) = P(Z > k/4)$.
+
+        **Match.** $k/4 = 1$, so $k = 4$.
+
+        A mean that is one unit high is as unusual as one reading that is four
+        units high. Choice A forgets that the two have different spreads.
+        Choice B multiplies by $n$ instead of $\sqrt n$, and choice D divides
+        instead of multiplying.
+
+    - title: "How much wider the t cut-off makes a range for the mean"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [t-distribution, critical-value, sample-size]
+      problem: |
+        A random sample of $n = 5$ observations from a normal population gives
+        $s = 3$.
+
+        1. Find $d$ such that $P\big(|\bar X - \mu| \le d\,S/\sqrt n\big) = 0.95$,
+           using $t_{4,0.025} = 2.776$.
+        2. Compute the half-width $d\,s/\sqrt 5$, and compare it with
+           $1.96 \times 3/\sqrt 5$, the half-width someone would get if they
+           knew $\sigma = 3$.
+        3. Explain why the first half-width is larger.
+      hint: "The event $|\\bar X - \\mu| \\le d\\,S/\\sqrt n$ is the same as $|T| \\le d$."
+      answer: |
+        $d = 2.776$. The half-widths are about 3.72 and 2.63, so the range
+        built with $S$ is about 1.42 times as wide. The extra width pays for
+        not knowing $\sigma$.
+      solution: |
+        **Part 1.** Dividing through by $S/\sqrt n$, the event is
+        $|T| \le d$ with $T = (\bar X - \mu)/(S/\sqrt n)$, which has a
+        t-distribution with 4 degrees of freedom. $P(|T| \le d) = 0.95$ puts
+        2.5% in each tail, so $d = t_{4,0.025} = 2.776$.
+
+        **Part 2.** $\sqrt 5 \approx 2.236$, so
+
+        $$2.776 \times \frac{3}{2.236} \approx 3.72, \qquad 1.96 \times \frac{3}{2.236} \approx 2.63$$
+
+        The ratio is $2.776/1.96 \approx 1.42$.
+
+        **Part 3.** $S$ is estimated from only five observations, so it might
+        be well below $\sigma$ by chance. The t-distribution's heavier tails
+        widen the range to cover that possibility. With $n = 30$ the cut-off
+        is $t_{29,0.025} = 2.045$, and the penalty almost disappears.
+
+    - title: "Which statements about the mean of 25 readings are correct"
+      type: msq
+      difficulty: 2
+      style: cbse
+      topics: [standard-error, sampling-distribution]
+      problem: |
+        A random sample of 25 is drawn from a normal population with mean 40
+        and standard deviation 10. Select all the correct statements.
+      choices:
+        - "$P(\\bar X > 44)$ equals the probability that one observation exceeds 44."
+        - "The standard error of $\\bar X$ is 2."
+        - "Doubling the sample size to 50 halves the standard error."
+        - "$P(\\bar X > 44) = P(Z > 2)$, where $Z$ is standard normal."
+      correct: [B, D]
+      hint: "Compute $10/\\sqrt{25}$, and then $10/\\sqrt{50}$."
+      answer: "B and D."
+      solution: |
+        **A is wrong.** One observation exceeds 44 with probability
+        $P(Z > 0.4) \approx 0.345$, far larger than the probability for the
+        mean, which D gives.
+
+        **B is correct.** $10/\sqrt{25} = 2$.
+
+        **C is wrong.** $10/\sqrt{50} \approx 1.414$, which is the old standard
+        error divided by $\sqrt 2$, not by 2. Halving the standard error takes
+        four times the sample, $n = 100$.
+
+        **D is correct.** With the standard error 2 from B,
+        $(44 - 40)/2 = 2$, so $P(\bar X > 44) = P(Z > 2)$, about 0.023.
