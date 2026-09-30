@@ -13,13 +13,13 @@ CHAPTER = "03-correlation"
 # The fields of `Lesson`, `StudentLesson`, and `LessonProgress` in frontend/src/lib/api.ts.
 LESSON_FIELDS = {
     "id", "class_id", "class_name", "share_code", "share_url", "audience", "members", "progress_summary",
-    "position", "title", "chapter_slug", "chapter_title", "tier", "scheduled_on", "duration_minutes", "status",
+    "position", "title", "chapter_slug", "chapter_title", "tier", "scheduled_on", "due_on", "duration_minutes", "status",
     "objectives", "teacher_notes", "student_notes", "sections", "problems", "practice", "practice_visible",
     "practice_more", "hidden_slides", "extra_slides", "tailoring", "done",
 }
 STUDENT_LESSON_FIELDS = {
     "id", "class_id", "class_name", "teacher_name", "slides_url", "progress", "position", "title",
-    "chapter_slug", "chapter_title", "tier", "scheduled_on", "duration_minutes", "status", "objectives",
+    "chapter_slug", "chapter_title", "tier", "scheduled_on", "due_on", "duration_minutes", "status", "objectives",
     "student_notes", "note", "sections", "problems", "practice", "practice_visible", "practice_more", "done",
 }
 PROGRESS_FIELDS = {
@@ -274,7 +274,7 @@ def test_lesson_list_and_share_code(client_for: Callable[..., TestClient]) -> No
     listed = tara.get("/api/lessons").json()
     assert [l["id"] for l in listed] == [second["id"], first["id"]]
     assert set(listed[0]) == {
-        "id", "title", "chapter_slug", "chapter_title", "tier", "status", "scheduled_on", "class_id",
+        "id", "title", "chapter_slug", "chapter_title", "tier", "status", "scheduled_on", "due_on", "class_id",
         "class_name", "audience", "share_code", "share_url", "members", "progress_summary",
         "created_at", "updated_at",
     }

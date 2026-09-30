@@ -98,6 +98,9 @@ class LessonFields(Body):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     tier: Tier | None = None
     scheduled_on: IsoDate | None = None
+    # When the homework is due. It's separate from `scheduled_on`, the day
+    # the lesson is taught.
+    due_on: IsoDate | None = None
     duration_minutes: int | None = Field(default=None, ge=1, le=1440)
     status: Status | None = None
     objectives: str | None = Field(default=None, max_length=10000)
@@ -345,6 +348,7 @@ def _lesson_out(
         "chapter_title": chapter["title"] if chapter else row["chapter_slug"],
         "tier": row["tier"],
         "scheduled_on": row["scheduled_on"],
+        "due_on": row["due_on"],
         "duration_minutes": row["duration_minutes"],
         "status": row["status"],
         "objectives": row["objectives"],
@@ -425,6 +429,7 @@ def _student_lesson_out(
         "chapter_title": chapter["title"] if chapter else row["chapter_slug"],
         "tier": view.tier,
         "scheduled_on": row["scheduled_on"],
+        "due_on": row["due_on"],
         "duration_minutes": row["duration_minutes"],
         "status": row["status"],
         "objectives": row["objectives"],
@@ -820,6 +825,8 @@ def _apply_fields(
         out["title"] = title
     if "scheduled_on" in given:
         out["scheduled_on"] = body.scheduled_on
+    if "due_on" in given:
+        out["due_on"] = body.due_on
     if "duration_minutes" in given:
         out["duration_minutes"] = body.duration_minutes
     if "status" in given:
@@ -838,6 +845,8 @@ def _apply_fields(
         known = set(progress.all_section_ids(chapter, tier))
         kept = [s for s in current["sections"] if s in known]
         out["sections"] = db.dumps(kept) if kept else None
+    if tier != current.get("tier"):
+        out.update(_follow_tier(chapter, current, tier, given))
     if "problems" in given:
         out["problems"] = (
             None if body.problems is None else db.dumps(_check_refs(chapter, body.problems, curriculum.CORE_KINDS))
@@ -854,6 +863,33 @@ def _apply_fields(
         out["hidden_slides"] = db.dumps(list(dict.fromkeys(body.hidden_slides or [])))
     if "extra_slides" in given:
         out["extra_slides"] = db.dumps(_check_extra(body.extra_slides or []))
+    return out
+
+
+def _follow_tier(
+    chapter: dict[str, Any], current: dict[str, Any], tier: str, given: set[str]
+) -> dict[str, Any]:
+    """What a change of tier does to the problems, the pool, and the hidden slides.
+
+    A problem ref names its tier, so the refs picked at the old tier go. A
+    list that loses every ref goes back to everything at the new tier, but
+    an empty pool stays empty. Refs from any other tier stay, because a
+    teacher put them there on purpose. Hidden slides keep only the ids the
+    new tier's lecture has. A field the same edit sets is left to the edit.
+    """
+    old = current.get("tier")
+    out: dict[str, Any] = {}
+    for field in ("problems", "practice"):
+        refs = current.get(field)
+        if field in given or not isinstance(refs, list) or not refs:
+            continue
+        kept = [ref for ref in refs if not ref.startswith(f"{old}:")]
+        if len(kept) != len(refs):
+            out[field] = db.dumps(kept) if kept else None
+    hidden = current.get("hidden_slides")
+    if "hidden_slides" not in given and isinstance(hidden, list) and hidden:
+        known = lectures.slide_ids(chapter["slug"], tier)
+        out["hidden_slides"] = db.dumps([h for h in hidden if h in known])
     return out
 
 
@@ -915,6 +951,9 @@ def update_lesson(
     current = {
         "tier": row["tier"],
         "sections": db.loads(row["sections"]),
+        "problems": db.loads(row["problems"]),
+        "practice": db.loads(row["practice"]),
+        "hidden_slides": db.loads(row["hidden_slides"], []),
     }
 
     slug = row["chapter_slug"]
@@ -927,7 +966,7 @@ def update_lesson(
         changes.update(
             {"chapter_slug": chapter["slug"], "sections": None, "problems": None, "practice": None, "hidden_slides": "[]"}
         )
-        current["sections"] = None
+        current.update(sections=None, problems=None, practice=None, hidden_slides=[])
         # A title that was only ever the old chapter's follows the new one.
         old_chapter = _chapters().get(slug)
         if old_chapter is not None and row["title"] == old_chapter["title"]:
@@ -1042,7 +1081,7 @@ def duplicate_lesson(
         cls = _teacher_class(conn, user, body.class_id)
         target, teacher_id = cls["id"], cls["teacher_id"]
     copied = (
-        "title", "chapter_slug", "tier", "scheduled_on", "duration_minutes", "objectives",
+        "title", "chapter_slug", "tier", "scheduled_on", "due_on", "duration_minutes", "objectives",
         "teacher_notes", "student_notes", "sections", "problems", "practice", "practice_visible",
         "practice_more", "hidden_slides", "extra_slides",
     )

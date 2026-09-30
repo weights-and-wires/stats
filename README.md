@@ -107,7 +107,7 @@ You need Python 3.12 or later and Node 20 or later.
    ```
 
 Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
-backend. Reading needs no sign-in: the book is public, and a reader's tier and
+backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs no sign-in: the book is public, and a reader's tier and
 place in the book live in their own browser's local storage.
 
 To try the teacher and student views without an identity provider, start the
@@ -205,6 +205,10 @@ level read straight through. Each edition has a cover, a contents page with
 page numbers, a bookmark outline, and running heads. Each level ends with its
 self-check questions and their answers, and each demo prints as a numbered
 still figure that names the page where you can use it.
+
+The server lists the editions at `GET /api/book` and sends each file from
+`/api/book/FILE`, so the web book keeps `/book` for its own pages. A link to
+an edition's old address, `/book/FILE.pdf`, redirects to the new one.
 
 To build every edition into `book/`, run the following command:
 

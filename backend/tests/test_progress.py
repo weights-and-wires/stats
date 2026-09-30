@@ -188,7 +188,7 @@ def test_teacher_dashboard(client_for: Callable[..., TestClient]) -> None:
 
     board = tara.get("/api/dashboard").json()
     assert board["role"] == "teacher"
-    assert set(board) == {"role", "counts", "needs_attention", "upcoming", "activity", "classes"}
+    assert set(board) == {"role", "counts", "needs_attention", "upcoming", "next_lesson", "activity", "classes", "coverage"}
     assert board["counts"] == {
         "students": 3,
         "classes": 1,
@@ -271,7 +271,7 @@ def test_student_dashboard(client_for: Callable[..., TestClient]) -> None:
     undated = tara.post("/api/lessons", json={"chapter_slug": CHAPTER, "member_ids": [me(sam)]}).json()
 
     board = sam.get("/api/dashboard").json()
-    assert set(board) == {"role", "continue", "lessons", "classes", "stats"}
+    assert set(board) == {"role", "continue", "lessons", "classes", "due", "practice", "lectures", "course", "stats"}
     assert board["role"] == "student"
     assert board["continue"]["id"] == sooner["id"]
     assert {lesson["id"] for lesson in board["lessons"]} == {soon["id"], sooner["id"], undated["id"]}

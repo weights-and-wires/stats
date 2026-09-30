@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
@@ -120,6 +120,11 @@ def chapter(slug: str) -> dict[str, Any]:
     return {**found, "lectures": lectures.chapter_lectures(found["slug"])}
 
 
+# The PDF editions are served under /api, so /book stays free for the web
+# book's own pages.
+BOOK_FILES = "/api/book"
+
+
 def book_editions(settings: Settings) -> list[dict[str, Any]]:
     """The PDF editions on disk, as the book build's manifest lists them.
 
@@ -142,7 +147,7 @@ def book_editions(settings: Settings) -> list[dict[str, Any]]:
                 "title": entry.get("title"),
                 "pages": entry.get("pages"),
                 "bytes": entry.get("bytes"),
-                "url": f"/book/{name}",
+                "url": f"{BOOK_FILES}/{name}",
                 "built": manifest.get("built"),
             }
         )
@@ -155,10 +160,10 @@ def book(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
     return {"editions": book_editions(settings)}
 
 
-@app.get("/book/{name}")
+@app.get("/api/book/{name}")
 def book_file(name: str, settings: Settings = Depends(get_settings)) -> FileResponse:
     """One edition, sent as a download. Only a file the manifest names is served."""
-    if not any(edition["url"] == f"/book/{name}" for edition in book_editions(settings)):
+    if not any(edition["url"] == f"{BOOK_FILES}/{name}" for edition in book_editions(settings)):
         raise HTTPException(status_code=404, detail="No such edition")
     return FileResponse(settings.book_dir / name, media_type="application/pdf", filename=name)
 
@@ -190,10 +195,13 @@ def _mount_frontend() -> None:
 
     index = dist / "index.html"
 
-    @app.get("/{path:path}")
-    def spa(path: str) -> FileResponse:
+    @app.get("/{path:path}", response_model=None)
+    def spa(path: str) -> FileResponse | RedirectResponse:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not found")
+        # A PDF link from before the editions moved under /api.
+        if path.startswith("book/") and path.endswith(".pdf") and "/" not in path[len("book/") :]:
+            return RedirectResponse(f"{BOOK_FILES}/{path[len('book/') :]}", status_code=301)
         candidate = dist / path
         if path and candidate.is_file() and candidate.resolve().is_relative_to(dist):
             return FileResponse(candidate)

@@ -5,6 +5,8 @@ import { TierDot } from "../components/TierSwitch";
 import { TIERS, type Part, type Tier, type TierInfo } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
+import { SharedDot } from "../components/Sidebar";
+import { useCourse } from "./course/useCourse";
 import type { ReadMap } from "../lib/progress";
 
 export default function Contents({
@@ -26,27 +28,47 @@ export default function Contents({
   const nextNumber = next ? chapters.indexOf(next) + 1 : 0;
   const tierLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? tier;
   const { user } = useAuth();
+  const { course } = useCourse();
+  const shared = new Set((course?.chapters ?? []).map((chapter) => chapter.slug));
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto max-w-3xl px-5 pb-16 pt-10 sm:px-8 lg:pt-14">
-        {user && (
+        {user?.role === "student" && shared.size > 0 && (
           <Link
-            to="/dashboard"
-            className="group mb-8 flex items-center gap-3 rounded-lg bg-chrome px-4 py-3 shadow-[inset_0_0_0_1px_var(--rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+            to="/course"
+            className="group mb-8 flex items-center gap-3 rounded-lg bg-[color-mix(in_oklab,var(--accent)_6%,var(--chrome))] px-4 py-3 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_30%,var(--rule))] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--accent)]"
           >
+            <SharedDot />
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-semibold text-ink">
-                Welcome back, {(user.name || user.username).trim().split(/\s+/)[0]}
+                Your teachers shared {shared.size === 1 ? "1 chapter" : `${shared.size} chapters`} with you
               </span>
               <span className="block text-[13px] leading-snug text-ink-3">
-                {user.role === "teacher"
-                  ? "Your lessons, your students, and who needs help are on your dashboard."
-                  : "Your lessons, your progress, and your slides are on your dashboard."}
+                My course has only what they chose. They're marked in the contents below too.
               </span>
             </span>
             <span className="btn btn-primary shrink-0">
-              Dashboard
+              My course
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </span>
+          </Link>
+        )}
+        {user?.role === "teacher" && (
+          <Link
+            to="/teach/book"
+            className="group mb-8 flex items-center gap-3 rounded-lg bg-chrome px-4 py-3 shadow-[inset_0_0_0_1px_var(--rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold text-ink">Teaching from this book?</span>
+              <span className="block text-[13px] leading-snug text-ink-3">
+                The teaching book shows it through a class, with what each lesson includes.
+              </span>
+            </span>
+            <span className="btn btn-primary shrink-0">
+              Teaching book
               <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                 →
               </span>
@@ -127,7 +149,7 @@ export default function Contents({
 
         {next && (
           <Link
-            to={`/chapters/${next.slug}`}
+            to={`/book/${next.slug}`}
             className="group mt-9 flex flex-col gap-4 rounded-xl border border-rule bg-raise p-5 transition-colors hover:border-rule-strong sm:flex-row sm:items-center sm:gap-6"
           >
             <span className="min-w-0 flex-1">
@@ -172,7 +194,7 @@ export default function Contents({
                     return (
                       <li key={chapter.slug} className="border-b border-rule">
                         <Link
-                          to={`/chapters/${chapter.slug}`}
+                          to={`/book/${chapter.slug}`}
                           className="group -mx-3 flex items-start gap-3 rounded-md px-3 py-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
                         >
                           <span className="w-6 shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-4">
@@ -187,6 +209,11 @@ export default function Contents({
                             </span>
                           </span>
                           <span className="flex shrink-0 items-center gap-3 pt-0.5">
+                            {shared.has(chapter.slug) && (
+                              <span className="hidden rounded-full bg-[color-mix(in_oklab,var(--accent)_10%,transparent)] px-2 py-0.5 text-[11.5px] font-medium text-accent sm:inline">
+                                In your course
+                              </span>
+                            )}
                             {minutes ? (
                               <span className="hidden text-[12.5px] tabular-nums text-ink-4 sm:inline">
                                 {minutes} min

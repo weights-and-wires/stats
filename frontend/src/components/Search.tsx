@@ -60,7 +60,7 @@ export default function Search({
 
   function go(hit: SearchHit, tier?: Tier) {
     onPick(hit.slug, tier);
-    navigate(`/chapters/${hit.slug}`);
+    navigate(`/book/${hit.slug}`);
     onClose();
   }
 

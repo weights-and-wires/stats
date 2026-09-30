@@ -6,9 +6,10 @@ import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
 import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
-import { api, TIERS, type Chapter, type Lecture, type Tier, type TierInfo } from "../lib/api";
+import { api, TIERS, type Chapter, type Lecture, type StudentLesson, type Tier, type TierInfo } from "../lib/api";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
+import { chapterLessons, useCourse } from "./course/useCourse";
 
 type Props = {
   tier: Tier;
@@ -95,6 +96,25 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
     [body, core],
   );
 
+  // A student's lessons from this chapter. The sections they cover at the
+  // level being read are marked on the page, so the full book shows what the
+  // teacher shared.
+  const { course } = useCourse();
+  const lessons = useMemo(() => chapterLessons(course, slug), [course, slug]);
+  const atTier = useMemo(() => lessons.filter((lesson) => lesson.tier === tier), [lessons, tier]);
+  const shared = useMemo(() => {
+    const ids = new Set<string>();
+    for (const lesson of atTier) for (const id of lesson.sections ?? core.map((section) => section.id)) ids.add(id);
+    return ids;
+  }, [atTier, core]);
+  useEffect(() => {
+    const pane = scroller.current;
+    if (!pane) return;
+    pane.querySelectorAll<HTMLElement>("section[data-section]").forEach((node) => {
+      node.toggleAttribute("data-shared", shared.has(node.id));
+    });
+  }, [shared, chapter, tier]);
+
   // Work out which section is on screen, how far through the chapter the
   // reader is, and which sections they have scrolled past. The section classes
   // are set on the DOM directly, so the long Markdown body never rerenders.
@@ -164,8 +184,8 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
       if (event.key === "f" || event.key === "F") setFocus((v) => !v);
       if (event.key === "Escape") setMenuOpen(false);
-      if (event.key === "[" && chapter?.prev) navigate(`/chapters/${chapter.prev.slug}`);
-      if (event.key === "]" && chapter?.next) navigate(`/chapters/${chapter.next.slug}`);
+      if (event.key === "[" && chapter?.prev) navigate(`/book/${chapter.prev.slug}`);
+      if (event.key === "]" && chapter?.next) navigate(`/book/${chapter.next.slug}`);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -183,7 +203,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
       <div className="flex flex-1 items-center justify-center p-8 text-center">
         <div>
           <p className="font-serif text-lg text-ink">{error}</p>
-          <Link to="/" className="btn btn-secondary mt-4">
+          <Link to="/book" className="btn btn-secondary mt-4">
             Back to the contents
           </Link>
         </div>
@@ -218,7 +238,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   return (
     <article
       ref={scroller}
-      className="reader min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas"
+      className="reader relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas"
       data-focus={focus ? "" : undefined}
     >
       <div className="sticky top-0 z-20 border-b border-rule bg-[color-mix(in_oklab,var(--canvas)_88%,transparent)] backdrop-blur-md">
@@ -270,6 +290,9 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
                           {read.has(index) ? <Tick /> : number(index)}
                         </span>
                         <span className="min-w-0 flex-1 truncate">{section.title}</span>
+                        {shared.has(section.id) && (
+                          <span className="size-1.5 shrink-0 rounded-full bg-accent" title="Shared with you" aria-label="Shared with you" role="img" />
+                        )}
                         {section.kind !== "concept" && (
                           <span className="shrink-0 text-[11.5px] text-ink-4">{KIND_LABEL[section.kind]}</span>
                         )}
@@ -353,6 +376,19 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
 
         {chapter.question && (
           <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
+        )}
+
+        {lessons.length > 0 && (
+          <SharedBanner
+            slug={chapter.slug}
+            lessons={lessons}
+            atTier={atTier}
+            shared={core.filter((section) => shared.has(section.id)).length}
+            deep={shared.size - core.filter((section) => shared.has(section.id)).length}
+            total={core.length}
+            level={levelLabel}
+            onTier={onTier}
+          />
         )}
 
         {body && lecture && (
@@ -495,7 +531,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
         <nav aria-label="Other chapters" className="mt-12 grid grid-cols-2 gap-3 border-t border-rule pt-6">
           {chapter.prev ? (
             <Link
-              to={`/chapters/${chapter.prev.slug}`}
+              to={`/book/${chapter.prev.slug}`}
               className="group rounded-lg px-3 py-2.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
             >
               <span className="block text-[12px] text-ink-4">← Previous</span>
@@ -508,7 +544,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           )}
           {chapter.next ? (
             <Link
-              to={`/chapters/${chapter.next.slug}`}
+              to={`/book/${chapter.next.slug}`}
               className="group rounded-lg px-3 py-2.5 text-right transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
             >
               <span className="block text-[12px] text-ink-4">Next →</span>
@@ -522,6 +558,66 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
         </nav>
       </div>
     </article>
+  );
+}
+
+/** A level's name inside a sentence. */
+const LEVEL_NAME: Record<Tier, string> = {
+  school: "school",
+  undergrad: "undergraduate",
+  postgrad: "postgraduate",
+  research: "research",
+};
+
+/**
+ * What a student's teachers shared from this chapter, with the way back to
+ * it in My course. At another level than the lesson's, it offers to switch.
+ */
+function SharedBanner({
+  slug,
+  lessons,
+  atTier,
+  shared,
+  deep,
+  total,
+  level,
+  onTier,
+}: {
+  slug: string;
+  lessons: StudentLesson[];
+  atTier: StudentLesson[];
+  shared: number;
+  deep: number;
+  total: number;
+  level: string;
+  onTier: (tier: Tier) => void;
+}) {
+  const lesson = atTier[0] ?? lessons[0];
+  const where = [...new Set(lessons.map((entry) => entry.class_name ?? "a lesson shared with you"))].join(", ");
+  return (
+    <aside className="mt-6 flex flex-col gap-3 rounded-xl border border-[color-mix(in_oklab,var(--accent)_35%,var(--rule))] bg-[color-mix(in_oklab,var(--accent)_6%,var(--raise))] p-4 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="text-[13.5px] font-semibold text-ink">In your course, from {where}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-ink-3">
+          {atTier.length > 0
+            ? `Your teacher shared ${shared} of the ${total} sections at the ${level.toLowerCase()} level${
+                deep > 0 ? `, and ${deep} from Going deeper` : ""
+              }. A blue rule marks them.`
+            : `Your teacher shared this chapter at the ${LEVEL_NAME[lesson.tier]} level.`}
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {atTier.length === 0 && (
+          <button type="button" className="btn btn-secondary min-h-9!" onClick={() => onTier(lesson.tier)}>
+            <TierDot tier={lesson.tier} />
+            Read at that level
+          </button>
+        )}
+        <Link to={`/course/${slug}?lesson=${lesson.id}`} className="btn btn-primary min-h-9!">
+          Open in My course
+        </Link>
+      </div>
+    </aside>
   );
 }
 
@@ -553,7 +649,7 @@ function Thread({
       {to && (
         <p className="mt-3 border-t border-rule pt-3 text-[13px] text-ink-3">
           {back ? "Picks up from " : "Continues in "}
-          <Link to={`/chapters/${to.slug}`} className="text-accent underline decoration-1 underline-offset-[3px]">
+          <Link to={`/book/${to.slug}`} className="text-accent underline decoration-1 underline-offset-[3px]">
             {to.title}
           </Link>
           .

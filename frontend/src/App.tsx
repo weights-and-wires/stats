@@ -1,5 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 
 import Account, { SigninNotice } from "./components/Account";
 import DownloadBook from "./components/DownloadBook";
@@ -9,6 +9,8 @@ import Sidebar from "./components/Sidebar";
 import TierSwitch from "./components/TierSwitch";
 import ChapterPage from "./pages/ChapterPage";
 import Contents from "./pages/Contents";
+import CourseSidebar from "./pages/course/CourseSidebar";
+import { useCourse } from "./pages/course/useCourse";
 import { api, type Part, type Tier, type TierInfo } from "./lib/api";
 import { useAuth } from "./lib/auth";
 import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/progress";
@@ -26,7 +28,11 @@ const LearnLesson = lazy(() => import("./pages/learn/LearnLesson"));
 const NewLesson = lazy(() => import("./pages/teach/NewLesson"));
 const Students = lazy(() => import("./pages/teach/Students"));
 const StudentDetail = lazy(() => import("./pages/teach/StudentDetail"));
-const Dashboard = lazy(() => import("./pages/dashboard/Dashboard"));
+const Home = lazy(() => import("./pages/home/Home"));
+const CourseHome = lazy(() => import("./pages/course/CourseHome"));
+const CourseChapter = lazy(() => import("./pages/course/CourseChapter"));
+// The teacher's book view. Its pages live in pages/teach/book/.
+const TeachBook = lazy(() => import("./pages/teach/book/TeachBook"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const Join = lazy(() => import("./pages/auth/Join"));
@@ -54,6 +60,8 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(rememberedCollapse);
   const location = useLocation();
   const { user } = useAuth();
+  const { course } = useCourse();
+  const shared = useMemo(() => new Set((course?.chapters ?? []).map((chapter) => chapter.slug)), [course]);
 
   useEffect(() => {
     api
@@ -126,15 +134,17 @@ export default function App() {
 
   const isRead = useCallback((slug: string) => read[slug], [read]);
 
-  const onChapter = location.pathname.startsWith("/chapters/");
-  // A teacher's or a student's own pages are not part of the book, so they
-  // go without the contents and the reading-level switch.
-  const workspace = /^\/(teach|learn|dashboard|signin|register|join|account|slides|lectures)(\/|$)/.test(location.pathname);
+  const path = location.pathname;
+  // The book and a student's course are the two places with a contents
+  // sidebar. Every other page, the home page included, goes without it.
+  const inBook = path === "/book" || path.startsWith("/book/");
+  const inCourse = path === "/course" || path.startsWith("/course/");
+  const withContents = inBook || inCourse;
 
   return (
     <div className="flex h-full flex-col bg-canvas">
       <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
-        {!workspace && (
+        {withContents && (
           <>
             <button
               type="button"
@@ -162,32 +172,21 @@ export default function App() {
         <Link
           to="/"
           className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 lg:min-h-8"
-          aria-label="Statistics, book contents"
+          aria-label="Statistics, home"
         >
           <Mark size={20} />
-          {/* A signed-in phone needs the room for the Dashboard link. */}
-          <span
-            className={`font-serif text-[15.5px] font-semibold tracking-tight text-ink ${user ? "hidden min-[420px]:inline" : ""}`}
-          >
+          {/* A phone needs the room for the section menu. */}
+          <span className="hidden font-serif text-[15.5px] font-semibold tracking-tight text-ink min-[400px]:inline">
             Statistics
           </span>
         </Link>
 
-        {(onChapter || workspace) && (
-          <Link
-            to="/"
-            className={`ml-1 hidden rounded-md px-2 py-1 text-[13px] text-ink-3 transition-colors hover:text-ink sm:block ${user ? "lg:hidden" : ""}`}
-          >
-            Contents
-          </Link>
-        )}
-
-        {user && <SignedInNav pathname={location.pathname} wide={!onChapter && !workspace ? "xl" : "lg"} />}
+        <PrimaryNav pathname={path} role={user?.role ?? null} />
 
         <div className="flex-1" />
 
-        {!onChapter && !workspace && (
-          <div className="mr-1.5 hidden md:block">
+        {path === "/book" && (
+          <div className="mr-1.5 hidden xl:block">
             <TierSwitch tier={tier} onChange={setTier} info={tierInfo} />
           </div>
         )}
@@ -196,7 +195,7 @@ export default function App() {
           href="https://stat-grind.vercel.app/problems"
           target="_blank"
           rel="noreferrer"
-          className="mr-1 hidden min-h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-accent shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise sm:flex"
+          className="mr-1 hidden min-h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-accent shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise lg:flex"
         >
           Practice
         </a>
@@ -206,14 +205,14 @@ export default function App() {
           onClick={() => setSearchOpen(true)}
           aria-label="Search the book"
           title="Search the book (Cmd or Ctrl with K)"
-          className="flex min-h-10 items-center gap-2 rounded-md px-2 text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink sm:min-w-44 sm:bg-raise sm:shadow-[inset_0_0_0_1px_var(--rule-strong)] sm:hover:bg-raise sm:hover:shadow-[inset_0_0_0_1px_var(--ink-4)] lg:min-h-8"
+          className="flex min-h-10 items-center gap-2 rounded-md px-2 text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink lg:min-h-8 lg:min-w-44 lg:bg-raise lg:shadow-[inset_0_0_0_1px_var(--rule-strong)] lg:hover:bg-raise lg:hover:shadow-[inset_0_0_0_1px_var(--ink-4)]"
         >
           <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden>
             <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.2" fill="none" />
             <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
-          <span className="hidden flex-1 text-left text-[13px] text-ink-4 sm:block">Search</span>
-          <span className="kbd hidden md:inline-flex">⌘K</span>
+          <span className="hidden flex-1 text-left text-[13px] text-ink-4 lg:block">Search</span>
+          <span className="kbd hidden lg:inline-flex">⌘K</span>
         </button>
 
         <DownloadBook tier={tier} />
@@ -222,11 +221,20 @@ export default function App() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {!workspace && (
+        {inBook && (
           <Sidebar
             parts={parts}
             read={read}
             tier={tier}
+            open={menuOpen}
+            collapsed={collapsed}
+            onClose={() => setMenuOpen(false)}
+            onCollapse={() => setCollapsed(true)}
+            shared={shared}
+          />
+        )}
+        {inCourse && user?.role === "student" && (
+          <CourseSidebar
             open={menuOpen}
             collapsed={collapsed}
             onClose={() => setMenuOpen(false)}
@@ -245,18 +253,14 @@ export default function App() {
             <Routes>
               <Route
                 path="/"
-                element={
-                  <Contents
-                    parts={parts}
-                    tier={tier}
-                    onTier={setTier}
-                    tierInfo={tierInfo}
-                    read={read}
-                  />
-                }
+                element={<Home parts={parts} tier={tier} onTier={setTier} tierInfo={tierInfo} read={read} />}
               />
               <Route
-                path="/chapters/:slug"
+                path="/book"
+                element={<Contents parts={parts} tier={tier} onTier={setTier} tierInfo={tierInfo} read={read} />}
+              />
+              <Route
+                path="/book/:slug"
                 element={
                   <ChapterPage
                     tier={tier}
@@ -267,7 +271,14 @@ export default function App() {
                   />
                 }
               />
-              <Route path="/dashboard" element={<Dashboard />} />
+              {/* The book lived at /chapters, and the dashboard at /dashboard, before /. */}
+              <Route path="/chapters" element={<Navigate to="/book" replace />} />
+              <Route path="/chapters/:slug" element={<ChapterRedirect />} />
+              <Route path="/dashboard" element={<Navigate to="/" replace />} />
+              <Route path="/course" element={<CourseHome />} />
+              <Route path="/course/:slug" element={<CourseChapter />} />
+              <Route path="/teach/book" element={<TeachBook />} />
+              <Route path="/teach/book/:slug" element={<TeachBook />} />
               <Route path="/signin" element={<SignIn />} />
               <Route path="/register" element={<Register />} />
               <Route path="/join/:code" element={<Join />} />
@@ -301,45 +312,115 @@ export default function App() {
   );
 }
 
+/** An old `/chapters/SLUG` link, sent on to the same chapter under `/book`, query and hash kept. */
+function ChapterRedirect() {
+  const { slug = "" } = useParams();
+  const { search, hash } = useLocation();
+  return <Navigate to={`/book/${slug}${search}${hash}`} replace />;
+}
+
+type Section = { to: string; label: string; current: (path: string) => boolean };
+
+const starts = (...prefixes: string[]) => (path: string) =>
+  prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+
+/** The header's sections for each role: Home and Book for everyone, then the role's own place. */
+function sectionsFor(role: "teacher" | "student" | null): Section[] {
+  const home: Section = { to: "/", label: "Home", current: (path) => path === "/" };
+  const book: Section = { to: "/book", label: "Book", current: starts("/book") };
+  const lectures: Section = { to: "/lectures", label: "Lectures", current: starts("/lectures") };
+  if (role === "student") {
+    return [home, book, { to: "/course", label: "My course", current: starts("/course", "/learn") }, lectures];
+  }
+  if (role === "teacher") {
+    return [home, book, { to: "/teach", label: "Teach", current: starts("/teach") }, lectures];
+  }
+  return [home, book, lectures];
+}
+
 /**
- * The signed-in visitor's way around: a Dashboard link that's always in the
- * header, and on a wide screen, Dashboard, Book, and Slides side by side.
- * `wide` is the breakpoint where the full links fit next to the rest of the
- * header, which is later on the contents page because it has the level switch.
+ * The header's primary navigation. A wide screen shows every section side by
+ * side; a narrow one shows the current section as a button that opens the
+ * rest, so the header never wraps.
  */
-function SignedInNav({ pathname, wide }: { pathname: string; wide: "lg" | "xl" }) {
-  const links = [
-    { to: "/dashboard", label: "Dashboard", current: pathname === "/dashboard" },
-    { to: "/", label: "Book", current: pathname === "/" || pathname.startsWith("/chapters/") },
-    { to: "/lectures", label: "Lectures", current: pathname === "/lectures" },
-  ];
-  const compact = wide === "xl" ? "md:hidden" : "lg:hidden";
-  const full = wide === "xl" ? "hidden xl:flex" : "hidden lg:flex";
+function PrimaryNav({ pathname, role }: { pathname: string; role: "teacher" | "student" | null }) {
+  const sections = sectionsFor(role);
+  const here = sections.find((section) => section.current(pathname));
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: PointerEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <>
-      <Link
-        to="/dashboard"
-        aria-current={pathname === "/dashboard" ? "page" : undefined}
-        className={`ml-1 flex min-h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-colors hover:bg-raise aria-[current=page]:bg-raise ${compact}`}
-      >
-        Dashboard
-      </Link>
-      <nav aria-label="Your pages" className={`ml-1 items-center gap-0.5 ${full}`}>
-        {links.map((link) => (
-          <Link
-            key={link.to}
-            to={link.to}
-            aria-current={link.current ? "page" : undefined}
-            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors ${
-              link.current
-                ? "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink"
-                : "text-ink-3 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
+      <nav aria-label="Sections" className="ml-2 hidden items-center gap-0.5 md:flex">
+        {sections.map((section) => {
+          const current = section.current(pathname);
+          return (
+            <Link
+              key={section.to}
+              to={section.to}
+              aria-current={current ? "page" : undefined}
+              className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors ${
+                current
+                  ? "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink"
+                  : "text-ink-3 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
+              }`}
+            >
+              {section.label}
+            </Link>
+          );
+        })}
       </nav>
+
+      <div ref={box} className="relative ml-1 md:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label={`Sections${here ? `, now ${here.label}` : ""}`}
+          className="flex min-h-9 items-center gap-1 rounded-md px-2.5 text-[13px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+        >
+          {here?.label ?? "Menu"}
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className={`text-ink-4 transition-transform ${open ? "rotate-180" : ""}`}>
+            <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          </svg>
+        </button>
+        {open && (
+          <div role="menu" className="menu fade-in absolute left-0 top-[calc(100%+6px)] z-50 w-48">
+            {sections.map((section) => (
+              <Link
+                key={section.to}
+                to={section.to}
+                role="menuitem"
+                aria-current={section.current(pathname) ? "page" : undefined}
+                className="menu-item"
+              >
+                <span className="w-3 text-accent" aria-hidden>
+                  {section.current(pathname) ? "✓" : ""}
+                </span>
+                {section.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   );
 }

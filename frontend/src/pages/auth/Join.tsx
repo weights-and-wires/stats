@@ -41,7 +41,7 @@ export default function Join() {
               Try again
             </button>
           )}
-          <Link to="/dashboard" className={unknown ? "btn btn-primary" : "btn btn-secondary"}>
+          <Link to="/" className={unknown ? "btn btn-primary" : "btn btn-secondary"}>
             Go to your dashboard
           </Link>
           <Link to="/" className="btn btn-ghost">
@@ -105,7 +105,7 @@ function Invitation({ preview, code }: { preview: JoinPreview; code: string }) {
           <p className="text-[14px] leading-snug text-ink-2">
             This is the link your students open to join. Teachers can't join, so there's nothing to do here.
           </p>
-          <Link to="/dashboard" className="btn btn-secondary mt-4">
+          <Link to="/" className="btn btn-secondary mt-4">
             Go to your dashboard
           </Link>
         </AuthCard>
@@ -117,7 +117,7 @@ function Invitation({ preview, code }: { preview: JoinPreview; code: string }) {
               <p className="mt-1 text-[14px] leading-snug text-ink-3">
                 Your teacher hasn't published this lesson yet. It appears on your dashboard as soon as they do.
               </p>
-              <Link to="/dashboard" className="btn btn-primary mt-4 w-full">
+              <Link to="/" className="btn btn-primary mt-4 w-full">
                 Go to your dashboard
               </Link>
             </>

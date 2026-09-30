@@ -633,9 +633,13 @@ export type TeacherDashboard = {
   needs_attention: AttentionItem[];
   /** Live lessons that aren't taught yet, soonest first, undated last. */
   upcoming: LessonListItem[];
+  /** The lesson to present next: the soonest from today, else the first undated one. */
+  next_lesson: LessonListItem | null;
   /** Newest first, at most 30. */
   activity: ActivityItem[];
   classes: ClassSummary[];
+  /** How much of the book each class covers, then the standalone lessons when there are any. */
+  coverage: Coverage[];
 };
 
 export type StudentDashboard = {
@@ -644,6 +648,14 @@ export type StudentDashboard = {
   continue: StudentLesson | null;
   lessons: StudentLesson[];
   classes: { id: number; name: string; teacher_name: string }[];
+  /** Dates an unfinished lesson asks for, soonest first: the lesson's own, and its homework's. */
+  due: DueItem[];
+  /** The practice pools across every lesson. `beyond` counts problems solved past what a lesson asks. */
+  practice: { required: number; done: number; beyond: number };
+  /** The lectures of the student's lessons, most recently opened first, at most six. */
+  lectures: (LectureSummary & { chapter_title: string; lesson_id: number; lesson_title: string })[];
+  /** What "My course" holds. */
+  course: { lessons: number; chapters: number };
   stats: { assigned: number; completed: number; in_progress: number; average_percent: number };
 };
 
@@ -665,6 +677,30 @@ export type JoinResult = {
   pending: boolean;
   class: ClassSummary | null;
   lesson: StudentLesson | null;
+};
+
+/** One class's reach into the book. `class_id` is null for the teacher's standalone lessons. */
+export type Coverage = {
+  class_id: number | null;
+  name: string;
+  /** In book order. A chapter is `live` when any of its lessons is, and `draft` when all are drafts. */
+  chapters: { slug: string; status: "live" | "draft" }[];
+  live: number;
+  /** Chapters in the book. */
+  total: number;
+};
+
+export type DueItem = {
+  kind: "lesson" | "homework";
+  on: string;
+  overdue: boolean;
+  lesson_id: number;
+  title: string;
+  chapter_slug: string;
+  chapter_title: string;
+  tier: Tier;
+  class_name: string | null;
+  percent: number;
 };
 
 export const api = {
@@ -754,4 +790,87 @@ export const api = {
   slidesSeen: (id: number, seen: number) => send<LessonProgress>("PUT", `/api/lessons/${id}/slides`, { seen }),
 
   dashboard: () => request<Dashboard>("/api/dashboard"),
+};
+
+/* ------------------------------------------------------------------------
+   Platform phase 2, home and course (agent B1): the student's course.
+   ------------------------------------------------------------------------ */
+
+/** A student's lessons from one class, in the teacher's order. `class` is null for lessons shared without a class. */
+export type CourseGroup = {
+  class: { id: number; name: string; teacher_name: string } | null;
+  lessons: StudentLesson[];
+};
+
+/** A chapter in a student's course, with the ids of the lessons that cover it, in course order. */
+export type CourseChapter = { slug: string; title: string; index: number; lessons: number[] };
+
+/** Everything a student's teachers shared with them. */
+export type Course = { groups: CourseGroup[]; chapters: CourseChapter[] };
+
+export const courseApi = {
+  /** The signed-in student's course. A teacher gets 403. */
+  course: () => request<Course>("/api/me/course"),
+};
+
+/* ------------------------------------------------------------------------
+   Platform phase 2, teaching (agent B2): the teaching book, homework due
+   dates, and the lesson editor's full set of fields.
+   ------------------------------------------------------------------------ */
+
+/**
+ * The date a lesson's homework is due, as `YYYY-MM-DD`, or null. The server
+ * sends it on `Lesson`, `StudentLesson`, and `LessonListItem`.
+ */
+export type LessonDue = { due_on: string | null };
+
+/** A lesson as its teacher sees it, with its homework due date. */
+export type TeachLesson = Lesson & LessonDue;
+
+/** Every field a create or an edit may set. Leave a field out to keep it. */
+export type LessonFields = LessonEdit & {
+  due_on?: string | null;
+  scheduled_on?: string | null;
+};
+
+/** A new lesson with any of its fields, in a class or standalone. */
+export type NewLessonFull = NewLessonV2 &
+  LessonFields & { hidden_slides?: string[]; extra_slides?: ExtraSlide[]; teacher_notes?: string };
+
+/** One chapter of the teaching book, with the lessons the class has for it, in class order. */
+export type TeachingBookChapter = {
+  slug: string;
+  title: string;
+  part: string;
+  index: number;
+  lessons: TeachLesson[];
+  /**
+   * `share` is the part of the chapter's core sections that its
+   * best-covering lesson teaches, from 0 to 1. `published` says whether any
+   * of its lessons reaches students yet.
+   */
+  coverage: { share: number; published: boolean };
+};
+
+/** The whole book through one class, or through the teacher's standalone lessons when `class` is null. */
+export type TeachingBook = {
+  class: ClassSummary | null;
+  chapters: TeachingBookChapter[];
+  /** Chapters with a lesson, chapters with a published lesson, and the mean share. */
+  coverage: { chapters: number; included: number; published: number; share: number };
+};
+
+export const teachApi = {
+  /** The teaching book through a class, or through standalone lessons when `classId` is null. */
+  book: (classId: number | null) =>
+    request<TeachingBook>(classId === null ? "/api/teach/book" : `/api/teach/book?class_id=${classId}`),
+  lesson: (id: number | string) => request<TeachLesson>(`/api/lessons/${id}`),
+  /** A lesson in a class, which starts as a draft. */
+  addToClass: (classId: number, body: { chapter_slug: string; tier?: Tier } & LessonFields) =>
+    send<TeachLesson>("POST", `/api/classes/${classId}/lessons`, body),
+  /** A lesson in a class or standalone, which starts as planned unless `status` says otherwise. */
+  create: (body: NewLessonFull) => send<TeachLesson>("POST", "/api/lessons", body),
+  update: (id: number, body: LessonFields) => send<TeachLesson>("PATCH", `/api/lessons/${id}`, body),
+  duplicate: (id: number, classId?: number | null) =>
+    send<TeachLesson>("POST", `/api/lessons/${id}/duplicate`, classId == null ? {} : { class_id: classId }),
 };

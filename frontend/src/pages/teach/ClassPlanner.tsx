@@ -113,6 +113,9 @@ function Planner() {
             <Link to={`/teach/lessons/new?class=${data.id}`} className="btn btn-primary">
               Add lesson
             </Link>
+            <Link to={`/teach/book?class=${data.id}`} className="btn btn-secondary" title="Pick what this class covers, chapter by chapter">
+              Teaching book
+            </Link>
             {data.join_code && (
               <CopyAction value={classJoinUrl(data.join_code)} label="Copy invite link" className="btn btn-secondary" />
             )}
@@ -539,7 +542,7 @@ function RowMenu({ lesson, classes, onChanged }: { lesson: Lesson; classes: Clas
                 type="button"
                 role="menuitem"
                 className="menu-item"
-                onClick={() => navigate(`/teach/lessons/${lesson.id}/present`)}
+                onClick={() => navigate(`/teach/present/${lesson.id}`)}
               >
                 Present
               </button>

@@ -52,7 +52,7 @@ const AuthContext = createContext<Auth | null>(null);
  * A `next` from the address bar, kept only when it's a path on this site. The
  * auth pages themselves are never a destination, so signing in can't loop.
  */
-export function safeNext(raw: string | null | undefined, fallback = "/dashboard"): string {
+export function safeNext(raw: string | null | undefined, fallback = "/"): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
   if (/^\/(signin|register)(\/|\?|#|$)/.test(raw)) return fallback;
   return raw;
@@ -96,13 +96,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     (next?: string) => {
-      navigate(`/signin?next=${encodeURIComponent(safeNext(next ?? here(), "/dashboard"))}`);
+      navigate(`/signin?next=${encodeURIComponent(safeNext(next ?? here(), "/"))}`);
     },
     [navigate],
   );
 
   const signInWithProvider = useCallback((next?: string) => {
-    window.location.assign(`/api/auth/login?next=${encodeURIComponent(safeNext(next, "/dashboard"))}`);
+    window.location.assign(`/api/auth/login?next=${encodeURIComponent(safeNext(next, "/"))}`);
   }, []);
 
   const signInLocal = useCallback(
@@ -177,12 +177,12 @@ export function roleLabel(user: User): string {
   return "Student";
 }
 
-/** Where a user's own work starts: the dashboard, for teachers and students alike. */
+/** Where a user's own work starts: the home page, which is their dashboard. */
 export function homeFor(_user: User): string {
-  return "/dashboard";
+  return "/";
 }
 
 /** The sign-in page's address, coming back to `next` afterwards. */
 export function signInPath(next?: string): string {
-  return `/signin?next=${encodeURIComponent(safeNext(next, "/dashboard"))}`;
+  return `/signin?next=${encodeURIComponent(safeNext(next, "/"))}`;
 }

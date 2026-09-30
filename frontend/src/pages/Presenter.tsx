@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 
 import Markdown from "../components/Markdown";
 import { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, useLoad } from "../components/teach/kit";
+import Segment from "../components/teach/present/Segment";
 import { api, TIERS, type Deck, type Slide, type Tier } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
@@ -56,7 +57,7 @@ function Loader({ source }: { source: Source }) {
 
   const report = useSeenReporter(source === "student" ? Number(id) : null);
 
-  const exitTo = source === "chapter" ? `/chapters/${slug}` : source === "teacher" ? `/teach/lessons/${id}` : `/learn/lessons/${id}`;
+  const exitTo = source === "chapter" ? `/book/${slug}` : source === "teacher" ? `/teach/lessons/${id}` : `/learn/lessons/${id}`;
 
   const exit = useCallback(() => {
     // Go back if the deck was opened from inside the site, so the teacher
@@ -148,6 +149,8 @@ function Stage({
   const [notes, setNotes] = useState(false);
   const [full, setFull] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // Blackout hides the slide so the room looks at the teacher, not the screen.
+  const [black, setBlack] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -184,6 +187,12 @@ function Stage({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      if (black && event.key !== "b" && event.key !== "B" && event.key !== ".") {
+        // Any key first lifts the blackout, and does nothing else.
+        event.preventDefault();
+        setBlack(false);
+        return;
+      }
       switch (event.key) {
         case "ArrowRight":
         case "ArrowDown":
@@ -220,6 +229,11 @@ function Stage({
           event.preventDefault();
           togglePlay();
           break;
+        case "b":
+        case "B":
+        case ".":
+          setBlack((v) => !v);
+          break;
         case "Escape":
           // Escape first stops a playing segment. In full screen the browser
           // takes Escape to leave it; out of it, Escape leaves the deck.
@@ -230,7 +244,7 @@ function Stage({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, index, last, onExit, playing, toggleFull, togglePlay, withNotes]);
+  }, [black, go, index, last, onExit, playing, toggleFull, togglePlay, withNotes]);
 
   // A click on the slide moves on, and a click on its left quarter goes back,
   // unless the click was meant for a link, a control, or a demo, or ended a
@@ -288,6 +302,16 @@ function Stage({
           >
             Notes
           </button>
+        )}
+        {withNotes && deck.lesson_id !== undefined && (
+          <Link
+            to={`/teach/present/${deck.lesson_id}`}
+            title="Present the whole lesson: slides, sections, and problems"
+            className="btn btn-ghost min-h-8! px-2!"
+          >
+            <span className="hidden sm:inline">Present mode</span>
+            <span className="sm:hidden">Full</span>
+          </Link>
         )}
         <button
           type="button"
@@ -370,6 +394,15 @@ function Stage({
         )}
       </div>
 
+      {black && (
+        <button
+          type="button"
+          onClick={() => setBlack(false)}
+          aria-label="End the blackout"
+          className="fixed inset-0 z-50 cursor-default bg-black"
+        />
+      )}
+
       <footer className="flex h-12 shrink-0 items-center gap-2 border-t border-rule bg-chrome px-2 lg:h-11">
         <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-ghost">
           <span aria-hidden>←</span> Previous
@@ -389,7 +422,7 @@ function Stage({
               <span className="kbd">V</span> play ·{" "}
             </>
           )}
-          <span className="kbd">F</span> full screen
+          <span className="kbd">B</span> blackout · <span className="kbd">F</span> full screen
         </span>
         <button type="button" onClick={() => go(index + 1)} disabled={index >= last} className="btn btn-ghost">
           Next <span aria-hidden>→</span>
@@ -420,72 +453,6 @@ function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTML
         <div className="slide-body">
           <Markdown>{slide.body}</Markdown>
         </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * One slide's stretch of the lecture video, played in place of the slide. It
- * stops at the section's end and hands back to the slide.
- */
-function Segment({
-  src,
-  captions,
-  poster,
-  start,
-  end,
-  onDone,
-}: {
-  src: string;
-  captions: string | null;
-  poster: string | null;
-  start: number;
-  end: number;
-  onDone: () => void;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const node = video.current;
-    if (!node) return;
-    const begin = () => {
-      node.currentTime = start;
-      void node.play().catch(() => undefined);
-    };
-    if (node.readyState >= 1) begin();
-    else node.addEventListener("loadedmetadata", begin, { once: true });
-    return () => node.removeEventListener("loadedmetadata", begin);
-  }, [start]);
-
-  return (
-    <div className="absolute inset-0 bg-black">
-      {failed ? (
-        <div className="flex h-full items-center justify-center p-6 text-center text-[14px] text-white/80">
-          The video didn't load. Press V or Esc to go back to the slide.
-        </div>
-      ) : (
-        <video
-          ref={video}
-          className="h-full w-full"
-          controls
-          playsInline
-          preload="auto"
-          poster={poster ?? undefined}
-          crossOrigin="anonymous"
-          onTimeUpdate={() => {
-            if (video.current && video.current.currentTime >= end) {
-              video.current.pause();
-              onDone();
-            }
-          }}
-          onEnded={onDone}
-          onError={() => setFailed(true)}
-        >
-          <source src={src} type="video/mp4" onError={() => setFailed(true)} />
-          {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}
-        </video>
       )}
     </div>
   );

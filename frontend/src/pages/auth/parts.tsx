@@ -202,16 +202,16 @@ export function RegisterForm({
 }
 
 /** Where a new account, or a new join, goes next, and what to say when it gets there. */
-export function afterJoin(joined: JoinResult | null, fallback = "/dashboard"): { to: string; notice: string | null } {
+export function afterJoin(joined: JoinResult | null, fallback = "/"): { to: string; notice: string | null } {
   if (!joined) return { to: fallback, notice: null };
   if (joined.kind === "lesson" && joined.lesson && !joined.pending) {
     return { to: `/learn/lessons/${joined.lesson.id}`, notice: `You've joined the lesson ${joined.lesson.title}.` };
   }
   if (joined.kind === "lesson") {
     return {
-      to: "/dashboard",
+      to: "/",
       notice: "You've joined the lesson. It appears in your lessons once your teacher publishes it.",
     };
   }
-  return { to: "/dashboard", notice: joined.class ? `You've joined the class ${joined.class.name}.` : "You've joined the class." };
+  return { to: "/", notice: joined.class ? `You've joined the class ${joined.class.name}.` : "You've joined the class." };
 }

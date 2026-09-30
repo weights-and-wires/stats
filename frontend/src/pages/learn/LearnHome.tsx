@@ -67,8 +67,8 @@ function Home() {
     <Page>
       <Flash />
       <nav aria-label="Breadcrumb" className="text-[13px] text-ink-3">
-        <Link to="/dashboard" className="hover:text-ink">
-          Dashboard
+        <Link to="/" className="hover:text-ink">
+          Home
         </Link>
         <span className="mx-1.5 text-ink-4">/</span>
         <span className="text-ink-2">My lessons</span>

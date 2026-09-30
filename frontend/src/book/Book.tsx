@@ -445,9 +445,9 @@ function About({
           straight after, so cover them and answer each question in your head first.
         </p>
         <p>
-          <strong className="runin">Classwork and homework.</strong> The undergraduate and postgraduate levels then
-          set problems to work on paper. Classwork is solved in full straight after each problem. Homework lists the
-          problems first, and the answers and the working follow them.
+          <strong className="runin">Classwork and homework.</strong> The school, undergraduate, and postgraduate
+          levels then set problems to work on paper, and the research level sets none. Classwork is solved in full
+          straight after each problem. Homework lists the problems first, and the answers and the working follow them.
         </p>
         <p>
           <strong className="runin">Figures.</strong> The site has interactive demos that you can push on. Here they
@@ -476,7 +476,7 @@ function Chapter({
   const present = tiers.filter((tier) => chapter.tiers[tier]);
   const part = splitPart(chapter.part);
   return (
-    <PrintedFigure.Provider value={{ url: `${SITE}/chapters/${chapter.slug}` }}>
+    <PrintedFigure.Provider value={{ url: `${SITE}/book/${chapter.slug}` }}>
       <article className="chapter">
         <header id={chapterId(chapter.slug)} className="opener">
           <p className="opener-kicker">

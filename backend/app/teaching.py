@@ -8,6 +8,13 @@ the chapter, so a gap or a repeat shows at a glance.
 A chapter's slides are its lecture's sections, and they are public, like the
 lecture. A lesson's deck, with the teacher's hidden and custom slides
 applied, is served from `classes.py`, which knows who may see it.
+
+The teaching book is the whole book seen through one class, or through the
+teacher's standalone lessons. What a teacher picks for a chapter is stored as
+that class's lesson for the chapter, so the book is a lens on lessons and
+progress tracking keeps working. Its coverage says how much of the book the
+class has: for each chapter, the share of its core sections the best-covering
+lesson teaches.
 """
 
 from __future__ import annotations
@@ -17,7 +24,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from . import curriculum, db, lectures
+from . import classes, curriculum, db, lectures
 from .auth import User, require_teacher
 
 router = APIRouter(prefix="/api")
@@ -122,3 +129,70 @@ def overview(
             }
         )
     return {"totals": totals, "chapters": chapters}
+
+
+def _core_share(chapter: dict[str, Any], lesson: dict[str, Any]) -> float:
+    """The share of its tier's core sections a lesson teaches, from 0 to 1."""
+    core = [s["id"] for s in curriculum.core_sections(chapter, lesson["tier"])]
+    if not core:
+        return 0.0
+    chosen = lesson["sections"]
+    if chosen is None:
+        return 1.0
+    return len(set(chosen) & set(core)) / len(core)
+
+
+@router.get("/teach/book")
+def teaching_book(
+    class_id: int | None = Query(default=None),
+    user: User = Depends(require_teacher),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """A `TeachingBook`: every chapter with the lessons one class has for it.
+
+    With no `class_id`, the lens is the teacher's own standalone lessons. A
+    draft counts as selected, since the teacher chose it, and `published`
+    says whether any of a chapter's lessons reaches students yet.
+    """
+    if class_id is not None:
+        row = classes._teacher_class(conn, user, class_id)
+        lessons = classes._lessons(conn, "l.class_id = ?", (class_id,))
+        cls: dict[str, Any] | None = classes.class_summary(conn, row)
+    else:
+        lessons = classes._lessons(conn, "l.class_id IS NULL AND l.teacher_id = ?", (user.id,))
+        cls = None
+    by_slug: dict[str, list[dict[str, Any]]] = {}
+    for lesson in lessons:
+        by_slug.setdefault(lesson["chapter_slug"], []).append(lesson)
+
+    chapters: list[dict[str, Any]] = []
+    included = published = 0
+    share_sum = 0.0
+    for index, chapter in enumerate(curriculum.load_chapters(), start=1):
+        mine = by_slug.get(chapter["slug"], [])
+        share = max((_core_share(chapter, lesson) for lesson in mine if lesson["tier"] in chapter["tiers"]), default=0.0)
+        live = any(lesson["status"] != "draft" for lesson in mine)
+        included += int(bool(mine))
+        published += int(live)
+        share_sum += share
+        chapters.append(
+            {
+                "slug": chapter["slug"],
+                "title": chapter["title"],
+                "part": chapter["part"],
+                "index": index,
+                "lessons": mine,
+                "coverage": {"share": round(share, 4), "published": live},
+            }
+        )
+    total = len(chapters)
+    return {
+        "class": cls,
+        "chapters": chapters,
+        "coverage": {
+            "chapters": total,
+            "included": included,
+            "published": published,
+            "share": round(share_sum / total, 4) if total else 0.0,
+        },
+    }

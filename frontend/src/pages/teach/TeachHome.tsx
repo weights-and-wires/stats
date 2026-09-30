@@ -137,9 +137,14 @@ function Lessons() {
         title="Lessons"
         blurb="Each lesson has its own link. Send it to a student, and the lesson appears on their dashboard."
         action={
-          <Link to="/teach/lessons/new" className="btn btn-primary">
-            New lesson
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/teach/book" className="btn btn-secondary">
+              Open the teaching book
+            </Link>
+            <Link to="/teach/lessons/new" className="btn btn-primary">
+              New lesson
+            </Link>
+          </div>
         }
       />
 
@@ -283,7 +288,7 @@ function LessonRow({ lesson }: { lesson: LessonListItem }) {
       <SummaryBar summary={lesson.progress_summary} />
       <div className="flex flex-wrap gap-1.5">
         <CopyAction value={lesson.share_url} className="btn btn-secondary" />
-        <Link to={`/teach/lessons/${lesson.id}/present`} className="btn btn-secondary">
+        <Link to={`/teach/present/${lesson.id}`} className="btn btn-secondary">
           Present
         </Link>
         <Link to={`/teach/lessons/${lesson.id}`} className="btn btn-ghost">

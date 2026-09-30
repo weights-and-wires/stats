@@ -1,8 +1,8 @@
 /**
- * The teacher's command centre. It answers three questions in the order a
- * teacher asks them: who needs me, what's coming up, and what has happened.
- * The one primary action is a new lesson; sharing and presenting sit on each
- * lesson as plain buttons, so nothing common hides behind a menu.
+ * The teacher's home page. It answers the questions in the order a teacher
+ * asks them: who needs me, what's coming up, how much of the book each class
+ * has, and what has happened. The quick actions come first: a new lesson,
+ * the teaching book, and presenting the next lesson.
  */
 
 import { useState, type ReactNode } from "react";
@@ -21,24 +21,34 @@ import {
 } from "../../components/teach/kit";
 import { ActivityFeed, SummaryBar } from "../../components/teach/progress";
 import { CopyAction, audienceText, classJoinUrl, copyText } from "../../components/teach/share";
-import type { AttentionItem, ClassSummary, TeacherDashboard as TeacherDashboardData } from "../../lib/api";
+import type { AttentionItem, ClassSummary, Coverage, Part, TeacherDashboard as TeacherDashboardData } from "../../lib/api";
+import { splitPart } from "../../lib/parts";
 import { useAuth } from "../../lib/auth";
 
-export default function TeacherDashboard({ data, reload }: { data: TeacherDashboardData; reload: () => void }) {
+export default function TeacherDashboard({
+  data,
+  reload,
+  parts,
+}: {
+  data: TeacherDashboardData;
+  reload: () => void;
+  parts: Part[];
+}) {
   return (
     <RequireRole role="teacher">
-      <Body data={data} reload={reload} />
+      <Body data={data} reload={reload} parts={parts} />
     </RequireRole>
   );
 }
 
 const ATTENTION_ORDER: Record<AttentionItem["kind"], number> = { stuck: 0, inactive: 1, not_started: 2 };
 
-function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void }) {
+function Body({ data, reload, parts }: { data: TeacherDashboardData; reload: () => void; parts: Part[] }) {
   const { user } = useAuth();
   const { counts } = data;
   const attention = [...data.needs_attention].sort((a, b) => ATTENTION_ORDER[a.kind] - ATTENTION_ORDER[b.kind]);
   const firstName = user?.name?.split(" ")[0];
+  const next = data.next_lesson;
 
   return (
     <Page wide>
@@ -57,12 +67,23 @@ function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to="/teach/lessons/new" className="btn btn-primary">
-              New lesson
-            </Link>
             <InviteButton classes={data.classes} />
           </div>
         </header>
+
+        <nav aria-label="Quick actions" className="mt-5 grid gap-2.5 sm:grid-cols-3">
+          <QuickAction to="/teach/lessons/new" primary title="New lesson" detail="Pick a chapter, a level, and who it's for." />
+          <QuickAction to="/teach/book" title="Open the teaching book" detail="Choose what each class covers, chapter by chapter." />
+          <QuickAction
+            to={next ? `/teach/present/${next.id}` : null}
+            title="Present next lesson"
+            detail={
+              next
+                ? `${next.title}${next.scheduled_on ? `, ${formatDate(next.scheduled_on)}` : ""}`
+                : "Plan a lesson to present it here."
+            }
+          />
+        </nav>
         <div className="-mx-2 mt-2 flex flex-wrap items-center">
           <Link to="/teach" className="btn btn-ghost">
             Lessons
@@ -76,8 +97,8 @@ function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void
           <Link to="/teach?tab=library" className="btn btn-ghost">
             Library
           </Link>
-          <Link to="/slides" className="btn btn-ghost">
-            Slides
+          <Link to="/lectures" className="btn btn-ghost">
+            Lectures
           </Link>
           <span className="flex-1" />
           <button type="button" className="btn btn-ghost" onClick={reload} title="Load the latest progress">
@@ -96,6 +117,8 @@ function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void
           <Count label="Need help" value={counts.needs_help} bad={counts.needs_help > 0} />
           <Count label="Average progress" value={`${Math.round(counts.average_percent)}%`} />
         </dl>
+
+        {data.coverage.length > 0 && <CoverageSection coverage={data.coverage} parts={parts} />}
 
         <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-8">
@@ -162,7 +185,7 @@ function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void
                       </p>
                       <SummaryBar summary={lesson.progress_summary} className="mt-2.5" />
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <Link to={`/teach/lessons/${lesson.id}/present`} className="btn btn-secondary">
+                        <Link to={`/teach/present/${lesson.id}`} className="btn btn-secondary">
                           Present
                         </Link>
                         <CopyAction value={lesson.share_url} className="btn btn-secondary" />
@@ -230,6 +253,152 @@ function Body({ data, reload }: { data: TeacherDashboardData; reload: () => void
           </div>
         </div>
     </Page>
+  );
+}
+
+function QuickAction({
+  to,
+  title,
+  detail,
+  primary = false,
+}: {
+  to: string | null;
+  title: string;
+  detail: string;
+  primary?: boolean;
+}) {
+  const body = (
+    <>
+      <span className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${primary ? "text-on-primary" : "text-ink"}`}>
+        {title}
+        {to && (
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        )}
+      </span>
+      <span className={`mt-0.5 block truncate text-[12.5px] ${primary ? "text-on-primary/75" : "text-ink-3"}`}>{detail}</span>
+    </>
+  );
+  const shape = "group block min-w-0 rounded-xl px-4 py-3.5 transition-[box-shadow,background-color]";
+  if (!to) {
+    return (
+      <div aria-disabled className={`${shape} cursor-default bg-chrome opacity-70 shadow-[inset_0_0_0_1px_var(--rule)]`}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <Link
+      to={to}
+      className={`${shape} ${
+        primary
+          ? "bg-primary shadow-[var(--shadow)] hover:opacity-95"
+          : "bg-raise shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:shadow-[inset_0_0_0_1px_var(--ink-4),var(--shadow)]"
+      }`}
+    >
+      {body}
+    </Link>
+  );
+}
+
+/**
+ * Each class's reach into the book: a strip of every chapter, grouped by
+ * part, filled where a lesson covers it. A live lesson fills the cell, and a
+ * draft only outlines it.
+ */
+function CoverageSection({ coverage, parts }: { coverage: Coverage[]; parts: Part[] }) {
+  return (
+    <section aria-labelledby="coverage-title" className="mt-8">
+      <SectionTitle
+        id="coverage-title"
+        title="Your classes in the book"
+        action={
+          <Link to="/teach/book" className="text-[13px] text-ink-3 hover:text-ink">
+            Teaching book
+          </Link>
+        }
+      />
+      <ul className="grid gap-3 md:grid-cols-2">
+        {coverage.map((entry) => (
+          <li key={entry.class_id ?? "standalone"}>
+            <CoverageCard entry={entry} parts={parts} />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-4">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-2 rounded-[2px] bg-accent" /> Live lesson
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-2 rounded-[2px] shadow-[inset_0_0_0_1.5px_var(--accent)]" /> Draft only
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-3 w-2 rounded-[2px] bg-rule" /> Not covered
+        </span>
+      </p>
+    </section>
+  );
+}
+
+function CoverageCard({ entry, parts }: { entry: Coverage; parts: Part[] }) {
+  const status = new Map(entry.chapters.map((chapter) => [chapter.slug, chapter.status]));
+  const drafts = entry.chapters.length - entry.live;
+  const bookLink = entry.class_id === null ? "/teach/book" : `/teach/book?class=${entry.class_id}`;
+  return (
+    <div className="rounded-xl border border-rule bg-raise p-4">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        {entry.class_id === null ? (
+          <span className="min-w-0 flex-1 text-[14.5px] font-medium text-ink">{entry.name}</span>
+        ) : (
+          <Link to={`/teach/classes/${entry.class_id}`} className="min-w-0 flex-1 text-[14.5px] font-medium text-ink hover:text-accent">
+            {entry.name}
+          </Link>
+        )}
+        <span className="text-[12.5px] tabular-nums text-ink-3">
+          {entry.live} of {entry.total} chapters
+          {drafts > 0 ? ` · ${drafts} in draft` : ""}
+        </span>
+      </div>
+      <div className="mt-3 flex gap-1.5" role="img" aria-label={`${entry.name} covers ${entry.live} of ${entry.total} chapters with live lessons`}>
+        {parts.map((part) => {
+          const { number, name } = splitPart(part.part);
+          return (
+            <div key={part.part} className="flex min-w-0 flex-1 gap-[2px]" title={`Part ${number}: ${name}`}>
+              {part.chapters.map((chapter) => {
+                const state = status.get(chapter.slug);
+                return (
+                  <span
+                    key={chapter.slug}
+                    title={`${chapter.title}${state === "live" ? "" : state === "draft" ? " (draft)" : " (not covered)"}`}
+                    className={`h-5 min-w-0 flex-1 rounded-[2px] ${
+                      state === "live" ? "bg-accent" : state === "draft" ? "shadow-[inset_0_0_0_1.5px_var(--accent)]" : "bg-rule"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-1 flex gap-1.5 text-[10.5px] tabular-nums text-ink-4" aria-hidden>
+        {parts.map((part) => (
+          <span key={part.part} className="min-w-0 flex-1 truncate">
+            {splitPart(part.part).number}
+          </span>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link to={bookLink} className="btn btn-secondary min-h-8!">
+          Open in the teaching book
+        </Link>
+        {entry.class_id !== null && (
+          <Link to={`/teach/classes/${entry.class_id}`} className="btn btn-ghost min-h-8!">
+            Plan the class
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
 

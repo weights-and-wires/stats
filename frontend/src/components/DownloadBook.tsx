@@ -12,7 +12,8 @@ function size(bytes: number): string {
  * The book as a PDF: the complete edition, or one level read straight through.
  *
  * The PDFs are built at deploy time, so a server without them reports no
- * editions and the button does not appear.
+ * editions and the button does not appear. Each edition's `url` comes from
+ * the server, at `/api/book/FILE`, which leaves `/book` to the web book.
  */
 export default function DownloadBook({ tier }: { tier: Tier }) {
   const [editions, setEditions] = useState<BookEdition[]>([]);

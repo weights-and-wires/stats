@@ -1,18 +1,19 @@
 /**
  * The row of links across the top of every teacher page, so the dashboard,
- * the lessons, the students, and the library are one tap apart on a phone as
- * well as on a desktop.
+ * the teaching book, the lessons, the students, and the library are one tap
+ * apart on a phone as well as on a desktop.
  */
 
 import { Link, useLocation } from "react-router-dom";
 
 const LINKS = [
-  { to: "/dashboard", label: "Home" },
+  { to: "/", label: "Home" },
+  { to: "/teach/book", label: "Teaching book" },
   { to: "/teach", label: "Lessons" },
   { to: "/teach/students", label: "Students" },
   { to: "/teach?tab=classes", label: "Classes" },
   { to: "/teach?tab=library", label: "Library" },
-  { to: "/slides", label: "Slides" },
+  { to: "/lectures", label: "Lectures" },
 ];
 
 export default function TeachNav() {
@@ -26,6 +27,7 @@ export default function TeachNav() {
       return (location.pathname === "/teach" && !tab) || location.pathname.startsWith("/teach/lessons");
     }
     if (path === "/teach/students") return location.pathname.startsWith("/teach/students");
+    if (path === "/teach/book") return location.pathname.startsWith("/teach/book");
     return location.pathname === path;
   }
 

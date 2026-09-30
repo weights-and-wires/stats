@@ -27,15 +27,36 @@ A person who registers an account on this site is always a **student**, and
 no request can make such an account a teacher. For more information, see
 [Accounts](#accounts).
 
-## The dashboard
+## The home page and the dashboards
 
-Everyone who signs in lands on `/dashboard`, which the header links to as
-**Dashboard**. It's a different page for each role.
+The home page, `/`, depends on who's looking. The book itself is at `/book`,
+and each chapter at `/book/SLUG`. An old link to `/chapters/SLUG` goes to
+`/book/SLUG`, and `/dashboard` goes to `/`.
 
-The teacher's dashboard shows the following:
+A visitor who isn't signed in sees a landing page: what the book is, its four
+levels and seven parts, a few of its lectures, **Start reading**, and
+**Sign in**.
 
-- **New lesson** and **Invite students**, the two most common actions.
+The header's sections depend on the role, as follows:
+
+- Anyone: **Home**, **Book**, and **Lectures**.
+- A student: **Home**, **Book**, **My course**, and **Lectures**.
+- A teacher: **Home**, **Book**, **Teach**, and **Lectures**.
+
+On a narrow screen, the header shows the current section as a button that
+opens the others.
+
+A teacher who signs in gets their dashboard at `/`, which shows the following:
+
+- Three quick actions: **New lesson**, **Open the teaching book**, and
+  **Present next lesson**, which opens present mode for the soonest lesson
+  from today, or failing that the first undated one. **Invite students**
+  copies a class's invite link.
 - Totals: students, live lessons, requests for help, and average progress.
+- **Your classes in the book**: for each class, and for standalone lessons,
+  a strip of all 28 chapters grouped by part. A chapter with a live lesson is
+  filled, and a chapter with only drafts is outlined. Each class links to the
+  teaching book at `/teach/book?class=ID` and to its planner.
 - **Needs attention**: students who asked for help come first, then students
   with an unfinished lesson and no activity for a week, then students who
   haven't opened a lesson whose date has passed.
@@ -45,57 +66,38 @@ The teacher's dashboard shows the following:
   finished what.
 - Classes in brief.
 
-The student's dashboard shows the following:
+A student who signs in gets their dashboard at `/`, which shows the following:
 
-- A **Continue** card for the lesson to pick up next, with its progress and
-  its slides.
+- A card for the lesson to pick up next: the unfinished one they opened most
+  recently, or failing that the next one due. It opens the lesson in My
+  course.
 - Totals: lessons assigned, in progress, and done, and average progress.
+- **Due soon**: each unfinished lesson's date and its homework's due date,
+  soonest first, with overdue ones marked.
+- **My course**: how many chapters their teachers shared, and how many
+  lessons are done.
+- **Practice**: how many pool problems their lessons ask for, how many
+  they've done, and any they solved beyond that.
+- A way back into the book at the next unread chapter, from this browser's
+  reading marks.
 - A box to join a class or a lesson with a code.
-- Every lesson, grouped as up next, in progress, and done.
+- Every lesson, grouped as up next, in progress, and done, and their classes.
+- **Lectures for your lessons**: the lectures of their lessons at their
+  levels, most recently opened first.
+
+`GET /api/dashboard` sends either dashboard. For a teacher it adds
+`next_lesson` and `coverage`, and for a student `due`, `practice`,
+`lectures`, and `course`.
 
 ## The teacher view
 
-The teacher's pages share a row of links: **Home**, **Lessons**,
-**Students**, **Classes**, **Library**, and **Slides**. **Slides** opens the
+The teacher's pages share a row of links: **Home**, **Teaching book**,
+**Lessons**, **Students**, **Classes**, **Library**, and **Lectures**.
+**Home** is the teacher's dashboard at `/`, and **Lectures** opens the
 lectures index at `/lectures`.
-
-To create a lesson, click **New lesson**. The page at `/teach/lessons/new`
-asks for the following, on one page:
-
-1. The chapter and the level. Each level shows its reading time and how many
-   sections and problems it has.
-1. Who the lesson is for: specific students, a class, or anyone with the link.
-1. Optional: a title, a date, a note to students, and which sections and
-   problems to cover. By default a lesson covers all of them.
-
-**Create and get link** publishes the lesson and shows its share link, ready
-to copy or send. **Save as draft** keeps it hidden from students until you
-publish it. Other pages open this page already filled in: **Create lesson
-from this** in the library, and **Create a lesson for this student** on a
-student's page.
 
 **Lessons**, at `/teach`, lists every lesson with its audience, status, date,
 and progress. You can search it and filter it by status, class, and student.
-
-A lesson's page, `/teach/lessons/ID`, keeps its share link, its code, and
-**New link** at the top. **New link** replaces the code, and the old one
-stops working. A draft shows a **Publish** button there too. The page has
-four tabs:
-
-- **Progress**: each student's percentage, their last activity, the furthest
-  slide they reached, and a mark for every section and problem, with requests
-  for help picked out.
-- **Plan**: title, date, length, status, level, objectives, notes for
-  students, notes for the teacher alone, and which sections and problems the
-  lesson covers.
-- **Slides**: hide any of the lecture's slides, and add slides of your own in
-  Markdown, with mathematics, after any slide.
-- **Who it's for**: the class and audience, the members, and tailoring. For
-  each student, tailoring sets a different level, a note that only they see,
-  extra problems, or **Skip** to leave the lesson out for them.
-
-**Present** opens the lesson's slides with speaker notes, and **Preview as
-student** shows the lesson the way a student sees it.
 
 **Students**, at `/teach/students`, lists every student in your classes and
 lessons with their overall progress, lessons done, requests for help, and
@@ -105,18 +107,198 @@ timeline of what they did. For a student who registered on this site,
 
 A class's page, `/teach/classes/ID`, holds its lessons in teaching order, its
 roster, and its invite link. To reorder the lessons, drag a lesson by its
-handle, or use the arrow buttons.
+handle, or use the arrow buttons. **Teaching book** opens the book through
+that class.
 
 A student's level for a lesson is the first of these that's set: the lesson's
 tailoring for that student, the student's default level in the class, then the
 lesson's own level.
 
+### The teaching book
+
+The teaching book at `/teach/book` is the whole book seen through one class.
+The picker at the top chooses the class. **No class: standalone lessons**
+looks at your lessons that have no class instead. The address carries the
+choice as `?class=ID` or `?class=none`, and the page remembers the last one.
+
+The book's first page lists every chapter, part by part, with what the class
+has of it: the level, how many sections, problems, practice problems, and
+slides the lesson keeps, and whether it's a draft or published. A summary at
+the top shows the coverage: the share of the book's core sections the class
+has, how many chapters it includes, and how many of those are published. For
+each chapter, the share counts the core sections of the lesson that covers
+the most of it. **Publish N drafts** publishes every draft in the class at
+once.
+
+A chapter's page, `/teach/book/SLUG`, shows everything the chapter holds at
+the chosen level, each item with a switch that includes it or leaves it out:
+
+- The lecture's slides, as thumbnails. A slide whose manifest names a
+  `book_section` sits with that section, and the rest sit with the lecture at
+  the top.
+- Every core section, which opens to show its text.
+- Every "Going deeper" section.
+- Classwork, homework, and the practice pool, each problem with its type,
+  difficulty, and style. You can search the problems and filter them by type,
+  difficulty, and style. **Include shown** and **Leave shown out** act on the
+  problems that the filters leave.
+
+**Whole book** shows everything, and **Only selected** hides what the lesson
+leaves out, on both pages.
+
+What you pick is stored as the class's lesson for the chapter, so progress
+tracking works as it does for any lesson. The first pick in a chapter the
+class doesn't have yet, or **Include chapter**, creates that lesson as a
+draft. Each switch saves at once. Publishing is a separate step: **Publish**
+on the chapter's page, or **Publish N drafts** on the first page.
+
+A chapter can have several lessons in one class, such as a first pass and a
+revision session. When it does, a picker names the lesson you're editing, and
+**Add lesson** makes another one. **Leave out** deletes the lesson you're
+editing, with its progress, after you confirm it. **Unpublish** hides a
+published lesson from students again and keeps everything in it.
+
+### Create a lesson
+
+To create a lesson, click **New lesson**. The page at `/teach/lessons/new`
+first asks for the chapter and the level; each level shows its reading time
+and what it holds. The page then opens the lesson editor, which is described
+in the next section, with nothing saved yet. Its **Who it's for** pane chooses
+a class, specific students, or anyone with the link.
+
+**Create and publish** creates the lesson and opens its page, with its share
+link ready to copy. **Save as draft** keeps it hidden from students until you
+publish it. Other pages open the new-lesson page already filled in:
+**Create lesson from this** in the library, **Add lesson** on a class's page,
+and **Create a lesson for this student** on a student's page. The address
+takes `?chapter=SLUG&tier=TIER&class=ID&student=ID`.
+
+### Edit a lesson
+
+A lesson's page, `/teach/lessons/ID`, keeps its share link, its code, and
+**New link** at the top. **New link** replaces the code, and the old one
+stops working. The header has **Present**, **Publish** or **Unpublish**, and
+**Duplicate**, which copies the lesson as a draft into its own class or
+another one. A copy keeps the plan and the slides, and leaves the members,
+tailoring, and progress behind.
+
+**Plan and preview** is a two-pane editor. The left side has four panes:
+
+- **Content**: an outline of the chapter at the lesson's level, with a
+  checkbox for every core section, deep section, lecture slide, classwork and
+  homework problem, and pool problem. The bulk actions are **Everything**,
+  **Core text only**, **Classwork only**, and **Clear**, and each group has
+  **All** and **None**. The problems have the same search and filters as the
+  teaching book. The practice pool sets how many problems a student sees
+  first and whether **Solve more** shows the rest, and it lists the chosen
+  pool problems in the order students meet them, with buttons to move each
+  one earlier or later. Clicking an item's title scrolls the preview to it.
+- **Details**: the title, the level, the status, the date the lesson is
+  taught, the date the homework is due, the length, the objectives, a note to
+  students, and notes that only you see.
+- **Slides**: hide any of the lecture's slides, and add slides of your own in
+  Markdown, with mathematics, after any lecture slide or at the end.
+- **Students**: the class and audience, the members, and tailoring. For each
+  student, tailoring sets a different level, a note that only they see, extra
+  problems from any level of the chapter (pool problems included), or
+  **Skip** to leave the lesson out for them.
+
+The right side is a live student preview. It shows the lesson the way a
+student sees it, edits included: the objectives and notes, the lecture cut to
+the kept slides, the chosen sections and deep sections, and the problems with
+the pool as a student meets it. **Preview as** shows it the way one tailored
+student sees it, at their level and with their note and extra problems. On a
+phone, **Edit** and **Student preview** switch between the two sides.
+
+Every edit saves by itself about a second after you make it, and the header
+says whether it has: **Unsaved changes**, **Saving…**, **Saved**, or **Not
+saved** with **Try again**. An empty title doesn't save until you type one.
+Changes to who the lesson is for and to tailoring save as soon as you make
+them. The older links to the **Plan**, **Slides**, and **Who it's for** tabs,
+`?tab=plan`, `?tab=slides`, and `?tab=students`, open the matching pane.
+
+**Progress** shows each student's percentage, their last activity, the
+furthest slide they reached, and a mark for every section and problem, with
+requests for help picked out.
+
+A change of level keeps the sections that the new level shares with the old
+one. Problem and pool refs picked at the old level go; a list that loses all
+of them goes back to everything at the new level, but an empty pool stays
+empty. Hidden slides keep only the ids that the new level's lecture has. The
+server applies the same rules to any edit that changes the level.
+
+### Present mode
+
+**Present**, on a lesson's page, in the teaching book, on a class's page, and
+in the lessons list, opens Present mode at `/teach/present/ID`. It walks the
+lesson's whole selection full screen, in this order:
+
+1. A title card with the lesson's title, level, date, and objectives.
+1. The lecture's kept slides and your own slides, with each chosen section
+   placed after the last slide that teaches it. A section that no slide names
+   follows the section before it.
+1. The problems: the chosen classwork and homework, then the pool problems a
+   student sees first.
+1. Your own slides that go at the end.
+
+A lecture slide shows its picture, and **V** plays its stretch of the video
+in place. A section shows its text at projector size, with its mathematics.
+A problem shows its statement first; **H**, **A**, and **S** show or hide the
+hint, the answer, and the working, and **Enter** or **R** shows the next one.
+A choice problem marks the correct choice once the answer shows.
+
+The keys are as follows:
+
+| Key | Action |
+|---|---|
+| Right arrow, **Space**, **Page Down** | Next item |
+| Left arrow, **Page Up** | Previous item |
+| Up arrow, down arrow | Scroll a long section |
+| **N** | Show or hide the speaker notes |
+| **W** | Open the speaker notes in a second window |
+| **G** | Show every item, to jump to one |
+| **T** | Start or pause the timer |
+| **B** or **.** | Black out the screen; any key ends it |
+| **F** | Full screen |
+| **?** | Show the keys |
+| **Esc** | Stop the video, or leave |
+
+The speaker notes show a lecture slide's narration, a custom slide's notes, a
+problem's hint, answer, and working, and your notes for the lesson. The notes
+window, `/teach/present/ID?view=notes`, follows the stage and can drive it:
+it shows the current and next items, the timer, and the list of every item.
+Put it on your own screen and the stage on the projector. The timer counts
+against the lesson's length and turns red when it runs over.
+
+The chapter presenter at `/slides/SLUG/TIER`, and a lesson's slides alone at
+`/teach/lessons/ID/present`, also black out the screen with **B**.
+
 ## The student view
 
 A student joins a class or a lesson through the link or the six-character code
 their teacher gives them. For more information, see [Sharing](#sharing).
-Their lessons appear on their dashboard and at `/learn`, which lists them all
-with filters.
+Their lessons appear on their dashboard, in My course, and at `/learn`, which
+lists them all with filters.
+
+### My course
+
+**My course**, at `/course`, is the book as a student's teachers shared it.
+Its contents list only the chapters in the student's lessons, grouped by
+class in each class's teaching order, then any lessons shared without a
+class. `GET /api/me/course` sends it, and a teacher gets 403 there.
+
+A chapter of the course, at `/course/SLUG`, is the lesson the teacher built
+from it: only the sections, deep sections, lecture parts, and problems the
+teacher chose, at the student's level, with the same progress marks as the
+lesson's own page. When several lessons cover one chapter, tabs pick between
+them, and `?lesson=ID` names one. The arrows step through the course in
+order.
+
+**Full book** opens the same chapter in the whole book at the lesson's level.
+There, a banner names the class, and a blue rule marks each section the
+student's lessons cover. The book's contents mark each shared chapter with a
+blue dot. A visitor who isn't signed in and opens `/course` goes to sign in,
+and a teacher goes to the teaching book.
 
 A lesson's page shows the objectives, the teacher's notes, the lecture, and
 the sections and problems the teacher chose, at the student's level. The
@@ -224,8 +406,7 @@ then **In progress**, then **Completed** once they mark it done. The percent is
 worked out each time from what the student sees, so narrowing a lesson or
 changing a student's level changes the totals too.
 
-The teacher's dashboard at `/dashboard` lists the students who need
-attention:
+The teacher's dashboard at `/` lists the students who need attention:
 
 - **Stuck**: a student marked a problem as one they need help with.
 - **Inactive**: a student has a lesson to finish and has done nothing for
@@ -255,6 +436,9 @@ The lectures appear in the following places:
 - **The lectures index**: `/lectures` lists every chapter at every level with
   its poster, its length, and links to watch it or present its slides.
 - **The presenter**: `/slides/SLUG/TIER` shows a level's slides full screen.
+- **Present mode**: `/teach/present/ID` walks a lesson's slides, sections,
+  and problems full screen. For more information, see
+  [Present mode](#present-mode).
 - **A lesson**: a lesson's deck is the lecture's slides, less the ones the
   teacher hid, with the teacher's own slides placed among them. A student's
   lesson page plays only the kept sections of the video.
@@ -265,8 +449,10 @@ no lecture gives a deck of the teacher's own slides alone.
 
 In the presenter, the arrow keys, **Space**, and **Page Up** or **Page Down**
 move between slides, **V** plays the slide's stretch of the video in place and
-stops at its end, **N** shows the speaker notes, **F** goes full screen, and
-**Esc** stops the video or leaves. A teacher's speaker notes show the
+stops at its end, **N** shows the speaker notes, **B** blacks out the screen,
+**F** goes full screen, and **Esc** stops the video or leaves. A lesson's
+slides alone, at `/teach/lessons/ID/present`, have a **Present mode** link to
+the whole lesson. A teacher's speaker notes show the
 narration, a custom slide's notes, and the lesson's notes for the teacher.
 Students see a lesson's slides without speaker notes, because the notes may
 hold answers.
@@ -305,7 +491,8 @@ The flow is built to cope with a browser that does something unexpected:
 - A failed sign-in goes to `/signin?error=CODE`, which explains the failure
   and offers **Try again**. The reason goes to the log, and no token is ever
   logged.
-- A sign-in with no destination lands on `/dashboard`.
+- A sign-in with no destination lands on the home page, `/`, which shows
+  the dashboard.
 - When the first request for the provider's discovery document or signing
   keys can't connect, the site tries once more.
 
@@ -380,8 +567,10 @@ Everything the teaching views store lives in one SQLite file,
   in progress. An account on this site also has a password hash.
 - `classes` and `enrollments`: classes, their join codes, and who is in each.
 - `lessons`, `lesson_members`, and `tailoring`: lessons with their teacher,
-  class, share code, audience, sections, problems, practice pool, and slides,
-  who each lesson is shared with, and how it's tailored for each student.
+  class, share code, audience, dates, sections, problems, practice pool, and
+  slides, who each lesson is shared with, and how it's tailored for each
+  student. `scheduled_on` is the day the lesson is taught, and `due_on` is
+  the day its homework is due.
 - `progress`, `item_progress`, and `lesson_activity`: lessons marked done,
   sections and problems marked, and when each lesson was opened and how far
   through its slides each student got.

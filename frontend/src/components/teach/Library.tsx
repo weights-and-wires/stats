@@ -356,8 +356,11 @@ function Details({ chapter, tier }: { chapter: ChapterOverview; tier: Tier }) {
             Preview slides
           </Link>
         )}
-        <Link to={`/chapters/${chapter.slug}`} className="btn btn-secondary">
+        <Link to={`/book/${chapter.slug}`} className="btn btn-secondary">
           Read
+        </Link>
+        <Link to={`/teach/book/${chapter.slug}`} className="btn btn-secondary">
+          Open in the teaching book
         </Link>
         <Link
           to={`/teach/lessons/new?chapter=${encodeURIComponent(chapter.slug)}&tier=${info ? tier : available[0]}`}

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import type { Part, Tier } from "../lib/api";
 import { splitPart } from "../lib/parts";
@@ -16,6 +16,8 @@ type Props = {
   collapsed: boolean;
   onClose: () => void;
   onCollapse: () => void;
+  /** Chapters a student's teachers shared with them, marked in the list. */
+  shared?: Set<string>;
 };
 
 const SHUT_PARTS_KEY = "stats.sidebar.parts";
@@ -28,8 +30,10 @@ export default function Sidebar({
   collapsed,
   onClose,
   onCollapse,
+  shared,
 }: Props) {
-  const { slug } = useParams();
+  // The sidebar sits outside the routes, so the chapter comes from the address.
+  const slug = /^\/book\/([^/?#]+)/.exec(useLocation().pathname)?.[1];
   const [shutParts, setShutParts] = useState<Set<string>>(() => {
     try {
       const raw = window.localStorage.getItem(SHUT_PARTS_KEY);
@@ -79,6 +83,180 @@ export default function Sidebar({
     });
   }
 
+  return (
+    <SidebarFrame
+      label="Contents"
+      title="Contents"
+      count={`${totals.done} of ${totals.all} read`}
+      share={totals.all ? totals.done / totals.all : 0}
+      open={open}
+      collapsed={collapsed}
+      onClose={onClose}
+      onCollapse={onCollapse}
+      top={
+        <>
+          {shared && shared.size > 0 && (
+            <Link
+              to="/course"
+              onClick={onClose}
+              className="mt-3 flex items-center gap-2 rounded-md bg-raise px-2.5 py-2 text-[12.5px] text-ink-2 shadow-[inset_0_0_0_1px_var(--rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+            >
+              <SharedDot />
+              <span className="min-w-0 flex-1">
+                <span className="font-medium text-ink">My course</span> ·{" "}
+                {shared.size === 1 ? "1 chapter" : `${shared.size} chapters`} shared with you
+              </span>
+              <span aria-hidden className="text-ink-4">
+                →
+              </span>
+            </Link>
+          )}
+          <div className="relative mt-3">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 12 12"
+              aria-hidden
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-4"
+            >
+              <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.2" fill="none" />
+              <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            </svg>
+            <input
+              type="search"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setFilter("");
+              }}
+              placeholder="Find a chapter"
+              aria-label="Find a chapter"
+              className="field py-1.5! pl-8!"
+            />
+          </div>
+        </>
+      }
+    >
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
+        {shown.map((part) => {
+          const shut = shutParts.has(part.part) && !query;
+          const { number, name } = splitPart(part.part);
+          const done = part.chapters.filter((c) => read[c.slug]).length;
+          const complete = part.chapters.length > 0 && done === part.chapters.length;
+          return (
+            <section key={part.part} className="mt-2">
+              <button
+                type="button"
+                onClick={() => toggle(part.part)}
+                aria-expanded={!shut}
+                className="group flex w-full items-baseline gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] lg:py-1.5"
+              >
+                <span className="w-5 shrink-0 text-[11.5px] tabular-nums text-ink-4">
+                  {number ? `${number}.` : ""}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-2">
+                  {name}
+                </span>
+                <span className={`text-[11.5px] tabular-nums ${complete ? "text-good" : "text-ink-4"}`}>
+                  {done}/{part.chapters.length}
+                </span>
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  className={`shrink-0 self-center text-ink-4 transition-transform duration-150 ${shut ? "-rotate-90" : ""}`}
+                  aria-hidden
+                >
+                  <path d="M2.5 3.75 5 6.25l2.5-2.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              {!shut && (
+                <ul className="mt-px space-y-px">
+                  {part.chapters.map((chapter) => {
+                    const current = slug === chapter.slug;
+                    const minutes = chapter.minutes[tier];
+                    return (
+                      <li key={chapter.slug}>
+                        <NavLink
+                          to={`/book/${chapter.slug}`}
+                          onClick={onClose}
+                          aria-current={current ? "page" : undefined}
+                          title={minutes ? `${minutes} min at this level` : undefined}
+                          className={`flex items-start gap-2 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors lg:py-[5px] ${
+                            current
+                              ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule)]"
+                              : "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
+                          }`}
+                        >
+                          <span className="w-5 shrink-0 pt-px text-[11.5px] tabular-nums text-ink-4">
+                            {Number(chapter.slug.slice(0, 2))}
+                          </span>
+                          <span className="min-w-0 flex-1">{chapter.title}</span>
+                          {shared?.has(chapter.slug) && <SharedDot />}
+                          <ReadMark readAt={read[chapter.slug]} className="mt-[3px]" />
+                        </NavLink>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+
+        {shown.length === 0 && (
+          <p className="px-3 py-8 text-center text-[13px] text-ink-3">
+            No chapter matches “{filter.trim()}”.
+          </p>
+        )}
+      </div>
+    </SidebarFrame>
+  );
+}
+
+/** The mark for a chapter a student's teachers shared with them. */
+export function SharedDot() {
+  return (
+    <span
+      title="In your course"
+      aria-label="In your course"
+      role="img"
+      className="mt-[5px] size-2 shrink-0 rounded-full bg-accent shadow-[0_0_0_2px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
+    />
+  );
+}
+
+/**
+ * The pane the book's contents and a student's course both sit in: a drawer
+ * on a narrow screen, and a column the reader can hide on a wide one. It
+ * carries a title, a count, a progress bar, whatever goes above the list, and
+ * the list itself.
+ */
+export function SidebarFrame({
+  label,
+  title,
+  count,
+  share,
+  open,
+  collapsed,
+  onClose,
+  onCollapse,
+  top,
+  children,
+}: {
+  label: string;
+  title: ReactNode;
+  count: string;
+  /** How much of the progress bar to fill, from 0 to 1. */
+  share: number;
+  open: boolean;
+  collapsed: boolean;
+  onClose: () => void;
+  onCollapse: () => void;
+  top?: ReactNode;
+  children: ReactNode;
+}) {
   // A hidden pane keeps its 18rem of content and loses its width, so the list
   // is clipped on the way out instead of reflowing into a narrower column.
   // `visibility: hidden` also takes the links out of the tab order.
@@ -92,28 +270,26 @@ export default function Sidebar({
       {open && (
         <button
           type="button"
-          aria-label="Close the contents"
+          aria-label={`Close ${label.toLowerCase()}`}
           onClick={onClose}
           className="fixed inset-0 z-40 bg-black/30 lg:hidden"
         />
       )}
 
       <nav
-        aria-label="Contents"
+        aria-label={label}
         className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col overflow-hidden border-r border-rule bg-chrome transition-[transform,width,visibility] duration-200 ease-out lg:static ${drawer} ${wide}`}
       >
         <div className="flex min-h-0 w-72 flex-1 flex-col">
           <div className="px-4 pb-3 pt-3.5">
             <div className="mb-2 flex items-center gap-2">
-              <span className="flex-1 text-[13px] font-semibold text-ink">Contents</span>
-              <span className="text-[12px] tabular-nums text-ink-3">
-                {totals.done} of {totals.all} read
-              </span>
+              <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{title}</span>
+              <span className="shrink-0 text-[12px] tabular-nums text-ink-3">{count}</span>
               <button
                 type="button"
                 onClick={onCollapse}
-                aria-label="Hide the contents"
-                title="Hide the contents (Cmd or Ctrl with B)"
+                aria-label={`Hide ${label.toLowerCase()}`}
+                title={`Hide ${label.toLowerCase()} (Cmd or Ctrl with B)`}
                 className="icon-btn -mr-1.5 hidden size-7! lg:inline-flex"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
@@ -122,12 +298,7 @@ export default function Sidebar({
               </button>
               {/* The drawer covers the header, and with it the button that
                   opened the drawer, so it carries its own way out. */}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close the contents"
-                className="icon-btn -mr-2 lg:hidden"
-              >
+              <button type="button" onClick={onClose} aria-label={`Close ${label.toLowerCase()}`} className="icon-btn -mr-2 lg:hidden">
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
                   <path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
@@ -136,108 +307,12 @@ export default function Sidebar({
             <div className="h-[3px] overflow-hidden rounded-full bg-rule">
               <div
                 className="h-full rounded-full bg-good transition-[width] duration-500"
-                style={{ width: `${totals.all ? (totals.done / totals.all) * 100 : 0}%` }}
+                style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }}
               />
             </div>
-
-            <div className="relative mt-3">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 12 12"
-                aria-hidden
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-4"
-              >
-                <circle cx="5" cy="5" r="3.4" stroke="currentColor" strokeWidth="1.2" fill="none" />
-                <path d="M7.6 7.6 10.5 10.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-              </svg>
-              <input
-                type="search"
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setFilter("");
-                }}
-                placeholder="Find a chapter"
-                aria-label="Find a chapter"
-                className="field py-1.5! pl-8!"
-              />
-            </div>
+            {top}
           </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4">
-            {shown.map((part) => {
-              const shut = shutParts.has(part.part) && !query;
-              const { number, name } = splitPart(part.part);
-              const done = part.chapters.filter((c) => read[c.slug]).length;
-              const complete = part.chapters.length > 0 && done === part.chapters.length;
-              return (
-                <section key={part.part} className="mt-2">
-                  <button
-                    type="button"
-                    onClick={() => toggle(part.part)}
-                    aria-expanded={!shut}
-                    className="group flex w-full items-baseline gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] lg:py-1.5"
-                  >
-                    <span className="w-5 shrink-0 text-[11.5px] tabular-nums text-ink-4">
-                      {number ? `${number}.` : ""}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-2">
-                      {name}
-                    </span>
-                    <span className={`text-[11.5px] tabular-nums ${complete ? "text-good" : "text-ink-4"}`}>
-                      {done}/{part.chapters.length}
-                    </span>
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 10 10"
-                      className={`shrink-0 self-center text-ink-4 transition-transform duration-150 ${shut ? "-rotate-90" : ""}`}
-                      aria-hidden
-                    >
-                      <path d="M2.5 3.75 5 6.25l2.5-2.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-
-                  {!shut && (
-                    <ul className="mt-px space-y-px">
-                      {part.chapters.map((chapter) => {
-                        const current = slug === chapter.slug;
-                        const minutes = chapter.minutes[tier];
-                        return (
-                          <li key={chapter.slug}>
-                            <NavLink
-                              to={`/chapters/${chapter.slug}`}
-                              onClick={onClose}
-                              aria-current={current ? "page" : undefined}
-                              title={minutes ? `${minutes} min at this level` : undefined}
-                              className={`flex items-start gap-2 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors lg:py-[5px] ${
-                                current
-                                  ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule)]"
-                                  : "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
-                              }`}
-                            >
-                              <span className="w-5 shrink-0 pt-px text-[11.5px] tabular-nums text-ink-4">
-                                {Number(chapter.slug.slice(0, 2))}
-                              </span>
-                              <span className="min-w-0 flex-1">{chapter.title}</span>
-                              <ReadMark readAt={read[chapter.slug]} className="mt-[3px]" />
-                            </NavLink>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-
-            {shown.length === 0 && (
-              <p className="px-3 py-8 text-center text-[13px] text-ink-3">
-                No chapter matches “{filter.trim()}”.
-              </p>
-            )}
-          </div>
+          {children}
         </div>
       </nav>
     </>

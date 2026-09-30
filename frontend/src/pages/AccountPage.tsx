@@ -27,8 +27,8 @@ export default function AccountPage() {
   return (
     <Page>
       <nav aria-label="Breadcrumb" className="text-[13px] text-ink-3">
-        <Link to="/dashboard" className="hover:text-ink">
-          Dashboard
+        <Link to="/" className="hover:text-ink">
+          Home
         </Link>
         <span className="mx-1.5 text-ink-4">/</span>
         <span className="text-ink-2">Account</span>
@@ -69,7 +69,7 @@ export default function AccountPage() {
       </section>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link to="/dashboard" className="btn btn-secondary">
+        <Link to="/" className="btn btn-secondary">
           Go to your dashboard
         </Link>
         <button type="button" className="btn btn-ghost" onClick={() => void signOut()}>

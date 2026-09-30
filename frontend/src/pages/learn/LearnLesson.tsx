@@ -51,15 +51,33 @@ import { sections as readSections } from "../../lib/outline";
  * them.
  */
 export default function LearnLesson() {
+  const { id = "" } = useParams();
   return (
     <RequireRole role="student">
-      <Lesson />
+      <LessonView id={id} />
     </RequireRole>
   );
 }
 
-function Lesson() {
-  const { id = "" } = useParams();
+/**
+ * Where a lesson is being read: on its own page under My lessons, or as a
+ * chapter of the student's course, which links back to the course instead.
+ */
+export type LessonContext = "lesson" | "course";
+
+/**
+ * One lesson, loaded and opened, as the student reads it. `onUpdate` hears
+ * each new state of the lesson, such as its progress after a mark.
+ */
+export function LessonView({
+  id,
+  context = "lesson",
+  onUpdate,
+}: {
+  id: number | string;
+  context?: LessonContext;
+  onUpdate?: (lesson: StudentLesson) => void;
+}) {
   const lesson = useLoad(() => api.studentLesson(id), [id]);
   const slug = lesson.data?.chapter_slug;
   const chapter = useLoad(() => (slug ? loadChapter(slug) : Promise.resolve(null)), [slug]);
@@ -68,6 +86,10 @@ function Lesson() {
   const deck = useLoad(() => (lesson.data ? api.lessonSlides(lesson.data.id) : Promise.resolve(null)), [lesson.data?.id]);
   const loadedId = lesson.data?.id;
   const { setData } = lesson;
+
+  useEffect(() => {
+    if (lesson.data) onUpdate?.(lesson.data);
+  }, [lesson.data, onUpdate]);
 
   // Opening the lesson is progress too: it's what moves it to "In progress"
   // and what the teacher sees as the student's last activity.
@@ -94,7 +116,9 @@ function Lesson() {
     );
   }
   if (!lesson.data || !chapter.data) return <Loading label="Loading the lesson…" />;
-  return <Body lesson={lesson.data} chapter={chapter.data} deck={deck.data ?? null} onChange={lesson.setData} />;
+  return (
+    <Body lesson={lesson.data} chapter={chapter.data} deck={deck.data ?? null} onChange={lesson.setData} context={context} />
+  );
 }
 
 /**
@@ -137,12 +161,17 @@ function Body({
   chapter,
   deck,
   onChange,
+  context,
 }: {
   lesson: StudentLesson;
   chapter: Chapter;
   deck: Deck | null;
   onChange: (update: StudentLesson | ((current: StudentLesson) => StudentLesson)) => void;
+  context: LessonContext;
 }) {
+  const inCourse = context === "course";
+  // The full chapter opens at the lesson's level, where the book marks what the lesson covers.
+  const fullChapter = `/book/${chapter.slug}?tier=${lesson.tier}`;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [itemError, setItemError] = useState<unknown>(null);
@@ -265,7 +294,7 @@ function Body({
   return (
     // The lesson's own level colours its markers, whatever level the reader
     // last chose for the book.
-    <article className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas" data-tier={lesson.tier}>
+    <article className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas" data-tier={lesson.tier}>
       <div className="sticky top-0 z-20 border-b border-rule bg-[color-mix(in_oklab,var(--canvas)_90%,transparent)] backdrop-blur-md">
         <div className="mx-auto flex min-h-12 max-w-[44rem] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-5">
           <div className="min-w-0 flex-1">
@@ -304,12 +333,12 @@ function Body({
       <div className="mx-auto max-w-[44rem] px-5 pb-16 pt-7 sm:px-8 lg:pt-10">
         <Flash />
         <nav aria-label="Breadcrumb" className="text-[13px] text-ink-3">
-          <Link to="/dashboard" className="hover:text-ink">
-            Dashboard
+          <Link to="/" className="hover:text-ink">
+            Home
           </Link>
           <span className="mx-1.5 text-ink-4">/</span>
-          <Link to="/learn" className="hover:text-ink">
-            My lessons
+          <Link to={inCourse ? "/course" : "/learn"} className="hover:text-ink">
+            {inCourse ? "My course" : "My lessons"}
           </Link>
           {(lesson.class_name || lesson.teacher_name) && (
             <>
@@ -407,7 +436,7 @@ function Body({
         {!body ? (
           <div className="mt-10 rounded-lg bg-chrome px-5 py-6 text-center shadow-[inset_0_0_0_1px_var(--rule)]">
             <p className="text-[14px] text-ink-2">This chapter has no text at the {level} level.</p>
-            <Link to={`/chapters/${chapter.slug}`} className="btn btn-secondary mt-3">
+            <Link to={fullChapter} className="btn btn-secondary mt-3">
               Read the chapter
             </Link>
           </div>
@@ -420,10 +449,7 @@ function Body({
                   : `${lesson.sections!.length} of ${total} sections, at the ${level} level`}
               </span>
               {!whole && (
-                <Link
-                  to={`/chapters/${chapter.slug}`}
-                  className="text-[13px] text-accent underline decoration-1 underline-offset-[3px]"
-                >
+                <Link to={fullChapter} className="text-[13px] text-accent underline decoration-1 underline-offset-[3px]">
                   Show the whole chapter
                 </Link>
               )}
@@ -505,8 +531,8 @@ function Body({
           </div>
           <div className="flex flex-wrap gap-2 self-start sm:self-center">
             {doneButton}
-            <Link to="/dashboard" className="btn btn-ghost">
-              Back to your dashboard
+            <Link to={inCourse ? "/course" : "/"} className="btn btn-ghost">
+              {inCourse ? "Back to My course" : "Back to your dashboard"}
             </Link>
           </div>
         </section>

@@ -7,6 +7,10 @@ far through the slides they got. Each write answers with the lesson's
 
 A student can only mark what they see. A lesson they can't see answers 404,
 and an item outside their tier and the teacher's selection answers 422.
+
+A student's course, at `GET /api/me/course`, is every lesson they see, grouped
+by class in each class's teaching order, and the chapters those lessons
+cover. The student's "My course" pages draw the book from it.
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from . import classes, db, progress
+from . import classes, curriculum, db, progress
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -140,3 +144,51 @@ def lesson_progress(
         "items": progress.item_titles(chapter, row["tier"], sections, problems),
         "students": [{"student": seat.student, "progress": seat.progress} for seat in seats],
     }
+
+
+def course(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
+    """A `Course`: the student's lessons by class, and the chapters they cover.
+
+    Classes come in the order the student's lessons list them, by name, and
+    the lessons the student has from a lesson code alone, without a class,
+    come last. Within a class, lessons keep the teacher's order. A chapter
+    appears once, at its first lesson, with every lesson that covers it.
+    """
+    lessons = classes.student_lessons(conn, user_id)
+    order = {chapter["slug"]: index for index, chapter in enumerate(curriculum.load_chapters())}
+    groups: list[dict[str, Any]] = []
+    by_class: dict[int | None, dict[str, Any]] = {}
+    chapters: dict[str, dict[str, Any]] = {}
+    for lesson in lessons:
+        key = lesson["class_id"]
+        group = by_class.get(key)
+        if group is None:
+            group = {
+                "class": None
+                if key is None
+                else {"id": key, "name": lesson["class_name"], "teacher_name": lesson["teacher_name"]},
+                "lessons": [],
+            }
+            by_class[key] = group
+            groups.append(group)
+        group["lessons"].append(lesson)
+        slug = lesson["chapter_slug"]
+        if slug not in chapters:
+            chapters[slug] = {
+                "slug": slug,
+                "title": lesson["chapter_title"],
+                "index": order.get(slug, -1) + 1,
+                "lessons": [],
+            }
+        chapters[slug]["lessons"].append(lesson["id"])
+    # Standalone lessons go last, whatever the query's order.
+    groups.sort(key=lambda group: group["class"] is None)
+    return {"groups": groups, "chapters": list(chapters.values())}
+
+
+@router.get("/me/course")
+def my_course(user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)) -> dict[str, Any]:
+    """The signed-in student's course. A teacher has none, and gets 403."""
+    if user.is_teacher:
+        raise HTTPException(status_code=403, detail="My course is for students. Teachers plan in the teaching book.")
+    return course(conn, user.id)

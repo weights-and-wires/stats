@@ -12,7 +12,11 @@ each lesson. A later mark on the same item replaces the earlier one, so the
 feed shows each item's latest state.
 
 The student's dashboard picks the lesson to continue with: the unfinished one
-they opened most recently, or failing that the next one due.
+they opened most recently, or failing that the next one due. It also lists
+what's due and when, sums up the practice pools, and offers the lectures of
+the student's own lessons.
+
+Both dashboards are the signed-in home page at `/`.
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from . import access, classes, db, progress, sharing
+from . import access, classes, curriculum, db, lectures, progress, sharing
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -263,6 +267,50 @@ def _upcoming_key(row: sqlite3.Row) -> tuple[Any, ...]:
     return (row["scheduled_on"] is None, row["scheduled_on"] or "", row["position"], row["id"])
 
 
+def coverage(rows: list[sqlite3.Row], owned: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    """How much of the book each class's lessons cover, as `Coverage` entries.
+
+    One entry per class, in the order given, then one for the standalone
+    lessons when there are any. A chapter counts as `live` when any of the
+    class's lessons for it is live, and as `draft` when all of them are drafts.
+    """
+    order = {chapter["slug"]: index for index, chapter in enumerate(curriculum.load_chapters())}
+    found: dict[int | None, dict[str, str]] = {}
+    for row in rows:
+        if row["chapter_slug"] not in order:
+            continue
+        chapters = found.setdefault(row["class_id"], {})
+        live = "draft" if row["status"] == "draft" else "live"
+        if chapters.get(row["chapter_slug"]) != "live":
+            chapters[row["chapter_slug"]] = live
+
+    def entry(class_id: int | None, name: str) -> dict[str, Any]:
+        chapters = found.get(class_id, {})
+        slugs = sorted(chapters, key=order.__getitem__)
+        return {
+            "class_id": class_id,
+            "name": name,
+            "chapters": [{"slug": slug, "status": chapters[slug]} for slug in slugs],
+            "live": sum(1 for slug in slugs if chapters[slug] == "live"),
+            "total": len(order),
+        }
+
+    out = [entry(row["id"], row["name"]) for row in owned]
+    if None in found:
+        out.append(entry(None, "Standalone lessons"))
+    return out
+
+
+def _next_to_present(upcoming: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The lesson a teacher most likely presents next: the soonest from today, else the first undated."""
+    today = classes._today()
+    dated = [lesson for lesson in upcoming if lesson["scheduled_on"] and lesson["scheduled_on"] >= today]
+    if dated:
+        return dated[0]
+    undated = [lesson for lesson in upcoming if not lesson["scheduled_on"]]
+    return undated[0] if undated else (upcoming[0] if upcoming else None)
+
+
 def teacher_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
     scope = Scope(conn, user)
     live = [seat for seats in scope.live_by_student.values() for seat in seats]
@@ -270,7 +318,9 @@ def teacher_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
         "SELECT * FROM classes WHERE ? OR teacher_id = ? ORDER BY name COLLATE NOCASE, id",
         (int(user.is_admin), user.id),
     ).fetchall()
-    upcoming = sorted((row for row in scope.lessons if row["status"] == "planned"), key=_upcoming_key)
+    upcoming = sharing.list_items(
+        conn, sorted((row for row in scope.lessons if row["status"] == "planned"), key=_upcoming_key)
+    )
     return {
         "role": "teacher",
         "counts": {
@@ -282,9 +332,11 @@ def teacher_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
             "average_percent": progress.average(seat.progress["percent"] for seat in live),
         },
         "needs_attention": needs_attention(scope),
-        "upcoming": sharing.list_items(conn, upcoming),
+        "upcoming": upcoming,
+        "next_lesson": _next_to_present(upcoming),
         "activity": activity(conn, user),
         "classes": [classes.class_summary(conn, row) for row in owned],
+        "coverage": coverage(scope.lessons, owned),
     }
 
 
@@ -299,6 +351,76 @@ def _continue_with(lessons: list[dict[str, Any]]) -> dict[str, Any] | None:
             key=lambda lesson: (lesson["scheduled_on"] is None, lesson["scheduled_on"] or "", lesson["position"]),
         )
     return None
+
+
+def _due(lessons: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What an unfinished lesson asks for by a date: the lesson itself, and its homework."""
+    today = classes._today()
+    out = []
+    for lesson in lessons:
+        if lesson["progress"]["state"] == "completed":
+            continue
+        dates = [("lesson", lesson["scheduled_on"]), ("homework", lesson.get("due_on"))]
+        for kind, on in dates:
+            if not on:
+                continue
+            out.append(
+                {
+                    "kind": kind,
+                    "on": on,
+                    "overdue": on < today,
+                    "lesson_id": lesson["id"],
+                    "title": lesson["title"],
+                    "chapter_slug": lesson["chapter_slug"],
+                    "chapter_title": lesson["chapter_title"],
+                    "tier": lesson["tier"],
+                    "class_name": lesson["class_name"],
+                    "percent": lesson["progress"]["percent"],
+                }
+            )
+    out.sort(key=lambda item: (item["on"], item["kind"] != "homework", item["lesson_id"]))
+    return out
+
+
+def _practice(lessons: list[dict[str, Any]]) -> dict[str, int]:
+    """The practice pools across every lesson: what the lessons ask for, and what the student has done."""
+    required = sum(lesson["progress"]["practice_required"] for lesson in lessons)
+    done = sum(
+        min(lesson["progress"]["practice_done"], lesson["progress"]["practice_required"]) for lesson in lessons
+    )
+    beyond = sum(
+        max(0, lesson["progress"]["practice_done"] - lesson["progress"]["practice_required"]) for lesson in lessons
+    )
+    return {"required": required, "done": done, "beyond": beyond}
+
+
+LECTURE_LENGTH = 6
+
+
+def _lesson_lectures(lessons: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The lectures of the student's lessons, most recently opened first, one per chapter and tier."""
+    # Unfinished before finished, then newest opened first, then teaching
+    # order. Each sort is stable, so the earlier ones break the later ties.
+    ordered = sorted(lessons, key=lambda lesson: lesson["position"])
+    ordered.sort(key=lambda lesson: lesson["progress"]["last_opened_at"] or "", reverse=True)
+    ordered.sort(key=lambda lesson: lesson["progress"]["state"] == "completed")
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    for lesson in ordered:
+        key = (lesson["chapter_slug"], lesson["tier"])
+        found = lectures.get_lecture(*key)
+        if found is None or key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                **lectures.summary(found),
+                "chapter_title": lesson["chapter_title"],
+                "lesson_id": lesson["id"],
+                "lesson_title": lesson["title"],
+            }
+        )
+    return out[:LECTURE_LENGTH]
 
 
 def student_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
@@ -317,6 +439,13 @@ def student_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
         "continue": _continue_with(lessons),
         "lessons": lessons,
         "classes": [dict(row) for row in enrolled],
+        "due": _due(lessons),
+        "practice": _practice(lessons),
+        "lectures": _lesson_lectures(lessons),
+        "course": {
+            "lessons": len(lessons),
+            "chapters": len({lesson["chapter_slug"] for lesson in lessons}),
+        },
         "stats": {
             "assigned": len(lessons),
             "completed": states.count("completed"),

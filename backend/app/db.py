@@ -320,6 +320,10 @@ MIGRATIONS: list[list[str] | Step] = [
             "UPDATE lesson_activity SET slides_seen = 0",
         ),
     ),
+    # Step 4: the date a lesson's homework is due, separate from the date the
+    # lesson is taught. Null means no due date, which every existing lesson
+    # keeps.
+    ["ALTER TABLE lessons ADD COLUMN due_on TEXT"],
 ]
 
 # Paths whose schema this process has already brought up to date.

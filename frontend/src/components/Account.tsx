@@ -38,10 +38,10 @@ export default function Account() {
 
   if (!user) {
     const onAuthPage = /^\/(signin|register)(\/|$)/.test(location.pathname);
-    const next = safeNext(`${location.pathname}${location.search}`, "/dashboard");
-    // The home page and the contents send a new sign-in to the dashboard,
-    // which is what someone signing in there came for.
-    const target = location.pathname === "/" ? "/dashboard" : next;
+    const next = safeNext(`${location.pathname}${location.search}`, "/");
+    // A sign-in comes back to the same page. On the home page, that's the
+    // dashboard, which is what someone signing in there came for.
+    const target = next;
     return (
       <Link
         to={onAuthPage ? "/signin" : `/signin?next=${encodeURIComponent(target)}`}
@@ -83,9 +83,19 @@ export default function Account() {
             </p>
           </div>
           <div className="border-t border-rule pt-1">
-            <MenuLink to="/dashboard" label="Dashboard" onPick={() => setOpen(false)} />
-            <MenuLink to={teacher ? "/teach" : "/learn"} label={teacher ? "Lessons" : "My lessons"} onPick={() => setOpen(false)} />
-            <MenuLink to="/slides" label="Slides" onPick={() => setOpen(false)} />
+            <MenuLink to="/" label="Home" onPick={() => setOpen(false)} />
+            {teacher ? (
+              <>
+                <MenuLink to="/teach/book" label="Teaching book" onPick={() => setOpen(false)} />
+                <MenuLink to="/teach" label="Lessons" onPick={() => setOpen(false)} />
+              </>
+            ) : (
+              <>
+                <MenuLink to="/course" label="My course" onPick={() => setOpen(false)} />
+                <MenuLink to="/learn" label="My lessons" onPick={() => setOpen(false)} />
+              </>
+            )}
+            <MenuLink to="/lectures" label="Lectures" onPick={() => setOpen(false)} />
             <MenuLink to="/account" label="Account" onPick={() => setOpen(false)} />
           </div>
           <div className="mt-1 border-t border-rule pt-1">

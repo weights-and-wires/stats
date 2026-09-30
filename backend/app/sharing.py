@@ -49,7 +49,7 @@ def _unknown_code(request: Request) -> HTTPException:
     return HTTPException(status_code=404, detail="No class or lesson has that code")
 
 LIST_FIELDS = (
-    "id", "title", "chapter_slug", "chapter_title", "tier", "status", "scheduled_on", "class_id",
+    "id", "title", "chapter_slug", "chapter_title", "tier", "status", "scheduled_on", "due_on", "class_id",
     "class_name", "audience", "share_code", "share_url", "members", "progress_summary",
 )
 

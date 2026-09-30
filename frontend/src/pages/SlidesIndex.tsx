@@ -175,7 +175,7 @@ function ChapterLectures({
     <li className="border-b border-rule pb-6">
       <p className="flex items-baseline gap-3">
         <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
-        <Link to={`/chapters/${chapter.slug}`} className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-ink hover:text-accent">
+        <Link to={`/book/${chapter.slug}`} className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-ink hover:text-accent">
           {chapter.title}
         </Link>
       </p>
@@ -189,7 +189,7 @@ function ChapterLectures({
 }
 
 function LectureCard({ slug, tier, lecture }: { slug: string; tier: Tier; lecture: LectureListing | null }) {
-  const watch = `/chapters/${slug}?tier=${tier}#lecture`;
+  const watch = `/book/${slug}?tier=${tier}#lecture`;
   return (
     <div className="overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule)]" data-tier={tier}>
       {lecture ? (
@@ -244,7 +244,7 @@ function LessonDecks() {
       ) : list.length === 0 ? (
         <p className="py-4 text-[14px] leading-snug text-ink-3">
           Slides for the lessons you join show up here. To join one, enter your teacher's code on your{" "}
-          <Link to="/dashboard" className="text-accent underline decoration-1 underline-offset-[3px]">
+          <Link to="/" className="text-accent underline decoration-1 underline-offset-[3px]">
             dashboard
           </Link>
           .
