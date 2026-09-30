@@ -57,8 +57,9 @@ What can be said under a bounded-divergence assumption, and how to choose the
 divergence, remains unsettled.
 
 **Finite-population inference at scale.** De Finetti's representation requires
-an infinite exchangeable sequence, and the approximation error for a finite one
-is $O(n/N)$. When $n$ and $N$ are both enormous and the sampling fraction is
+an infinite exchangeable sequence. For a finite one the approximation error is
+of order $n/N$ when the variables take finitely many values, and of order
+$n^2/N$ in general, a rate that cannot be improved. When $n$ and $N$ are both enormous and the sampling fraction is
 not negligible, which happens for administrative data, the right asymptotic
 regime is a live question.
 

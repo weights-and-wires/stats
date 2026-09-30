@@ -47,7 +47,8 @@ adversarially, the Tukey median and related but computationally expensive
 estimators achieve error close to the information-theoretic optimum. Making
 this efficient took until
 [Diakonikolas, Kamath, Kane, Li, Moitra, and Stewart's 2016 algorithm](https://arxiv.org/abs/1604.06443),
-which matches that optimum in polynomial time for the basic Gaussian case.
+which comes within a factor of order $\sqrt{\log(1/\epsilon)}$ of that optimum
+in polynomial time for the basic Gaussian case.
 For a range of related and harder problems, sparse robust mean estimation
 among them,
 [statistical query lower bounds](https://arxiv.org/abs/1611.03473)
