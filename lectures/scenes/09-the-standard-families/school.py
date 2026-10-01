@@ -94,13 +94,13 @@ class Lecture(kit.Lecture):
                       kit.label("24 h", size=th.SIZE_LABEL - 2).next_to(day.get_right(), DOWN, 0.12))
         calls = VGroup(day, ticks, ends)
         # Lifetimes: a bell on a continuous axis.
-        ax = kit.axes([650, 950, 50], [0, 0.009, 0.003], width=3.8, height=1.3, show_y_axis=False,
+        ax = kit.axes([650, 950, 50], [0, 0.009, 0.003], width=3.6, height=1.3, show_y_axis=False,
                       x_numbers=[700, 800, 900])
         bell = kit.density(ax, lambda x: stats.norm.pdf(x, 800, 50), color=c[2])
         life = VGroup(ax, bell)
 
         def column(question, picture, kind, color):
-            q = kit.prose(question, size=th.SIZE_SMALL, color=th.INK, width=3.9)
+            q = kit.prose(question, size=th.SIZE_SMALL, color=th.INK, width=3.6)
             k = kit.label(kind, size=th.SIZE_LABEL, color=color, weight=SEMIBOLD)
             box = VGroup(q, picture, k).arrange(DOWN, buff=0.45)
             return box
@@ -109,10 +109,13 @@ class Lecture(kit.Lecture):
             column("How many of today's 20 test bulbs are defective?", bulbs, "A count of trials", c[0]),
             column("How many complaint calls will arrive tomorrow?", calls, "A count over time", c[1]),
             column("How long will one bulb last before it burns out?", life, "A measurement", c[2]),
-        ).arrange(RIGHT, buff=0.6, aligned_edge=UP)
+        ).arrange(RIGHT, buff=0.45, aligned_edge=UP)
         for col in cols:
             col[1].move_to([col[1].get_x(), cols[0][1].get_y(), 0])
-            col[2].move_to([col[2].get_x(), cols[0][2].get_y(), 0])
+        # The kind labels sit under the lowest picture (the bell is the tallest).
+        kind_y = min(c[1].get_bottom()[1] for c in cols) - 0.35
+        for col in cols:
+            col[2].move_to([col[2].get_x(), kind_y - col[2].height / 2, 0])
         self.place(cols)
         with self.narrate(
             "A company makes light bulbs by the million, and it asks three questions. "
@@ -227,16 +230,16 @@ class Lecture(kit.Lecture):
             tag = kit.math_label(rf"{k}", size=th.SIZE_BODY - 2, color=self.color).next_to(line, RIGHT, 0.35)
             rows.add(VGroup(name, line, ticks))
             tags.add(tag)
-        days = VGroup(*[VGroup(a, b) for a, b in zip(rows, tags)]).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        days = VGroup(*[VGroup(a, b) for a, b in zip(rows, tags)]).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         head = kit.label("Calls in each day", size=th.SIZE_LABEL, color=th.INK_3)
         left = VGroup(head, days).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        ax = kit.axes([-0.55, 13, 1], [0, 0.2, 0.05], width=5.6, height=3.2, show_y_axis=False,
+        ax = kit.axes([-0.55, 13, 1], [0, 0.2, 0.05], width=5.4, height=3.2, show_y_axis=False,
                       x_numbers=[0, 2, 4, 6, 8, 10, 12], x_label=r"\text{calls in a day}")
         ks = np.arange(0, 13)
         bars = pmf_bars(ax, ks, stats.poisson.pmf(ks, 5), color=self.color)
         lab = kit.math_label(r"\lambda = 5", size=th.SIZE_BODY - 2, color=self.color).move_to(ax.c2p(10, 0.16))
         right = VGroup(ax, bars, lab)
-        row = VGroup(left, right).arrange(RIGHT, buff=0.8)
+        row = VGroup(left, right).arrange(RIGHT, buff=0.6)
         self.place(row)
         with self.narrate(
             "The complaint calls are a different kind of count. "
@@ -263,7 +266,7 @@ class Lecture(kit.Lecture):
         ks = np.arange(0, 8)
         b = stats.binom.pmf(ks, 10000, 0.0002)
         q = stats.poisson.pmf(ks, 2)
-        ax = kit.axes([-0.55, 8, 1], [0, 0.3, 0.1], width=8.0, height=3.6, show_y_axis=False,
+        ax = kit.axes([-0.55, 8, 1], [0, 0.3, 0.1], width=8.0, height=3.2, show_y_axis=False,
                       x_numbers=list(range(8)), x_label=r"\text{defective bulbs}")
         bb = pmf_bars(ax, ks - 0.2, b, color=self.color, width=0.36)
         qq = pmf_bars(ax, ks + 0.2, q, color=self.colors[1], width=0.36)
@@ -337,7 +340,7 @@ class Lecture(kit.Lecture):
         hname = kit.label("hours", size=th.SIZE_LABEL - 2, color=self.colors[1]).move_to(
             ax.c2p(-3.6, 0) + DOWN * 0.78 + LEFT * 0.45)
         bands = VGroup(*[kit.tail(ax, curve.curve, -k, k, color=self.color, opacity=0.22) for k in (3, 2, 1)])
-        pct = [("99.7\\%", 3, 0.03), ("95\\%", 2, 0.09), ("68\\%", 1, 0.19)]
+        pct = [("99.7\\%", 3, 0.02), ("95\\%", 2, 0.10), ("68\\%", 1, 0.22)]
         tags = VGroup()
         for text, k, y in pct:
             arrow = DoubleArrow(ax.c2p(-k, y), ax.c2p(k, y), buff=0, color=th.INK_2, stroke_width=2.5,
@@ -351,7 +354,7 @@ class Lecture(kit.Lecture):
         zn = kit.prose("How many standard deviations $x$ sits from the mean.", size=th.SIZE_SMALL,
                        color=th.INK_3, width=3.6)
         right = VGroup(z, zn).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        row = VGroup(plot, right).arrange(RIGHT, buff=0.6)
+        row = VGroup(plot, right).arrange(RIGHT, buff=0.5)
         self.place(row)
         with self.narrate(
             "The normal's spread follows a rule worth memorising. "
@@ -389,9 +392,10 @@ class Lecture(kit.Lecture):
         poi_box = kit.callout("result", VGroup(p1, p2).arrange(DOWN, buff=0.35, aligned_edge=LEFT), self.tier,
                               title="Poisson,  k = 0, 1, 2, …", width=6.1)
         boxes = VGroup(bin_box, poi_box).arrange(RIGHT, buff=0.4, aligned_edge=UP)
-        note = kit.prose(r"Only the Poisson has mean equal to variance. The binomial's variance is $np(1-p)$, "
-                         r"not $np$.", size=th.SIZE_SMALL, color=th.INK_2, width=12.4)
-        col = VGroup(setup, boxes, note).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        note = kit.prose(r"Of these two counts, only the Poisson forces mean and variance to be equal. "
+                         r"The binomial's variance is $np(1-p)$, not $np$.", size=th.SIZE_SMALL, color=th.INK_2,
+                         width=12.4)
+        col = VGroup(setup, boxes, note).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         self.place(col)
         band = kit.mark(p2)
         with self.narrate(
@@ -401,7 +405,7 @@ class Lecture(kit.Lecture):
             "Its mean is n p, and its variance is n p times one minus p. "
             "The Poisson probability of exactly k events is e to the minus λ, times λ to the k, over k factorial. "
             "Its mean and its variance are both λ. "
-            "That equality is special: only the Poisson has it."
+            "Of these two, only the Poisson forces that equality."
         ) as t:
             self.play(FadeIn(setup), run_time=0.6)
             t.wait_until("The binomial probability")
@@ -412,7 +416,7 @@ class Lecture(kit.Lecture):
             self.play(FadeIn(poi_box.panel), FadeIn(poi_box[1]), FadeIn(poi_box.tag), Write(p1), run_time=1.2)
             t.wait_until("Its mean and its variance")
             self.play(Write(p2), run_time=1.0)
-            t.wait_until("That equality")
+            t.wait_until("Of these two")
             self.play(FadeIn(band), FadeIn(note), run_time=0.8)
 
     def worked_binomial(self):
@@ -429,7 +433,16 @@ class Lecture(kit.Lecture):
         ks = np.arange(0, 6)
         probs = stats.binom.pmf(ks, 15, 0.04)
         ax = kit.axes([-1, 6, 1], [0, 0.6, 0.2], width=5.0, height=3.2, x_numbers=list(range(6)),
-                      y_numbers=[0.2, 0.4, 0.6], decimals=1, x_label="k")
+                      x_label="k")
+        # Manim draws the y-axis at k = 0, through the first bar. Hide it and rule the left edge
+        # instead (shifting y_axis itself would shift every c2p point).
+        ax.y_axis.set_opacity(0)
+        ax.add(Line(ax.c2p(-1, 0), ax.c2p(-1, 0.6), color=th.INK_3, stroke_width=th.STROKE_AXIS))
+        # Integer k labels come from the axes; the y labels need one decimal, so set them here.
+        for v in (0.2, 0.4, 0.6):
+            yl = kit.math_label(f"{v:.1f}", size=th.SIZE_LABEL - 2, color=th.INK_3)
+            yl.next_to(ax.c2p(-1, v), LEFT, buff=0.14)
+            ax.add(yl)
         bars = pmf_bars(ax, ks, probs, color=th.INK_4, opacity=0.25)
         hi = pmf_bars(ax, [1], [probs[1]], color=self.color, opacity=0.5, stroke=2.5)
         tag = kit.math_label(r"0.339", size=th.SIZE_LABEL, color=self.color).next_to(hi, UP, buff=0.1)
@@ -464,7 +477,7 @@ class Lecture(kit.Lecture):
             ],
             size=th.SIZE_MATH_SMALL,
         )
-        ax = kit.axes([650, 950, 50], [0, 0.009, 0.003], width=6.0, height=3.0, show_y_axis=False,
+        ax = kit.axes([650, 950, 50], [0, 0.009, 0.003], width=5.0, height=3.0, show_y_axis=False,
                       x_numbers=[650, 700, 750, 800, 850, 900, 950], x_label=r"\text{hours}")
         curve = kit.density(ax, lambda x: stats.norm.pdf(x, 800, 50), color=self.color, fill_opacity=0.1)
         shade = kit.tail(ax, curve.curve, 650, 750, color=th.BAD, opacity=0.45)
@@ -474,7 +487,7 @@ class Lecture(kit.Lecture):
         read = kit.prose(r"About 15.9\%: not rare, but well short of typical.", size=th.SIZE_SMALL, color=th.INK_3,
                          width=5.4)
         left = VGroup(d, read).arrange(DOWN, buff=0.6, aligned_edge=LEFT)
-        row = VGroup(left, plot).arrange(RIGHT, buff=0.7)
+        row = VGroup(left, plot).arrange(RIGHT, buff=0.6)
         self.place(row)
         with self.narrate(
             "Bulb lifetimes are normal, with a mean of 800 hours and a standard deviation of 50. "
@@ -502,8 +515,8 @@ class Lecture(kit.Lecture):
                 r"Forcing a binomial onto events in a span. Calls have no natural $n$: that is a Poisson count.",
                 r"Standardising with the wrong sign. $Z = (x - \mu)/\sigma$, not $(\mu - x)/\sigma$.",
                 r"Assuming any bell-shaped histogram is normal. Lifetimes cannot go below zero.",
-                r"Mixing up spreads. The binomial's variance is $np(1-p)$; only the Poisson has variance equal to "
-                r"its mean.",
+                r"Mixing up spreads. The binomial's variance is $np(1-p)$; of these two counts, only the Poisson "
+                r"forces variance equal to mean.",
             ],
             size=th.SIZE_SMALL,
             width=12.4,

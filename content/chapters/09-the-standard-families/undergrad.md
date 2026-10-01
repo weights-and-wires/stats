@@ -10,7 +10,7 @@ questions:
   - q: "Prove that the exponential distribution is memoryless: $P(X > s+t \\mid X > s) = P(X > t)$."
     a: "The survival function of $\\text{Exponential}(\\lambda)$ is $P(X>x) = \\int_x^\\infty \\lambda e^{-\\lambda u}\\,du = e^{-\\lambda x}$. Then $P(X>s+t \\mid X>s) = P(X>s+t)/P(X>s) = e^{-\\lambda(s+t)}/e^{-\\lambda s} = e^{-\\lambda t} = P(X>t)$. The distribution of the remaining wait does not depend on how long you have already waited."
   - q: "Why is the sum of two independent normal random variables normal, and what happens if they are dependent instead?"
-    a: "For independent $X \\sim N(\\mu_1,\\sigma_1^2)$ and $Y \\sim N(\\mu_2,\\sigma_2^2)$, the moment generating function of $aX+bY$ is the product $M_X(at)M_Y(bt)$, because independence lets the expectation of the product factor into a product of expectations. That product simplifies to $\\exp\\{(a\\mu_1+b\\mu_2)t + (a^2\\sigma_1^2+b^2\\sigma_2^2)t^2/2\\}$, which is the moment generating function of $N(a\\mu_1+b\\mu_2, a^2\\sigma_1^2+b^2\\sigma_2^2)$, and a moment generating function determines its distribution. If $X$ and $Y$ are dependent, that factoring step fails, and the sum is normal only in the special case that $X$ and $Y$ are jointly, not just individually, normal."
+    a: "For independent $X \\sim N(\\mu_1,\\sigma_1^2)$ and $Y \\sim N(\\mu_2,\\sigma_2^2)$, the moment generating function of $aX+bY$ is the product $M_X(at)M_Y(bt)$, because independence lets the expectation of the product factor into a product of expectations. That product simplifies to $\\exp\\{(a\\mu_1+b\\mu_2)t + (a^2\\sigma_1^2+b^2\\sigma_2^2)t^2/2\\}$, which is the moment generating function of $N(a\\mu_1+b\\mu_2, a^2\\sigma_1^2+b^2\\sigma_2^2)$, and a moment generating function determines its distribution. If $X$ and $Y$ are dependent, that factoring step fails. The sum is still normal when $X$ and $Y$ are jointly, not just individually, normal, but without joint normality a sum of dependent normals need not be normal."
   - q: "A hypergeometric variable counts successes drawn without replacement from a finite population of $N$ items with $K$ successes. Why does its mean still equal $nK/N$, the binomial's mean with $p=K/N$, even though the draws are not independent?"
     a: "Expectation is linear regardless of dependence, so $\\mathbb{E}[X]$ is the sum of the $n$ individual draws' expectations. By symmetry, each individual draw, considered on its own before you know the others, has the same marginal probability $K/N$ of being a success, so each contributes $K/N$ to the sum, giving $\\mathbb{E}[X] = nK/N$. The dependence between draws changes the variance, which needs the finite population correction, but it never touches the mean, because linearity of expectation makes no assumption about independence."
 ---
@@ -205,10 +205,10 @@ generating function $M(t) = \exp\{\mu t + \sigma^2 t^2/2\}$.
   holds for these families over the parameter ranges given, but does not
   hold for every distribution the previous chapter's tools can still
   summarise.
-- A sum of independent normal variables is normal, but a sum of merely
-  correlated normal variables is normal only when the variables are jointly
-  multivariate normal, a distinction the next chapter, on several variables
-  at once, makes precise.
+- A sum of independent normal variables is normal. Joint normality also
+  guarantees a normal sum, but without it a sum of dependent normal
+  variables need not be normal, a distinction the next chapter, on several
+  variables at once, makes precise.
 
 ## A worked example
 

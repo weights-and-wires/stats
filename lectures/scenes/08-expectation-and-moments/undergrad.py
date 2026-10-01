@@ -15,7 +15,9 @@ Numbers (checked with numpy/scipy):
   g(E[X]) = g(0) = 0.
 - Cauchy density 1/(π(1+x²)): ∫|x|f(x) dx diverges (behaves like 1/(π|x|)).
 - Worked example data [2,4,1,3,5,2,3,4,2,3]: sample mean 2.9; unbiased
-  sample variance 12.9/9 = 1.433 (the tier comment saying 1.66 is a typo).
+  sample variance 12.9/9 = 1.433 (ratio to the mean 0.49).
+- Markov picture: Y = 0.5x + 0.2 on [0, 6], a = 2.5, so Y = a at x = 4.6 and
+  the step a·1{Y ≥ a} jumps there; Y ≥ step everywhere (Y ≥ 0.2 left of 4.6).
 """
 
 from manim import *
@@ -54,7 +56,7 @@ class Lecture(kit.Lecture):
                 r"$\mathbb{E}[X] = \int x f(x)\,dx$, provided $\mathbb{E}|X| < \infty$.",
                 r"LOTUS: $\mathbb{E}[g(X)] = \int g(x) f(x)\,dx$.",
                 r"$M_X(t) = \mathbb{E}[e^{tX}]$ recovers moments and factorises over independent sums.",
-                r"Markov uses a non-negative mean, Chebyshev a mean and a variance, and Jensen a convex cost.",
+                r"Markov needs only $\mathbb{E}[Y]$ for $Y \ge 0$; Chebyshev a variance; Jensen convexity.",
             ],
             narration=(
                 "Here is what to keep. For a continuous variable, expectation is an integral of x times the "
@@ -63,7 +65,8 @@ class Lecture(kit.Lecture):
                 "the distribution of that function. "
                 "A moment generating function, when it exists near zero, hands you every moment by differentiation "
                 "and turns independent sums into products. "
-                "Markov uses a non-negative mean, Chebyshev a mean and a variance, and Jensen a convex cost. "
+                "Markov needs only the mean of a non-negative variable. "
+                "Chebyshev needs a mean and a variance, and Jensen a convex cost. "
                 "The next chapter, The standard families, meets the handful of named distributions these tools are built for."
             ),
             stepping_up=(
@@ -159,7 +162,7 @@ class Lecture(kit.Lecture):
                    book_section="s-expectation-for-a-continuous-random-variable")
         f = kit.formula(r"\mathbb{E}[g(X)] = \int_{-\infty}^{\infty} g(x)\, f(x)\, dx", size=th.SIZE_MATH_SMALL)
         ax = kit.axes([0, 1.1, 0.25], [0, 1.3, 0.25], width=7.5, height=2.6, show_y_axis=False,
-                      x_numbers=[0, 0.25, 0.5, 0.75, 1])
+                      x_numbers=[0, 0.5, 1], decimals=1)
         flat = Rectangle(width=ax.c2p(1, 0)[0] - ax.c2p(0, 0)[0],
                          height=ax.c2p(0, 1)[1] - ax.c2p(0, 0)[1],
                          fill_color=self.color, fill_opacity=0.25, stroke_color=self.color,
@@ -309,14 +312,15 @@ class Lecture(kit.Lecture):
             "Independence splits the expectation of the product into a product of expectations. "
             "For a Poisson with mean lambda, the moment generating function is exp of lambda times e to the t "
             "minus 1. "
-            "Multiply a Poisson of 3 by a Poisson of 2, and you get a Poisson of 5. "
+            "Multiply the generating functions of independent Poissons with means 3 and 2, and you get the "
+            "function of a Poisson with mean 5: their sum is Poisson with mean 5. "
             "For a normal, the same multiplication shows that a sum of independent normals is normal, with "
             "means and variances adding."
         ) as t:
             self.play(Write(f), FadeIn(need), run_time=1.4)
             t.wait_until("For a Poisson")
             self.play(FadeIn(po, shift=UP * 0.1), run_time=0.8)
-            t.wait_until("Multiply a Poisson")
+            t.wait_until("Multiply the generating")
             self.play(FadeIn(cons), run_time=0.8)
             t.wait_until("For a normal")
             self.play(FadeIn(no, shift=UP * 0.1), run_time=0.8)
@@ -330,15 +334,16 @@ class Lecture(kit.Lecture):
                       y_numbers=[0, 1, 2, 3])
         # Visual: Y above a*1_{Y>=a}
         a = 2.5
-        y_line = ax.plot(lambda x: 0.4 * x + 0.3, x_range=[0, 6], color=self.color, stroke_width=th.STROKE_CURVE)
+        x0 = (a - 0.2) / 0.5  # 4.6: where Y = 0.5x + 0.2 reaches a, so the step never rises above Y
+        y_line = ax.plot(lambda x: 0.5 * x + 0.2, x_range=[0, 6], color=self.color, stroke_width=th.STROKE_CURVE)
         step = VGroup(
-            Line(ax.c2p(0, 0), ax.c2p(a, 0), color=self.colors[1], stroke_width=4),
-            Line(ax.c2p(a, 0), ax.c2p(a, a), color=self.colors[1], stroke_width=4),
-            Line(ax.c2p(a, a), ax.c2p(6, a), color=self.colors[1], stroke_width=4),
+            Line(ax.c2p(0, 0), ax.c2p(x0, 0), color=self.colors[1], stroke_width=4),
+            Line(ax.c2p(x0, 0), ax.c2p(x0, a), color=self.colors[1], stroke_width=4),
+            Line(ax.c2p(x0, a), ax.c2p(6, a), color=self.colors[1], stroke_width=4),
         )
-        yl = kit.math_label(r"Y", size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(5.2, 2.4), UP, 0.05)
+        yl = kit.math_label(r"Y", size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(3, 1.7), UL, 0.1)
         al = kit.math_label(r"a\,\mathbf{1}\{Y\ge a\}", size=th.SIZE_LABEL, color=self.colors[1])
-        al.next_to(ax.c2p(4.2, a), UP, 0.1)
+        al.next_to(ax.c2p(x0, a), DR, buff=0.12)
         proof = kit.prose(r"$Y \ge a\cdot\mathbf{1}\{Y\ge a\}$ pointwise. Take expectations and divide by $a$.",
                           size=th.SIZE_SMALL, color=th.INK_2, width=12.0)
         col = VGroup(VGroup(f, need).arrange(DOWN, buff=0.25), VGroup(ax, y_line, step, yl, al), proof).arrange(
@@ -406,7 +411,8 @@ class Lecture(kit.Lecture):
         self.slide("jensen", "Jensen: a convex cost is expensive on average",
                    book_section="s-bounding-a-tail-without-knowing-the-distribution")
         f = kit.formula(r"\mathbb{E}[g(X)] \ge g(\mathbb{E}[X])", size=th.SIZE_MATH)
-        ax = kit.axes([-2.5, 2.5, 1], [-0.5, 4.5, 1], width=6.5, height=3.2, x_numbers=[-2, -1, 0, 1, 2],
+        # x numbers skip ±1 so the g(E[X]) label below the axis has room right of the origin
+        ax = kit.axes([-2.5, 2.5, 1], [-0.5, 4.5, 1], width=6.5, height=3.2, x_numbers=[-2, 0, 2],
                       y_numbers=[0, 1, 2, 3, 4])
         curve = ax.plot(lambda x: x * x, x_range=[-2.2, 2.2], color=self.color, stroke_width=th.STROKE_CURVE)
         # tangent at 0: y = 0
@@ -417,9 +423,10 @@ class Lecture(kit.Lecture):
         mid = Dot(ax.c2p(0, 2.25), radius=0.07, color=self.colors[1])
         gmu = Dot(ax.c2p(0, 0), radius=0.08, color=th.BAD)
         labels = VGroup(
-            kit.math_label(r"g(x)=x^2", size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(1.6, 3.2), RIGHT, 0.05),
-            kit.math_label(r"\mathbb{E}[g(X)]=2.25", size=th.SIZE_LABEL, color=self.colors[1]).next_to(mid, UP, 0.1),
-            kit.math_label(r"g(\mathbb{E}[X])=0", size=th.SIZE_LABEL, color=th.BAD).next_to(gmu, RIGHT, buff=0.18),
+            kit.math_label(r"g(x)=x^2", size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(2.0, 4.0), RIGHT),
+            kit.math_label(r"\mathbb{E}[g(X)]=2.25", size=th.SIZE_LABEL, color=self.colors[1])
+            .next_to(ax.c2p(1.5, 2.25), RIGHT),
+            kit.math_label(r"g(\mathbb{E}[X])=0", size=th.SIZE_LABEL, color=th.BAD).next_to(gmu, DR, buff=0.25),
         )
         note = kit.prose(r"Two-point law on $\pm 1.5$: $\mathbb{E}[g(X)]=2.25 > 0 = g(\mathbb{E}[X])$.",
                          size=th.SIZE_SMALL, color=th.INK_2, width=5.2)
@@ -458,7 +465,7 @@ class Lecture(kit.Lecture):
                       r"so $\mathbb{E}|X|=\infty$ and the mean does not exist.",
                       size=th.SIZE_SMALL, color=th.INK_2, width=5.0)
         warn = kit.callout("warning",
-                           r"Every inequality that needs a finite mean is silent on the Cauchy.",
+                           r"Every inequality that needs a finite mean or variance is silent on the Cauchy.",
                            self.tier, width=5.0, size=th.SIZE_SMALL)
         right = VGroup(f, n, warn).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         row = VGroup(VGroup(ax, dens, absf, key), right).arrange(RIGHT, buff=0.55)
@@ -469,14 +476,14 @@ class Lecture(kit.Lecture):
             "The integrand absolute x times f of x behaves like 1 over pi absolute x for large x, and that "
             "integral diverges. "
             "So the condition E of absolute X finite fails outright. "
-            "Markov, Chebyshev, and Jensen are all silent on the Cauchy, because they all asked for a mean."
+            "Every inequality that needs a finite mean or variance is silent on the Cauchy."
         ) as t:
             self.play(Create(ax), FadeIn(dens), FadeIn(key), run_time=1.0)
             t.wait_until("Its mean is not")
             self.play(Create(absf), Write(f), run_time=1.4)
             t.wait_until("So the condition")
             self.play(FadeIn(n), run_time=0.8)
-            t.wait_until("Markov, Chebyshev")
+            t.wait_until("Every inequality")
             self.play(FadeIn(warn), run_time=0.8)
 
     def assumptions(self):
@@ -521,7 +528,6 @@ class Lecture(kit.Lecture):
             [
                 r"\hat\lambda &= \bar x = 2.9",
                 r"s^2 &= \frac{1}{9}\sum_i (x_i-\bar x)^2 = 1.433",
-                r"s^2 &\approx \hat\lambda \quad\text{(same neighbourhood; not evidence against Poisson alone)}",
             ],
             size=th.SIZE_MATH_SMALL,
         )
@@ -537,8 +543,12 @@ class Lecture(kit.Lecture):
         mean_line = kit.vline(ax, MEAN, 4.2, color=self.colors[1])
         ml = kit.math_label(r"\bar x = 2.9", size=th.SIZE_LABEL, color=self.colors[1])
         ml.next_to(ax.c2p(MEAN, 4.2), UP, 0.08)
-        note = kit.prose(r"A much larger variance than the mean would point to overdispersion a Poisson cannot "
-                         r"capture.", size=th.SIZE_SMALL, color=th.INK_3, width=5.5)
+        note = VGroup(
+            kit.prose(r"Same neighbourhood: some gap is expected from ten counts.",
+                      size=th.SIZE_SMALL, color=th.INK_2, width=6.0),
+            kit.prose(r"A variance well above the mean would point to overdispersion a Poisson cannot capture.",
+                      size=th.SIZE_SMALL, color=th.INK_3, width=6.0),
+        ).arrange(DOWN, buff=0.25, aligned_edge=LEFT)
         right = VGroup(d, note).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         row = VGroup(VGroup(ax, dots, mean_line, ml), right).arrange(RIGHT, buff=0.55)
         col = VGroup(setup, row).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
@@ -560,4 +570,6 @@ class Lecture(kit.Lecture):
             t.wait_until("The unbiased")
             self.play(d.show(1), run_time=0.9)
             t.wait_until("They sit")
-            self.play(d.show(2), FadeIn(note), run_time=1.0)
+            self.play(FadeIn(note[0]), run_time=0.8)
+            t.wait_until("A much larger")
+            self.play(FadeIn(note[1]), run_time=0.8)

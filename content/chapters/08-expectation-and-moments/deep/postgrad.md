@@ -75,9 +75,9 @@ $\mu$ is counting measure and Lebesgue measure.
 
 ## Uniform integrability and Vitali's theorem, proved
 
-The core tier called uniform integrability the sharp condition for
-$\mathbb{E}[X_n] \to \mathbb{E}[X]$. Here is the theorem that makes the
-claim precise, with a proof.
+The core tier said that, given convergence in probability, uniform
+integrability is necessary and sufficient for $\mathbb{E}|X_n - X| \to 0$.
+Here is the theorem that makes the claim precise, with a proof.
 
 **Theorem (Vitali).** Let $X_n \xrightarrow{p} X$. If $\{X_n\}$ is
 uniformly integrable, then $X \in L^1$ and $\mathbb{E}|X_n - X| \to 0$.

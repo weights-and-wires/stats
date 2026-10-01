@@ -123,9 +123,15 @@ $f_0$, for every $(\mu,\sigma)$, because that transformation is the group's
 own inverse element applied to the data.
 
 The normal and uniform families are location-scale families. So is the
-Cauchy, which is a location-scale family but not an exponential family: its
-density has no finite moment generating function, so no rearrangement puts
-it in the exponential form at all. Being a location-scale family and being
+Cauchy, which is a location-scale family but not an exponential family. Its
+log density, $-\log(\pi\sigma) - \log\bigl(1 + ((x-\mu)/\sigma)^2\bigr)$,
+never splits into a parameter part times a data part,
+$\eta(\theta)^\top T(x)$, with $T$ of fixed dimension. Equivalently, its
+minimal sufficient statistic is the whole set of order statistics, whose
+dimension grows with $n$, so the Pitman-Koopman-Darmois theorem rules it
+out. Lacking a moment generating function is not the reason: the Pareto
+with fixed scale and the lognormal are exponential families with no moment
+generating function. Being a location-scale family and being
 an exponential family are independent properties, and a family can hold
 either, both, or neither.
 
@@ -189,9 +195,11 @@ case through in full.
 
 **Mixtures of exponential family members are, in general, not themselves
 exponential families.** The two-component normal mixture from an earlier
-chapter has no sufficient statistic of fixed dimension, which is exactly
-the Pitman-Koopman-Darmois theorem's converse at work: losing the fixed
-support (or, here, the single-component structure) loses the reduction.
+chapter has no sufficient statistic of fixed dimension. This is the
+Pitman-Koopman-Darmois theorem read in contrapositive: the mixture's support
+does not depend on its parameters, and it is not an exponential family, so
+no sufficient statistic of fixed dimension exists. Losing the
+single-component structure loses the reduction.
 
 ## Stepping up
 

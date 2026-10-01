@@ -76,10 +76,12 @@ class Lecture(kit.Lecture):
                             stroke_color=color, stroke_width=1.5).move_to((p0 + p1) / 2))
         return g
 
-    def fulcrum(self, ax, x, color=None):
+    def fulcrum(self, ax, x, color=None, below_numbers=False):
+        # below_numbers sets the pivot under the tick-number row, so it never
+        # covers a number when the balance point lands on a numbered tick.
         color = color or th.INK
         tri = Triangle(color=color, fill_color=color, fill_opacity=1, stroke_width=0).scale(0.16)
-        tri.next_to(ax.c2p(x, 0), DOWN, buff=0.02)
+        tri.next_to(ax.c2p(x, 0), DOWN, buff=0.45 if below_numbers else 0.02)
         return tri
 
     def bracket(self, ax, centre, half, y, color=None):
@@ -199,12 +201,13 @@ class Lecture(kit.Lecture):
         ax = kit.axes([0, 37, 1], [0, 0.25, 0.1], width=11.6, height=2.0, show_y_axis=False,
                       x_numbers=[0, 5, 10, 15, 20, 25, 30, 35])
         start = self.weights(ax, FACES, [1 / 6] * 6, half=0.3)
-        col = VGroup(f, VGroup(ax, start), d).arrange(DOWN, buff=0.5)
+        room = self.fulcrum(ax, 3.5, below_numbers=True).set_opacity(0)  # reserves space for the pivot
+        col = VGroup(f, VGroup(ax, start, room), d).arrange(DOWN, buff=0.5)
         self.place(col)
         heads = VGroup(*[kit.math_label(rf"{v}^2", size=th.SIZE_LABEL - 2, color=self.colors[1])
                          .next_to(ax.c2p(v * v, 1 / 6), UP, 0.1) for v in FACES])
         x = ValueTracker(3.5)
-        pivot = always_redraw(lambda: self.fulcrum(ax, x.get_value()))
+        pivot = always_redraw(lambda: self.fulcrum(ax, x.get_value(), below_numbers=True))
         end = self.weights(ax, [v * v for v in FACES], [1 / 6] * 6, half=0.3)
         with self.narrate(
             "You can also ask for the expectation of something computed from X, such as its square, or the "
@@ -235,13 +238,14 @@ class Lecture(kit.Lecture):
         eqs = VGroup(e1, e2).arrange(RIGHT, buff=1.0)
         note = kit.prose(r"This is \textbf{linearity}. It holds whatever the shape of the distribution of $X$.",
                          size=th.SIZE_SMALL, color=th.INK_3, width=None)
-        col = VGroup(f, VGroup(ax, ghost), eqs, note).arrange(DOWN, buff=0.45)
+        room = self.fulcrum(ax, 3.5, below_numbers=True).set_opacity(0)  # reserves space for the pivot
+        col = VGroup(f, VGroup(ax, ghost, room), eqs, note).arrange(DOWN, buff=0.45)
         self.place(col)
         bars = self.weights(ax, FACES, [1 / 6] * 6)
         shifted = self.weights(ax, [v + 5 for v in FACES], [1 / 6] * 6)
         doubled = self.weights(ax, [2 * v for v in FACES], [1 / 6] * 6, color=self.colors[1])
         x = ValueTracker(3.5)
-        pivot = always_redraw(lambda: self.fulcrum(ax, x.get_value()))
+        pivot = always_redraw(lambda: self.fulcrum(ax, x.get_value(), below_numbers=True))
         with self.narrate(
             "Expectation obeys one rule that makes it easy to work with. "
             "Say a game pays you the face of a die, in rupees, so the expected prize is 3.5. "
@@ -276,7 +280,7 @@ class Lecture(kit.Lecture):
             color = self.color if i == 0 else self.colors[1]
             b = self.weights(ax, xs, ps, color=color, half=0.6)
             h = kit.label(name, size=th.SIZE_LABEL, color=color, weight=SEMIBOLD)
-            piv = self.fulcrum(ax, 10)
+            piv = self.fulcrum(ax, 10, below_numbers=True)
             groups.add(VGroup(h, VGroup(ax, b, piv)).arrange(DOWN, buff=0.3))
             axes.add(ax)
         groups.arrange(RIGHT, buff=0.9, aligned_edge=UP)

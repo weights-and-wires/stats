@@ -3,22 +3,35 @@
 Teaches from content/chapters/08-expectation-and-moments/postgrad.md.
 Numbers and facts (checked with numpy/exact arithmetic):
 
-- Spike Fatou example: X_n = n on [n, n+1/n], else 0. Then X_n(x) → 0 at
-  every fixed x, the mass leaves every bounded interval, and E[X_n] = 1, so
-  E[liminf] = 0 < 1 = liminf E[X_n].
+- Spike Fatou example: Ω = (0, 1) with P uniform, X_n = n·1{(0, 1/n)}.
+  X_n(ω) = 0 once 1/n ≤ ω, so X_n → 0 at every ω, while E[X_n] = n · (1/n)
+  = 1, so E[liminf] = 0 < 1 = liminf E[X_n]. The mass escapes upwards onto a
+  vanishing set. The animation runs n from 2 to 8 (axes 0..1 by 0..8).
+- Monotone picture: X = √x on (0, 1); X_n uses left-endpoint heights
+  √(k/n) on dyadic n = 2, 4, 8, 16, so each X_n is simple, 0 ≤ X_n ≤ X, and
+  X_n increases with n.
+- UI: with X_n → X in probability, UI ⇔ E|X_n − X| → 0 (Vitali). UI is not
+  necessary for E[X_n] → E[X] alone (n·1(0,1/n) − n·1(1/n,2/n) has mean 0).
 - On a probability space, L^q ⊂ L^p for q ≥ p ≥ 1. Numerically: for
   X ~ Exp(1), ||X||_1 = 1, ||X||_2 = √2 ≈ 1.414, ||X||_4 = (24)^{1/4} ≈ 2.213.
 - Characteristic function: |φ(t)| ≤ 1 always because |e^{itX}| = 1.
 - Standard lognormal: E[X^n] = exp(n²/2). At t = 0.1 the series term
-  E[X^k] t^k/k! is 0.165, 0.0124, 19.6, 1.43e5 for k = 1, 4, 8, 10
-  (moments 1.649, 2981, 7.90e13, 5.18e21). The terms eventually grow, so
+  E[X^k] t^k/k! for k = 1..10 is 0.165, 0.0369, 0.0150, 0.0124, 0.0224,
+  0.0912, 0.867, 19.6, 1069, 1.43e5 (log10 from -0.78 down to -1.91 at k = 4,
+  then up to 5.15); the bars show these on a log scale. Labelled: 0.012,
+  19.6, 1.4e5 for k = 4, 8, 10. Moments for k = 1, 4, 8, 10: 1.649,
+  2981, 7.90e13, 5.18e21 (spoken: 1.65, 2981, 7.9e13). The terms eventually grow, so
   the MGF series diverges for every t ≠ 0.
   Σ (E[X^{2k}])^{-1/(2k)} stays finite on the first many terms (partial sum
   of k=1..19 ≈ 0.58), consistent with moment indeterminacy; Heyde (1963)
   exhibits distinct densities sharing every lognormal moment.
 - Dominated convergence needs an integrable Y with |X_n| ≤ Y; the spike has
-  no such Y in L^1.
+  no such Y in L^1 (sup_n X_n(ω) is of order 1/ω, not integrable on (0, 1)).
+- Heyde picture: f(x)(1 + 0.25 sin(2π log x)) with f the standard lognormal
+  density, a member of Heyde's family sharing every moment with f.
 """
+
+import math
 
 from manim import *
 from scipy import stats
@@ -35,6 +48,7 @@ SAY = [
     ("Lévy", "Levy"),
     ("Carleman", "Carleman"),
     ("Heyde", "Hyde"),
+    ("ω", "omega"),
 ]
 
 
@@ -75,7 +89,7 @@ class Lecture(kit.Lecture):
                 "functions. "
                 "Monotone convergence, Fatou's lemma, and dominated convergence say when you may swap a limit "
                 "and an expectation. "
-                "On a probability space the L p spaces nest downwards, and uniform integrability is the sharp "
+                "On a probability space the L p spaces nest downwards, and uniform integrability is the sharper "
                 "condition underneath dominated convergence. "
                 "A characteristic function always exists, and the full list of moments need not pin down a "
                 "distribution. "
@@ -215,17 +229,17 @@ class Lecture(kit.Lecture):
                    book_section="s-three-theorems-about-swapping-limits-and-expectations")
         f = kit.formula(r"0 \le X_n \uparrow X \quad\Longrightarrow\quad \mathbb{E}[X_n]\uparrow\mathbb{E}[X]",
                         size=th.SIZE_MATH_SMALL)
-        ax = kit.axes([0, 1.1, 0.25], [0, 1.3, 0.25], width=7.0, height=3.0, x_numbers=[0, 0.25, 0.5, 0.75, 1],
-                      y_numbers=[0, 0.5, 1])
+        ax = kit.axes([0, 1.1, 0.25], [0, 1.3, 0.25], width=7.0, height=3.0, x_numbers=[0, 0.5, 1],
+                      y_numbers=[0, 0.5, 1], decimals=1)
         # Simple approximations rising to a curve
         curves = VGroup()
         colors = [th.INK_4, self.colors[2], self.colors[1], self.color]
         for i, n in enumerate([2, 4, 8, 16]):
-            # step approx to sqrt(x) on [0,1]
+            # simple X_n below sqrt(x): left-endpoint heights, increasing in n on dyadic n
             pts = []
             for k in range(n):
                 a, b = k / n, (k + 1) / n
-                h = np.sqrt((a + b) / 2)
+                h = np.sqrt(a)
                 pts += [ax.c2p(a, h), ax.c2p(b, h)]
             path = VMobject(color=colors[i], stroke_width=2.5)
             path.set_points_as_corners(pts)
@@ -257,42 +271,46 @@ class Lecture(kit.Lecture):
         self.slide("fatou", "Fatou's lemma, and a spike that escapes",
                    book_section="s-three-theorems-about-swapping-limits-and-expectations")
         f = kit.formula(r"\mathbb{E}[\liminf_n X_n] \le \liminf_n \mathbb{E}[X_n]", size=th.SIZE_MATH_SMALL)
-        ax = kit.axes([0, 8, 2], [0, 8, 2], width=7.0, height=3.2, x_numbers=[0, 2, 4, 6, 8],
-                      y_numbers=[0, 2, 4, 6, 8])
+        # Omega = (0, 1) with P uniform; X_n = n on (0, 1/n), 0 elsewhere.
+        ax = kit.axes([0, 1, 0.25], [0, 8, 2], width=7.0, height=3.2, x_numbers=[0, 1],
+                      y_numbers=[0, 2, 4, 6, 8], x_label=r"\omega")
         n_tracker = ValueTracker(2)
 
         def spike():
             n = n_tracker.get_value()
-            p0, p1 = ax.c2p(n, 0), ax.c2p(n + 1 / n, n)
+            p0, p1 = ax.c2p(0, 0), ax.c2p(1 / n, n)
             return Rectangle(width=max(p1[0] - p0[0], 1e-3), height=max(p1[1] - p0[1], 1e-3),
                              fill_color=self.color, fill_opacity=0.4, stroke_color=self.color,
                              stroke_width=2).move_to(p0, aligned_edge=DL)
 
         live = always_redraw(spike)
         tag = always_redraw(lambda: kit.math_label(
-            rf"n={int(round(n_tracker.get_value()))},\ \mathbb{{E}}=1",
-            size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(0.2, 7.2), RIGHT, 0.05))
-        note = kit.prose(r"On $[n,\, n+1/n]$, height $n$. The pointwise limit is $0$, yet $\mathbb{E}[X_n]=1$. "
-                         r"The mass leaves every bounded interval.",
+            rf"n={int(round(n_tracker.get_value()))},\ \mathbb{{E}}[X_n]=1",
+            size=th.SIZE_LABEL, color=self.color).next_to(ax.c2p(0.45, 7.2), RIGHT, 0.05))
+        note = kit.prose(r"$\Omega=(0,1)$, $P$ uniform. On $(0,1/n)$, height $n$. $X_n(\omega)\to 0$ for every "
+                         r"$\omega$, yet $\mathbb{E}[X_n]=1$.",
                          size=th.SIZE_SMALL, color=th.INK_2, width=4.8)
         row = VGroup(VGroup(ax, live, tag), note).arrange(RIGHT, buff=0.55)
         col = VGroup(f, row).arrange(DOWN, buff=0.4)
         self.place(col)
         with self.tell(
-            "Fatou's lemma: for non-negative X n, the expectation of the liminf is at most the liminf of the "
-            "expectations. "
+            "Fatou's lemma: for non-negative X n, the expectation of the limit inferior is at most the limit "
+            "inferior of the expectations. "
             "The inequality can be strict. "
-            "A spike of height n on the interval from n to n plus 1 over n is 0 at every fixed x, once n has "
-            "moved past that x. "
-            "Each spike still has area 1. "
+            "Take ω uniform on 0 to 1, and let X n be n on the interval from 0 to 1 over n, and 0 elsewhere. "
+            "As n grows, the spike narrows at the left edge and grows taller. "
+            "It is 0 at every fixed ω once 1 over n has dropped below it. "
+            "Each X n still has expectation n times 1 over n, which is 1. "
             "So the left side is 0 and the right side is 1. "
-            "The mass leaves every bounded interval."
+            "The mass escapes upwards onto a vanishing set."
         ) as t:
             self.play(Write(f), Create(ax), run_time=1.2)
+            t.wait_until("Take ω uniform")
             self.add(live, tag)
-            t.wait_until("A spike of height")
-            self.play(n_tracker.animate.set_value(6), run_time=2.8, rate_func=smooth)
-            t.wait_until("So the left side")
+            self.play(FadeIn(live), FadeIn(tag), run_time=0.6)
+            t.wait_until("As n grows")
+            self.play(n_tracker.animate.set_value(8), run_time=t.until("It is 0 at") + 1.0, rate_func=smooth)
+            t.wait_until("Each X n still")
             self.play(FadeIn(note), run_time=0.8)
 
     def dominated(self):
@@ -304,7 +322,7 @@ class Lecture(kit.Lecture):
             size=th.SIZE_MATH_SMALL,
         )
         ax = kit.axes([0, 1.1, 0.25], [-1.3, 1.3, 0.5], width=7.2, height=3.0, x_numbers=[0, 0.5, 1],
-                      y_numbers=[-1, 0, 1])
+                      y_numbers=[-1, 0, 1], decimals=1)
         # Oscillating but dominated by Y=1
         Yp = DashedLine(ax.c2p(0, 1), ax.c2p(1, 1), color=th.INK_4, stroke_width=2)
         Ym = DashedLine(ax.c2p(0, -1), ax.c2p(1, -1), color=th.INK_4, stroke_width=2)
@@ -389,7 +407,10 @@ class Lecture(kit.Lecture):
             size=th.SIZE_MATH_SMALL,
         )
         ax = kit.axes([0, 8, 1], [0, 1.1, 0.25], width=7.0, height=2.8, x_numbers=[0, 2, 4, 6, 8],
-                      y_numbers=[0, 0.5, 1])
+                      y_numbers=[0, 1], x_label=r"M")
+        # 0.5 tick number by hand: kit decimals apply to both axes, and x is in whole numbers
+        half = kit.math_label("0.5", size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(0, 0.5), LEFT, 0.14)
+        ax.add(half)
         # Tail mass curves for several n, all dropping as M grows
         curves = VGroup()
         for i, rate in enumerate([0.8, 1.0, 1.4]):
@@ -403,19 +424,21 @@ class Lecture(kit.Lecture):
             fill_color=th.BAD, fill_opacity=0.12, stroke_width=0,
         ).move_to(ax.c2p(M.get_value(), 0), aligned_edge=DL))
         note = kit.prose(r"No single $X_n$ may hide unbounded expectation in its own tail. A dominating $Y$ "
-                         r"suffices for UI, but UI is strictly weaker — and sharp for "
-                         r"$X_n\to X$ in probability implying $\mathbb{E}[X_n]\to\mathbb{E}[X]$.",
+                         r"suffices for UI, but UI is strictly weaker. With $X_n\to X$ in probability, UI is "
+                         r"exactly what gives $\mathbb{E}|X_n-X|\to 0$.",
                          size=th.SIZE_SMALL, color=th.INK_2, width=5.0)
         row = VGroup(VGroup(ax, curves, band, cut), note).arrange(RIGHT, buff=0.5)
         col = VGroup(f, row).arrange(DOWN, buff=0.4)
         self.place(col)
         with self.tell(
-            "The exact condition that controls expectations under convergence in probability is uniform "
+            "The condition that controls expectations under convergence in probability is uniform "
             "integrability. "
             "The family's truncated absolute expectations, beyond a level M, must tend to zero as M goes to "
             "infinity, uniformly in n. "
             "No single X n is allowed to hide unbounded expectation out in its own tail. "
             "A single dominating Y is enough for uniform integrability, but not necessary. "
+            "With convergence in probability, uniform integrability is exactly what gives L 1 convergence: "
+            "the expected absolute gap between X n and X tends to zero. "
             "Uniform integrability is the sharper condition underneath dominated convergence."
         ) as t:
             self.play(Write(f), run_time=1.4)
@@ -476,8 +499,8 @@ class Lecture(kit.Lecture):
         # perturbed "ghost" density (schematic)
         pert = ax.plot(lambda x: stats.lognorm.pdf(x, s=1.0) * (1 + 0.25 * np.sin(2 * np.pi * np.log(max(x, 0.05)))),
                        x_range=[0.05, 6, 0.02], color=self.colors[1], stroke_width=th.STROKE_CURVE)
-        key = kit.legend([(r"lognormal", self.color), (r"Heyde perturbation", self.colors[1])])
-        key.next_to(ax.c2p(4.5, 0.55), DL, buff=0.05)
+        key = kit.legend([(r"\text{lognormal}", self.color), (r"\text{Heyde perturbation}", self.colors[1])])
+        key.move_to(ax.c2p(5.8, 0.65), aligned_edge=UR)
         f = kit.formula(r"\mathbb{E}[X^n]=\exp(n^2/2)\ \text{for standard lognormal}", size=th.SIZE_MATH_SMALL)
         car = kit.prose(r"Carleman's condition $\sum_k(\mathbb{E}[X^{2k}])^{-1/(2k)}=\infty$ is sufficient for "
                         r"moment determinacy. The lognormal fails it.",
@@ -512,28 +535,41 @@ class Lecture(kit.Lecture):
     def no_mgf(self):
         self.slide("no-mgf", "Every moment, and still no MGF",
                    book_section="s-where-the-conditions-bite")
-        tab = kit.table(
-            [
-                ["$1$", "$1.649$", "$0.165$"],
-                ["$4$", "$2{,}981$", "$0.012$"],
-                ["$8$", r"$7.9\times 10^{13}$", "$19.6$"],
-                ["$10$", r"$5.2\times 10^{21}$", r"$1.4\times 10^{5}$"],
-            ],
-            header=["$k$", r"$\mathbb{E}[X^k]=\exp(k^2/2)$", r"term at $t=0.1$"],
-            align=["c", "c", "c"],
-        )
+        ks = np.arange(1, 11)
+        terms = np.exp(ks ** 2 / 2) * 0.1 ** ks / np.array([math.factorial(int(k)) for k in ks])
+        logs = np.log10(terms)
+        base = -2.5
+        f = kit.formula(r"\mathbb{E}[X^k]=e^{k^2/2},\qquad \text{term}_k=\mathbb{E}[X^k]\,\frac{t^k}{k!}",
+                        size=th.SIZE_MATH_SMALL)
+        ax = kit.axes([0.4, 10.6, 1], [base, 6, 1], width=6.4, height=3.4, x_numbers=list(range(1, 11)),
+                      x_label=r"k")
+        ticks = VGroup(*[kit.math_label(tex, size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(0.4, v), LEFT, 0.14)
+                         for v, tex in [(-2, r"10^{-2}"), (0, r"1"), (2, r"10^{2}"), (4, r"10^{4}"), (6, r"10^{6}")]])
+        one = DashedLine(ax.c2p(0.4, 0), ax.c2p(10.6, 0), color=th.INK_4, stroke_width=1.5)
+        bars = VGroup()
+        for k, v in zip(ks, logs):
+            p0, p1 = ax.c2p(k - 0.32, base), ax.c2p(k + 0.32, v)
+            color = self.color if v < 0 else th.BAD
+            bars.add(Rectangle(width=p1[0] - p0[0], height=p1[1] - p0[1], fill_color=color, fill_opacity=0.45,
+                               stroke_color=color, stroke_width=1.5).move_to((p0 + p1) / 2))
+        vals = {4: "0.012", 8: "19.6", 10: r"1.4\times10^{5}"}
+        tags = VGroup(*[kit.math_label(vals[k], size=th.SIZE_LABEL - 2, color=th.INK_2)
+                        .next_to(bars[k - 1], UP, 0.08) for k in (4, 8, 10)])
+        tl = kit.math_label(r"t=0.1", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(0.8, 5.6), RIGHT, 0.05)
+        plot = VGroup(ax, ticks, one, bars, tags, tl)
+        left = VGroup(f, plot).arrange(DOWN, buff=0.4)
         note = kit.prose(
             r"The series $\sum_k \mathbb{E}[X^k]\,t^k/k!$ shrinks, then explodes. It diverges for every $t\neq 0$.",
-            size=th.SIZE_SMALL, color=th.INK_2, width=6.2,
+            size=th.SIZE_SMALL, color=th.INK_2, width=5.0,
         )
         box = kit.callout(
             "warning",
             r"A finite moment generating function is a strong extra condition. The lognormal has every moment "
             r"and no $M_X$ on any interval around zero.",
-            self.tier, width=6.2, size=th.SIZE_SMALL,
+            self.tier, width=5.0, size=th.SIZE_SMALL,
         )
         right = VGroup(note, box).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
-        row = VGroup(tab, right).arrange(RIGHT, buff=0.55)
+        row = VGroup(left, right).arrange(RIGHT, buff=0.5)
         self.place(row)
         with self.tell(
             "The standard lognormal has every moment finite. "
@@ -548,8 +584,16 @@ class Lecture(kit.Lecture):
             "So the lognormal has no moment generating function on any interval around zero, even though every "
             "moment exists."
         ) as t:
-            self.play(FadeIn(tab), run_time=1.0)
-            t.wait_until("The first moment")
+            self.play(Write(f), run_time=1.2)
+            t.wait_until("The moment generating function would")
+            self.play(Create(ax), FadeIn(ticks), Create(one), FadeIn(tl), run_time=1.0)
+            t.wait_until("At t equals")
+            self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars[:7]], lag_ratio=0.25),
+                      FadeIn(tags[0]), run_time=2.0)
+            t.wait_until("By k equals 8")
+            self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars[7:]], lag_ratio=0.4),
+                      FadeIn(tags[1]), FadeIn(tags[2]), run_time=1.8)
+            t.wait_until("The series diverges")
             self.play(FadeIn(note), run_time=0.8)
             t.wait_until("So the lognormal")
             self.play(FadeIn(box), run_time=0.8)

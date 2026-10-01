@@ -207,10 +207,10 @@ data = np.array([2, 4, 1, 3, 5, 2, 3, 4, 2, 3])
 lambda_hat = data.mean()          # moment estimate of lambda
 sample_var = data.var(ddof=1)     # unbiased sample variance
 
-print(lambda_hat, sample_var)     # 2.9, 1.6556 (rounded)
+print(lambda_hat, sample_var)     # 2.9, 1.4333 (rounded)
 ```
 
-The sample mean, 2.9, and the sample variance, about 1.66, are in the same
+The sample mean, 2.9, and the sample variance, about 1.43, are in the same
 neighbourhood but not equal. Under a true Poisson model they estimate the
 same quantity $\lambda$, so some gap is expected from ten observations alone;
 a gap this size is not evidence against the model on its own, though a much

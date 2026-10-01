@@ -10,14 +10,25 @@ Numbers (checked with scipy / algebra):
   E[Var(Y|X)]=1/24, Var(E[Y|X])=1/72, and 1/24+1/72=1/18.
 - Cov(X, X²)=0 for X ~ N(0,1) (odd moment), yet dependent.
 - Min of two i.i.d. Exp(1): Z ~ Exp(2), E[Z]=0.5; P(Z>1)=e^{-2}≈0.1353.
-- Simulated mean of min ≈ 0.50 (200_000 samples, seed 42).
+- Worked-example simulation: 200,000 pairs of Exp(1), kit.rng(1004);
+  mean of the minima 0.5016 (shown as 0.502); share above 1 is 0.137.
+- Conditional slice: at x = 0.25, 0.4, 0.7 the density 1/(1-x) is 1.333, 1.667, 3.333,
+  and E[Y|X=x] = (1+x)/2 is 0.625, 0.7, 0.85.
+- Covariance scatter: 300 N(0,1) draws, kit.rng(1002), |x| < 2.9 keeps 299;
+  the population best straight line for Y = X² is flat at E[X²] = 1 (slope Cov/Var = 0).
+- Order statistics: maxima of 3 uniforms, 20,000 draws, kit.rng(1003), against 3x²;
+  simulated mean 0.751 against 3/4.
 """
 
+import numpy as np
 from manim import *
 from scipy import stats
 
 import kit
 from kit import theme as th
+
+
+SIM_N = 200_000
 
 
 class Lecture(kit.Lecture):
@@ -98,7 +109,7 @@ class Lecture(kit.Lecture):
     def joint_triangle(self):
         self.slide("joint-triangle", "A joint density on a triangle",
                    book_section="s-joint-and-marginal-distributions")
-        form = kit.formula(r"f(x,y)=2\quad\text{for }0<x<y<1,\quad\text{and }0\text{ elsewhere}")
+        form = kit.formula(r"f(x,y)=2,\quad 0<x<y<1")
         ax = kit.axes([0, 1.15, 0.25], [0, 1.15, 0.25], width=4.8, height=4.0,
                       x_numbers=[0, 0.5, 1], y_numbers=[0, 0.5, 1], decimals=1)
         # Region 0 < x < y < 1: above the diagonal, under y = 1.
@@ -139,7 +150,7 @@ class Lecture(kit.Lecture):
             ],
             size=th.SIZE_MATH_SMALL,
         )
-        ax = kit.axes([0, 1.1, 0.25], [0, 2.2, 0.5], width=5.2, height=3.2,
+        ax = kit.axes([0, 1.1, 0.25], [0, 2.2, 0.5], width=4.4, height=3.0,
                       x_numbers=[0, 0.5, 1], decimals=1)
         fx = kit.density(ax, lambda x: 2 * (1 - x) if 0 <= x <= 1 else 0, color=self.color,
                          x_range=[0, 1])
@@ -148,7 +159,7 @@ class Lecture(kit.Lecture):
         key = kit.legend([(r"f_X(x)=2(1-x)", self.color), (r"f_Y(y)=2y", self.colors[1])])
         key.next_to(ax, UP, buff=0.12).align_to(ax, RIGHT)
         plot = VGroup(ax, fx, fy, key)
-        row = VGroup(d, plot).arrange(RIGHT, buff=0.55)
+        row = VGroup(d, plot).arrange(RIGHT, buff=0.45)
         self.place(row)
         with self.narrate(
             "The marginal density of X recovers what X would look like on its own, by integrating Y out. "
@@ -172,24 +183,59 @@ class Lecture(kit.Lecture):
             ],
             size=th.SIZE_MATH_SMALL,
         )
-        note = kit.prose(
-            r"Once $X=x$ is known, $Y$ is uniform on $(x,1)$.",
-            size=th.SIZE_SMALL, color=self.color, width=12.0,
-        )
-        col = VGroup(d, note).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        # Left: the triangle with a vertical slice at x. Right: that slice, rescaled.
+        ax = kit.axes([0, 1.1, 0.25], [0, 1.1, 0.25], width=2.9, height=2.4,
+                      x_numbers=[0, 0.5, 1], y_numbers=[0, 0.5, 1], decimals=1)
+        tri = Polygon(ax.c2p(0, 0), ax.c2p(0, 1), ax.c2p(1, 1), fill_color=self.color, fill_opacity=0.18,
+                      stroke_color=self.color, stroke_width=2)
+        xlab = kit.math_label("x", size=th.SIZE_LABEL).next_to(ax.x_axis.get_right(), RIGHT, 0.12)
+        ylab = kit.math_label("y", size=th.SIZE_LABEL).next_to(ax.y_axis.get_top(), UP, 0.08)
+        left_plot = VGroup(ax, tri, xlab, ylab)
+        bx = kit.axes([0, 1.1, 0.25], [0, 3.6, 1], width=3.4, height=2.4,
+                      x_numbers=[0, 0.5, 1], y_numbers=[0, 1, 2, 3], decimals=1)
+        bx_lab = kit.math_label(r"f_{Y\mid X}(y\mid x)", size=th.SIZE_LABEL)
+        bx_lab.next_to(bx.c2p(0, 3.6), RIGHT, 0.2)
+        bx_y = kit.math_label("y", size=th.SIZE_LABEL).next_to(bx.x_axis.get_right(), RIGHT, 0.12)
+        right_plot = VGroup(bx, bx_lab, bx_y)
+        note = kit.prose(r"Once $X=x$ is known, $Y$ is uniform on $(x,1)$.",
+                         size=th.SIZE_SMALL, color=self.color, width=3.4)
+        bottom = VGroup(left_plot, right_plot, note).arrange(RIGHT, buff=0.6)
+        col = VGroup(d, bottom).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        bottom.set_x(0)
         self.place(col, "top")
+        xv = ValueTracker(0.25)
+        slice_line = always_redraw(lambda: Line(ax.c2p(xv.get_value(), xv.get_value()),
+                                                ax.c2p(xv.get_value(), 1), color=self.colors[1],
+                                                stroke_width=5))
+        slice_box = always_redraw(lambda: Rectangle(
+            width=bx.c2p(1, 0)[0] - bx.c2p(xv.get_value(), 0)[0],
+            height=bx.c2p(0, 1 / (1 - xv.get_value()))[1] - bx.c2p(0, 0)[1],
+            fill_color=self.colors[1], fill_opacity=0.35, stroke_color=self.colors[1], stroke_width=2,
+        ).move_to(bx.c2p(xv.get_value(), 0), aligned_edge=DL))
+        mid_dot = always_redraw(lambda: Dot(ax.c2p(xv.get_value(), (1 + xv.get_value()) / 2), radius=0.07,
+                                            color=th.BAD))
+        mean_line = DashedLine(ax.c2p(0, 0.5), ax.c2p(1, 1), color=th.BAD, stroke_width=2.5)
         with self.narrate(
             "The conditional density of Y given X equals x rescales a slice of the joint so it integrates "
             "to 1 on its own. "
             "Divide 2 by 2 times 1 minus x, and you get 1 over 1 minus x, for y between x and 1. "
             "That is a uniform density on the interval from x to 1. "
+            "As x moves right, the slice gets shorter and its density taller, so the area stays 1. "
             "Its mean, the conditional expectation, is the midpoint: 1 plus x, over 2."
         ) as t:
-            self.play(d.show(0), run_time=1.3)
+            self.play(Create(ax), FadeIn(tri), FadeIn(xlab), FadeIn(ylab), Create(bx), FadeIn(bx_lab),
+                      FadeIn(bx_y), run_time=1.0)
+            self.play(Create(slice_line), run_time=0.6)
+            t.wait_until("Divide 2")
+            self.play(d.show(0), FadeIn(slice_box), run_time=1.2)
             t.wait_until("That is a uniform")
-            self.play(FadeIn(note), run_time=0.7)
+            self.play(FadeIn(note), run_time=0.6)
+            t.wait_until("As x moves")
+            self.play(xv.animate.set_value(0.7), run_time=2.2)
+            self.play(xv.animate.set_value(0.4), run_time=1.2)
             t.wait_until("Its mean")
-            self.play(d.show(1), run_time=1.0)
+            self.play(d.show(1), FadeIn(mid_dot), run_time=1.0)
+            self.play(Create(mean_line), run_time=0.8)
 
     def total_expectation(self):
         self.slide("total-expectation", "Law of total expectation",
@@ -264,29 +310,31 @@ class Lecture(kit.Lecture):
         self.slide("independence-support", "Independence needs a rectangular support",
                    book_section="s-independence-and-covariance")
         test = kit.formula(
-            r"X\text{ and }Y\text{ are independent}\iff f(x,y)=f_{X}(x)\,f_{Y}(y)"
-            r"\ \text{for every }(x,y)"
+            r"X,Y\text{ independent}\iff f(x,y)=f_{X}(x)\,f_{Y}(y)"
+            r"\ \text{for every }(x,y)",
+            size=th.SIZE_MATH_SMALL,
         )
         warn = kit.callout(
             "warning",
             r"The triangle $0<x<y<1$ is not a rectangle: once $x$ is fixed, $y$ is restricted to $(x,1)$. "
             r"No algebraic rearrangement of $f=2$ can undo that. Check the support first.",
-            self.tier, width=12.2, size=th.SIZE_SMALL,
+            self.tier, width=5.8, size=th.SIZE_SMALL,
         )
         # Side by side: triangle vs rectangle
-        ax1 = kit.axes([0, 1.1, 0.5], [0, 1.1, 0.5], width=3.6, height=3.0,
+        ax1 = kit.axes([0, 1.1, 0.5], [0, 1.1, 0.5], width=2.6, height=2.4,
                        x_numbers=[0, 1], y_numbers=[0, 1])
         tri = Polygon(ax1.c2p(0, 0), ax1.c2p(0, 1), ax1.c2p(1, 1),
                       fill_color=th.BAD, fill_opacity=0.3, stroke_color=th.BAD, stroke_width=2)
         t1 = kit.label("not a rectangle", size=th.SIZE_LABEL, color=th.BAD).next_to(ax1, DOWN, 0.2)
-        ax2 = kit.axes([0, 1.1, 0.5], [0, 1.1, 0.5], width=3.6, height=3.0,
+        ax2 = kit.axes([0, 1.1, 0.5], [0, 1.1, 0.5], width=2.6, height=2.4,
                        x_numbers=[0, 1], y_numbers=[0, 1])
         rect = Polygon(ax2.c2p(0, 0), ax2.c2p(0, 1), ax2.c2p(1, 1), ax2.c2p(1, 0),
                        fill_color=self.color, fill_opacity=0.25, stroke_color=self.color,
                        stroke_width=2)
         t2 = kit.label("rectangle: OK", size=th.SIZE_LABEL, color=self.color).next_to(ax2, DOWN, 0.2)
-        plots = VGroup(VGroup(ax1, tri, t1), VGroup(ax2, rect, t2)).arrange(RIGHT, buff=0.8)
-        col = VGroup(test, warn, plots).arrange(DOWN, buff=0.35)
+        plots = VGroup(VGroup(ax1, tri, t1), VGroup(ax2, rect, t2)).arrange(RIGHT, buff=0.6)
+        bottom = VGroup(plots, warn).arrange(RIGHT, buff=0.5)
+        col = VGroup(test, bottom).arrange(DOWN, buff=0.5)
         self.place(col)
         with self.narrate(
             "X and Y are independent when the joint density factors into the product of the marginals "
@@ -316,11 +364,24 @@ class Lecture(kit.Lecture):
         )
         counter = kit.callout(
             "warning",
-            r"Counterexample: $X\sim N(0,1)$, $Y=X^{2}$. Then $\operatorname{Cov}(X,Y)=\mathbb{E}[X^{3}]=0$ "
-            r"by symmetry, yet $Y$ is a deterministic function of $X$.",
-            self.tier, width=12.2, size=th.SIZE_SMALL,
+            r"$X\sim N(0,1)$, $Y=X^{2}$: $\operatorname{Cov}(X,Y)=\mathbb{E}[X^{3}]=0$ by symmetry, "
+            r"yet $Y$ is a deterministic function of $X$.",
+            self.tier, title="Counterexample", width=8.0, size=th.SIZE_SMALL,
         )
-        col = VGroup(d, counter).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        # 300 draws of (X, X^2): a perfect curve, and a flat best straight line.
+        xs = kit.rng(1002).normal(size=300)
+        xs = xs[np.abs(xs) < 2.9]
+        ax = kit.axes([-3, 3, 1], [0, 9, 3], width=4.2, height=2.1,
+                      x_numbers=[-2, 0, 2], y_numbers=[0, 3, 6, 9])
+        pts = kit.scatter(ax, xs, xs ** 2, color=self.color, radius=0.04, opacity=0.6)
+        flat = Line(ax.c2p(-3, 1), ax.c2p(3, 1), color=th.BAD, stroke_width=3)
+        flat_lab = kit.label("Red line: the best straight line, slope 0.",
+                             size=th.SIZE_LABEL, color=th.BAD)
+        plot = VGroup(ax, pts, flat)
+        side = VGroup(counter, flat_lab).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+        bottom = VGroup(plot, side).arrange(RIGHT, buff=0.5)
+        col = VGroup(d, bottom).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        bottom.set_x(0)
         self.place(col, "top")
         with self.narrate(
             "Under independence, the double integral for the expectation of X Y splits, so that "
@@ -329,6 +390,7 @@ class Lecture(kit.Lecture):
             "Independence forces covariance to zero, but the reverse is false. "
             "A standard normal X and Y equal to X squared have covariance zero by symmetry, yet Y is "
             "determined by X. "
+            "Every point sits on one curve, and the best straight line through them is flat. "
             "Covariance measures only the linear part of a relationship, and the variance of a sum "
             "picks it up."
         ) as t:
@@ -336,7 +398,10 @@ class Lecture(kit.Lecture):
             t.wait_until("Independence forces")
             self.play(d.show(1), run_time=0.8)
             t.wait_until("A standard normal")
-            self.play(FadeIn(counter), run_time=0.9)
+            self.play(FadeIn(counter), Create(ax), run_time=0.9)
+            self.play(LaggedStart(*[FadeIn(p, scale=0.5) for p in pts], lag_ratio=0.01), run_time=2.0)
+            t.wait_until("Every point")
+            self.play(Create(flat), FadeIn(flat_lab), run_time=1.0)
             t.wait_until("Covariance measures")
             self.play(d.show(2), run_time=1.0)
 
@@ -345,16 +410,16 @@ class Lecture(kit.Lecture):
                    book_section="s-functions-of-several-random-variables")
         cards = VGroup(
             kit.callout("result",
-                        r"Cdf method: $F_{Z}(z)=P(g(X,Y)\le z)$, then differentiate.",
-                        self.tier, title="Cdf", width=12.0, size=th.SIZE_SMALL),
+                        r"$F_{Z}(z)=P(g(X,Y)\le z)$, then differentiate.",
+                        self.tier, title="Cdf method", width=12.0, size=th.SIZE_SMALL, pad=0.26),
             kit.callout("result",
-                        r"Change of variables: $f_{U,V}(u,v)=f_{X,Y}(x,y)\,|J|$ for a one-to-one map.",
-                        self.tier, title="Jacobian", width=12.0, size=th.SIZE_SMALL),
+                        r"$f_{U,V}(u,v)=f_{X,Y}(x,y)\,|J|$ for a one-to-one map.",
+                        self.tier, title="Change of variables", width=12.0, size=th.SIZE_SMALL, pad=0.26),
             kit.callout("result",
-                        r"MGF: if independent, $M_{X+Y}=M_{X}M_{Y}$. "
+                        r"If independent, $M_{X+Y}=M_{X}M_{Y}$; "
                         r"Poisson$(\lambda_{1})+$Poisson$(\lambda_{2})=$Poisson$(\lambda_{1}+\lambda_{2})$.",
-                        self.tier, title="MGF of a sum", width=12.0, size=th.SIZE_SMALL),
-        ).arrange(DOWN, buff=0.35)
+                        self.tier, title="MGF of a sum", width=12.0, size=th.SIZE_SMALL, pad=0.26),
+        ).arrange(DOWN, buff=0.3)
         self.place(cards, "top")
         with self.narrate(
             "A function of several random variables is itself a random variable, and three techniques "
@@ -381,23 +446,42 @@ class Lecture(kit.Lecture):
             ],
             size=th.SIZE_MATH_SMALL,
         )
+        # Maxima of three uniforms (20,000 draws) against n F^{n-1} f = 3x^2.
+        maxima = kit.rng(1003).uniform(size=(20000, 3)).max(axis=1)
+        ax = kit.axes([0, 1, 0.25], [0, 3.2, 1], width=4.8, height=2.8,
+                      x_numbers=[0, 0.5, 1], y_numbers=[0, 1, 2, 3], decimals=1, x_label="x")
+        edges = np.linspace(0, 1, 21)
+        hist = kit.RunningHistogram(ax, edges, color=self.colors[1], fill_opacity=0.35)
+        curve = ax.plot(lambda x: 3 * x ** 2, x_range=[0, 1], color=self.color, stroke_width=th.STROKE_CURVE)
+        key = kit.legend([(r"\text{max of 3 uniforms}", self.colors[1]), (r"3x^{2}", self.color)])
+        key.next_to(ax.c2p(0, 3.2), RIGHT, 0.3).align_to(ax.c2p(0, 3.2), UP)
+        plot = VGroup(ax, hist.bars, curve, key)
         note = kit.prose(
             r"The maximum is at most $x$ exactly when every $X_{i}$ is. Independence turns that into a "
             r"product.",
             size=th.SIZE_SMALL, color=th.INK_3, width=12.0,
         )
-        col = VGroup(d, note).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
+        row = VGroup(d, plot).arrange(RIGHT, buff=0.8)
+        col = VGroup(row, note).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
         self.place(col, "top")
         with self.narrate(
             "Given an independent sample from a continuous distribution, sort the values to get the "
             "order statistics. "
             "The maximum is at most x exactly when every observation is, so the cdf is F of x to the n. "
             "Differentiate: the density is n times F to the n minus 1, times f. "
+            "For three uniforms, that density is 3 x², and twenty thousand simulated maxima pile up "
+            "along it. "
             "The minimum has the twin formula with one minus F."
         ) as t:
             self.play(d.show(0), FadeIn(note), run_time=1.2)
             t.wait_until("Differentiate")
             self.play(d.show(1), run_time=1.0)
+            t.wait_until("For three uniforms")
+            self.play(Create(ax), Create(curve), FadeIn(key), run_time=1.0)
+            self.add(hist.bars)
+            for k in (200, 2000, 20000):
+                hist.values = maxima[:k].tolist()
+                self.play(hist.update(), run_time=0.9)
             t.wait_until("The minimum")
             self.play(d.show(2), run_time=1.0)
 
@@ -434,25 +518,32 @@ class Lecture(kit.Lecture):
         self.slide("worked", "Machine lifetime: the first component to fail",
                    book_section="s-a-worked-example")
         setup = kit.prose(
-            r"Independent $X,Y\sim\mathrm{Exponential}(\lambda=1)$. Machine lifetime $Z=\min(X,Y)$.",
-            size=th.SIZE_SMALL, color=th.INK_2, width=12.0,
+            r"Component lifetimes $X$ and $Y$: independent, each $\mathrm{Exponential}(\lambda=1)$. "
+            r"Machine lifetime $Z=\min(X,Y)$.",
+            size=th.SIZE_SMALL, color=th.INK_2, width=6.0,
         )
         d = kit.Derivation(
             [
-                r"P(Z>z)&=P(X>z)P(Y>z)=e^{-z}e^{-z}=e^{-2z}",
-                r"Z&\sim\mathrm{Exponential}(\lambda=2),\quad\mathbb{E}[Z]=\tfrac12",
+                r"P(Z>z)&=P(X>z)P(Y>z)=e^{-2z}",
+                r"Z&\sim\mathrm{Exp}(\lambda=2),\ \ \mathbb{E}[Z]=\tfrac12",
                 r"P(Z>1)&=e^{-2}\approx 0.1353",
             ],
             size=th.SIZE_MATH_SMALL,
         )
-        ax = kit.axes([0, 4, 1], [0, 2.2, 0.5], width=5.0, height=2.8, show_y_axis=False,
-                      x_numbers=[0, 1, 2, 3, 4], x_label=r"z")
+        # 200,000 simulated pairs; the histogram of their minima lands on the Exp(2) density.
+        r = kit.rng(1004)
+        mins = np.minimum(r.exponential(1.0, SIM_N), r.exponential(1.0, SIM_N))
+        ax = kit.axes([0, 3, 1], [0, 2.2, 0.5], width=4.6, height=2.8, show_y_axis=False,
+                      x_numbers=[0, 1, 2, 3], x_label=r"z")
+        hist = kit.RunningHistogram(ax, np.linspace(0, 3, 25), color=self.colors[1], fill_opacity=0.3)
         zcurve = kit.density(ax, lambda z: stats.expon.pdf(z, scale=0.5), color=self.color)
-        shade = kit.tail(ax, zcurve.curve, 1, 4, color=th.BAD, opacity=0.4)
-        tag = kit.math_label(r"0.135", size=th.SIZE_LABEL, color=th.BAD).move_to(ax.c2p(2.2, 0.55))
-        plot = VGroup(ax, zcurve, shade, tag)
+        shade = kit.tail(ax, zcurve.curve, 1, 3, color=th.BAD, opacity=0.4)
+        tag = kit.label("P(Z > 1) ≈ 0.135", size=th.SIZE_LABEL, color=th.BAD).move_to(ax.c2p(2.0, 0.45))
+        sim = kit.label(f"simulated mean {mins.mean():.3f}", size=th.SIZE_LABEL, color=self.colors[1])
+        sim.move_to(ax.c2p(2.0, 1.6))
+        plot = VGroup(ax, hist.bars, zcurve, shade, tag, sim)
         left = VGroup(setup, d).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        row = VGroup(left, plot).arrange(RIGHT, buff=0.5)
+        row = VGroup(left, plot).arrange(RIGHT, buff=0.4)
         self.place(row)
         with self.narrate(
             "Two components have independent exponential lifetimes with rate 1. "
@@ -461,7 +552,8 @@ class Lecture(kit.Lecture):
             "2 z. "
             "So the minimum is exponential with rate 2, and its mean is one half. "
             "The chance it lasts more than a year is about 0.135. "
-            "A simulation of two hundred thousand pairs lands on the same mean, one half."
+            "A simulation of two hundred thousand pairs piles up on the same curve, with mean 0.502, "
+            "close to one half."
         ) as t:
             self.play(FadeIn(setup), run_time=0.7)
             t.wait_until("The chance that both")
@@ -470,3 +562,9 @@ class Lecture(kit.Lecture):
             self.play(d.show(1), Create(ax), FadeIn(zcurve), run_time=1.2)
             t.wait_until("The chance it lasts")
             self.play(d.show(2), FadeIn(shade), FadeIn(tag), run_time=1.0)
+            t.wait_until("A simulation")
+            self.add(hist.bars)
+            for k in (500, 5000, SIM_N):
+                hist.values = mins[:k].tolist()
+                self.play(hist.update(), run_time=1.0)
+            self.play(FadeIn(sim), run_time=0.6)

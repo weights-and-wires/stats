@@ -132,8 +132,8 @@ bulb failing before 750 hours is not rare, but it is well short of typical.
   tail, however well it fits everywhere else. A real distribution's limits
   are worth checking before trusting the model at its edges.
 - **Mixing up which family has which spread.** The binomial's variance is
-  $np(1-p)$, not $np$, and only the Poisson has the property that mean and
-  variance are equal.
+  $np(1-p)$, not $np$, and of these two counts only the Poisson forces mean
+  and variance to be equal.
 
 ## Stepping up
 

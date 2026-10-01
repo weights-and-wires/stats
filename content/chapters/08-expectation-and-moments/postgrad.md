@@ -106,7 +106,7 @@ finite mean for exactly this reason: $L^2 \subseteq L^1$ here.
 ## Uniform integrability
 
 The Fatou example shows that pointwise or almost-sure convergence alone does
-not control $\mathbb{E}[X_n]$. The exact condition that does is **uniform
+not control $\mathbb{E}[X_n]$. The condition that does is **uniform
 integrability**: a family $\{X_n\}$ is uniformly integrable when
 
 $$\sup_n \mathbb{E}\!\left[|X_n|\,\mathbf{1}\{|X_n| > M\}\right] \to 0 \text{ as } M \to \infty$$
@@ -114,7 +114,12 @@ $$\sup_n \mathbb{E}\!\left[|X_n|\,\mathbf{1}\{|X_n| > M\}\right] \to 0 \text{ as
 Uniform integrability says no single $X_n$ is allowed to hide an
 unbounded amount of its expectation out in its own tail, uniformly across
 the whole family. If $X_n \to X$ in probability and $\{X_n\}$ is uniformly
-integrable, then $\mathbb{E}[X_n] \to \mathbb{E}[X]$, and this is close to a
+integrable, then $\mathbb{E}|X_n - X| \to 0$, so in particular
+$\mathbb{E}[X_n] \to \mathbb{E}[X]$. Given convergence in probability,
+uniform integrability is necessary and sufficient for this $L^1$
+convergence (Vitali's theorem). It is not necessary for the means alone to
+converge: two spikes of opposite sign can cancel in the mean without the
+family being uniformly integrable. This is close to a
 converse of dominated convergence: a single dominating $Y$ is sufficient for
 uniform integrability but not necessary, so uniform integrability is the
 sharper, more general condition underneath all three convergence theorems
