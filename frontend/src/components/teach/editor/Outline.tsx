@@ -11,6 +11,7 @@ import Markdown from "../../Markdown";
 import { KIND_LABEL } from "../../../lib/outline";
 import type { Chapter, Problem, ProblemRef, Tier } from "../../../lib/api";
 import { resolveRef } from "../../../lib/lessons";
+import { PRACTICE_STEP } from "../../Problems";
 import { ArrowDownIcon, ArrowUpIcon, Chevron, plural } from "../kit";
 import { NO_FILTER, ProblemChips, ProblemFilterBar, filterActive, matches, type ProblemFilter } from "../ProblemChips";
 import {
@@ -363,7 +364,11 @@ function PoolSettings({
         Allow Solve more
       </label>
       <p className="text-[11.5px] leading-snug text-ink-4 sm:col-span-2">
-        The percent asks for the first {Math.min(value.practice_visible, chosen)}. With Solve more, students can open the rest.
+        Students see {plural(Math.min(value.practice_visible, chosen), "practice problem")} first, and their progress
+        asks for that many.{" "}
+        {value.practice_more
+          ? `Solve more lets them open the rest, ${PRACTICE_STEP} at a time.`
+          : "Turn on Allow Solve more to let them open the rest."}
       </p>
     </div>
   );

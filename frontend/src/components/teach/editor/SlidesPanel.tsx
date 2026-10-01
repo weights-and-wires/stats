@@ -37,9 +37,9 @@ export default function SlidesPanel({
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
 }) {
-  const derived = useMemo(() => lectureSlides(chapter, draft.tier), [chapter, draft.tier]);
+  const lectureDeck = useMemo(() => lectureSlides(chapter, draft.tier), [chapter, draft.tier]);
   const [editing, setEditing] = useState<ExtraSlide | "new" | null>(null);
-  const order = deckOrder(derived, draft.hidden_slides, draft.extra_slides);
+  const order = deckOrder(lectureDeck, draft.hidden_slides, draft.extra_slides);
   const shown = order.filter((entry) => entry.kind === "custom" || !entry.hidden).length;
   let number = 0;
 
@@ -63,7 +63,7 @@ export default function SlidesPanel({
         <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink-3">
           {plural(shown, "slide")} in the deck
           {draft.hidden_slides.length > 0 && `, ${draft.hidden_slides.length} hidden`}.{" "}
-          {derived.length > 0
+          {lectureDeck.length > 0
             ? "Hide the lecture slides you don't need and add your own."
             : "This level's lecture isn't ready yet, so the deck holds only the slides you add."}
         </p>
@@ -74,13 +74,13 @@ export default function SlidesPanel({
 
       {editing === "new" && (
         <div className="mt-3">
-          <CustomSlideForm derived={derived} onSave={saveCustom} onCancel={() => setEditing(null)} />
+          <CustomSlideForm lectureDeck={lectureDeck} onSave={saveCustom} onCancel={() => setEditing(null)} />
         </div>
       )}
 
       <ol className="mt-3 border-t border-rule">
         {order.map((entry) => {
-          if (entry.kind === "derived") {
+          if (entry.kind === "lecture") {
             const { slide, hidden } = entry;
             if (!hidden) number += 1;
             return (
@@ -109,7 +109,7 @@ export default function SlidesPanel({
           if (editing !== "new" && editing?.id === slide.id) {
             return (
               <li key={slide.id} className="border-b border-rule py-3">
-                <CustomSlideForm derived={derived} initial={slide} onSave={saveCustom} onCancel={() => setEditing(null)} />
+                <CustomSlideForm lectureDeck={lectureDeck} initial={slide} onSave={saveCustom} onCancel={() => setEditing(null)} />
               </li>
             );
           }
@@ -146,12 +146,12 @@ export default function SlidesPanel({
 }
 
 function CustomSlideForm({
-  derived,
+  lectureDeck,
   initial,
   onSave,
   onCancel,
 }: {
-  derived: Slide[];
+  lectureDeck: Slide[];
   initial?: ExtraSlide;
   onSave: (slide: ExtraSlide) => void;
   onCancel: () => void;
@@ -159,7 +159,7 @@ function CustomSlideForm({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [after, setAfter] = useState<string>(initial?.after ?? derived[derived.length - 1]?.id ?? "");
+  const [after, setAfter] = useState<string>(initial?.after ?? lectureDeck[lectureDeck.length - 1]?.id ?? "");
   // The preview runs the full Markdown pipeline, KaTeX included, so it
   // trails the typing rather than holding each keystroke up.
   const preview = useDeferredValue(body);
@@ -210,7 +210,7 @@ function CustomSlideForm({
         </Field>
         <Field label="Position" htmlFor={`slide-after-${key}`}>
           <select id={`slide-after-${key}`} value={after} onChange={(event) => setAfter(event.target.value)} className="field py-1.5!">
-            {derived.map((slide, index) => (
+            {lectureDeck.map((slide, index) => (
               <option key={slide.id} value={slide.id}>
                 After {index + 1}. {slide.title}
               </option>

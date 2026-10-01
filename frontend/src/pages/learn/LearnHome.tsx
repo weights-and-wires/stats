@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Flash, JoinBox, LessonRow, groupLessons } from "../../components/learn/kit";
 import { Empty, Failure, Loading, Page, ProgressBar, RequireRole, plural, useLoad } from "../../components/teach/kit";
 import { api, type StudentLesson } from "../../lib/api";
+import { averagePercent } from "../course/useCourse";
 
 type Filter = "all" | "todo" | "in_progress" | "help" | "done";
 
@@ -61,7 +62,7 @@ function Home() {
 
   if (lessons.error && !lessons.data) return <Failure error={lessons.error} onRetry={lessons.reload} />;
 
-  const average = list.length ? list.reduce((sum, lesson) => sum + (lesson.done ? 100 : (lesson.progress?.percent ?? 0)), 0) / list.length : 0;
+  const average = averagePercent(list);
 
   return (
     <Page>

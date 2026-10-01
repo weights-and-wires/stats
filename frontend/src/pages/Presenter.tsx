@@ -163,6 +163,21 @@ function Stage({
     setPlaying(false);
   }, [index]);
 
+  // Lecture slides are pictures. Fetch and decode the neighbours' pictures
+  // ahead of time, so paging quickly doesn't show a black frame while the
+  // next one loads. The map holds each image so the browser keeps it.
+  const preloaded = useRef(new Map<string, HTMLImageElement>());
+  useEffect(() => {
+    for (const at of [index - 1, index + 1, index + 2]) {
+      const src = slides[at]?.kind === "lecture" ? slides[at]?.image : null;
+      if (!src || preloaded.current.has(src)) continue;
+      const image = new Image();
+      image.src = src;
+      void image.decode().catch(() => undefined);
+      preloaded.current.set(src, image);
+    }
+  }, [index, slides]);
+
   const current = slides[index];
   const canPlay = !!deck.lecture && current?.kind === "lecture" && current.start !== null && current.end !== null;
   const togglePlay = useCallback(() => {

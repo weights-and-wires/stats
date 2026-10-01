@@ -96,3 +96,14 @@ export function chapterLessons(course: Course | null, slug: string): StudentLess
 export function isDone(lesson: StudentLesson): boolean {
   return lesson.done || lesson.progress?.state === "completed";
 }
+
+/**
+ * How far through a set of lessons the student is: the mean of each lesson's
+ * percent, with a finished lesson at 100. The course page, each lesson's row,
+ * and the dashboard's `average_percent` all use this definition.
+ */
+export function averagePercent(lessons: StudentLesson[]): number {
+  if (lessons.length === 0) return 0;
+  const sum = lessons.reduce((total, lesson) => total + (isDone(lesson) ? 100 : (lesson.progress?.percent ?? 0)), 0);
+  return Math.round(sum / lessons.length);
+}

@@ -122,7 +122,7 @@ export default function StudentDashboard({
           <aside className="min-w-0 space-y-4">
             {has && <CourseCard data={data} />}
             {data.practice.required > 0 && <PracticeCard practice={data.practice} />}
-            <BookCard parts={parts} read={read} tier={tier} />
+            <BookCard parts={parts} read={read} tier={studentTier(data, tier)} />
             {has && <JoinBox onJoined={reload} />}
             {data.classes.length > 0 && (
               <section aria-labelledby="my-classes" className="rounded-xl border border-rule bg-raise p-4 sm:p-5">
@@ -341,8 +341,8 @@ function CourseCard({ data }: { data: Data }) {
         {data.classes.length > 0 ? ` · ${plural(data.classes.length, "class", "classes")}` : ""}
       </p>
       <ProgressBar
-        percent={total ? Math.round((100 * done) / total) : 0}
-        state={done === total && total > 0 ? "completed" : done > 0 ? "in_progress" : "not_started"}
+        percent={data.stats.average_percent}
+        state={done === total && total > 0 ? "completed" : data.stats.average_percent > 0 ? "in_progress" : "not_started"}
         className="mt-3"
       />
       <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-accent">
@@ -377,6 +377,21 @@ function PracticeCard({ practice }: { practice: Data["practice"] }) {
 }
 
 /**
+ * The level a student reads at: the level of the lesson they'd continue,
+ * which is their own tailored level when the teacher set one, else the level
+ * most of their lessons use. A student with no lessons reads at the level
+ * last chosen in the book.
+ */
+function studentTier(data: Data, fallback: Tier): Tier {
+  if (data.continue) return data.continue.tier;
+  const counts = new Map<Tier, number>();
+  for (const lesson of data.lessons) counts.set(lesson.tier, (counts.get(lesson.tier) ?? 0) + 1);
+  let best: Tier | null = null;
+  for (const [tier, count] of counts) if (best === null || count > (counts.get(best) ?? 0)) best = tier;
+  return best ?? fallback;
+}
+
+/**
  * The way back into the book. The reader's own place lives in this browser,
  * not on the server, so the next unread chapter comes from local storage.
  */
@@ -406,7 +421,7 @@ function BookCard({ parts, read, tier }: { parts: Part[]; read: ReadMap; tier: T
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {next && (
-          <Link to={`/book/${next.chapter.slug}`} className="btn btn-secondary">
+          <Link to={`/book/${next.chapter.slug}?tier=${tier}`} className="btn btn-secondary">
             {next.started ? "Continue reading" : "Start reading"}
           </Link>
         )}

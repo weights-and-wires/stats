@@ -55,6 +55,31 @@ function readAttempts(): Record<string, Attempt> {
   }
 }
 
+/*
+ * The problems whose answer or working a reader has opened, by the same key
+ * as their attempts. A right answer checked after that counts as attempted,
+ * not solved, and the mark lasts between visits.
+ */
+const REVEALED_KEY = "stats.revealed.v1";
+
+function readRevealed(): string[] {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(REVEALED_KEY) ?? "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRevealed(key: string) {
+  try {
+    const all = readRevealed();
+    if (!all.includes(key)) window.localStorage.setItem(REVEALED_KEY, JSON.stringify([...all, key]));
+  } catch {
+    // Without storage, the mark lasts as long as the page.
+  }
+}
+
 function saveAttempt(key: string, attempt: Attempt) {
   try {
     const all = readAttempts();
@@ -117,8 +142,11 @@ type Props = {
   practiceVisible?: number;
   /** Whether "Solve more" can show the rest of the pool. */
   practiceMore?: boolean;
-  /** Called each time a reader checks an answer. */
-  onCheck?: (ref: ProblemRef, correct: boolean) => void;
+  /**
+   * Called each time a reader checks an answer. `revealed` says whether the
+   * reader opened the answer or the working before checking.
+   */
+  onCheck?: (ref: ProblemRef, correct: boolean, revealed: boolean) => void;
   /** Keeps checked answers in local storage under this scope, such as the chapter's slug. */
   storage?: string;
   /** A line at the top of the homework, such as when it's due. */
@@ -190,7 +218,7 @@ export default function Problems({
 
 type Common = {
   refOf: (kind: ProblemKind, index: number) => ProblemRef | null;
-  onCheck?: (ref: ProblemRef, correct: boolean) => void;
+  onCheck?: (ref: ProblemRef, correct: boolean, revealed: boolean) => void;
   storage?: string;
   footer?: ProblemFooter;
 };
@@ -239,7 +267,7 @@ function ProblemSet({
               parts={parts}
               footer={footer?.(kind, index)}
               storageKey={storage && ref ? `${storage}|${ref}` : undefined}
-              onCheck={ref && onCheck ? (correct) => onCheck(ref, correct) : undefined}
+              onCheck={ref && onCheck ? (correct, revealed) => onCheck(ref, correct, revealed) : undefined}
             />
           );
         })}
@@ -326,7 +354,7 @@ function Practice({
                 tags
                 footer={footer?.("practice", index)}
                 storageKey={storage && ref ? `${storage}|${ref}` : undefined}
-                onCheck={ref && onCheck ? (correct) => onCheck(ref, correct) : undefined}
+                onCheck={ref && onCheck ? (correct, revealed) => onCheck(ref, correct, revealed) : undefined}
               />
             );
           })}
@@ -403,13 +431,20 @@ function ProblemCard({
   tags?: boolean;
   footer?: ReactNode;
   storageKey?: string;
-  onCheck?: (correct: boolean) => void;
+  onCheck?: (correct: boolean, revealed: boolean) => void;
 }) {
   const [open, setOpen] = useState<Set<Part>>(new Set());
+  // Whether the answer or the working has been open at any point, even if the
+  // reader has closed it since.
+  const [peeked, setPeeked] = useState(() => (storageKey ? readRevealed().includes(storageKey) : false));
   const offered = parts.filter((part) => part !== "hint" || problem.hint);
   const canCheck = checkable(problem);
 
   function toggle(part: Part) {
+    if (part !== "hint" && !open.has(part) && !peeked) {
+      setPeeked(true);
+      if (storageKey) saveRevealed(storageKey);
+    }
     setOpen((current) => {
       const next = new Set(current);
       if (next.has(part)) next.delete(part);
@@ -434,7 +469,7 @@ function ProblemCard({
       <div className="mt-2 pl-8 text-[0.98rem] leading-relaxed text-ink-2">
         <Markdown variant="plain">{problem.problem}</Markdown>
         {canCheck ? (
-          <Checker problem={problem} revealed={showAnswer} storageKey={storageKey} onCheck={onCheck} />
+          <Checker problem={problem} revealed={showAnswer} peeked={peeked} storageKey={storageKey} onCheck={onCheck} />
         ) : (
           problem.choices.length > 0 && (
             <ol className="mt-3 space-y-1.5">
@@ -512,18 +547,21 @@ function Tags({ problem }: { problem: Problem }) {
 /**
  * Choices to pick from, or a box for a number, and a Check button. The
  * verdict stays until the reader changes their answer. Once the answer is
- * open, the correct choices are marked.
+ * open, the correct choices are marked. `peeked` says the answer or the
+ * working has been open, so a right answer counts as attempted, not solved.
  */
 function Checker({
   problem,
   revealed,
+  peeked,
   storageKey,
   onCheck,
 }: {
   problem: Problem;
   revealed: boolean;
+  peeked: boolean;
   storageKey?: string;
-  onCheck?: (correct: boolean) => void;
+  onCheck?: (correct: boolean, revealed: boolean) => void;
 }) {
   const name = useId();
   const [saved] = useState<Attempt | undefined>(() => (storageKey ? readAttempts()[storageKey] : undefined));
@@ -533,6 +571,8 @@ function Checker({
   );
   const [typed, setTyped] = useState<string>(() => (saved && typeof saved.answer === "string" && problem.type === "nat" ? saved.answer : ""));
   const [verdict, setVerdict] = useState<boolean | null>(saved ? saved.correct : null);
+  // Whether the last check came after the answer or the working was open.
+  const [shownFirst, setShownFirst] = useState(false);
 
   const answer: string | string[] = problem.type === "nat" ? typed : multi ? picked : (picked[0] ?? "");
   const empty = problem.type === "nat" ? !typed.trim() : picked.length === 0;
@@ -542,8 +582,9 @@ function Checker({
     if (empty || unreadable) return;
     const correct = isCorrect(problem, answer);
     setVerdict(correct);
+    setShownFirst(peeked);
     if (storageKey) saveAttempt(storageKey, { answer, correct });
-    onCheck?.(correct);
+    onCheck?.(correct, peeked);
   }
 
   function pick(letter: string) {
@@ -624,7 +665,10 @@ function Checker({
           {unreadable ? (
             <span className="text-warn">Type a number, such as 0.25 or 1/4.</span>
           ) : verdict === true ? (
-            <span className="text-good">✓ Right.</span>
+            <span className="text-good">
+              ✓ Right.
+              {shownFirst && onCheck && <span className="font-normal text-ink-3"> The answer was shown first, so this counts as attempted.</span>}
+            </span>
           ) : verdict === false ? (
             <span className="text-bad">✗ Not quite. Try again, or open the {problem.hint ? "hint" : "answer"}.</span>
           ) : null}

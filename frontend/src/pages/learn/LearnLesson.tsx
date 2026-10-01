@@ -30,8 +30,7 @@ import {
   type ProblemStatus,
   type StudentLesson,
 } from "../../lib/api";
-import { allRefs, pickSections, resolveRef } from "../../lib/lessons";
-import { sections as readSections } from "../../lib/outline";
+import { allRefs, pickSections, readingLabel, resolveRef } from "../../lib/lessons";
 
 /**
  * One lesson as a student reads it: what it is for, the chapter at the level
@@ -41,7 +40,8 @@ import { sections as readSections } from "../../lib/outline";
  * The student records their own progress as they go: each section has a
  * "Mark as read" box, and each problem has a status, including "I need help",
  * which flags it for the teacher. Checking a choice or numerical answer marks
- * the problem too: solved when it's right, attempted when it isn't. A bar
+ * the problem too: solved when it's right, attempted when it isn't or when
+ * the answer was shown before the check. A bar
  * pinned to the top shows how far through they are.
  *
  * The lesson's lecture plays only the sections the teacher kept, and the
@@ -181,7 +181,6 @@ function Body({
     () => (body?.deep ? pickSections(body.deep.body, lesson.sections, true) : ""),
     [body, lesson.sections],
   );
-  const total = useMemo(() => (body ? readSections(body.body).length : 0), [body]);
   const { problems, refs } = useMemo(() => problemSet(chapter, lesson), [chapter, lesson]);
   const pool = useMemo(() => new Set(lesson.practice ?? []), [lesson.practice]);
   // The lecture sections the teacher kept, in the deck's order.
@@ -212,6 +211,11 @@ function Body({
     [onChange],
   );
 
+  // Each mark takes a number, and only the newest mark's reply is applied, so
+  // a slow reply to an earlier mark can't bring back a status the student has
+  // already moved past, such as "Attempted" after a right answer.
+  const latest = useRef(0);
+
   /** Records one item's status, showing it straight away and undoing it if the server refuses. */
   const mark = useCallback(
     async (kind: "section" | "problem", item: string, status: "done" | ProblemStatus | null) => {
@@ -228,24 +232,31 @@ function Body({
         if (status) problemMap[item] = status as ProblemStatus;
         else delete problemMap[item];
       }
+      const ticket = ++latest.current;
       setItemError(null);
       setProgress(recount({ ...before, sections_done: sectionsDone, problems: problemMap }, pool));
       try {
-        setProgress(await api.markItem(lesson.id, { kind, item, status }));
+        const next = await api.markItem(lesson.id, { kind, item, status });
+        if (ticket === latest.current) setProgress(next);
       } catch (caught) {
-        setProgress(before);
+        if (ticket === latest.current) setProgress(before);
         setItemError(caught);
       }
     },
     [lesson.id, pool, progress, setProgress],
   );
 
-  /** A checked answer marks the problem: solved when right, attempted when not, never undoing a solve. */
+  /**
+   * A checked answer marks the problem: solved when it's right, attempted when
+   * it isn't, never undoing a solve. A right answer checked after the answer
+   * or the working was shown counts as attempted, not solved.
+   */
   const onCheck = useCallback(
-    (ref: ProblemRef, correct: boolean) => {
+    (ref: ProblemRef, correct: boolean, revealed: boolean) => {
       const now = progress?.problems[ref];
-      if (correct && now !== "solved") void mark("problem", ref, "solved");
-      else if (!correct && !now) void mark("problem", ref, "attempted");
+      if (now === "solved") return;
+      if (correct && !revealed) void mark("problem", ref, "solved");
+      else if (!now) void mark("problem", ref, "attempted");
     },
     [mark, progress],
   );
@@ -450,9 +461,7 @@ function Body({
           <>
             <div className="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule-strong pt-3">
               <span className="text-[13px] font-semibold text-ink">
-                {whole
-                  ? `The whole chapter, at the ${level} level`
-                  : `${lesson.sections!.length} of ${total} sections, at the ${level} level`}
+                {readingLabel(body, lesson.sections, level)}
               </span>
               {!whole && (
                 <Link to={fullChapter} className="text-[13px] text-accent underline decoration-1 underline-offset-[3px]">

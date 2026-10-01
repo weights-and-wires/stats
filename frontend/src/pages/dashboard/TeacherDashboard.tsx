@@ -174,7 +174,11 @@ function Body({ data, reload, parts }: { data: TeacherDashboardData; reload: () 
                           {lesson.title}
                         </Link>
                         <span className="text-[12.5px] text-ink-3">
-                          {lesson.scheduled_on ? formatDate(lesson.scheduled_on) : "No date"}
+                          {lesson.scheduled_on
+                            ? formatDate(lesson.scheduled_on)
+                            : lesson.due_on
+                              ? `Homework due ${formatDate(lesson.due_on)}`
+                              : "No date"}
                         </span>
                       </div>
                       <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-ink-3">

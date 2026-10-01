@@ -542,6 +542,8 @@ export type LessonListItem = {
   tier: Tier;
   status: LessonStatus;
   scheduled_on: string | null;
+  /** When the homework is due, if the lesson sets a date. */
+  due_on: string | null;
   class_id: number | null;
   class_name: string | null;
   audience: Audience;

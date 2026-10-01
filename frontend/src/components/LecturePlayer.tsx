@@ -30,6 +30,11 @@ export function minutes(seconds: number): string {
  *
  * The captions come from another origin, so the video asks for them with
  * CORS. The bucket allows it, and without it the browser drops the track.
+ * The poster is a plain image behind the video rather than its `poster`,
+ * which would load with CORS too. The bucket sends no `Vary: Origin`, so a
+ * CORS request can get the copy the browser cached for a plain `<img>` of the
+ * same poster elsewhere, such as on /lectures, and fail. Every picture loads
+ * without CORS and only the video and its captions load with it.
  */
 export default function LecturePlayer({
   lecture,
@@ -99,29 +104,33 @@ export default function LecturePlayer({
             The video didn't load. Check your connection, then reload the page.
           </div>
         ) : (
-          <video
-            ref={video}
-            className="absolute inset-0 h-full w-full"
-            controls
-            playsInline
-            preload="metadata"
-            autoPlay={autoPlay}
-            poster={lecture.video.poster ?? undefined}
-            crossOrigin="anonymous"
-            onTimeUpdate={onTime}
-            onLoadedMetadata={() => {
-              if (video.current) video.current.playbackRate = speed;
-              // A lesson that hides the opening starts at its first visible section.
-              const first = sections[0];
-              if (only && first && video.current && video.current.currentTime < first.start) {
-                video.current.currentTime = first.start;
-              }
-            }}
-            onError={() => setFailed(true)}
-          >
-            <source src={lecture.video.src} type="video/mp4" onError={() => setFailed(true)} />
-            {lecture.captions && <track kind="captions" src={lecture.captions} srcLang="en" label="English" default />}
-          </video>
+          <>
+            {lecture.video.poster && (
+              <img src={lecture.video.poster} alt="" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+            )}
+            <video
+              ref={video}
+              className="absolute inset-0 h-full w-full"
+              controls
+              playsInline
+              preload="metadata"
+              autoPlay={autoPlay}
+              crossOrigin="anonymous"
+              onTimeUpdate={onTime}
+              onLoadedMetadata={() => {
+                if (video.current) video.current.playbackRate = speed;
+                // A lesson that hides the opening starts at its first visible section.
+                const first = sections[0];
+                if (only && first && video.current && video.current.currentTime < first.start) {
+                  video.current.currentTime = first.start;
+                }
+              }}
+              onError={() => setFailed(true)}
+            >
+              <source src={lecture.video.src} type="video/mp4" onError={() => setFailed(true)} />
+              {lecture.captions && <track kind="captions" src={lecture.captions} srcLang="en" label="English" default />}
+            </video>
+          </>
         )}
       </div>
 

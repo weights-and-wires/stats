@@ -50,12 +50,14 @@ export default function DetailsPanel({
           {TIERS.map((tier) => {
             const info = chapter.tiers[tier];
             const on = tier === draft.tier;
+            const detail = info ? (info.minutes ? `${info.minutes} min` : "Written") : "Not written";
             return (
               <button
                 key={tier}
                 type="button"
                 role="radio"
                 aria-checked={on}
+                aria-label={`${TIER_LABEL[tier]}, ${detail.toLowerCase()}`}
                 disabled={!info}
                 onClick={() => pickTier(tier)}
                 className={`rounded-lg bg-raise px-2.5 py-2 text-left transition-shadow disabled:opacity-40 ${
@@ -66,7 +68,7 @@ export default function DetailsPanel({
                   <TierDot tier={tier} />
                   {TIER_LABEL[tier]}
                 </span>
-                <span className="mt-0.5 block text-[11.5px] text-ink-4">{info ? (info.minutes ? `${info.minutes} min` : "Written") : "Not written"}</span>
+                <span className="mt-0.5 block text-[11.5px] text-ink-4">{detail}</span>
               </button>
             );
           })}

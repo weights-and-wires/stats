@@ -4,7 +4,7 @@ import { JoinBox, LessonDates } from "../../components/learn/kit";
 import { Failure, Loading, ProgressBar, TierTag, plural } from "../../components/teach/kit";
 import type { CourseGroup, StudentLesson } from "../../lib/api";
 import { signInPath, useAuth } from "../../lib/auth";
-import { courseLessons, isDone, useCourse } from "./useCourse";
+import { averagePercent, courseLessons, isDone, useCourse } from "./useCourse";
 
 /**
  * My course: what a student's teachers shared with them, as a book of its
@@ -71,8 +71,8 @@ export default function CourseHome() {
                 )}
               </div>
               <ProgressBar
-                percent={lessons.length ? Math.round((100 * done) / lessons.length) : 0}
-                state={done === lessons.length ? "completed" : done > 0 ? "in_progress" : "not_started"}
+                percent={averagePercent(lessons)}
+                state={done === lessons.length ? "completed" : averagePercent(lessons) > 0 ? "in_progress" : "not_started"}
                 className="mt-3"
               />
             </section>
