@@ -522,8 +522,10 @@ class Lecture(kit.Lecture):
         edges = VGroup(Line(ax.c2p(-2 / 3, -2), ax.c2p(2 / 3, 2), color=self.color, stroke_width=2),
                        Line(ax.c2p(-2 / 3, 2), ax.c2p(2 / 3, -2), color=self.color, stroke_width=2))
         null = Line(ax.c2p(0.5, -2), ax.c2p(-0.5, 2), color=th.BAD, stroke_width=4)
-        n_tag = kit.math_label(r"X\delta = 0", size=th.SIZE_LABEL, color=th.BAD).next_to(ax.c2p(-0.5, 2), RIGHT,
-                                                                                       buff=0.1)
+        # Above the box, clear of the y-axis, the cone edges, and the shading.
+        n_tag = kit.math_label(r"X\delta = 0", size=th.SIZE_LABEL, color=th.BAD).next_to(ax.c2p(-0.5, 2), UP,
+                                                                                       buff=0.15)
+        n_tag.align_to(ax.c2p(-0.35, 0), RIGHT)
         c_tag = kit.label("cone", size=th.SIZE_LABEL, color=self.color, weight=SEMIBOLD).move_to(ax.c2p(1.35, 0.6))
         plot = VGroup(ax, right, left, edges, null, n_tag, c_tag)
         side = VGroup(
@@ -583,7 +585,8 @@ class Lecture(kit.Lecture):
         rate[0].set_stroke(width=2)
         key = kit.legend([(r"\text{lasso}", self.color), (r"\text{oracle OLS on } S", self.colors[1]),
                           (r"2.3 \times s\log p/n", th.INK_4)])
-        key.next_to(ax.c2p(3.0, 0.3), UL, buff=0.1)
+        # In the empty band between the oracle line (about 0.05) and the lasso line (above 0.4).
+        key.next_to(ax.c2p(3.0, 0.1), UL, buff=0.1)
         plot = VGroup(ax, ticks, xl, lasso, ols, rate, key)
         side = VGroup(
             kit.prose(r"$n = 100$, $s = 5$, $\sigma = 1$; 100 data sets per $p$.", size=th.SIZE_SMALL, color=th.INK_3,

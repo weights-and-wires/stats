@@ -245,7 +245,7 @@ class Lecture(kit.Lecture):
         ks = [1, 3, 5, 8]
         curves = VGroup()
         tags = VGroup()
-        spots = {1: ((0.35, 0.47), RIGHT), 3: ((1.0, 0.25), UP), 5: ((3.3, 0.155), UR), 8: ((6.5, 0.107), UR)}
+        spots = {1: ((0.8, 0.45), RIGHT), 3: ((1.6, 0.235), UR), 5: ((3.3, 0.155), UR), 8: ((6.5, 0.107), UR)}
         for k in ks:
             lo = 0.05 if k == 1 else 0.001
             c = ax.plot(lambda x, k=k: min(stats.chi2.pdf(x, k), 0.5), x_range=[lo, 20, 0.02],

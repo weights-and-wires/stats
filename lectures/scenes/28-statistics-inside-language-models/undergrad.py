@@ -9,8 +9,9 @@ Numbers (checked with numpy and scipy in a scratch script):
   so PPL = e^(ln 20) = 20.
 - Temperature illustration, logits z = (2, 1, 0.5, 0, -1): softmax at
   tau = 1 is (0.563, 0.207, 0.126, 0.076, 0.028); at tau = 0.5 it is
-  (0.829, 0.112, 0.041, 0.015, 0.002); at tau = 2 it is (0.375, 0.227,
-  0.177, 0.138, 0.084). Each sums to 1.
+  (0.829, 0.112, 0.041, 0.015, 0.002); at tau = 2 it is (0.3745, 0.227,
+  0.177, 0.138, 0.084). Each sums to 1. Shown to two
+  decimals: 0.83, 0.56, 0.37 (from 0.3745, not 0.375).
 - Top-p illustration, p = 0.9 on (0.42, 0.23, 0.15, 0.09, 0.06, 0.03, 0.02):
   cumulative sums 0.42, 0.65, 0.80, 0.89, 0.95, so the nucleus is the top 5
   words (mass 0.95); renormalised: (0.442, 0.242, 0.158, 0.095, 0.063).
@@ -323,7 +324,7 @@ class Lecture(kit.Lecture):
         prompt = kit.prose(r"Tomorrow will be \rule{1.2cm}{0.5pt}", size=th.SIZE_SMALL, color=th.INK_3, width=None)
         chart = VGroup(prompt, VGroup(frame, base, names)).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         rows = [[r"$\tau$", r"$p(\text{sunny})$"]]
-        tab = kit.table([[r"$0.5$", "$0.83$"], [r"$1$", "$0.56$"], [r"$2$", "$0.38$"]],
+        tab = kit.table([[r"$0.5$", "$0.83$"], [r"$1$", "$0.56$"], [r"$2$", "$0.37$"]],
                         header=[r"$\tau$", r"$p_\tau(\text{sunny})$"], align=["c", "r"])
         logits = kit.math_label(r"z = (2,\ 1,\ 0.5,\ 0,\ -1)", size=th.SIZE_LABEL, color=th.INK_3)
         side = VGroup(f, logits, tab).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
@@ -344,7 +345,7 @@ class Lecture(kit.Lecture):
             "At τ equal to 1 nothing changes: sunny gets 0.56. "
             "Lower the temperature to a half, and the distribution sharpens toward the top word, which rises "
             "to 0.83. "
-            "Raise it to 2, and it flattens toward uniform: sunny falls to 0.38. "
+            "Raise it to 2, and it flattens toward uniform: sunny falls to 0.37. "
             "Every setting gives a valid distribution, and none of them changes the parameters θ."
         ) as t:
             self.play(Create(base), FadeIn(names), FadeIn(prompt), run_time=0.8)
