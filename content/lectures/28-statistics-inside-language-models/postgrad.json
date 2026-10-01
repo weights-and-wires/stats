@@ -1,0 +1,142 @@
+{
+  "slug": "28-statistics-inside-language-models",
+  "tier": "postgrad",
+  "title": "Statistics inside language models",
+  "version": "32d8a84aee57",
+  "base_url": "https://stats-media.ifkash.dev/lectures/28-statistics-inside-language-models/postgrad/32d8a84aee57/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 532.967,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Statistics inside language models",
+      "start": 0.0,
+      "end": 8.2,
+      "slide": "slides/01-title.webp",
+      "notes": "Statistics inside language models, as classical theory. Where is all of this hiding inside a model that predicts the next token?"
+    },
+    {
+      "id": "known",
+      "title": "Classical results in unfamiliar places",
+      "start": 8.2,
+      "end": 40.7,
+      "slide": "slides/02-known.webp",
+      "notes": "The undergraduate tier used cross-entropy, sampling knobs, and benchmark comparisons as tools whose structure it never examined. This lecture names that structure. The output layer is an exponential family. Preference data is fitted by a logistic model. A policy-gradient baseline rests on the score having mean zero. A sampling shortcut is exact rejection sampling. And coverage guarantees and watermark detection are exchangeability and a one-sided test.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "softmax-family",
+      "title": "The softmax layer is an exponential family",
+      "start": 40.7,
+      "end": 83.8,
+      "slide": "slides/03-softmax-family.webp",
+      "notes": "Take the logits z over a vocabulary of size V, and a one-hot observed token x. The categorical distribution is then a canonical exponential family. The token itself is the sufficient statistic, the logits are the natural parameter, and the log-sum-exp is the log-partition function. For any exponential family, the gradient of the log-partition function is the mean of the sufficient statistic. Here that mean is the softmax. Differentiate A numerically at these logits, and the gradient matches the softmax probabilities bar for bar. The output probabilities are the family's mean parameters, not an incidental transformation.",
+      "book_section": "s-the-softmax-layer-as-an-exponential-family"
+    },
+    {
+      "id": "softmax-score",
+      "title": "Classical results apply to the logits",
+      "start": 83.8,
+      "end": 121.4,
+      "slide": "slides/04-softmax-score.webp",
+      "notes": "Because the softmax is an exponential family, its classical results apply to the logits without modification. The score, the gradient of the log-probability in z, is the observed token minus the softmax. Its expectation is the mean of x minus the softmax, which is zero: the score has mean zero at the true parameter. And the Fisher information is the Hessian of the log-partition function. What changes at scale is only that z is not a free parameter per observation. It is a complicated, shared function of the whole context, computed by a network.",
+      "book_section": "s-the-softmax-layer-as-an-exponential-family"
+    },
+    {
+      "id": "bradley-terry",
+      "title": "Preference votes follow Bradley-Terry",
+      "start": 121.4,
+      "end": 159.2,
+      "slide": "slides/05-bradley-terry.webp",
+      "notes": "Preference learning starts from people voting on which of two responses they prefer. RLHF's reward model, and DPO after it, both start from the Bradley-Terry model of paired comparison. Each response has a scalar strength r, and the chance that the first is preferred is the logistic function of the difference in strengths. Equal strengths give a coin flip. A difference of 1 gives about 0.73. Fitting the strengths by maximum likelihood on observed votes is a logistic regression on the pair difference, the generalised linear model of chapter 23.",
+      "book_section": "s-preference-learning-as-bradley-terry"
+    },
+    {
+      "id": "dpo",
+      "title": "DPO refits the same likelihood through the policy",
+      "start": 159.2,
+      "end": 197.967,
+      "slide": "slides/06-dpo.webp",
+      "notes": "Direct preference optimisation reparameterises the strength through the policy. The strength of a response is β times the log-ratio of the policy to a fixed reference policy, plus any function c of the prompt alone. Substitute into the Bradley-Terry difference, for two responses to the same prompt. The prompt-level term appears once with each sign, so it cancels, whatever its value. What is left is expressed entirely through the policy and the fixed reference. So no separate reward network is ever fitted, yet this is still maximum likelihood for the same Bradley-Terry model.",
+      "book_section": "s-preference-learning-as-bradley-terry"
+    },
+    {
+      "id": "baseline",
+      "title": "A baseline is a control variate",
+      "start": 197.967,
+      "end": 244.1,
+      "slide": "slides/07-baseline.webp",
+      "notes": "A policy-gradient estimator multiplies each sampled reward, minus a baseline b, by the score of that sample. Any baseline that does not depend on the sampled outputs leaves the expectation unchanged. The reason is the fact from the softmax slide: the score has mean zero, so the baseline term averages to zero. This is the control-variate identity of Monte Carlo. In this toy policy the rewards sit near 10, so without a baseline the estimates scatter widely. Subtract the expected reward, and the centre stays at the true gradient while the spread falls to a tenth. GRPO sets b to the mean reward of a sampled group, in place of a trained value function.",
+      "book_section": "s-variance-reduction-in-policy-gradient-estimators"
+    },
+    {
+      "id": "speculative",
+      "title": "Speculative decoding: propose, accept, repair",
+      "start": 244.1,
+      "end": 282.033,
+      "slide": "slides/08-speculative.webp",
+      "notes": "Speculative decoding speeds up generation from a large target model, p, using a cheap draft model, q. Draw a candidate token from the draft. Accept it with probability the smaller of 1 and p over q. So each token is accepted with mass equal to the smaller of p and q. That leaves a gap wherever the target wants more than the draft offered. On rejection, draw instead from the residual, proportional to the positive part of p minus q. Here the residual puts the missing 0.3 exactly where the gap is, and every bar is restored to p.",
+      "book_section": "s-speculative-decoding-as-an-exact-rejection-sampling-identity"
+    },
+    {
+      "id": "speculative-proof",
+      "title": "The repair makes it exact",
+      "start": 282.033,
+      "end": 321.867,
+      "slide": "slides/09-speculative-proof.webp",
+      "notes": "Here is why the output is exactly p. The chance of drawing x and accepting it is q times the acceptance probability, which is the smaller of p and q. The chance of a rejection is one minus the total accepted mass, which equals the total residual mass. Add the rejection branch, where the residual is drawn, and the residual's normaliser cancels. Term by term, the smaller of p and q plus the positive part of p minus q is p. It is classical rejection sampling, with the repair step restoring the target. Three thousand simulated draws land on the target probabilities.",
+      "book_section": "s-speculative-decoding-as-an-exact-rejection-sampling-identity"
+    },
+    {
+      "id": "conformal",
+      "title": "Conformal coverage needs only exchangeability",
+      "start": 321.867,
+      "end": 366.5,
+      "slide": "slides/10-conformal.webp",
+      "notes": "Conformal prediction gives a coverage guarantee with no assumption that the model is right. If the calibration and test data are exchangeable, the conformal set at level one minus α covers the truth with at least that probability, marginally. The proof is a rank argument. Sort the calibration scores. Under exchangeability, the test score is equally likely to land in any of the n plus 1 slots. Keep the first k slots, and coverage is k over n plus 1: here 18 over 20, which is 0.9. Applied to generation, the guarantee can set how many completions to sample, or how far to walk back a claim before it meets a factuality target.",
+      "book_section": "s-conformal-prediction-applied-to-generated-outputs"
+    },
+    {
+      "id": "watermark",
+      "title": "Detecting a watermark is a one-sided test",
+      "start": 366.5,
+      "end": 414.1,
+      "slide": "slides/11-watermark.webp",
+      "notes": "A watermarking scheme splits the vocabulary at each step into a pseudo-random green list, a fraction γ of the words. Under the null hypothesis that a text did not come from the watermarked sampler, the green count G in T tokens is treated as binomial with T trials and probability γ. Standardise the count. Take 200 tokens with γ equal to a quarter: the null centres on 50 green tokens, with standard deviation 6.12. A text with 80 green tokens gives z of about 4.9. The central limit theorem makes z approximately standard normal under the null, so the one-sided p-value is tiny: the one-sided test of a binomial proportion.",
+      "book_section": "s-watermark-detection-as-a-hypothesis-test"
+    },
+    {
+      "id": "grpo-bias",
+      "title": "GRPO’s baseline includes its own sample",
+      "start": 414.1,
+      "end": 457.9,
+      "slide": "slides/12-grpo-bias.webp",
+      "notes": "The baseline argument needs b independent of the sample it multiplies. GRPO's group mean includes the sample's own reward. Split the mean into that sample's share and the rest. The rest is independent and contributes nothing, but the own share shrinks the expected gradient to one minus 1 over G times the true gradient. With groups of 4, a simulation lands at three quarters of the truth, and the leave-one-out mean recovers it exactly. That bias only rescales the step. Reusing one group for several gradient steps is worse: the policy has moved, the samples are off-policy, and the derivation never accounts for that bias.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "one-strength",
+      "title": "One strength averages away disagreement",
+      "start": 457.9,
+      "end": 496.2,
+      "slide": "slides/13-one-strength.webp",
+      "notes": "The second condition that bites is Bradley-Terry's single global strength. The model gives each response one scalar, which assumes one shared preference ordering. Suppose 60 percent of annotators prefer A nine times in ten, and the other 40 percent prefer B nine times in ten. Pooled, A wins 58 percent of votes, and the fitted strength gap is about 0.32. That reads as a mild, shared preference for A. It is an internally consistent number, and a leaderboard will report it, but it averages away a real, structured disagreement instead of reporting it.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 496.2,
+      "end": 532.967,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. The softmax layer is a categorical exponential family, and its output probabilities are the gradient of the log-partition function. Preference learning fits the Bradley-Terry model, and DPO is the same likelihood with a different parameterisation. A baseline is a control variate, and speculative decoding is rejection sampling with a residual step that makes it exact. Conformal coverage and the watermark test carry over unchanged, but each estimator is only as good as the conditions it quietly assumes.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

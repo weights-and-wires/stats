@@ -1,0 +1,133 @@
+{
+  "slug": "23-generalised-linear-models",
+  "tier": "postgrad",
+  "title": "Generalised linear models",
+  "version": "871ad5bad771",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23-generalised-linear-models/postgrad/871ad5bad771/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 494.767,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Generalised linear models",
+      "start": 0.0,
+      "end": 6.933,
+      "slide": "slides/01-title.webp",
+      "notes": "Generalised linear models, as one family. What do you do when the response is a count, or a yes or no?"
+    },
+    {
+      "id": "one-family",
+      "title": "Two stories, one family",
+      "start": 6.933,
+      "end": 40.133,
+      "slide": "slides/02-one-family.webp",
+      "notes": "The undergraduate lecture told logistic and Poisson regression as two stories that happened to share a score equation. This lecture gives the reason they share it. Both belong to one exponential dispersion family, and every property proved for that family, the score, the concavity, the asymptotics, applies to every member at once. The unification also attaches a condition the informal story missed. A concave log-likelihood is not the same as a log-likelihood with a maximum.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "dispersion-family",
+      "title": "The exponential dispersion family",
+      "start": 40.133,
+      "end": 77.433,
+      "slide": "slides/03-dispersion-family.webp",
+      "notes": "A response belongs to an exponential dispersion family if its density has this form. Theta is the natural parameter, and phi is the dispersion parameter. Differentiate the identity that the density integrates to 1 once with respect to theta, and the mean is b prime of theta. Differentiate twice, and the variance is b double prime of theta, times a of phi. Write mu for the mean, invert to get theta as a function of mu, and define the variance function V of mu. Every generalised linear model inherits this mean-variance relationship from its family.",
+      "book_section": "s-the-exponential-dispersion-family"
+    },
+    {
+      "id": "members",
+      "title": "Three members, three variance functions",
+      "start": 77.433,
+      "end": 103.133,
+      "slide": "slides/04-members.webp",
+      "notes": "Three members cover the book so far. Bernoulli has variance function mu times 1 minus mu. Poisson has variance equal to the mean. The Gaussian has a flat variance function, with a of phi equal to σ², which is the constant-variance linear model as a special case. The canonical link is the inverse of b prime, which makes the linear predictor equal to the natural parameter.",
+      "book_section": "s-the-exponential-dispersion-family"
+    },
+    {
+      "id": "concavity",
+      "title": "Canonical links give a concave log-likelihood",
+      "start": 103.133,
+      "end": 147.9,
+      "slide": "slides/05-concavity.webp",
+      "notes": "Under the canonical link the log-likelihood is concave in beta. The one step that carries the proof is the Hessian. It is minus X transpose W X over a of phi, where W holds b double prime at each linear predictor. Each b double prime is a variance, so it is never negative, and the Hessian is negative semidefinite for any X. With full column rank and every weight positive, it is strictly negative definite. For the undergraduate example, the profile log-likelihood is a single smooth hill with its top at 0.908. Concavity says a stationary point, if one exists, is the global maximum. It says nothing about whether one exists.",
+      "book_section": "s-canonical-links-concavity-and-a-unique-maximum"
+    },
+    {
+      "id": "fisher-scoring",
+      "title": "Fisher scoring, Newton, and IRLS coincide",
+      "start": 147.9,
+      "end": 193.3,
+      "slide": "slides/06-fisher-scoring.webp",
+      "notes": "Fisher scoring is Newton's method with the observed information replaced by its expectation. Under a canonical link, the Hessian depends on beta only through the linear predictors, and not on the data y at all. So it already equals its own expectation, and Newton's method and Fisher scoring are the same algorithm, which is the reweighted least squares of the undergraduate lecture. For a non-canonical link, the Hessian picks up a term in y minus mu. Its expectation is zero, but it does not vanish observation by observation. Fit a probit model to the same four points, and the two methods take different paths to the same answer. Most software fits every generalised linear model by Fisher scoring.",
+      "book_section": "s-fisher-scoring-equals-iteratively-reweighted-least-squares"
+    },
+    {
+      "id": "three-tests",
+      "title": "Wald, score, and likelihood ratio",
+      "start": 193.3,
+      "end": 241.2,
+      "slide": "slides/07-three-tests.webp",
+      "notes": "As information accumulates, beta hat is approximately normal around beta, with covariance the inverse information. Three tests follow from that one limit, each using the likelihood differently. The Wald test needs only the unrestricted fit: how far beta hat sits from the null value, scaled by the information. The score test needs no fit under the alternative at all: only the slope of the log-likelihood at the null. The likelihood ratio test compares the two heights directly. All three tend to chi-square under the null hypothesis. In the four-point example they give 0.70, 0.80, and 0.85: close, but not equal, as expected in a tiny sample.",
+      "book_section": "s-asymptotic-inference-wald-score-and-likelihood-ratio"
+    },
+    {
+      "id": "deviance-lr",
+      "title": "The deviance difference is the likelihood ratio",
+      "start": 241.2,
+      "end": 283.167,
+      "slide": "slides/08-deviance-lr.webp",
+      "notes": "The likelihood ratio links straight back to the deviance. Each deviance is measured from the same saturated model, so the saturated term cancels in a difference. The drop in deviance between two nested models is exactly twice the gain in log-likelihood: the likelihood ratio statistic. Compared with chi-square on the difference in parameter counts, it is the analysis-of-deviance test. The limit needs the smaller model nested in the larger, both fitted by maximum likelihood, and a fixed number of parameters as n grows. For the four points, adding the slope drops the deviance by 0.85, well short of 3.84.",
+      "book_section": "s-asymptotic-inference-wald-score-and-likelihood-ratio"
+    },
+    {
+      "id": "separation",
+      "title": "Separation: concave, with no maximum",
+      "start": 283.167,
+      "end": 323.433,
+      "slide": "slides/09-separation.webp",
+      "notes": "In logistic regression, complete separation means some direction puts every success on one side of a hyperplane and every failure on the other. Take the four points with outcomes 0, 0, 1, 1. The point x equals 0.5 sorts them perfectly. Walk along the separating direction. Every step pushes each fitted probability closer to its observed outcome, so the log-likelihood keeps rising towards 0. It is still concave, exactly as the theorem says. But it never reaches its supremum, so no finite maximiser exists. Existence fails even though uniqueness would hold.",
+      "book_section": "s-separation-and-firth-s-correction"
+    },
+    {
+      "id": "firth",
+      "title": "Firth's correction restores a maximum",
+      "start": 323.433,
+      "end": 356.367,
+      "slide": "slides/10-firth.webp",
+      "notes": "Firth's correction repairs this. It adds to the score half the gradient of the log determinant of the Fisher information. That is the same as maximising the likelihood times a Jeffreys prior. Along the separating direction, the plain log-likelihood climbs forever, but the penalty falls away faster. The penalised curve has a peak, at a slope of 1.31. A finite maximiser now always exists, at the cost of a small bias towards zero when separation was never a problem.",
+      "book_section": "s-separation-and-firth-s-correction"
+    },
+    {
+      "id": "quasi-likelihood",
+      "title": "Quasi-likelihood and estimating equations",
+      "start": 356.367,
+      "end": 408.0,
+      "slide": "slides/11-quasi-likelihood.webp",
+      "notes": "Quasi-likelihood drops the full distribution and keeps only two moments: a mean, and a variance phi times V of mu. Estimate beta by solving this equation. It is the score a full likelihood would have given, and under the canonical link it reduces to X transpose, times y minus mu. Phi cancels from it, so phi need not be known. It only rescales the standard errors. Here the counts have three times the Poisson variance. The plain Poisson standard error is far too small, and its intervals cover only 75 percent of the time. The quasi standard error matches the truth. Generalised estimating equations go further, with a working correlation inside clusters. The estimate stays consistent even when that correlation is wrong, provided the mean model is right.",
+      "book_section": "s-quasi-likelihood-and-generalised-estimating-equations"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 408.0,
+      "end": 453.467,
+      "slide": "slides/12-conditions.webp",
+      "notes": "Four conditions bite. Concavity guarantees uniqueness, not existence. A fit that fails under separation is telling you about the data, not about a bug. The equivalence of Fisher scoring and Newton's method needs the canonical link. For a probit model, the algorithm a package chooses is a modelling decision worth knowing. The chi-square limits need the number of parameters fixed while n grows. Let p grow with n, and the approximation breaks, sometimes badly, well before p approaches n. And quasi-likelihood buys robustness to the variance, not to the mean. A wrong link or an omitted predictor biases beta hat exactly as it would under full maximum likelihood.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 453.467,
+      "end": 494.767,
+      "slide": "slides/13-where-next.webp",
+      "notes": "Here is what to keep. Every generalised linear model is a member of one exponential dispersion family, and inherits its mean-variance relationship from it. Under the canonical link the log-likelihood is concave, and Fisher scoring, Newton's method, and reweighted least squares are one algorithm. Wald, score, and likelihood ratio tests share one chi-square limit, and the deviance difference is the likelihood ratio. And concavity gives uniqueness, never existence: separation breaks existence, and Firth's penalty restores it. The next chapter asks what to do when you would rather not name a distribution at all.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

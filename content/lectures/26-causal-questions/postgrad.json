@@ -1,0 +1,133 @@
+{
+  "slug": "26-causal-questions",
+  "tier": "postgrad",
+  "title": "Causal questions",
+  "version": "1215fe7f2c54",
+  "base_url": "https://stats-media.ifkash.dev/lectures/26-causal-questions/postgrad/1215fe7f2c54/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 490.367,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Causal questions",
+      "start": 0.0,
+      "end": 6.467,
+      "slide": "slides/01-title.webp",
+      "notes": "Causal questions, as graphs. When does a fitted relationship tell you what would happen if you intervened?"
+    },
+    {
+      "id": "scm",
+      "title": "Structural causal models",
+      "start": 6.467,
+      "end": 36.5,
+      "slide": "slides/02-scm.webp",
+      "notes": "A structural causal model assigns each endogenous variable as a function of its direct causes, its parents, and its own exogenous noise. Here is a small one. Z depends only on its noise. X depends on Z. And Y depends on both X and Z. Read as a system, the equations induce a directed graph, with an edge from every argument of each function into the variable it defines. Assume that graph has no cycles.",
+      "book_section": "s-structural-causal-models-and-the-do-operator"
+    },
+    {
+      "id": "do-operator",
+      "title": "Seeing is not doing",
+      "start": 36.5,
+      "end": 82.033,
+      "slide": "slides/03-do-operator.webp",
+      "notes": "An intervention, written do of X equals x, replaces the structural equation for X with the constant x, and leaves every other equation alone. That is not the same as conditioning. Conditioning restricts attention to the units where X happened to equal x. Intervening sets X to x for everyone, and severs the arrow from Z. Give the model numbers. Among units seen with X equal to 1, Y is 1 with probability 0.72, against 0.28 when X is 0: a gap of 0.44. But setting X by intervention moves the probability only from 0.4 to 0.6. Part of the observed gap came through Z.",
+      "book_section": "s-structural-causal-models-and-the-do-operator"
+    },
+    {
+      "id": "d-separation",
+      "title": "Chains, forks, and colliders",
+      "start": 82.033,
+      "end": 114.333,
+      "slide": "slides/04-d-separation.webp",
+      "notes": "d-separation reads conditional independence off the graph, one path at a time. A path through a chain or a fork is open, and carries association. A path through a collider, where two arrowheads meet, is blocked. Now condition on the middle node. The chain and the fork are blocked. The collider, or any descendant of it, opens. Two variables are d-separated given a set when every path between them is blocked, and that holds exactly when the model implies they are conditionally independent.",
+      "book_section": "s-d-separation-backdoor-and-frontdoor"
+    },
+    {
+      "id": "backdoor",
+      "title": "The backdoor criterion",
+      "start": 114.333,
+      "end": 156.933,
+      "slide": "slides/05-backdoor.webp",
+      "notes": "The backdoor criterion turns the graph into an adjustment rule. A set Z is valid when no member of it descends from X, and it blocks every path between X and Y that starts with an arrow into X. Then the interventional distribution is the observed conditional, averaged over the distribution of Z. In the model from the last slide, Z blocks the one backdoor path. Weighting the two strata equally gives 0.6 under treatment and 0.4 without it, exactly the interventional answer. In potential-outcomes language, this is ignorability given Z, and the formula is the stratified estimator from the undergraduate tier.",
+      "book_section": "s-d-separation-backdoor-and-frontdoor"
+    },
+    {
+      "id": "frontdoor",
+      "title": "The frontdoor criterion",
+      "start": 156.933,
+      "end": 205.8,
+      "slide": "slides/06-frontdoor.webp",
+      "notes": "When the confounder itself is unmeasured, backdoor adjustment has nothing to condition on. The frontdoor criterion routes around it through a mediator. The classic picture: smoking, tar deposits, and cancer, with an unmeasured genotype confounding smoking and cancer. Tar must carry every directed path from smoking to cancer, with no open backdoor path from smoking to tar, and smoking blocking every backdoor path from tar to cancer. Then the effect of smoking on tar, and the effect of tar on cancer given smoking, chain together. In a binary version of this model, the naive difference is 0.52. The frontdoor formula gives 0.28, exactly the interventional effect, without ever seeing the genotype.",
+      "book_section": "s-d-separation-backdoor-and-frontdoor"
+    },
+    {
+      "id": "instrument",
+      "title": "An instrument, and its four conditions",
+      "start": 205.8,
+      "end": 241.333,
+      "slide": "slides/07-instrument.webp",
+      "notes": "When no adjustment set exists and no mediator qualifies, an instrument offers another route. Z is a valid instrument for the effect of T on Y under four conditions. Relevance: Z is associated with treatment. Exclusion: Z affects the outcome only through treatment, with no direct path. Independence: Z is as good as randomly assigned, independent of the potential outcomes and potential treatments. And monotonicity: no unit is a defier, taking the opposite of what the instrument pushes it towards.",
+      "book_section": "s-instrumental-variables-and-the-local-average-treatment-effect"
+    },
+    {
+      "id": "late",
+      "title": "The Wald ratio estimates the compliers' effect",
+      "start": 241.333,
+      "end": 289.533,
+      "slide": "slides/08-late.webp",
+      "notes": "Classify units by how their treatment responds to the instrument. Compliers take treatment exactly when the instrument pushes them to. Always-takers and never-takers ignore it. Here half the population are compliers, with an effect of 2, and the others have effects of 5 and 1. Imbens and Angrist showed that the Wald ratio, the covariance of Y with Z over the covariance of T with Z, identifies the average effect among compliers alone. Here it is 1 over a half, which is 2. That is the compliers' effect, not the population average of 2.3, and nowhere near the naive gap of 6.75. It is local, because always-takers and never-takers give Z no variation in T to explain.",
+      "book_section": "s-instrumental-variables-and-the-local-average-treatment-effect"
+    },
+    {
+      "id": "did",
+      "title": "Difference-in-differences",
+      "start": 289.533,
+      "end": 333.4,
+      "slide": "slides/09-did.webp",
+      "notes": "Two designs substitute a natural source of as-good-as-random variation. Difference-in-differences compares a treated group and a control group, before and after treatment begins. In this illustration the control group moves from 20 to 22. The treated group moves from 24 to 29. If the treated group would have moved in parallel with the control, it would have reached 26, and the effect on the treated is 5 minus 2, which is 3. Parallel trends is the identifying assumption. Card and Krueger's comparison of fast-food employment in New Jersey, which raised its minimum wage, and Pennsylvania, which did not, is the standard example.",
+      "book_section": "s-quasi-experimental-designs"
+    },
+    {
+      "id": "rd",
+      "title": "Regression discontinuity",
+      "start": 333.4,
+      "end": 372.167,
+      "slide": "slides/10-rd.webp",
+      "notes": "Regression discontinuity exploits treatment assigned by a cutoff. Units whose running variable R crosses c are treated, and units below the cutoff are not. The sharp design identifies the effect exactly at the cutoff, as the jump between the two one-sided limits of the regression of Y on R. In this simulation the true jump is 1.2, and straight lines fitted within half a unit of the cutoff estimate 1.29. It is valid when both potential-outcome regressions are continuous at c: nothing else about the units changes discontinuously there.",
+      "book_section": "s-quasi-experimental-designs"
+    },
+    {
+      "id": "two-languages",
+      "title": "Two languages, one object",
+      "start": 372.167,
+      "end": 412.533,
+      "slide": "slides/11-two-languages.webp",
+      "notes": "The two notations meet in a few places. Consistency, Y equals Y of T, and the do-operator setting X for everyone, express the same commitment: an intervention has a well-defined outcome. Ignorability given X and the backdoor criterion are the same claim in two notations. Positivity has no counterpart in the graph, which records which variables may affect which, but not whether every stratum holds treated and untreated units. The graphical formulas need it anyway. And the frontdoor criterion has no standard potential-outcomes formulation: it is a genuinely graphical idea.",
+      "book_section": "s-two-languages-one-object"
+    },
+    {
+      "id": "where-bite",
+      "title": "Where the conditions bite",
+      "start": 412.533,
+      "end": 453.967,
+      "slide": "slides/12-where-bite.webp",
+      "notes": "Each strategy has a place where it breaks. The backdoor criterion is only as good as the graph: an unmeasured common cause that nobody drew makes an effect look identifiable when it is not. Monotonicity is a substantive claim. If defiers exist, the Wald ratio need not describe any well-defined subpopulation. Parallel trends concerns a counterfactual that is never observed, and Goodman-Bacon showed that the usual two-way fixed effects regression is biased when effects change over time, even if parallel trends holds. And regression discontinuity fails when units can steer which side of the cutoff they land on.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 453.967,
+      "end": 490.367,
+      "slide": "slides/13-where-next.webp",
+      "notes": "Here is what to keep. Intervening replaces a variable's structural equation, which is a different operation from conditioning on it. The backdoor criterion says which variables to adjust for, and gives the adjustment formula. When a confounder is unmeasured, the frontdoor criterion, an instrument, a difference in differences, or a discontinuity can still identify an effect, each under its own assumption. And every one of these criteria is only as good as the graph you drew. The next chapter drops the assumption that your observations are interchangeable.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

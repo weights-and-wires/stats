@@ -1,0 +1,142 @@
+{
+  "slug": "26-causal-questions",
+  "tier": "undergrad",
+  "title": "Causal questions",
+  "version": "c8b5baea7c72",
+  "base_url": "https://stats-media.ifkash.dev/lectures/26-causal-questions/undergrad/c8b5baea7c72/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 518.5,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Causal questions",
+      "start": 0.0,
+      "end": 7.167,
+      "slide": "slides/01-title.webp",
+      "notes": "Causal questions, with potential outcomes. When does a fitted relationship tell you what would happen if you intervened?"
+    },
+    {
+      "id": "two-outcomes",
+      "title": "Two potential outcomes per unit",
+      "start": 7.167,
+      "end": 42.2,
+      "slide": "slides/02-two-outcomes.webp",
+      "notes": "Fix a unit, such as a patient, and a treatment that is either given or not. Attach to the unit two potential outcomes: Y of 1, the outcome it would show under treatment, and Y of 0, the outcome without it. Both exist as quantities before anyone decides which treatment the unit gets. Their difference is the individual treatment effect. In this made-up table of six patients, the effects are 2, 0, 3, minus 1, 4, and 1, and their average is 1.5. But this table is a view nobody ever gets.",
+      "book_section": "s-potential-outcomes-and-the-fundamental-problem"
+    },
+    {
+      "id": "one-observed",
+      "title": "You only ever see one of them",
+      "start": 42.2,
+      "end": 86.733,
+      "slide": "slides/03-one-observed.webp",
+      "notes": "In real data each unit receives one treatment, T, and you record one outcome. Write the observed outcome as T times Y of 1 plus one minus T times Y of 0. A treated unit shows its Y of 1, and an untreated unit shows its Y of 0, and nothing else. That is called consistency. It rules out hidden versions of the treatment, and it rules out one unit's outcome depending on another's treatment: together, the stable unit treatment value assumption. So for every unit, one potential outcome is missing, and so is its individual effect. That is the fundamental problem of causal inference. What you can still learn is a population average.",
+      "book_section": "s-potential-outcomes-and-the-fundamental-problem"
+    },
+    {
+      "id": "randomisation",
+      "title": "What randomisation buys you",
+      "start": 86.733,
+      "end": 129.6,
+      "slide": "slides/04-randomisation.webp",
+      "notes": "The average treatment effect, τ, is the expected Y of 1 minus the expected Y of 0. The natural estimate is the difference in group means, and the question is when it equals τ. By consistency, the treated group's mean outcome is the mean of Y of 1 among the treated. If treatment is assigned independently of the potential outcomes, conditioning on T changes nothing, so that is the mean of Y of 1 over everyone. The same two steps give the control group's mean as the mean of Y of 0. Subtract, and the difference in means is τ. Independence is the only ingredient beyond consistency, and a coin flip supplies it.",
+      "book_section": "s-the-average-treatment-effect-and-what-randomisation-buys-you"
+    },
+    {
+      "id": "randomised-sim",
+      "title": "A coin flip recovers τ; self-selection does not",
+      "start": 129.6,
+      "end": 160.733,
+      "slide": "slides/05-randomised-sim.webp",
+      "notes": "Here is the identity at work in a simulation. Two thousand patients, each with both potential outcomes. Sicker patients do worse either way, and the drug adds about 2 points. Assign treatment by coin flip, take the difference in means, and repeat two thousand times. The estimates pile up around τ. Then let healthier patients be treated more often, the way a cautious doctor might choose. The estimates pile up around 4: twice the true effect, however many times you repeat it.",
+      "book_section": "s-the-average-treatment-effect-and-what-randomisation-buys-you"
+    },
+    {
+      "id": "bias-split",
+      "title": "Splitting the naive comparison",
+      "start": 160.733,
+      "end": 202.367,
+      "slide": "slides/06-bias-split.webp",
+      "notes": "Confounding is dependence between the treatment and the potential outcomes. To see what it does, add and subtract the treated group's mean of Y of 0, an outcome nobody observed. The first piece is a genuine causal quantity: the average effect among the treated. The second piece is selection bias. It compares what the treated would have shown without treatment with what the controls actually showed. In the simulation, the naive 4.03 is an effect on the treated of 1.99, plus a bias of 2.04. The bias is zero exactly when assignment does not sort units by their untreated outcome.",
+      "book_section": "s-confounding-ignorability-and-the-propensity-score"
+    },
+    {
+      "id": "ignorability",
+      "title": "Ignorability given X, and the propensity score",
+      "start": 202.367,
+      "end": 245.5,
+      "slide": "slides/07-ignorability.webp",
+      "notes": "Full independence is often too strong, once you have covariates X that plausibly drove both treatment and outcome. The weaker, usable assumption is ignorability: given X, the potential outcomes are independent of treatment. Within each value of X, treatment behaves as if it were randomly assigned, so you compare there, and average over X to recover τ. The propensity score, e of X, is the chance of treatment given what you observed about the unit. Rosenbaum and Rubin showed that if ignorability holds given X, it holds given the propensity score alone, which matters once X has too many dimensions to stratify on directly.",
+      "book_section": "s-confounding-ignorability-and-the-propensity-score"
+    },
+    {
+      "id": "regression",
+      "title": "Stratification and regression adjustment",
+      "start": 245.5,
+      "end": 286.9,
+      "slide": "slides/08-regression.webp",
+      "notes": "Two ways to use ignorability. Stratification splits the data by X, estimates the effect within each group, and combines them, weighting each group by its share of the population. Regression adjustment fits Y on T and X together, and reads the coefficient on T as the effect. Here, units with high X are both more likely to be treated and higher on Y anyway. The raw difference in means is about 4.2. The fitted lines for the two groups are parallel, and the gap between them, β hat 1, is about 2.0, close to the true effect of 2. That needs ignorability and a correctly specified model.",
+      "book_section": "s-adjustment-stratification-regression-and-colliders"
+    },
+    {
+      "id": "collider",
+      "title": "Adjusting for a collider adds bias",
+      "start": 286.9,
+      "end": 326.633,
+      "slide": "slides/09-collider.webp",
+      "notes": "Adjustment removes bias only when you adjust for the right variable. A collider is a variable caused by two others in your system. Think of a symptom that is partly a side effect of the drug, and partly a sign of how severe the disease is. Here the drug and the severity are independent: their correlation is about zero. Now condition on the collider, keeping only the units where the symptom is high. Among those, the two causes are strongly negatively correlated. If the symptom is high and the drug did not cause it, the disease must be severe. Adjusting for a collider manufactures bias where there was none.",
+      "book_section": "s-adjustment-stratification-regression-and-colliders"
+    },
+    {
+      "id": "blocking",
+      "title": "Blocking and factorial designs",
+      "start": 326.633,
+      "end": 361.067,
+      "slide": "slides/10-blocking.webp",
+      "notes": "When you can randomise, you can do better than one coin flip across the whole sample. Blocking groups units that resemble each other on a variable expected to affect the outcome, such as age. Then it randomises separately within each block. Comparisons happen within a block, where units were already alike, so between-block variation drops out of the estimate. A factorial design varies two or more treatments at once. Every unit gets one combination, and one dataset estimates each treatment's main effect and their interaction.",
+      "book_section": "s-blocking-and-factorial-designs"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 361.067,
+      "end": 403.167,
+      "slide": "slides/11-assumptions.webp",
+      "notes": "Four assumptions carried all of this. First, consistency and no interference. A vaccine trial where vaccinated people protect unvaccinated ones breaks it, because one unit's outcome depends on another's treatment. Second, ignorability. It cannot be tested from the data, because it is a statement about an outcome you never observe, and an unmeasured confounder breaks it silently. Third, positivity: every value of X must have some chance of each treatment. A stratum that is always treated has no comparable untreated unit, and no formula can invent one. Fourth, regression adjustment inherits every assumption about the model's shape.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "bootcamp-naive",
+      "title": "A bootcamp: the naive gap is 15.6",
+      "start": 403.167,
+      "end": 449.367,
+      "slide": "slides/12-bootcamp-naive.webp",
+      "notes": "A worked example. A coding bootcamp wants its effect on graduates' starting salaries. Enrolment is not random: applicants with prior programming experience are more likely to enrol, and likely to earn more regardless. Among applicants with no experience, 40 enrolled and earned 52 thousand on average, against 48 for the 160 who did not. Among those with some experience, 160 enrolled at 70, against 62 for the 40 who did not. The naive comparison pools everyone. The enrolled average 66.4, the rest 50.8, a gap of 15.6. That number mixes the bootcamp's effect with the confounder's.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "bootcamp-adjusted",
+      "title": "Stratified, the effect is 6",
+      "start": 449.367,
+      "end": 485.2,
+      "slide": "slides/13-bootcamp-adjusted.webp",
+      "notes": "Stratified adjustment compares like with like. Within the no-experience group the bootcamp adds 4 thousand. Within the experienced group it adds 8. Combine them with the population's own weights. Two hundred applicants have no experience and two hundred have some, so each stratum gets a half. Half of 4 plus half of 8 is 6. The adjusted estimate of 6 is well under half the naive 15.6. Prior experience explains most of the raw gap, and the bootcamp's own contribution is the smaller number that survives stratification.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 485.2,
+      "end": 518.5,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Every unit carries two potential outcomes, and you only ever see one. When treatment is independent of the potential outcomes, the difference in group means is the average treatment effect. When it is not, the difference is the effect on the treated plus a selection bias. Ignorability given covariates lets you stratify or regress the bias away, but adjusting for a collider adds bias instead. The next chapter drops a different assumption: that your observations are interchangeable.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

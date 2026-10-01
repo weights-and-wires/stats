@@ -1,0 +1,124 @@
+{
+  "slug": "23-generalised-linear-models",
+  "tier": "school",
+  "title": "Generalised linear models",
+  "version": "f15cd4478e53",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23-generalised-linear-models/school/f15cd4478e53/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 309.2,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Generalised linear models",
+      "start": 0.0,
+      "end": 5.867,
+      "slide": "slides/01-title.webp",
+      "notes": "Generalised linear models. What do you do when the response is a count, or a yes or no?"
+    },
+    {
+      "id": "straight-line-fails",
+      "title": "A straight line is the wrong shape",
+      "start": 5.867,
+      "end": 28.8,
+      "slide": "slides/02-straight-line-fails.webp",
+      "notes": "Predict whether a student passes from the hours they studied. The answer is yes or no, so the points sit in two rows: fail at 0, pass at 1. Fit an ordinary straight line, and it keeps rising. Push it far enough and it predicts a chance above 1. What you want is an S-shaped curve that hugs 0, hugs 1, and rises in between.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "odds",
+      "title": "First change of scale: odds",
+      "start": 28.8,
+      "end": 58.033,
+      "slide": "slides/03-odds.webp",
+      "notes": "Getting that curve takes two changes of scale. The first is odds. If 80 out of 100 students pass, the probability is 0.8. The odds state the same fact as 80 pass for every 20 who fail, or 4 to 1. A probability of 0.5 gives odds of 1 to 1, and anything above 0.5 gives odds above 1. Odds run from 0 up to infinity, but they still cannot go below 0.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "log-odds",
+      "title": "Second change of scale: log-odds",
+      "start": 58.033,
+      "end": 84.367,
+      "slide": "slides/04-log-odds.webp",
+      "notes": "The second change is the logarithm of the odds. The log-odds of a 50-50 chance is 0. A probability of 0.8 and a probability of 0.2 sit the same distance either side of 0. As the probability approaches 1 or 0, the log-odds runs towards plus or minus infinity. So a straight line finally makes sense as a model for the log-odds.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "logistic-model",
+      "title": "A straight line on the log-odds scale",
+      "start": 84.367,
+      "end": 108.033,
+      "slide": "slides/05-logistic-model.webp",
+      "notes": "A logistic regression is a straight line fitted to the log-odds. On the log-odds scale it rises steadily with hours studied. To get back to a probability, exponentiate, then turn the odds into a probability. Follow one student along the line. As the log-odds climbs, the probability traces the S-shaped curve, flattening near 0 and near 1.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "odds-multiplier",
+      "title": "One more hour multiplies the odds",
+      "start": 108.033,
+      "end": 136.967,
+      "slide": "slides/06-odds-multiplier.webp",
+      "notes": "Take the pilot model: log-odds equals minus 3 plus a half times hours. Each extra hour adds 0.5 to the log-odds, and multiplies the odds by e to the 0.5, about 1.65. That is a 65 percent rise in the odds, the same at every level of study. The probability does not move by a fixed amount: 12 points from 6 to 7 hours, but only 6 from 9 to 10.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "counts",
+      "title": "Beyond yes or no: counts",
+      "start": 136.967,
+      "end": 154.3,
+      "slide": "slides/07-counts.webp",
+      "notes": "The same idea reaches counts. A shop that predicts complaints in a day faces a count. A count cannot be negative. And it tends to spread out more when its average is higher. Counts get Poisson regression. It fits a straight line to the log of the average count.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "formulas",
+      "title": "The formulas you need",
+      "start": 154.3,
+      "end": 182.6,
+      "slide": "slides/08-formulas.webp",
+      "notes": "Here are the formulas in one place. The odds are p over 1 minus p. The log-odds, also called the logit, is the natural log of the odds. The logistic regression model sets the log-odds equal to b nought plus b1 times x. Solved for p, that gives the S-shaped curve: 1 over 1 plus e to the minus b nought plus b1 x. And one extra unit of x multiplies the odds by e to the b1.",
+      "book_section": "s-the-formulas-you-need"
+    },
+    {
+      "id": "worked-fifty-percent",
+      "title": "Worked example: a 50% pass rate",
+      "start": 182.6,
+      "end": 213.367,
+      "slide": "slides/09-worked-fifty-percent.webp",
+      "notes": "A pilot study fits the model: log-odds equals minus 3 plus 0.5 times hours studied per week. A separate group of students who study 6 hours a week has an observed pass rate of exactly 50 percent. A probability of 0.5 means odds of 0.5 over 0.5, which is 1. The log of 1 is 0. And the fitted model at 6 hours gives minus 3 plus 3, which is also 0.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-ten-hours",
+      "title": "Worked example: ten hours a week",
+      "start": 213.367,
+      "end": 248.533,
+      "slide": "slides/10-worked-ten-hours.webp",
+      "notes": "What does the model predict for a student who studies 10 hours a week? Step one: compute the log-odds. Minus 3 plus 5 is 2. Step two: exponentiate to get the odds. e squared is about 7.39. Step three: turn the odds into a probability. 7.39 over 8.39 is about 0.88. So this student has roughly an 88 percent chance of passing, against 50 percent at 6 hours. Four extra hours multiplied the odds by e squared, about 7.4.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "mistakes",
+      "title": "Common mistakes",
+      "start": 248.533,
+      "end": 282.267,
+      "slide": "slides/11-mistakes.webp",
+      "notes": "The slope is a multiplier on the odds, not an addition to the probability. Odds of 4 to 1 mean a probability of 0.8. A probability of 4 is not a probability at all. A straight line for the probability itself can still predict values above 1 or below 0. Two extra hours multiply the odds by e to the b1 twice, which is e to the 2 b1, not twice e to the b1. And log-odds is built for a yes or no. A count needs the log link of Poisson regression.",
+      "book_section": "s-common-mistakes"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 282.267,
+      "end": 309.2,
+      "slide": "slides/12-where-next.webp",
+      "notes": "Here is what to keep. Odds are p over 1 minus p, and log-odds can be any real number. Logistic regression fits a straight line to the log-odds, and that line bends into an S-curve for the probability. One more unit of x multiplies the odds by e to the b1. Counts use Poisson regression: a line for the log of the average count. Next: what to do when you would rather not name a distribution at all.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

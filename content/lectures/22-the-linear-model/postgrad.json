@@ -1,0 +1,142 @@
+{
+  "slug": "22-the-linear-model",
+  "tier": "postgrad",
+  "title": "The linear model",
+  "version": "fe6b297e7f51",
+  "base_url": "https://stats-media.ifkash.dev/lectures/22-the-linear-model/postgrad/fe6b297e7f51/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 571.833,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "The linear model",
+      "start": 0.0,
+      "end": 6.733,
+      "slide": "slides/01-title.webp",
+      "notes": "The linear model, as geometry. How do you fit and test a relationship with many inputs at once?"
+    },
+    {
+      "id": "three-questions",
+      "title": "Three questions, one idea",
+      "start": 6.733,
+      "end": 35.467,
+      "slide": "slides/02-three-questions.webp",
+      "notes": "The undergraduate lecture fitted y equals X beta plus epsilon and stated the mean and variance of the estimator. It left three questions open. Why is beta hat normally distributed? Why do the t and F statistics have exact distributions at every sample size? And what happens when the columns of X are not linearly independent? One geometric idea answers all three: least squares is a projection.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "projection",
+      "title": "Least squares as projection",
+      "start": 35.467,
+      "end": 68.967,
+      "slide": "slides/03-projection.webp",
+      "notes": "Think of the data vector y as a point in n-dimensional space. As beta ranges over all of p-dimensional space, X beta ranges over exactly the column space of X, a subspace of dimension p. So minimising the distance from y to X beta means finding the point of that subspace closest to y. That point is the fitted vector, y hat. The residual runs from y hat up to y, and it meets the subspace at a right angle. The fitted values and the residuals are orthogonal.",
+      "book_section": "s-least-squares-as-projection"
+    },
+    {
+      "id": "hat-matrix",
+      "title": "The hat matrix is an orthogonal projection",
+      "start": 68.967,
+      "end": 111.167,
+      "slide": "slides/04-hat-matrix.webp",
+      "notes": "The fitted vector is H times y, where H is X, times X transpose X inverse, times X transpose: the hat matrix. H is symmetric, and H squared is H. That pair of facts is exactly what makes it an orthogonal projection: applying it twice does nothing new. The residuals come from I minus H, which is also symmetric and idempotent, and H times I minus H is zero. The trace of H equals the rank of X, which is p. So p degrees of freedom used up in fitting is a literal count of dimensions. For the fertiliser design, the trace is 3, and every plant has leverage one quarter.",
+      "book_section": "s-least-squares-as-projection"
+    },
+    {
+      "id": "distribution",
+      "title": "Normal coefficients, chi-square residuals",
+      "start": 111.167,
+      "end": 154.833,
+      "slide": "slides/05-distribution.webp",
+      "notes": "Now add normal errors, so y is normal with mean X beta and variance σ² times the identity. Beta hat is a linear function of y, so it is normal, with mean beta and variance σ² times X transpose X inverse. For the residual sum of squares, I minus H kills X beta, leaving a quadratic form in the errors alone. I minus H is idempotent with rank n minus p, and a standard result on normal quadratic forms makes RSS over σ² chi-square with n minus p degrees of freedom. Simulate the fertiliser design twenty thousand times: the histogram sits on chi-square with 9.",
+      "book_section": "s-distribution-theory-cochran-s-theorem"
+    },
+    {
+      "id": "cochran",
+      "title": "Cochran's theorem",
+      "start": 154.833,
+      "end": 206.133,
+      "slide": "slides/06-cochran.webp",
+      "notes": "Cochran's theorem supplies those chi-square laws. Split the identity into symmetric idempotent pieces that multiply to zero in pairs. For a standard normal vector z, the quadratic forms are then independent chi-squares, each with the rank of its piece as degrees of freedom. The one step that carries the proof: complementary projections are diagonalised by the same orthonormal basis. Rotate z into that basis, and it is still standard normal. The quadratic form for H is a sum of squares over the first p coordinates, and the form for I minus H is a sum over the other n minus p. Disjoint blocks of independent coordinates are independent. With H and I minus H, this gives RSS over σ² as chi-square with n minus p.",
+      "book_section": "s-distribution-theory-cochran-s-theorem"
+    },
+    {
+      "id": "independence",
+      "title": "Why the estimate and the residuals are independent",
+      "start": 206.133,
+      "end": 249.967,
+      "slide": "slides/07-independence.webp",
+      "notes": "The independence of beta hat and the residual sum of squares comes from the same orthogonal split. H y and I minus H y are jointly normal, with cross-covariance σ² times H times I minus H, which is zero. Jointly normal and uncorrelated means independent. Beta hat is a function of the first piece only. The residual sum of squares is a function of the second only. Plot six hundred simulated fits: the spread of the residual sum of squares does not depend on the estimate at all. That independence is what lets an estimate of σ² sit in the denominator of t and F with an exact distribution.",
+      "book_section": "s-distribution-theory-cochran-s-theorem"
+    },
+    {
+      "id": "general-hypothesis",
+      "title": "The general linear hypothesis",
+      "start": 249.967,
+      "end": 306.633,
+      "slide": "slides/08-general-hypothesis.webp",
+      "notes": "The general linear hypothesis, C beta equals d with q constraints, covers one coefficient, a block of coefficients, and equal ANOVA group effects in one statement. Its F statistic measures how far C beta hat sits from d, scaled by its own covariance, against the residual noise. Geometrically, the constrained model's column space is a subspace of dimension p minus q, nested inside the column space of X. Project y onto both. The difference of the two residual sums of squares is the squared length of the segment between the two fits. That segment lives in a q-dimensional piece orthogonal to the residuals, so Cochran's theorem again makes the numerator and denominator exact and independent. For the fertilisers, the numerator is 62 over 2, and F is 23.25, the same as before.",
+      "book_section": "s-the-general-linear-hypothesis"
+    },
+    {
+      "id": "estimability",
+      "title": "Rank deficiency and estimability",
+      "start": 306.633,
+      "end": 354.367,
+      "slide": "slides/09-estimability.webp",
+      "notes": "Now let X lose rank. Parameterise the fertiliser ANOVA with an intercept and one indicator per group. The three indicators sum to the intercept column, so X has four columns but rank three, and X transpose X is singular. The normal equations have infinitely many solutions, and each generalised inverse picks one. Here are three, and they disagree about every individual parameter. Yet every one gives the same group means, 11.5 and 15, and the same difference, 3.5. A combination c transpose beta is estimable when c lies in the row space of X, and then every solution agrees. The fitted values never change, because H still projects onto the same column space.",
+      "book_section": "s-rank-deficiency-generalised-inverses-and-estimability"
+    },
+    {
+      "id": "gls",
+      "title": "Generalised least squares",
+      "start": 354.367,
+      "end": 400.567,
+      "slide": "slides/10-gls.webp",
+      "notes": "Suppose the errors have covariance σ² times a known positive-definite matrix V that is not the identity. Ordinary least squares stays unbiased, but it is no longer minimum variance. Multiply the model through by V to the minus one half, and the errors have covariance σ² times the identity again. Least squares on the transformed model is generalised least squares. The Aitken theorem extends Gauss-Markov: with V known, this is the best linear unbiased estimator, and it is ordinary least squares exactly when V is the identity. Here the error spread grows with x. Both slope estimates centre on the truth, and generalised least squares is far tighter.",
+      "book_section": "s-generalised-least-squares"
+    },
+    {
+      "id": "gauss-markov",
+      "title": "Gauss-Markov, proved",
+      "start": 400.567,
+      "end": 438.6,
+      "slide": "slides/11-gauss-markov.webp",
+      "notes": "Here is the proof of Gauss-Markov. Take any linear estimator A y. For it to be unbiased whatever beta is, A times X must be the identity. Write A as the least-squares matrix plus some D. Then the constraint forces D X to be zero. Its variance is σ² A A transpose. Expand, and the cross terms vanish because D X is zero, leaving the least-squares variance plus σ² D D transpose. D D transpose is positive semidefinite, for every D. That is the theorem, and no assumption about the shape of the error distribution entered anywhere.",
+      "book_section": "s-gauss-markov-proved-and-its-cost"
+    },
+    {
+      "id": "cost-of-linear",
+      "title": "What the word linear costs",
+      "start": 438.6,
+      "end": 487.233,
+      "slide": "slides/12-cost-of-linear.webp",
+      "notes": "The cost is in the word linear. Under normal errors, least squares is the maximum likelihood estimator and is efficient among all unbiased estimators, not only linear ones. Under heavy-tailed errors, the maximum likelihood estimator is typically nonlinear in y, and it can do much better. Take the simplest linear model, an intercept alone, with Laplace errors. Least squares gives the sample mean. The Laplace maximum likelihood estimator is the median, which is not linear in y. With twenty-five observations, the median's spread is visibly smaller. With normal errors of the same variance, the order reverses. Gauss-Markov is a real optimality result, restricted to a class, and the restriction is not free.",
+      "book_section": "s-gauss-markov-proved-and-its-cost"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 487.233,
+      "end": 535.967,
+      "slide": "slides/13-conditions.webp",
+      "notes": "Four conditions bite in practice. Without normal errors, beta hat keeps its mean and variance, but t and F are only approximate, improving with n through a central limit argument rather than Cochran's theorem. With unequal variances, least squares stays unbiased and consistent, but the variance formula is wrong, and sandwich standard errors are the repair. Near collinearity leaves everything estimable but inflates the diagonal of X transpose X inverse, so individual coefficients wobble while the fitted values stay well behaved. And the whole theory conditions on X. Feedback from the response to a predictor, or measurement error in one, biases beta hat even as n grows, and no amount of data corrects it.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 535.967,
+      "end": 571.833,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Least squares is an orthogonal projection, and the hat matrix is that projection. Normal errors make beta hat normal and the residual sum of squares chi-square, and the orthogonal split of the data makes them independent, so t and F are exact. When X loses rank, only estimable combinations have a meaning. And Gauss-Markov is a real optimality result, inside the class of linear unbiased estimators. The next chapter keeps the linear predictor and lets the response be a count, or a yes or a no.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

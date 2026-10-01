@@ -1,0 +1,151 @@
+{
+  "slug": "27-data-in-time",
+  "tier": "undergrad",
+  "title": "Data in time",
+  "version": "6520bc868dc2",
+  "base_url": "https://stats-media.ifkash.dev/lectures/27-data-in-time/undergrad/6520bc868dc2/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 523.933,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Data in time",
+      "start": 0.0,
+      "end": 5.667,
+      "slide": "slides/01-title.webp",
+      "notes": "Data in time, with dependence. What changes when the observations arrive in order?"
+    },
+    {
+      "id": "covariance-grid",
+      "title": "Independence was hiding the covariances",
+      "start": 5.667,
+      "end": 38.233,
+      "slide": "slides/02-covariance-grid.webp",
+      "notes": "Every earlier chapter's standard error rested on one identity. The variance of a sum is the sum of the variances, plus twice the sum of every covariance. Draw those covariances as a grid, one cell for each pair of observations. When the observations are independent, only the diagonal survives, and the variance of the mean is σ² over n. In a time series, neighbours resemble each other. The cells next to the diagonal light up, and every one of them adds to the variance of the mean.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "variance-of-mean",
+      "title": "The variance of a mean under dependence",
+      "start": 38.233,
+      "end": 80.2,
+      "slide": "slides/03-variance-of-mean.webp",
+      "notes": "Suppose only that every observation has the same mean and variance, and that the covariance between two observations depends only on how far apart they are, the lag k. Collect the pairs that are k apart: there are n minus k of them. That gives the variance of the mean as σ² over n, times a bracket. With every autocorrelation zero, the bracket is 1. With positive autocorrelation it exceeds 1, and the independent formula understates the variance. A useful summary is the effective sample size: the number of independent observations that would carry the same information as your n dependent ones.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "stationarity",
+      "title": "Weak and strict stationarity",
+      "start": 80.2,
+      "end": 113.4,
+      "slide": "slides/04-stationarity.webp",
+      "notes": "The variance formula needed a series whose behaviour does not drift with time. A series is strictly stationary when the joint distribution of any set of observations is unchanged by shifting every time index by the same amount. Most analysis works with something weaker. Weak stationarity asks for three things: a constant mean, a finite constant variance, and a covariance that depends only on the lag. A series with a trend breaks the first. A series whose spread grows breaks the second.",
+      "book_section": "s-stationarity-weak-and-strict"
+    },
+    {
+      "id": "correlogram",
+      "title": "The correlogram",
+      "start": 113.4,
+      "end": 150.7,
+      "slide": "slides/05-correlogram.webp",
+      "notes": "The autocorrelation function is the sequence of autocorrelations, rho 0, rho 1, rho 2, and so on, with rho 0 always 1. Estimate each one from the sample by this ratio. Plot the estimates against the lag, and you have the correlogram. For this simulated series the bars decay quickly, close to the dots of the model behind it. Its shape is a diagnostic. Quick decay suggests short-range dependence. Slow decay suggests strong dependence, or a trend that was not removed. And spikes at a fixed lag suggest a seasonal pattern.",
+      "book_section": "s-the-autocorrelation-function-and-the-correlogram"
+    },
+    {
+      "id": "ar-one",
+      "title": "AR(1): each value built from the last",
+      "start": 150.7,
+      "end": 198.067,
+      "slide": "slides/06-ar-one.webp",
+      "notes": "The simplest model with genuine dependence is the first-order autoregressive process. Each value is φ times the previous one, plus a fresh independent shock. Substitute the recursion into itself, and each value is a weighted sum of all past shocks, with weights φ to the j. That sum has a finite variance only when the absolute value of φ is below 1. Then the variance is σ² epsilon over one minus φ², and the autocorrelation at lag k is φ to the k. Watch the same shocks as φ grows towards 1: the series becomes sluggish, and its swings widen. At φ equal to 1 the sum no longer converges: the process is a random walk, and it is not stationary.",
+      "book_section": "s-autoregressive-and-moving-average-models"
+    },
+    {
+      "id": "ar-vs-ma",
+      "title": "AR decays; MA cuts off",
+      "start": 198.067,
+      "end": 228.867,
+      "slide": "slides/07-ar-vs-ma.webp",
+      "notes": "A moving average process is built the other way: a weighted sum of the current shock and the previous one. Its signature is in the correlogram. The AR(1) autocorrelations decay geometrically, at rate φ. The MA(1) has one non-zero autocorrelation, θ over one plus θ², which is 0.44 here, and then it cuts off to zero. The moving average is stationary for every θ, and combining the two gives an ARMA model.",
+      "book_section": "s-autoregressive-and-moving-average-models"
+    },
+    {
+      "id": "differencing",
+      "title": "Differencing removes a trend",
+      "start": 228.867,
+      "end": 267.633,
+      "slide": "slides/08-differencing.webp",
+      "notes": "A series with a trend is not stationary, because its mean changes with time. Differencing often repairs it. Here is a random walk with drift: each value is the last one, plus a constant δ, plus noise. Subtract each value from the next, and what is left is δ plus noise, which is stationary. A deterministic linear trend also differences to something stationary, but for a different reason: the trend is removed by subtraction, not by breaking a unit root. The distinction matters for forecasting, because a random walk's future is not pinned down by any fitted line.",
+      "book_section": "s-differencing-to-remove-a-trend"
+    },
+    {
+      "id": "spurious",
+      "title": "Two unrelated random walks",
+      "start": 267.633,
+      "end": 303.1,
+      "slide": "slides/09-spurious.webp",
+      "notes": "Generate two entirely independent random walks, and regress one on the other. There is no relationship, so a t-test of zero slope should reject about 5 percent of the time. This pair gives a high R squared and a tiny p-value. Repeat with a thousand independent pairs, and the test rejects in about 79 percent of them. Granger and Newbold showed this by simulation. Least squares assumes stationary, weakly dependent errors, and these residuals inherit the walks' wandering, so the t-distribution does not apply.",
+      "book_section": "s-spurious-regression-between-two-independent-random-walks"
+    },
+    {
+      "id": "smoothing",
+      "title": "Exponential smoothing",
+      "start": 303.1,
+      "end": 330.3,
+      "slide": "slides/10-smoothing.webp",
+      "notes": "Forecasting starts with a simple recursion. Simple exponential smoothing forecasts the next value as a weighted average of the latest observation and the latest forecast. Unroll the recursion, and it weights every past observation, by α times one minus α to the j. The weights decay geometrically into the past. Recent values count for more, and old ones never quite disappear.",
+      "book_section": "s-exponential-smoothing-and-forecasting-with-intervals-that-widen"
+    },
+    {
+      "id": "widening",
+      "title": "Forecast intervals widen",
+      "start": 330.3,
+      "end": 364.333,
+      "slide": "slides/11-widening.webp",
+      "notes": "A forecast further ahead is less certain than one step ahead, and for a stationary AR(1) the widening has an exact shape. Take the worked example's model: φ is 0.6 and the shock variance is 4. One step ahead, the forecast error variance is the shock variance, 4. Further out, it grows towards the process's own variance, 6.25, and the band stops widening there. An interval that stays the same width at every horizon does not describe a dependent process honestly.",
+      "book_section": "s-exponential-smoothing-and-forecasting-with-intervals-that-widen"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 364.333,
+      "end": 403.4,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Five assumptions carried this tier. First, weak stationarity: a trend or a seasonal pattern needs differencing or deseasonalising before an ACF means anything. Second, the absolute value of φ below 1. At φ equal to 1, the variance grows with time, and the usual t-statistic has no standard normal or t limit. Third, white-noise errors. If a fitted model's residuals are still autocorrelated, the model needs a higher order. Fourth, finite variance. And fifth, a variance that is constant over time, which many financial series do not have.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "One hundred readings, worth twenty-five",
+      "start": 403.4,
+      "end": 456.433,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "Here is the worked example. Bright Springs models its hourly fill deviations from target as an AR(1), with φ equal to 0.6 and a shock variance of 4. Step one: the process variance is 4 over 0.64, which is 6.25. Step two: the autocorrelations are 0.6, then 0.36, and in general 0.6 to the k. Step three: the geometric sum of the autocorrelations is 0.6 over 0.4, so the inflation factor is about 1 plus 3, which is 4. Step four: one hundred hourly readings carry as much information about the mean as 25 independent ones. A standard error computed as though all 100 were independent is too small by a factor of 2.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-check",
+      "title": "Checking the factor of two",
+      "start": 456.433,
+      "end": 482.0,
+      "slide": "slides/14-worked-check.webp",
+      "notes": "A simulation checks the arithmetic. Simulate four thousand series of 100 readings from this model, and record each one's mean. The independent formula predicts a standard deviation of 0.25 for those means. The simulated means spread out with a standard deviation of about 0.5: twice as wide, as the effective sample size said.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 482.0,
+      "end": 523.933,
+      "slide": "slides/15-where-next.webp",
+      "notes": "Here is what to keep. Positive autocorrelation makes the variance of a mean larger than σ² over n, so the independent formula overstates what you know. Weak stationarity asks for a constant mean, a constant variance, and covariances that depend only on the lag. The AR(1) model is stationary exactly when the absolute value of φ is below 1, and its autocorrelations decay as φ to the k. And a strong regression between two wandering series is no evidence until the residuals are stationary. The next chapter asks where all of these ideas went once machines took over the estimating.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

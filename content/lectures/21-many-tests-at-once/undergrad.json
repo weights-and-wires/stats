@@ -1,0 +1,142 @@
+{
+  "slug": "21-many-tests-at-once",
+  "tier": "undergrad",
+  "title": "Many tests at once",
+  "version": "2b85b98a941c",
+  "base_url": "https://stats-media.ifkash.dev/lectures/21-many-tests-at-once/undergrad/2b85b98a941c/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 493.533,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Many tests at once",
+      "start": 0.0,
+      "end": 4.933,
+      "slide": "slides/01-title.webp",
+      "notes": "Many tests at once, with guarantees. What breaks when you run a thousand tests?"
+    },
+    {
+      "id": "recap",
+      "title": "Honest tests, a dishonest batch",
+      "start": 4.933,
+      "end": 33.567,
+      "slide": "slides/02-recap.webp",
+      "notes": "The school tier showed that m independent tests, each honest on its own, make a batch that is not. With no true effects anywhere, the chance of at least one false alarm passes a half at 14 tests, and reaches 64 percent at 20. This lecture names that guarantee, proves the fix, and adds a second target. Three facts carry it: a level alpha test, a uniform p-value under the null, and Boole's inequality.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "fwer",
+      "title": "The family-wise error rate",
+      "start": 33.567,
+      "end": 65.667,
+      "slide": "slides/03-fwer.webp",
+      "notes": "Suppose you test m null hypotheses, of which m nought are actually true. Sort the outcomes into a table. V counts the true nulls you rejected: the false rejections. R counts all your rejections. The family-wise error rate is the probability that V is at least one, that any true null is rejected. The school tier's formula, one minus one minus alpha to the m, is exactly this rate for m independent uncorrected tests with every null true, and it climbs to one.",
+      "book_section": "s-the-family-wise-error-rate"
+    },
+    {
+      "id": "bonferroni",
+      "title": "Bonferroni needs only Boole's inequality",
+      "start": 65.667,
+      "end": 104.467,
+      "slide": "slides/04-bonferroni.webp",
+      "notes": "Test each hypothesis at alpha over m. Let A i be the event that true null i is rejected; each has probability at most alpha over m, whatever the other tests do. The family-wise error is the probability of the union of these events. Boole's inequality bounds a union by the sum of its parts, because the sum counts every overlap at least once. Add up at most m of them, each at most alpha over m, and the total is at most alpha. No step asked how the tests depend on each other, which is Bonferroni's whole appeal. The price is power: every test is harder to pass.",
+      "book_section": "s-bonferroni-and-why-independence-is-not-required"
+    },
+    {
+      "id": "sidak",
+      "title": "Šidák: a little sharper, under independence",
+      "start": 104.467,
+      "end": 142.833,
+      "slide": "slides/05-sidak.webp",
+      "notes": "When the tests really are independent, you can solve for the per-test level exactly. Setting one minus one minus alpha star to the m equal to alpha gives Šidák's level. It is always at least alpha over m, but only slightly: the curve shows the ratio, which never rises more than about 5 percent above one. With 8 tests at alpha 0.10, Šidák allows 0.01308 against Bonferroni's 0.0125. The gain is small, and the price is real: the identity behind it needs independence.",
+      "book_section": "s-id-k-s-sharper-bound-under-independence"
+    },
+    {
+      "id": "holm",
+      "title": "Holm: a threshold that relaxes as you go",
+      "start": 142.833,
+      "end": 178.033,
+      "slide": "slides/06-holm.webp",
+      "notes": "Bonferroni compares every p-value with the same bar. Holm's procedure sorts the p-values and walks down the list. The smallest faces alpha over m, the next alpha over m minus 1, then alpha over m minus 2, and so on, up to alpha itself. Stop at the first p-value that fails its bar, and reject everything before it. Each bar is at least Bonferroni's, so Holm rejects a superset of what Bonferroni rejects. Its proof chains the same union bound step by step, so it needs no independence either.",
+      "book_section": "s-holm-s-step-down-procedure"
+    },
+    {
+      "id": "fdr",
+      "title": "A different question: what share of discoveries are false?",
+      "start": 178.033,
+      "end": 207.967,
+      "slide": "slides/07-fdr.webp",
+      "notes": "The family-wise error rate asks for no false rejections at all. A large batch where real effects are expected suits a different question: of the hypotheses rejected, what fraction were false? Say you make 20 rejections and 2 of them are true nulls. The false discovery proportion is 2 over 20. The false discovery rate is its expected value, with the max of R and one in the denominator so that no rejections counts as no error.",
+      "book_section": "s-the-false-discovery-rate-and-benjamini-hochberg"
+    },
+    {
+      "id": "benjamini-hochberg",
+      "title": "Benjamini-Hochberg: sorted p-values against a rising line",
+      "start": 207.967,
+      "end": 245.533,
+      "slide": "slides/08-benjamini-hochberg.webp",
+      "notes": "The Benjamini-Hochberg procedure controls the false discovery rate at a level q. Sort the p-values and plot each against its rank. Here are the 30 smallest from a batch of 200 tests, 20 of them real effects. Draw the line k over m times q. Find the largest k whose p-value sits under the line, and reject everything up to it. Here that keeps 19, of which 4 are true nulls, shown in red. Bonferroni's flat bar keeps only 4. Under independence the procedure holds the false discovery rate at m nought over m times q.",
+      "book_section": "s-the-false-discovery-rate-and-benjamini-hochberg"
+    },
+    {
+      "id": "which-rate",
+      "title": "Which error rate to control",
+      "start": 245.533,
+      "end": 292.1,
+      "slide": "slides/09-which-rate.webp",
+      "notes": "Choose the family-wise error rate when a single false claim is expensive wherever it lands: several safety endpoints for one drug, or a legal claim resting on one flagged comparison. Choose the false discovery rate when the batch should hold a fair share of real effects, and a known fraction of false ones is a fair price: a genome scan, or dozens of page designs. Repeat the batch of 200 tests four thousand times. Bonferroni holds the chance of any false rejection at 0.088, and finds about 8 effects. Benjamini-Hochberg lets the share of false ones reach 0.091, close to the bound of 0.09, and finds about 16.",
+      "book_section": "s-when-you-want-family-wise-error-and-when-you-want-false-discovery-rate"
+    },
+    {
+      "id": "forking-paths",
+      "title": "One dataset, many paths",
+      "start": 292.1,
+      "end": 339.533,
+      "slide": "slides/10-forking-paths.webp",
+      "notes": "Multiple testing does not need twenty labelled tests side by side. One analyst with one dataset faces many defensible choices: which outcome, which combination, which subgroup. Each choice is another test of roughly the same hypothesis. The p-values on this tree are an illustration: report the path that crossed 0.05, and you have p-hacked, even if no step looks dishonest. Simulate it with no real effect. One analysis chosen in advance crosses 0.05 about 5 percent of the time; the best of these four paths, 12.9 percent. The garden of forking paths needs no deliberate search, and preregistration fixes which path counts.",
+      "book_section": "s-p-hacking-the-garden-of-forking-paths-and-preregistration"
+    },
+    {
+      "id": "assumptions",
+      "title": "What each guarantee assumes",
+      "start": 339.533,
+      "end": 372.1,
+      "slide": "slides/11-assumptions.webp",
+      "notes": "Here is what each guarantee needs. Bonferroni and Holm rest on Boole's inequality, so they hold under any correlation, and are conservative when the tests are positively correlated. The Šidák level needs independence, or a specific positive dependence; negative dependence can push its error above the nominal level. Benjamini-Hochberg needs independence, or the positive dependence condition the next tier states. And all of them need honest p-values, uniform under the null.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-bonferroni-holm",
+      "title": "Eight features: Bonferroni and Holm",
+      "start": 372.1,
+      "end": 415.267,
+      "slide": "slides/12-worked-bonferroni-holm.webp",
+      "notes": "A hiring team tests eight resume features for a link to job performance, at a level of 0.10. Here are the eight p-values, sorted, on a log scale. Bonferroni's bar is 0.10 over 8, which is 0.0125. The first three clear it; 0.018 does not. Holm's bars start at the same 0.0125 and relax. The fourth p-value, 0.018, clears its bar of 0.02. The fifth, 0.04, fails against 0.025, and Holm stops there with four, one more than Bonferroni.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-benjamini-hochberg",
+      "title": "Eight features: Benjamini-Hochberg",
+      "start": 415.267,
+      "end": 456.967,
+      "slide": "slides/13-worked-benjamini-hochberg.webp",
+      "notes": "Now Benjamini-Hochberg at q equal to 0.10. The line rises from 0.0125 at the first rank to 0.10 at the eighth. The sixth p-value, 0.06, sits under its point of 0.075, and from the seventh on the p-values lie above the line. So the procedure keeps six features. Three procedures, the same eight numbers: three, four, and six discoveries. None is wrong. The choice depends on whether one false discovery among the eight would be costly, or a modest, known share of false ones is an acceptable price.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 456.967,
+      "end": 493.533,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. The family-wise error rate is the chance of any false rejection, and Bonferroni and Holm control it whatever the dependence, by Boole's inequality. The Šidák level is slightly looser, and needs independence. The false discovery rate is the expected share of false rejections, and Benjamini-Hochberg controls it by comparing sorted p-values with a rising line. Which one you want depends on what a single false claim costs. The next chapter turns from testing one difference at a time to describing a whole relationship with a model.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

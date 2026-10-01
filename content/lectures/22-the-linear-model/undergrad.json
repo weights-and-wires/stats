@@ -1,0 +1,142 @@
+{
+  "slug": "22-the-linear-model",
+  "tier": "undergrad",
+  "title": "The linear model",
+  "version": "7199f219708a",
+  "base_url": "https://stats-media.ifkash.dev/lectures/22-the-linear-model/undergrad/7199f219708a/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 492.567,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "The linear model",
+      "start": 0.0,
+      "end": 6.767,
+      "slide": "slides/01-title.webp",
+      "notes": "The linear model, in matrix form. How do you fit and test a relationship with many inputs at once?"
+    },
+    {
+      "id": "one-technique",
+      "title": "Two recipes, one technique",
+      "start": 6.767,
+      "end": 26.933,
+      "slide": "slides/02-one-technique.webp",
+      "notes": "The school lecture gave you two recipes. One compared several group means with an F ratio. The other fitted a regression with several inputs. They looked alike, and they are the same technique. This lecture writes both as one matrix equation, and every formula the school lecture asked you to trust drops out of it.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "design-matrix",
+      "title": "The model in matrix form",
+      "start": 26.933,
+      "end": 68.533,
+      "slide": "slides/03-design-matrix.webp",
+      "notes": "Collect the n responses into a vector y, and every input into an n by p design matrix X. A column of ones supplies the intercept. A continuous input, such as rainfall, fills a column with its own values. A category with k levels fills k minus 1 columns of indicators, one per level other than a chosen baseline. The linear model says y equals X beta plus epsilon. The errors have mean zero and variance σ² times the identity: equal variances, and no correlation between them. X is treated as fixed, with linearly independent columns, so it has full column rank p.",
+      "book_section": "s-the-model-in-matrix-form"
+    },
+    {
+      "id": "least-squares",
+      "title": "Least squares: the smallest residual sum of squares",
+      "start": 68.533,
+      "end": 101.8,
+      "slide": "slides/04-least-squares.webp",
+      "notes": "Least squares chooses beta to make the residual sum of squares as small as possible. For one predictor, you can watch it happen. Each red segment is a residual: the vertical gap between a point and the line. Tilt the line, and the sum of the squared gaps changes. Plotted against the slope, it traces a bowl. The least-squares line sits at the bottom of that bowl. With many predictors the bowl lives in more dimensions, and the residual sum of squares is y minus X beta, transposed, times itself.",
+      "book_section": "s-least-squares-and-the-normal-equations"
+    },
+    {
+      "id": "normal-equations",
+      "title": "The normal equations",
+      "start": 101.8,
+      "end": 126.533,
+      "slide": "slides/05-normal-equations.webp",
+      "notes": "Expand the residual sum of squares. Differentiate with respect to beta, and set the result to zero. That gives the normal equations: X transpose X beta equals X transpose y. Because X has full column rank, X transpose X is invertible. So the solution is unique: beta hat equals X transpose X inverse, times X transpose y.",
+      "book_section": "s-least-squares-and-the-normal-equations"
+    },
+    {
+      "id": "unbiased",
+      "title": "Unbiased, with a known variance",
+      "start": 126.533,
+      "end": 158.433,
+      "slide": "slides/06-unbiased.webp",
+      "notes": "Substitute the model into the estimator. It splits into the truth, beta, plus a linear function of the noise. Take expectations. The noise has mean zero, so beta hat is unbiased, and that is the only assumption this step uses. For the variance, use the rule for a linear transformation, with σ² times the identity in the middle. The matrices collapse, leaving σ² times X transpose X inverse. Neither result needs the errors to be normal.",
+      "book_section": "s-properties-of-the-estimator"
+    },
+    {
+      "id": "gauss-markov",
+      "title": "Gauss-Markov: best among linear unbiased estimators",
+      "start": 158.433,
+      "end": 203.033,
+      "slide": "slides/07-gauss-markov.webp",
+      "notes": "Gauss-Markov says least squares is the best linear unbiased estimator. Under mean-zero, equal-variance, uncorrelated errors, with no normality required, it has the smallest variance of any estimator that is linear in y and unbiased for beta. Here is a competitor: the slope through the first and last points only. It is linear in y, and it is unbiased too. Simulate twenty thousand samples with uniform errors, not normal ones. Both estimators centre on the true slope of 2, and least squares is visibly narrower. Best is a narrow claim, though. A biased estimator, or a nonlinear one built for a particular error distribution, is allowed to beat it.",
+      "book_section": "s-properties-of-the-estimator"
+    },
+    {
+      "id": "testing",
+      "title": "Testing one coefficient, or several",
+      "start": 203.033,
+      "end": 249.867,
+      "slide": "slides/08-testing.webp",
+      "notes": "To test, add normality: the errors are normal with variance σ², and σ² is estimated by the residual sum of squares over n minus p. One coefficient is tested with a t statistic: the estimate over its standard error, against t with n minus p degrees of freedom. Several coefficients at once need the general linear hypothesis, C beta equals d, with q constraints. Fit the model twice, once as given and once forced to obey the constraint. If the constraint is true, the reduced fit should be barely worse. The F statistic measures how much worse, per constraint, against the full model's noise. A single coefficient's t-test is the special case with one constraint.",
+      "book_section": "s-testing-individual-coefficients-and-groups-of-them"
+    },
+    {
+      "id": "anova-is-regression",
+      "title": "ANOVA is regression on indicators",
+      "start": 249.867,
+      "end": 297.067,
+      "slide": "slides/09-anova-is-regression.webp",
+      "notes": "Take the school lecture's three fertilisers, with A as the baseline and indicators for B and C. Least squares sets the intercept to group A's mean, and each indicator's weight to that group's gap from A. Those are exactly the weights that make every fitted value its own group's mean. So the full model's residuals are each plant's deviation from its group mean, and their sum of squares is SSW. Now drop both indicators. The reduced model fits the grand mean everywhere, so its residual sum of squares is SST. Test that both weights are zero, with 2 constraints. The general F statistic becomes the school ANOVA F, unchanged. ANOVA is not like regression on indicators. It is regression on indicators.",
+      "book_section": "s-anova-is-regression-on-indicator-variables"
+    },
+    {
+      "id": "intervals",
+      "title": "Confidence and prediction intervals",
+      "start": 297.067,
+      "end": 333.067,
+      "slide": "slides/10-intervals.webp",
+      "notes": "At a new input x nought, the fitted value is x nought transposed times beta hat. A confidence interval for the mean response accounts only for uncertainty in the fitted line. Across x, it traces a narrow band that pinches near the middle of the data. A prediction interval for one new observation adds a 1 under the square root. That 1 is the new point's own error variance, on top of the uncertainty in the mean. So the prediction band is always wider. It answers a harder question: not where the average is, but where one more point will land.",
+      "book_section": "s-confidence-intervals-and-prediction-intervals"
+    },
+    {
+      "id": "diagnostics",
+      "title": "Reading the residuals",
+      "start": 333.067,
+      "end": 364.733,
+      "slide": "slides/11-diagnostics.webp",
+      "notes": "Plot the residuals against the fitted values. A healthy fit shows no pattern at all. A curve suggests a missing term, such as a square. A fan suggests the error variance is not constant. Leverage, the diagonal of the hat matrix, measures how unusual a point's inputs are. One point far out on its own can pull the whole line towards itself. Cook's distance combines leverage with the size of the residual, and flags points whose removal would move the coefficients substantially.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 364.733,
+      "end": 408.667,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Five assumptions carry this lecture. Linearity means linear in the parameters, not in the raw inputs, so a squared term or an interaction still fits the framework. Independence fails for clustered or time-ordered data, and then the standard errors understate the real uncertainty. Constant variance: without it, beta hat stays unbiased, but it is no longer best, and the variance formula is wrong. Normality is needed for the t and F distributions to be exact. Without it, they are approximately valid for large n. And full column rank: if one column is an exact combination of others, X transpose X is singular and beta hat has no unique solution.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: the fertiliser fit",
+      "start": 408.667,
+      "end": 454.5,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "Run the school lecture's data through the matrix machinery. The response vector holds the twelve heights, four plants per fertiliser. The design matrix has a column of ones, a column marking fertiliser B, and a column marking C. Least squares gives 11.5, 3.5, and minus 2: group A's mean, and the gaps from it to B and to C. The full model's residual sum of squares is 12, which is SSW. The intercept-only model's is 74, which is SST. With 2 constraints and 9 residual degrees of freedom, F is 62 over 2, divided by 12 over 9: 23.25. That matches the school ANOVA table to the decimal.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 454.5,
+      "end": 492.567,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Every linear model is y equals X beta plus epsilon, and least squares solves it in one formula. The estimator is unbiased, its variance is σ² times X transpose X inverse, and Gauss-Markov makes it the best linear unbiased estimator. A t statistic tests one coefficient, and an F statistic from two fitted models tests several. And analysis of variance is regression on indicator columns. The next chapter keeps the linear predictor and drops the demand for a continuous, roughly normal response.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

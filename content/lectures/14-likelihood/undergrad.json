@@ -1,0 +1,133 @@
+{
+  "slug": "14-likelihood",
+  "tier": "undergrad",
+  "title": "Likelihood",
+  "version": "7589b5c19a50",
+  "base_url": "https://stats-media.ifkash.dev/lectures/14-likelihood/undergrad/7589b5c19a50/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 488.567,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Likelihood",
+      "start": 0.0,
+      "end": 6.667,
+      "slide": "slides/01-title.webp",
+      "notes": "Likelihood, as a function. Which parameter value makes the data you actually saw least surprising?"
+    },
+    {
+      "id": "two-readings",
+      "title": "One formula, two readings",
+      "start": 6.667,
+      "end": 50.433,
+      "slide": "slides/02-two-readings.webp",
+      "notes": "Take the joint density of an independent sample and read it two ways. With the parameter fixed, it is a density over possible datasets: here a normal curve with mean μ and standard deviation 1. Now hold the data fixed instead: five readings you have already taken. Each reading contributes one factor, the height of the density above it. Multiply the five heights and you get one number for this value of μ. Slide μ along, and that product traces out a function of μ. That function is the likelihood. It is a function of the parameter with the data held fixed, and it is not a probability of anything. For these readings it peaks at their mean, 5.04.",
+      "book_section": "s-the-likelihood-function"
+    },
+    {
+      "id": "score",
+      "title": "The score, and where it vanishes",
+      "start": 50.433,
+      "end": 91.367,
+      "slide": "slides/03-score.webp",
+      "notes": "The log-likelihood is a sum, one log density per observation. Its derivative with respect to the parameter has a name: the score. Take the clinic counts from the school lecture, modelled as Poisson. The log-likelihood is 20 log λ minus 5 λ, plus a constant, and the score is 20 over λ minus 5. Where the log-likelihood climbs, the score is positive. At the peak the score crosses zero, at λ hat equal to 4, the average count. Solving the score equation is necessary but not sufficient. You still check that the second derivative is negative, so the point is a maximum and not a minimum.",
+      "book_section": "s-the-score-and-the-maximum"
+    },
+    {
+      "id": "normal",
+      "title": "Normal, both parameters unknown",
+      "start": 91.367,
+      "end": 124.267,
+      "slide": "slides/04-normal.webp",
+      "notes": "With two unknowns, the log-likelihood is a surface over μ and σ², and its peak is a point. Here are its contour lines for the five readings. Differentiate with respect to μ and set the result to zero: the estimate of μ is x̄. Substitute x̄ back, and differentiate with respect to σ². Setting that to zero gives σ hat squared, the average squared deviation from x̄. For these readings the peak sits at 5.04 and 0.418.",
+      "book_section": "s-three-models-where-the-score-equation-earns-its-keep"
+    },
+    {
+      "id": "divides-by-n",
+      "title": "Dividing by n, not n − 1",
+      "start": 124.267,
+      "end": 158.833,
+      "slide": "slides/05-divides-by-n.webp",
+      "notes": "Look at the variance estimate again. It divides by n, not by n minus 1. Unlike the sample variance S², it is biased downward, by a factor of n minus 1 over n. Simulate twenty thousand normal samples of size 5, with σ² equal to 4, and compute σ hat squared for each. Their average lands near 3.2, four fifths of the truth. This is not a mistake. Maximum likelihood was built to maximise the probability of the data you saw, not to be unbiased.",
+      "book_section": "s-three-models-where-the-score-equation-earns-its-keep"
+    },
+    {
+      "id": "exponential",
+      "title": "Exponential: the rate is one over the mean",
+      "start": 158.833,
+      "end": 189.333,
+      "slide": "slides/06-exponential.webp",
+      "notes": "Next, the exponential distribution, with density λ times e to the minus λ x. The log-likelihood is n log λ, minus λ times the sum of the observations. The score is n over λ minus that sum. Setting it to zero gives λ hat equal to n over the sum, which is one over x̄. For five waiting times that add up to 8.3 minutes, the peak sits at about 0.602 arrivals per minute.",
+      "book_section": "s-three-models-where-the-score-equation-earns-its-keep"
+    },
+    {
+      "id": "uniform",
+      "title": "Uniform on [0, θ]: where calculus fails",
+      "start": 189.333,
+      "end": 229.367,
+      "slide": "slides/07-uniform.webp",
+      "notes": "The third model breaks the recipe. A uniform distribution on zero to θ has density one over θ, but only inside that interval. If θ is smaller than any observation, that observation was impossible, and the likelihood is zero. Once θ passes the largest observation, the likelihood is θ to the minus n. That function only decreases, so it never has a point where its derivative vanishes. The maximum sits at the smallest value the data allow: the largest observation, 3.8. You find it by looking at where the likelihood is defined, not by differentiating.",
+      "book_section": "s-three-models-where-the-score-equation-earns-its-keep"
+    },
+    {
+      "id": "invariance",
+      "title": "Relabel the axis, keep the peak",
+      "start": 229.367,
+      "end": 271.667,
+      "slide": "slides/08-invariance.webp",
+      "notes": "The normal model gave an estimate of the variance. What about the standard deviation? Here is the log-likelihood as a function of σ², with μ set to x̄. Relabel the horizontal axis by σ, the square root of σ². The curve keeps its height at every point; only the labels underneath it change. So the peak moves to the square root of the old peak, and nowhere else. That is the invariance property: for any one-to-one function g, the estimate of g of θ is g of theta hat. Here σ hat is the square root of 0.418, about 0.647, with no separate derivation.",
+      "book_section": "s-invariance-of-the-maximum-likelihood-estimate"
+    },
+    {
+      "id": "information",
+      "title": "Fisher information: the sharpness of the peak",
+      "start": 271.667,
+      "end": 316.667,
+      "slide": "slides/09-information.webp",
+      "notes": "The peak gives the estimate. Its sharpness says how firmly the data pin the parameter down. Compare seven heads in ten tosses with seventy in a hundred. Both peak at 0.7, but the larger sample falls away ten times faster. The Fisher information measures that curvature: minus the expected second derivative of one observation's log density. A sample of n carries n times as much, because its log-likelihood is a sum of n identical terms. For one toss at p equal to 0.7 the information is about 4.76, so ten tosses carry 47.6, and a hundred carry 476.",
+      "book_section": "s-fisher-information-and-the-spread-of-the-estimate"
+    },
+    {
+      "id": "approximately-normal",
+      "title": "Approximately normal, with variance 1/nI(θ)",
+      "start": 316.667,
+      "end": 358.067,
+      "slide": "slides/10-approximately-normal.webp",
+      "notes": "For large samples, the information also sets the spread of the estimate. Under conditions the postgraduate tier states, root n times the error is approximately normal, with variance one over the information. Check it on the exponential model, where the information per observation is one over λ². Draw four thousand samples of 40 from an exponential with rate 1, and estimate the rate each time. The theory predicts a standard deviation of one over root 40, about 0.158. The simulation gives 0.163, close, with a slight lean to the right that fades as n grows.",
+      "book_section": "s-fisher-information-and-the-spread-of-the-estimate"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 358.067,
+      "end": 399.833,
+      "slide": "slides/11-assumptions.webp",
+      "notes": "Five assumptions carry these results. First, the true parameter sits in the interior. The uniform fails this: its estimate converges at rate n rather than root n, with no normal limit. Second, the support does not depend on the parameter, which is exactly why differentiating missed the uniform's maximum. Third, the information is finite and positive. Fourth, the model is identifiable: two parameter values must not give the same distribution. And fifth, the fitted family contains the truth. Fit a normal to markedly skewed data and you still get an estimate, but it converges to the parameter of the best-fitting normal.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "Five waiting times, an estimate, and its error",
+      "start": 399.833,
+      "end": 447.6,
+      "slide": "slides/12-worked-example.webp",
+      "notes": "An engineer records five waiting times for a queue believed to be exponential: 2.1, 0.7, 3.4, 1.2, and 0.9 minutes. They add up to 8.3, so λ hat is 5 over 8.3, about 0.602 arrivals per minute. The second derivative of the log-likelihood is minus n over λ², so the observed information is n over λ hat squared, about 13.8. That is the curvature of the parabola that hugs the peak. The standard error is one over its square root, about 0.269. So the arrival rate runs at about 0.6 per minute, give or take about 0.27.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 447.6,
+      "end": 488.567,
+      "slide": "slides/13-where-next.webp",
+      "notes": "Here is what to keep. The likelihood is the joint density read as a function of the parameter, with the data held fixed. The maximum likelihood estimate solves the score equation, and you check that it is a maximum. For a normal sample the variance estimate divides by n, for an exponential the rate is one over x̄, and for a uniform the answer sits at the largest observation, where no derivative vanishes. The curvature at the peak is the information, and one over its square root is the standard error. The next chapter notices that the likelihood kept depending on the data through a few numbers, and asks what that means.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

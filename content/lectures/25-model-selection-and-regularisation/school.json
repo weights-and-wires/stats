@@ -1,0 +1,115 @@
+{
+  "slug": "25-model-selection-and-regularisation",
+  "tier": "school",
+  "title": "Model selection and regularisation",
+  "version": "8595ced3f815",
+  "base_url": "https://stats-media.ifkash.dev/lectures/25-model-selection-and-regularisation/school/8595ced3f815/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 334.433,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Model selection and regularisation",
+      "start": 0.0,
+      "end": 6.033,
+      "slide": "slides/01-title.webp",
+      "notes": "Model selection and regularisation. How do you choose among models without fooling yourself?"
+    },
+    {
+      "id": "two-fits",
+      "title": "Twelve students, two fits",
+      "start": 6.033,
+      "end": 41.133,
+      "slide": "slides/02-two-fits.webp",
+      "notes": "A student who memorises last year's exam paper word for word scores perfectly on that paper, and has nothing to fall back on when this year's paper asks the same ideas in different words. Choosing a model has the same trap built in. Here are 12 students: hours studied, and the mark each one got. A straight line misses most of them by a little. A wiggly curve, allowed to bend as much as it likes, passes through every point exactly. Judged only on these 12 students, the curve wins completely. Its error is zero.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "new-students",
+      "title": "Zero training error is the trap",
+      "start": 41.133,
+      "end": 73.867,
+      "slide": "slides/03-new-students.webp",
+      "notes": "That zero is the trap. The curve did not find a rule about how studying affects marks. It found a shape that threads through 12 particular, slightly noisy points. Then eleven more students arrive, ones the models never saw. The curve's misses on them are large and uneven. On these unseen students the line's error is about 36, and the curve's is about 56. Error on data the model never saw is called test error, and it is the only kind that matters once the model leaves your desk.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "test-set",
+      "title": "Stop letting a model mark its own work",
+      "start": 73.867,
+      "end": 98.467,
+      "slide": "slides/04-test-set.webp",
+      "notes": "The fix is to stop letting a model mark its own work. Before fitting anything, hold back part of your data as a test set, and do not let any model see it. Fit each candidate model on the rest, the training set. Then compare the models on the test set they were never shown. The model with the smallest test error is the one worth using, even if it did not have the smallest training error.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "trade-off",
+      "title": "Too simple, too complex",
+      "start": 98.467,
+      "end": 131.567,
+      "slide": "slides/05-trade-off.webp",
+      "notes": "Put in words, the whole chapter is a trade-off. Fit polynomials of more and more flexibility, and the training error falls every time. The test error falls at first, while extra flexibility captures a real pattern. A model that is too simple misses that pattern, and no amount of fitting recovers it. Past a point the test error turns back up, because a model that is too complex chases the noise. The model you want sits between the two, and you can only find it by measuring error on data the model never saw.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "r-squared",
+      "title": "R² never goes down",
+      "start": 131.567,
+      "end": 165.767,
+      "slide": "slides/06-r-squared.webp",
+      "notes": "Comparing models by R squared runs into a smaller version of the same trap. Start with hours studied, then add predictors that are pure random noise, one at a time. R squared creeps up every time. The fitting procedure is always free to give a useless predictor a tiny coefficient that improves the fit by a sliver. Adjusted R squared charges a penalty for every predictor, so it falls when an added one does not earn its place. It is a first, rough correction for the problem a test set solves properly.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "formulas",
+      "title": "Three numbers for a model's fit",
+      "start": 165.767,
+      "end": 198.3,
+      "slide": "slides/07-formulas.webp",
+      "notes": "Three formulas carry this tier. The mean squared error is the average squared gap between what happened and what the model predicted. Compute it on the training data for a training error, or on a test set for a test error. R squared compares a model's leftover error, the residual sum of squares, with the total variation before fitting anything. Adjusted R squared multiplies the unexplained part by n minus 1 over n minus p minus 1, which grows with the number of predictors p.",
+      "book_section": "s-the-formulas-you-need"
+    },
+    {
+      "id": "worked-example",
+      "title": "Does coffee earn its place?",
+      "start": 198.3,
+      "end": 240.167,
+      "slide": "slides/08-worked-example.webp",
+      "notes": "Here is the worked example. A researcher has data on 10 students. Model A predicts the mark from study hours alone and has R squared 0.72. Model B adds cups of coffee before the exam, and R squared rises to 0.75. Step one, model A: one minus 0.28, times 9 over 8. That is one minus 0.315, which is 0.685. Step two, model B, with two predictors: one minus 0.25, times 9 over 7. That is one minus 0.321, which is 0.679.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "compare",
+      "title": "R² rose, adjusted R² fell",
+      "start": 240.167,
+      "end": 269.933,
+      "slide": "slides/09-compare.webp",
+      "notes": "Compare the two. R squared rose from 0.72 to 0.75 when coffee was added, which looks like an improvement. Adjusted R squared fell slightly, from 0.685 to 0.679. With only 10 students, the correction judges the improvement too small to be worth the extra predictor. The coffee is not earning its place, and a researcher who looked only at R squared would have kept it.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "mistakes",
+      "title": "Common mistakes",
+      "start": 269.933,
+      "end": 305.267,
+      "slide": "slides/10-mistakes.webp",
+      "notes": "Five mistakes come up again and again. The first is judging a model only by how well it fits the data used to build it. The second is adding a predictor because R squared went up, when R squared goes up for any predictor at all. The third is testing a model on the same rows used to fit it, which rewards flexibility rather than accuracy. The fourth is treating a small data set as safe: overfitting is worse with less data. And the fifth is reading a high adjusted R squared as proof that a relationship is real, causal, or stable.",
+      "book_section": "s-common-mistakes"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 305.267,
+      "end": 334.433,
+      "slide": "slides/11-where-next.webp",
+      "notes": "Here is what to keep. A model's error on the data that built it flatters the model, so judge it on data it never saw. Hold back a test set before you fit anything. A model that is too simple misses the pattern, and one that is too complex chases the noise. And R squared can only rise when you add a predictor, while adjusted R squared can fall. The next chapter asks what a model that predicts well can and cannot tell you about changing something.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

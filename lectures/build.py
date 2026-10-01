@@ -386,10 +386,26 @@ def upload(target: Target, version: str, dist: Path) -> None:
             else:
                 raise BuildError(f"Upload of {key} failed:\n{res.stdout}\n{res.stderr}")
         log(target.name, f"uploaded {len(files)} files; checking public URLs")
+        checks = []
         for path in files:
             rel = path.relative_to(dist).as_posix()
             url = f"{PUBLIC_BASE}/{prefix}/{rel}"
-            check_url(url, CONTENT_TYPES[path.suffix].split(";")[0], path.stat().st_size)
+            checks.append((url, CONTENT_TYPES[path.suffix].split(";")[0], path.stat().st_size))
+        check_urls(checks)
+
+
+def check_urls(checks: list[tuple[str, str, int]]) -> None:
+    """Checks one lecture's public URLs at the same time.
+
+    Failures are reported in list order, so the error is the one a one-by-one
+    loop would have raised first.
+    """
+    if not checks:
+        return
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(checks)) as pool:
+        futures = [pool.submit(check_url, url, ctype, size) for url, ctype, size in checks]
+        for fut in futures:
+            fut.result()
 
 
 def check_url(url: str, ctype: str, size: int) -> None:

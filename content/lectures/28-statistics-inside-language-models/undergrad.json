@@ -1,0 +1,142 @@
+{
+  "slug": "28-statistics-inside-language-models",
+  "tier": "undergrad",
+  "title": "Statistics inside language models",
+  "version": "6715e7fe2114",
+  "base_url": "https://stats-media.ifkash.dev/lectures/28-statistics-inside-language-models/undergrad/6715e7fe2114/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 490.8,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Statistics inside language models",
+      "start": 0.0,
+      "end": 7.767,
+      "slide": "slides/01-title.webp",
+      "notes": "Statistics inside language models, made precise. Where is all of this hiding inside a model that predicts the next token?"
+    },
+    {
+      "id": "tools",
+      "title": "Five tools you already have",
+      "start": 7.767,
+      "end": 41.433,
+      "slide": "slides/02-tools.webp",
+      "notes": "The school lecture said training makes real text probable, without naming the quantity it minimises. This lecture makes it precise, with tools you already have. Maximum likelihood, from chapter 14, is what training does. Taking logs turns the product of probabilities into a sum, which is the cross-entropy. The standard error, shrinking like one over root n, measures benchmark scores. Least squares on log axes fits a scaling law. And a paired comparison is how to compare two models on the same questions.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "factorise",
+      "title": "A distribution over text, one token at a time",
+      "start": 41.433,
+      "end": 70.0,
+      "slide": "slides/03-factorise.webp",
+      "notes": "A language model defines a probability for a whole sequence of tokens by factorising it, one token at a time. Each token gets a conditional probability, given every token before it, and the sequence probability is the product. Here the fifth token is predicted from the four before it, its context. θ collects the model's parameters. The same θ produces every one of these conditionals, at every position.",
+      "book_section": "s-training-as-maximum-likelihood"
+    },
+    {
+      "id": "cross-entropy",
+      "title": "Cross-entropy is a negative log-likelihood",
+      "start": 70.0,
+      "end": 112.433,
+      "slide": "slides/04-cross-entropy.webp",
+      "notes": "Training minimises the cross-entropy loss. It is the average, over every position, of the negative log-probability the model gave the real next token. Each term is a cost. A token the model was sure of, at probability 0.9, costs about 0.1. A token it thought unlikely, at 0.1, costs about 2.3. Multiply the loss by T, and the sum of logs becomes the log of a product. That product is the likelihood, so T times the loss is the negative log-likelihood of chapter 14. Minimising cross-entropy is maximum likelihood, over tokens whose contexts overlap.",
+      "book_section": "s-training-as-maximum-likelihood"
+    },
+    {
+      "id": "perplexity",
+      "title": "Perplexity: how many options, in effect",
+      "start": 112.433,
+      "end": 146.067,
+      "slide": "slides/05-perplexity.webp",
+      "notes": "A loss in nats is hard to picture. Perplexity rescales it: e to the power of the cross-entropy. Here is why that helps. Suppose the model always makes a fair choice among 20 tokens. Every token then costs log 20, about 3 nats, so the cross-entropy is log 20 and the perplexity is exactly 20. So a real model with perplexity 20 is, on average, as uncertain per token as that fair choice, even though no single step offers it 20 equally likely words.",
+      "book_section": "s-training-as-maximum-likelihood"
+    },
+    {
+      "id": "temperature",
+      "title": "Temperature sharpens or flattens the draw",
+      "start": 146.067,
+      "end": 181.567,
+      "slide": "slides/06-temperature.webp",
+      "notes": "Generation draws the next token from the model's distribution, but rarely from it unmodified. Temperature, τ, divides the logits before the softmax. At τ equal to 1 nothing changes: sunny gets 0.56. Lower the temperature to a half, and the distribution sharpens toward the top word, which rises to 0.83. Raise it to 2, and it flattens toward uniform: sunny falls to 0.38. Every setting gives a valid distribution, and none of them changes the parameters θ.",
+      "book_section": "s-reshaping-the-distribution-before-drawing-from-it"
+    },
+    {
+      "id": "top-p",
+      "title": "Top-p keeps the smallest set that covers p",
+      "start": 181.567,
+      "end": 217.567,
+      "slide": "slides/07-top-p.webp",
+      "notes": "Top-p sampling, also called nucleus sampling, truncates the distribution instead. Sort the words by probability and add them up from the top. Stop at the smallest set whose total reaches p, here 0.9. Four words reach only 0.89, so the nucleus is the top five, with total 0.95. Drop the rest. Divide each kept probability by 0.95, so they add to 1 again, and draw from the result. Like temperature, this changes what gets sampled, not the model's parameters.",
+      "book_section": "s-reshaping-the-distribution-before-drawing-from-it"
+    },
+    {
+      "id": "scaling-law",
+      "title": "A scaling law is a straight line on log axes",
+      "start": 217.567,
+      "end": 259.267,
+      "slide": "slides/08-scaling-law.webp",
+      "notes": "The loss of a trained model falls roughly as a power law in its number of parameters, N. Take logs, and the power law becomes a straight line in log N, with slope minus α. So fitting a scaling law is chapter 4's fitting-a-line problem, on log axes. Here are simulated losses for models across three orders of magnitude. Least squares gives a slope, and so an estimate of α. People use that line to predict the loss of a model nobody has trained. In this simulation the true curve bends, and the larger models land above the line. Like any regression, a fitted scaling law is safe only inside its fitted range.",
+      "book_section": "s-scaling-laws-as-regression"
+    },
+    {
+      "id": "calibration",
+      "title": "Calibration: does 80% mean 80% right?",
+      "start": 259.267,
+      "end": 298.7,
+      "slide": "slides/09-calibration.webp",
+      "notes": "A model's stated confidence is calibrated when, among all the answers it gave at 80 percent confidence, close to 80 percent turn out correct. A reliability diagram checks this. Bin the predictions by stated confidence, and plot the observed accuracy in each bin. A perfectly calibrated model traces the diagonal. This simulated model falls below it everywhere, and furthest at the top: it is overconfident. It is the same question chapter 16 asks of a confidence interval's coverage. Does the number attached to the uncertainty match how often the claim is actually right?",
+      "book_section": "s-calibration"
+    },
+    {
+      "id": "paired-scores",
+      "title": "Compare two models question by question",
+      "start": 298.7,
+      "end": 345.3,
+      "slide": "slides/10-paired-scores.webp",
+      "notes": "A benchmark score is a sample proportion, with the standard error from the school tier. Here two models answer the same 200 questions: A gets 60 percent and B gets 65. On 174 questions they agree, and those say nothing about which model is better. So work with the per-question difference, D, and its standard error. Treating the scores as independent gives a standard error of 0.048, and the gap is about one standard error. Pairing gives 0.025, and the same gap is about two. Pairing cancels the question-difficulty variance the two scores share, so a small real difference can show in the paired statistic while it hides in the unpaired one.",
+      "book_section": "s-benchmark-scores-as-estimates"
+    },
+    {
+      "id": "teacher-forcing",
+      "title": "Trained on true history, used on its own",
+      "start": 345.3,
+      "end": 379.467,
+      "slide": "slides/11-teacher-forcing.webp",
+      "notes": "The derivation rests on assumptions, and the first is teacher forcing. Training scores each conditional probability against the real preceding tokens. Every step sees a correct history. Generation is different. The model conditions on its own previous tokens, and those can already contain a mistake. Here it writes in instead of on, and every later step builds on that error. Cross-entropy, computed on true histories, never scores the model under its own errors, so errors can compound over a long generation.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "assumptions",
+      "title": "Four more conditions",
+      "start": 379.467,
+      "end": 416.0,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "First, maximum likelihood is consistent for a correctly specified family, but a finite network approximating language never is, so training converges to the best approximation it can represent. Second, perplexity compares models only within one tokeniser. A token is not a fixed unit of text: the same word can be three tokens or five. Third, the standard error of a score assumes independent questions, and questions that share a passage are correlated. And fourth, a fitted scaling law holds only inside its fitted range.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: cross-entropy and perplexity",
+      "start": 416.0,
+      "end": 458.8,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "A model assigns probabilities 0.5, 0.2, 0.8, and 0.4 to the four actual next tokens of a held-out passage. Step one: take the negative natural log of each. The surprising token, at 0.2, costs the most, 1.609. Step two: average them. The costs add to 3.441, and a quarter of that is 0.860 nats per token. Step three: exponentiate. The perplexity is about 2.36. So on this passage, the model is as uncertain per token as a fair choice among about 2.4 options.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 458.8,
+      "end": 490.8,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Cross-entropy is the average negative log-probability of the real next token, so minimising it is maximum likelihood. Perplexity, e to the cross-entropy, is the effective number of options per token. Temperature and top-p reshape the distribution before the draw, without touching the parameters. A scaling law is a straight line on log axes, fitted by least squares, and a benchmark score is an estimate, best compared with a paired standard error.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

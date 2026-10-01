@@ -1,0 +1,142 @@
+{
+  "slug": "17-the-bayesian-account",
+  "tier": "undergrad",
+  "title": "The Bayesian account",
+  "version": "b5758c085e1f",
+  "base_url": "https://stats-media.ifkash.dev/lectures/17-the-bayesian-account/undergrad/b5758c085e1f/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 496.167,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "The Bayesian account",
+      "start": 0.0,
+      "end": 6.2,
+      "slide": "slides/01-title.webp",
+      "notes": "The Bayesian account, with densities. What changes when the parameter itself has a distribution?"
+    },
+    {
+      "id": "continuous",
+      "title": "From a table to a density",
+      "start": 6.2,
+      "end": 39.833,
+      "slide": "slides/02-continuous.webp",
+      "notes": "The school tier allowed only three values for a coin's bias. Almost no real parameter comes with a short list. So replace the table with a prior density over every value from 0 to 1. Here the prior is a gentle hump centred on a half. The likelihood of 8 heads in 10 tosses is now a curve over θ, peaking at 0.8. Multiply the two, point by point, and rescale: the result is the posterior density. It is the same idea as the table, carried through without the shortcut.",
+      "book_section": "s-bayes-theorem-for-a-continuous-parameter"
+    },
+    {
+      "id": "posterior-density",
+      "title": "The posterior density",
+      "start": 39.833,
+      "end": 75.067,
+      "slide": "slides/03-posterior-density.webp",
+      "notes": "Treat θ as a random variable with a prior density π. Bayes' theorem gives the posterior density: the likelihood times the prior, divided by m of x. m of x is the marginal likelihood, the integral that makes the posterior integrate to 1. It does not depend on θ. So all the information about θ sits in the proportionality: the posterior is proportional to the likelihood times the prior. In practice you recognise that product as the kernel of a named density, and read off its parameters.",
+      "book_section": "s-bayes-theorem-for-a-continuous-parameter"
+    },
+    {
+      "id": "beta-binomial",
+      "title": "Beta prior, binomial data",
+      "start": 75.067,
+      "end": 116.033,
+      "slide": "slides/04-beta-binomial.webp",
+      "notes": "A prior is conjugate to a likelihood when the posterior lands in the same family as the prior. Then updating is arithmetic on parameters, not an integral. Take a beta prior with parameters a and b, and binomial data with x successes in n trials. Multiply the likelihood by the prior, and the powers of θ and of 1 minus θ add. That is the kernel of another beta density, with parameters a plus x, and b plus n minus x. So a and b behave like prior counts of successes and failures. For the coin, a beta 2, 2 prior and 8 heads in 10 give a beta 10, 4 posterior.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "normal-normal",
+      "title": "Normal prior, normal data",
+      "start": 116.033,
+      "end": 157.233,
+      "slide": "slides/05-normal-normal.webp",
+      "notes": "Now a normal prior for a mean θ, with normal data and known σ². The posterior is normal again. Its mean μ n is a precision-weighted average of the prior mean and the sample mean, where precision is one over variance. And the posterior precision is the prior precision plus the data precision. Here is an example. The prior is standard normal, and four observations with σ equal to 2 give x̄ equal to 1.5. The prior and the data carry equal precision, so the posterior mean lands halfway, at 0.75, and its variance halves, to 0.5.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "gamma-poisson",
+      "title": "Gamma prior, Poisson counts",
+      "start": 157.233,
+      "end": 190.067,
+      "slide": "slides/06-gamma-poisson.webp",
+      "notes": "The third conjugate pair is for counts. Take a gamma prior on a Poisson rate θ, and write s for the total count in n observations. The likelihood contributes θ to the power s, times e to the minus n θ. Multiply by the prior and the exponents add again. The posterior is gamma, with shape a plus s and rate b plus n. With a gamma 2, 1 prior and five days of counts adding to 15, the posterior is gamma 17, 6, with mean about 2.83.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "posterior-mean",
+      "title": "Why the posterior mean",
+      "start": 190.067,
+      "end": 219.767,
+      "slide": "slides/07-posterior-mean.webp",
+      "notes": "The posterior is a whole distribution, and reporting one number means choosing what that number should minimise. Take squared error. For any constant c, the posterior expected squared error splits into two terms. The posterior variance does not depend on c. The second term is a square, and it is zero exactly when c equals the posterior mean. So, as you slide c, the expected loss is a parabola whose lowest point is the posterior mean.",
+      "book_section": "s-point-estimates-from-the-posterior"
+    },
+    {
+      "id": "three-summaries",
+      "title": "Mean, median, or mode",
+      "start": 219.767,
+      "end": 256.633,
+      "slide": "slides/08-three-summaries.webp",
+      "notes": "Each loss picks its own summary. Squared error picks the posterior mean. Absolute error picks the posterior median. And zero-one loss, in the limit of a narrow tolerance window, picks the mode, where the density peaks. For a symmetric, single-peaked posterior, such as the normal-normal case, all three coincide. For a skewed posterior, like most beta and gamma posteriors, they differ. Here the mode is about 0.18, the median 0.22, and the mean 0.23, and the choice depends on which error you would rather make.",
+      "book_section": "s-point-estimates-from-the-posterior"
+    },
+    {
+      "id": "credible-vs-confidence",
+      "title": "Credible and confidence: different questions",
+      "start": 256.633,
+      "end": 293.567,
+      "slide": "slides/09-credible-vs-confidence.webp",
+      "notes": "A credible interval holds probability one minus α under the posterior. The interval is fixed once you have the data, and θ is the random quantity. So it is a probability statement about θ, given the data you observed. A confidence interval holds probability one minus α for every fixed θ, over the randomness in the data before you collect them. Once you plug in your data, that interval contains θ or it does not. The two answer different questions, and outside special cases with a flat prior, they are numerically different too.",
+      "book_section": "s-credible-intervals-against-confidence-intervals"
+    },
+    {
+      "id": "prior-fades",
+      "title": "How much the prior matters as n grows",
+      "start": 293.567,
+      "end": 333.0,
+      "slide": "slides/10-prior-fades.webp",
+      "notes": "In the normal-normal model you can read the prior's influence straight from the precisions. The posterior mean is the prior weight times μ nought, plus the data weight times x̄. The data weight grows with n, and the prior weight shrinks like one over n. Watch it happen. With one observation, the prior carries 80 percent of the weight. At four it carries half, and at a hundred, under 4 percent. The posterior narrows at rate one over n, matching the frequentist standard error, and its mean moves to x̄. For small n the prior earns its keep, pulling a noisy estimate towards a value you had reason to trust.",
+      "book_section": "s-how-much-the-prior-matters-as-n-grows"
+    },
+    {
+      "id": "improper",
+      "title": "Improper priors",
+      "start": 333.0,
+      "end": 371.533,
+      "slide": "slides/11-improper.webp",
+      "notes": "A prior is improper when its integral diverges, so it is not a probability density at all. A flat prior on the whole real line, or one over σ for a scale, are common choices meant to say: no strong opinion. An improper prior can still give a proper posterior, as long as the marginal likelihood is finite. With a flat prior and normal data, the posterior is exactly normal, centred on x̄ with variance σ² over n. That is the sampling distribution of the maximum likelihood estimator. The match is special to a flat prior on a location parameter.",
+      "book_section": "s-improper-priors"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 371.533,
+      "end": 409.0,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Five cautions. First, conjugacy is a convenience, not a requirement. Most likelihoods have no conjugate prior, and the posterior must then be approximated numerically. Second, an improper prior needs its posterior checked, because some pairs never integrate. Third, the observations are still assumed independent given θ. Fourth, the prior is a real input. With a small sample, report how the posterior changes under a few other priors. And fifth, a credible interval depends on the prior you chose, while a confidence interval's coverage does not.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "Worked example: a call centre",
+      "start": 409.0,
+      "end": 466.1,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "A call centre wants θ, the probability that a customer rates a call as satisfactory. Experience across many centres suggests about 0.75, encoded as a beta 15, 5 prior. You sample 40 calls and find 34 satisfactory ratings, a sample proportion of 0.85. The posterior is beta 15 plus 34, 5 plus 6: beta 49, 11. Its mean is 49 over 60, about 0.817, and the central 95 percent credible interval runs from about 0.71 to 0.90. The posterior mean sits between the prior's 0.75 and the data's 0.85. It is pulled towards the data, because 40 calls carry more information than the prior's 20 pseudo-counts, but not all the way.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 466.1,
+      "end": 496.167,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. The posterior is proportional to the likelihood times the prior, and you find it by recognising a named kernel. Conjugate pairs turn the update into arithmetic on parameters. The posterior mean, median, and mode are the best single guesses under three different losses. And the prior's weight shrinks like one over n, so with enough data the posterior forgets it. The next chapter turns to a different question: whether there is anything there at all.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "slug": "24-resampling-and-rank-methods",
+  "tier": "undergrad",
+  "title": "Resampling and rank methods",
+  "version": "b1195ddb2f7e",
+  "base_url": "https://stats-media.ifkash.dev/lectures/24-resampling-and-rank-methods/undergrad/b1195ddb2f7e/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 517.367,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Resampling and rank methods",
+      "start": 0.0,
+      "end": 7.367,
+      "slide": "slides/01-title.webp",
+      "notes": "Resampling and rank methods, stated precisely. What can you still conclude if you refuse to assume a distribution?"
+    },
+    {
+      "id": "relabellings",
+      "title": "Every relabelling is equally likely",
+      "start": 7.367,
+      "end": 48.333,
+      "slide": "slides/02-relabellings.webp",
+      "notes": "Eight volunteers are randomly assigned, four to no screens before bed and four to screens as usual. The no-screens group sleeps 1.125 hours more on average. The sharp null hypothesis says the label makes no difference to anyone's sleep. Then the data are exchangeable: relabelling which four belong to which group leaves the joint distribution unchanged, so all 70 ways of choosing four of the eight values were equally likely. Compute T for each of them. The p-value is the fraction at least as extreme as the observed gap. Four of the 70 are, so p is about 0.057.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "exact",
+      "title": "Exact at every sample size",
+      "start": 48.333,
+      "end": 91.1,
+      "slide": "slides/03-exact.webp",
+      "notes": "This p-value is exact. For any finite sample size, the chance under the null that p falls at or below α is at most α, with no large-sample approximation anywhere. For two groups of four, counting alone gives the chance that p falls at or below each α. It is a staircase, because p can only be a multiple of 2 over 70, and it never rises above the diagonal. As a check, simulate four thousand data sets where the null is true. Their rejection rates land on the staircase. At 5 percent the test rejects about 3 percent of the time. When the relabellings are too many to list, you sample them at random instead.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "ranks",
+      "title": "Replace each value by its rank",
+      "start": 91.1,
+      "end": 116.833,
+      "slide": "slides/04-ranks.webp",
+      "notes": "Ranking the data first removes the scale altogether. This is the Wilcoxon rank-sum test, also called the Mann-Whitney test. Pool all eight values, and replace each one by its rank in the pooled set, from 1 for the smallest to 8 for the largest. Then add up the ranks in one group. The no-screens volunteers hold ranks 6, 7, 4, and 8, so W is 25.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "rank-null",
+      "title": "A null distribution free of F",
+      "start": 116.833,
+      "end": 153.2,
+      "slide": "slides/05-rank-null.webp",
+      "notes": "Under the null that both samples come from the same continuous distribution, every set of four ranks out of eight is equally likely. So W has a distribution that depends only on the two group sizes, not on F. Here it is, from 10 to 26 and centred on 18. W equal to 25 or more happens in 2 of the 70 subsets, and so does 11 or less. The two-sided p-value is 4 over 70 again. The test detects a location shift: it asks whether one population tends to produce larger values than the other.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "outlier",
+      "title": "One outlier moves one rank at most",
+      "start": 153.2,
+      "end": 196.2,
+      "slide": "slides/06-outlier.webp",
+      "notes": "Ranking throws away the gaps between values and keeps only their order. For data close to normal, that costs a little sensitivity against the t-test. For data with outliers it can help a great deal. Suppose the largest no-screens value were mistyped as 18.8 instead of 8.8. The mean gap triples, yet the t-test's p-value rises from about 0.03 to about 0.24, because the outlier inflates the estimated spread. The rank-sum statistic does not move at all: 8.8 already held the top rank. A single extreme value cannot move a rank test's statistic by more than one rank.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "signed-rank",
+      "title": "Paired data: the signed-rank test",
+      "start": 196.2,
+      "end": 229.133,
+      "slide": "slides/07-signed-rank.webp",
+      "notes": "For paired data, or one sample tested against a hypothesised centre, use the Wilcoxon signed-rank test. Take the differences, and drop any that are exactly zero. Rank their sizes, ignoring sign. Then add up the ranks that belong to positive differences. In these six differences, the positive ones hold ranks 4, 6, 3, and 5, so W plus is 18. The test asks whether the differences are symmetric about zero, and again its null distribution is free of F.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "plug-in",
+      "title": "The plug-in principle",
+      "start": 229.133,
+      "end": 271.567,
+      "slide": "slides/08-plug-in.webp",
+      "notes": "The plug-in principle underlies every bootstrap calculation. A parameter is some functional of the population distribution: θ equals T of F. The mean, the median, and a correlation are all of this form. F is unknown, so substitute the empirical distribution function, which you can compute exactly. Here it is for twelve observations, a staircase climbing by one twelfth at each data point, next to the true F it estimates. Sampling from F hat means drawing n values from the data with replacement. Recompute the statistic on each such resample, and you have a whole distribution built from nothing but the original sample.",
+      "book_section": "s-the-nonparametric-bootstrap"
+    },
+    {
+      "id": "intervals",
+      "title": "Three outputs from one bootstrap",
+      "start": 271.567,
+      "end": 312.6,
+      "slide": "slides/09-intervals.webp",
+      "notes": "Take the twelve skewed observations, whose mean is 1.65, and draw four thousand resamples. The resampled means form this histogram. Three quantities come out of it. The bootstrap standard error is the standard deviation of the replicates, about 0.4. The percentile interval takes the 2.5 and 97.5 percent points of the replicates directly. The basic interval reflects those points through θ hat, so it leans the other way. That reflection corrects for a bootstrap distribution that is skewed relative to the true sampling distribution of θ hat minus θ.",
+      "book_section": "s-the-nonparametric-bootstrap"
+    },
+    {
+      "id": "maximum",
+      "title": "Where the bootstrap fails: the maximum",
+      "start": 312.6,
+      "end": 361.567,
+      "slide": "slides/10-maximum.webp",
+      "notes": "The plug-in principle works when the statistic responds smoothly to small changes in the data. The maximum does not. Sample 50 values from a uniform distribution on zero to θ, and estimate θ by the sample maximum. A resample misses the largest value with probability one minus 1 over n, to the power n. So with probability tending to one minus 1 over e, about 0.632, the resample maximum equals the original exactly. That puts an atom at zero in the bootstrap distribution: its distribution function jumps straight to about 0.62. The true sampling distribution is a smooth exponential, with no atom. The bootstrap is wrong in the limit, not merely noisy.",
+      "book_section": "s-where-the-bootstrap-fails"
+    },
+    {
+      "id": "how-many",
+      "title": "More resamples buy precision, not data",
+      "start": 361.567,
+      "end": 397.733,
+      "slide": "slides/11-how-many.webp",
+      "notes": "B, the number of resamples, is a computational choice, not a statistical one. Rerun the same bootstrap twenty times with 200 resamples, and the upper end of the percentile interval wanders. With ten thousand resamples the reruns agree closely. The Monte Carlo error shrinks like one over root B, the same square-root law as any other average. A few hundred resamples show the shape; a stable interval needs several thousand. Raising B costs computer time and nothing else. It does not narrow the interval the way more data would.",
+      "book_section": "s-how-many-resamples"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 397.733,
+      "end": 437.433,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Each method rests on an assumption. A permutation test needs exchangeability under the sharp null, not only equal means. Two groups with equal means but different variances break it, and the true error rate can exceed the nominal one. The bootstrap assumes independent observations. Resampling single points from a time series destroys its dependence, and a block bootstrap is the repair. The bootstrap also needs a smooth statistic, as the maximum showed. Rank tests assume a continuous distribution, so ties need a correction. And every method needs enough resamples to estimate the tail you care about.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example: five reaction times",
+      "start": 437.433,
+      "end": 482.033,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "Here is the worked example. Five reaction times, and you want a standard error and an interval for their median. Draw ten thousand resamples and take the median of each. The bootstrap standard error comes out at roughly 0.05 seconds. The 95 percent percentile interval runs from 0.39 to 0.58, the smallest and largest observations. That is because a median of five resampled values can only be one of the five data points, and each extreme one turns up as the median about 6 percent of the time. With only five measurements, that width is an honest picture of how little the data pin down the median.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 482.033,
+      "end": 517.367,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Under the sharp null the labels are exchangeable, and that makes the permutation p-value exact at every sample size. Rank tests have a null distribution that depends only on the group sizes, and a single outlier moves them by at most one rank. The bootstrap plugs the empirical distribution in for the unknown one, and gives a standard error and two kinds of interval. It fails for the maximum, and more resamples buy precision, never data. The next chapter asks how to choose among models without fooling yourself.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

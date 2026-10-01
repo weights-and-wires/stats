@@ -1,0 +1,124 @@
+{
+  "slug": "04-fitting-a-line",
+  "tier": "postgrad",
+  "title": "Fitting a line",
+  "version": "acd883be0286",
+  "base_url": "https://stats-media.ifkash.dev/lectures/04-fitting-a-line/postgrad/acd883be0286/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 447.6,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Fitting a line",
+      "start": 0.0,
+      "end": 5.6,
+      "slide": "slides/01-title.webp",
+      "notes": "Fitting a line, as geometry. Given one measurement, what is your best guess at the other?"
+    },
+    {
+      "id": "known",
+      "title": "Where the scalar derivation stops",
+      "start": 5.6,
+      "end": 42.033,
+      "slide": "slides/02-known.webp",
+      "notes": "The undergraduate lecture derived the slope one sum at a time: unbiasedness, variance, and the partition of squares. That machinery re-derives from nothing when you add a second predictor. Three questions sit open. What is the residual geometrically? What is the best linear unbiased estimator, stated in one line? And how does the argument extend to many predictors without rewriting every sum? This lecture answers all three by projection. The same geometry will also give Gauss-Markov and a reading of R squared as a cosine.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "projection",
+      "title": "Least squares as orthogonal projection",
+      "start": 42.033,
+      "end": 90.133,
+      "slide": "slides/03-projection.webp",
+      "notes": "Stack the observations into a vector y, and let X be the design matrix: a column of ones and a column of the x values. The model is Y equals X beta plus epsilon, with mean-zero errors and covariance σ squared times the identity. Least squares minimises the Euclidean distance from y to X beta. Setting the gradient to zero gives the normal equations, now as one matrix equation. When X has full column rank, the solution is X transpose X inverse, times X transpose y. Geometrically, the fitted vector is the point in the column space of X closest to y: orthogonal projection. Nothing about that statement depends on X having two columns rather than fifty.",
+      "book_section": "s-least-squares-as-projection"
+    },
+    {
+      "id": "hat-matrix",
+      "title": "The hat matrix and the residual",
+      "start": 90.133,
+      "end": 128.833,
+      "slide": "slides/04-hat-matrix.webp",
+      "notes": "Define the hat matrix H as X times X transpose X inverse times X transpose. Then y hat equals H y, and the residual e equals I minus H, times y. H is symmetric and idempotent: the algebraic signature of an orthogonal projection. H projects onto the column space; I minus H projects onto the orthogonal complement. The normal equations say X transpose e is zero, so the residual is perpendicular to every column of X. Everything that follows about residuals and R squared is a consequence of that one fact.",
+      "book_section": "s-the-hat-matrix-and-the-geometry-of-residuals"
+    },
+    {
+      "id": "pythagoras",
+      "title": "SST = SSR + SSE is Pythagoras",
+      "start": 128.833,
+      "end": 163.2,
+      "slide": "slides/05-pythagoras.webp",
+      "notes": "Because the intercept column sits in the column space, the residual is also orthogonal to the centred fitted vector. Decompose the centred response into fitted deviation plus residual. Those two pieces are orthogonal legs of a right triangle. Pythagoras in n dimensions is exactly SST equals SSR plus SSE. One orthogonality fact, for any n and any number of predictors. That is why SST equals SSR plus SSE was never an algebraic coincidence.",
+      "book_section": "s-the-hat-matrix-and-the-geometry-of-residuals"
+    },
+    {
+      "id": "gauss-markov",
+      "title": "Gauss-Markov: OLS is BLUE",
+      "start": 163.2,
+      "end": 202.2,
+      "slide": "slides/06-gauss-markov.webp",
+      "notes": "Gauss-Markov states what best means. Under mean-zero errors with covariance σ squared times the identity, and a full-rank design, ordinary least squares has the smallest variance among every estimator that is linear in y and unbiased for beta. Normality is not a condition of the theorem. Any linear competitor must satisfy C X equals I to stay unbiased, and once it does, the difference of the two covariance matrices is positive semidefinite. That is the precise sense in which ordinary least squares is best among linear unbiased estimators.",
+      "book_section": "s-the-hat-matrix-and-the-geometry-of-residuals"
+    },
+    {
+      "id": "conditional",
+      "title": "Conditional expectation is the unrestricted target",
+      "start": 202.2,
+      "end": 239.9,
+      "slide": "slides/07-conditional.webp",
+      "notes": "Among every measurable function of X, the one that minimises mean squared error is the conditional expectation of Y given X. The least squares line minimises the same criterion, but only over linear functions. When the conditional mean curves, as here, the fitted line is still the best linear approximation, but it is no longer the best predictor available if you leave the linear class. The two coincide when the conditional mean is itself linear, as under the bivariate normal. Outside that case the line is still useful, but it is no longer the unrestricted optimum.",
+      "book_section": "s-conditional-expectation-as-the-target"
+    },
+    {
+      "id": "r2-cosine",
+      "title": "R² is a squared cosine",
+      "start": 239.9,
+      "end": 273.933,
+      "slide": "slides/08-r2-cosine.webp",
+      "notes": "Because the centred fitted vector and the residual are orthogonal legs, the angle theta between the centred response and its projection satisfies cos squared theta equals SSR over SST. That is R squared. It equals 1 exactly when the two vectors are parallel: every point on the line. It equals 0 when they are orthogonal. And it equals r squared, which was never a coincidence in the earlier tiers. A squared cosine is exactly the right language for a fraction of explained variation.",
+      "book_section": "s-best-linear-prediction-and-r-as-a-squared-cosine"
+    },
+    {
+      "id": "leverage",
+      "title": "Leverage: how hard a point pulls",
+      "start": 273.933,
+      "end": 306.067,
+      "slide": "slides/09-leverage.webp",
+      "notes": "The diagonal entries of H are the leverages. For simple regression, h i i is 1 over n plus the squared distance of x i from x bar, over S x x. A point far from the mean of x pulls the fitted line towards itself more than a central point does. For these eight students, the endpoints have leverage about 0.42. Influence combines that leverage with the size of the residual: high leverage and a large residual can move the whole fit.",
+      "book_section": "s-best-linear-prediction-and-r-as-a-squared-cosine"
+    },
+    {
+      "id": "attenuation",
+      "title": "Measurement error attenuates the slope",
+      "start": 306.067,
+      "end": 348.767,
+      "slide": "slides/10-attenuation.webp",
+      "notes": "Suppose the true predictor is X, but you observe W equals X plus an error U. U has mean zero, and it is independent of both X and the regression error. Regressing Y on W does not converge to beta 1. It converges to beta 1 times σ X squared over σ X squared plus σ U squared. Watch the points smear sideways: the fitted slope flattens. When the error variance equals the variance of X, the slope converges to half of beta 1. That bias is a probability limit. More data does not remove it. Measurement error in a predictor does not add noise around the right answer: it moves the answer.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 348.767,
+      "end": 395.0,
+      "slide": "slides/11-conditions.webp",
+      "notes": "Four places the conditions bite. Measurement error in x biases the slope towards zero, and more data does not fix a probability-limit bias. Heteroscedasticity keeps ordinary least squares unbiased, but it loses Gauss-Markov optimality. The formula σ squared over S x x is then the wrong variance, and weighted least squares restores that optimality. A single high-leverage point with a large residual can dominate the slope. And normality is not required for estimation or Gauss-Markov; exact t and F inference needs it, or a large enough n for the central limit theorem to stand in. Estimation and exact sampling theory ask for different assumptions.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 395.0,
+      "end": 447.6,
+      "slide": "slides/12-where-next.webp",
+      "notes": "Here is what to keep. Least squares is orthogonal projection of y onto the column space of X. The residual is perpendicular to that space, so the variance decomposition is Pythagoras. Gauss-Markov says ordinary least squares is the best linear unbiased estimator under mean-zero, spherical errors. R squared is a squared cosine, and measurement error in x attenuates the slope towards zero. Keep the projection view: it is what extends, unchanged, past two columns of X. The next chapter is probability as a measure. A fitted line is a guess, and calling a guess good means saying how it would behave on data you have not seen, which needs a language for uncertainty. Stepping up, the research lecture asks what remains when the number of predictors meets or exceeds n.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

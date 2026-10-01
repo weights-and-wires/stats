@@ -1,0 +1,142 @@
+{
+  "slug": "25-model-selection-and-regularisation",
+  "tier": "undergrad",
+  "title": "Model selection and regularisation",
+  "version": "efbf946cd32c",
+  "base_url": "https://stats-media.ifkash.dev/lectures/25-model-selection-and-regularisation/undergrad/efbf946cd32c/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 478.567,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Model selection and regularisation",
+      "start": 0.0,
+      "end": 6.533,
+      "slide": "slides/01-title.webp",
+      "notes": "Model selection and regularisation, derived. How do you choose among models without fooling yourself?"
+    },
+    {
+      "id": "decomposition",
+      "title": "Expected prediction error, decomposed",
+      "start": 6.533,
+      "end": 48.133,
+      "slide": "slides/02-decomposition.webp",
+      "notes": "Fix a point x nought, and suppose a fresh response there is the true function plus noise with mean zero and variance σ², independent of the training data. Inside the expected squared error, add and subtract the average prediction. Expand the square. The cross terms vanish, because the noise has mean zero and is independent of the fit, and because the fit minus its own mean has mean zero. Three terms remain. σ² is the irreducible error. Squared bias is the price of a model too rigid to represent f. Variance is the price of a model sensitive enough to move with whichever sample it saw.",
+      "book_section": "s-expected-prediction-error-decomposed"
+    },
+    {
+      "id": "bias-variance",
+      "title": "Bias and variance, seen",
+      "start": 48.133,
+      "end": 84.767,
+      "slide": "slides/03-bias-variance.webp",
+      "notes": "Here are the two terms you can control, seen directly. Draw twelve training samples from the same curved truth, and fit a model to each. Straight lines all agree with each other, so their variance is small, but all of them miss the curve in the same way: that is bias, and no amount of data removes it. Degree-8 polynomials follow the curve on average, so their bias is close to zero, but they disagree with each other, especially near the edges: that is variance. It shrinks only as the sample grows, and it is what produced the wiggly curve of the school tier.",
+      "book_section": "s-expected-prediction-error-decomposed"
+    },
+    {
+      "id": "optimism",
+      "title": "Why training error is optimistic",
+      "start": 84.767,
+      "end": 119.2,
+      "slide": "slides/04-optimism.webp",
+      "notes": "Training error is computed on the same data used to choose the fit. The fitting procedure has already minimised it, so it underestimates the error at a fresh point. As flexibility grows, training error falls every time, towards zero for a model that can interpolate. Test error falls while extra flexibility removes bias faster than it adds variance, then turns up. The gap between the two curves is the optimism of training error, and it widens as flexibility grows: here from about 7 to about 40.",
+      "book_section": "s-why-training-error-is-optimistic"
+    },
+    {
+      "id": "k-fold",
+      "title": "k-fold cross-validation",
+      "start": 119.2,
+      "end": 148.967,
+      "slide": "slides/05-k-fold.webp",
+      "notes": "A single train-test split wastes data and depends on which rows land in the test set. k-fold cross-validation splits the data into k roughly equal folds. Fit the model with the first fold held out, and score it on that fold. Then hold out the second fold, and so on, until every fold has been held out once. Average the k held-out errors. Every point is used for scoring exactly once, and for fitting k minus 1 times.",
+      "book_section": "s-estimating-test-error-without-a-separate-population"
+    },
+    {
+      "id": "leave-one-out",
+      "title": "Leave-one-out from a single fit",
+      "start": 148.967,
+      "end": 182.767,
+      "slide": "slides/06-leave-one-out.webp",
+      "notes": "Leave-one-out cross-validation is the case k equals n. Refitting n times looks expensive, but for a linear model it is not. One fit on the full data gives every leave-one-out residual, through the hat matrix. The leverage h i i measures how strongly point i pulls the fit towards itself. Dividing its residual by one minus h i i undoes that pull. On the tier's data, 30 refits and the single-fit formula agree to every digit shown, and both sit well above the training error.",
+      "book_section": "s-estimating-test-error-without-a-separate-population"
+    },
+    {
+      "id": "penalties",
+      "title": "AIC and BIC: penalties from one fit",
+      "start": 182.767,
+      "end": 229.533,
+      "slide": "slides/07-penalties.webp",
+      "notes": "Cross-validation estimates test error by simulation. AIC and BIC instead use a single fit, and penalise the number of parameters k. AIC adds 2 k to minus twice the maximised log-likelihood. BIC adds k times the log of n. With normal errors in a linear model, minus twice the log-likelihood is n log of RSS over n plus a constant, so you compare that plus the penalty. Per parameter, AIC charges 2 and BIC charges log n. They cross at e squared, about 7.4, so once n exceeds 7, BIC charges more and prefers smaller models. The choice between them is a choice about what each is trying to estimate.",
+      "book_section": "s-penalising-complexity-directly"
+    },
+    {
+      "id": "aic-example",
+      "title": "AIC and BIC disagree by one degree",
+      "start": 229.533,
+      "end": 261.367,
+      "slide": "slides/08-aic-example.webp",
+      "notes": "Here the two criteria are applied to the same data. Forty noisy points from a curved truth, and polynomials of degree 1 to 6. Both curves drop sharply after degree 1, as the residual sum of squares falls. AIC keeps falling a little longer, and is smallest at degree 4. BIC charges about 3.7 per parameter at this sample size, and stops at degree 3. Neither is wrong: they answer different questions, which the postgraduate tier makes precise.",
+      "book_section": "s-penalising-complexity-directly"
+    },
+    {
+      "id": "ridge",
+      "title": "Ridge regression shrinks every coefficient",
+      "start": 261.367,
+      "end": 295.867,
+      "slide": "slides/09-ridge.webp",
+      "notes": "Ridge regression adds a penalty on the size of the coefficients to the residual sum of squares. Unlike most penalised problems, it has a closed form for every λ. Here are the five coefficients from the tier's data as λ grows. Near zero they match least squares. As λ grows they all shrink towards zero, but none of them reaches it. The penalty introduces bias, but adding λ times the identity before inverting makes the problem better conditioned, so the estimate moves less from sample to sample.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "geometry",
+      "title": "Why the lasso hits zero",
+      "start": 295.867,
+      "end": 331.567,
+      "slide": "slides/10-geometry.webp",
+      "notes": "The lasso replaces the squared penalty with absolute values, and that changes everything. Write each penalised problem as least squares under a budget. For ridge, the budget is a disc. For the lasso, it is a diamond with its corners on the axes. The residual sum of squares has elliptical contours around the least-squares estimate. The fitted coefficients sit where the smallest ellipse first touches the budget. On the disc, that point has both coordinates nonzero. On the diamond, the ellipse first touches a corner, where β 2 is exactly zero.",
+      "book_section": "s-the-lasso"
+    },
+    {
+      "id": "lasso-path",
+      "title": "The lasso selects as it fits",
+      "start": 331.567,
+      "end": 360.267,
+      "slide": "slides/11-lasso-path.webp",
+      "notes": "Here is the lasso on the same data. There is no general closed form, so the path is computed numerically. As λ grows, the coefficients do not merely shrink: they hit zero exactly, one at a time, and stay there. The lasso performs variable selection as a side effect of fitting. It can only see the data, though. β 4 is truly zero, but this sample gives it a large estimate, so it survives longer than β 2.",
+      "book_section": "s-the-lasso"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 360.267,
+      "end": 400.8,
+      "slide": "slides/12-assumptions.webp",
+      "notes": "Five assumptions sit under these tools. Cross-validation assumes exchangeable data points, so time-ordered data needs a forward-chaining split instead. Every test-error estimate assumes the future resembles the past. AIC and BIC rely on standard regularity conditions, and under misspecification they stop estimating what their names promise. Ridge and the lasso penalise coefficients in whatever units the predictors arrived in, so standardise first. And choosing λ by cross-validation, then reporting that same minimised error, repeats the training-error mistake one level up.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example: ridge at three strengths",
+      "start": 400.8,
+      "end": 444.133,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "Here is the tier's worked example. Thirty observations, five standardised predictors, and two coefficients that are truly zero. At λ equal to zero, ridge matches least squares exactly. As λ rises to 1 and then 10, the large coefficients lose the most in absolute terms: the first falls from about 1.97 to 1.42. The two truly zero coefficients barely move, and the fourth ends slightly larger in magnitude, because ridge shrinks along the principal directions of the design. Ridge cannot tell a truly zero coefficient from a small one, which is why it never sets any coefficient to zero.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 444.133,
+      "end": 478.567,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Expected prediction error splits into irreducible noise, squared bias, and variance. Training error is optimistic, and cross-validation estimates test error by holding data back. AIC and BIC penalise parameters, and BIC's heavier penalty prefers smaller models once n is above 7. Ridge regression shrinks every coefficient, and the lasso sets some to exactly zero. The next chapter asks what a model that predicts well can say about changing something.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "slug": "21-many-tests-at-once",
+  "tier": "postgrad",
+  "title": "Many tests at once",
+  "version": "4271854c211e",
+  "base_url": "https://stats-media.ifkash.dev/lectures/21-many-tests-at-once/postgrad/4271854c211e/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 523.633,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Many tests at once",
+      "start": 0.0,
+      "end": 4.8,
+      "slide": "slides/01-title.webp",
+      "notes": "Many tests at once, as theorems. What breaks when you run a thousand tests?"
+    },
+    {
+      "id": "open-questions",
+      "title": "What the algorithm leaves unproved",
+      "start": 4.8,
+      "end": 30.6,
+      "slide": "slides/02-open-questions.webp",
+      "notes": "The undergraduate tier gave Benjamini-Hochberg as an algorithm to trust. This lecture answers four questions it left open. Why does it control the false discovery rate? What weaker condition can replace independence, and what if none holds? What does a false discovery rate mean as a posterior probability? And what happens when the hypothesis was chosen by looking at the same data?",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "bh-theorem",
+      "title": "The Benjamini-Hochberg theorem",
+      "start": 30.6,
+      "end": 56.633,
+      "slide": "slides/03-bh-theorem.webp",
+      "notes": "Here is the statement. Suppose each true-null p-value is exactly uniform, and independent of all the others. Then the false discovery rate of Benjamini-Hochberg at level q is at most m nought over m times q. That is at most q, and strictly less whenever some nulls are false. Keep that factor m nought over m in mind: it is slack an adaptive procedure can spend.",
+      "book_section": "s-the-benjamini-hochberg-theorem"
+    },
+    {
+      "id": "leave-one-out",
+      "title": "The step that carries the proof",
+      "start": 56.633,
+      "end": 106.167,
+      "slide": "slides/04-leave-one-out.webp",
+      "notes": "The proof rests on a leave-one-out device. Fix one true null, and let R i be the number of rejections when its p-value is replaced by zero, the others left alone. A short combinatorial argument shows the procedure rejects this hypothesis exactly when p i is at most R i q over m, and then it makes exactly R i rejections. So the bar p i faces is built entirely from everyone else's p-values. Given those, p i is uniform, so it falls under the bar with probability R i q over m, and each rejection contributes one over R i. The expected contribution is q over m. Summing over the m nought true nulls gives the theorem. Marden, chapter 16, has the full argument.",
+      "book_section": "s-the-benjamini-hochberg-theorem"
+    },
+    {
+      "id": "fdr-check",
+      "title": "The bound, checked by simulation",
+      "start": 106.167,
+      "end": 136.567,
+      "slide": "slides/05-fdr-check.webp",
+      "notes": "Check the bound by simulation. Take 100 one-sided z-tests, 80 of them true nulls, at q equal to 0.10. The theorem promises a false discovery rate of at most 0.08. With independent tests, twenty thousand batches give 0.0805: the bound is tight. With every pair of test statistics correlated at a half, the rate is 0.069, still below it.",
+      "book_section": "s-the-benjamini-hochberg-theorem"
+    },
+    {
+      "id": "dependence",
+      "title": "PRDS keeps the bound; otherwise pay log m",
+      "start": 136.567,
+      "end": 179.2,
+      "slide": "slides/06-dependence.webp",
+      "notes": "Independence can be relaxed. Under positive regression dependency on a subset, loosely, a small p-value for one true null cannot make another more likely to be large. Benjamini and Yekutieli proved that plain Benjamini-Hochberg keeps its bound under this condition, and the correlated simulation satisfied it. Under arbitrary dependence the plain procedure can fail. Their correction divides q by the harmonic number c of m, about log m plus Euler's constant. For a hundred tests that is about 5.19, so the line is over five times flatter: the price of a guarantee that asks nothing about correlation.",
+      "book_section": "s-the-benjamini-hochberg-theorem"
+    },
+    {
+      "id": "two-groups",
+      "title": "The two-groups model and the local fdr",
+      "start": 179.2,
+      "end": 221.633,
+      "slide": "slides/07-two-groups.webp",
+      "notes": "Now read the false discovery rate as a Bayesian quantity. Model the test statistics as a mixture: a share pi nought of nulls with a known density, and the rest from an unknown alternative density. The local false discovery rate at z is the posterior probability, under this two-groups model, that an observation at z came from the null. In this illustration, nine in ten tests are null. At z equal to 2, a result is still two-thirds likely to be null; at 3, about 9 percent. Estimating the mixture from the observed z's, with an estimate of pi nought, gives an estimated local false discovery rate at every z.",
+      "book_section": "s-the-false-discovery-rate-as-an-empirical-bayes-quantity"
+    },
+    {
+      "id": "tail-average",
+      "title": "BH's rate is the local fdr averaged over the tail",
+      "start": 221.633,
+      "end": 262.833,
+      "slide": "slides/08-tail-average.webp",
+      "notes": "The tail-area rate that Benjamini-Hochberg controls is the null share of everything beyond a threshold. Because the local rate times f is pi nought times f nought, it equals the average of the local rate over the rejected tail, weighted by the mixture density. At a threshold of 2.5, the local rate is 0.309, but the tail average is only 0.075. A result sitting right at the threshold is far more likely to be null than the batch's rate suggests. One view integrates a posterior probability; the step-up rule reaches a comparable bound without ever fitting the mixture.",
+      "book_section": "s-the-false-discovery-rate-as-an-empirical-bayes-quantity"
+    },
+    {
+      "id": "storey",
+      "title": "Estimating the share of nulls",
+      "start": 262.833,
+      "end": 305.5,
+      "slide": "slides/09-storey.webp",
+      "notes": "The factor m nought over m is slack, and Storey's estimate spends it. Here are a thousand p-values, 800 of them from true nulls. Null p-values are uniform, so they spread flat; real effects pile up near zero. Above λ equal to a half almost every p-value is null. Count them, rescale by one minus λ, and you estimate pi nought: here 391 over 500, about 0.78, against a true 0.8. Plugging that in rejects at least as much as plain Benjamini-Hochberg. Exact finite-sample control needs two small changes due to Storey, Taylor, and Siegmund.",
+      "book_section": "s-the-false-discovery-rate-as-an-empirical-bayes-quantity"
+    },
+    {
+      "id": "polyhedral",
+      "title": "Selection is a polyhedron",
+      "start": 305.5,
+      "end": 356.033,
+      "slide": "slides/10-polyhedral.webp",
+      "notes": "A different multiplicity arises when the data chose what to test. Fix the lasso penalty. Lee, Sun, Sun, and Taylor showed that the set of responses giving a particular active set and sign pattern is a polyhedron: gamma times y at most b. Here is the simplest case: two observations and an identity design, where the lasso soft-thresholds each coordinate. Selecting only the first variable, with a positive sign, is this shaded region. Conditional on landing there, a linear contrast follows a truncated normal. With y equal to 1.9 and 0.4, the naive p-value for the first coefficient is 0.029. Given that it was selected, the exact p-value is 0.181.",
+      "book_section": "s-selective-inference-and-the-polyhedral-lemma"
+    },
+    {
+      "id": "knockoffs",
+      "title": "Knockoffs: a coin flip for every null",
+      "start": 356.033,
+      "end": 407.667,
+      "slide": "slides/11-knockoffs.webp",
+      "notes": "The knockoff filter of Barber and Candès avoids conditioning altogether. For each variable build a knockoff copy: swapping any variables with their copies leaves the joint law unchanged, and the copies carry no information about y. Each variable gets a statistic W j comparing it with its copy. For a null variable, exchangeability makes the sign of W j a fair coin, independent of the others. So the negative W's estimate how many nulls sit on the positive side. Choose the smallest threshold whose estimated false discovery proportion is at most q. Here, with q equal to 0.2, that selects 15 variables, 13 of them real. The guarantee is finite-sample; model-X knockoffs drop the linear model, given the law of X.",
+      "book_section": "s-knockoffs"
+    },
+    {
+      "id": "empirical-null",
+      "title": "When the null is wider than theory",
+      "start": 407.667,
+      "end": 453.133,
+      "slide": "slides/12-empirical-null.webp",
+      "notes": "The conditions bite in four places. First, PRDS is an assumption, not something you can read off a list of p-values; when it fails, only the Benjamini-Yekutieli correction is guaranteed. Second, the two-groups model assumes the null density is right. Unmodelled correlation widens the observed null. These ten thousand z-scores are all null, but spread like a normal with standard deviation 1.3. Beyond plus or minus 3, theory expects about 27; this null produces about 210. Fitting the theoretical null turns that gap into spurious discoveries, which is why Efron estimates an empirical null from the bulk of the data.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "more-bites",
+      "title": "Exact only under the conditions it was built for",
+      "start": 453.133,
+      "end": 481.767,
+      "slide": "slides/13-more-bites.webp",
+      "notes": "Third, the polyhedral lemma is exact only for a penalty fixed in advance. Almost every applied lasso picks it by cross-validation, which uses the data twice, so the selection event is no longer one polyhedron. Fourth, knockoffs need the law of the covariates, or the linear model's errors, known well enough to build valid copies. A wrong model breaks the exchangeability silently: nothing in the output signals it.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 481.767,
+      "end": 523.633,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Benjamini-Hochberg holds the false discovery rate at m nought over m times q, by a leave-one-out argument, and the same bound survives positive regression dependence. Under arbitrary dependence, divide q by the harmonic number, about log m. In the two-groups model, the tail-area rate is the average of the local false discovery rate over the rejected tail. And when the data chose the hypothesis, either condition on the selection, or build the control into a symmetric construction. The next chapter turns from testing one difference at a time to describing a whole relationship with a model.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

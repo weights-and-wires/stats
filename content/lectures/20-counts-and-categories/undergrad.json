@@ -1,0 +1,133 @@
+{
+  "slug": "20-counts-and-categories",
+  "tier": "undergrad",
+  "title": "Counts and categories",
+  "version": "cf5e22509dab",
+  "base_url": "https://stats-media.ifkash.dev/lectures/20-counts-and-categories/undergrad/cf5e22509dab/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 472.133,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Counts and categories",
+      "start": 0.0,
+      "end": 5.833,
+      "slide": "slides/01-title.webp",
+      "notes": "Counts and categories, derived. How do you test a claim when the data are counts in boxes?"
+    },
+    {
+      "id": "recipe",
+      "title": "A recipe that needs a reason",
+      "start": 5.833,
+      "end": 35.667,
+      "slide": "slides/02-recipe.webp",
+      "notes": "The school lecture gave a recipe. Square each gap between observed and expected counts, divide by the expected count, add, and compare the total with a chi-square distribution. It never said why that sum should be chi-square. Two facts you already have will answer that. A sum of m squared independent standard normals is chi-square with m degrees of freedom. And standardised sums of independent random vectors tend to a multivariate normal.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "multinomial",
+      "title": "A table of counts is a random vector",
+      "start": 35.667,
+      "end": 72.967,
+      "slide": "slides/03-multinomial.webp",
+      "notes": "Treat the table as a random vector. A multinomial experiment runs n independent trials, and each trial lands in exactly one of k boxes, box i with probability p i. Here are 24 trials falling into three boxes. On its own, each count is binomial, so its mean is n p i and its variance is n p i times one minus p i. But the counts are not independent. A trial that lands in box i cannot land in box j, so any two counts have a negative covariance, minus n p i p j.",
+      "book_section": "s-the-multinomial-model"
+    },
+    {
+      "id": "negative-covariance",
+      "title": "One more in one box, one fewer elsewhere",
+      "start": 72.967,
+      "end": 106.133,
+      "slide": "slides/04-negative-covariance.webp",
+      "notes": "Here is the negative covariance in a picture. Sort 60 trials into three equally likely boxes, and repeat the experiment 400 times. Each dot is one experiment: the first count across, the second count up. The cloud tilts downwards, because the counts share a fixed total of 60. Each count has variance about 13.3, and the covariance is minus 6.67, a correlation of minus a half. That fixed total is the constraint that will cost one degree of freedom.",
+      "book_section": "s-the-multinomial-model"
+    },
+    {
+      "id": "standardise",
+      "title": "Standardise, and a projection appears",
+      "start": 106.133,
+      "end": 146.467,
+      "slide": "slides/05-standardise.webp",
+      "notes": "Fix k and let n grow. By the multivariate central limit theorem, the centred counts over root n tend to a normal vector with covariance diag p minus p p transpose. Now standardise each count by its own null standard deviation, root n p i. Call the result Y. Its limit is normal with covariance M, the identity minus root p times root p transpose. Root p is a unit vector, because the p i sum to one. So M squared collapses back to M: M is a projection. A projection's rank equals its trace, and the trace of M is k minus 1.",
+      "book_section": "s-why-pearson-s-statistic-is-asymptotically-chi-square"
+    },
+    {
+      "id": "squared-length",
+      "title": "Pearson's statistic is a squared length",
+      "start": 146.467,
+      "end": 196.533,
+      "slide": "slides/06-squared-length.webp",
+      "notes": "Pearson's statistic is exactly the squared length of Y. Watch it with three categories, probabilities a half, 0.3, and 0.2, and 200 trials. Y has three coordinates, but root p dotted with Y is exactly zero, so every table's Y lies in a plane. Here are the simulated Y's, drawn in that plane. The cloud is round: a standard normal in k minus 1, which is 2, dimensions. X² is the squared distance of one point from the centre. A squared length of a standard normal in 2 dimensions is chi-square with 2 degrees of freedom, and the histogram of X² follows it. Nothing here used a distribution for individual observations, only that counts are sums of independent category indicators.",
+      "book_section": "s-why-pearson-s-statistic-is-asymptotically-chi-square"
+    },
+    {
+      "id": "estimated-parameters",
+      "title": "Each estimated parameter costs a degree of freedom",
+      "start": 196.533,
+      "end": 242.667,
+      "slide": "slides/07-estimated-parameters.webp",
+      "notes": "The k minus 1 assumed every p i was stated in advance. Often the null names a family instead, and you estimate its parameters from the same counts. Each of the m estimated parameters removes one more degree of freedom. Check a manuscript for a Poisson number of typos per page, with the rate unknown. Group the pages into 5 cells: 0, 1, 2, 3, and 4 or more typos. One degree goes to the fixed total, and one to the estimated rate, which leaves 3. Simulate it: three thousand manuscripts of 200 pages, the rate estimated by maximum likelihood from the grouped counts each time. The statistic follows chi-square with 3 degrees of freedom, not 4.",
+      "book_section": "s-degrees-of-freedom-categories-minus-one-minus-parameters-estimated"
+    },
+    {
+      "id": "two-designs",
+      "title": "Two designs, one table",
+      "start": 242.667,
+      "end": 280.267,
+      "slide": "slides/08-two-designs.webp",
+      "notes": "Two different designs produce a table that looks the same on the page. In a test of independence, you draw one sample and record two labels on each unit. Only the grand total is fixed; both sets of margins are random. In a test of homogeneity, you draw a separate sample from each population, such as patients from three hospitals, and record one outcome. The row totals are fixed by the design. The arithmetic is identical in both cases. What changes is the hypothesis: two labels unrelated, or several populations sharing one distribution.",
+      "book_section": "s-tests-of-independence-and-homogeneity"
+    },
+    {
+      "id": "fisher-exact",
+      "title": "Fisher's exact test: hold both margins fixed",
+      "start": 280.267,
+      "end": 331.6,
+      "slide": "slides/09-fisher-exact.webp",
+      "notes": "When expected counts fall below about 5, the chi-square approximation is unreliable. For a two by two table, Fisher's exact test avoids it. Take an illustration: a pilot study gives a treatment to 5 patients and a placebo to 6. Hold both margins fixed. Then the count in one cell, the recoveries under treatment, is hypergeometric. The exact test adds the probabilities of every table at least as extreme as the one observed. Four or more recoveries has probability 31 over 462, about 0.067, and the two-sided value is 0.080. Pearson's statistic for the same table gives 0.036, because its approximation fails at expected counts near 3.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "residuals",
+      "title": "Residuals say which cells disagree",
+      "start": 331.6,
+      "end": 365.733,
+      "slide": "slides/10-residuals.webp",
+      "notes": "A single X² says whether a table disagrees with the hypothesis, not where. The Pearson residual is one cell's standardised gap before squaring, and X² is the sum of their squares. Under the null, each behaves roughly like a standard normal, so a value beyond about 2 marks a cell worth a closer look. For the school tier's die, the six residuals run from minus 1.26 to 1.58. No face stands out, which matches a statistic of 6.4 that was not significant.",
+      "book_section": "s-residuals-from-a-chi-square-test"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions, and when they fail",
+      "start": 365.733,
+      "end": 399.1,
+      "slide": "slides/11-assumptions.webp",
+      "notes": "Five assumptions carry the argument. The trials must be independent: the same patients measured before and after treatment need a paired method such as McNemar's test. The design must be named correctly, because it decides what the p-value supports. The expected counts must be large enough for the limit to apply. Estimated parameters must come off the degrees of freedom, or the test is too conservative. And every unit must land in exactly one box, with no real category left off the table.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "The stream table, checked",
+      "start": 399.1,
+      "end": 434.9,
+      "slide": "slides/12-worked-example.webp",
+      "notes": "Back to the stream and gender table from the school tier, checked with scipy. It reproduces X² of 11.14 on 2 degrees of freedom. For 2 degrees of freedom the chi-square tail has a closed form: e to the minus x over 2. So the p-value is e to the minus 5.57, about 0.0038. The residuals show where that comes from. Science sits at about plus and minus 1.8, the largest gaps in the table. Arts adds about 1.4 each way, and Commerce hardly contributes.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 434.9,
+      "end": 472.133,
+      "slide": "slides/13-where-next.webp",
+      "notes": "Here is what to keep. A table of counts is a multinomial random vector, and its counts move against each other. Standardised, the counts tend to a normal vector whose covariance is a projection of rank k minus 1, so Pearson's statistic, a squared length, tends to chi-square with k minus 1 degrees of freedom. Each parameter you estimate costs one more. When expected counts are small, use Fisher's exact test, and after any significant result, read the residuals. The next chapter asks what happens to all of this when you run many tests at once.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

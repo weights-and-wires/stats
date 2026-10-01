@@ -1,0 +1,124 @@
+{
+  "slug": "28-statistics-inside-language-models",
+  "tier": "school",
+  "title": "Statistics inside language models",
+  "version": "cbf635dcd798",
+  "base_url": "https://stats-media.ifkash.dev/lectures/28-statistics-inside-language-models/school/cbf635dcd798/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 353.167,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Statistics inside language models",
+      "start": 0.0,
+      "end": 6.967,
+      "slide": "slides/01-title.webp",
+      "notes": "Statistics inside language models. Where is all of this hiding inside a model that predicts the next token?"
+    },
+    {
+      "id": "fill-the-blank",
+      "title": "Every step fills in a blank",
+      "start": 6.967,
+      "end": 35.8,
+      "slide": "slides/02-fill-the-blank.webp",
+      "notes": "You ask a chatbot to finish the sentence: the capital of France is. It answers Paris. It feels as though it looked up a fact. What it actually did was keep a probability for every word it knows. Paris gets a large number, about 0.86. A few small words that could also come next get a little each. And banana gets a number so tiny it barely shows. The model picked Paris because it judged Paris the most likely next word.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "add-to-one",
+      "title": "The probabilities add up to one",
+      "start": 35.8,
+      "end": 58.667,
+      "slide": "slides/03-add-to-one.webp",
+      "notes": "These probabilities obey the same rules as every distribution in chapter 5. None of them is negative, and they add up to exactly 1. Lay the bars end to end, and they fill a strip of length 1, with nothing left over. That is the model being certain that the next word will be something in its vocabulary, even when it is unsure which.",
+      "book_section": "s-the-formulas-you-need"
+    },
+    {
+      "id": "training",
+      "title": "Training makes the real next word likely",
+      "start": 58.667,
+      "end": 90.4,
+      "slide": "slides/04-training.webp",
+      "notes": "Training is how the model gets those probabilities right. It reads real text, such as: the cat sat on the mat. Suppose it starts by giving every candidate the same share. The real next word in the text is mat. Training nudges the model's numbers so that mat gets more probability, and the others give some up. Repeat this over billions of sentences: it is the likelihood idea of chapter 14, choosing the settings that make the data you saw as unsurprising as possible.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "chain",
+      "title": "A sentence is a product of word probabilities",
+      "start": 90.4,
+      "end": 121.567,
+      "slide": "slides/05-chain.webp",
+      "notes": "How does the model score a whole sentence? The first word, the, gets its probability. The second word, cat, gets a probability given that the came first. The third word, sat, gets a probability given both words before it. Multiply them together, and you have the probability of the whole sentence. In general, a sequence's probability is the product of each word's probability, given everything before it, and training makes this product as large as possible over real text.",
+      "book_section": "s-the-formulas-you-need"
+    },
+    {
+      "id": "worked-phrase",
+      "title": "Worked example: scoring “good morning”",
+      "start": 121.567,
+      "end": 155.667,
+      "slide": "slides/06-worked-phrase.webp",
+      "notes": "Midway through a sentence, a model gives probability 0.5 to good as the next word. Given that good appeared, it gives probability 0.6 to morning. Step one: multiply. The phrase gets 0.5 times 0.6, which is 0.3. Step two: a model that gives this phrase 0.3 fits it better than one that gives it only 0.05. Training nudges the numbers toward the model that does better across every sentence it reads.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "generation",
+      "title": "Generation draws a word at random",
+      "start": 155.667,
+      "end": 187.567,
+      "slide": "slides/07-generation.webp",
+      "notes": "Generation runs the other way. Once the model has a probability for every candidate word, it has to pick one. Often it does not take the top choice. Picture a bag of slips, where likelier words have more slips inside. Tea has half the slips, so it is drawn half the time. The model draws one slip at random, writes that word, and moves on. Ask the same question again, and it may draw a different slip. The bag has not changed, but a random draw is not required to repeat itself.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "score-moves",
+      "title": "A test score moves with the questions",
+      "start": 187.567,
+      "end": 220.067,
+      "slide": "slides/08-score-moves.webp",
+      "notes": "Evaluation is how anyone claims a model is good at something. Give it 150 test questions, mark each right or wrong, and report the fraction right. That fraction is a statistic, not a fact carved in stone. Give the model a different set of similar questions, and the score moves. And again. Over many tests, the scores pile up into a distribution of their own, the sampling distribution of chapter 11. The score is x over n, and its typical spread is the standard error.",
+      "book_section": "s-the-idea"
+    },
+    {
+      "id": "worked-score",
+      "title": "Worked example: 90 right out of 150",
+      "start": 220.067,
+      "end": 258.133,
+      "slide": "slides/09-worked-score.webp",
+      "notes": "A finished model is tested on 150 questions and gets 90 right. Step three: the accuracy is 90 over 150, which is 0.6. Step four: the standard error is the square root of 0.6 times 0.4, over 150. That is the square root of 0.0016, which is 0.04. Step five: state the answer. The model scored 60 percent, and a different set of 150 similar questions would typically move that score by about 4 percentage points either way.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "close-scores",
+      "title": "Two close scores are not a winner",
+      "start": 258.133,
+      "end": 289.367,
+      "slide": "slides/10-close-scores.webp",
+      "notes": "Model A scores 61 percent and model B scores 63 percent, on the same 100-question test. A friend says model B is definitely better. But with 100 questions, each score has a standard error of about 0.049, roughly 5 percentage points. Draw each score with that margin, and the two ranges overlap almost completely. A 2-point gap is well inside the noise: the test has not told you which model is better.",
+      "book_section": "s-common-mistakes"
+    },
+    {
+      "id": "mistakes",
+      "title": "Common mistakes",
+      "start": 289.367,
+      "end": 320.7,
+      "slide": "slides/11-mistakes.webp",
+      "notes": "Five mistakes come up again and again. The first is treating the model's probability as a guarantee of truth. A confident answer can be wrong. The second is reporting one benchmark score as the model's fixed ability. The third is comparing two close scores and declaring a winner. The fourth is assuming more training text fixes a biased pattern: more data shrinks random noise, not a systematic tilt. And the fifth is thinking the model always gives its single best answer.",
+      "book_section": "s-common-mistakes"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 320.7,
+      "end": 353.167,
+      "slide": "slides/12-where-next.webp",
+      "notes": "Here is what to keep. At every step, the model holds a probability for every word it knows, and those probabilities add up to 1. A sentence's probability is a product of one probability per word, and training adjusts the model so that real text gets a high product. Generation draws the next word at random, weighted by those probabilities. And a test score is a sample proportion, with a standard error. This is the last chapter of the book, and every idea in it came from an earlier one.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
