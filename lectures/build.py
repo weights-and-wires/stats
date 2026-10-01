@@ -94,7 +94,7 @@ def log(target: str, message: str) -> None:
 
 # Reader section ids ---------------------------------------------------------
 # Ports of `slugify` and `sections` in frontend/src/lib/outline.ts (mirrored
-# in backend/app/slides.py). They must agree character for character.
+# in backend/app/curriculum.py). They must agree character for character.
 
 _SLUG_STRIP = re.compile(r"[`*_$\\]")
 _SLUG_JOIN = re.compile(r"[^a-z0-9]+")

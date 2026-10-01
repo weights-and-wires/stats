@@ -94,6 +94,22 @@ Keys are content-hashed and never overwritten with different content, so a new
 version never breaks a page that still points at the old one. The build never
 deletes objects. The public base URL is `https://stats-media.ifkash.dev`.
 
+The bucket's CORS rule allows only `http://localhost:5173`,
+`http://127.0.0.1:5173`, `http://localhost:8000`, and
+`https://stats.dotslasha.me`. On any other origin, such as a dev server on
+another port, the lectures don't load and the page reports that the video
+didn't load.
+
+Uploads don't set a `Cache-Control` header, because `cf r2 objects put` has
+no flag for it. The zone's default edge cache gives videos and images
+`max-age=14400`, and captions (`.vtt`) get no `Cache-Control` header. Because
+every key contains the version, a long `public, max-age=31536000, immutable`
+lifetime is safe for all lecture files; to set one, add a response-header
+rule for `stats-media.ifkash.dev` in Cloudflare.
+
+Only local builds write to the bucket. The Runpod scripts in `pod/` render but
+never pass `--upload`.
+
 The build exits with a non-zero status if any target fails, and it reports
 every failure before it exits.
 

@@ -5,8 +5,9 @@
 # to /workspace/public, which the pod serves on port 8000.
 # It also deploys `main` to mochi once each time `main` advances.
 #
-# Control files, read from course-v3 each pass:
-#   lectures/pod/UPLOAD  present: also pass --upload (needs R2 keys in env)
+# The pod never uploads; only local builds write to the R2 bucket.
+#
+# Control file, read from course-v3 each pass:
 #   lectures/pod/STOP    present: exit the loop
 set -uo pipefail
 REPO=/workspace/stats
@@ -21,9 +22,8 @@ while true; do
   cp lectures/pod/sync.sh /workspace/sync.sh 2>/dev/null || true
   [ -f lectures/pod/STOP ] && { echo "STOP found"; exit 0; }
   bash lectures/pod/setup.sh >> /workspace/setup.log 2>&1 || { echo "setup failed"; }
-  extra=""; [ -f lectures/pod/UPLOAD ] && extra="--upload"
   start=$(date -u +%FT%TZ)
-  python lectures/build.py --all --quality h --jobs "$JOBS" $extra > /workspace/render.log 2>&1
+  python lectures/build.py --all --quality h --jobs "$JOBS" > /workspace/render.log 2>&1
   rc=$?
   bash lectures/pod/report.sh "$start" "$rc" || true
   bash lectures/pod/deploy.sh >> /workspace/deploy.log 2>&1 || true
