@@ -510,6 +510,7 @@ class Lecture(kit.Lecture):
         )
         self.place(items, "top-left")
         with self.narrate(
+            "Five mistakes come up again and again. "
             "The first is forgetting the overlap: adding two probabilities when the events can both happen "
             "counts the shared outcomes twice. "
             "The second is using the counting rule on outcomes that are not equally likely. "

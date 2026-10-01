@@ -5,9 +5,12 @@ Teaches from content/chapters/04-fitting-a-line/postgrad.md. Numbers
 has leverages h_ii = 1/8 + (x_i - 5.5)^2/42, so the endpoints x = 2 and
 x = 9 have h = 5/12 ≈ 0.417. Attenuation: if U has mean zero, variance
 sigma_X^2, and is independent of X and of epsilon, the probability limit
-of the slope is beta_1 / 2. The illustration (seed 4301, n = 50) has
-W = X + U ranging from about -3.30 to 4.76 and Y from about -2.70 to 2.42;
-the axes include a 0.4 margin around that cloud. R² equals the squared cosine
+of the slope is beta_1 / 2. The illustration (seed 4301, n = 50) standardises
+X, then centres U, removes its projection on X, and rescales it to standard
+deviation 1, so the sample corr(X, U) = 0 and var(W) = 2 exactly. W = X + U
+ranges from about -2.79 to 3.87 and Y from about -2.70 to 2.42; the axes
+[-3.2, 4.3] x [-3.1, 2.9] include a margin of at least 0.4 around that cloud.
+The sample slope of Y on W is 0.453 against 0.952 on X (theory: 0.45, 0.9). R² equals the squared cosine
 of the angle between centred y and centred fitted values (exactly r² ≈
 0.988).
 """
@@ -299,7 +302,7 @@ class Lecture(kit.Lecture):
         # Curve vs best line
         ax = kit.axes([0, 4, 1], [-1, 5, 1], width=6.0, height=3.6, x_numbers=[0, 1, 2, 3, 4],
                       y_numbers=[0, 2, 4])
-        curve = ax.plot(lambda v: 0.4 * v * v, x_range=[0, 3.8], color=th.WARN, stroke_width=th.STROKE_CURVE)
+        curve = ax.plot(lambda v: 0.4 * v * v, x_range=[0, 3.5], color=th.WARN, stroke_width=th.STROKE_CURVE)
         # Best linear approx visually: rough least squares to the curve on a grid
         xs = np.linspace(0.2, 3.6, 40)
         ys = 0.4 * xs * xs
@@ -370,8 +373,8 @@ class Lecture(kit.Lecture):
         self.slide("leverage", "Leverage: how hard a point pulls",
                    book_section="s-best-linear-prediction-and-r-as-a-squared-cosine")
         f = kit.formula(r"h_{ii} = \tfrac{1}{n} + \frac{(x_i-\bar x)^2}{S_{xx}}", size=th.SIZE_MATH_SMALL)
-        ax = kit.axes([1, 10, 1], [45, 85, 5], width=6.2, height=3.8,
-                      x_numbers=[2, 4, 6, 8, 10], y_numbers=[50, 60, 70, 80])
+        ax = kit.axes([1, 10, 1], [40, 85, 5], width=6.2, height=3.8,
+                      x_numbers=[2, 4, 6, 8, 10], y_numbers=[40, 50, 60, 70, 80])
         # Size dots by leverage
         dots = VGroup()
         for x, y, h in zip(HOURS, MARKS, H_DIAG):
@@ -380,7 +383,7 @@ class Lecture(kit.Lecture):
         # highlight endpoints
         tags = VGroup(
             kit.math_label(rf"h={H_DIAG[0]:.2f}", size=th.SIZE_LABEL, color=th.WARN).next_to(
-                dots[0], DOWN, 0.15),
+                dots[0], DR, 0.08),
             kit.math_label(rf"h={H_DIAG[-1]:.2f}", size=th.SIZE_LABEL, color=th.WARN).next_to(
                 dots[-1], UP, 0.15),
         )
@@ -423,23 +426,25 @@ class Lecture(kit.Lecture):
             size=th.SIZE_SMALL, color=th.INK_3, width=5.6,
         )
         # Limits from the seed-4301 cloud, plus a margin, so every point sits inside.
-        ax = kit.axes([-3.7, 5.2, 2], [-3.1, 2.9, 2], width=5.2, height=4.0,
+        ax = kit.axes([-3.2, 4.3, 2], [-3.1, 2.9, 2], width=5.2, height=4.0,
                       x_numbers=[-2, 0, 2, 4], y_numbers=[-2, 0, 2])
         ax.x_axis.set_opacity(0)
         ax.y_axis.set_opacity(0)
         box = Rectangle(width=5.2, height=4.0, color=th.RULE_STRONG,
-                        stroke_width=th.STROKE_HAIRLINE).move_to(ax)
+                        stroke_width=th.STROKE_HAIRLINE).move_to(ax.c2p(0.55, -0.1))
         r = kit.rng(4301)
         n = 50
         x = r.normal(size=n)
         x = (x - x.mean()) / x.std()
         y = 0.9 * x + 0.3 * r.normal(size=n)
         u = r.normal(size=n)
-        u = (u - u.mean()) / u.std()
+        u = u - u.mean()
+        u = u - (u @ x) / (x @ x) * x
+        u = u / u.std()
         true_pts = kit.scatter(ax, x, y, color=self.colors[1], radius=0.045, opacity=0.5)
         noisy = kit.scatter(ax, x + u, y, color=self.color, radius=0.05, opacity=0.85)
         true_line = ax.plot(lambda v: 0.9 * v, x_range=[-2.4, 2.3], color=self.colors[1], stroke_width=3)
-        att_line = ax.plot(lambda v: 0.45 * v, x_range=[-3.2, 4.6], color=self.color, stroke_width=th.STROKE_CURVE)
+        att_line = ax.plot(lambda v: 0.45 * v, x_range=[-2.8, 3.9], color=self.color, stroke_width=th.STROKE_CURVE)
         key = kit.legend([(r"\text{true }X", self.colors[1]), (r"\text{noisy }W", self.color)])
         plot = VGroup(ax, box, true_pts, noisy, true_line, att_line, key)
         key.next_to(box, DOWN, buff=0.2)
@@ -459,8 +464,10 @@ class Lecture(kit.Lecture):
             "Measurement error in a predictor does not add noise around the right answer: it moves the answer."
         ) as t:
             self.play(Create(box), FadeIn(true_pts), Create(true_line), d.show(0), FadeIn(cond), run_time=1.4)
-            t.wait_until("Regressing Y on W")
-            self.play(FadeIn(noisy), Create(att_line), FadeIn(key), d.show(1), run_time=1.6)
+            t.wait_until("It converges to")
+            self.play(d.show(1), run_time=1.0)
+            t.wait_until("Watch the points")
+            self.play(ReplacementTransform(true_pts.copy(), noisy), Create(att_line), FadeIn(key), run_time=1.6)
             t.wait_until("When the error variance")
             self.play(FadeIn(ex), run_time=0.7)
 

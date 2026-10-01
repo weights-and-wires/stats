@@ -19,7 +19,10 @@ The undergraduate tier proved every rule of probability from three axioms and
 never asked whether those axioms could be satisfied by every conceivable
 assignment of numbers to subsets of a sample space. For a finite or countable
 $S$, they always can. For an uncountable $S$, such as the outcomes of a
-measurement on $[0,1]$, they cannot, and the reason is not a technicality to
+measurement on $[0,1]$, some probabilities still can (a point mass at 0 is
+one), but the one you most want cannot: no translation-invariant probability
+that gives each interval its length is defined on every subset of $[0,1]$.
+The reason is not a technicality to
 patch over but a genuine limit on what "probability" can mean. This tier
 builds probability on the structure that survives that limit: the measurable
 space.

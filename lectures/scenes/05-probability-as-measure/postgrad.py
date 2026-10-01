@@ -1,9 +1,10 @@
 """Chapter 5, postgraduate tier: σ-fields, extension, and zero-one laws.
 
 Teaches from content/chapters/05-probability-as-measure/postgrad.md.
-Checked: geometric series sum_n (1/2)^n from n=1 is 1; for independent
-events with P(A_n)=1/n the harmonic sum diverges, and for P(A_n)=1/n^2 the
-p-series converges (scipy or hand). Borel-Cantelli counterexample: repeated
+Checked: a point mass at 0 is a probability on every subset of [0, 1], so
+the setup slide claims only that no translation-invariant, length-like
+probability exists on every subset (the Vitali argument). Borel-Cantelli
+counterexample: repeated
 event with P=1/2 has divergent sum but limsup probability 1/2. Tail event
 identity: an event independent of itself satisfies P(A)=P(A)^2, so P(A) is
 0 or 1. No new floating-point results beyond these identities.
@@ -41,18 +42,18 @@ class Lecture(kit.Lecture):
         self.conditions()
         self.closing_slide(
             [
-                r"Events live in a $\sigma$-field; not every subset of $[0,1]$ can be one.",
+                r"Events live in a $\sigma$-field; translation-invariant length cannot be defined on every subset of $[0,1]$.",
                 r"Carath\'eodory extends a countably additive set function from a field; $\pi$-$\lambda$ gives uniqueness.",
                 r"A random variable is a measurable map; its law is the pushforward of $P$.",
                 r"Borel-Cantelli and Kolmogorov's zero-one law control limsup and tail events.",
             ],
             narration=(
-                "Here is what to keep. Events live in a sigma-field; not every subset of the unit interval "
-                "can be one. "
+                "Here is what to keep. Events live in a sigma-field, because length, unchanged by shifts, cannot be "
+                "defined on every subset of the unit interval. "
                 "Carathéodory extends a countably additive set function from a field, and the pi-lambda theorem "
                 "gives uniqueness on the generated sigma-field. "
                 "A random variable is a measurable map, and its law is the pushforward of P. "
-                "Borel-Cantelli and Kolmogorov's zero-one law control limsup and tail events. "
+                "Borel-Cantelli and Kolmogorov's zero-one law control lim sup and tail events. "
                 "The next chapter asks how a probability should change when you learn something."
             ),
             stepping_up=(
@@ -77,7 +78,7 @@ class Lecture(kit.Lecture):
         )
         gaps = kit.bullets(
             [
-                r"For $S=[0,1]$, can every subset carry a probability consistently?",
+                r"For $S=[0,1]$, can every subset carry a length-like probability?",
                 r"How do you build a measure from a simpler specification on intervals?",
                 r"What makes $P(X\le x)$ even defined for a function $X$?",
             ],
@@ -93,9 +94,10 @@ class Lecture(kit.Lecture):
             "The undergraduate lecture proved every rule from three axioms, and never asked whether those "
             "axioms can be satisfied on every subset of a sample space. "
             "For a finite or countable S, they always can. "
-            "For an uncountable S, such as a measurement on the unit interval, they cannot. "
+            "For an uncountable S, such as a measurement on the unit interval, no probability that behaves "
+            "like length, unchanged when a set is shifted, can be defined on every subset. "
             "Three questions open. "
-            "Can every subset of the unit interval carry a probability consistently? "
+            "Can every subset of the unit interval carry a probability that behaves like length? "
             "How do you build a measure from a simpler specification on intervals? "
             "And what makes a statement such as P of X at most x even defined for a function X? "
             "This lecture answers all three. "
@@ -148,12 +150,11 @@ class Lecture(kit.Lecture):
             r"Borel $\sigma$-field $\mathcal{B}(\mathbb{R})$: the smallest $\sigma$-field containing every open interval.",
             size=th.SIZE_SMALL, color=th.INK_3, width=12.0,
         )
-        col = VGroup(
-            kit.prose(r"A $\sigma$-field $\mathcal{F}$ on $\Omega$:", size=th.SIZE_BODY, width=None),
-            items, box, borel,
-        ).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        lead = kit.prose(r"A $\sigma$-field $\mathcal{F}$ on $\Omega$:", size=th.SIZE_BODY, width=None)
+        col = VGroup(lead, items, box, borel).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         self.place(col, "top-left")
         with self.narrate(text, say=voiced(text, {"F": "F", "Omega": "omega"})) as t:
+            self.play(FadeIn(lead), run_time=0.6)
             t.wait_until("It contains Omega")
             self.play(FadeIn(items[0], shift=RIGHT * 0.15), run_time=0.6)
             t.wait_until("It is closed under complements")
@@ -181,7 +182,9 @@ class Lecture(kit.Lecture):
             DashedLine(ORIGIN, 1.85 * np.array([np.cos(a), np.sin(a), 0]), color=th.INK_4, stroke_width=1.5)
             for a in np.linspace(0, TAU, 8, endpoint=False)
         ])
-        pic = VGroup(circle, shifts, chords)
+        wrap = kit.label("[0, 1) wrapped into a circle", size=th.SIZE_LABEL, color=th.INK_3)
+        wrap.next_to(circle, DOWN, buff=0.25)
+        pic = VGroup(circle, shifts, chords, wrap)
         claim = kit.prose(
             r"Want $\mu$ on \textbf{every} subset of $[0,1)$, with the three axioms and translation invariance.",
             size=th.SIZE_SMALL, width=6.4,
@@ -221,7 +224,7 @@ class Lecture(kit.Lecture):
             "The fix restricts the sigma-field so that Vitali sets are not events, and Lebesgue measure lives "
             "on what remains."
         ) as t:
-            self.play(Create(circle), FadeIn(claim), run_time=1.0)
+            self.play(Create(circle), FadeIn(wrap), FadeIn(claim), run_time=1.0)
             t.wait_until("A Vitali set")
             self.play(LaggedStart(*[FadeIn(d, scale=0.5) for d in chords], lag_ratio=0.08),
                       FadeIn(steps[0]), run_time=1.4)
@@ -304,10 +307,8 @@ class Lecture(kit.Lecture):
             r"those intervals form a $\pi$-system generating the Borel sets.",
             size=th.SIZE_SMALL, color=th.INK_3, width=12.0,
         )
-        col = VGroup(
-            kit.prose("Why checking a generating family is enough:", size=th.SIZE_BODY, width=None),
-            defs, thm, use,
-        ).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+        lead = kit.prose("Why checking a generating family is enough:", size=th.SIZE_BODY, width=None)
+        col = VGroup(lead, defs, thm, use).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         self.place(col, "top-left")
         text = (
             "Uniqueness on the generated sigma-field comes from Dynkin's pi-lambda theorem. "
@@ -321,6 +322,7 @@ class Lecture(kit.Lecture):
         )
         with self.narrate(text, say=voiced(text, {"pi-lambda": "pie lambda", "pi-system": "pie system",
                                                    "lambda-system": "lambda system"})) as t:
+            self.play(FadeIn(lead), run_time=0.6)
             t.wait_until("A pi-system")
             self.play(FadeIn(defs[0], shift=RIGHT * 0.15), run_time=0.6)
             t.wait_until("A lambda-system")
@@ -395,14 +397,15 @@ class Lecture(kit.Lecture):
         )
         col = VGroup(thm, steps, note).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
         self.place(col, "top-left")
-        with self.narrate(
+        text = (
             "For a sequence of events, write limsup for the event that infinitely many of them occur. "
             "Borel-Cantelli, first half: if the sum of the probabilities converges, then the probability of "
             "infinitely many is zero. "
             "The proof bounds the probability of the tail union by the tail sum, using Boole's inequality. "
             "A convergent series has tails that go to zero. "
             "No independence is used."
-        ) as t:
+        )
+        with self.narrate(text, say=voiced(text, {"limsup": "lim sup"})) as t:
             self.play(FadeIn(thm, shift=UP * 0.1), run_time=0.8)
             t.wait_until("The proof bounds")
             self.play(steps.show(0), run_time=1.0)
@@ -424,7 +427,8 @@ class Lecture(kit.Lecture):
             size=th.SIZE_SMALL,
         )
         idea = kit.prose(
-            r"$P(\text{none of }A_N,\dots,A_M) = \prod (1-P(A_n)) \le \exp\!\big(-\sum P(A_n)\big) \to 0$.",
+            r"$P(\text{none of }A_N,\dots,A_M) = \prod_{n=N}^{M}(1-P(A_n)) \le \exp\!\big(-\sum_{n=N}^{M} P(A_n)\big) "
+            r"\to 0$ as $M\to\infty$.",
             size=th.SIZE_SMALL, width=12.0,
         )
         counter = kit.callout(
@@ -437,7 +441,7 @@ class Lecture(kit.Lecture):
         )
         col = VGroup(thm, idea, counter).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
         self.place(col, "top-left")
-        with self.narrate(
+        text = (
             "The second half reverses the conclusion when the events are independent and the sum diverges: "
             "infinitely many occur with probability 1. "
             "Independence lets the probability that none of a block occur factor as a product. "
@@ -446,7 +450,8 @@ class Lecture(kit.Lecture):
             "Without independence the direction fails outright. "
             "Take every Aₙ equal to one fixed event of probability one half. "
             "The sum diverges, yet the limsup is that same event, with probability one half."
-        ) as t:
+        )
+        with self.narrate(text, say=voiced(text, {"Aₙ": "A n", "limsup": "lim sup"})) as t:
             self.play(FadeIn(thm, shift=UP * 0.1), run_time=0.8)
             t.wait_until("Independence lets")
             self.play(FadeIn(idea), run_time=0.8)
@@ -472,8 +477,8 @@ class Lecture(kit.Lecture):
         idea = kit.bullets(
             [
                 r"$\mathcal{T}$ is independent of $\sigma(X_1,\dots,X_n)$ for every $n$.",
-                r"Hence $\mathcal{T}$ is independent of the $\sigma$-field that union generates, which contains "
-                r"$\mathcal{T}$.",
+                r"Hence, by a $\pi$-$\lambda$ argument, $\mathcal{T}$ is independent of $\sigma(X_1, X_2, \dots)$, "
+                r"which contains $\mathcal{T}$.",
                 r"An event independent of itself satisfies $P(A)=P(A)^2$, so $P(A)\in\{0,1\}$.",
             ],
             size=th.SIZE_SMALL,
@@ -497,7 +502,8 @@ class Lecture(kit.Lecture):
             "An event independent of itself satisfies P of A equals P of A squared, forcing 0 or 1. "
             "Whether the sample averages converge is a tail event, so the tail property forces the probability "
             "to be 0 or 1. "
-            "The strong law is the further calculation that selects 1. "
+            "For independent, identically distributed variables with a finite mean, the strong law is the "
+            "further calculation that selects 1. "
             "Changing any finite batch of the variables never moves a tail event."
         ) as t:
             self.play(FadeIn(defn), run_time=0.8)

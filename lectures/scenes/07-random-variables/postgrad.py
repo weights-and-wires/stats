@@ -6,11 +6,19 @@ facts (checked with numpy and exact arithmetic):
 - Measurable-map picture (an added illustration): Omega = unit square with
   area as P, X = w1 + w2, so P_X is the triangular law on [0, 2];
   P_X((0.5, 1.0]) = 0.5 - 0.125 = 0.375.
+- Radon-Nikodym illustration (added): Gamma(3, 1) density x^2 e^-x / 2
+  against Lebesgue measure, Poisson(3) mass function against counting
+  measure, A = [2, 5] in both: P(A) = 0.552 and 0.717.
+- Decomposition panels, each a normalised distribution function on [0, 1]:
+  atoms at 0.2, 0.45, 0.65, 0.8 with masses 0.25, 0.35, 0.25, 0.15 (sum 1,
+  F climbs 0.25, 0.60, 0.85, 1.00); 3x^2 - 2x^3 (0 to 1); the Cantor function.
 - Cantor construction: after k steps, 2^k intervals of length 3^-k remain,
   total length (2/3)^k (k = 5: 0.132); the removed intervals have total
   length 1/3 + 2/9 + 4/27 + ... = 1. The Cantor function is 1/2 on
   [1/3, 2/3], 1/4 on [1/9, 2/9], 3/4 on [7/9, 8/9]. 20000 simulated draws of
-  sum_{i<=12} D_i 3^-i (seed 704) fill only the Cantor-set clusters.
+  sum_{i<=12} D_i 3^-i (seed 704) fill only the Cantor-set clusters: with
+  243 bins (edges nudged by 1e-12 against floating-point error), exactly the
+  32 bins of the k = 5 intervals are non-empty.
 - Generalised inverse example: F = 0.3x on [0, 1), jump to 0.6 at 1, rising to
   0.8 at 2, flat on [2, 3], rising to 1 at 4. F^{-1}(u) = 1 for 0.3 < u <= 0.6,
   F^{-1}(0.8) = 2, and F^{-1} jumps from 2 to 3 at u = 0.8.
@@ -365,16 +373,14 @@ class Lecture(kit.Lecture):
         for i, (name, sub, color) in enumerate(specs):
             ax = kit.axes([0, 1, 0.25], [0, 1, 0.5], width=3.4, height=2.4, x_numbers=[0, 1])
             if i == 0:
-                pts = [0.0, 0.2, 0.55, 0.8]
-                ps = [0.25, 0.35, 0.25, 0.15]
+                atoms = [(0.2, 0.25), (0.45, 0.35), (0.65, 0.25), (0.8, 0.15)]  # masses sum to 1
                 c = 0.0
-                segs = VGroup(Line(ax.c2p(0, 0), ax.c2p(0.2, 0), color=color, stroke_width=th.STROKE_CURVE))
-                for j, (x, p) in enumerate(zip(pts[1:], ps)):
+                segs = VGroup(Line(ax.c2p(0, 0), ax.c2p(atoms[0][0], 0), color=color, stroke_width=th.STROKE_CURVE))
+                for j, (x, p) in enumerate(atoms):
                     c += p
-                    nx = pts[j + 2] if j + 2 < len(pts) else 1.0
+                    nx = atoms[j + 1][0] if j + 1 < len(atoms) else 1.0
                     segs.add(Line(ax.c2p(x, c), ax.c2p(nx, c), color=color, stroke_width=th.STROKE_CURVE))
                     segs.add(Dot(ax.c2p(x, c), radius=0.05, color=color))
-                segs.add(Line(ax.c2p(0.8, 1.0), ax.c2p(1, 1.0), color=color, stroke_width=th.STROKE_CURVE))
                 curve = segs
             elif i == 1:
                 curve = ax.plot(lambda x: 3 * x * x - 2 * x ** 3, x_range=[0, 1, 0.01], color=color,
@@ -435,13 +441,13 @@ class Lecture(kit.Lecture):
         vals = (digits * (3.0 ** -np.arange(1, 13))).sum(axis=1)
         ax = kit.axes([0, 1, 1 / 9], [0, 1, 0.5], width=width, height=1.6, x_numbers=[0, 1], show_y_axis=False)
         edges = np.linspace(0, 1, 244)
-        counts, _ = np.histogram(vals, bins=edges)
+        counts, _ = np.histogram(vals + 1e-12, bins=edges)
         hist = kit.bars(ax, edges, counts / counts.max(), color=self.colors[2], fill_opacity=0.5, stroke=0.6)
         hl = kit.prose(r"20{,}000 draws of $\sum_i D_i 3^{-i}$, $D_i \in \{0, 2\}$ by fair coin flips",
                        size=th.SIZE_LABEL, color=th.INK_3, width=None)
         low = VGroup(hl, VGroup(ax, hist)).arrange(DOWN, buff=0.15)
         col = VGroup(ladder, low).arrange(DOWN, buff=0.5)
-        ax.align_to(levels, LEFT)
+        VGroup(ax, hist).align_to(levels, LEFT)
         hl.align_to(levels, LEFT)
         self.place(col)
         with self.tell(
@@ -471,10 +477,6 @@ class Lecture(kit.Lecture):
             kit.math_label(r"\tfrac12", size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(0, 0.5), LEFT, 0.14),
         )
         path = cantor_path(ax, self.colors[2], level=7)
-        flats = VGroup()
-        for a, b, k in removed_intervals(4):
-            y = cantor((a + b) / 2)
-            flats.add(Line(ax.c2p(a, y), ax.c2p(b, y), color=self.colors[1], stroke_width=7 - k))
         plot = VGroup(ax, ylab, path)
         pts = kit.bullets(
             [
@@ -539,7 +541,7 @@ class Lecture(kit.Lecture):
             "The Cantor distribution has no density at all, not merely one that is hard to write down. "
             "Try the undergraduate trick: differentiate F. "
             "The derivative is zero almost everywhere, so integrating it gives the zero function. "
-            "If a density existed, F would be its integral, and F would be constant. "
+            "If a density existed, it would equal the derivative almost everywhere, so F would be the integral of zero, a constant. "
             "It rises from 0 to 1, so no density exists. "
             "Nothing warns you when this happens: absolute continuity with respect to a fixed reference "
             "measure is an assumption, not a guarantee."
@@ -660,7 +662,7 @@ class Lecture(kit.Lecture):
             "Skorokhod's representation repairs this: build every variable from the same uniform draw U, "
             "through its generalised inverse. "
             "Take X n uniform on the points one over n up to 1, which converges in law to a uniform. "
-            "Fix U at 0.62 and read off F n inverse of U as n grows: 1, then 0.667, 0.8, 0.7, and 0.625. "
+            "Fix U at 0.62. For n equal to 2, F n inverse of U is 1. By n equal to 10 it is 0.7, and by 40 it is 0.625. "
             "Each lies within one over n of U, so this coupling converges almost surely, not only in "
             "distribution."
         ) as t:
@@ -670,12 +672,14 @@ class Lecture(kit.Lecture):
             t.wait_until("Take X n")
             self.play(Create(step_objs[0]), FadeIn(ex), run_time=1.0)
             t.wait_until("Fix U at")
-            self.play(Create(uline), FadeIn(ulab), FadeIn(marks[0]), FadeIn(tab.rules), FadeIn(VGroup(*tab.cells[0])),
-                      FadeIn(VGroup(*tab.cells[1])), run_time=1.0)
+            self.play(Create(uline), FadeIn(ulab), FadeIn(tab.rules), FadeIn(VGroup(*tab.cells[0])), run_time=1.0)
+            t.wait_until("For n equal to 2")
+            self.play(FadeIn(marks[0]), FadeIn(VGroup(*tab.cells[1])), run_time=0.8)
+            t.wait_until("By n equal to 10")
             for i in range(1, len(ns)):
                 self.play(ReplacementTransform(step_objs[i - 1], step_objs[i]),
                           ReplacementTransform(marks[i - 1], marks[i]), FadeIn(VGroup(*tab.cells[i + 1])),
-                          run_time=1.0)
+                          run_time=0.8)
 
     def conditions(self):
         self.slide("conditions", "Where the conditions bite", book_section="s-where-the-conditions-bite")

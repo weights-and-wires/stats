@@ -17,12 +17,6 @@ import kit
 from kit import theme as th
 
 
-def voiced(text: str, pairs: dict[str, str]) -> str:
-    for a, b in pairs.items():
-        text = text.replace(a, b)
-    return text
-
-
 class Lecture(kit.Lecture):
     def construct(self):
         self.title_slide(
@@ -43,8 +37,7 @@ class Lecture(kit.Lecture):
         self.closing_slide(
             [
                 r"$\mathbb{E}[X\mid\mathcal{G}]$ is defined by an integral identity, unique a.s.",
-                r"Tower property and $\operatorname{Var}(Y)=\mathbb{E}[\operatorname{Var}(Y\mid X)]+"
-                r"\operatorname{Var}(\mathbb{E}[Y\mid X])$.",
+                r"The tower property and the law of total variance follow from the identity.",
                 r"Regular conditional distributions exist on standard Borel spaces.",
                 r"Borel-Kolmogorov: $P(Y\mid X=x)$ needs $X$ named, not only $\{X=x\}$.",
             ],
@@ -150,16 +143,14 @@ class Lecture(kit.Lecture):
             "Radon-Nikodym then guarantees a G-measurable random variable, written E of X given G, "
             "satisfying an integral identity: integrating the conditional expectation over any G-set recovers "
             "integrating X itself. "
-            "It is unique up to a null set. "
             "That defining identity, not a ratio, is what conditional expectation is. "
             "It is unique only almost surely: two versions can disagree on a null set, and the definition "
             "does not pick one of them."
         )
-        with self.narrate(text, say=voiced(text, {"G": "G", "X": "X"})) as t:
+        with self.narrate(text) as t:
             self.play(FadeIn(setup), run_time=0.8)
             t.wait_until("Radon-Nikodym then")
             self.play(Write(ident), run_time=1.6)
-            t.wait_until("It is unique up")
             self.play(FadeIn(note), run_time=0.7)
             t.wait_until("That defining identity")
             self.play(FadeIn(punch, shift=UP * 0.1), run_time=0.8)
@@ -171,6 +162,7 @@ class Lecture(kit.Lecture):
             [
                 r"\mathcal{G}=\sigma(B)=\{\varnothing, B, B^c, \Omega\}, \quad P(B)>0",
                 r"\mathbb{E}[X\mid\mathcal{G}]\ \text{is constant on }B\text{ and on }B^c",
+                r"\int_B c\,dP=\int_B X\,dP \implies c=\mathbb{E}[X\mid B]\ \text{on }B",
                 r"X=\mathbf{1}_A \implies \mathbb{E}[\mathbf{1}_A\mid\mathcal{G}]"
                 r"=P(A\cap B)/P(B)\ \text{on }B",
             ],
@@ -190,6 +182,9 @@ class Lecture(kit.Lecture):
             "A G-measurable random variable is constant on B and constant on the complement. "
             "Solving the defining identity with G equal to B recovers the ordinary conditional expectation "
             "on B. "
+            "On B the conditional expectation is a single constant c. "
+            "The identity then reads c times P of B equals the integral of X over B, so c is that integral "
+            "divided by P of B. "
             "Taking X to be the indicator of A recovers the ratio P of A and B over P of B. "
             "The measure-theoretic definition specialises to everything the previous tier used. "
             "It generalises the construction that produced those results."
@@ -198,8 +193,10 @@ class Lecture(kit.Lecture):
             self.play(steps.show(0), run_time=1.2)
             t.wait_until("A G-measurable")
             self.play(steps.show(1), run_time=1.0)
+            t.wait_until("Solving the defining")
+            self.play(steps.show(2), run_time=1.2)
             t.wait_until("Taking X to be")
-            self.play(steps.show(2), run_time=1.4)
+            self.play(steps.show(3), run_time=1.4)
             t.wait_until("The measure-theoretic")
             self.play(FadeIn(note), run_time=0.7)
 
@@ -232,9 +229,7 @@ class Lecture(kit.Lecture):
             "Taking G trivial recovers the familiar fact: averaging a conditional expectation over the "
             "conditioning information reproduces the unconditional mean. "
             "The proof checks the defining identity: any G-set is also an H-set, so the inner object already "
-            "matches the integral of X. "
-            "Taking the outer sigma-algebra to be trivial gives the law of total expectation: the average "
-            "of a conditional expectation is the unconditional mean."
+            "matches the integral of X."
         ) as t:
             self.play(FadeIn(thm, shift=UP * 0.1), run_time=0.9)
             t.wait_until("Taking G trivial")
@@ -261,7 +256,7 @@ class Lecture(kit.Lecture):
             r"$\operatorname{Var}(\mathbb{E}[Y\mid X])$: variation of the conditional mean as $X$ varies.",
             self.tier, title="Between", width=5.8, size=th.SIZE_SMALL,
         )
-        row = VGroup(within, between).arrange(RIGHT, buff=0.4)
+        row = VGroup(within, between).arrange(RIGHT, buff=0.4, aligned_edge=UP)
         step = kit.prose(
             r"Write $\operatorname{Var}(Y\mid X)=\mathbb{E}[Y^2\mid X]-(\mathbb{E}[Y\mid X])^2$, take "
             r"expectations, apply the tower property to $\mathbb{E}[Y^2]$, and regroup.",
@@ -320,6 +315,8 @@ class Lecture(kit.Lecture):
             "A regular conditional distribution is a choice of versions that does. "
             "Such versions exist whenever the underlying space is standard Borel: the reals, Euclidean "
             "space, or a Polish space with its Borel sigma-field. "
+            "Existence can fail on more pathological measurable spaces, which is why the theorem carries a "
+            "hypothesis. "
             "That covers essentially every model in this book."
         ) as t:
             self.play(FadeIn(problem), run_time=0.9)
@@ -336,9 +333,9 @@ class Lecture(kit.Lecture):
         meridian = Ellipse(width=1.1, height=4.0, stroke_color=self.color, stroke_width=4)
         labels = VGroup(
             kit.prose(r"meridian $\theta=\theta_0$", size=th.SIZE_LABEL, color=self.color, width=None)
-            .next_to(sphere, UR, buff=0.15),
+            .next_to(meridian, UP, buff=0.15),
             kit.prose(r"equator", size=th.SIZE_LABEL, color=self.colors[1], width=None)
-            .next_to(sphere, DOWN, buff=0.15),
+            .next_to(equator, RIGHT, buff=0.15),
         )
         pic = VGroup(sphere, equator, meridian, labels)
         dens = kit.prose(
@@ -347,7 +344,7 @@ class Lecture(kit.Lecture):
         )
         check = kit.formula(r"\int_0^\pi \sin\varphi\,d\varphi = 2", size=th.SIZE_MATH_SMALL, color=self.color)
         area = kit.prose(
-            r"Colatitude factor. The unit sphere has area $4\pi$.",
+            r"The colatitude factor integrates to 2, and the unit sphere has area $4\pi$.",
             size=th.SIZE_SMALL, color=th.INK_3, width=6.2,
         )
         right = VGroup(dens, check, area).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
@@ -357,13 +354,14 @@ class Lecture(kit.Lecture):
             "Even once a regular conditional distribution exists, conditioning on X equals x is not "
             "self-evidently unique. "
             "Take a point distributed uniformly on the surface of a sphere. "
-            "Write its position in colatitude phi, from the north pole, and longitude theta. "
-            "The uniform surface measure has density proportional to sine of phi, because circles of latitude "
+            "Write its position in colatitude φ, from the north pole, and longitude θ. "
+            "The uniform surface measure has density proportional to sine φ, because circles of latitude "
             "shrink near the poles. "
+            "A band of colatitude near the equator is a wide ring, while the same band near a pole is a small "
+            "cap. "
+            "That sine factor is the whole reason the area element is not uniform in colatitude. "
             "The colatitude factor integrates to 2. "
-            "The full surface integral is 4 pi. "
-            "Circles of latitude shrink toward either pole, and that sine factor is the whole reason the "
-            "area element is not uniform in colatitude."
+            "The full surface integral is 4 pi."
         ) as t:
             self.play(Create(sphere), run_time=0.8)
             t.wait_until("Take a point")
@@ -407,10 +405,14 @@ class Lecture(kit.Lecture):
         self.place(col)
         with self.narrate(
             "Approach the great circle through the poles as the limit of a thin longitude band. "
-            "Within that band, the conditional density of colatitude stays proportional to sine of phi: "
+            "Within that band, the conditional density of colatitude stays proportional to sine φ: "
             "denser near the equator. "
+            "The band has the same angular width at every colatitude, while the area element carries the "
+            "sine factor. "
             "Now use rotational symmetry: relabel the same meridian as the equator of a rotated coordinate "
             "system, and approach it as a thin band of the new colatitude. "
+            "Across that thin band, the sine of the new colatitude is close to 1 everywhere, so no point on "
+            "the circle gets extra weight. "
             "That limit is uniform in arc length along the circle. "
             "Same geometric circle, two natural limiting sequences, two different conditional distributions. "
             "The resolution: P of Y given X equals x is defined through the random variable X, and it "
@@ -444,15 +446,12 @@ class Lecture(kit.Lecture):
         self.place(items, "top-left")
         with self.narrate(
             "Four places where the hypotheses are load-bearing. "
-            "Absolute continuity holds automatically for conditional expectation built from P, but fails "
-            "for singular pairs of measures. "
+            "Absolute continuity holds automatically here, because the signed measure is an integral "
+            "against P, but it fails for singular pairs of measures. "
             "Regular conditional distributions need a standard Borel space. "
             "Conditioning on a geometric description without naming the random variable underdetermines "
             "the answer. "
-            "And the law of total variance needs finite second moment: otherwise both sides can be undefined. "
-            "Absolute continuity is automatic in this construction, because the signed measure is an integral "
-            "against P. It becomes a real restriction when one distribution is asked for a density with "
-            "respect to another."
+            "And the law of total variance needs finite second moment: otherwise both sides can be undefined."
         ) as t:
             for row, cue in zip(items, [
                 "Absolute continuity holds",

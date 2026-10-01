@@ -126,9 +126,10 @@ defendant is innocent with probability one in a million. That claim is about
 $P(\text{innocent} \mid \text{match})$, and Bayes' theorem shows it depends on
 the prior probability of guilt before the match was found, exactly as the
 screening test in the school tier's worked example depended on the
-condition's prevalence. A rare match statistic and a rare condition play
-identical mathematical roles: both are $P(E \mid H^c)$, and both need a prior
-to become $P(H \mid E)$.
+condition's prevalence. The match rate among the innocent plays the same
+mathematical role as the screening test's false-positive rate: both are
+$P(E \mid H^c)$, and both need a prior, the prior probability of guilt or the
+prevalence, to become $P(H \mid E)$.
 
 ## Conditional independence, and Simpson's paradox
 

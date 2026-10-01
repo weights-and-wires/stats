@@ -128,7 +128,7 @@ class Lecture(kit.Lecture):
             "You never re-derive these. The whole machinery of the axioms comes along for free."
         )
         with self.narrate(spoken, say=spoken.replace("P(·|B)", "P of dot given B")) as t:
-            t.wait_until("Every theorem already")
+            t.wait_until("The complement rule becomes")
             self.play(Write(f1), run_time=1.2)
             t.wait_until("Inclusion-exclusion keeps")
             self.play(Write(f2), run_time=1.4)
@@ -141,13 +141,20 @@ class Lecture(kit.Lecture):
         # Two coins: HH HT TH TT
         cells = {}
         grid = VGroup()
-        labels_txt = {("H", "H"): "HH", ("H", "T"): "HT", ("T", "H"): "TH", ("T", "T"): "TT"}
+        labels_txt = {("H", "H"): r"\text{HH}", ("H", "T"): r"\text{HT}", ("T", "H"): r"\text{TH}",
+                      ("T", "T"): r"\text{TT}"}
+        key_txt = {("H", "H"): r"A\cap B", ("H", "T"): r"A\cap C", ("T", "H"): r"B\cap C"}
+        keys = VGroup()
         for i, a in enumerate("HT"):
             for j, b in enumerate("HT"):
                 sq = Square(side_length=1.3, stroke_color=th.RULE_STRONG, stroke_width=2,
                             fill_color=th.RAISE, fill_opacity=1)
                 sq.move_to([(j - 0.5) * 1.5, (0.5 - i) * 1.5, 0])
                 lab = kit.math_label(labels_txt[(a, b)], size=th.SIZE_BODY).move_to(sq)
+                if (a, b) in key_txt:
+                    lab.shift(UP * 0.2)
+                    keys.add(kit.math_label(key_txt[(a, b)], size=th.SIZE_LABEL, color=th.INK)
+                             .move_to(sq).shift(DOWN * 0.3))
                 c = VGroup(sq, lab)
                 cells[(a, b)] = c
                 grid.add(c)
@@ -155,7 +162,7 @@ class Lecture(kit.Lecture):
             kit.label("2nd →", size=th.SIZE_LABEL, color=th.INK_4).next_to(grid, UP, 0.15).align_to(grid, LEFT),
             kit.label("1st", size=th.SIZE_LABEL, color=th.INK_4).rotate(PI / 2).next_to(grid, LEFT, 0.2),
         )
-        pic = VGroup(grid, heads)
+        pic = VGroup(grid, heads, keys)
         defs = kit.bullets(
             [
                 r"$A$: first heads. $B$: second heads. $C$: the two disagree.",
@@ -178,7 +185,7 @@ class Lecture(kit.Lecture):
             "So the three-way probability is 0, while the product of the three probabilities is one eighth. "
             "Checking every pair is not enough."
         ) as t:
-            self.play(FadeIn(pic), run_time=1.0)
+            self.play(FadeIn(grid), FadeIn(heads), run_time=1.0)
             t.wait_until("Let A be first")
             self.play(FadeIn(defs[0]), run_time=0.6)
             t.wait_until("Each pair is independent")
@@ -186,6 +193,7 @@ class Lecture(kit.Lecture):
                 cells[("H", "H")][0].animate.set_fill(th.tint(self.color, 0.35)),
                 cells[("H", "T")][0].animate.set_fill(th.tint(self.colors[1], 0.3)),
                 cells[("T", "H")][0].animate.set_fill(th.tint(self.colors[2], 0.3)),
+                FadeIn(keys),
                 FadeIn(defs[1]),
                 run_time=1.0,
             )
@@ -215,7 +223,7 @@ class Lecture(kit.Lecture):
         )
         col = VGroup(f, steps, note).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
         self.place(col, "top-left")
-        with self.narrate(
+        spoken = (
             "The school tier's law of total probability used finitely many pieces. "
             "The same argument extends to a countably infinite partition of the sample space. "
             "Write B as the union of B intersect Aᵢ. "
@@ -224,7 +232,8 @@ class Lecture(kit.Lecture):
             "Nothing about finiteness was used. "
             "The same form reappears when you condition on a discrete random variable that can take any "
             "non-negative integer."
-        ) as t:
+        )
+        with self.narrate(spoken, say=spoken.replace("Aᵢ", "A sub i")) as t:
             self.play(Write(f), run_time=1.4)
             t.wait_until("Write B as")
             self.play(steps.show(0), run_time=1.2)
@@ -280,9 +289,11 @@ class Lecture(kit.Lecture):
         )
         items = kit.bullets(
             [
-                r"The forensic number is $P(E\mid H^c)$: how rare the match is among the innocent.",
+                r"With $H$ = guilty and $E$ = match, the forensic number is $P(E\mid H^c)$: how rare the match "
+                r"is among the innocent.",
                 r"What the court needs is $P(H^c\mid E)$, which still depends on the prior.",
-                r"Same mathematics as the screening test: a rare match and a rare condition play identical roles.",
+                r"Same mathematics as the screening test: the match rate among the innocent plays the role of the "
+                r"false-positive rate, and the prior probability of guilt plays the role of the prevalence.",
             ],
             size=th.SIZE_SMALL,
             width=12.0,
@@ -297,7 +308,9 @@ class Lecture(kit.Lecture):
             "rare the match is among the innocent. "
             "It does not follow that the defendant is innocent with probability one in a million. "
             "That claim still depends on the prior probability of guilt before the match was found. "
-            "A rare match statistic and a rare condition play identical mathematical roles. "
+            "The match rate among the innocent plays the same role as the screening test's false-positive rate. "
+            "The prior probability of guilt plays the role of the prevalence, and both calculations need it "
+            "to become the probability you care about. "
             "It is the same mix-up the screening example was built to catch: 99 percent sensitivity is not a "
             "99 percent chance that the student has the condition."
         ) as t:
@@ -305,7 +318,7 @@ class Lecture(kit.Lecture):
             for i, cue in enumerate([
                 "A fingerprint match",
                 "It does not follow",
-                "A rare match statistic",
+                "The match rate among",
             ]):
                 t.wait_until(cue)
                 self.play(FadeIn(items[i], shift=RIGHT * 0.15), run_time=0.6)
@@ -325,7 +338,8 @@ class Lecture(kit.Lecture):
             size=th.SIZE_SMALL, color=th.INK_3, width=12.0,
         )
         mark = kit.prose(
-            r"Conditioning on stone size does not merely add precision — it changes which treatment looks better.",
+            r"Conditionally independent given $C$: $P(A\cap B\mid C)=P(A\mid C)P(B\mid C)$. "
+            r"It neither implies nor is implied by independence.",
             size=th.SIZE_SMALL, color=self.color, width=12.0,
         )
         col = VGroup(tab, note, mark).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
@@ -341,7 +355,10 @@ class Lecture(kit.Lecture):
             "It changes which treatment looks better. "
             "Treatment and outcome are associated overall and associated inside each stone-size group, and "
             "the two associations point in opposite directions. "
-            "Neither relationship is independence."
+            "Conditionally independent given C means that P of A and B given C equals P of A given C times "
+            "P of B given C. "
+            "That property neither implies nor is implied by independence. "
+            "Neither relationship in the kidney data is independence."
         ) as t:
             self.play(FadeIn(tab), run_time=1.2)
             t.wait_until("Treatment A has")
@@ -354,7 +371,7 @@ class Lecture(kit.Lecture):
             self.play(Circumscribe(VGroup(*tab.cells[3]), color=self.colors[1], buff=0.05), run_time=1.0)
             t.wait_until("The reversal happens")
             self.play(FadeIn(note), run_time=0.7)
-            t.wait_until("Conditioning on stone")
+            t.wait_until("Conditionally independent given")
             self.play(FadeIn(mark), run_time=0.7)
 
     def assumptions(self):
@@ -395,7 +412,7 @@ class Lecture(kit.Lecture):
                 self.play(FadeIn(row, shift=RIGHT * 0.15), run_time=0.55)
 
     def two_tests(self):
-        self.slide("two-tests", "Two independent positives: odds multiply", book_section="s-a-worked-example")
+        self.slide("two-tests", "Two independent positives: likelihood ratios multiply", book_section="s-a-worked-example")
         steps = kit.Derivation(
             [
                 r"\mathrm{LR}^+ &= 0.99/0.01 = 99, \qquad O(H)=0.01/0.99 = 1/99",
@@ -407,12 +424,17 @@ class Lecture(kit.Lecture):
         )
         # Visual: probability climbing
         ax = kit.axes([0, 2.2, 1], [0, 1.05, 0.25], width=5.2, height=3.0,
-                      x_numbers=[0, 1, 2], y_numbers=[0, 0.5, 1], decimals=1)
-        xt = kit.label("positive tests", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax, DOWN, 0.25)
+                      x_numbers=None, y_numbers=[0.5, 1], decimals=1)
+        xnums = VGroup(*[
+            kit.math_label(str(k), size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(k, 0), DOWN, 0.16)
+            for k in range(3)
+        ])
+        xt = kit.label("positive tests", size=th.SIZE_LABEL, color=th.INK_3).next_to(xnums, DOWN, 0.2)
         pts = [(0, 0.01), (1, 0.5), (2, 0.99)]
         dots = VGroup(*[Dot(ax.c2p(x, y), radius=0.09, color=self.color) for x, y in pts])
         labs = VGroup(
-            kit.math_label(r"0.01", size=th.SIZE_LABEL, color=th.INK_3).next_to(dots[0], UP, 0.12),
+            kit.math_label(r"0.01", size=th.SIZE_LABEL, color=th.INK_3)
+            .next_to(dots[0], LEFT, 0.15),
             kit.math_label(r"0.50", size=th.SIZE_LABEL, color=self.color).next_to(dots[1], UP, 0.12),
             kit.math_label(r"0.99", size=th.SIZE_LABEL, color=self.color).next_to(dots[2], LEFT, 0.12),
         )
@@ -420,7 +442,7 @@ class Lecture(kit.Lecture):
             Line(ax.c2p(0, 0.01), ax.c2p(1, 0.5), color=self.color, stroke_width=3),
             Line(ax.c2p(1, 0.5), ax.c2p(2, 0.99), color=self.color, stroke_width=3),
         )
-        plot = VGroup(ax, xt, lines, dots, labs)
+        plot = VGroup(ax, xnums, xt, lines, dots, labs)
         note = kit.prose(
             r"The second factor of 99 acts on odds that are already 1, so it lands far from where the first did.",
             size=th.SIZE_SMALL, color=th.INK_3, width=6.0,
@@ -441,7 +463,7 @@ class Lecture(kit.Lecture):
             "The same factor, applied to the prior odds of 1 over 99, only reached a half. "
             "The multiplication is valid when the tests are conditionally independent given disease status."
         ) as t:
-            self.play(Create(ax), FadeIn(xt), FadeIn(dots[0]), FadeIn(labs[0]), run_time=1.0)
+            self.play(Create(ax), FadeIn(xnums), FadeIn(xt), FadeIn(dots[0]), FadeIn(labs[0]), run_time=1.0)
             t.wait_until("The likelihood ratio")
             self.play(steps.show(0), run_time=1.2)
             t.wait_until("After one positive")

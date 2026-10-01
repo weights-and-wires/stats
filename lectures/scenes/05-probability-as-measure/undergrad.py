@@ -2,7 +2,11 @@
 
 Teaches from content/chapters/05-probability-as-measure/undergrad.md.
 Numbers (checked in Python): tosses until the first head, P(B_i) = 2^-i,
-partial sums 1/2, 3/4, 7/8, 15/16 and sum 1; P(A_n) = 1 - 2^-n for "a head
+partial sums 1/2, 3/4, 7/8, 15/16 and sum 1; finite additivity plus
+monotonicity alone give P(head eventually) >= 1 - 2^-n for every n. Natural
+density on {1, 2, 3, ...}: density({n}) = 0 for every n, density of the whole
+set = 1 (lim |{1..N}|/N), so it is finitely but not countably additive
+(deep/undergrad.md). P(A_n) = 1 - 2^-n for "a head
 within n tosses" (0.5, 0.75, 0.875, ..., 0.99902 at n = 10); 4P2 = 12 and
 C(4, 2) = 6; P(at least one 6 in ten rolls) = 1 - (5/6)^10 = 0.838, so
 P(no 6) = 0.162; birthday problem P(no shared) = 0.883 (n = 10), 0.589
@@ -65,7 +69,8 @@ class Lecture(kit.Lecture):
                 "The next chapter asks how a probability should change when you learn something."
             ),
             stepping_up=(
-                r"The postgraduate lecture shows that on $[0,1]$ not every subset can be an event, and builds "
+                r"The postgraduate lecture shows that translation-invariant length cannot be defined on every "
+                r"subset of $[0,1]$, and builds "
                 r"probability on $\sigma$-fields and Carath\'eodory's extension."
             ),
             book_section="s-stepping-up",
@@ -144,13 +149,23 @@ class Lecture(kit.Lecture):
         bar = VGroup(base, zero, one, pieces, tags, dots)
         total = kit.formula(r"\tfrac12 + \tfrac14 + \tfrac18 + \cdots = 1 = P(\text{a head eventually})",
                             size=th.SIZE_MATH_SMALL, color=self.color)
-        note = kit.prose(
-            r"``A head eventually'' is the union of infinitely many disjoint $B_i$. Finite additivity cannot "
-            r"add them; countable additivity can.",
-            size=th.SIZE_SMALL, color=th.INK_3, width=11.5,
+        squeeze = kit.prose(
+            r"Finite additivity happens to agree here: $P(\text{a head eventually}) \ge "
+            r"P(B_1 \cup \dots \cup B_n) = 1 - 2^{-n}$ for every $n$.",
+            size=th.SIZE_SMALL, color=th.INK_2, width=11.5,
         )
-        col = VGroup(VGroup(setup, law).arrange(DOWN, buff=0.3, aligned_edge=LEFT), bar, total, note)
-        col.arrange(DOWN, buff=0.55, aligned_edge=LEFT)
+        density = kit.callout(
+            "warning",
+            r"Natural density on $\{1, 2, 3, \dots\}$ is finitely additive where it exists, yet "
+            r"$P(\{n\}) = 0$ for every $n$ and $P(\{1, 2, 3, \dots\}) = 1 \ne 0 + 0 + \cdots$. "
+            r"Axiom 3 rules it out.",
+            self.tier,
+            title="Finite additivity alone can fail",
+            width=11.5,
+            size=th.SIZE_SMALL,
+        )
+        col = VGroup(VGroup(setup, law).arrange(DOWN, buff=0.3, aligned_edge=LEFT), bar, total, squeeze, density)
+        col.arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         self.place(col)
         text = (
             "Why countably many events, and not only two? "
@@ -158,21 +173,32 @@ class Lecture(kit.Lecture):
             "Let Bᵢ be the event that the first head comes on toss i. "
             "These events are disjoint, and Bᵢ has probability one half to the power i. "
             "The event that a head ever appears is the union of all of them, infinitely many. "
-            "Finite additivity only adds finitely many pieces, so it says nothing about that event. "
-            "Countable additivity adds them all: a half, a quarter, an eighth, and so on, which sums to 1. "
-            "Long-run statements later in the book, such as the law of large numbers, need exactly this."
+            "Countable additivity says its probability is the whole infinite sum: a half, a quarter, an eighth, "
+            "and so on, which is 1. "
+            "Here finite additivity happens to agree. "
+            "The event contains the first n pieces, so its probability is at least 1 minus one half to the n, "
+            "for every n. "
+            "That luck does not hold in general. "
+            "Natural density, the long-run fraction of whole numbers that lie in a set, adds correctly over "
+            "finitely many disjoint sets. "
+            "Yet it gives every single number probability 0, and the whole set probability 1, which is not a "
+            "sum of zeros. "
+            "Countable additivity rules such functions out, and long-run results such as the law of large "
+            "numbers depend on it."
         )
         with self.narrate(text, say=voiced(text, {"Bᵢ": "B i"})) as t:
             t.wait_until("Toss a fair coin")
             self.play(FadeIn(setup), Create(base), FadeIn(zero), FadeIn(one), run_time=1.0)
             t.wait_until("These events are disjoint")
             self.play(Write(law), run_time=1.0)
-            t.wait_until("Countable additivity adds")
+            t.wait_until("Countable additivity says")
             anims = [FadeIn(p) for p in pieces]
             self.play(LaggedStart(*anims, lag_ratio=0.5), FadeIn(tags), FadeIn(dots), run_time=3.0)
             self.play(Write(total), run_time=1.2)
-            t.wait_until("Long-run statements")
-            self.play(FadeIn(note), run_time=0.8)
+            t.wait_until("The event contains")
+            self.play(FadeIn(squeeze), run_time=0.8)
+            t.wait_until("Natural density")
+            self.play(FadeIn(density, shift=UP * 0.1), run_time=0.8)
 
     def complement_monotone(self):
         self.slide("complement-monotone", "The complement and monotonicity",
@@ -194,7 +220,8 @@ class Lecture(kit.Lecture):
         ring = Difference(big, small, fill_color=th.tint(self.colors[1], 0.3), fill_opacity=1, stroke_width=0)
         l2 = VGroup(kit.math_label("A", size=th.SIZE_BODY, color=self.color).move_to(small),
                     kit.math_label(r"B \setminus A", size=th.SIZE_LABEL + 2, color=self.colors[1])
-                    .move_to(RIGHT * 0.85))
+                    .move_to(RIGHT * 0.85),
+                    kit.math_label("B", size=th.SIZE_BODY, color=self.colors[1]).move_to([1.75, 1.1, 0]))
         pic2 = VGroup(r2, ring, big, small, l2)
         f2 = kit.formula(r"P(B) = P(A) + P(B \setminus A) \ge P(A)", size=th.SIZE_MATH_SMALL)
         c2 = kit.prose(r"$A \subseteq B$; axiom 1 makes $P(B \setminus A) \ge 0$.", size=th.SIZE_SMALL,
@@ -220,7 +247,7 @@ class Lecture(kit.Lecture):
             self.play(Write(f1), FadeIn(c1), run_time=1.2)
             t.wait_until("If A sits inside B")
             self.play(Create(r2), Create(big), FadeIn(small), FadeIn(l2[0]), run_time=1.0)
-            self.play(FadeIn(ring), FadeIn(l2[1]), run_time=0.8)
+            self.play(FadeIn(ring), FadeIn(l2[1]), FadeIn(l2[2]), run_time=0.8)
             t.wait_until("Those two pieces")
             self.play(Write(f2), FadeIn(c2), run_time=1.2)
 
@@ -273,8 +300,8 @@ class Lecture(kit.Lecture):
         circles = VGroup(*[Circle(radius=r, stroke_color=c, stroke_width=3).move_to(p)
                            for c, p in zip(cols, centres)])
         names = VGroup(
-            kit.math_label("A", size=th.SIZE_BODY, color=cols[0]).move_to([-1.85, 1.45, 0]),
-            kit.math_label("B", size=th.SIZE_BODY, color=cols[1]).move_to([1.85, 1.45, 0]),
+            kit.math_label("A", size=th.SIZE_BODY, color=cols[0]).move_to([-2.05, 1.7, 0]),
+            kit.math_label("B", size=th.SIZE_BODY, color=cols[1]).move_to([2.05, 1.7, 0]),
             kit.math_label("C", size=th.SIZE_BODY, color=cols[2]).move_to([0, -2.4, 0]),
         )
         # Regions: A, B, C only; AB, AC, BC only; ABC.
@@ -382,7 +409,7 @@ class Lecture(kit.Lecture):
     def continuity(self):
         self.slide("continuity", "Continuity of probability", book_section="s-continuity-of-probability")
         ax = kit.axes([0, 10.5, 1], [0, 1.1, 0.25], width=6.4, height=3.6, x_numbers=[1, 2, 4, 6, 8, 10],
-                      y_numbers=[0, 0.5, 1], decimals=1, x_label="n")
+                      y_numbers=[0, 1], decimals=0, x_label="n")
         limit = DashedLine(ax.c2p(0, 1), ax.c2p(10.5, 1), color=th.INK_4, stroke_width=th.STROKE_AXIS)
         lim_l = kit.math_label(r"P(A) = 1", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(10.5, 1), UP, 0.12)
         lim_l.align_to(ax.c2p(10.5, 1), RIGHT)
@@ -391,6 +418,8 @@ class Lecture(kit.Lecture):
                               stroke_width=4) for n in range(2, 11)])
         tag = kit.math_label(r"P(A_n) = 1 - 2^{-n}", size=th.SIZE_LABEL, color=self.color)
         tag.move_to(ax.c2p(7.6, 0.28))
+        half_l = kit.math_label("0.5", size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(0, 0.5), LEFT, buff=0.14)
+        ax.add(half_l)
         plot = VGroup(ax, limit, lim_l, dots, steps, tag)
         d = kit.Derivation(
             [
@@ -501,8 +530,8 @@ class Lecture(kit.Lecture):
         self.slide("assumptions", "Assumptions, and when they fail", book_section="s-assumptions-and-when-they-fail")
         items = kit.bullets(
             [
-                r"\textbf{Countable additivity is an axiom.} Finitely additive set functions fail it and support "
-                r"no limit theorems.",
+                r"\textbf{Countable additivity is an axiom.} Set functions that are only finitely additive can "
+                r"fail it, and they support no limit theorems.",
                 r"\textbf{Equal likelihood is a model.} $|A|/|S|$ is right only when the physical set-up gives "
                 r"equal weights.",
                 r"\textbf{Boole's inequality allows dependence.} That is why it controls many events at once.",
@@ -535,8 +564,8 @@ class Lecture(kit.Lecture):
         with self.narrate(
             "Four assumptions sit under this lecture. "
             "First, countable additivity is an axiom, not a derived fact. "
-            "Set functions that are only finitely additive fail it, and they cannot support continuity or the "
-            "law of large numbers. "
+            "Some set functions that are only finitely additive fail it, and they cannot support continuity or "
+            "the law of large numbers. "
             "Second, equally likely outcomes are a modelling assumption. "
             "In ten rolls of a die, at least one 6 and no 6 are two events, but the first has probability 0.838. "
             "Calling them equally likely gives a wrong answer with no warning. "
@@ -567,7 +596,7 @@ class Lecture(kit.Lecture):
             ],
             size=th.SIZE_MATH_SMALL,
         )
-        placeholder = kit.math_label(r"n = 30:\ \ 0.294", size=th.SIZE_BODY)
+        placeholder = kit.math_label(r"n = 30\colon\ 0.294", size=th.SIZE_BODY)
         col = VGroup(f, frame, placeholder, concl).arrange(DOWN, buff=0.6, aligned_edge=LEFT)
         self.place(col)
         anchor = placeholder.get_center()
@@ -583,7 +612,7 @@ class Lecture(kit.Lecture):
 
         def readout():
             n = int(round(n_t.get_value()))
-            lab = kit.math_label(rf"n = {n}:\ \ {no_shared(n):.3f}", size=th.SIZE_BODY, color=self.color)
+            lab = kit.math_label(rf"n = {n}\colon\ {no_shared(n):.3f}", size=th.SIZE_BODY, color=self.color)
             lab.move_to(anchor).align_to([left_x, 0, 0], LEFT)
             return lab
 
@@ -613,7 +642,7 @@ class Lecture(kit.Lecture):
     def birthday_curve(self):
         self.slide("birthday-curve", "It counts pairs, not people", book_section="s-a-worked-example")
         ax = kit.axes([0, 60, 10], [0, 1, 0.25], width=7.6, height=3.8, x_numbers=[0, 10, 20, 30, 40, 50, 60],
-                      y_numbers=[0, 0.5, 1], decimals=1, x_label=r"n \text{ people}")
+                      y_numbers=[0, 1], decimals=0, x_label=r"n \text{ people}")
         half = DashedLine(ax.c2p(0, 0.5), ax.c2p(60, 0.5), color=th.INK_4, stroke_width=1.5)
         curve = ax.plot(lambda n: 1 - no_shared(int(round(n))) if n >= 1 else 0.0, x_range=[1, 60, 1],
                         color=self.color, stroke_width=th.STROKE_CURVE)
@@ -621,10 +650,12 @@ class Lecture(kit.Lecture):
         for n, side in [(23, RIGHT), (30, RIGHT)]:
             p = 1 - no_shared(n)
             dot = Dot(ax.c2p(n, p), radius=0.08, color=self.colors[1])
-            lab = kit.math_label(rf"{n}:\ {p:.3f}", size=th.SIZE_LABEL, color=self.colors[1])
+            lab = kit.math_label(rf"{n}\colon\ {p:.3f}", size=th.SIZE_LABEL, color=self.colors[1])
             lab.next_to(dot, side, buff=0.15)
             marks.add(VGroup(dot, lab))
         marks[0][1].shift(DOWN * 0.25)
+        half_l = kit.math_label("0.5", size=th.SIZE_LABEL - 2, color=th.INK_3).next_to(ax.c2p(0, 0.5), LEFT, buff=0.14)
+        ax.add(half_l)
         plot = VGroup(ax, half, curve, marks)
         pairs = kit.formula(r"\binom{30}{2} = 435 \text{ pairs}", size=th.SIZE_MATH_SMALL, color=self.color)
         note = kit.prose("Thirty people give 435 pairs to compare, and any one pair could match.",

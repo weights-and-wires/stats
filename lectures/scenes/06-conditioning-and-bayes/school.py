@@ -3,7 +3,7 @@
 Teaches from content/chapters/06-conditioning-and-bayes/school.md. Numbers
 (checked in Python): die A=even, B={4,5,6} ("above 3"): P(A)=1/2,
 P(A|B)=2/3; factory P(defective)=0.70*0.02+0.30*0.06=0.032;
-P(A|defective)=(0.70*0.02)/0.032=0.4375; fine rates 1-0.02=0.98 and
+P(A|defective)=(0.70*0.02)/0.032=0.4375 (spoken as about 0.44); fine rates 1-0.02=0.98 and
 1-0.06=0.94; screening with prevalence 0.01,
 sensitivity=specificity=0.99 on 10000 students: 100 with condition, 9900
 without; 99 true positives, 99 false positives; P(condition|positive)=
@@ -67,9 +67,10 @@ class Lecture(kit.Lecture):
         # Overlap region emphasis via intersection shade on top
         lens = Intersection(a, b, fill_color=th.MARK, fill_opacity=1, stroke_width=0)
         la = kit.math_label("A", size=th.SIZE_BODY, color=self.color).move_to([-1.7, 1.0, 0])
-        lb = kit.math_label("B", size=th.SIZE_BODY, color=self.colors[1]).move_to([1.9, 0.9, 0])
+        lb = kit.math_label("B", size=th.SIZE_BODY, color=self.colors[1]).move_to([2.35, 1.2, 0])
+        lab_ab = kit.math_label(r"A\cap B", size=th.SIZE_LABEL, color=th.INK).move_to(lens)
         ls = kit.math_label("S", size=th.SIZE_LABEL, color=th.INK_3).next_to(rect.get_corner(UL), DR, 0.15)
-        pic = VGroup(rect, b, a, lens, la, lb, ls)
+        pic = VGroup(rect, b, a, lens, la, lb, ls, lab_ab)
         formula = kit.formula(r"P(A \mid B) = \frac{P(A \cap B)}{P(B)}")
         note = kit.prose(
             r"Ordinary probability asks what fraction of $S$ is covered by $A$. "
@@ -93,7 +94,7 @@ class Lecture(kit.Lecture):
             t.wait_until("Ordinary probability")
             self.play(FadeIn(a), FadeIn(la), run_time=0.8)
             t.wait_until("Once you are told")
-            self.play(FadeIn(b), FadeIn(lb), FadeIn(lens), run_time=1.0)
+            self.play(FadeIn(b), FadeIn(lb), FadeIn(lens), FadeIn(lab_ab), run_time=1.0)
             t.wait_until("That fraction is")
             self.play(Write(formula), run_time=1.4)
             t.wait_until("Learning that B")
@@ -136,6 +137,7 @@ class Lecture(kit.Lecture):
             "Those are close to the opposite of independent. "
             "If A and B are mutually exclusive and you learn B happened, then A becomes impossible. "
             "Here is a die. Let A be even, and B be above 3. "
+            "Shaded faces are even; outlined faces are above 3. "
             "Knowing the result is above 3 leaves three outcomes, two of which are even, so P of A given B "
             "is two thirds, while P of A alone is one half. "
             "These two events are not independent."
@@ -148,7 +150,7 @@ class Lecture(kit.Lecture):
             t.wait_until("Here is a die")
             # A = even {2,4,6} fill; B = above 3 {4,5,6} stroke. Overlap {4,6} gets both.
             self.play(
-                faces[1][0].animate.set_fill(th.tint(self.color, 0.35)).set_stroke(color=self.color),
+                faces[1][0].animate.set_fill(th.tint(self.color, 0.35)),
                 faces[3][0].animate.set_fill(th.tint(self.color, 0.35)).set_stroke(color=self.colors[1], width=3),
                 faces[5][0].animate.set_fill(th.tint(self.color, 0.35)).set_stroke(color=self.colors[1], width=3),
                 faces[4][0].animate.set_stroke(color=self.colors[1], width=3),
@@ -242,15 +244,16 @@ class Lecture(kit.Lecture):
         self.place(col, "top-left")
         with self.narrate(
             "The manager can now ask the reverse question. "
+            "You already know the forward direction: a bulb from machine A is defective with probability 0.02. "
             "Given that a bulb is defective, what is the chance it came from machine A? "
             "That reverse question, from effect back to cause, is answered by Bayes' theorem. "
             "The numerator is the probability of the A-and-defective path. "
             "The denominator is the overall defective probability from the previous slide. "
-            "So the chance is 0.014 over 0.032, which is 0.4375. "
+            "So the chance is 0.014 over 0.032, about 0.44. "
             "Bayes' theorem is not a separate fact to memorise. "
             "It is the definition of conditional probability, applied twice, and divided through."
         ) as t:
-            t.wait_until("Given that a bulb")
+            t.wait_until("You already know")
             self.play(FadeIn(heads[0]), Write(forward), run_time=1.0)
             t.wait_until("That reverse question")
             self.play(FadeIn(heads[1]), Write(reverse), run_time=1.4)
@@ -312,7 +315,7 @@ class Lecture(kit.Lecture):
         t_with.next_to(with_box, UP, buff=0.15)
         t_without = kit.math_label(r"9{,}900", size=th.SIZE_LABEL, color=self.colors[1])
         t_without.next_to(without_box, UP, buff=0.15)
-        tp = kit.prose(r"$99$ true$+$", size=th.SIZE_LABEL, color=th.BAD, width=None).move_to(with_box)
+        tp = kit.prose(r"$99$ true$+$", size=th.SIZE_LABEL, color=self.color, width=None).move_to(with_box)
         fp = kit.prose(r"$99$ false$+$", size=th.SIZE_LABEL, color=th.BAD, width=None).move_to(without_box)
         scale_note = kit.prose(
             r"Widths are not to scale: $100$ against $9{,}900$.",
@@ -380,7 +383,8 @@ class Lecture(kit.Lecture):
             "Despite a test that is 99 percent accurate by every individual measure, a positive result on this "
             "rare condition means only a 50 percent chance of actually having it. "
             "That is not a flaw in the arithmetic. "
-            "It is what a rare condition and an imperfect test genuinely produce together."
+            "It is what a rare condition and an imperfect test genuinely produce together. "
+            "A doctor seeing this result orders a second, different test rather than starting treatment."
         ) as t:
             self.play(FadeIn(top), FadeIn(total), run_time=0.8)
             t.wait_until("Add everyone")

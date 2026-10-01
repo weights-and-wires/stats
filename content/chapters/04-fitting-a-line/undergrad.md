@@ -204,8 +204,9 @@ se_slope = sigma_hat / np.sqrt(np.sum((x - x.mean()) ** 2))
 print(fit.slope, fit.intercept, fit.rvalue ** 2, se_slope)
 ```
 
-This prints a slope of about 3.76 and an intercept of about 43.57, matching
-the school tier, along with $R^2 \approx 0.988$. The estimated $\sigma$ works
+This prints a slope of about 3.76 and an intercept of about 43.56, along with
+$R^2 \approx 0.988$. The school tier's intercept of 43.57 comes from rounding
+the slope to 3.76 before computing $\bar y - b\bar x$. The estimated $\sigma$ works
 out to about 1.09 marks, and the standard error of the slope,
 $\hat\sigma/\sqrt{S_{xx}} \approx 0.17$, is small relative to the slope
 itself. That comparison, an estimate against its own standard error, is the

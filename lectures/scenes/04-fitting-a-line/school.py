@@ -6,9 +6,13 @@ y = 50, 55, 59, 64, 66, 70, 72, 78 give x-bar = 5.5, y-bar = 64.25,
 S_xx = 42, S_xy = 158, S_yy = 601.5; b = 158/42 ≈ 3.7619; a ≈ 43.560;
 line ŷ = 43.57 + 3.76 x (tier rounding); at x = 9, ŷ ≈ 77.41 and residual
 78 − 77.41 = 0.59; R² = 158²/(42 × 601.5) ≈ 0.988. Predicting at x-bar
-returns y-bar exactly. The two-lines slide uses a constructed cloud
+returns y-bar exactly. The residuals slide highlights student 4 (x = 5,
+y = 64): ŷ ≈ 62.37, residual ≈ +1.63. Extrapolating to 20 hours gives
+43.56 + 3.7619 × 20 ≈ 118.8, shown as 119, above the cap of 100. The two-lines slide uses a constructed cloud
 (seed 4104, n = 40, sample r exactly 0.5): both regression slopes are 0.5,
-so b_yx b_xy = r² = 0.25. Drawn as y against x, the x-on-y line has slope 2.
+so b_yx b_xy = r² = 0.25 (each slope equals r only because both variables
+have spread 1). Drawn as y against x, the x-on-y line has slope 2, four times
+as steep as the y-on-x slope 0.5.
 The eight-student fit has r ≈ 0.994, so those two lines nearly coincide
 and are not the picture on that slide.
 """
@@ -131,7 +135,8 @@ class Lecture(kit.Lecture):
         run = kit.math_label(r"1", size=th.SIZE_LABEL, color=th.WARN).next_to(tri[0], DOWN, 0.1)
         intercept = Dot(ax.c2p(0, A), radius=0.09, color=self.color)
         a_tag = kit.math_label(r"a", size=th.SIZE_LABEL, color=self.color).next_to(intercept, LEFT, 0.12)
-        plot = VGroup(ax, pts, line, tri, rise, run, intercept, a_tag)
+        stub = DashedLine(ax.c2p(0, A), ax.c2p(1.5, A + 1.5 * B), color=self.color, stroke_width=2)
+        plot = VGroup(ax, pts, line, tri, rise, run, stub, intercept, a_tag)
         f = kit.formula(r"y = a + bx")
         notes = kit.bullets(
             [
@@ -156,7 +161,7 @@ class Lecture(kit.Lecture):
             self.play(Create(line), run_time=1.0)
             self.play(Create(tri), FadeIn(rise), FadeIn(run), FadeIn(notes[0]), run_time=1.0)
             t.wait_until("The intercept a")
-            self.play(FadeIn(intercept, scale=0.5), FadeIn(a_tag), FadeIn(notes[1]), run_time=0.8)
+            self.play(Create(stub), FadeIn(intercept, scale=0.5), FadeIn(a_tag), FadeIn(notes[1]), run_time=0.8)
 
     def least_squares(self):
         self.slide("least-squares", "Least squares: the smallest total squared gap",
@@ -164,13 +169,13 @@ class Lecture(kit.Lecture):
         ax = kit.axes([1, 10, 1], [45, 85, 5], width=6.4, height=4.2,
                       x_numbers=[2, 4, 6, 8, 10], y_numbers=[50, 60, 70, 80],
                       x_label=r"\text{hours}", y_label=r"\text{marks}")
-        pts = kit.scatter(ax, HOURS, MARKS, color=self.color, radius=0.08, opacity=0.95)
+        pts = kit.scatter(ax, HOURS, MARKS, color=self.color, radius=0.06, opacity=0.95)
         line = ax.plot(lambda v: A + B * v, x_range=[1.5, 9.5], color=self.color, stroke_width=th.STROKE_CURVE)
         resid_lines = VGroup()
         for x, y in zip(HOURS, MARKS):
             yhat = A + B * x
-            resid_lines.add(Line(ax.c2p(x, yhat), ax.c2p(x, y), color=th.BAD, stroke_width=3))
-        plot = VGroup(ax, line, resid_lines, pts)
+            resid_lines.add(Line(ax.c2p(x, yhat), ax.c2p(x, y), color=th.BAD, stroke_width=5))
+        plot = VGroup(ax, line, pts, resid_lines)
         rule = kit.bullets(
             [
                 r"Measure each vertical gap.",
@@ -228,7 +233,7 @@ class Lecture(kit.Lecture):
         key = kit.legend([(r"y \text{ on } x", self.color), (r"x \text{ on } y", th.WARN)])
         fact = kit.formula(r"b_{yx}\, b_{xy} = r^2", size=th.SIZE_MATH_SMALL)
         note = kit.prose(
-            r"Here $r=0.5$, so $b_{yx}=b_{xy}=0.5$ and their product is $r^2$. Drawn in this plot, the $x$-on-$y$ line has slope $2$.",
+            r"Both variables have the same spread here, so each slope equals $r=0.5$ and their product is $r^2$. Drawn in this plot, the $x$-on-$y$ line has slope $2$.",
             size=th.SIZE_SMALL, color=th.INK_3, width=5.6,
         )
         right = VGroup(key, fact, note).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
@@ -239,7 +244,7 @@ class Lecture(kit.Lecture):
             "You could equally ask the reverse: predict hours from marks, by minimising horizontal gaps. "
             "That produces a different line. "
             "On a tight cloud the two lines nearly overlap, so here the correlation is a moderate 0.5. "
-            "Each regression slope is 0.5, so their product is r squared. "
+            "Both variables have the same spread here, so each regression slope equals r, 0.5, and their product is r squared. "
             "Drawn on this plot, the line that predicts x rises four times as steeply. "
             "The product equals 1 only when every point sits on one line. "
             "Use the y-on-x line only for predicting y."
@@ -251,7 +256,7 @@ class Lecture(kit.Lecture):
             self.play(Create(x_on_y), run_time=1.0)
             t.wait_until("On a tight cloud")
             self.play(FadeIn(note), run_time=0.6)
-            t.wait_until("Each regression slope")
+            t.wait_until("Both variables")
             self.play(Write(fact), run_time=1.0)
 
     def residuals(self):
@@ -260,13 +265,15 @@ class Lecture(kit.Lecture):
                       x_numbers=[2, 4, 6, 8, 10], y_numbers=[50, 60, 70, 80])
         pts = kit.scatter(ax, HOURS, MARKS, color=self.color, radius=0.07, opacity=0.95)
         line = ax.plot(lambda v: A + B * v, x_range=[1.5, 9.5], color=self.color, stroke_width=th.STROKE_CURVE)
-        # Highlight student 8
-        x8, y8 = 9.0, 78.0
+        # Highlight student 4 (x = 5, y = 64): residual about +1.63.
+        x8, y8 = 5.0, 64.0
         yhat8 = A + B * x8
-        gap = Line(ax.c2p(x8, yhat8), ax.c2p(x8, y8), color=th.BAD, stroke_width=4)
+        gap = Line(ax.c2p(x8, yhat8), ax.c2p(x8, y8), color=th.BAD, stroke_width=6)
         tag = kit.prose(r"residual $=$ actual $-$ predicted", size=th.SIZE_LABEL, color=th.BAD, width=None)
-        tag.next_to(gap, RIGHT, buff=0.15)
-        plot = VGroup(ax, line, pts, gap, tag)
+        tag.next_to(ax.c2p(1, 82), RIGHT, buff=0.25)
+        pointer = Arrow(tag.get_bottom(), gap.get_center() + LEFT * 0.16, buff=0.1, color=th.BAD, stroke_width=3,
+                        tip_length=0.18, max_tip_length_to_length_ratio=0.12)
+        plot = VGroup(ax, line, pts, gap, tag, pointer)
         r2 = kit.formula(rf"R^2 \approx {R2:.3f}", color=self.color)
         notes = kit.bullets(
             [
@@ -291,7 +298,7 @@ class Lecture(kit.Lecture):
         ) as t:
             self.play(Create(ax), Create(line), FadeIn(pts), run_time=1.0)
             t.wait_until("For any one")
-            self.play(Create(gap), FadeIn(tag), FadeIn(notes[0]), run_time=1.0)
+            self.play(Create(gap), FadeIn(tag), GrowArrow(pointer), FadeIn(notes[0]), run_time=1.0)
             t.wait_until("R squared answers")
             self.play(Write(r2), FadeIn(notes[1]), run_time=1.0)
             t.wait_until("That is a claim")
@@ -350,7 +357,7 @@ class Lecture(kit.Lecture):
             "Step two: from the deviations, the two sums the slope needs are S x x equal to 42, and S x y "
             "equal to 158."
         ) as t:
-            self.play(FadeIn(tab.rules), FadeIn(VGroup(*[VGroup(*tab.cells[r]) for r in range(len(rows))])),
+            self.play(FadeIn(tab.rules), FadeIn(VGroup(*[VGroup(*row) for row in tab.cells])),
                       run_time=1.2)
             t.wait_until("Step one")
             self.play(means.show(0), means.show(1), run_time=1.4)
@@ -364,7 +371,7 @@ class Lecture(kit.Lecture):
                 r"b &= 158/42 \approx 3.76",
                 r"a &= 64.25 - 3.76\times 5.5 \approx 43.57",
                 r"\hat y &= 43.57 + 3.76x",
-                r"\text{at }x=9:\ \hat y \approx 77.41,\ \text{residual }0.59",
+                r"\text{at }x=9:\ \hat y &\approx 77.41,\ \text{residual }0.59",
                 r"R^2 &= 158^2/(42\times 601.5) \approx 0.988",
             ],
             size=th.SIZE_MATH_SMALL,
@@ -420,12 +427,14 @@ class Lecture(kit.Lecture):
             ax.plot(lambda v: A + B * v, x_range=[9, 20], color=th.BAD, stroke_width=th.STROKE_CURVE),
             num_dashes=24,
         )
-        brace = BraceBetweenPoints(ax.c2p(2, 45), ax.c2p(9, 45), direction=DOWN, color=th.INK_3)
+        # Below the x tick numbers, so it clears both the data and the 100 cap line.
+        brace = BraceBetweenPoints(ax.c2p(2, 40), ax.c2p(9, 40), direction=DOWN, color=th.INK_3)
+        brace.shift(DOWN * 0.5)
         brace_tag = kit.label("fitted range", size=th.SIZE_LABEL, color=th.INK_3).next_to(brace, DOWN, 0.1)
         # Cap at 100
         limit = DashedLine(ax.c2p(0, 100), ax.c2p(22, 100), color=th.INK_4, stroke_width=th.STROKE_HAIRLINE)
         lim_tag = kit.label("marks capped at 100", size=th.SIZE_LABEL, color=th.INK_4)
-        lim_tag.next_to(ax.c2p(16, 100), UP, buff=0.15)
+        lim_tag.next_to(ax.c2p(6.5, 100), UP, buff=0.15)
         warn_pt = Dot(ax.c2p(20, A + B * 20), radius=0.1, color=th.BAD)
         warn_tag = kit.math_label(rf"{A+B*20:.0f}", size=th.SIZE_LABEL, color=th.BAD).next_to(warn_pt, UR, 0.1)
         plot = VGroup(ax, pts, solid, dashed, brace, brace_tag, limit, lim_tag, warn_pt, warn_tag)

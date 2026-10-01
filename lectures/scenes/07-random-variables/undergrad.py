@@ -8,15 +8,17 @@ Teaches from content/chapters/07-random-variables/undergrad.md. Numbers
 - Recovering f: F(x) = 1 - exp(-x) has F'(x) = exp(-x).
 - Rainfall (an added illustration of the tier's formula): p0 = 0.6 and G the
   Exponential cdf with mean 5 mm, so F jumps by 0.6 at 0.
-- Probability integral transform: P(F(X) <= u) = u; the Exponential(1)
-  sample (seed 702) maps to points spread evenly on (0, 1).
+- Probability integral transform: P(F(X) <= u) = u; the 24 Exponential(1)
+  draws (seed 7029, max 2.80) map to F(X) values falling 4/8/6/6 by quartile
+  of (0, 1), roughly even.
 - cdf method, X ~ Uniform(0, 1), Y = X^2: F_Y(y) = sqrt(y), f_Y(y) =
   1/(2 sqrt(y)) on (0, 1). With X ~ Uniform(-1, 1), the two branches give
   2 x (1/2) x 1/(2 sqrt(y)) = 1/(2 sqrt(y)); one branch alone gives
   1/(4 sqrt(y)), half the answer.
-- Worked example: the displayed three-decimal uniforms, inverted by
-  x = -ln(1-u)/2 and rounded to three decimals: 0.637→0.507, 0.270→0.157,
-  0.041→0.021, 0.017→0.009, 0.813→0.838, 0.913→1.221. The 5000-draw
+- Worked example: the tier's code, default_rng(seed=0).uniform(size=6), with
+  u and x = -ln(1-u)/2 each printed to three decimals (x from the unrounded
+  u): 0.637→0.507, 0.270→0.157, 0.041→0.021, 0.017→0.008, 0.813→0.839,
+  0.913→1.220. The 5000-draw
   histogram (seed 703) matches 2 exp(-2x).
 """
 
@@ -27,7 +29,7 @@ from kit import theme as th
 
 COUNTS = {s: 6 - abs(s - 7) for s in range(2, 13)}
 U6 = [0.637, 0.270, 0.041, 0.017, 0.813, 0.913]  # default_rng(seed=0).uniform(size=6), rounded
-X6 = [0.507, 0.157, 0.021, 0.009, 0.838, 1.221]  # -ln(1-u)/2 from the three-decimal u, rounded
+X6 = [0.507, 0.157, 0.021, 0.008, 0.839, 1.220]  # -ln(1-u)/2 from the unrounded u, rounded (as the tier prints)
 
 
 def cum(s: float) -> float:
@@ -59,7 +61,7 @@ class Lecture(kit.Lecture):
                 r"A random variable is a function from outcomes to real numbers.",
                 r"$F$ is non-decreasing, right-continuous, with limits $0$ and $1$.",
                 r"Jumps of $F$ give $p(x)$; its slope gives $f(x)$; mixtures need both.",
-                r"$F(X) \sim$ Uniform$(0,1)$, and $F^{-1}(U)$ samples $X$.",
+                r"For continuous $X$, $F(X) \sim$ Uniform$(0,1)$, and $F^{-1}(U)$ samples $X$.",
             ],
             narration=(
                 "Here is what to keep. A random variable is a function from outcomes to real numbers, and "
@@ -67,7 +69,7 @@ class Lecture(kit.Lecture):
                 "Every distribution function is non-decreasing and right-continuous, with limits 0 and 1. "
                 "Its jumps give the mass function, its slope gives the density, and a mixed distribution "
                 "needs both. "
-                "F of X is uniform, so F inverse of a uniform draw samples X. "
+                "For continuous X, F of X is uniform, so F inverse of a uniform draw samples X. "
                 "The next chapter, Expectation and moments, asks what a random variable is worth on average, and how far it strays."
             ),
             stepping_up=(
@@ -129,7 +131,7 @@ class Lecture(kit.Lecture):
             "Why should those be the only two cases? "
             "What describes a measurement that is partly discrete and partly continuous? "
             "And how do you find the distribution of a new variable built from an old one? "
-            "This lecture answers all three from one object: the distribution function."
+            "This lecture answers the last two from one object, the distribution function; the first waits for the postgraduate lecture."
         ) as t:
             t.wait_until("Sum a mass")
             self.play(FadeIn(cards[0], shift=UP * 0.1), run_time=0.7)
@@ -158,11 +160,17 @@ class Lecture(kit.Lecture):
                         for v in range(2, 13)])
         rline = kit.label("Real numbers", size=th.SIZE_LABEL, color=th.INK_3)
         rline.next_to(line, RIGHT, buff=0.2)
-        right = VGroup(rline, line, nums)
+        seg = Line(line.n2p(1), line.n2p(4), color=self.color, stroke_width=8)
+        seg_tag = kit.math_label(r"A = (-\infty, 4]", size=th.SIZE_LABEL, color=self.color)
+        seg_tag.next_to(nums, DOWN, buff=0.15).align_to(line, LEFT)
+        right = VGroup(rline, line, nums, seg, seg_tag)
         count = kit.math_label(r"P(X \le 4) = \tfrac{6}{36}", size=th.SIZE_LABEL, color=self.color)
         count.next_to(cells, DOWN, buff=0.18)
         left = VGroup(omega, cells, count)
-        top = VGroup(left, right).arrange(RIGHT, buff=1.2, aligned_edge=UP)
+        top = VGroup(left, right).arrange(RIGHT, buff=1.2)
+        # The line sits below the grid, so every arrow arrives from above and
+        # crosses no label.
+        right.shift(UP * (cells.get_bottom()[1] - 0.45 - line.get_center()[1]))
         f1 = kit.formula(r"P(X \in A) = P(\text{outcomes that } X \text{ sends into } A)", size=th.SIZE_MATH_SMALL)
         f2 = kit.prose(r"The distribution function is the case $A = (-\infty, x]$: \ $F(x) = P(X \le x)$.",
                        size=th.SIZE_SMALL, color=th.INK_2, width=None)
@@ -172,13 +180,10 @@ class Lecture(kit.Lecture):
         arrows = VGroup()
         for a, b in picks:
             sq = cells[6 * (a - 1) + (b - 1)]
-            arrows.add(CurvedArrow(sq.get_center(), line.n2p(a + b) + UP * 0.08, angle=-0.5, color=self.colors[1],
-                                   stroke_width=2.5, tip_length=0.14))
+            arrows.add(Arrow(sq.get_center(), line.n2p(a + b) + UP * 0.1, buff=0.05, color=self.colors[1],
+                             stroke_width=2.5, tip_length=0.14))
         dots = VGroup(*[Dot(sq.get_center(), radius=0.05, color=self.colors[1]) for sq in
                         [cells[6 * (a - 1) + (b - 1)] for a, b in picks]])
-        seg = Line(line.n2p(1), line.n2p(4), color=self.color, stroke_width=8)
-        seg_tag = kit.math_label(r"A = (-\infty, 4]", size=th.SIZE_LABEL, color=self.color)
-        seg_tag.next_to(nums, DOWN, buff=0.12).align_to(line, LEFT)
         pre = [sq for sq in cells if sum(sq.pair) <= 4]
         with self.narrate(
             "Formally, a random variable is a function from the outcomes of an experiment to the real numbers. "
@@ -233,7 +238,7 @@ class Lecture(kit.Lecture):
         probe = always_redraw(lambda: Dot(ax.c2p(7 + h.get_value(), cum(7)), radius=0.07, color=self.colors[2]))
         ring = Circle(radius=0.13, color=self.colors[2], stroke_width=3).move_to(ax.c2p(7, cum(7)))
         ends = VGroup(
-            kit.math_label(r"\to 0", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(0.4, 0), UP, 0.12),
+            kit.math_label(r"\to 0", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(1.0, 0), UP, 0.12),
             kit.math_label(r"\to 1", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(13.3, 1), DOWN, 0.14),
         )
         with self.narrate(
@@ -293,7 +298,7 @@ class Lecture(kit.Lecture):
         right = VGroup(rf, VGroup(rtop, Fc), VGroup(rbot)).arrange(DOWN, buff=0.35)
         row = VGroup(left, right).arrange(RIGHT, buff=0.9, aligned_edge=UP)
         self.place(row)
-        Fn.next_to(rtop.c2p(3.2, 0.72), UP, 0.05)
+        Fn.next_to(rtop.c2p(3.0, 1 - np.exp(-3.0)), DOWN, 0.35)
         fn.next_to(rbot.c2p(2.6, 0.45), RIGHT, 0.1)
         x = ValueTracker(0.3)
 
@@ -393,7 +398,7 @@ class Lecture(kit.Lecture):
         ulab = kit.math_label("u", size=th.SIZE_LABEL, color=th.INK_3).next_to(ax.c2p(0, 1.0), UP, 0.12)
         curve = ax.plot(lambda x: 1 - np.exp(-x), x_range=[0, 4, 0.02], color=self.color, stroke_width=th.STROKE_CURVE)
         cname = kit.math_label(r"F(x) = 1 - e^{-x}", size=th.SIZE_LABEL, color=self.color)
-        cname.next_to(ax.c2p(2.6, 1 - np.exp(-2.6)), DOWN, 0.3)
+        cname.next_to(ax.c2p(3.2, 1 - np.exp(-3.2)), UP, 0.2)
         plot = VGroup(ax, ylab, ulab, curve, cname)
         d = kit.Derivation(
             [
@@ -409,7 +414,7 @@ class Lecture(kit.Lecture):
         right = VGroup(head, cond, d).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
         row = VGroup(plot, right).arrange(RIGHT, buff=0.7)
         self.place(row)
-        xs = np.sort(kit.rng(702).exponential(1.0, 24))
+        xs = np.sort(kit.rng(7029).exponential(1.0, 24))
         xs = xs[xs < 3.9]
         xd = VGroup(*[Dot(ax.c2p(v, 0), radius=0.06, color=self.colors[1]) for v in xs])
         ups = VGroup(*[Line(ax.c2p(v, 0), ax.c2p(v, 1 - np.exp(-v)), color=self.colors[1], stroke_width=1.2,
@@ -426,7 +431,7 @@ class Lecture(kit.Lecture):
             "On that axis they spread out evenly. "
             "The reason is one line of algebra: the chance that F of X is at most u is the chance that X is at "
             "most F inverse of u, and that is exactly u. "
-            "So F of X is uniform on zero to one, whatever the distribution of X."
+            "So F of X is uniform on zero to one, whatever continuous distribution X has."
         ) as t:
             self.play(Create(ax), FadeIn(ylab), FadeIn(ulab), run_time=0.8)
             t.wait_until("Here X is")
@@ -458,7 +463,7 @@ class Lecture(kit.Lecture):
         tl = kit.math_label(r"X \sim \text{Uniform}(0,1)", size=th.SIZE_LABEL, color=self.colors[1])
         tl.next_to(top, UP, 0.15).align_to(top, LEFT)
         bl = kit.math_label(r"Y = X^2", size=th.SIZE_LABEL, color=self.color)
-        bl.next_to(bot, UP, 0.15).align_to(bot, LEFT)
+        bl.next_to(bn, DOWN, 0.15).align_to(bot, LEFT)
         vals = (np.arange(20) + 0.5) / 20
         td = VGroup(*[Dot(top.n2p(v), radius=0.055, color=self.colors[1]) for v in vals])
         bd = VGroup(*[Dot(bot.n2p(v * v), radius=0.055, color=self.color) for v in vals])
@@ -656,7 +661,7 @@ class Lecture(kit.Lecture):
         curve = ax.plot(lambda x: 1 - np.exp(-2 * x), x_range=[0, 1.4, 0.01], color=self.color,
                         stroke_width=th.STROKE_CURVE)
         cname = kit.math_label(r"F(x) = 1 - e^{-2x}", size=th.SIZE_LABEL, color=self.color)
-        cname.next_to(ax.c2p(0.95, 1 - np.exp(-1.9)), DOWN, 0.35)
+        cname.next_to(ax.c2p(1.15, 1 - np.exp(-2.3)), UP, 0.25)
         plot = VGroup(ax, ylab, curve, cname)
         inv = kit.formula(r"F^{-1}(u) = -\frac{\ln(1 - u)}{\lambda}, \quad \lambda = 2", size=th.SIZE_MATH_SMALL)
         rows = [[f"${u:.3f}$", f"${x:.3f}$"] for u, x in zip(U6, X6)]
@@ -677,7 +682,7 @@ class Lecture(kit.Lecture):
             "Its inverse is minus the log of one minus u, over λ. "
             "Draw six uniform numbers. "
             "Carry each across to the curve and down to the x axis. "
-            "The uniform 0.637 becomes 0.507. The uniform 0.913 becomes 1.221. "
+            "The uniform 0.637 becomes 0.507. The uniform 0.913 becomes 1.22. "
             "Nothing in this step uses the exponential density, only a uniform draw and the inverse of F. "
             "This is inverse transform sampling."
         ) as t:
@@ -717,7 +722,7 @@ class Lecture(kit.Lecture):
             "Repeat the recipe five thousand times. "
             "The histogram of the results settles onto the exponential density, two e to the minus 2 x. "
             "The probability integral transform reduces sampling from any continuous distribution to sampling "
-            "from a uniform, and most random number generators rest on exactly this idea."
+            "from a uniform, and much of random number generation for continuous distributions rests on this idea."
         ) as t:
             self.play(Create(ax), FadeIn(ylab), run_time=0.8)
             self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in hist], lag_ratio=0.03), run_time=2.0)

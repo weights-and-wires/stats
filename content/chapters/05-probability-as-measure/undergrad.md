@@ -175,8 +175,8 @@ themselves suggest.
 This tier treated the sample space as a set and probability as a function
 defined on its subsets, which works as long as every subset can be assigned a
 probability. The postgraduate tier shows that assumption fails: for a
-continuous sample space such as $[0,1]$, not every subset can be measured
-consistently, and the fix is to restrict which subsets count as events at all,
+continuous sample space such as $[0,1]$, no translation-invariant probability
+that gives each interval its length can be defined on every subset, and the fix is to restrict which subsets count as events at all,
 via a $\sigma$-field, before defining a probability measure on them. It also
 replaces "prove it from the axioms" with the general machinery, the
 Carathéodory extension theorem, that constructs a probability measure on

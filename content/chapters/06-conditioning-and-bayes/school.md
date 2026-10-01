@@ -46,9 +46,9 @@ the world you are still considering.
 
 Two events are **independent** when learning about one tells you nothing
 about the other: $P(A \mid B) = P(A)$. Roll a fair die. Let $A$ be "the result
-is even" and $B$ be "the result is 4 or less". Knowing the result is 4 or less
-still leaves three equally likely outcomes, two of which are even, so
-$P(A \mid B) = 2/3$, while $P(A) = 1/2$ on its own. These two events are not
+is even" and $B$ be "the result is more than 3". Knowing the result is more
+than 3 leaves three equally likely outcomes, 4, 5, and 6, two of which are
+even, so $P(A \mid B) = 2/3$, while $P(A) = 1/2$ on its own. These two events are not
 independent — one shifts your view of the other.
 
 Students often mix up independence with a different idea: **mutually
