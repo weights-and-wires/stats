@@ -82,14 +82,13 @@ class Lecture(kit.Lecture):
         # Draw n point masses on a line (stems go up into reserved gap below the formula).
         line = NumberLine(x_range=[0, 10, 1], length=10, color=th.INK_3, stroke_width=th.STROKE_AXIS,
                           include_numbers=False)
-        vals = [1.2, 2.5, 2.5, 4.0, 5.5, 7.8, 8.5]
+        vals = [1.2, 2.5, 4.0, 5.5, 7.8, 8.5]
         masses = VGroup()
         for v in vals:
             x = line.n2p(v)
             stem = Line(x, x + UP * 0.85, color=self.color, stroke_width=3)
             head = Dot(x + UP * 0.85, radius=0.08, color=self.color)
             masses.add(VGroup(stem, head))
-        masses[2].shift(RIGHT * 0.15)
         mass_label = kit.math_label(r"\tfrac{1}{n}\ \text{each}", size=th.SIZE_LABEL - 2, color=self.color)
         edf_note = kit.prose(
             r"$\hat F_n(x) = \mathbb{P}_n\big((-\infty, x]\big)$ is the special case.",
@@ -100,9 +99,7 @@ class Lecture(kit.Lecture):
         col = VGroup(f, gap, line, mass_label, note, edf_note).arrange(DOWN, buff=0.28)
         self.place(col)
         for m, v in zip(masses, vals):
-            x = line.n2p(v if m is not masses[2] else 2.5)
-            if m is masses[2]:
-                x = x + RIGHT * 0.15
+            x = line.n2p(v)
             m[0].put_start_and_end_on(x, x + UP * 0.85)
             m[1].move_to(x + UP * 0.85)
         with self.narrate(
@@ -113,7 +110,7 @@ class Lecture(kit.Lecture):
             "point. "
             "It is a genuine probability measure, and it is unbiased for the true law in the strongest "
             "sense available: for every measurable set A, its mass on A has expectation P of A. "
-            "The empirical distribution function from the last lecture is the special case where A is the "
+            "The empirical distribution function from the undergraduate lecture is the special case where A is the "
             "half-line up to x."
         ) as t:
             t.wait_until("Every observation")
@@ -180,7 +177,11 @@ class Lecture(kit.Lecture):
             self.tier, title="Glivenko–Cantelli", width=12.0, size=th.SIZE_SMALL,
         )
         ax = kit.axes([-3, 3, 1], [0, 1.05, 0.25], width=9.0, height=3.2,
-                      x_numbers=[-3, -2, -1, 0, 1, 2, 3], y_numbers=[0, 0.25, 0.5, 0.75, 1])
+                      x_numbers=[-3, -2, -1, 0, 1, 2, 3])
+        # kit.axes applies one `decimals` to both axes; label y by hand so x stays integer.
+        for yv in ("0", "0.25", "0.50", "0.75", "1"):
+            ax.add(kit.math_label(yv, size=th.SIZE_LABEL - 2, color=th.INK_3)
+                   .next_to(ax.c2p(-3, float(yv)), LEFT, buff=0.14))
         true_curve = ax.plot(stats.norm.cdf, x_range=[-3, 3], color=th.INK_4, stroke_width=th.STROKE_CURVE)
         r = kit.rng(2201)
         sample = np.sort(r.normal(0, 1, 40))
@@ -203,7 +204,7 @@ class Lecture(kit.Lecture):
         )
         col = VGroup(thm, VGroup(ax, true_curve, step), note).arrange(DOWN, buff=0.4)
         self.place(col)
-        key.next_to(ax, UP, buff=0.05).align_to(ax, RIGHT)
+        key.move_to(ax.c2p(-2.0, 0.8))
         with self.narrate(
             "The plug-in principle is only as trustworthy as the empirical measure's resemblance to the "
             "truth. "
@@ -212,9 +213,7 @@ class Lecture(kit.Lecture):
             "empirical distribution and F goes to zero almost surely. "
             "Here is F, a standard normal, and the empirical distribution from 40 draws. "
             "The whole curve is estimated uniformly, and the result needs no moment condition. "
-            "It is sometimes called the fundamental theorem of statistics for exactly that reason: "
-            "once you control the whole empirical distribution, every continuous functional of F becomes "
-            "a candidate for consistent estimation by plug-in."
+            "It is sometimes called the fundamental theorem of statistics for exactly that reason."
         ) as t:
             t.wait_until("Glivenko–Cantelli is")
             self.play(FadeIn(thm, shift=UP * 0.1), run_time=0.9)
@@ -392,7 +391,7 @@ class Lecture(kit.Lecture):
         left = VGroup(defn, cases, huber, huber_note).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         row = VGroup(left, VGroup(ax, mean_psi, med_psi, hub)).arrange(RIGHT, buff=0.55)
         self.place(row)
-        key.next_to(ax, UP, buff=0.05).align_to(ax, RIGHT)
+        key.next_to(ax.c2p(0.25, -0.5), DR, buff=0)
         with self.narrate(
             "Both the mean and the median are special cases of a broader family. "
             "An M-estimator minimises a sum of losses rho of X i minus theta. "
@@ -424,9 +423,9 @@ class Lecture(kit.Lecture):
             size=th.SIZE_SMALL, color=th.INK_3, width=12.0,
         )
         # Two densities: peaked vs flat near the median.
-        ax1 = kit.axes([-3, 3, 1], [0, 0.55, 0.1], width=5.2, height=2.4, show_y_axis=False,
+        ax1 = kit.axes([-3, 3, 1], [0, 0.7, 0.1], width=5.2, height=2.4, show_y_axis=False,
                        x_numbers=[-2, 0, 2])
-        ax2 = kit.axes([-3, 3, 1], [0, 0.55, 0.1], width=5.2, height=2.4, show_y_axis=False,
+        ax2 = kit.axes([-3, 3, 1], [0, 0.7, 0.1], width=5.2, height=2.4, show_y_axis=False,
                        x_numbers=[-2, 0, 2])
         peaked = kit.density(ax1, lambda x: stats.norm.pdf(x, 0, 0.6), color=self.color, fill_opacity=0.15)
         flat = kit.density(ax2, lambda x: stats.norm.pdf(x, 0, 1.8), color=self.colors[1], fill_opacity=0.15)
@@ -493,10 +492,10 @@ class Lecture(kit.Lecture):
         with self.narrate(
             "The finite-sample breakdown point is the smallest corrupted fraction that can send the "
             "estimator arbitrarily far from its value on the clean sample. "
-            "For the mean, corrupting a single point already achieves this, so the rate is 1 over n, which "
+            "For the mean, corrupting a single point already achieves this, so the breakdown point is 1 over n, which "
             "goes to zero. "
-            "For the median, fewer than half is not enough, and a bit more than half is, so the rate tends "
-            "to one half. "
+            "For the median, fewer than half is not enough, and a bit more than half is, so the breakdown point "
+            "tends to one half. "
             "No translation-equivariant estimator can exceed one half. "
             "Past that threshold, an adversary can construct a corrupted sample that looks exactly like an "
             "uncorrupted one with the roles reversed and shifted, and no equivariant procedure can tell them "

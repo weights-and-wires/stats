@@ -198,8 +198,6 @@ class Lecture(kit.Lecture):
             lab = kit.label(text, size=th.SIZE_LABEL, color=c, weight=SEMIBOLD).next_to(line.get_top(), RIGHT,
                                                                                          buff=0.1)
             marks.add(VGroup(line, lab))
-        fulcrum = Triangle(color=self.color, fill_color=self.color, fill_opacity=1, stroke_width=0).scale(0.13)
-        fulcrum.move_to([ax.c2p(20, 0)[0], base_y - 0.14, 0])
         with self.narrate(
             "Three ways to say where the data is centred. "
             "The mean is 240 over 12, which is 20 pages. "
@@ -213,7 +211,7 @@ class Lecture(kit.Lecture):
             t.wait_until("The mean is")
             self.play(Write(mean_f), run_time=1.0)
             t.wait_until("Every value gets")
-            self.play(FadeIn(fulcrum, shift=UP * 0.1), Create(marks[2][0]), FadeIn(marks[2][1]), run_time=0.9)
+            self.play(Create(marks[2][0]), FadeIn(marks[2][1]), run_time=0.9)
             t.wait_until("The median is")
             self.play(FadeIn(med_f), Create(marks[1][0]), FadeIn(marks[1][1]), run_time=0.9)
             t.wait_until("The mode is")
@@ -521,7 +519,7 @@ class Lecture(kit.Lecture):
             t.wait_until("Over 90 percent")
             self.play(FadeIn(share), run_time=0.7)
             t.wait_until("Without the 97")
-            self.play(steps.show(2), big.animate.set_opacity(0.12), big_tag.animate.set_opacity(0.4), run_time=0.9)
+            self.play(steps.show(2), run_time=0.9)
             t.wait_until("Report the median")
             self.play(FadeIn(verdict), run_time=0.7)
 

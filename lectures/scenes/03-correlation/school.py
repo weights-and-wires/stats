@@ -381,11 +381,11 @@ class Lecture(kit.Lecture):
         header = ["", "$x$", "$y$", "$d_x$", "$d_y$", "$d_x d_y$", "$d_x^2$", "$d_y^2$"]
         tab = kit.table(rows, header=header, align=["l"] + ["r"] * 7, size=th.SIZE_LABEL, row_gap=0.13,
                         col_gap=0.55)
-        means = kit.formula(r"\bar x = \tfrac{48}{8} = 6", r"\qquad", r"\bar y = \tfrac{208}{8} = 26",
-                            size=th.SIZE_MATH_SMALL)
+        means = VGroup(kit.formula(r"\bar x = \tfrac{48}{8} = 6", size=th.SIZE_MATH_SMALL),
+                       kit.formula(r"\bar y = \tfrac{208}{8} = 26", size=th.SIZE_MATH_SMALL)
+                       ).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         check = kit.prose(r"Both deviation columns sum to $0$: that check catches most slips.",
                           size=th.SIZE_SMALL, color=th.INK_3, width=4.2)
-        means.arrange(DOWN, buff=0.3, aligned_edge=LEFT)
         side = VGroup(means, check).arrange(DOWN, buff=0.5, aligned_edge=LEFT)
         row = VGroup(tab, side).arrange(RIGHT, buff=0.7)
         self.place(row)
@@ -518,7 +518,7 @@ class Lecture(kit.Lecture):
         ax = kit.axes([-3.2, 3.2, 1], [-1, 10, 1], width=6.4, height=4.2)
         ax.y_axis.set_opacity(0)
         pts = kit.scatter(ax, xs, ys, color=self.color, radius=0.07, opacity=0.9)
-        curve = ax.plot(lambda v: 9 - v**2, x_range=[-3.1, 3.1], color=th.INK_4, stroke_width=3)
+        curve = ax.plot(lambda v: 9 - v**2, x_range=[-3.0, 3.0], color=th.INK_4, stroke_width=3)
         plot = VGroup(ax, pts, curve)
         tag = kit.formula(r"r = 0.00", color=self.color)
         notes = kit.bullets(

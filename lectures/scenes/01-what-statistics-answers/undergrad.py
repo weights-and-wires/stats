@@ -149,7 +149,7 @@ class Lecture(kit.Lecture):
         ax = kit.axes([0, 20, 2], [0, 0.16, 0.05], width=7.0, height=3.4, show_y_axis=False,
                       x_numbers=[0, 4, 8, 12, 16, 20])
         dens = kit.density(ax, f_pdf, x_range=[0.01, 20], color=self.colors[1], fill_opacity=0.12)
-        f_tag = kit.math_label("F", size=th.SIZE_BODY, color=self.colors[1]).move_to(ax.c2p(14.5, 0.07))
+        f_tag = kit.math_label("F", size=th.SIZE_BODY, color=self.colors[1]).move_to(ax.c2p(17.5, 0.035))
         mu_line = kit.vline(ax, 6, f_pdf(6) + 0.02, color=self.color)
         mu_tag = kit.math_label(r"\mu = \mathbb{E}[X]", size=th.SIZE_LABEL, color=self.color)
         mu_tag.next_to(mu_line.get_top(), UR, buff=0.08)
@@ -374,7 +374,7 @@ class Lecture(kit.Lecture):
         row = VGroup(plot, defs).arrange(RIGHT, buff=0.6)
         self.place(row)
         bias_arrow.move_to(ax.c2p(bias / 2, 0.05))
-        bias_tag.next_to(bias_arrow, UP, buff=0.08)
+        bias_tag.next_to(ax.c2p(bias, 0), DOWN, buff=0.15)
         with self.narrate(
             "Two numbers describe how an estimator misses. "
             "The bias is the gap between where the estimator points on average and the truth. "
@@ -418,7 +418,7 @@ class Lecture(kit.Lecture):
         bad = ax.plot(lambda n: 36 / n + 1, x_range=[18, 400, 1], color=th.BAD, stroke_width=th.STROKE_CURVE)
         floor = DashedLine(ax.c2p(0, 1), ax.c2p(400, 1), color=th.BAD, stroke_width=2).set_opacity(0.6)
         floor_tag = kit.math_label(r"\operatorname{Bias}^2", size=th.SIZE_LABEL, color=th.BAD)
-        floor_tag.next_to(ax.c2p(400, 1), UP, buff=0.1).shift(LEFT * 0.4)
+        floor_tag.next_to(ax.c2p(400, 1), DOWN, buff=0.1).shift(LEFT * 0.4)
         key = kit.legend([(r"\text{unbiased}", self.color), (r"\text{biased}", th.BAD)])
         key.next_to(ax.c2p(400, 3), DL, buff=0.1)
         plot = VGroup(ax, good, bad, floor, floor_tag, key)

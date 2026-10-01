@@ -283,7 +283,7 @@ class Lecture(kit.Lecture):
                 r"\big(\mathbb{E}[UV]\big)^2 &\le \mathbb{E}[U^2]\,\mathbb{E}[V^2]",
             ],
             size=th.SIZE_MATH_SMALL,
-            buff=0.4,
+            buff=0.62,
         )
         tags = VGroup(
             kit.prose("for every real $t$", size=th.SIZE_LABEL, color=self.color, width=None),
@@ -291,13 +291,13 @@ class Lecture(kit.Lecture):
                       width=None),
             kit.prose("Cauchy-Schwarz", size=th.SIZE_LABEL, color=self.color, width=None),
         )
-        ax = kit.axes([-2.5, 1.5, 0.5], [0, 3, 1], width=5.0, height=2.6, x_numbers=[-2, -1, 0, 1],
+        ax = kit.axes([-2.5, 1.5, 0.5], [0, 3, 1], width=5.0, height=2.3, x_numbers=[-2, -1, 0, 1],
                       x_label="t")
         q = ax.plot(lambda v: 1 + 1.2 * v + v**2, x_range=[-2.5, 1.2], color=self.color,
                     stroke_width=th.STROKE_CURVE)
         low = Dot(ax.c2p(-0.6, 0.64), radius=0.07, color=self.color)
         low_tag = kit.prose(r"stays above $0$", size=th.SIZE_LABEL, color=th.INK_3, width=None)
-        low_tag.next_to(low, DOWN, buff=0.2)
+        low_tag.next_to(ax.c2p(-0.6, 0), UP, buff=0.08).align_to(ax.c2p(-0.1, 0), RIGHT)
         plot = VGroup(ax, q, low, low_tag)
         cap = kit.prose(r"Example: standardised $U, V$ with $\mathbb{E}[UV] = 0.6$ give $1 + 1.2t + t^2$.",
                         size=th.SIZE_LABEL, color=th.INK_3, width=5.2)
@@ -306,7 +306,6 @@ class Lecture(kit.Lecture):
         self.place(col)
         for tag, line in zip(tags, d.lines):
             tag.next_to(line, DOWN, buff=0.06).align_to(line, RIGHT)
-        tags[0].next_to(d.lines[0], UP, buff=0.08).align_to(d.lines[0], RIGHT)
         tags[1].next_to(d.lines[1], RIGHT, buff=0.4)
         tags[2].next_to(d.lines[2], RIGHT, buff=0.4)
         with self.narrate(
@@ -439,9 +438,9 @@ class Lecture(kit.Lecture):
         pa = Dot(ax.c2p(a, a * a), radius=0.1, color=th.WARN)
         pb = Dot(ax.c2p(-a, a * a), radius=0.1, color=th.WARN)
         pair = DashedLine(pb.get_center(), pa.get_center(), color=th.WARN, stroke_width=th.STROKE_AXIS)
-        pair_tag = kit.math_label(r"x \cdot x^2 \text{ and } (-x)(-x)^2 \text{ cancel}", size=th.SIZE_LABEL,
-                                  color=th.WARN).next_to(pair, UP, buff=0.15)
-        plot = VGroup(ax, curve, pts, pa, pb, pair, pair_tag)
+        pair_tag = kit.prose(r"A point at $x$ and its mirror at $-x$ give $x^3$ and $-x^3$: they cancel.",
+                             size=th.SIZE_SMALL, color=th.WARN, width=5.8)
+        plot = VGroup(ax, curve, pts, pa, pb, pair)
         setup = kit.prose(r"$X \sim N(0,1)$ and $Y = X^2$.", size=th.SIZE_BODY, width=None)
         d = kit.Derivation(
             [
@@ -453,7 +452,7 @@ class Lecture(kit.Lecture):
         )
         why = kit.prose(r"The density is symmetric about $0$, so every odd moment is $0$. Yet $Y$ is a "
                         r"function of $X$.", size=th.SIZE_SMALL, color=th.INK_3, width=5.8)
-        right = VGroup(setup, d, why).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
+        right = VGroup(setup, d, pair_tag, why).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
         row = VGroup(plot, right).arrange(RIGHT, buff=0.6)
         self.place(row)
         with self.narrate(
@@ -721,7 +720,8 @@ class Lecture(kit.Lecture):
             "Even a correlation this close to 1 carries real uncertainty with eight pairs: "
             "the data fix the direction and rough size of the relationship, not its exact value."
         ) as t:
-            self.play(Create(ax), FadeIn(ylabs), FadeIn(xlabs), FadeIn(rt), Create(curve), run_time=1.2)
+            self.play(Create(ax), FadeIn(ylabs), FadeIn(xlabs), FadeIn(zt), FadeIn(rt), Create(curve),
+                      run_time=1.2)
             t.wait_until("On the z scale")
             self.play(d.show(0), FadeIn(centre, scale=0.5), run_time=1.0)
             t.wait_until("The standard error")

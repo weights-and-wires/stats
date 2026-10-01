@@ -12,7 +12,7 @@ The tier has no worked numbers. The illustrations are computed here:
   0.996, and their histogram matches the Beta(2, 2) density.
 - Horvitz-Thompson: ten fixed units with y = 3, 5, 8, 2, 12, 7, 4, 9, 6, 10
   (T = 66) and Poisson sampling with pi = 0.3, 0.4, 0.6, 0.2, 0.8, 0.5, 0.3,
-  0.7, 0.4, 0.7 (seed 1203). Over 20,000 designs the estimates average 65.9
+  0.7, 0.4, 0.7 (seed 1203). Over 6,000 designs the estimates average 66.1
   with sd 19.4 (exact sd 19.3).
 - Misspecification: P = Gamma(2, scale 1.5), mean 3, variance 4.5, entropy
   1.983; the model N(theta, 1) has KL(P || P_theta) = 1.186 + (3 - theta)^2/2,
@@ -189,7 +189,7 @@ class Lecture(kit.Lecture):
         families = [
             [lambda x, m=m: stats.norm.pdf(x, m, 1) for m in (-1.2, 0, 1.2)],
             [lambda x: 0.5 * stats.norm.pdf(x, -1.3, 0.5) + 0.5 * stats.norm.pdf(x, 1.0, 0.8),
-             lambda x: stats.gamma.pdf(x + 2.5, 2.5, scale=0.9), lambda x: stats.t.pdf(x, 2) * 0.9],
+             lambda x: stats.gamma.pdf(x + 2.5, 2.5, scale=0.9), lambda x: stats.t.pdf(x, 5)],
             [lambda x, b=b: shape(x - b) for b in (-1.2, 0, 1.2)],
         ]
         panels = VGroup()
@@ -294,7 +294,7 @@ class Lecture(kit.Lecture):
                        fill_color=self.color, fill_opacity=0.12)
         pa = Dot(plane.c2p(-1, 2), radius=0.09, color=self.color)
         pb = Dot(plane.c2p(2, -1), radius=0.09, color=self.colors[1])
-        ta = kit.math_label(r"(-1, 2)", size=th.SIZE_LABEL, color=self.color).next_to(pa, UR, buff=0.08)
+        ta = kit.math_label(r"(-1, 2)", size=th.SIZE_LABEL, color=self.color).next_to(pa, UL, buff=0.06)
         tb = kit.math_label(r"(2, -1)", size=th.SIZE_LABEL, color=self.colors[1]).next_to(pb, UR, buff=0.08)
         ax = kit.axes([-5, 6, 1], [0, 0.3, 0.1], width=6.0, height=2.6, show_y_axis=False,
                       x_numbers=[-4, -2, 0, 2, 4])
@@ -404,8 +404,9 @@ class Lecture(kit.Lecture):
         counts, _ = np.histogram(final, bins=edges)
         slot = Rectangle(width=2.2, height=3.2, stroke_width=0, fill_opacity=0)
         row = VGroup(VGroup(ax, paths), slot).arrange(RIGHT, buff=0.15)
-        foot = kit.prose(r"Infinite sequences only: a finite exchangeable sequence need not mix, with error "
-                         r"$O(n/N)$ if it extends to length $N$. Hewitt and Savage go beyond $\{0,1\}$.",
+        foot = kit.prose(r"Infinite sequences only. A finite exchangeable sequence need not be a mixture of "
+                         r"i.i.d. laws; if a binary one extends to length $N$, its first $n$ terms are within "
+                         r"$O(n/N)$ of one in total variation. Hewitt and Savage go beyond $\{0,1\}$.",
                          size=th.SIZE_LABEL, color=th.INK_3, width=12.4)
         col = VGroup(f, row, foot).arrange(DOWN, buff=0.4)
         self.place(col)
@@ -585,7 +586,7 @@ class Lecture(kit.Lecture):
                          x_label=r"\theta", y_label=r"\operatorname{KL}(P \,\|\, P_\theta)")
         const = -P.entropy() + 0.5 * np.log(2 * np.pi) + 0.5 * P.var()
         kl = lambda th_: const + 0.5 * (P.mean() - th_) ** 2
-        kl_curve = kl_ax.plot(kl, x_range=[0.4, 5.6, 0.02], color=self.color, stroke_width=th.STROKE_CURVE)
+        kl_curve = kl_ax.plot(kl, x_range=[1.0, 5.0, 0.02], color=self.color, stroke_width=th.STROKE_CURVE)
         star = Dot(kl_ax.c2p(3, kl(3)), radius=0.08, color=self.color)
         star_tag = kit.math_label(r"\theta^\star", size=th.SIZE_LABEL, color=self.color).next_to(star, UP, buff=0.12)
         model = kit.math_label(r"\text{model: } N(\theta, 1)", size=th.SIZE_LABEL, color=self.color)
@@ -599,7 +600,7 @@ class Lecture(kit.Lecture):
         row = VGroup(pic, VGroup(kl_ax, kl_curve, star, star_tag)).arrange(RIGHT, buff=0.8)
         col = VGroup(row, text).arrange(DOWN, buff=0.45, aligned_edge=LEFT)
         self.place(col)
-        th_v = ValueTracker(0.8)
+        th_v = ValueTracker(1.2)
         member = always_redraw(lambda: kit.density(ax, lambda x: stats.norm.pdf(x, th_v.get_value(), 1),
                                                    color=self.color, fill_opacity=0.12))
         mover = always_redraw(lambda: Dot(kl_ax.c2p(th_v.get_value(), kl(th_v.get_value())), radius=0.07,
@@ -625,7 +626,7 @@ class Lecture(kit.Lecture):
             t.wait_until("Each member sits")
             self.play(Create(kl_ax), Create(kl_curve), run_time=1.0)
             self.add(mover)
-            self.play(th_v.animate.set_value(5.2), run_time=2.0)
+            self.play(th_v.animate.set_value(4.8), run_time=2.0)
             t.wait_until("Under misspecification")
             self.play(th_v.animate.set_value(3.0), run_time=1.6)
             self.play(FadeIn(star), FadeIn(star_tag), run_time=0.6)

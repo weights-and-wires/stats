@@ -9,6 +9,12 @@ with numpy and scipy):
   0.4 (both positive); a = (1, -1) gives a^T Sigma a = 0.8 > 0.
 - Partial correlation: with rho_XY = 0.7, rho_XZ = 0.8, rho_YZ = 0.6,
   rho_{XY·Z} = (0.7 - 0.48)/sqrt(0.36 * 0.64) = 0.22/0.48 = 0.4583.
+- Copula slide: one Gaussian-copula sample (orthonormal seed 3383, n = 100,
+  rho = 0.75, sample r = 0.7500 by construction), shown with normal margins
+  and with lognormal margins exp(1.5 z). Population correlations: 0.75
+  (normal) and (e^{0.75 * 2.25} - 1)/(e^{2.25} - 1) = 4.406/8.488 = 0.519
+  (lognormal, sigma = 1.5). The seeded lognormal sample gives r = 0.514.
+  Data ranges: z in (-2.06, 2.40); lognormal x up to 31.8, y up to 36.4.
 - For the X, X^2 counterexample on mirrored standard-normal halves,
   sample Cov(X, X^2) is exactly 0 by construction.
 """
@@ -189,16 +195,16 @@ class Lecture(kit.Lecture):
                    book_section="s-covariance-as-an-inner-product")
         x, w = orthonormal(3301, 60, 2)
         y = with_r(x, w, 0.6)
-        ax = kit.axes([-3.2, 3.2, 1], [-3.2, 3.2, 1], width=5.0, height=5.0)
+        ax = kit.axes([-3.2, 3.2, 1], [-3.2, 3.2, 1], width=4.2, height=4.2)
         ax.x_axis.set_opacity(0)
         ax.y_axis.set_opacity(0)
-        box = Square(side_length=5.0, color=th.RULE_STRONG, stroke_width=th.STROKE_HAIRLINE).move_to(ax)
+        box = Square(side_length=4.2, color=th.RULE_STRONG, stroke_width=th.STROKE_HAIRLINE).move_to(ax)
         pts = kit.scatter(ax, x, y, color=self.color, radius=0.05, opacity=0.85)
         # Angle sketch on the right.
-        ang = kit.axes([-1.2, 1.2, 1], [-1.2, 1.2, 1], width=4.2, height=4.2, show_y_axis=True)
+        ang = kit.axes([-1.2, 1.2, 1], [-1.2, 1.2, 1], width=2.6, height=2.6, show_y_axis=True)
         u_arr = Arrow(ang.c2p(0, 0), ang.c2p(1.0, 0), color=self.colors[1], stroke_width=5, buff=0)
         v_arr = Arrow(ang.c2p(0, 0), ang.c2p(0.6, np.sqrt(1 - 0.36)), color=self.color, stroke_width=5, buff=0)
-        arc = Arc(radius=0.55, start_angle=0, angle=np.arccos(0.6), color=th.WARN,
+        arc = Arc(radius=0.4, start_angle=0, angle=np.arccos(0.6), color=th.WARN,
                   arc_center=ang.c2p(0, 0), stroke_width=3)
         theta_lab = kit.math_label(r"\theta", size=th.SIZE_LABEL, color=th.WARN).move_to(
             ang.c2p(0.45, 0.22))
@@ -208,11 +214,11 @@ class Lecture(kit.Lecture):
         f = kit.formula(r"\rho = \frac{\langle U,V\rangle}{\lVert U\rVert\lVert V\rVert} = \cos\theta",
                         size=th.SIZE_MATH_SMALL)
         note = kit.prose(r"Cauchy-Schwarz is the geometric fact that a cosine cannot exceed 1.",
-                         size=th.SIZE_SMALL, color=th.INK_3, width=5.6)
+                         size=th.SIZE_SMALL, color=th.INK_3, width=4.6)
         read = kit.prose(r"Example: $\rho = 0.6$ gives $\theta \approx 53^\circ$.",
                          size=th.SIZE_SMALL, color=self.color, width=None)
-        right = VGroup(f, note, read, angle_plot).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        row = VGroup(VGroup(ax, box, pts), right).arrange(RIGHT, buff=0.7)
+        right = VGroup(f, note, read).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
+        row = VGroup(VGroup(ax, box, pts), angle_plot, right).arrange(RIGHT, buff=0.5)
         self.place(row)
         with self.narrate(
             "Centre X and Y as U and V, both living in L 2 zero. "
@@ -375,45 +381,37 @@ class Lecture(kit.Lecture):
     def copula(self):
         self.slide("copula", "Copulas separate dependence from shape",
                    book_section="s-copulas-and-sklar-s-theorem")
-        thm = kit.callout(
-            "theorem",
-            r"Sklar: $H(x,y) = C\big(F_X(x), F_Y(y)\big)$ for a unique copula $C$ when the marginals are "
-            r"continuous.",
-            self.tier,
-            width=12.2,
-            size=th.SIZE_SMALL,
-        )
-        # Two clouds, same dependence, different marginals feel
-        u = orthonormal(3302, 80, 1)[0]
-        v = with_r(u, orthonormal(3303, 80, 1)[0], 0.75)
-        # ranks -> roughly uniform then warp marginals
-        from scipy.stats import norm, t as student_t
-        ru = (np.argsort(np.argsort(u)) + 0.5) / len(u)
-        rv = (np.argsort(np.argsort(v)) + 0.5) / len(v)
-        x1, y1 = norm.ppf(ru), norm.ppf(rv)
-        x2, y2 = student_t.ppf(ru, 3), student_t.ppf(rv, 3)
-        # standardize for display
-        def std(a):
-            return (a - a.mean()) / a.std()
-        x1, y1, x2, y2 = map(std, (x1, y1, x2, y2))
-        ax1 = kit.axes([-3, 3, 1], [-3, 3, 1], width=4.0, height=3.6)
-        ax2 = kit.axes([-3, 3, 1], [-3, 3, 1], width=4.0, height=3.6)
-        for a in (ax1, ax2):
-            a.x_axis.set_opacity(0)
-            a.y_axis.set_opacity(0)
-        p1 = kit.scatter(ax1, x1, y1, color=self.color, radius=0.045, opacity=0.85)
-        p2 = kit.scatter(ax2, x2, y2, color=self.colors[2], radius=0.045, opacity=0.85)
-        h1 = kit.label("Same ranks, normal margins", size=th.SIZE_LABEL, color=self.color)
-        h2 = kit.label("Same ranks, heavy tails", size=th.SIZE_LABEL, color=self.colors[2])
-        r1 = float(np.corrcoef(x1, y1)[0, 1])
-        r2 = float(np.corrcoef(x2, y2)[0, 1])
-        t1 = kit.math_label(rf"\rho \approx {r1:.2f}", size=th.SIZE_LABEL, color=self.color)
-        t2 = kit.math_label(rf"\rho \approx {r2:.2f}", size=th.SIZE_LABEL, color=self.colors[2])
-        col1 = VGroup(h1, VGroup(ax1, p1), t1).arrange(DOWN, buff=0.2)
-        col2 = VGroup(h2, VGroup(ax2, p2), t2).arrange(DOWN, buff=0.2)
-        plots = VGroup(col1, col2).arrange(RIGHT, buff=0.8)
-        foot = kit.prose(r"Identical copula, different marginals, different $\rho$. Correlation conflates the two.",
-                         size=th.SIZE_SMALL, color=th.INK_3, width=12.0)
+        thm = kit.prose(r"Sklar: $H(x,y) = C\big(F_X(x), F_Y(y)\big)$, with $C$ unique for continuous marginals.",
+                        size=th.SIZE_LABEL + 2, width=None)
+        # One Gaussian-copula sample (population rho = 0.75), shown twice: once with normal
+        # margins, once with lognormal margins exp(1.5 z). The ranks, hence the copula, are identical.
+        u, w = orthonormal(3383, 100, 2)
+        x1, y1 = u, with_r(u, w, 0.75)
+        x2, y2 = np.exp(1.5 * x1), np.exp(1.5 * y1)
+        ax1 = kit.axes([-3, 3, 1], [-3, 3, 1], width=4.6, height=4.0, x_numbers=[-2, 0, 2],
+                       y_numbers=[-2, 0, 2])
+        ax1.x_axis.set_opacity(0)
+        ax1.y_axis.set_opacity(0)
+        box1 = Rectangle(width=4.6, height=4.0, color=th.RULE_STRONG,
+                         stroke_width=th.STROKE_HAIRLINE).move_to(ax1.c2p(0, 0))
+        ax2 = kit.axes([0, 40, 5], [0, 40, 10], width=4.6, height=4.0, x_numbers=[0, 10, 20, 30, 40],
+                       y_numbers=[0, 10, 20, 30, 40])
+        p1 = kit.scatter(ax1, x1, y1, color=self.color, radius=0.05, opacity=0.85)
+        p2 = kit.scatter(ax2, x2, y2, color=self.colors[2], radius=0.05, opacity=0.85)
+        h1 = VGroup(kit.label("Normal margins", size=th.SIZE_LABEL, color=self.color),
+                    kit.math_label(r"\rho = 0.75", size=th.SIZE_LABEL, color=self.color)
+                    ).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+        h1.align_to(box1, UL).shift(RIGHT * 0.15 + DOWN * 0.15)
+        h2 = VGroup(kit.label("Lognormal margins", size=th.SIZE_LABEL, color=self.colors[2]),
+                    kit.math_label(r"\rho \approx 0.52", size=th.SIZE_LABEL, color=self.colors[2])
+                    ).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
+        # The open strip right of x = 12.5 and between y = 8 and 19 holds no points.
+        h2.move_to(ax2.c2p(40, 18.5), aligned_edge=UR).shift(LEFT * 0.15)
+        panel1 = VGroup(ax1, box1, p1, h1)
+        panel2 = VGroup(ax2, p2, h2)
+        plots = VGroup(panel1, panel2).arrange(RIGHT, buff=1.2)
+        foot = kit.prose(r"Same ranks, same copula, different marginals, different population $\rho$.",
+                         size=th.SIZE_SMALL, color=th.INK_3, width=None)
         col = VGroup(thm, plots, foot).arrange(DOWN, buff=0.35)
         self.place(col)
         with self.narrate(
@@ -422,17 +420,20 @@ class Lecture(kit.Lecture):
             "cumulative distribution functions. "
             "The copula carries the dependence; the marginals carry each variable's own shape. "
             "Here are two clouds that share the same ranks, hence the same copula. "
-            "One has normal margins, the other heavy tails. "
-            "The pictures look different, and so do the two values of ρ. "
+            "One has normal margins, the other lognormal margins with a long right tail. "
+            "In the population, ρ is 0.75 for the normal pair and about 0.52 for the lognormal pair. "
             "A value of ρ alone does not identify the dependence structure."
         ) as t:
             self.play(FadeIn(thm, shift=UP * 0.1), run_time=1.0)
             t.wait_until("Here are two")
-            self.play(FadeIn(h1), Create(ax1), LaggedStart(*[FadeIn(p, scale=0.5) for p in p1], lag_ratio=0.01),
-                      FadeIn(t1), run_time=1.4)
+            self.play(Create(box1), FadeIn(ax1.number_labels),
+                      LaggedStart(*[FadeIn(p, scale=0.5) for p in p1], lag_ratio=0.01), FadeIn(h1[0]),
+                      run_time=1.4)
             t.wait_until("One has normal")
-            self.play(FadeIn(h2), Create(ax2), LaggedStart(*[FadeIn(p, scale=0.5) for p in p2], lag_ratio=0.01),
-                      FadeIn(t2), run_time=1.4)
+            self.play(Create(ax2), LaggedStart(*[FadeIn(p, scale=0.5) for p in p2], lag_ratio=0.01),
+                      FadeIn(h2[0]), run_time=1.4)
+            t.wait_until("In the population")
+            self.play(FadeIn(h1[1]), FadeIn(h2[1]), run_time=0.8)
             t.wait_until("A value of ρ")
             self.play(FadeIn(foot), run_time=0.7)
 
@@ -509,7 +510,7 @@ class Lecture(kit.Lecture):
         e_yz = Line(ny.get_top(), nz.get_bottom(), color=th.INK_3, stroke_width=3, buff=0.12)
         miss = DashedLine(nx.get_right(), ny.get_left(), color=th.BAD, stroke_width=3, buff=0.15)
         cross = VGroup(Line(UL, DR), Line(UR, DL)).set_stroke(th.BAD, 5).scale(0.22).move_to(miss)
-        tag = kit.label("no edge: Ω_XY = 0", size=th.SIZE_LABEL, color=th.BAD)
+        tag = kit.math_label(r"\text{no edge: } \Omega_{XY} = 0", size=th.SIZE_LABEL, color=th.BAD)
         tag.next_to(miss, DOWN, buff=0.35)
         graph = VGroup(nx, ny, nz, e_xz, e_yz, miss, cross, tag)
         foot = kit.prose(

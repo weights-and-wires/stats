@@ -253,7 +253,7 @@ class Lecture(kit.Lecture):
         step = VMobject(color=self.color, stroke_width=th.STROKE_CURVE)
         step.set_points_as_corners(pts)
         cont = DashedLine(ax.c2p(20, last_y), ax.c2p(23, last_y), color=self.color, stroke_width=2)
-        out_note = kit.prose(r"The step at 97 is off this zoom, at height $11/12$.", size=th.SIZE_LABEL,
+        out_note = kit.prose(r"The last jump, from $11/12$ to $1$, is at 97, off this zoom.", size=th.SIZE_LABEL,
                              color=th.INK_3, width=None)
         col = VGroup(f, note, VGroup(ax, step, cont), out_note).arrange(DOWN, buff=0.28, aligned_edge=LEFT)
         self.place(col)
@@ -263,7 +263,8 @@ class Lecture(kit.Lecture):
             xv = {0.25: 10.0, 0.5: 13.5, 0.75: 16.5}[p]
             h = DashedLine(ax.c2p(0, p), ax.c2p(xv, p), color=c, stroke_width=2)
             v = DashedLine(ax.c2p(xv, 0), ax.c2p(xv, p), color=c, stroke_width=2)
-            tag = kit.math_label(name, size=th.SIZE_LABEL, color=c).next_to(ax.c2p(xv, p), RIGHT, buff=0.12)
+            tag = kit.math_label(name, size=th.SIZE_LABEL, color=c).next_to(ax.c2p(0, p), RIGHT, buff=0.12)
+            tag.shift(UP * 0.22)
             q_marks.add(VGroup(h, v, tag))
         with self.narrate(
             "Define the empirical distribution function: the fraction of the sample at or below x. "
@@ -294,10 +295,13 @@ class Lecture(kit.Lecture):
             r"Distribution-free, and loose: a bell-shaped law puts far less than 10\% that far out.",
             size=th.SIZE_SMALL, color=th.INK_3, width=6.2,
         )
-        ax = kit.axes([0, 100, 20], [0, 1, 0.5], width=5.8, height=1.2, show_y_axis=False,
+        ax = kit.axes([0, 100, 20], [0, 1, 0.5], width=10.0, height=1.2, show_y_axis=False,
                       x_numbers=list(range(0, 101, 20)))
-        left = VGroup(zf, cheb, bound, warn).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
-        col = VGroup(left, ax).arrange(DOWN, buff=0.7, aligned_edge=LEFT)
+        row = VGroup(
+            VGroup(zf, cheb).arrange(DOWN, buff=0.35, aligned_edge=LEFT),
+            VGroup(bound, warn).arrange(DOWN, buff=0.3, aligned_edge=LEFT),
+        ).arrange(RIGHT, buff=0.7, aligned_edge=UP)
+        col = VGroup(row, ax).arrange(DOWN, buff=0.6)
         self.place(col)
         dots = dot_plot(ax, DATA, th.INK_3, radius=0.05)
         dots[-1].set_color(th.BAD)
@@ -352,10 +356,8 @@ class Lecture(kit.Lecture):
         )
         out_lab = always_redraw(
             lambda: kit.math_label(rf"M = {tracker.get_value():.0f}", size=th.SIZE_LABEL, color=th.BAD)
-            .next_to(ax.c2p(tracker.get_value(), 0.25), DOWN, buff=0.15)
+            .next_to(ax.c2p(tracker.get_value(), 0.25), UP, buff=0.15)
         )
-        others = VGroup(*[Dot(ax.c2p(v, 0.25), radius=0.06, color=th.INK_3, stroke_width=0)
-                          for v in DATA[:-1]])
         claim = kit.prose(
             r"Replace one point by $M\to\infty$: the mean, with weight $1/n$, goes to infinity. "
             r"Breakdown point $0$, for every $n$.",
@@ -363,6 +365,8 @@ class Lecture(kit.Lecture):
         )
         col = VGroup(defn, ax, claim).arrange(DOWN, buff=0.55)
         self.place(col)
+        others = VGroup(*[Dot(ax.c2p(v, 0.25), radius=0.06, color=th.INK_3, stroke_width=0)
+                          for v in DATA[:-1]])
         with self.narrate(
             "The school lecture watched the mean move a great deal when one value changed. "
             "The precise measure is the breakdown point: the smallest fraction of the data an adversary must "
@@ -390,14 +394,6 @@ class Lecture(kit.Lecture):
         med_line = kit.vline(ax, 13.5, 1.0, color=self.colors[1])
         med_tag = kit.math_label(r"\mathrm{median}\ 13.5", size=th.SIZE_LABEL, color=self.colors[1])
         med_tag.next_to(med_line.get_top(), LEFT, buff=0.12)
-        # Keep the seven smallest; replace 15, 16, 17, 18, and 97 by five extremes (n stays 12).
-        good = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=self.color, stroke_width=0)
-                        for v in DATA[:7]])
-        replaced = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=self.color, stroke_width=0)
-                            for v in DATA[7:]])  # 15, 16, 17, 18, 97
-        corrupt_vals = [90, 92, 94, 96, 98]
-        bad = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=th.BAD, stroke_width=0)
-                       for v in corrupt_vals])
         # Sorted corrupted sample: 8..14 then 90..98 → median (13+14)/2 = 13.5.
         points = kit.prose(
             r"Replace fewer than half the points: a majority of genuine values still brackets the middle, "
@@ -412,6 +408,14 @@ class Lecture(kit.Lecture):
         plot = VGroup(ax, med_line, med_tag)
         col = VGroup(points, plot, key, best).arrange(DOWN, buff=0.35, aligned_edge=LEFT)
         self.place(col)
+        # Keep the seven smallest; replace 15, 16, 17, 18, and 97 by five extremes (n stays 12).
+        good = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=self.color, stroke_width=0)
+                        for v in DATA[:7]])
+        replaced = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=self.color, stroke_width=0)
+                            for v in DATA[7:]])  # 15, 16, 17, 18, 97
+        corrupt_vals = [90, 92, 94, 96, 98]
+        bad = VGroup(*[Dot(ax.c2p(v, 0.35), radius=0.07, color=th.BAD, stroke_width=0)
+                       for v in corrupt_vals])
         with self.narrate(
             "The median is different. "
             "As long as fewer than half the data points are corrupted, the median must still lie between two "
@@ -433,35 +437,28 @@ class Lecture(kit.Lecture):
     def skew_kurtosis(self):
         self.slide("skew-kurtosis", "Skewness and kurtosis describe shape",
                    book_section="s-skewness-and-kurtosis")
-        skew_f = kit.formula(r"\gamma_1 = \frac{\mathbb{E}[(X-\mu)^3]}{\sigma^3}", size=th.SIZE_MATH_SMALL)
-        kurt_f = kit.formula(r"\gamma_2 = \frac{\mathbb{E}[(X-\mu)^4]}{\sigma^4}", size=th.SIZE_MATH_SMALL)
+        skew_f = kit.formula(r"\gamma_1 = \frac{\mathbb{E}[(X-\mu)^3]}{\sigma^3}")
+        kurt_f = kit.formula(r"\gamma_2 = \frac{\mathbb{E}[(X-\mu)^4]}{\sigma^4}")
         vals = kit.prose(
             rf"For the reading data: sample skewness $\approx {SKEW:.2f}$, excess kurtosis "
             rf"$\approx {KURT:.2f}$. Both large and positive.",
-            size=th.SIZE_SMALL, color=self.color, width=6.2,
+            size=th.SIZE_SMALL, color=self.color, width=5.4,
         )
         warn = kit.callout(
             "warning",
             r"Kurtosis raises deviations to the fourth power. One extreme point dominates it. "
             r"With $n=12$, treat it as a rough signal of a heavy right tail, not a precise number.",
-            self.tier, width=6.2, size=th.SIZE_SMALL,
+            self.tier, width=6.6, size=th.SIZE_SMALL,
         )
-        ax = kit.axes([0, 100, 20], [0, 0.12, 0.04], width=5.6, height=3.0, show_y_axis=False,
-                      x_numbers=[0, 20, 40, 60, 80, 100])
-        # Schematic right-skew density for illustration.
-        dens = kit.density(ax, lambda x: stats.gamma.pdf(x, 2.2, scale=8), x_range=[0.5, 80],
-                           color=self.colors[1], fill_opacity=0.15)
-        out = Dot(ax.c2p(97, 0.01), radius=0.09, color=th.BAD)
-        left = VGroup(
-            kit.label("Skewness", size=th.SIZE_LABEL + 2, color=th.INK, weight=SEMIBOLD),
-            skew_f,
-            kit.label("Kurtosis", size=th.SIZE_LABEL + 2, color=th.INK, weight=SEMIBOLD),
-            kurt_f,
-            vals,
-            warn,
-        ).arrange(DOWN, buff=0.28, aligned_edge=LEFT)
-        row = VGroup(left, VGroup(ax, dens, out)).arrange(RIGHT, buff=0.6)
-        self.place(row)
+        skew_lab = kit.label("Skewness", size=th.SIZE_LABEL + 2, color=th.INK, weight=SEMIBOLD)
+        kurt_lab = kit.label("Kurtosis", size=th.SIZE_LABEL + 2, color=th.INK, weight=SEMIBOLD)
+        forms = VGroup(
+            VGroup(skew_lab, skew_f).arrange(DOWN, buff=0.25, aligned_edge=LEFT),
+            VGroup(kurt_lab, kurt_f).arrange(DOWN, buff=0.25, aligned_edge=LEFT),
+        ).arrange(RIGHT, buff=0.8, aligned_edge=UP)
+        lower = VGroup(vals, warn).arrange(RIGHT, buff=0.6, aligned_edge=UP)
+        col = VGroup(forms, lower).arrange(DOWN, buff=0.6)
+        self.place(col)
         with self.narrate(
             "Standardised third and fourth moments describe shape rather than centre or spread. "
             "Skewness is the third moment over σ cubed: positive for right-skewed data, zero for a symmetric "
@@ -476,11 +473,11 @@ class Lecture(kit.Lecture):
             "figure."
         ) as t:
             t.wait_until("Skewness is")
-            self.play(FadeIn(left[0]), Write(skew_f), run_time=1.0)
+            self.play(FadeIn(skew_lab), Write(skew_f), run_time=1.0)
             t.wait_until("Kurtosis is")
-            self.play(FadeIn(left[2]), Write(kurt_f), run_time=1.0)
+            self.play(FadeIn(kurt_lab), Write(kurt_f), run_time=1.0)
             t.wait_until("For the reading")
-            self.play(Create(ax), FadeIn(dens), FadeIn(out), FadeIn(vals), run_time=1.2)
+            self.play(FadeIn(vals), run_time=1.0)
             t.wait_until("But kurtosis is")
             self.play(FadeIn(warn, shift=UP * 0.1), run_time=0.8)
 

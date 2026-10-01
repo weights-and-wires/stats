@@ -251,15 +251,16 @@ class Lecture(kit.Lecture):
         ax_field = kit.axes([2, 10, 1], [0, 1, 0.5], width=8.4, height=1.2, show_y_axis=False,
                             x_numbers=[2, 3, 4, 5, 6, 7, 8, 9, 10])
         axes_col = VGroup(ax_hat, ax_field).arrange(DOWN, buff=0.7)
+        ax_hat.shift(RIGHT * (ax_field.c2p(2, 0)[0] - ax_hat.c2p(2, 0)[0]))
         l_hat = kit.prose(r"\textbf{Names from a hat}", size=th.SIZE_SMALL, color=self.color, width=None)
         l_field = kit.prose(r"\textbf{Outside the sports field}", size=th.SIZE_SMALL, color=th.BAD, width=None)
         units = kit.label("average sport hours", size=th.SIZE_LABEL, color=th.INK_3)
         plot = VGroup(axes_col)
         notes = VGroup(
             kit.prose(r"\textbf{Sampling error}: the luck of the draw. It shrinks as the sample grows.",
-                      size=th.SIZE_SMALL, color=th.INK_2, width=3.4),
+                      size=th.SIZE_SMALL, color=th.INK_2, width=4.2),
             kit.prose(r"\textbf{Bias}: a tilt in how you chose. More data does not remove it.",
-                      size=th.SIZE_SMALL, color=th.INK_2, width=3.4),
+                      size=th.SIZE_SMALL, color=th.INK_2, width=4.2),
         )
         row = VGroup(plot, notes).arrange(RIGHT, buff=0.5)
         self.place(row)
@@ -267,6 +268,9 @@ class Lecture(kit.Lecture):
         l_field.next_to(ax_field, UP, buff=0.08).align_to(ax_field, LEFT)
         notes[0].move_to([notes[0].get_center()[0], ax_hat.get_center()[1], 0])
         notes[1].move_to([notes[1].get_center()[0], ax_field.get_center()[1], 0])
+        left = notes.get_left()[0]
+        for note in notes:
+            note.shift(RIGHT * (left - note.get_left()[0]))
         mu = pop.mean()
         mu_line = DashedLine(ax_field.c2p(mu, 0), ax_hat.c2p(mu, 1.05), color=th.INK_3,
                              stroke_width=th.STROKE_AXIS)
