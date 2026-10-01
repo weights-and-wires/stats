@@ -26,8 +26,10 @@ school:
       a calendar-tied pattern with a fixed twelve-month period. (3) is the irregular
       component: a one-off shock that fits no repeating pattern.
     solution: |
-      **Trend.** Feature 1 is a slow, persistent rise across five years. That is the
-      trend: the long-term direction once month-to-month wobble is set aside.
+      **Trend.** Feature 1 is a slow, persistent rise across five years, about
+      $300/4 = 75$ loaves a month more each year. That is the trend: the long-term
+      direction once month-to-month wobble is set aside. It does not repeat; it
+      accumulates.
 
       **Seasonal.** Feature 2 returns at the same calendar point every year, with a
       fixed period of twelve months. That is the seasonal component. It is not the
@@ -36,10 +38,12 @@ school:
 
       **Irregular.** Feature 3 is a short, non-repeating shock from a flour shortage.
       That is the irregular (residual) component: it matches neither a fixed seasonal
-      calendar nor a multi-year cycle.
+      calendar nor a multi-year cycle, and nothing in years 1, 2, 4, or 5 echoes it.
 
-      A common error is to call the December peak cyclical because it is large; the
-      fixed annual timing is what makes it seasonal.
+      Two common errors: calling the December peak cyclical because it is large
+      (the fixed annual timing, not the size, makes it seasonal), and calling the
+      shortage seasonal because it happened in summer (it did not happen in any
+      other summer).
   - title: Laspeyres price index for two bakery inputs
     type: nat
     difficulty: 2
@@ -59,12 +63,13 @@ school:
       Compute the Laspeyres price index $P_{01}^{L}$ for period 1 with base 100.
       Enter the index to two decimal places.
     numeric:
-      value: 114.74
+      value: 114.7368
       tolerance: 0.005
     answer: |
-      $P_{01}^{L} = 114.74$ (to two decimal places).
+      $P_{01}^{L} = (436/380)\times 100 \approx 114.74$, the cost of the base-year
+      basket at current prices relative to base prices.
     solution: |
-      Laspeyres weights current prices by base quantities:
+      Laspeyres weights both periods' prices by the base quantities:
 
       $$P_{01}^{L} = \frac{\sum p_1 q_0}{\sum p_0 q_0}\times 100.$$
 
@@ -74,8 +79,15 @@ school:
 
       $$P_{01}^{L} = \frac{436}{380}\times 100 = \frac{109}{95}\times 100 \approx 114.7368,$$
 
-      which is $114.74$ to two decimal places. Using current quantities instead would
-      give a Paasche index, a different number.
+      which is $114.74$ to two decimal places: the base-year basket costs about
+      $14.7\%$ more at current prices.
+
+      Three wrong routes give nearby numbers. Using current quantities $q_1$ in both
+      sums gives the Paasche index $419/370\times 100 \approx 113.24$. Ignoring
+      quantities and comparing total prices gives $91/80\times 100 = 113.75$, which
+      lets a kilogram of flour and a kilogram of sugar count equally whatever the
+      bakery buys. Averaging the price relatives $110$ and $120$ gives $115$, which
+      weights the two items equally rather than by spending.
   - title: X-bar and R chart limits for a filling line
     type: short
     difficulty: 2
@@ -85,8 +97,8 @@ school:
     - xbar-chart
     - r-chart
     problem: |
-      A line fills juice cartons. Every hour a subgroup of $n = 4$ cartons is weighed
-      (grams). Five hours give subgroup means and ranges:
+      A line fills small juice sachets. Every hour a subgroup of $n = 4$ sachets is
+      weighed (grams). Five hours give subgroup means and ranges:
 
       | Hour | $\bar x$ | $R$ |
       |---|---|---|
@@ -118,7 +130,12 @@ school:
 
       **Hour 4.** The mean $21.0$ sits between $18.99$ and $21.61$, and its range
       $2.5$ sits below $4.11$, so hour 4 alone does not flag an assignable cause on
-      either chart.
+      either chart. It is the highest mean and the widest range in the table, which
+      makes it tempting to call it a signal, but "largest of the day" is not the
+      rule; "outside the limits" is.
+
+      A common slip is to use $D_4$ in place of $A_2$ for the X-bar chart, giving a
+      UCL of $20.3 + 4.11 = 24.41$, far too wide to catch anything.
   homework:
   - title: Seasonal peak versus a multi-year boom
     type: mcq
@@ -132,23 +149,33 @@ school:
       Which statement correctly distinguishes a seasonal pattern from a cyclical one
       in a monthly sales series?
     choices:
-    - A seasonal pattern repeats over a fixed known period such as a year; a cyclical swing has no fixed
-      length and is tied to broader economic conditions.
-    - A seasonal pattern has no fixed period, while a cycle repeats every twelve months.
-    - Seasonal and cyclical components are the same thing once a moving average has been applied.
-    - A cyclical pattern always lasts exactly as long as the seasonal period.
+    - 'Seasonal swings last several years with no fixed length; cyclical swings repeat on a fixed calendar period.'
+    - 'Seasonal swings repeat on a fixed calendar period; cyclical swings span years with no fixed length.'
+    - 'Both repeat every twelve months; seasonal swings are the smaller ones and cyclical swings the larger ones.'
+    - 'Seasonal swings follow the calendar; cyclical swings are one-off shocks such as a strike or a flood.'
     correct:
-    - A
+    - B
     hint: |
-      Ask whether the fluctuation is locked to the calendar.
+      Ask whether the fluctuation is locked to the calendar, and whether you could
+      say in advance when it will end.
     answer: |
-      Choice A. Seasonality has a fixed period; cycles do not.
+      B. Seasonality has a fixed calendar period; a cycle is a multi-year swing whose
+      length cannot be fixed in advance.
     solution: |
-      Seasonal variation returns at fixed calendar points (for example every
-      December). Cyclical variation lasts for an unpredictable multi-year stretch
-      driven by the wider economy. Choice B reverses the definitions. Choice C
-      confuses smoothing with naming components. Choice D invents a false equality
-      of lengths. The correct statement is A.
+      Seasonal variation returns at fixed calendar points, such as every December,
+      so its period is known in advance: twelve months for monthly data. Cyclical
+      variation rises and falls over a longer stretch, often several years, driven
+      by the wider economy, and its length is not fixed. That is statement B.
+
+      A swaps the two definitions, which is the most common slip.
+
+      C makes size the difference. Size does not decide the label: a huge December
+      peak is still seasonal because it recurs every December, and a cycle need not
+      repeat every twelve months at all.
+
+      D confuses the cyclical component with the irregular component. A strike or a
+      flood is a one-off shock that fits no pattern, while a cycle is a sustained
+      swing up and then down.
   - title: Three-year moving average at a named year
     type: nat
     difficulty: 1
@@ -164,19 +191,28 @@ school:
       Compute the three-year moving average centred at year 3. Enter the value to
       two decimal places.
     numeric:
-      value: 141.67
+      value: 141.6667
       tolerance: 0.005
     hint: |
       Average the year-2, year-3, and year-4 figures.
     answer: |
-      The three-year moving average at year 3 is $141.67$.
+      $M_3 = (135 + 150 + 140)/3 \approx 141.67$, the mean of year 3 and its two
+      neighbours.
     solution: |
-      A three-year moving average at year 3 uses years 2, 3, and 4:
+      A centred three-year moving average at year 3 uses years 2, 3, and 4:
 
       $$M_3 = \frac{135 + 150 + 140}{3} = \frac{425}{3} \approx 141.6667,$$
 
-      which is $141.67$ to two decimal places. Years 1 and 6 have no three-year
-      average centred on them.
+      which is $141.67$ to two decimal places.
+
+      Two slips give other values. Averaging years 1 to 3, a trailing window, gives
+      $405/3 = 135.00$, which belongs to year 2 in a centred scheme. Averaging years
+      3 to 5 gives $450/3 = 150.00$, the centred value for year 4.
+
+      Years 1 and 6 have no centred three-year average, because the window would
+      need a year 0 or a year 7. The smoothed value $141.67$ sits below the raw
+      $150$ because year 3 is a local peak: the moving average pulls such peaks
+      towards their neighbours, which is what lets the trend show through.
   - title: Paasche index and a comparison with Laspeyres
     type: short
     difficulty: 2
@@ -185,17 +221,25 @@ school:
     - paasche-index
     - laspeyres-index
     problem: |
-      Using the flour and sugar table from classwork (prices and quantities as
-      there), compute the Paasche price index $P_{01}^{P}$ to two decimal places,
-      and state whether it is larger or smaller than the Laspeyres index $114.74$.
-      Give one sentence explaining the direction of the gap in terms of quantity
-      shifts.
+      A bakery buys flour and sugar. Prices $p$ (rupees per kg) and quantities $q$
+      (kg) in the base period 0 and the current period 1 are:
+
+      | Item | $p_0$ | $q_0$ | $p_1$ | $q_1$ |
+      |---|---|---|---|---|
+      | Flour | 50 | 4 | 55 | 5 |
+      | Sugar | 30 | 6 | 36 | 4 |
+
+      The Laspeyres price index for these data is $114.74$. Compute the Paasche
+      price index $P_{01}^{P}$ to two decimal places, and state whether it is larger
+      or smaller than the Laspeyres index. Give one sentence explaining the
+      direction of the gap in terms of quantity shifts.
     hint: |
-      Paasche uses $q_1$ in both the numerator and the denominator.
+      Paasche uses $q_1$ in both the numerator and the denominator. Then compare
+      each item's percentage price rise with how its quantity moved.
     answer: |
-      $P_{01}^{P} \approx 113.24$, which is smaller than Laspeyres $114.74$. Buyers
-      shifted toward the item whose relative price rose less (flour), and Paasche
-      gives that shift a larger weight.
+      $P_{01}^{P} = (419/370)\times 100 \approx 113.24$, smaller than Laspeyres
+      $114.74$. The bakery shifted from sugar, whose price rose faster, towards
+      flour, and Paasche weights that new, flour-heavy basket.
     solution: |
       $$P_{01}^{P} = \frac{\sum p_1 q_1}{\sum p_0 q_1}\times 100.$$
 
@@ -205,9 +249,16 @@ school:
 
       $$P_{01}^{P} = \frac{419}{370}\times 100 \approx 113.2432 \approx 113.24.$$
 
-      Flour's price rose by $10\%$ while sugar's rose by $20\%$, and quantity moved
-      from sugar toward flour ($q$ of sugar fell from 6 to 4). Laspeyres keeps the
-      old, heavier sugar weight, so it records a larger price rise than Paasche.
+      **Direction.** Flour's price rose by $5/50 = 10\%$ and sugar's by
+      $6/30 = 20\%$. The bakery bought less sugar (6 kg down to 4 kg) and more flour
+      (4 kg up to 5 kg). Laspeyres keeps the old, sugar-heavy basket, so the item
+      with the larger rise carries more weight and the index is higher. Paasche
+      uses the current, flour-heavy basket, so the faster-rising sugar carries less
+      weight and the index is lower.
+
+      A common slip is to divide $\sum p_1 q_1 = 419$ by $\sum p_0 q_0 = 380$,
+      giving $110.26$. That ratio mixes a price change with a quantity change, so
+      it is a value index, not a price index.
   - title: In control yet off target
     type: mcq
     difficulty: 2
@@ -222,22 +273,36 @@ school:
       for the mean fill is nevertheless 2 ml away from the chart's centre line.
       Which conclusion is correct?
     choices:
-    - The chart proves the mean fill equals the specification target.
-    - Any gap between the centre line and the target is an assignable cause by definition.
-    - Control limits and specification limits are always the same numerical values.
-    - Being in control means only chance variation is present, not that the process mean matches the target.
+    - 'The process is out of control, because its centre line misses the target by 2 ml.'
+    - 'The 2 ml gap is chance variation, because every subgroup mean is inside the limits.'
+    - 'Recentre the control limits on the target; the chart will then still show control.'
+    - 'The process is stable but aimed wrongly; its set-up must be moved onto the target.'
     correct:
     - D
     hint: |
-      Separate consistency from correctness of the aim.
+      Separate two questions: is the variation consistent, and is the process aimed
+      at the right value?
     answer: |
-      Choice D. In control describes predictable chance variation, not a correct aim.
+      D. "In control" says the variation is predictable chance variation; it says
+      nothing about whether the centre equals the target.
     solution: |
-      A control chart asks whether variation looks like ordinary chance variation
-      around the process's own centre. It does not ask whether that centre equals
-      an engineering target. Choice A confuses the two. Choice B mislabels a
-      set-up error as an on-going assignable cause signal on the chart. Choice C
-      confuses control limits with specification limits. D is correct.
+      A control chart judges each subgroup against limits built from the process's
+      own centre $\bar{\bar x}$ and its own chance variation. Points inside the
+      limits with no pattern mean the process is stable, so D's first half is
+      right. The target is a separate engineering choice, and a stable process can
+      be stably wrong; the fix is to reset the aim, which is D's second half.
+
+      A treats "off target" as "out of control". Control is about consistency, not
+      about the target.
+
+      B says the 2 ml gap is chance variation. Chance variation is the spread of
+      subgroup means around the centre line; the gap between the centre line and
+      the target is a fixed offset, a set-up error, not random wobble.
+
+      C gets the consequence backwards. If the limits were recentred on the target
+      while the process stays where it is, the subgroup means would sit 2 ml to one
+      side of the new centre line, and many would fall outside the shifted limits
+      or form a long run on one side: the chart would flag the offset, not hide it.
   - title: Find the error in a Laspeyres calculation
     type: short
     difficulty: 2
@@ -246,26 +311,43 @@ school:
     - laspeyres-index
     - find-the-error
     problem: |
-      A student computes a "Laspeyres" index for the flour and sugar data as
+      A bakery's flour and sugar prices $p$ (rupees per kg) and quantities $q$ (kg)
+      are:
+
+      | Item | $p_0$ | $q_0$ | $p_1$ | $q_1$ |
+      |---|---|---|---|---|
+      | Flour | 50 | 4 | 55 | 5 |
+      | Sugar | 30 | 6 | 36 | 4 |
+
+      A student computes
 
       $$\frac{55\cdot 5 + 36\cdot 4}{50\cdot 4 + 30\cdot 6}\times 100 = \frac{419}{380}\times 100 \approx 110.26$$
 
-      and claims this is $P_{01}^{L}$. Identify the error, give the correct
-      numerator, and state the correct Laspeyres value to two decimal places.
+      and claims this is the Laspeyres index $P_{01}^{L}$. Identify the error, give
+      the correct numerator, and state the correct Laspeyres value to two decimal
+      places.
     hint: |
-      Check which period's quantities appear in the numerator.
+      Check which period's quantities appear in the numerator and which appear in
+      the denominator.
     answer: |
-      The student mixed $q_1$ into the numerator. The correct numerator is
-      $\sum p_1 q_0 = 436$, so $P_{01}^{L} \approx 114.74$.
+      The numerator uses current quantities $q_1$ while the denominator uses base
+      quantities $q_0$. The correct numerator is $\sum p_1 q_0 = 436$, so
+      $P_{01}^{L} = (436/380)\times 100 \approx 114.74$.
     solution: |
-      Laspeyres requires $\sum p_1 q_0$ in the numerator, not a mix of $q_1$ with a
-      $q_0$ denominator. The student's numerator used current quantities $5$ and
-      $4$. The correct numerator is $55\cdot 4 + 36\cdot 6 = 436$, and
+      Laspeyres prices one fixed basket, the base-year one, at both sets of prices:
+      $\sum p_1 q_0$ over $\sum p_0 q_0$. The student's numerator used the current
+      quantities $5$ and $4$, so the top and bottom price different baskets.
 
-      $$\frac{436}{380}\times 100 \approx 114.74.$$
+      The correct numerator is $55\cdot 4 + 36\cdot 6 = 220 + 216 = 436$, and
 
-      The student's hybrid is neither Laspeyres nor Paasche (Paasche would also
-      change the denominator to $\sum p_0 q_1 = 370$).
+      $$P_{01}^{L} = \frac{436}{380}\times 100 \approx 114.7368 \approx 114.74.$$
+
+      The student's ratio $\sum p_1 q_1/\sum p_0 q_0$ is a value index: it compares
+      total spending in the two periods, so it moves when either prices or
+      quantities change. It is low here because the bakery bought less in total
+      (9 kg against 10 kg), not because prices rose less. It is not Paasche either:
+      Paasche would change the denominator to $\sum p_0 q_1 = 370$, giving
+      $113.24$.
   practice:
   - title: Meaning of an index equal to 130
     type: mcq
@@ -277,21 +359,33 @@ school:
       A price index equals 130 in 2024 with base year 2020 set to 100. What does
       this mean?
     choices:
-    - Prices are 30% higher in 2024 than in 2020, on the index's basket and formula.
-    - Prices are 130% higher in 2024 than in 2020.
-    - Quantities bought rose by 30% since 2020.
-    - The index will return to 100 next year.
+    - 'Prices in 2024 are 130% higher than they were in the base year 2020.'
+    - 'Prices rose by 30% in each year from 2020 to 2024, compounding yearly.'
+    - 'Prices in 2024 are 30% higher than in 2020, measured on the index basket.'
+    - 'The quantities bought in 2024 are 30% higher than they were in 2020.'
     correct:
-    - A
+    - C
     hint: |
-      Compare 130 with the base of 100.
+      Compare 130 with the base of 100: the index is a ratio times 100.
     answer: |
-      Choice A. An index of 130 means a 30% rise relative to the base.
+      C. An index of 130 against a base of 100 means the basket costs $1.3$ times as
+      much, a 30% rise over the whole period.
     solution: |
-      Base 100 and current 130 means the measured price aggregate is $1.3$ times
-      the base aggregate, a 30% rise. Choice B confuses "index 130" with a 130%
-      rise. Choice C invents a quantity claim. Choice D invents a forecast. A is
-      correct.
+      The index is $(\text{current cost}/\text{base cost})\times 100$. A value of
+      130 means the basket's cost is $130/100 = 1.3$ times its 2020 cost, a rise of
+      30% from 2020 to 2024 in total, which is C.
+
+      A reads the index level as the percentage rise. A 130% rise would make the
+      basket $2.3$ times as expensive, an index of 230.
+
+      B spreads the rise wrongly over the years. Four years of 30% growth would give
+      $100\times 1.3^4 \approx 285.6$, not 130. The index compares only the two end
+      years; it does not say how the rise was spread.
+
+      D confuses a price index with a quantity index. A price index holds the
+      basket's quantities fixed (Laspeyres) or uses one period's quantities for
+      both years (Paasche), so it measures price change, not changes in what
+      people buy.
   - title: Chance variation versus an assignable cause
     type: mcq
     difficulty: 1
@@ -303,21 +397,33 @@ school:
       Which example is best described as assignable-cause variation on a bottling
       line?
     choices:
-    - Tiny fill differences from ordinary machine vibration when everything is working as designed.
-    - Day-to-day temperature swings within the plant's usual operating range.
-    - Ordinary measurement rounding of a few tenths of a millilitre.
-    - A valve stuck partly open after maintenance, shifting every fill upward by about 8 ml.
+    - 'A worn valve gasket that has made every fill run about 8 ml high since Tuesday.'
+    - 'Fill differences of a few tenths of a millilitre from the line''s normal vibration.'
+    - 'Small fill changes as room temperature drifts within its usual daily range.'
+    - 'The day''s largest fill, 502 ml, which still sits inside the control limits.'
     correct:
-    - D
+    - A
     hint: |
-      Assignable causes are identifiable faults you can find and fix.
+      An assignable cause is something specific you can find, name, and fix.
     answer: |
-      Choice D. A stuck valve is an identifiable fault.
+      A. A worn gasket is an identifiable fault that shifts the process, the
+      definition of an assignable cause.
     solution: |
-      Assignable-cause variation comes from something identifiable gone wrong.
-      Choices A–C describe ordinary chance variation present even when the process
-      is set up correctly. D names a specific fault that should be investigated and
-      fixed.
+      Assignable-cause variation comes from something identifiable going wrong, and
+      it can be found and removed. A worn gasket that has pushed every fill up by
+      about 8 ml since a known day is exactly that: a named cause, a sustained
+      shift, and a clear fix. That is A.
+
+      B describes chance variation: vibration is present even when the line works
+      as designed, and it produces small, random differences.
+
+      C is also chance variation. Temperature drifting inside its usual range is
+      part of the ordinary background, not a fault.
+
+      D is the tempting one. The largest fill of the day must be largest, by
+      definition, even if nothing is wrong. Because it sits inside the control
+      limits, the chart gives no evidence of an assignable cause; chasing it would
+      be reacting to chance variation.
   - title: Why use a moving average on monthly sales
     type: mcq
     difficulty: 1
@@ -330,22 +436,34 @@ school:
       Why does a centred twelve-month moving average help reveal the trend in
       monthly sales with a strong seasonal pattern?
     choices:
-    - It replaces each month with a weighted average of future values only.
-    - Averaging over a full seasonal cycle largely cancels seasonal peaks and troughs, leaving a smoother
-      trend.
-    - It forces the seasonal component to equal the cyclical component.
-    - It removes the need for any index numbers when prices change.
+    - 'It fits a straight line to the series, so the seasonal peaks stop affecting the slope.'
+    - 'It averages only the past twelve months, so it forecasts next month''s sales.'
+    - 'It removes the one-off shocks but keeps the seasonal peaks, so they stand out more.'
+    - 'Each window spans one full year, so high and low seasons cancel, leaving the trend.'
     correct:
-    - B
+    - D
     hint: |
-      Think about what summing a full year of seasonal effects does.
+      Think about what summing exactly one year of seasonal effects does.
     answer: |
-      Choice B. A full-cycle average cancels seasonality.
+      D. A window of one full seasonal cycle contains every season once, so the
+      seasonal ups and downs cancel and the slower trend is left.
     solution: |
-      A moving average whose window matches the seasonal period averages high and
-      low seasons together, so the seasonal wave largely cancels and the slower
-      trend remains. A is false (centred windows use both sides). C is meaningless.
-      D confuses smoothing with price indices. B is correct.
+      Each twelve-month window contains each calendar month exactly once. The
+      seasonal effects, positive in high months and negative in low months, add to
+      roughly zero over a full year, so the average of the window keeps the trend
+      and drops the seasonal wave. That is D.
+
+      A describes fitting a least-squares trend line, a different tool. A moving
+      average produces a smoothed series, not a straight line, and it can follow a
+      trend that bends.
+
+      B describes a trailing average. A centred average uses months on both sides
+      of the month it is attached to, so it is a smoother of the past, not a
+      forecast of next month.
+
+      C gets the effect backwards. Averaging over a full year cancels the seasonal
+      pattern; one-off shocks are diluted too, but the seasonal peaks do not
+      survive the smoothing.
   - title: Which plot feature is seasonal
     type: mcq
     difficulty: 2
@@ -354,25 +472,37 @@ school:
     - seasonality
     - time-series-components
     problem: |
-      A city's monthly ice-cream sales are high every May–August and low every
-      December–February for ten years running, while a separate slow rise runs
-      through the decade. Which label fits the May–August pattern?
+      A city's monthly ice-cream sales are high every May to August and low every
+      December to February for ten years running, while a separate slow rise runs
+      through the decade. Which label fits the May to August pattern?
     choices:
-    - Irregular component only.
-    - Cyclical component with a fixed ten-year period.
-    - Seasonal component with period twelve months.
-    - Pure trend with no seasonal structure.
+    - 'Cyclical, because the summer peak keeps coming back over many years.'
+    - 'Seasonal, because the peak returns in the same months every year.'
+    - 'Trend, because the summer peak appears in every one of the ten years.'
+    - 'Irregular, because summer weather differs from one year to the next.'
     correct:
-    - C
+    - B
     hint: |
-      Fixed calendar timing points to seasonality.
+      Fixed calendar timing points to one component in particular.
     answer: |
-      Choice C. The summer peak repeats every year.
+      B. The peak recurs at the same months every year, a fixed twelve-month
+      period, which is the definition of seasonality.
     solution: |
-      The high summer and low winter pattern locks to the calendar with a
-      twelve-month period, so it is seasonal. The slow decade rise is the trend.
-      It is not irregular (it repeats) and not cyclical in the chapter's sense (no
-      fixed multi-year economic swing). C is correct.
+      The summer high and winter low lock to the calendar with a twelve-month
+      period, so the pattern is seasonal, which is B. The slow rise through the
+      decade is the trend, a separate component.
+
+      A confuses "keeps coming back over many years" with a cycle. A cyclical
+      swing has no fixed period and is tied to the wider economy; this pattern has
+      a fixed twelve-month period.
+
+      C confuses persistence with trend. The trend is the long-term direction of
+      the level; a pattern that rises and falls within each year is not a
+      direction at all.
+
+      D notices that the size of the peak varies a little from year to year. That
+      year-to-year wobble is irregular, but the peak itself, returning every
+      summer, is seasonal.
   - title: Which control-chart statements are true
     type: msq
     difficulty: 2
@@ -384,22 +514,36 @@ school:
       Which of the following statements about X-bar and R charts are correct?
       Select all that apply.
     choices:
-    - A single point outside three-sigma limits always means the process mean equals the specification
-      target.
-    - The R chart watches within-subgroup spread; the X-bar chart watches the subgroup mean over time.
-    - Points inside the limits with no unusual pattern suggest only chance variation is at work.
-    - Control limits are identical to the engineer's specification limits for acceptable product.
+    - 'A subgroup mean inside the X-bar control limits shows the bottles meet the customer''s specification.'
+    - 'The R chart tracks the spread within each subgroup; the X-bar chart tracks the subgroup mean.'
+    - 'A point above the R chart''s upper limit means the X-bar chart must also show a point outside.'
+    - 'Points inside the limits with no unusual pattern suggest only chance variation is at work.'
     correct:
     - B
-    - C
+    - D
     hint: |
-      Separate what each chart monitors from what specification limits do.
+      Separate what each chart monitors, and remember that control limits come
+      from the process, not from the customer.
     answer: |
-      B and C.
+      B and D. The two charts watch different things, and in-limit points with no
+      pattern indicate chance variation only.
     solution: |
-      B is the standard division of labour between the charts. C is the definition
-      of a process in statistical control. A confuses a signal with meeting a
-      target. D confuses control limits with specification limits. Correct: B, C.
+      **B is true.** The R chart plots each subgroup's range, so it watches
+      within-subgroup spread; the X-bar chart plots each subgroup's mean, so it
+      watches the process level.
+
+      **D is true.** That is the meaning of "in control": the observed variation
+      looks like the ordinary chance variation the process always has.
+
+      **A is false.** Control limits are computed from the process's own
+      $\bar{\bar x}$ and $\bar R$; specification limits are set by the customer or
+      engineer. A process can be in control and still produce bottles outside
+      specification, for instance when it is centred on the wrong fill.
+
+      **C is false.** The charts watch separate features. A burst of spread can
+      leave the subgroup mean near the centre (high and low fills cancelling), and
+      a shift in level can leave the range unchanged, as when a valve sticks and
+      every fill rises by the same amount.
   - title: True statements about Laspeyres and Paasche
     type: msq
     difficulty: 2
@@ -410,24 +554,37 @@ school:
     problem: |
       Which statements are true? Select all that apply.
     choices:
-    - Laspeyres uses base-period quantities as weights for both periods.
-    - Paasche uses base-period quantities as weights for both periods.
-    - The two indices usually differ when buying habits shift with prices.
-    - An index of 100 in the base period means prices doubled.
+    - 'Laspeyres weights both periods'' prices by the base-period quantities $q_0$.'
+    - 'Paasche weights both periods'' prices by the base-period quantities $q_0$.'
+    - 'When buyers move away from items whose prices rose most, Laspeyres usually exceeds Paasche.'
+    - 'If every quantity is the same in both periods, the two indices give the same value.'
     correct:
     - A
     - C
+    - D
     hint: |
-      Recall which period supplies $q$ in each formula.
+      Recall which period supplies $q$ in each formula, and test statement D by
+      putting $q_1 = q_0$ into both formulas.
     answer: |
-      A and C.
+      A, C, and D. Laspeyres uses $q_0$, Paasche uses $q_1$, and with $q_1 = q_0$
+      the two formulas coincide.
     solution: |
-      A matches the Laspeyres formula. B describes Laspeyres, not Paasche (Paasche
-      uses $q_1$). C is the usual reason the two disagree. D misunderstands base
-      100. Correct: A, C.
+      **A is true.** $P_{01}^{L} = \sum p_1 q_0/\sum p_0 q_0\times 100$ uses $q_0$
+      top and bottom.
 
-      Correct choices are A and C; B swaps the weight period and D misreads base 100.
-  - title: Paasche index for flour and sugar
+      **B is false.** It describes Laspeyres. Paasche uses the current quantities:
+      $P_{01}^{P} = \sum p_1 q_1/\sum p_0 q_1\times 100$.
+
+      **C is true.** If buyers cut back on the items whose prices rose most,
+      Laspeyres still weights those items by their old, larger quantities, so it
+      records a bigger rise than Paasche, which weights them by the new, smaller
+      quantities. For example, flour up 10% and sugar up 20%, with sugar bought
+      falling from 6 kg to 4 kg, gives Laspeyres $114.74$ and Paasche $113.24$.
+
+      **D is true.** With $q_1 = q_0$, the Paasche formula becomes
+      $\sum p_1 q_0/\sum p_0 q_0$, which is Laspeyres. The two indices differ only
+      because quantities change.
+  - title: Paasche index for tea and milk
     type: nat
     difficulty: 2
     style: cbse
@@ -435,45 +592,75 @@ school:
     - paasche-index
     - index-numbers
     problem: |
-      For the flour and sugar data with $p_0=(50,30)$, $q_0=(4,6)$, $p_1=(55,36)$,
-      $q_1=(5,4)$, compute the Paasche price index $P_{01}^{P}$ with base 100.
-      Enter the index to two decimal places.
+      A canteen buys tea and milk. Prices $p$ (rupees per unit) and quantities $q$
+      are:
+
+      | Item | $p_0$ | $q_0$ | $p_1$ | $q_1$ |
+      |---|---|---|---|---|
+      | Tea (packet) | 200 | 3 | 240 | 2 |
+      | Milk (litre) | 40 | 20 | 46 | 24 |
+
+      Compute the Paasche price index $P_{01}^{P}$ with base 100. Enter the index to
+      two decimal places.
     numeric:
-      value: 113.24
+      value: 116.4706
       tolerance: 0.005
     hint: |
-      Use $q_1$ in both sums.
+      Use the current quantities $q_1$ in both sums.
     answer: |
-      $P_{01}^{P} = 113.24$.
+      $P_{01}^{P} = (1584/1360)\times 100 \approx 116.47$, the current basket priced
+      at current against base prices.
     solution: |
-      $$P_{01}^{P} = \frac{55\cdot 5 + 36\cdot 4}{50\cdot 5 + 30\cdot 4}\times 100
-      = \frac{419}{370}\times 100 \approx 113.2432,$$
+      $$P_{01}^{P} = \frac{\sum p_1 q_1}{\sum p_0 q_1}\times 100.$$
 
-      so $113.24$ to two decimal places.
+      Numerator: $240\cdot 2 + 46\cdot 24 = 480 + 1104 = 1584$.
 
-      Enter 113.24. Using base quantities instead would recover Laspeyres, not Paasche.
-  - title: Three-year moving average at year 4
+      Denominator: $200\cdot 2 + 40\cdot 24 = 400 + 960 = 1360$.
+
+      $$P_{01}^{P} = \frac{1584}{1360}\times 100 \approx 116.4706,$$
+
+      which is $116.47$ to two decimal places.
+
+      Using base quantities instead gives Laspeyres:
+      $(720 + 920)/(600 + 800)\times 100 = 1640/1400\times 100 \approx 117.14$.
+      Laspeyres is higher because tea's price rose $20\%$ against milk's $15\%$,
+      and the canteen moved from tea (3 packets down to 2) towards milk. Dividing
+      $1584$ by the base spending $1400$ gives $113.14$, a value index that mixes
+      the quantity change into the price comparison.
+  - title: Three-year moving average at year 5
     type: nat
     difficulty: 1
     style: cbse
     topics:
     - moving-average
     problem: |
-      For the annual series $120,\ 135,\ 150,\ 140,\ 160,\ 155$, compute the
-      three-year moving average centred at year 4. Enter the value to two decimal
-      places.
+      A school's annual enrolment over seven years is
+
+      $$62,\ 70,\ 75,\ 71,\ 80,\ 84,\ 79.$$
+
+      Compute the three-year moving average centred at year 5. Enter the value to
+      two decimal places.
     numeric:
-      value: 150.0
+      value: 78.3333
       tolerance: 0.005
     hint: |
-      Average years 3, 4, and 5.
+      Average years 4, 5, and 6.
     answer: |
-      The moving average at year 4 is $150.00$.
+      $M_5 = (71 + 80 + 84)/3 \approx 78.33$, the mean of year 5 and its two
+      neighbours.
     solution: |
-      $$M_4 = \frac{150 + 140 + 160}{3} = \frac{450}{3} = 150.$$
+      The centred window for year 5 is years 4, 5, and 6:
 
-      Only an interior year of a three-year window receives this centred average.
-      The value 150 sits at the centre of years 3–5. Years 1–2 and 5–6 cannot host a centred three-year average because the window would hang off the ends.
+      $$M_5 = \frac{71 + 80 + 84}{3} = \frac{235}{3} \approx 78.3333,$$
+
+      which is $78.33$ to two decimal places.
+
+      Using years 3 to 5, a trailing window, gives $226/3 \approx 75.33$, which is
+      the centred value for year 4. Using years 5 to 7 gives $243/3 = 81.00$, the
+      centred value for year 6.
+
+      Only years 2 to 6 receive a centred three-year average; years 1 and 7 would
+      need a value from outside the series.
   - title: Linear trend forecast one step ahead
     type: nat
     difficulty: 2
@@ -489,18 +676,25 @@ school:
       value: 19.9
       tolerance: 0.05
     hint: |
-      Use $b = (n\sum tY - (\sum t)(\sum Y))/(n\sum t^2 - (\sum t)^2)$.
+      Use $b = \dfrac{n\sum tY - (\sum t)(\sum Y)}{n\sum t^2 - (\sum t)^2}$ and
+      $a = \bar Y - b\bar t$.
     answer: |
-      $\hat Y_6 = 19.9$.
+      $b = 2.3$ and $a = 6.1$, so $\hat Y_6 = 6.1 + 2.3\cdot 6 = 19.9$.
     solution: |
       The sums are $\sum t = 15$, $\sum Y = 65$, $\sum t^2 = 55$, and
       $\sum tY = 1\cdot 8 + 2\cdot 11 + 3\cdot 13 + 4\cdot 16 + 5\cdot 17 = 218$.
 
-      $$b = \frac{5\cdot 218 - 15\cdot 65}{5\cdot 55 - 15^2} = \frac{115}{50} = 2.3.$$
+      $$b = \frac{5\cdot 218 - 15\cdot 65}{5\cdot 55 - 15^2} = \frac{1090 - 975}{275 - 225} = \frac{115}{50} = 2.3.$$
 
-      $$a = \frac{65 - 2.3\cdot 15}{5} = \frac{30.5}{5} = 6.1.$$
+      $$a = \bar Y - b\bar t = 13 - 2.3\cdot 3 = 6.1.$$
 
       $$\hat Y_6 = 6.1 + 2.3\cdot 6 = 19.9.$$
+
+      A quicker route codes time as $u = t - 3$, so $u = -2, \ldots, 2$ and
+      $\sum u = 0$. Then $b = \sum uY/\sum u^2 = 23/10 = 2.3$ and the intercept at
+      $u = 0$ is $\bar Y = 13$, giving $\hat Y_6 = 13 + 2.3\cdot 3 = 19.9$ again.
+      A common slip with this coding is to plug in $u = 6$ instead of $u = 3$,
+      which gives $26.8$.
   - title: Upper control limit on an X-bar chart
     type: nat
     difficulty: 2
@@ -509,22 +703,42 @@ school:
     - control-charts
     - xbar-chart
     problem: |
-      For the five-hour juice data with $\bar{\bar x} = 20.3$, $\bar R = 1.8$,
-      $n = 4$, and $A_2 = 0.729$, enter the X-bar chart's upper control limit to
-      two decimal places.
+      A biscuit line takes subgroups of $n = 5$ packets every hour and weighs them
+      (grams). Four hours give:
+
+      | Hour | $\bar x$ | $R$ |
+      |---|---|---|
+      | 1 | 250.1 | 3.2 |
+      | 2 | 251.0 | 4.1 |
+      | 3 | 249.8 | 3.0 |
+      | 4 | 250.7 | 4.1 |
+
+      With $A_2 = 0.577$ for $n = 5$, enter the X-bar chart's upper control limit,
+      in grams, to two decimal places.
     numeric:
-      value: 21.61
+      value: 252.4772
       tolerance: 0.005
     hint: |
-      UCL $= \bar{\bar x} + A_2\bar R$.
+      Find $\bar{\bar x}$ and $\bar R$ first, then use
+      $\mathrm{UCL} = \bar{\bar x} + A_2\bar R$.
     answer: |
-      $\mathrm{UCL} = 21.61$.
+      $\bar{\bar x} = 250.4$ and $\bar R = 3.6$, so
+      $\mathrm{UCL} = 250.4 + 0.577\times 3.6 \approx 252.48$ g.
     solution: |
-      First $A_2\bar R = 0.729\times 1.8 = 1.3122$. Then
+      **Centre line.** $\bar{\bar x} = (250.1 + 251.0 + 249.8 + 250.7)/4 = 1001.6/4 = 250.4$.
 
-      $$\mathrm{UCL} = 20.3 + 1.3122 = 21.6122 \approx 21.61.$$
+      **Mean range.** $\bar R = (3.2 + 4.1 + 3.0 + 4.1)/4 = 14.4/4 = 3.6$.
 
-      Report 21.61. The matching lower limit is 20.3 minus 1.3122, about 18.99.
+      **Limit.** $A_2\bar R = 0.577\times 3.6 = 2.0772$, so
+
+      $$\mathrm{UCL} = 250.4 + 2.0772 = 252.4772 \approx 252.48 \text{ g}.$$
+
+      The lower limit is $250.4 - 2.0772 \approx 248.32$ g, and all four subgroup
+      means lie between the two limits.
+
+      Two slips are common. Adding $\bar R$ itself, without $A_2$, gives $254.00$,
+      a band far too wide for subgroup means. Using the largest single range, $4.1$,
+      in place of $\bar R$ gives $252.77$; the limits use the average range.
   - title: R chart upper control limit
     type: nat
     difficulty: 1
@@ -533,20 +747,33 @@ school:
     - control-charts
     - r-chart
     problem: |
-      With $\bar R = 1.8$, $n = 4$, and $D_4 = 2.282$, enter the R chart's upper
-      control limit to two decimal places.
+      Subgroups of $n = 6$ tablets are weighed every shift (milligrams). The ranges
+      of five subgroups are
+
+      $$2.8,\ 3.5,\ 4.1,\ 3.0,\ 3.6.$$
+
+      With $D_3 = 0$ and $D_4 = 2.004$ for $n = 6$, enter the R chart's upper control
+      limit, in milligrams, to two decimal places.
     numeric:
-      value: 4.11
+      value: 6.8136
       tolerance: 0.005
     hint: |
-      UCL$_R = D_4\bar R$.
+      Average the ranges, then use $\mathrm{UCL}_R = D_4\bar R$.
     answer: |
-      $\mathrm{UCL}_R = 4.11$.
+      $\bar R = 17.0/5 = 3.4$, so $\mathrm{UCL}_R = 2.004\times 3.4 \approx 6.81$ mg.
     solution: |
-      $$\mathrm{UCL}_R = 2.282\times 1.8 = 4.1076 \approx 4.11.$$
+      $$\bar R = \frac{2.8 + 3.5 + 4.1 + 3.0 + 3.6}{5} = \frac{17.0}{5} = 3.4,$$
 
-      With D3 = 0 the lower R limit is 0 for subgroups of size 4.
-      Report 4.11. Ranges larger than this upper limit would flag a possible jump in within-subgroup variability, separate from a mean shift on the X-bar chart.
+      $$\mathrm{UCL}_R = D_4\bar R = 2.004\times 3.4 = 6.8136 \approx 6.81 \text{ mg}.$$
+
+      With $D_3 = 0$ the lower limit is $0$: a range cannot be negative, and for
+      small subgroups the chart only watches for spread that is too large.
+
+      All five ranges sit well below $6.81$, so within-subgroup spread looks
+      stable. A subgroup with a range above $6.81$ would flag a jump in
+      variability, which the X-bar chart might miss if the high and low tablets
+      averaged out. Multiplying the largest range, $4.1$, by $D_4$ gives $8.22$;
+      the limit is built on the average range, not the largest one.
   - title: Read an out-of-control signal from a small table
     type: short
     difficulty: 2
@@ -563,17 +790,23 @@ school:
       Which subgroup, if any, signals a possible assignable cause, and should you
       also conclude the within-subgroup range has changed? Explain in two sentences.
     hint: |
-      Compare each mean with the stated X-bar limits only.
+      Compare each mean with the stated X-bar limits only, and ask what
+      information an R chart would need.
     answer: |
       Subgroup 5's mean $52.3$ lies above the UCL, so it signals a possible
       assignable cause on the X-bar chart. The table gives no ranges, so you cannot
       conclude anything about within-subgroup spread from these numbers alone.
     solution: |
-      Means 1–4 and 6 lie between $48.5$ and $51.5$. Mean 5 equals $52.3 > 51.5$,
-      so it is an X-bar out-of-control point worth investigating. Ranges are not
-      shown, so an R-chart conclusion is unavailable; a mean shift need not change
-      within-subgroup variability.
-  - title: Why Laspeyres exceeds Paasche in the bakery data
+      Means 1 to 4 and 6 lie between $48.5$ and $51.5$. Mean 5 equals
+      $52.3 > 51.5$, which is $0.8$ above the UCL, so it is an X-bar
+      out-of-control point worth investigating.
+
+      Ranges are not shown, so an R-chart conclusion is unavailable. A mean shift
+      need not change within-subgroup spread at all: a valve stuck partly open
+      raises every fill in the subgroup by about the same amount, moving the mean
+      while leaving the range unchanged. Subgroup 6 returning to $50.2$ suggests the
+      cause, if any, was short-lived, which is worth noting when investigating.
+  - title: When Paasche exceeds Laspeyres
     type: short
     difficulty: 2
     style: cbse
@@ -581,20 +814,39 @@ school:
     - laspeyres-index
     - paasche-index
     problem: |
-      In the flour and sugar example, Laspeyres is about $114.74$ and Paasche about
-      $113.24$. Explain in two sentences why Laspeyres is larger, referring to how
-      quantities changed.
+      A household's spending on mobile data and newspapers is:
+
+      | Item | $p_0$ | $q_0$ | $p_1$ | $q_1$ |
+      |---|---|---|---|---|
+      | Data pack | 100 | 2 | 150 | 4 |
+      | Newspaper | 5 | 30 | 5.5 | 20 |
+
+      Compute both price indices to two decimal places, and explain in two
+      sentences why Paasche is the larger one here, unlike the usual pattern.
     hint: |
-      Which good became relatively more expensive, and how did $q$ move?
+      Compare each item's percentage price rise, then see which item the household
+      bought more of in period 1.
     answer: |
-      Sugar's price rose faster than flour's, and the bakery bought less sugar and
-      more flour. Laspeyres keeps the old larger sugar weight, so it records a
-      bigger price rise than Paasche, which down-weights sugar.
+      $P_{01}^{L} = (465/350)\times 100 \approx 132.86$ and
+      $P_{01}^{P} = (710/500)\times 100 = 142.00$. The household bought more of the
+      data pack, whose price rose most, so the current-quantity weights in Paasche
+      give the big rise more weight.
     solution: |
-      Sugar rose from 30 to 36 ($20\%$) while flour rose from 50 to 55 ($10\%$).
-      Quantity of sugar fell from 6 to 4 while flour rose from 4 to 5. Laspeyres
-      still applies the old sugar-heavy basket, inflating the measured rise;
-      Paasche applies the new flour-heavy basket and softens it.
+      **Laspeyres.** $\sum p_1 q_0 = 150\cdot 2 + 5.5\cdot 30 = 300 + 165 = 465$ and
+      $\sum p_0 q_0 = 100\cdot 2 + 5\cdot 30 = 200 + 150 = 350$, so
+      $P_{01}^{L} = 465/350\times 100 \approx 132.86$.
+
+      **Paasche.** $\sum p_1 q_1 = 150\cdot 4 + 5.5\cdot 20 = 600 + 110 = 710$ and
+      $\sum p_0 q_1 = 100\cdot 4 + 5\cdot 20 = 400 + 100 = 500$, so
+      $P_{01}^{P} = 710/500\times 100 = 142.00$.
+
+      **Why.** The data pack's price rose $50\%$ and the newspaper's $10\%$. The
+      usual pattern, Laspeyres above Paasche, comes from buyers moving away from
+      items whose prices rose most. Here the household moved towards the data pack
+      (2 packs up to 4) despite its price rise, because its needs changed, so the
+      current basket leans on the faster-rising item and Paasche records the
+      larger rise. Neither index is wrong; they answer different questions about
+      different baskets.
   - title: Interpret the slope of a fitted sales trend
     type: short
     difficulty: 2
@@ -606,16 +858,22 @@ school:
       trend is $\hat Y_t = 6.1 + 2.3 t$. What does the number $2.3$ mean in context,
       and what does $\hat Y_1 = 8.4$ compared with the observed $8$ tell you?
     hint: |
-      Slope is change per time step; residual is observation minus fit.
+      Slope is change per time step; a residual is observation minus fit.
     answer: |
       The fitted trend rises by $2.3$ sales units per year. At $t=1$ the line sits
-      $0.4$ above the observed $8$, a small residual, not a claim that year 1 truly
-      equalled $8.4$.
+      $0.4$ above the observed $8$, a residual of $-0.4$, not a claim that year 1
+      truly equalled $8.4$.
     solution: |
       In $\hat Y_t = a + bt$, the slope $b = 2.3$ is the average yearly increase the
-      straight line attributes to the series. $\hat Y_1 = 6.1 + 2.3 = 8.4$, so the
-      residual is $8 - 8.4 = -0.4$: the line is a smooth summary, not an exact
-      pass through every point.
+      straight line attributes to the series. It is not the rise in any particular
+      year: the actual year-on-year rises are $3, 2, 3, 1$, whose mean is $9/4 = 2.25$,
+      close to but not equal to $2.3$, because least squares uses all five points,
+      not only the first and last.
+
+      $\hat Y_1 = 6.1 + 2.3 = 8.4$, so the residual is $8 - 8.4 = -0.4$: year 1 was
+      a little below the trend. The line is a smooth summary and does not pass
+      through every point; the five residuals
+      $-0.4, 0.3, 0.0, 0.7, -0.6$ add to zero, as least-squares residuals must.
   - title: Find the error in a control-limit argument
     type: short
     difficulty: 3
@@ -628,17 +886,28 @@ school:
       meets the customer's specification of $500 \pm 2$ ml." Identify the error in
       this argument.
     hint: |
-      Control limits describe process behaviour, not customer specs.
+      Control limits describe process behaviour, and they are limits for subgroup
+      means, not for single cartons.
     answer: |
-      Control limits are not specification limits. A stable process can sit inside
-      its own three-sigma band and still be centred or spread so that individual
-      cartons fail $500\pm 2$.
+      Control limits are not specification limits, and X-bar limits bound subgroup
+      means, not individual cartons. A stable process can sit inside its own
+      three-sigma band and still produce single cartons outside $500\pm 2$.
     solution: |
-      The X-bar chart monitors subgroup means against limits built from the
-      process's own $\bar{\bar x}$ and $\bar R$. Specification limits are set by the
-      customer. Being in control means variation looks like chance variation around
-      the process centre; it does not certify that individual items meet a tolerance
-      band. The supervisor conflated the two.
+      The argument makes two separate errors.
+
+      **Control is not conformance.** The X-bar chart's limits are built from the
+      process's own $\bar{\bar x}$ and $\bar R$, while the specification is set by
+      the customer. Being in control means the variation looks like chance
+      variation around the process centre; it does not certify that the centre is
+      $500$ ml or that the spread is narrow enough.
+
+      **Means are not individuals.** The chart plots subgroup means, and a mean of
+      four cartons varies only half as much as a single carton (its standard
+      deviation is $\sigma/\sqrt 4$). Every subgroup mean can sit within $\pm 2$ ml
+      of 500 while individual cartons stray further. For example, a subgroup of
+      $497, 501, 502, 500$ has mean $500.0$, yet the first carton fails the
+      specification. To check conformance, compare individual measurements, or the
+      process spread, with the specification limits.
   - title: Irregular shock versus seasonality
     type: short
     difficulty: 1
@@ -656,10 +925,16 @@ school:
       It is an irregular component: a one-off shock. It is not seasonal because it
       does not repeat at the same calendar point in other years.
     solution: |
-      Seasonality requires a fixed, recurring calendar pattern. A single flood in
-      one March does not recur, so it belongs to the irregular component. If floods
-      struck every March for many years, one might revisit the labelling, but a
-      single event is irregular.
+      Seasonality requires a fixed, recurring calendar pattern: the same effect at
+      the same time of year, year after year. A single flood in one March does not
+      recur, so it belongs to the irregular component.
+
+      The month alone does not make an event seasonal. If floods struck every March
+      for many years, a March dip would become part of the seasonal pattern; a
+      single event is irregular. When a twelve-month moving average is computed,
+      this one-off dip is diluted across the windows that contain it, and it shows
+      up as a large negative residual for that March rather than as a repeating
+      feature.
   - title: Stable process centred on the wrong fill
     type: short
     difficulty: 2
@@ -674,14 +949,20 @@ school:
     hint: |
       In control means predictable, not correctly aimed.
     answer: |
-      Reset the aim (or otherwise move the process mean toward $500$). Chasing
-      points that are still inside the limits treats chance variation as a fault and
-      tends to add variation.
+      Reset the aim, moving the process mean towards $500$. Chasing points that are
+      still inside the limits treats chance variation as a fault and tends to add
+      variation.
     solution: |
       In-control behaviour says the process is consistent around $508$, not that
-      $508$ is the right target. Correcting the set-up addresses the bias.
+      $508$ is the right target. The 8 ml offset is a set-up error that affects
+      every bottle, so correcting the aim removes the largest problem in one step;
+      after the reset, the chart's centre line should be recomputed around the new
+      mean.
+
       Tampering with every small in-control wobble adds an extra source of
-      variation — the chapter's warning against chasing chance causes.
+      variation, because each adjustment reacts to noise that would have averaged
+      out on its own. The process then becomes less consistent while staying
+      off target, the worst of both outcomes.
   - title: Both price indices for a three-item basket
     type: short
     difficulty: 3
@@ -699,12 +980,13 @@ school:
       | C | 10 | 10 | 12 | 8 |
 
       Compute $P_{01}^{L}$ and $P_{01}^{P}$ to two decimal places, and say which is
-      larger.
+      larger and why.
     hint: |
-      Compute $\sum p_1 q_0$, $\sum p_0 q_0$, $\sum p_1 q_1$, $\sum p_0 q_1$.
+      Compute $\sum p_1 q_0$, $\sum p_0 q_0$, $\sum p_1 q_1$, and $\sum p_0 q_1$.
     answer: |
-      $P_{01}^{L} \approx 116.15$ and $P_{01}^{P} \approx 115.10$, so Laspeyres is
-      larger.
+      $P_{01}^{L} = (302/260)\times 100 \approx 116.15$ and
+      $P_{01}^{P} = (282/245)\times 100 \approx 115.10$, so Laspeyres is larger:
+      buyers moved towards item A, whose price rose least.
     solution: |
       $\sum p_1 q_0 = 22\cdot 5 + 18\cdot 4 + 12\cdot 10 = 110 + 72 + 120 = 302$.
 
@@ -718,7 +1000,10 @@ school:
 
       $$P_{01}^{P} = \frac{282}{245}\times 100 \approx 115.1020 \approx 115.10.$$
 
-      Laspeyres exceeds Paasche here.
+      **Why Laspeyres is larger.** The price rises are $10\%$ for A, $20\%$ for B,
+      and $20\%$ for C. Buyers bought more of A (5 up to 6) and less of B and C, the
+      items whose prices rose most. Laspeyres keeps the old weights on B and C, so
+      it records the bigger rise.
   - title: Five-year moving average from a short series
     type: short
     difficulty: 2
@@ -729,10 +1014,11 @@ school:
       Annual figures: $40,\ 42,\ 45,\ 47,\ 50,\ 52,\ 55$. Compute every five-year
       moving average that the series allows, and state which years receive a value.
     hint: |
-      A five-year window is centred on the middle year.
+      A five-year window is centred on its middle year, so it needs two years on
+      each side.
     answer: |
       The averages are $44.8$ (year 3), $47.2$ (year 4), and $49.8$ (year 5). Years
-      1, 2, 6, and 7 have no five-year centred average.
+      1, 2, 6, and 7 have no centred five-year average.
     solution: |
       $$M_3 = \frac{40+42+45+47+50}{5} = \frac{224}{5} = 44.8,$$
 
@@ -740,7 +1026,11 @@ school:
 
       $$M_5 = \frac{45+47+50+52+55}{5} = \frac{249}{5} = 49.8.$$
 
-      Only the middle years of each window receive a centred five-year average.
+      Each window needs two years on either side of its centre, so a series of
+      7 years yields $7 - 5 + 1 = 3$ averages, at years 3, 4, and 5. A quick check:
+      consecutive averages differ by (new year $-$ dropped year)$/5$, for example
+      $M_4 - M_3 = (52 - 40)/5 = 2.4$. The smoothed series rises by about $2.5$ a
+      year, a steadier picture of the trend than the raw yearly changes of 2 to 3.
   - title: Why chasing in-control wobble makes things worse
     type: short
     difficulty: 3
@@ -753,17 +1043,25 @@ school:
       $0.5$ ml, even though all points remain inside three-sigma limits. Explain in
       three sentences why this policy can increase variation rather than reduce it.
     hint: |
-      Recall Deming's warning about tampering with chance variation.
+      Ask what a recalibration does when the move it reacts to was only chance.
     answer: |
       Moves inside the limits are mostly ordinary chance variation. Each
-      unnecessary recalibration adds a new disturbance. Those extra adjustments
-      inflate the process variance and can push later points toward the limits.
+      unnecessary recalibration shifts the process aim by the size of that random
+      move, adding a new disturbance. Those extra adjustments inflate the process
+      variance and can push later points towards the limits.
     solution: |
       An in-control chart says the observed wobble matches chance variation around
-      a stable centre. Treating every small move as a fault injects fresh
-      set-point changes that are themselves a source of variation. Over time the
-      process becomes less consistent, which is the opposite of the operators'
-      intent — the chapter's "chasing chance variation" mistake.
+      a stable centre, so a $0.5$ ml move is most likely noise that would have
+      averaged out. Recalibrating in response moves the aim away from the true
+      centre by about that amount, so the next subgroups carry both their own
+      chance variation and the new offset.
+
+      In the simplest version of this policy, where each reading triggers a full
+      correction of its own deviation, the deviations from target add the old noise
+      to the new noise, and the variance of the output roughly doubles. That is
+      the chapter's "chasing chance variation" mistake: the operators intend to
+      tighten the process and instead make it less consistent. Adjust only when
+      the chart signals an assignable cause.
 undergrad:
   classwork:
   - title: Variance of the mean under autocorrelation
@@ -786,14 +1084,23 @@ undergrad:
     solution: |
       Expand $\operatorname{Var}(\sum_t X_t)=\sum_t\operatorname{Var}(X_t)
       +2\sum_{i<j}\operatorname{Cov}(X_i,X_j)$. Weak stationarity gives
-      $\operatorname{Var}(X_t)=\sigma^2$ and $\operatorname{Cov}(X_t,X_{t+k})=\sigma^2\rho_k$.
-      Collecting the $n-k$ pairs at lag $k$ and dividing by $n^2$ yields
+      $\operatorname{Var}(X_t)=\sigma^2$ and
+      $\operatorname{Cov}(X_t,X_{t+k})=\sigma^2\rho_k$ for every $t$. Among
+      $1,\ldots,n$ there are exactly $n-k$ pairs at lag $k$, so
+
+      $$\operatorname{Var}\Bigl(\sum_t X_t\Bigr)=n\sigma^2+2\sigma^2\sum_{k=1}^{n-1}(n-k)\rho_k.$$
+
+      Dividing by $n^2$ yields
 
       $$\operatorname{Var}(\bar X)=\frac{\sigma^2}{n}\left[1+2\sum_{k=1}^{n-1}\left(1-\frac{k}{n}\right)\rho_k\right].$$
 
       If every $\rho_k>0$, each term in the sum is positive, the bracket exceeds 1,
       and $\operatorname{Var}(\bar X)>\sigma^2/n$. Treating the data as i.i.d.
-      understates the uncertainty.
+      understates the uncertainty. With $n = 3$ and $\rho_1 = 0.5$,
+      $\rho_2 = 0.25$, for example, the bracket is
+      $1 + 2[(2/3)(0.5) + (1/3)(0.25)] = 1.833$. The bracket can also fall below 1
+      when the $\rho_k$ are negative, which makes the mean more precise than the
+      i.i.d. formula says.
   - title: Stationarity condition and variance for AR(1)
     type: short
     difficulty: 2
@@ -811,12 +1118,20 @@ undergrad:
       Stationary when $|\phi|<1$, with $\operatorname{Var}(X_t)=\sigma_\varepsilon^2/(1-\phi^2)$
       and $\rho_k=\phi^k$. As $\phi\to 1^-$, the variance tends to infinity.
     solution: |
-      Iterating gives $X_t=\sum_{j=0}^\infty\phi^j\varepsilon_{t-j}$. The variance is
-      $\sigma_\varepsilon^2\sum_j\phi^{2j}$, a geometric series converging iff
-      $|\phi|<1$, with sum $1/(1-\phi^2)$. Multiplying the AR equation by $X_{t-k}$
-      and taking expectations yields $\rho_k=\phi\rho_{k-1}$, hence $\rho_k=\phi^k$.
-      As $\phi\to 1$, the denominator $1-\phi^2\to 0$, so $\operatorname{Var}(X_t)\to\infty$;
-      at $\phi=1$ the process is a non-stationary random walk.
+      Iterating gives $X_t=\sum_{j=0}^\infty\phi^j\varepsilon_{t-j}$. The shocks are
+      uncorrelated, so the variance is $\sigma_\varepsilon^2\sum_j\phi^{2j}$, a
+      geometric series that converges if and only if $|\phi|<1$, with sum
+      $1/(1-\phi^2)$.
+
+      Multiplying the AR equation by $X_{t-k}$ ($k\ge 1$) and taking expectations,
+      the shock $\varepsilon_t$ is uncorrelated with the past value $X_{t-k}$, so
+      $\gamma_k=\phi\gamma_{k-1}$ and $\rho_k=\phi\rho_{k-1}$, hence $\rho_k=\phi^k$.
+
+      As $\phi\to 1$, the denominator $1-\phi^2\to 0$, so
+      $\operatorname{Var}(X_t)\to\infty$. For $\sigma_\varepsilon^2 = 1$, the
+      variance is $2.78$ at $\phi = 0.8$, $10.26$ at $\phi = 0.95$, and $50.25$ at
+      $\phi = 0.99$. At $\phi=1$ the process is a random walk, whose variance grows
+      with $t$, so it is not stationary.
   - title: Effective sample size for an AR(1)
     type: nat
     difficulty: 2
@@ -833,13 +1148,21 @@ undergrad:
       value: 40
       tolerance: 0.5
     answer: |
-      $n_{\mathrm{eff}}=40$.
+      The inflation factor is $1 + 2(0.5/0.5) = 3$, so $n_{\mathrm{eff}}\approx 120/3 = 40$.
     solution: |
       $\sum_{k=1}^\infty\phi^k=\phi/(1-\phi)=0.5/0.5=1$, so the inflation factor is
-      $1+2\cdot 1=3$ and $n_{\mathrm{eff}}\approx 120/3=40$. A standard error that
-      pretends $n=120$ is independent would be too small by $\sqrt 3\approx 1.73$.
+      $1+2\cdot 1=3$ and
 
-      An SE built from n = 120 as if independent would be too small by sqrt(3).
+      $$n_{\mathrm{eff}}\approx \frac{120}{3}=40.$$
+
+      A standard error that treats the 120 values as independent would be too small
+      by a factor of $\sqrt 3\approx 1.73$.
+
+      Two slips give other answers. Forgetting the factor 2 gives
+      $120/2 = 60$, which counts each lag on only one side. Using only the lag-1
+      term gives $120/(1 + 2\cdot 0.5) = 60$ too, by coincidence here; the lags
+      beyond 1 add $\phi^2 + \phi^3 + \cdots = 0.5$ to the sum and cannot be
+      dropped for an AR(1).
   homework:
   - title: MA(1) lag-1 autocorrelation
     type: nat
@@ -850,21 +1173,30 @@ undergrad:
     - autocorrelation
     problem: |
       For the MA(1) process $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with
-      $\theta=0.5$, enter $\rho_1$ to two decimal places.
+      $\theta=-0.6$, enter $\rho_1$ to two decimal places.
     numeric:
-      value: 0.4
+      value: -0.4412
       tolerance: 0.005
     hint: |
-      Use $\rho_1=\theta/(1+\theta^2)$.
+      Use $\rho_1=\theta/(1+\theta^2)$, and keep the sign of $\theta$.
     answer: |
-      $\rho_1=0.40$.
+      $\rho_1=-0.6/(1+0.36)\approx -0.44$: neighbouring values are negatively
+      correlated.
     solution: |
-      $$\rho_1=\frac{\theta}{1+\theta^2}=\frac{0.5}{1+0.25}=\frac{0.5}{1.25}=0.4.$$
+      With $\gamma_0=\sigma_\varepsilon^2(1+\theta^2)$ and
+      $\gamma_1=\operatorname{Cov}(\varepsilon_t+\theta\varepsilon_{t-1},\varepsilon_{t-1}+\theta\varepsilon_{t-2})=\theta\sigma_\varepsilon^2$,
 
-      For $k\ge 2$, $\rho_k=0$.
+      $$\rho_1=\frac{\theta}{1+\theta^2}=\frac{-0.6}{1.36}\approx -0.4412,$$
 
-      For every lag k at least 2 the autocorrelation is exactly zero for MA(1).
-      So $\rho_1=0.40$. The abrupt cut-off $\rho_k=0$ for $k\ge 2$ is what a correlogram uses to distinguish MA(1) from AR(1).
+      which is $-0.44$ to two decimal places. For $k\ge 2$, $X_t$ and $X_{t+k}$
+      share no shocks, so $\rho_k=0$.
+
+      Reporting $\rho_1 = \theta = -0.60$ forgets that the variance $\gamma_0$
+      includes the $\theta^2$ term. Dropping the sign gives $0.44$, which describes
+      $\theta = 0.6$. The abrupt cut-off $\rho_k=0$ for $k\ge 2$ is what a
+      correlogram uses to tell an MA(1) from an AR(1). For every $\theta$,
+      $|\rho_1|\le 1/2$, so an MA(1) can never produce a lag-1 autocorrelation as
+      large as $0.7$.
   - title: Which processes are weakly stationary
     type: msq
     difficulty: 2
@@ -874,25 +1206,39 @@ undergrad:
     - ar1
     - random-walk
     problem: |
-      Which of the following are weakly stationary? Select all that apply.
+      In each process below, $\varepsilon_t$ is white noise with variance
+      $\sigma^2 > 0$, and the AR process is the causal one that has been running
+      forever. Which processes are weakly stationary? Select all that apply.
     choices:
-    - Random walk $X_t=X_{t-1}+\varepsilon_t$.
-    - AR(1) with $\phi=0.8$ and white-noise innovations.
-    - MA(1) with $\theta=2$.
-    - Deterministic trend $X_t=3+0.5t+\varepsilon_t$ with white noise $\varepsilon_t$.
+    - 'AR(1) $X_t=-0.9X_{t-1}+\varepsilon_t$.'
+    - 'Random walk $X_t=X_{t-1}+\varepsilon_t$ with $X_0=0$.'
+    - 'MA(1) $X_t=\varepsilon_t+2\varepsilon_{t-1}$.'
+    - 'Trend plus noise $X_t=3+0.5t+\varepsilon_t$.'
     correct:
-    - B
+    - A
     - C
     hint: |
-      Check constant mean/variance and lag-only covariance; MA is always stationary.
+      Check a constant mean, a constant finite variance, and covariances that
+      depend only on the lag. A negative $\phi$ is allowed.
     answer: |
-      B and C.
+      A and C. The AR(1) has $|\phi| = 0.9 < 1$, and an MA(1) is stationary for
+      every $\theta$.
     solution: |
-      B is a causal AR(1) with $|\phi|<1$. C is MA(1), stationary for every
-      $\theta$. A has variance growing with $t$. D has a time-varying mean. Correct:
-      B, C.
+      **A is stationary.** The condition is $|\phi|<1$, not $\phi > 0$. With
+      $\phi = -0.9$ the variance is $\sigma^2/(1-0.81)\approx 5.26\sigma^2$ and
+      $\rho_k=(-0.9)^k$, which alternates in sign but depends only on $k$.
 
-      Random walks and trending means fail constant variance or constant mean.
+      **B is not.** $X_t=\varepsilon_1+\cdots+\varepsilon_t$ has mean 0 but
+      variance $t\sigma^2$, which grows with $t$.
+
+      **C is stationary.** An MA(1) is a finite combination of white noise, so its
+      mean is 0, its variance is $(1+\theta^2)\sigma^2 = 5\sigma^2$, and
+      $\rho_1=2/5=0.4$, $\rho_k=0$ for $k\ge 2$, whatever $\theta$ is. A value
+      $|\theta|>1$ affects invertibility, not stationarity.
+
+      **D is not.** The variance is constant and the covariances are 0 at every
+      non-zero lag, but the mean $3+0.5t$ changes with $t$, which breaks the first
+      condition.
   - title: Why a significant slope between two walks misleads
     type: short
     difficulty: 2
@@ -911,11 +1257,18 @@ undergrad:
       regressing one random walk on another inherit non-stationary wander, so the
       classical null distribution does not apply and spurious significance is common.
     solution: |
-      Classical significance assumes errors that are stationary and not highly
-      persistent. Random-walk regressors produce residuals that still wander like
-      integrated noise. The usual $t$ critical values are then far too small,
-      exactly the Granger–Newbold spurious-regression phenomenon. Significance here
-      is an artefact of a broken assumption, not evidence the walks are linked.
+      Classical significance testing assumes errors that are stationary and not
+      highly persistent, so that the usual standard error measures the slope's
+      sampling variability. When both series are random walks and unrelated, the
+      residuals are themselves a wandering, integrated series, and long runs of
+      same-signed residuals make the usual standard error far too small.
+
+      The $t$-statistic then has no Student-$t$ limit; in fact it grows with the
+      sample size, so with long series a nominal 5% test rejects most of the time.
+      That is the Granger and Newbold spurious-regression result. Significance here
+      is an artefact of a broken assumption, not evidence that the walks are
+      linked. Regressing the differences, or checking the residuals for
+      stationarity, is the remedy.
   - title: Differencing a random walk with drift
     type: mcq
     difficulty: 1
@@ -928,21 +1281,37 @@ undergrad:
       If $X_t=\delta+X_{t-1}+\varepsilon_t$ with white noise $\varepsilon_t$, what is
       $\nabla X_t=X_t-X_{t-1}$?
     choices:
-    - Another random walk with the same drift.
-    - White noise with mean zero, regardless of $\delta$.
-    - A stationary series equal to $\delta+\varepsilon_t$.
-    - A deterministic linear trend $\delta t$.
+    - 'White noise with mean zero, since differencing removes the drift as well.'
+    - 'A linear trend $\delta t$ plus white noise, so still not stationary.'
+    - '$\delta+\varepsilon_t$, white noise around mean $\delta$, so stationary.'
+    - 'A random walk without drift, since only the constant $\delta$ is removed.'
     correct:
     - C
     hint: |
       Subtract $X_{t-1}$ from both sides of the recursion.
     answer: |
-      Choice C. Differencing yields $\delta+\varepsilon_t$.
+      C. Subtracting $X_{t-1}$ leaves $\delta+\varepsilon_t$, a constant plus white
+      noise.
     solution: |
-      $X_t-X_{t-1}=\delta+\varepsilon_t$, which has constant mean $\delta$ and is
-      uncorrelated over time if $\varepsilon_t$ is white noise — hence stationary.
-      A is false. B forgets the drift mean. D confuses the level with the
-      difference. C is correct.
+      Subtracting $X_{t-1}$ from both sides gives
+
+      $$\nabla X_t = \delta + \varepsilon_t.$$
+
+      This has constant mean $\delta$, constant variance $\sigma_\varepsilon^2$,
+      and zero autocorrelation at every non-zero lag, so it is stationary: white
+      noise shifted by $\delta$. That is C.
+
+      A forgets the drift. Differencing removes the level, not the drift, which
+      survives as the mean of $\nabla X_t$; the sample mean of the differences is
+      how $\delta$ is estimated.
+
+      B describes the level $X_t$, not its difference. Unrolling gives
+      $X_t = X_0 + \delta t + \sum_{j\le t}\varepsilon_j$, which contains $\delta t$,
+      but differencing removes it.
+
+      D also describes the level of a different process. A random walk without
+      drift would be $X_t$ for $\delta = 0$, but one difference removes the unit
+      root entirely, leaving no walk at all.
   - title: Find the error in an independence-based SE
     type: short
     difficulty: 2
@@ -957,17 +1326,27 @@ undergrad:
       Identify the error and give the approximate SE using
       $n_{\mathrm{eff}}\approx n/(1+2\sum_{k\ge 1}\rho_k)$.
     hint: |
-      Inflation factor is $1+2\phi/(1-\phi)$.
+      The inflation factor for an AR(1) is $1+2\phi/(1-\phi)$.
     answer: |
       The student ignored positive autocorrelation. The inflation factor is $4$, so
       $n_{\mathrm{eff}}\approx 25$ and $\mathrm{SE}\approx 2/\sqrt{25}=0.4$.
     solution: |
-      For AR(1), $\sum_{k\ge 1}\rho_k=\phi/(1-\phi)=0.6/0.4=1.5$, so
-      $1+2\sum\rho_k=4$ and $n_{\mathrm{eff}}\approx 100/4=25$. The i.i.d. formula
-      understates the SE by a factor of $2$. The corrected approximate SE is
-      $2/\sqrt{25}=0.4$.
+      The formula $\sigma/\sqrt n$ uses independence to make every covariance term
+      in $\operatorname{Var}(\bar X)$ vanish. For an AR(1) with $\phi=0.6$ those
+      terms are positive and large.
 
-      Positive autocorrelation inflates Var(bar X); the i.i.d. formula hides that cost.
+      $\sum_{k\ge 1}\rho_k=\phi/(1-\phi)=0.6/0.4=1.5$, so
+      $1+2\sum\rho_k=4$ and $n_{\mathrm{eff}}\approx 100/4=25$. The corrected
+      approximate SE is
+
+      $$\mathrm{SE}(\bar x)\approx\frac{2}{\sqrt{25}}=0.4,$$
+
+      twice the student's value. A 95% interval built on $0.2$ would be half as
+      wide as it should be, and its true coverage would be about
+      $2\Phi(1.96/2) - 1 \approx 67\%$, not 95%.
+
+      Dividing the SE by 4 instead of multiplying it by $\sqrt 4 = 2$ is a common
+      slip: the factor 4 inflates the variance, so the SE grows by its square root.
   practice:
   - title: ACF cut-off for an MA(1)
     type: mcq
@@ -978,24 +1357,36 @@ undergrad:
     - acf
     - correlogram
     problem: |
-      For a stationary MA(1), which statement about the autocorrelation function is
-      correct?
+      For a stationary MA(1) $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with
+      $\theta\neq 0$, which statement about the autocorrelation function is correct?
     choices:
-    - $\rho_k$ decays geometrically for all $k\ge 1$.
-    - $\rho_1=\theta/(1+\theta^2)$ and $\rho_k=0$ for every $k\ge 2$.
-    - $\rho_k=0$ for all $k\ge 1$.
-    - The ACF is undefined unless $|\theta|<1$.
+    - '$\rho_1=\theta/(1+\theta^2)$, and $\rho_k=0$ for all $k\ge 2$.'
+    - '$\rho_k=\theta^k$ for every $k\ge 1$, decaying like an AR(1).'
+    - '$\rho_1=\theta$ and $\rho_k=0$ for every $k\ge 2$.'
+    - '$\rho_1=\theta/(1+\theta^2)$, defined only when $|\theta|<1$.'
     correct:
-    - B
+    - A
     hint: |
-      MA(1) dependence lasts only one lag.
+      $X_t$ and $X_{t+k}$ share a shock only when $k\le 1$. Then divide by the
+      full variance.
     answer: |
-      Choice B.
+      A. Neighbours share one shock, giving $\rho_1=\theta/(1+\theta^2)$; values two
+      or more apart share none, so $\rho_k=0$.
     solution: |
-      An MA(1) is a one-lag moving average of shocks, so autocovariance vanishes for
-      lags beyond 1, giving the stated $\rho_1$ and $\rho_k=0$ for $k\ge 2$. Geometric
-      decay is the AR(1) signature. MA processes are stationary for all $\theta$. B
-      is correct.
+      $\gamma_0=(1+\theta^2)\sigma_\varepsilon^2$ and $\gamma_1=\theta\sigma_\varepsilon^2$,
+      because $X_t$ and $X_{t+1}$ share only $\varepsilon_t$, which enters $X_{t+1}$
+      with weight $\theta$. For $k\ge 2$ they share no shock, so $\gamma_k=0$.
+      Hence $\rho_1=\theta/(1+\theta^2)$ and $\rho_k=0$ for $k\ge 2$, which is A.
+
+      B is the AR(1) pattern $\rho_k=\phi^k$, the geometric decay that the MA(1)
+      cut-off is used to rule out.
+
+      C divides by $\sigma_\varepsilon^2$ instead of $\gamma_0$. With $\theta = 0.5$
+      it gives $0.5$ in place of the true $0.4$.
+
+      D confuses stationarity with invertibility. An MA(1) is stationary for every
+      $\theta$, and the formula holds for $|\theta|\ge 1$ too; $\theta = 2$ gives
+      $\rho_1 = 0.4$, the same as $\theta = 0.5$.
   - title: AR(1) unconditional variance
     type: nat
     difficulty: 1
@@ -1007,18 +1398,24 @@ undergrad:
       An AR(1) has $\phi=0.5$ and $\sigma_\varepsilon^2=4$. Enter $\operatorname{Var}(X_t)$
       to three decimal places.
     numeric:
-      value: 5.333
+      value: 5.3333
       tolerance: 0.0005
     hint: |
       Use $\sigma_\varepsilon^2/(1-\phi^2)$.
     answer: |
-      $\operatorname{Var}(X_t)=5.333$.
+      $\operatorname{Var}(X_t)=4/(1-0.25)=16/3\approx 5.333$.
     solution: |
-      $$\operatorname{Var}(X_t)=\frac{4}{1-0.25}=\frac{4}{0.75}=\frac{16}{3}\approx 5.333.$$
+      $$\operatorname{Var}(X_t)=\frac{\sigma_\varepsilon^2}{1-\phi^2}=\frac{4}{1-0.25}=\frac{4}{0.75}=\frac{16}{3}\approx 5.333.$$
 
-      The formula requires |phi| < 1; at the boundary the series is not stationary.
-      Thus $\operatorname{Var}(X_t)=5.333$. The formula needs $|\phi|<1$; at the unit root the variance is no longer a finite constant.
-  - title: Which statements about weak stationarity hold
+      The process variance exceeds the shock variance $4$ because each value carries
+      a decaying share of every past shock: $X_t=\sum_j 0.5^j\varepsilon_{t-j}$ has
+      variance $4(1 + 0.25 + 0.0625 + \cdots) = 4/0.75$.
+
+      Two slips are common. Using $1-\phi$ in the denominator gives $8.000$, which
+      is neither the process variance nor the long-run variance $16$. Using
+      $\phi$ in place of $\phi^2$ is the same slip. The formula needs $|\phi|<1$;
+      at the unit root the variance is no longer a finite constant.
+  - title: Which statements about stationarity hold
     type: msq
     difficulty: 2
     style: isi
@@ -1028,24 +1425,40 @@ undergrad:
     problem: |
       Which statements are correct? Select all that apply.
     choices:
-    - Weak stationarity requires a constant mean, a constant finite variance, and autocovariance depending
-      only on lag.
-    - Strict stationarity always follows from weak stationarity for every process.
-    - A series with a linear trend in the mean is not weakly stationary.
-    - White noise is weakly stationary.
+    - 'A strictly stationary process is always weakly stationary as well.'
+    - 'Weak stationarity means constant mean, finite constant variance, lag-only covariance.'
+    - 'A series whose mean rises linearly in $t$ is not weakly stationary.'
+    - 'An i.i.d. sequence of standard Cauchy variables is strictly but not weakly stationary.'
     correct:
-    - A
+    - B
     - C
     - D
     hint: |
-      Gaussian cases aside, weak does not imply strict.
+      Strict stationarity says nothing about whether moments exist.
     answer: |
-      A, C, and D.
+      B, C, and D. A is false because strict stationarity does not guarantee a
+      finite variance, as the Cauchy sequence in D shows.
     solution: |
-      A is the definition. B is false in general (need more than second moments). C
-      is true because $\mathbb{E}[X_t]$ would depend on $t$. D holds: constant mean
-      and variance, covariances zero at lag $>0$. Correct: A, C, D.
-  - title: Lag-2 autocorrelation of an AR(1)
+      **A is false.** Strict stationarity makes the joint distributions shift
+      invariant, but weak stationarity also needs a finite variance. If the
+      marginal distribution has no second moment, the process is strictly
+      stationary yet not weakly stationary. The implication does hold when the
+      variance is finite.
+
+      **B is true.** That is the definition.
+
+      **C is true.** $\mathbb{E}[X_t]$ would depend on $t$, breaking the constant
+      mean condition.
+
+      **D is true.** An i.i.d. sequence has the same joint distribution after any
+      shift, so it is strictly stationary. A Cauchy variable has no mean and no
+      variance, so the conditions of weak stationarity cannot even be checked; it
+      is not weakly stationary.
+
+      Weak stationarity does not imply strict stationarity either, except for
+      Gaussian processes, where the mean and autocovariances determine every
+      joint distribution.
+  - title: Lag-3 autocorrelation of an AR(1) with negative phi
     type: nat
     difficulty: 1
     style: jam
@@ -1053,19 +1466,26 @@ undergrad:
     - ar1
     - autocorrelation
     problem: |
-      For a stationary AR(1) with $\phi=0.7$, enter $\rho_2$ to two decimal places.
+      For a stationary AR(1) with $\phi=-0.7$, enter $\rho_3$ to three decimal places.
     numeric:
-      value: 0.49
-      tolerance: 0.005
+      value: -0.343
+      tolerance: 0.0005
     hint: |
-      $\rho_k=\phi^k$.
+      $\rho_k=\phi^k$, and an odd power keeps the sign.
     answer: |
-      $\rho_2=0.49$.
+      $\rho_3=(-0.7)^3=-0.343$: values three steps apart are negatively correlated.
     solution: |
-      $\rho_2=\phi^2=0.7^2=0.49$.
+      For a stationary AR(1), $\rho_k=\phi\rho_{k-1}$ with $\rho_0 = 1$, so
+      $\rho_k=\phi^k$:
 
-      In general rho_k = phi^k for a causal AR(1), so rho_1 = 0.7 and rho_3 = 0.343.
-      So $\rho_2=0.49$. The same rule gives $\rho_1=0.7$ and $\rho_3=0.343$, a geometric sequence dying toward zero.
+      $$\rho_1=-0.7,\qquad \rho_2=0.49,\qquad \rho_3=(-0.7)^3=-0.343.$$
+
+      The correlogram alternates in sign while its magnitude decays geometrically,
+      the signature of an AR(1) with negative $\phi$: a high value tends to be
+      followed by a low one.
+
+      Reporting $0.343$ drops the sign, which only even lags lose. Using $3\phi$ or
+      $\phi/3$ treats the decay as linear rather than geometric.
   - title: Inflation factor for positively dependent data
     type: mcq
     difficulty: 2
@@ -1074,25 +1494,37 @@ undergrad:
     - variance-of-mean
     - autocorrelation
     problem: |
-      If a weakly stationary series has every $\rho_k\ge 0$ and some $\rho_k>0$, then
-      compared with the i.i.d. case,
+      A weakly stationary series has every $\rho_k\ge 0$ and some $\rho_k>0$. How
+      does $\operatorname{Var}(\bar X)$ compare with the i.i.d. value $\sigma^2/n$?
     choices:
-    - $\operatorname{Var}(\bar X)$ is smaller than $\sigma^2/n$.
-    - $\operatorname{Var}(\bar X)$ equals $\sigma^2/n$ exactly for every $n$.
-    - $\operatorname{Var}(\bar X)$ is larger than $\sigma^2/n$.
-    - $\operatorname{Var}(\bar X)$ is undefined.
+    - 'It is smaller, because correlated values average out faster than independent ones.'
+    - 'It is the same, because each $X_t$ still has variance $\sigma^2$ and mean $\mu$.'
+    - 'It is larger for small $n$ but matches $\sigma^2/n$ once $n$ is large enough.'
+    - 'It is larger, since the covariance terms in the variance of the sum are positive.'
     correct:
-    - C
+    - D
     hint: |
-      Look at the sign of the sum involving $\rho_k$.
+      Look at the sign of each term in $1+2\sum(1-k/n)\rho_k$.
     answer: |
-      Choice C.
+      D. Every $(1-k/n)\rho_k$ is non-negative and some is positive, so the bracket
+      exceeds 1.
     solution: |
-      The factor $1+2\sum(1-k/n)\rho_k$ exceeds 1 when autocorrelations are
-      non-negative and not all zero, so $\operatorname{Var}(\bar X)>\sigma^2/n$. C
-      is correct.
+      $\operatorname{Var}(\bar X)=(\sigma^2/n)[1+2\sum_{k=1}^{n-1}(1-k/n)\rho_k]$.
+      Each weight $1-k/n$ is positive and each $\rho_k\ge 0$, with at least one
+      $\rho_k > 0$ (once $n$ exceeds that lag), so the bracket exceeds 1 and
+      $\operatorname{Var}(\bar X)>\sigma^2/n$. That is D.
 
-      Ignoring the bracket understates the true variance of the sample mean.
+      A has the direction backwards. Positively correlated values tend to err in the
+      same direction, so their errors reinforce rather than cancel. Negative
+      correlation is what makes a mean more precise.
+
+      B uses only the variances and drops the covariance terms, which is the i.i.d.
+      calculation applied where it does not belong.
+
+      C is the tempting one. The ratio $n\operatorname{Var}(\bar X)/\sigma^2$
+      converges to $1+2\sum_{k\ge 1}\rho_k$, not to 1, so the gap does not close
+      with large $n$. For an AR(1) with $\phi=0.6$ the ratio tends to 4 whatever
+      the sample size.
   - title: One-step exponential smoothing update
     type: nat
     difficulty: 2
@@ -1110,14 +1542,19 @@ undergrad:
     hint: |
       Update twice: first to $\hat X_2$, then to $\hat X_3$.
     answer: |
-      $\hat X_3=49.82$.
+      $\hat X_2=50.6$, then $\hat X_3=0.3\cdot 48+0.7\cdot 50.6=49.82$.
     solution: |
-      $\hat X_2=0.3\cdot 52+0.7\cdot 50=15.6+35=50.6$.
+      $$\hat X_2=0.3\cdot 52+0.7\cdot 50=15.6+35=50.6,$$
 
-      $\hat X_3=0.3\cdot 48+0.7\cdot 50.6=14.4+35.42=49.82$.
+      $$\hat X_3=0.3\cdot 48+0.7\cdot 50.6=14.4+35.42=49.82.$$
 
-      Each update blends the new observation with the previous forecast at weight alpha.
-      The forecast $\hat X_3=49.82$ lies between the two observations, as a convex combination with weight $\alpha=0.3$ on the latest value must.
+      The forecast moved up after the high observation $52$ and back down after the
+      low one $48$, but only by $30\%$ of each surprise: the forecast error at
+      $t = 2$ was $48 - 50.6 = -2.6$, and $50.6 + 0.3(-2.6) = 49.82$.
+
+      Swapping the weights, $0.7$ on the new observation and $0.3$ on the old
+      forecast, gives $\hat X_2 = 51.4$ and $\hat X_3 = 49.02$. Skipping the first
+      update and using $\hat X_2 = 50$ gives $\hat X_3 = 49.40$.
   - title: Exact variance of the sample mean for short AR(1)
     type: nat
     difficulty: 3
@@ -1133,21 +1570,29 @@ undergrad:
 
       with $\rho_k=\phi^k$, enter $\operatorname{Var}(\bar X)$ to three decimal places.
     numeric:
-      value: 0.379
+      value: 0.378688
       tolerance: 0.0005
     hint: |
-      Compute $\rho_1,\ldots,\rho_4$ and the weighted sum carefully.
+      Compute $\rho_1,\ldots,\rho_4$ and the weights $4/5, 3/5, 2/5, 1/5$, then sum
+      carefully.
     answer: |
-      $\operatorname{Var}(\bar X)=0.379$.
+      The bracket is $1.89344$, so $\operatorname{Var}(\bar X)=1.89344/5\approx 0.379$.
     solution: |
       $\rho_k=0.4^k$: $\rho_1=0.4$, $\rho_2=0.16$, $\rho_3=0.064$, $\rho_4=0.0256$.
 
-      Sum $=2\big[(4/5)0.4+(3/5)0.16+(2/5)0.064+(1/5)0.0256\big]$
-      $=2[0.32+0.096+0.0256+0.00512]=2\times 0.44672=0.89344$.
+      Weighted sum:
+      $(4/5)(0.4)+(3/5)(0.16)+(2/5)(0.064)+(1/5)(0.0256)
+      =0.32+0.096+0.0256+0.00512=0.44672$.
 
-      Bracket $=1+0.89344=1.89344$, so $\operatorname{Var}(\bar X)=1.89344/5=0.378688\approx 0.379$.
+      Bracket $=1+2\times 0.44672=1.89344$, so
 
-      Even at n = 5 the positive autocorrelations already lift Var(bar X) well above 1/5 = 0.2.
+      $$\operatorname{Var}(\bar X)=\frac{1.89344}{5}=0.378688\approx 0.379.$$
+
+      That is nearly twice the i.i.d. value $1/5=0.2$. Two shortcuts give other
+      answers. The long-run approximation $1+2\phi/(1-\phi)=2.333$ ignores both the
+      finite-sample weights and the truncation at lag 4 and gives $0.467$, too large
+      for such a short series. Dropping the weights $1-k/n$ gives a bracket of
+      $1+2(0.4+0.16+0.064+0.0256)=2.2992$ and a variance of $0.460$.
   - title: Geometric decay versus abrupt cut-off
     type: mcq
     difficulty: 1
@@ -1157,25 +1602,36 @@ undergrad:
     - ar1
     - ma1
     problem: |
-      A sample correlogram shows a large $\hat\rho_1$ and negligible $\hat\rho_k$ for
-      $k\ge 2$. Which model is the more natural first candidate?
+      A sample correlogram from $n = 400$ demeaned observations shows
+      $\hat\rho_1 = 0.45$ and $|\hat\rho_k| < 0.05$ for $k = 2, \ldots, 10$, inside
+      the noise band $\pm 2/\sqrt{400} = \pm 0.1$. Which model is the more natural
+      first candidate?
     choices:
-    - AR(1) with $\phi$ near 1.
-    - Random walk.
-    - Deterministic linear trend with no noise.
-    - MA(1).
+    - 'AR(1) with $\phi$ near 1, since a large $\hat\rho_1$ signals strong persistence.'
+    - 'MA(1), since dependence that cuts off after lag 1 is the signature of an MA(1).'
+    - 'Random walk, since a single large autocorrelation shows non-stationarity.'
+    - 'AR(1) with $\phi\approx 0.45$, since an AR(1) has $\rho_1$ equal to $\phi$.'
     correct:
-    - D
+    - B
     hint: |
-      Abrupt cut-off after lag 1 is the MA(1) signature.
+      Compare what each candidate predicts for $\rho_2$.
     answer: |
-      Choice D.
+      B. An MA(1) has $\rho_k=0$ for $k\ge 2$, matching the clean cut-off after lag 1.
     solution: |
-      MA(1) has $\rho_k=0$ for $k\ge 2$. AR(1) decays geometrically at all lags. A
-      random walk is non-stationary with a slowly dying sample ACF. D matches the
-      plot.
+      An MA(1) predicts a single non-zero autocorrelation at lag 1 and zeros beyond,
+      which is exactly the pattern here. Its $\rho_1=\theta/(1+\theta^2)=0.45$ is
+      solved by $\theta\approx 0.63$ (taking the root with $|\theta|<1$). That is B.
 
-      Geometric AR(1) decay would leave a visible lag-2 spike, unlike this cut-off.
+      D is the tempting one. An AR(1) with $\phi=0.45$ does have $\rho_1=0.45$,
+      but it also predicts $\rho_2=0.45^2\approx 0.20$, twice the noise band and
+      far from the observed $|\hat\rho_2|<0.05$.
+
+      A predicts even slower decay: with $\phi$ near 1, $\rho_2,\rho_3,\ldots$ all
+      stay near 1, and $\rho_1$ itself would be near 1, not $0.45$.
+
+      C is wrong on both counts. A random walk's sample ACF starts near 1 and dies
+      slowly over many lags; one moderate spike followed by noise is the opposite
+      of that picture.
   - title: Forecast-error variance limit for AR(1)
     type: short
     difficulty: 2
@@ -1185,18 +1641,32 @@ undergrad:
     - ar1
     problem: |
       For a stationary AR(1), the $h$-step-ahead forecast-error variance grows with
-      $h$ toward what limit? Name the limit in terms of $\sigma_\varepsilon^2$ and
+      $h$ towards what limit? Name the limit in terms of $\sigma_\varepsilon^2$ and
       $\phi$, and say why a forecast interval that never widens is dishonest here.
     hint: |
-      The long-run limit is the unconditional variance.
+      Write $X_{t+h}$ in terms of $X_t$ and the shocks between $t+1$ and $t+h$.
     answer: |
       The limit is $\sigma_\varepsilon^2/(1-\phi^2)$, the process variance. Fixed-width
       intervals ignore that farther horizons are more uncertain until that ceiling.
     solution: |
-      One-step error variance is $\sigma_\varepsilon^2$. As $h\to\infty$, dependence on
-      the present fades and the error variance approaches the unconditional
-      $\sigma_\varepsilon^2/(1-\phi^2)$. Intervals that keep the same width at every
-      horizon pretend distant forecasts are as precise as one-step forecasts.
+      Iterating the recursion $h$ times gives
+
+      $$X_{t+h}=\phi^h X_t+\sum_{j=0}^{h-1}\phi^j\varepsilon_{t+h-j}.$$
+
+      The best forecast is $\phi^h X_t$, and the error is the sum of future shocks,
+      with variance
+
+      $$\sigma_\varepsilon^2\sum_{j=0}^{h-1}\phi^{2j}=\sigma_\varepsilon^2\,\frac{1-\phi^{2h}}{1-\phi^2}.$$
+
+      At $h=1$ this is $\sigma_\varepsilon^2$; as $h\to\infty$ it rises to
+      $\sigma_\varepsilon^2/(1-\phi^2)$, the unconditional variance, because the
+      present value says less and less about the distant future. With
+      $\phi=0.8$ and $\sigma_\varepsilon^2=1$, the error variance is $1$, $1.64$,
+      $2.48$, and $2.75$ at $h = 1, 2, 5, 10$, approaching $2.78$.
+
+      An interval that keeps the one-step width at every horizon pretends distant
+      forecasts are as precise as the next one, so its true coverage falls as $h$
+      grows.
   - title: 'Counterexample: trend breaks weak stationarity'
     type: proof
     difficulty: 2
@@ -1207,23 +1677,35 @@ undergrad:
     - trend
     problem: |
       Give a concrete counterexample of a process with constant variance and
-      lag-dependent covariance structure that still fails weak stationarity, and
-      prove which defining property fails.
+      autocovariances depending only on the lag that still fails weak
+      stationarity, and prove which defining property fails. Then show that its
+      first difference is weakly stationary.
     hint: |
       A linear mean trend is enough.
     answer: |
       $X_t=\beta t+\varepsilon_t$ with i.i.d. $\varepsilon_t$ of variance $\sigma^2$ and
       $\beta\neq 0$ has $\mathbb{E}[X_t]=\beta t$ depending on $t$, so it is not weakly
-      stationary.
+      stationary; $\nabla X_t=\beta+\varepsilon_t-\varepsilon_{t-1}$ is.
     solution: |
       Take $\varepsilon_t$ i.i.d. with mean 0 and variance $\sigma^2$, and set
-      $X_t=\beta t+\varepsilon_t$ with $\beta\neq 0$. Then
-      $\operatorname{Var}(X_t)=\sigma^2$ is constant and
-      $\operatorname{Cov}(X_t,X_{t+k})=\operatorname{Cov}(\varepsilon_t,\varepsilon_{t+k})=0$
-      for $k\neq 0$, which depends only on the lag. But
-      $\mathbb{E}[X_t]=\beta t$ is not constant in $t$, so weak stationarity fails.
-      Differencing yields $\nabla X_t=\beta+\varepsilon_t-\varepsilon_{t-1}$, which is
-      weakly stationary.
+      $X_t=\beta t+\varepsilon_t$ with $\beta\neq 0$.
+
+      **Second moments are fine.** $\operatorname{Var}(X_t)=\operatorname{Var}(\varepsilon_t)=\sigma^2$,
+      constant in $t$, because $\beta t$ is not random. For $k\neq 0$,
+      $\operatorname{Cov}(X_t,X_{t+k})=\operatorname{Cov}(\varepsilon_t,\varepsilon_{t+k})=0$,
+      which depends only on the lag.
+
+      **The mean fails.** $\mathbb{E}[X_t]=\beta t$, and $\mathbb{E}[X_2]-\mathbb{E}[X_1]=\beta\neq 0$,
+      so the mean is not constant and weak stationarity fails.
+
+      **The difference is stationary.** $\nabla X_t=\beta+\varepsilon_t-\varepsilon_{t-1}$
+      has mean $\beta$ and variance $2\sigma^2$ for every $t$. Its lag-1 covariance
+      is $\operatorname{Cov}(\varepsilon_t-\varepsilon_{t-1},\varepsilon_{t+1}-\varepsilon_t)=-\sigma^2$,
+      and covariances at lags $|k|\ge 2$ are 0. Every moment depends on the lag
+      only, so $\nabla X_t$ is weakly stationary: an MA(1) with $\theta=-1$ and
+      $\rho_1=-1/2$. The negative lag-1 correlation is a side effect of
+      differencing a series that had no unit root, a hint that over-differencing
+      has occurred.
   - title: Effective sample size when phi equals 0.8
     type: nat
     difficulty: 2
@@ -1240,13 +1722,19 @@ undergrad:
     hint: |
       Compute $\phi/(1-\phi)$ first.
     answer: |
-      $n_{\mathrm{eff}}=10.0$.
+      The inflation factor is $1+2(4)=9$, so $n_{\mathrm{eff}}\approx 90/9=10.0$.
     solution: |
-      $\phi/(1-\phi)=0.8/0.2=4$, inflation $=1+8=9$, so
-      $n_{\mathrm{eff}}\approx 90/9=10$.
+      $$\frac{\phi}{1-\phi}=\frac{0.8}{0.2}=4,\qquad 1+2\cdot 4=9,\qquad n_{\mathrm{eff}}\approx\frac{90}{9}=10.0.$$
 
-      Strong persistence leaves only about one-ninth of the nominal sample size.
-      Only about eleven percent of the nominal length survives as effective sample size when $\phi=0.8$, which is why persistent series look more precise than they are.
+      Ninety hourly readings carry about as much information about the mean as ten
+      independent ones: only one-ninth, about $11\%$, of the nominal sample size
+      survives. A standard error computed as if $n=90$ were independent would be
+      too small by a factor of $3$.
+
+      Two slips are common. Using $1+\phi/(1-\phi) = 5$ forgets the factor 2 and
+      gives $18.0$. Using $1/(1-\phi^2) = 2.78$, the process-variance factor, gives
+      $32.4$; that ratio compares $\operatorname{Var}(X_t)$ with the shock
+      variance and says nothing about the mean.
   - title: Sample ACF formula interpretation
     type: mcq
     difficulty: 2
@@ -1262,22 +1750,35 @@ undergrad:
       why does a slowly decaying $\hat\rho_k$ sometimes indicate a trend rather than
       strong stationary dependence?
     choices:
-    - Because a slowly changing mean makes products $(x_t-\bar x)(x_{t+k}-\bar x)$ stay positive across
-      many lags.
-    - Because the denominator always equals zero for trending data.
-    - Because $\hat\rho_k$ is defined only for MA models.
-    - Because trends force $\hat\rho_k=0$ at every lag.
+    - 'A trend makes the denominator very small, which inflates every $\hat\rho_k$ above its true value.'
+    - 'The numerator is divided by $n-k$, which inflates $\hat\rho_k$ at large lags for any long series.'
+    - 'Points stay on one side of $\bar x$ for long stretches, so most lagged products stay positive.'
+    - 'A trend adds a seasonal pattern to the series, which produces spikes at every lag of the ACF.'
     correct:
-    - A
+    - C
     hint: |
-      Think about shared departures from a global mean.
+      Think about where early and late points sit relative to the overall mean.
     answer: |
-      Choice A.
+      C. With a trend, early points sit below $\bar x$ and late points above it, so
+      most products $(x_t-\bar x)(x_{t+k}-\bar x)$ are positive at many lags.
     solution: |
-      With a trend, early points lie below the global mean and late points above (or
-      vice versa), so many lagged products share sign and $\hat\rho_k$ stays large.
-      That pattern can mimic long-memory dependence even when the detrended series
-      is weakly dependent. A states this mechanism.
+      With an upward trend, early observations lie below the global mean and late
+      ones above it. A pair $(x_t, x_{t+k})$ with both points in the same half has a
+      positive product, and for $k$ much smaller than $n$ most pairs are like that.
+      So $\hat\rho_k$ stays large across many lags and decays slowly, which mimics
+      strong dependence even when the detrended series is white noise. That is C.
+      For $x_t = t$ with $n = 100$, for example, $\hat\rho_{10}\approx 0.70$.
+
+      A has the denominator backwards: a trend makes $\sum(x_t-\bar x)^2$ large,
+      because points far from the mean contribute big squares.
+
+      B misreads the formula. The numerator is not divided by $n-k$; it sums $n-k$
+      products over the same full-sample denominator, which shrinks $\hat\rho_k$
+      towards 0 at large lags rather than inflating it.
+
+      D confuses a trend with seasonality. A seasonal pattern produces spikes at
+      multiples of the period, not a slow decay; a linear trend has no period at
+      all.
   - title: Read a small correlogram table
     type: short
     difficulty: 2
@@ -1287,7 +1788,7 @@ undergrad:
     - data-interpretation
     - ma1
     problem: |
-      A sample correlogram for demeaned data gives
+      A sample correlogram for 300 demeaned observations gives
 
       | Lag $k$ | 1 | 2 | 3 | 4 |
       |---|---|---|---|---|
@@ -1296,15 +1797,23 @@ undergrad:
       Suggest a simple model consistent with this pattern and justify in two
       sentences.
     hint: |
-      Look at whether dependence dies after lag 1.
+      Compare each value with the noise band $\pm 2/\sqrt n$, and ask what an AR(1)
+      with $\phi = 0.42$ would predict at lag 2.
     answer: |
       An MA(1) is a natural candidate: a clear lag-1 spike with near-zero later
       lags matches $\rho_k=0$ for $k\ge 2$. An AR(1) would usually show a smoother
-      geometric decay through lags 2–4.
+      geometric decay through lags 2 to 4.
     solution: |
-      The table's structure — one substantial autocorrelation then noise-level
-      values — is the MA(1) signature from the chapter. Geometric AR(1) decay at
-      $\phi\approx 0.42$ would predict $\rho_2\approx 0.18$, much larger than $0.03$.
+      The noise band is $\pm 2/\sqrt{300}\approx\pm 0.115$. Lag 1, at $0.42$, is far
+      outside it; lags 2 to 4 are well inside. One substantial autocorrelation then
+      noise-level values is the MA(1) signature.
+
+      An AR(1) matching lag 1 would have $\phi\approx 0.42$ and predict
+      $\rho_2\approx 0.18$ and $\rho_3\approx 0.07$; the observed $0.03$ at lag 2
+      is more than $0.1$ below that prediction. Solving
+      $\theta/(1+\theta^2)=0.42$ for the invertible root gives $\theta\approx 0.54$
+      as a starting value for fitting the MA(1). After fitting, the residual
+      correlogram should be checked for any remaining structure.
   - title: Find the error in an AR(1) stationarity claim
     type: short
     difficulty: 2
@@ -1318,16 +1827,26 @@ undergrad:
       because the innovations have finite variance." Identify the error and state
       the correct stationarity condition.
     hint: |
-      Look at $|\phi|$.
+      Look at $|\phi|$, and follow the variance forward from a fixed starting value.
     answer: |
       Finite innovation variance is not enough: stationarity needs $|\phi|<1$. Here
-      $|\phi|=1.2>1$, so the causal stationary representation fails.
+      $|\phi|=1.2>1$, so the process is explosive and has no stationary
+      representation in terms of past shocks.
     solution: |
-      The MA$(\infty)$ expansion $X_t=\sum\phi^j\varepsilon_{t-j}$ converges in $L^2$
-      only for $|\phi|<1$. With $\phi=1.2$ the coefficients explode, variance is not
-      a finite constant, and the process is not weakly stationary (explosive
-      regime). The student's reason omits the root condition.
-  - title: Long-run inflation factor for AR(1)
+      The MA$(\infty)$ expansion $X_t=\sum_j\phi^j\varepsilon_{t-j}$ needs
+      $\sum_j\phi^{2j}<\infty$, which holds only for $|\phi|<1$. With $\phi=1.2$ the
+      weights $1.2^j$ grow, so past shocks matter more the older they are.
+
+      Started from $X_0=0$, the recursion gives
+      $\operatorname{Var}(X_t)=\sigma_\varepsilon^2\sum_{j=0}^{t-1}1.44^j=\sigma_\varepsilon^2(1.44^t-1)/0.44$,
+      which grows without bound: about $4.5\sigma_\varepsilon^2$ at $t=3$ and about
+      $85\sigma_\varepsilon^2$ at $t=10$. A variance that changes with $t$ breaks
+      weak stationarity.
+
+      The student's reason confuses a condition on the shocks with a condition on
+      the dynamics. Finite shock variance is necessary, but the coefficient
+      $\phi$ decides whether the shocks die out or accumulate.
+  - title: Inflation factor for a negatively correlated AR(1)
     type: nat
     difficulty: 2
     style: gate
@@ -1335,20 +1854,32 @@ undergrad:
     - variance-of-mean
     - ar1
     problem: |
-      For stationary AR(1) with $\phi=0.6$, enter the approximate factor
-      $1+2\sum_{k=1}^\infty\rho_k$ to one decimal place.
+      For a stationary AR(1) with $\phi=-0.5$, enter the long-run inflation factor
+      $1+2\sum_{k=1}^\infty\rho_k$ to three decimal places.
     numeric:
-      value: 4.0
-      tolerance: 0.05
+      value: 0.333333
+      tolerance: 0.0005
     hint: |
-      Sum the geometric series $\sum\phi^k$.
+      $\sum_{k\ge 1}\phi^k=\phi/(1-\phi)$ holds for negative $\phi$ too.
     answer: |
-      The factor equals $4.0$.
+      $\sum_{k\ge 1}\rho_k=-0.5/1.5=-1/3$, so the factor is $1-2/3=1/3\approx 0.333$.
     solution: |
-      $\sum_{k\ge 1}\phi^k=\phi/(1-\phi)=0.6/0.4=1.5$, so $1+2\times 1.5=4$.
+      With $\rho_k=(-0.5)^k$, the series $-0.5+0.25-0.125+\cdots$ is geometric with
+      ratio $-0.5$:
 
-      The same factor appears in n_eff ≈ n/4 for this phi.
-      The factor 4.0 is also what turns $n=100$ into $n_{\mathrm{eff}}\approx 25$ in the chapter's worked AR(1) example with the same $\phi$.
+      $$\sum_{k=1}^\infty\rho_k=\frac{\phi}{1-\phi}=\frac{-0.5}{1.5}=-\frac13,$$
+
+      so $1+2(-1/3)=1/3\approx 0.333$. In closed form the factor is
+      $(1+\phi)/(1-\phi)=0.5/1.5$.
+
+      The factor is below 1: for large $n$, $\operatorname{Var}(\bar X)$ is about one
+      third of $\sigma^2/n$, and $n_{\mathrm{eff}}\approx 3n$. Negative
+      autocorrelation makes neighbouring errors cancel, so the mean is more
+      precise than the i.i.d. formula suggests.
+
+      Taking $|\phi|=0.5$ gives the positive-$\phi$ factor $3.000$. Summing only
+      $\rho_1$ gives $1+2(-0.5)=0$, which would claim the mean has no variance at
+      all.
   - title: Deterministic versus stochastic trend after differencing
     type: short
     difficulty: 3
@@ -1362,20 +1893,31 @@ undergrad:
       stationary after first differencing. Explain in three sentences why the
       forecasting implications still differ.
     hint: |
-      Is the future pinned to a line, or free to wander?
+      Is the future pinned to a line, or free to wander? Compare the $h$-step
+      forecast-error variances.
     answer: |
-      After differencing, the deterministic-trend case still has a fixed slope
-      linking the level to time. A random walk's future level is not anchored by
-      any fitted line; shocks permanently shift the path. Forecast intervals and
-      mean-reversion behaviour therefore differ even though both differences look
-      stationary.
+      The deterministic-trend series always returns to the fixed line
+      $\alpha+\beta t$, so its forecast error has bounded variance. A random walk's
+      shocks permanently shift its path, so its forecast-error variance grows
+      linearly in the horizon. Forecast intervals therefore stay a fixed width in
+      the first case and widen without bound in the second.
     solution: |
-      For $X_t=\alpha+\beta t+\varepsilon_t$, $\nabla X_t=\beta+(\varepsilon_t-\varepsilon_{t-1})$;
-      the level remains $\alpha+\beta t$ plus stationary noise, so long-run forecasts
-      follow the line. For $X_t=\delta+X_{t-1}+\varepsilon_t$, shocks enter the level
-      permanently. Differencing removes the unit root but does not create a
-      deterministic anchor, which is why the chapter stresses distinguishing the
-      two before forecasting.
+      For $X_t=\alpha+\beta t+\varepsilon_t$, the $h$-step forecast is
+      $\alpha+\beta(t+h)$ and the error is $\varepsilon_{t+h}$, with variance
+      $\sigma^2$ at every horizon: shocks are temporary, and the series reverts to
+      the line.
+
+      For $X_t=\delta+X_{t-1}+\varepsilon_t$, the forecast is $X_t+\delta h$ and the
+      error is $\varepsilon_{t+1}+\cdots+\varepsilon_{t+h}$, with variance
+      $h\sigma^2$. Each shock enters the level permanently, so a 95% interval at
+      horizon $h$ has half-width about $1.96\sigma\sqrt h$, which grows without
+      bound.
+
+      Differencing the trend-stationary series gives
+      $\nabla X_t=\beta+(\varepsilon_t-\varepsilon_{t-1})$, an MA(1) with
+      $\theta=-1$, while differencing the random walk gives white noise. Both are
+      stationary, but the first is over-differenced, and treating a
+      trend-stationary series as a random walk produces needlessly wide intervals.
   - title: White-noise residuals as a model check
     type: mcq
     difficulty: 2
@@ -1389,20 +1931,36 @@ undergrad:
       $\hat\rho_k$ well outside the usual noise bands. What is the most appropriate
       conclusion?
     choices:
-    - The original series must be a random walk.
-    - Weak stationarity of the original series is automatically proved.
-    - Exponential smoothing must be used instead of any ARMA model.
-    - The AR(1) is likely under-specified; residual dependence remains.
+    - 'The AR(1) is under-specified, since dependence it did not capture is left in the residuals.'
+    - 'The series is a random walk, so it must be differenced before any model is fitted to it.'
+    - 'The residuals are acceptable, because a fitted AR(1) always leaves a few early lag spikes.'
+    - 'The original series cannot be weakly stationary, because its residuals are autocorrelated.'
     correct:
-    - D
+    - A
     hint: |
-      Residuals should look like white noise if the model is adequate.
+      If the model were adequate, what should its residuals look like?
     answer: |
-      Choice D.
+      A. An adequate model leaves white-noise residuals; correlated residuals mean
+      structure the AR(1) missed.
     solution: |
-      The chapter's white-noise assumption on $\varepsilon_t$ is checkable via the
-      residual ACF. Remaining spikes mean dependence the AR(1) did not capture, so
-      a higher order or different structure is needed. D states that.
+      The AR(1) assumes the shocks $\varepsilon_t$ are white noise, and the
+      residuals estimate those shocks. If several early residual autocorrelations
+      fall well outside the bands $\pm 2/\sqrt n$, the residuals still carry
+      predictable structure, so the model needs a higher order, an MA term, or a
+      different structure. That is A.
+
+      B jumps to a unit root. A random walk would show a sample ACF of the
+      original series dying very slowly from near 1; residual spikes after an
+      AR(1) fit are evidence of missing short-range structure, which an AR(2) or
+      ARMA(1,1) can capture without any differencing.
+
+      C is wrong because a correctly specified model leaves residuals whose
+      autocorrelations fall inside the bands, apart from about 1 lag in 20 by
+      chance. Several large early spikes are not chance.
+
+      D confuses model misfit with non-stationarity. A stationary AR(2) fitted
+      with an AR(1) leaves autocorrelated residuals while the series itself is
+      perfectly stationary.
   - title: Prove rho_k equals phi^k for AR(1)
     type: proof
     difficulty: 3
@@ -1414,18 +1972,36 @@ undergrad:
     problem: |
       For stationary AR(1) $X_t=\phi X_{t-1}+\varepsilon_t$ with
       $\operatorname{Cov}(\varepsilon_t,X_{t-k})=0$ for $k\ge 1$, prove that
-      $\rho_k=\phi^k$ for every integer $k\ge 0$.
+      $\rho_k=\phi^k$ for every integer $k\ge 0$, and deduce
+      $\operatorname{Var}(X_t)=\sigma_\varepsilon^2/(1-\phi^2)$.
     hint: |
-      Multiply by $X_{t-k}$, take expectations, and iterate.
+      Multiply by $X_{t-k}$, take expectations, and use induction. For the
+      variance, take the variance of both sides of the recursion.
     answer: |
-      Yule–Walker gives $\gamma_k=\phi\gamma_{k-1}$ for $k\ge 1$, so
-      $\rho_k=\phi\rho_{k-1}$. With $\rho_0=1$, induction yields $\rho_k=\phi^k$.
+      Yule-Walker gives $\gamma_k=\phi\gamma_{k-1}$ for $k\ge 1$, so
+      $\rho_k=\phi\rho_{k-1}$, and with $\rho_0=1$ induction yields $\rho_k=\phi^k$.
+      Taking variances, $\gamma_0=\phi^2\gamma_0+\sigma_\varepsilon^2$.
     solution: |
-      Multiply $X_t=\phi X_{t-1}+\varepsilon_t$ by $X_{t-k}$ ($k\ge 1$) and take
-      expectations. The innovation is uncorrelated with the past, so
-      $\gamma_k=\phi\gamma_{k-1}$. Dividing by $\gamma_0$ gives
-      $\rho_k=\phi\rho_{k-1}$. Since $\rho_0=1$, iterating produces
-      $\rho_k=\phi^k$. (For $k=0$ the claim is immediate.)
+      Assume without loss of generality that the mean is zero (it is, since
+      stationarity gives $\mu=\phi\mu$ and $\phi\neq 1$).
+
+      **Recursion.** For $k\ge 1$, multiply $X_t=\phi X_{t-1}+\varepsilon_t$ by
+      $X_{t-k}$ and take expectations:
+
+      $$\gamma_k=\mathbb{E}[X_tX_{t-k}]=\phi\,\mathbb{E}[X_{t-1}X_{t-k}]+\mathbb{E}[\varepsilon_tX_{t-k}]=\phi\gamma_{k-1}+0.$$
+
+      Stationarity is used in the middle step: $\mathbb{E}[X_{t-1}X_{t-k}]$ is the
+      covariance at lag $k-1$, whatever $t$ is.
+
+      **Induction.** Dividing by $\gamma_0>0$ gives $\rho_k=\phi\rho_{k-1}$. The
+      base case is $\rho_0=1=\phi^0$. If $\rho_{k-1}=\phi^{k-1}$, then
+      $\rho_k=\phi\cdot\phi^{k-1}=\phi^k$, which completes the induction.
+
+      **Variance.** $X_{t-1}$ and $\varepsilon_t$ are uncorrelated, so taking the
+      variance of the recursion gives $\gamma_0=\phi^2\gamma_0+\sigma_\varepsilon^2$,
+      hence $\gamma_0=\sigma_\varepsilon^2/(1-\phi^2)$. This is positive and finite
+      only when $|\phi|<1$, which recovers the stationarity condition. By symmetry
+      $\gamma_{-k}=\gamma_k$, so $\rho_k=\phi^{|k|}$ for negative $k$ too.
   - title: Process variance when phi approaches one
     type: short
     difficulty: 3
@@ -1445,11 +2021,21 @@ undergrad:
       $X_0=0$, a random walk satisfies $X_t=\sum_{j=1}^t\varepsilon_j$, so
       $\operatorname{Var}(X_t)=t\sigma_\varepsilon^2$, which grows with $t$.
     solution: |
-      The stationary variance formula requires $|\phi|<1$. At $\phi=1$,
-      $X_t=X_0+\sum_{j=1}^t\varepsilon_j$. For $X_0=0$ and i.i.d. innovations,
+      The stationary formula comes from $\sigma_\varepsilon^2\sum_{j\ge 0}\phi^{2j}$,
+      which at $\phi=1$ is $\sigma_\varepsilon^2(1+1+1+\cdots)=\infty$; the
+      formula's denominator $1-\phi^2$ is 0. No finite constant variance exists.
+
+      Starting from $X_0=0$, the recursion gives
+      $X_t=\varepsilon_1+\cdots+\varepsilon_t$. The shocks are uncorrelated, so
       $\operatorname{Var}(X_t)=t\sigma_\varepsilon^2$, which depends on $t$ and
-      violates weak stationarity. That growing variance is why unit-root series need
-      different tools from stationary AR(1).
+      violates weak stationarity. The covariance also depends on time, not only on
+      the lag: $\operatorname{Cov}(X_s,X_t)=\min(s,t)\,\sigma_\varepsilon^2$, so
+      $\operatorname{Corr}(X_{10},X_{20})=10/\sqrt{200}\approx 0.71$ while
+      $\operatorname{Corr}(X_{100},X_{110})=100/\sqrt{11000}\approx 0.95$.
+
+      That growing variance and time-dependent correlation are why unit-root series
+      need different tools from stationary AR(1), including the non-standard
+      limits behind spurious regression.
   - title: SES weights decay geometrically
     type: short
     difficulty: 1
@@ -1462,16 +2048,24 @@ undergrad:
       $X_{t-2}$ in the forecast $\hat X_{t+1}$, to three decimal places, and say
       whether older observations are discarded entirely.
     hint: |
-      The lag-$j$ weight is $\alpha(1-\alpha)^j$.
+      $X_{t-2}$ is $j = 2$ steps before the latest observation $X_t$.
     answer: |
       The weight on $X_{t-2}$ is $0.4\times 0.6^2=0.144$. Older values are
       down-weighted but not discarded.
     solution: |
-      Lag $j=2$ has weight $\alpha(1-\alpha)^2=0.4\times 0.36=0.144$. Exponential
-      smoothing keeps an infinite tail of geometrically decaying weights, unlike a
-      hard moving-average window that drops points outside a fixed span.
+      The latest observation $X_t$ is lag $j=0$, so $X_{t-2}$ is lag $j=2$, with
+      weight
 
-      The infinite tail of weights is what distinguishes SES from a hard moving window.
+      $$\alpha(1-\alpha)^2=0.4\times 0.36=0.144.$$
+
+      The first three weights are $0.400$, $0.240$, and $0.144$, which add to
+      $0.784$; the remaining $0.6^3=0.216$ is spread over all older observations
+      (and the starting forecast), each getting a smaller but non-zero share. So
+      older values are never discarded, unlike a moving average that drops points
+      outside its window.
+
+      Counting $X_{t-2}$ as lag 3 gives $0.4\times 0.6^3=0.086$, a common
+      off-by-one slip.
 postgrad:
   classwork:
   - title: State Wold's decomposition
@@ -1484,17 +2078,35 @@ postgrad:
     problem: |
       State Wold's decomposition for a weakly stationary process with positive
       one-step prediction-error variance, and say what the deterministic component
-      $V_t$ represents.
+      $V_t$ represents. Give an example of a process with $V_t\not\equiv 0$.
     answer: |
-      $X_t=\sum_{j=0}^\infty\psi_j\varepsilon_{t-j}+V_t$ with $\sum\psi_j^2<\infty$ and
-      $\{\varepsilon_t\}$ the one-step linear prediction errors. $V_t$ is perfectly
-      predictable in $L^2$ from the process's past; purely non-deterministic means
-      $V_t\equiv 0$.
+      $X_t=\sum_{j=0}^\infty\psi_j\varepsilon_{t-j}+V_t$ with $\psi_0=1$,
+      $\sum\psi_j^2<\infty$, and $\{\varepsilon_t\}$ the one-step linear prediction
+      errors. $V_t$ is perfectly predictable in $L^2$ from the process's past;
+      $V_t=A\cos(\lambda_0 t)+B\sin(\lambda_0 t)$ with random $A, B$ is an example.
     solution: |
-      Project $X_t$ onto $\overline{\mathrm{sp}}\{X_s:s<t\}$, write the residual as
-      $\varepsilon_t$, and iterate. The resulting MA$(\infty)$ plus residual
-      projection $V_t$ is Wold's theorem. $V_t$ lies in every past subspace, so its
-      best linear predictor given the past equals itself (zero forecast error).
+      **Statement.** Let $\{X_t\}$ be weakly stationary with mean zero and
+      $\sigma^2=\mathbb{E}[(X_t-P_{t-1}X_t)^2]>0$, where $P_{t-1}$ is projection
+      onto $\overline{\mathrm{sp}}\{X_s:s<t\}$. Then
+
+      $$X_t=\sum_{j=0}^\infty\psi_j\varepsilon_{t-j}+V_t,$$
+
+      where $\varepsilon_t=X_t-P_{t-1}X_t$ is white noise with variance $\sigma^2$,
+      $\psi_0=1$, $\sum_j\psi_j^2<\infty$, $\operatorname{Cov}(\varepsilon_s,V_t)=0$ for
+      all $s,t$, and $V_t$ lies in $\bigcap_s\overline{\mathrm{sp}}\{X_u:u\le s\}$, the
+      remote past.
+
+      **Meaning of $V_t$.** Because $V_t$ belongs to every past subspace, its best
+      linear predictor from any past equals itself: it has zero forecast error at
+      every horizon. The process is purely non-deterministic exactly when
+      $V_t\equiv 0$.
+
+      **Example.** Let $A, B$ be uncorrelated with mean 0 and variance $\tau^2$, and
+      set $V_t=A\cos(\lambda_0 t)+B\sin(\lambda_0 t)$. Then
+      $\gamma_k=\tau^2\cos(\lambda_0 k)$, which does not depend on $t$, so $V_t$ is
+      stationary. Two past values determine $A$ and $B$, so every future value is
+      predicted without error. Its spectral distribution has atoms at
+      $\pm\lambda_0$, and it has no MA$(\infty)$ representation.
   - title: Long-run variance of an AR(1)
     type: nat
     difficulty: 2
@@ -1504,26 +2116,33 @@ postgrad:
     - ar1
     - clt
     problem: |
-      For stationary AR(1) with $\phi=0.5$ and $\sigma_\varepsilon^2=4$, the long-run
-      variance is $\sigma_{LR}^2=\sigma_\varepsilon^2/(1-\phi)^2$. Enter
+      Let $X_t=\phi X_{t-1}+\varepsilon_t$ be a stationary AR(1) with $\phi=0.5$ and
+      i.i.d. innovations of variance $\sigma_\varepsilon^2=4$. The central limit
+      theorem for dependent data gives
+      $\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma_{LR}^2)$. Enter
       $\sigma_{LR}^2$ to one decimal place.
     numeric:
       value: 16.0
       tolerance: 0.05
     answer: |
-      $\sigma_{LR}^2=16.0$.
+      $\sigma_{LR}^2=\sigma_\varepsilon^2/(1-\phi)^2=4/0.25=16.0$, three times the
+      marginal variance $\gamma_0=16/3$.
     solution: |
-      $$\sigma_{LR}^2=\frac{4}{(1-0.5)^2}=\frac{4}{0.25}=16.$$
+      The marginal variance is $\gamma_0=4/(1-0.25)=16/3$, and
+      $\sum_{k\ge 1}\gamma_k=\gamma_0\phi/(1-\phi)=\gamma_0$. So
 
-      Equivalently, $\gamma_0=4/(1-0.25)=16/3$ and
-      $\sigma_{LR}^2=\gamma_0(1+\phi)/(1-\phi)=(16/3)(1.5)/0.5=16$.
+      $$\sigma_{LR}^2=\gamma_0\,\frac{1+\phi}{1-\phi}=\frac{16}{3}\cdot 3=16=\frac{\sigma_\varepsilon^2}{(1-\phi)^2}.$$
 
-      This is also gamma_0 (1+phi)/(1-phi) with gamma_0 = 4/(1-phi^2) = 16/3.
-      So $\sigma_{LR}^2=16$. Equivalently $\gamma_0=16/3$ and $\sigma_{LR}^2=\gamma_0(1+\phi)/(1-\phi)$ recovers the same value.
+      Equivalently, $\sigma_{LR}^2=2\pi f(0)$, the spectral density at frequency 0
+      times $2\pi$, and $f(0)=\sigma_\varepsilon^2/(2\pi(1-\phi)^2)$.
 
-      Numerically, $4/(0.5)^2=16$. The same quantity is the asymptotic variance in the
-      $\sqrt n$ central limit theorem for the sample mean of this AR(1).
-  - title: Wald–Wolfowitz property of the SPRT
+      Three slips give other values. Entering $\gamma_0\approx 5.3$ uses the
+      i.i.d. answer and ignores the autocovariances. Entering
+      $\sigma_\varepsilon^2=4.0$ confuses the innovation variance with the
+      variance of the mean. Using $1-\phi^2$ in place of $(1-\phi)^2$ gives the
+      same $5.3$. At finite $n$, $n\operatorname{Var}(\bar X_n)$ approaches the
+      limit from below: it is about $13.87$ at $n=10$ and $15.79$ at $n=100$.
+  - title: Wald-Wolfowitz property of the SPRT
     type: short
     difficulty: 2
     style: qual
@@ -1531,20 +2150,34 @@ postgrad:
     - sprt
     - sequential-analysis
     problem: |
-      State the Wald–Wolfowitz optimality property of the sequential probability
-      ratio test for a simple null against a simple alternative.
+      State the Wald-Wolfowitz optimality property of the sequential probability
+      ratio test for a simple null against a simple alternative, and say what the
+      comparison class is.
     answer: |
       Among all tests (sequential or fixed-sample) with error rates no worse than
-      target $\alpha$ and $\beta$, the SPRT minimises expected sample size under both
-      hypotheses simultaneously.
+      the SPRT's $\alpha$ and $\beta$, the SPRT minimises the expected sample size
+      under both hypotheses simultaneously.
     solution: |
-      The SPRT continues while $B<\Lambda_n<A$ and stops to reject or accept at the
-      boundaries calibrated by $\alpha,\beta$. Wald–Wolfowitz says no other procedure
-      meeting those error constraints can have a smaller expected sample size under
-      $H_0$ or under $H_1$. The comparison class includes fixed-$n$ tests, which is
-      what makes the result strong.
+      Observe i.i.d. $X_1,X_2,\ldots$ with density $f_0$ under $H_0$ or $f_1$ under
+      $H_1$. The SPRT continues while $B<\Lambda_n<A$, where
+      $\Lambda_n=\prod_{i\le n}f_1(X_i)/f_0(X_i)$, and stops to reject or accept at
+      the boundaries; let $\alpha$ and $\beta$ be its error probabilities.
+
+      **Theorem.** If $\delta$ is any test, sequential or not, with
+      $P_0(\text{reject})\le\alpha$, $P_1(\text{accept})\le\beta$, and finite
+      expected sample sizes, then $\mathbb{E}_0[N_{\text{SPRT}}]\le\mathbb{E}_0[N_\delta]$
+      and $\mathbb{E}_1[N_{\text{SPRT}}]\le\mathbb{E}_1[N_\delta]$.
+
+      Two features make this strong. The comparison class includes every
+      fixed-sample test, whose $N$ is a constant, so no fixed $n$ can do better on
+      average. And the SPRT wins under $H_0$ and $H_1$ at the same time, where
+      most optimality results trade one against the other. For testing
+      $N(0,1)$ against $N(1,1)$ with $\alpha=0.05$ and $\beta=0.10$, for instance,
+      Wald's approximations give average sample sizes near 4 and 5, against
+      $n = 9$ for the fixed-sample test. The guarantee is about expected sample
+      size only: the SPRT's $N$ is random and can occasionally be large.
   homework:
-  - title: Newey–West estimator with Bartlett weights
+  - title: Newey-West standard error of a mean
     type: nat
     difficulty: 2
     style: gate
@@ -1552,29 +2185,41 @@ postgrad:
     - newey-west
     - long-run-variance
     problem: |
-      Given sample autocovariances $\hat\gamma_0=5$, $\hat\gamma_1=2$, $\hat\gamma_2=1$,
-      $\hat\gamma_3=0.4$ and bandwidth $L=3$, compute the Newey–West estimator
+      From $n=400$ observations of a stationary series, the sample autocovariances
+      are $\hat\gamma_0=5$, $\hat\gamma_1=2$, $\hat\gamma_2=1$, and
+      $\hat\gamma_3=0.4$. Using the Newey-West estimator with Bartlett bandwidth
+      $L=3$,
 
-      $$\hat\sigma_{LR}^2=\hat\gamma_0+2\sum_{k=1}^{L}\Bigl(1-\frac{k}{L+1}\Bigr)\hat\gamma_k.$$
+      $$\hat\sigma_{LR}^2=\hat\gamma_0+2\sum_{k=1}^{L}\Bigl(1-\frac{k}{L+1}\Bigr)\hat\gamma_k,$$
 
-      Enter the value to one decimal place.
+      enter the heteroskedasticity-and-autocorrelation-consistent (HAC) standard
+      error of $\bar X$, $\sqrt{\hat\sigma_{LR}^2/n}$, to three decimal places.
     numeric:
-      value: 9.2
-      tolerance: 0.05
+      value: 0.151658
+      tolerance: 0.0005
     hint: |
-      Bartlett weight at lag $k$ is $1-k/(L+1)$.
+      The Bartlett weights at lags 1, 2, 3 are $3/4$, $1/2$, and $1/4$. Compute
+      $\hat\sigma_{LR}^2$ first, then divide by $n$ and take the square root.
     answer: |
-      $\hat\sigma_{LR}^2=9.2$.
+      $\hat\sigma_{LR}^2=5+2(1.5+0.5+0.1)=9.2$, so the HAC standard error is
+      $\sqrt{9.2/400}\approx 0.152$.
     solution: |
-      Weights: $k=1\mapsto 3/4$, $k=2\mapsto 1/2$, $k=3\mapsto 1/4$.
+      With $L+1=4$ the weights are $1-1/4=3/4$, $1-2/4=1/2$, and $1-3/4=1/4$:
 
-      $$2\bigl[(3/4)\cdot 2+(1/2)\cdot 1+(1/4)\cdot 0.4\bigr]=2[1.5+0.5+0.1]=4.2.$$
+      $$\hat\sigma_{LR}^2=5+2\bigl[(3/4)\cdot 2+(1/2)\cdot 1+(1/4)\cdot 0.4\bigr]=5+2(2.1)=9.2.$$
 
-      Adding $\hat\gamma_0$ gives $5+4.2=9.2$.
+      Then
 
-      Bartlett weights guarantee a non-negative estimate while tapering noisy high lags.
-      The estimate 9.2 exceeds $\hat\gamma_0=5$ because the positive autocovariances add to the long-run variance; Bartlett tapering keeps the quadratic form non-negative.
-  - title: Why phi equals one needs Dickey–Fuller limits
+      $$\mathrm{SE}_{\text{HAC}}(\bar X)=\sqrt{\frac{9.2}{400}}=\sqrt{0.023}\approx 0.151658,$$
+
+      which is $0.152$ to three decimal places.
+
+      The naive standard error $\sqrt{5/400}\approx 0.112$ ignores the positive
+      autocovariances and is about $26\%$ too small. Dropping the Bartlett weights
+      gives $\hat\sigma_{LR}^2=5+2(3.4)=11.8$ and an SE of $0.172$; that unweighted
+      truncated sum is not guaranteed to be non-negative in general, which is why
+      the kernel is used. Forgetting the factor 2 gives $7.1$ and $0.133$.
+  - title: Why phi equals one needs Dickey-Fuller limits
     type: mcq
     difficulty: 2
     style: qual
@@ -1583,24 +2228,40 @@ postgrad:
     - dickey-fuller
     - ar1
     problem: |
-      Why does testing $\phi=1$ in an AR(1) require a non-standard limiting
-      distribution?
+      In the AR(1) $X_t=\phi X_{t-1}+\varepsilon_t$ with i.i.d. innovations, why
+      does testing $H_0:\phi=1$ require a non-standard limiting distribution?
     choices:
-    - Because the MLE does not exist when $\phi=1$.
-    - Because under the null the process is a random walk, so ordinary CLT/$t$ limits fail and functionals
-      of a Wiener process appear.
-    - Because $\phi=1$ makes the innovations cease to be white noise.
-    - Because the spectral density is then identically zero.
+    - 'Under the null, the least-squares $\hat\phi$ is inconsistent, so no limiting distribution exists.'
+    - 'The $\sqrt n$-normal limit of $\hat\phi$, with variance $1-\phi^2$, degenerates and becomes $\chi^2_1$.'
+    - 'Under the null, $\hat\phi$ converges at rate $n$, not $\sqrt n$, to a functional of a Wiener process.'
+    - 'At $\phi=1$ the innovations stop being white noise, so the $t$-statistic picks up serial correlation.'
     correct:
-    - B
+    - C
     hint: |
-      Stationarity fails exactly on the null.
+      Ask how fast $\sum X_{t-1}^2$ grows when $X_t$ is a random walk.
     answer: |
-      Choice B.
+      C. Under the unit-root null, $n(\hat\phi-1)$ converges to a ratio of
+      Wiener-process functionals, not to a normal law.
     solution: |
-      Away from $1$, standard asymptotics apply. At $\phi=1$ variance grows with
-      $t$ and the OLS statistic converges to a Dickey–Fuller functional of Brownian
-      motion, with more conservative critical values. B states the reason.
+      Under $\phi=1$, $X_t$ is a random walk, so $\sum_{t\le n}X_{t-1}^2$ grows like
+      $n^2$ rather than $n$. By the functional central limit theorem,
+      $n^{-1/2}X_{\lfloor nr\rfloor}\Rightarrow\sigma W(r)$, and
+
+      $$n(\hat\phi-1)=\frac{n^{-1}\sum X_{t-1}\varepsilon_t}{n^{-2}\sum X_{t-1}^2}\xrightarrow{d}\frac{\tfrac12\bigl(W(1)^2-1\bigr)}{\int_0^1W(r)^2\,dr}.$$
+
+      That is the Dickey-Fuller distribution: skewed to the left, with a rate $n$
+      rather than $\sqrt n$. That is C.
+
+      A is false in the opposite direction: $\hat\phi$ is superconsistent, with
+      error of order $1/n$.
+
+      B extrapolates the stationary formula. The $\sqrt n$-normal limit with
+      variance $1-\phi^2$ does degenerate at $\phi=1$, but that only says $\sqrt n$
+      is the wrong scaling; the correct scaling gives the Wiener functional above,
+      not a $\chi^2_1$ law.
+
+      D is false: the innovations are i.i.d. under the null by assumption. What
+      changes is the regressor $X_{t-1}$, which is non-stationary, not the error.
   - title: Ergodicity is stronger than stationarity
     type: proof
     difficulty: 3
@@ -1611,46 +2272,85 @@ postgrad:
     - counterexample
     problem: |
       Give a counterexample of a strictly stationary process that is not ergodic,
-      and explain why its sample mean need not converge to a single constant
-      $\mu$.
+      prove both properties, and explain why its sample mean need not converge to
+      a single constant $\mu$.
     hint: |
-      A mixture of two regimes chosen once forever works.
+      A mixture of two regimes, chosen once and kept forever, works.
     answer: |
-      Let a fair coin choose regime $A$ or $B$ once; thereafter $X_t\equiv \mu_A$ or
-      $\mu_B$ (or more generally, follow one of two distinct ergodic laws). The
-      mixture is stationary but not ergodic: $\bar X_n$ converges to a random limit
-      depending on the regime.
+      Draw $Z\sim\mathrm{Bernoulli}(1/2)$ once; given $Z$, let $X_t$ be i.i.d.
+      $N(\mu_Z,1)$ with $\mu_1\neq\mu_0$. The process is strictly stationary, the
+      shift-invariant event $\{Z=1\}$ has probability $1/2$, and $\bar X_n\to\mu_Z$,
+      a random limit.
     solution: |
-      Draw $Z\sim\mathrm{Bernoulli}(1/2)$ once. Conditionally on $Z=1$ let
-      $\{X_t\}$ be i.i.d. $N(\mu_1,1)$; on $Z=0$ let them be i.i.d. $N(\mu_2,1)$ with
-      $\mu_1\neq\mu_2$. The unconditional process is strictly stationary (the joint
-      laws are time-shift invariant). The event $\{Z=1\}$ is invariant under the
-      shift and has probability $1/2$, so the process is not ergodic. Almost surely
-      $\bar X_n\to\mu_Z$, a non-degenerate random variable, not a unique constant.
-  - title: SPRT thresholds from target errors
+      Draw $Z\sim\mathrm{Bernoulli}(1/2)$ once. Conditionally on $Z=z$, let
+      $\{X_t\}$ be i.i.d. $N(\mu_z,1)$, with $\mu_1\neq\mu_0$.
+
+      **Strict stationarity.** For any $t_1<\cdots<t_k$ and shift $h$,
+
+      $$P\bigl((X_{t_i+h})_{i\le k}\in A\bigr)=\tfrac12 P_{\mu_1}^{\otimes k}(A)+\tfrac12 P_{\mu_0}^{\otimes k}(A),$$
+
+      which does not depend on $h$, since each conditional law is i.i.d.
+
+      **Not ergodic.** Let $I=\{\lim_n\bar X_n=\mu_1\}$. Changing finitely many
+      coordinates or shifting the sequence does not change a Cesàro limit, so $I$ is
+      shift invariant. By the strong law applied conditionally on $Z$,
+      $P(I\mid Z=1)=1$ and $P(I\mid Z=0)=0$, so $P(I)=1/2\notin\{0,1\}$.
+
+      **Sample mean.** Almost surely $\bar X_n\to\mu_Z$, which equals $\mu_1$ or
+      $\mu_0$ with probability $1/2$ each, while
+      $\mathbb{E}[X_0]=(\mu_0+\mu_1)/2$. The time average converges, as Birkhoff's
+      theorem guarantees for any stationary integrable process, but to the
+      conditional expectation given the invariant $\sigma$-field, here $\mu_Z$,
+      not to the constant $\mathbb{E}[X_0]$. The autocovariance is
+      $\gamma_k=(\mu_1-\mu_0)^2/4$ for every $k\ge 1$, which never decays: one
+      run of the process cannot reveal the other regime.
+  - title: When does an SPRT stop
     type: nat
-    difficulty: 1
+    difficulty: 2
     style: isi
     topics:
     - sprt
     - sequential-analysis
     problem: |
-      For an SPRT with target $\alpha=0.05$ and $\beta=0.10$, the approximate upper
-      threshold is $A\approx(1-\beta)/\alpha$. Enter $A$ to two decimal places.
+      Observations are i.i.d. $N(\theta,1)$. An SPRT tests $H_0:\theta=0$ against
+      $H_1:\theta=1$ with target $\alpha=0.05$ and $\beta=0.10$, using Wald's
+      thresholds $A=(1-\beta)/\alpha$ and $B=\beta/(1-\alpha)$. The data arrive in
+      the order
+
+      $$1.3,\ 0.2,\ 1.8,\ 0.9,\ 1.6,\ 0.4.$$
+
+      Enter the sample size $n$ at which the test stops.
     numeric:
-      value: 18.0
-      tolerance: 0.005
+      value: 5
+      tolerance: 0.5
     hint: |
-      Compute $(1-0.10)/0.05$.
+      For these hypotheses $\log\Lambda_n=\sum_{i\le n}(x_i-1/2)$. Compare it with
+      $\log A$ and $\log B$ after each observation.
     answer: |
-      $A=18.00$.
+      $\log\Lambda_n=\sum(x_i-0.5)$ is $0.8, 0.5, 1.8, 2.2, 3.3$; it first reaches
+      $\log 18\approx 2.890$ at $n=5$, where the test stops and rejects $H_0$.
     solution: |
-      $$A\approx\frac{1-0.10}{0.05}=\frac{0.90}{0.05}=18.$$
+      **Log-likelihood ratio.** For one observation,
+      $\log\frac{f_1(x)}{f_0(x)}=-\tfrac12(x-1)^2+\tfrac12x^2=x-\tfrac12$, so
+      $\log\Lambda_n=\sum_{i\le n}(x_i-0.5)$.
 
-      (The matching lower threshold is $B\approx\beta/(1-\alpha)=0.10/0.95\approx 0.105$.)
+      **Thresholds.** $A=0.90/0.05=18$ and $B=0.10/0.95\approx 0.1053$, so
+      $\log A\approx 2.890$ and $\log B\approx -2.251$.
 
-      The matching lower threshold is B ≈ beta/(1-alpha) ≈ 0.105.
-      Enter $A=18.00$. The SPRT rejects $H_0$ when the likelihood ratio climbs to or above this threshold and accepts when it falls to $B\approx 0.105$.
+      **Path.** The increments are $0.8, -0.3, 1.3, 0.4, 1.1, -0.1$, so
+
+      | $n$ | 1 | 2 | 3 | 4 | 5 |
+      |---|---|---|---|---|---|
+      | $\log\Lambda_n$ | 0.8 | 0.5 | 1.8 | 2.2 | 3.3 |
+
+      The path stays inside $(-2.251, 2.890)$ through $n=4$ and crosses the upper
+      boundary at $n=5$, so the test stops there and rejects $H_0$; the sixth
+      observation is never used.
+
+      Comparing the raw $\Lambda_n$ with $\log A$ is a common slip: $\Lambda_3=e^{1.8}\approx 6.05$
+      already exceeds $2.89$ and would stop the test, wrongly, at $n=3$. Using
+      $\sum x_i$ without subtracting $1/2$ per observation gives $1.3, 1.5, 3.3$
+      and also stops, wrongly, at $n=3$.
   - title: Find the error in a unit-root t-test
     type: short
     difficulty: 2
@@ -1659,20 +2359,33 @@ postgrad:
     - unit-root
     - find-the-error
     problem: |
-      A student tests $H_0:\phi=1$ in an AR(1) using a critical value from the
-      ordinary Student-$t$ table and fails to reject. Identify the error in this
-      procedure.
+      A student fits $\Delta X_t=c+(\phi-1)X_{t-1}+\varepsilon_t$ to 500
+      observations and tests $H_0:\phi=1$ against $\phi<1$ by comparing the
+      $t$-statistic for $\phi-1$ with $-1.645$, the 5% point of the standard
+      normal. Identify the error, and say how badly it distorts the test.
     hint: |
-      Which null distribution is valid at the unit root?
+      Which null distribution is valid at the unit root, and where is its 5% point?
     answer: |
-      Under $\phi=1$ the $t$-statistic does not have a Student-$t$ (or normal)
-      limit; Dickey–Fuller critical values, which are more extreme, are required.
-      Using ordinary tables miscalibrates the test.
+      Under $\phi=1$ the $t$-statistic has the Dickey-Fuller distribution, not a
+      normal or Student-$t$ limit. Its 5% point with a constant is about $-2.86$, so
+      the cut-off $-1.645$ rejects a true unit root roughly 46% of the time instead
+      of 5%.
     solution: |
-      Standard $t$ critical values assume stationary asymptotics. On the unit-root
-      null the statistic converges to a DF functional of a Wiener process. Ordinary
-      $5\%$ critical values are too small in magnitude, so the student's non-rejection
-      (or rejection) is not correctly sized. Replace the table with DF quantiles.
+      Standard $t$ critical values rely on stationary asymptotics: a $\sqrt n$
+      central limit theorem for $\hat\phi$. On the unit-root null the regressor
+      $X_{t-1}$ is a random walk, and the $t$-statistic converges to a functional of
+      a Wiener process, the Dickey-Fuller $\tau_\mu$ distribution when a constant is
+      included.
+
+      That distribution is shifted left: its median is about $-1.57$ and its 5%
+      point about $-2.86$. A simulation of 20,000 random walks of length 500 puts
+      $P(\tau_\mu<-1.645)$ near $0.46$. So the student's test has a true size of
+      roughly 46%, and a "rejection" would be weak evidence against a unit root.
+
+      If the statistic is above $-1.645$, neither test rejects, and if it is below
+      $-2.86$, both reject, but the procedure is still wrong and would mislead whenever the statistic falls
+      between $-2.86$ and $-1.645$. The fix is to use Dickey-Fuller quantiles that
+      match the deterministic terms in the regression.
   practice:
   - title: Herglotz representation of an autocovariance
     type: mcq
@@ -1683,25 +2396,40 @@ postgrad:
     - herglotz
     - autocovariance
     problem: |
-      Herglotz's theorem says that every autocovariance $\gamma_k$ of a weakly
-      stationary process admits the representation
+      Which statement is Herglotz's theorem for the autocovariance function
+      $\gamma_k$, $k\in\mathbb{Z}$, of a weakly stationary process?
     choices:
-    - $\gamma_k=\int_{-\pi}^{\pi}e^{ik\lambda}\,dF(\lambda)$ for a unique bounded non-decreasing spectral
-      distribution $F$.
-    - $\gamma_k=\sum_{j=0}^\infty\psi_j\psi_{j+k}$ for a deterministic sequence only.
-    - $\gamma_k=\phi^k$ for some $|\phi|<1$, necessarily.
-    - $\gamma_k=0$ for all $k\neq 0$.
+    - '$\gamma_k=\int_{-\pi}^{\pi}e^{ik\lambda}f(\lambda)\,d\lambda$ for a spectral density $f$, which every such process has.'
+    - '$\gamma_k=\int_{-\pi}^{\pi}e^{ik\lambda}\,dF(\lambda)$ for a unique bounded non-decreasing $F$ on $[-\pi,\pi]$.'
+    - '$\gamma_k=\sigma^2\sum_{j}\psi_j\psi_{j+k}$ for square-summable $\psi_j$, which every such process has.'
+    - '$\gamma_k=\int_{-\infty}^{\infty}e^{ik\lambda}\,dF(\lambda)$ for a unique bounded non-decreasing $F$ on $\mathbb{R}$.'
     correct:
-    - A
+    - B
     hint: |
-      Think Fourier–Stieltjes representation on $[-\pi,\pi]$.
+      Look for a process with no spectral density and no MA$(\infty)$ form, and
+      remember that $e^{ik\lambda}$ has period $2\pi$ in $\lambda$ when $k$ is an
+      integer.
     answer: |
-      Choice A.
+      B. Every autocovariance of a stationary process is the Fourier-Stieltjes
+      transform of a unique finite measure on $[-\pi,\pi]$.
     solution: |
-      Herglotz characterises positive definite sequences on the integers as Fourier
-      transforms of finite positive measures on the circle. A is that statement. B
-      is Wold's MA side, not Herglotz. C and D are special cases only.
-  - title: One-step CUSUM update
+      Herglotz's theorem says a function on the integers is non-negative definite,
+      hence an autocovariance, exactly when it has the form
+      $\gamma_k=\int_{(-\pi,\pi]}e^{ik\lambda}\,dF(\lambda)$ for a unique bounded
+      non-decreasing, right-continuous $F$ with $F(-\pi)=0$. That is B.
+
+      A and C both fail for the harmonic process
+      $X_t=A\cos(\lambda_0t)+B\sin(\lambda_0t)$ with uncorrelated $A,B$ of variance
+      $\tau^2$. Its autocovariance $\gamma_k=\tau^2\cos(\lambda_0k)$ does not decay,
+      so it has no density: $F$ puts mass $\tau^2/2$ at $\pm\lambda_0$. It is also
+      perfectly predictable, so it has no Wold MA$(\infty)$ representation, which
+      exists only for purely non-deterministic processes.
+
+      D fails on uniqueness. For integer $k$, $e^{ik(\lambda+2\pi m)}=e^{ik\lambda}$,
+      so any measure on $\mathbb{R}$ can be folded onto $[-\pi,\pi]$ without changing
+      $\gamma_k$; many measures on $\mathbb{R}$ give the same autocovariances. This
+      aliasing is why discrete-time spectra live on $[-\pi,\pi]$.
+  - title: First CUSUM alarm
     type: nat
     difficulty: 1
     style: applied
@@ -1709,20 +2437,40 @@ postgrad:
     - cusum
     - sequential-analysis
     problem: |
-      The one-sided CUSUM is $S_n=\max\bigl(0,\,S_{n-1}+(X_n-\mu_0)-k\bigr)$. With
-      $S_0=0$, $X_1=12$, $\mu_0=10$, and $k=0.5$, enter $S_1$ to one decimal place.
-    numeric:
-      value: 1.5
-      tolerance: 0.05
-    hint: |
-      Plug into the recursion once.
-    answer: |
-      $S_1=1.5$.
-    solution: |
-      $$S_1=\max\bigl(0,\,0+(12-10)-0.5\bigr)=\max(0,1.5)=1.5.$$
+      The one-sided CUSUM is $S_n=\max\bigl(0,\,S_{n-1}+(X_n-\mu_0)-k\bigr)$ with
+      $S_0=0$, target $\mu_0=10$, reference value $k=0.5$, and threshold $h=4$.
+      The observations are
 
-      A negative increment would reset the statistic to zero rather than go below it.
-      The update yields $S_1=1.5$. If the next increments stay near zero, the statistic drifts back toward the reflecting barrier at 0 rather than accumulating forever.
+      $$10.4,\ 9.1,\ 11.2,\ 10.9,\ 11.6,\ 10.3,\ 11.8,\ 12.1.$$
+
+      Enter the first $n$ at which $S_n>h$.
+    numeric:
+      value: 8
+      tolerance: 0.5
+    hint: |
+      Subtract $\mu_0+k=10.5$ from each observation, accumulate, and reset to 0
+      whenever the running total goes negative.
+    answer: |
+      $S_n$ runs $0, 0, 0.7, 1.1, 2.2, 2.0, 3.3, 4.9$, so the first alarm is at
+      $n=8$.
+    solution: |
+      The increments $X_n-10.5$ are $-0.1, -1.4, 0.7, 0.4, 1.1, -0.2, 1.3, 1.6$.
+
+      | $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+      |---|---|---|---|---|---|---|---|---|
+      | $S_n$ | 0 | 0 | 0.7 | 1.1 | 2.2 | 2.0 | 3.3 | 4.9 |
+
+      The first two increments are negative, so the reflecting barrier keeps
+      $S_1=S_2=0$. From $n=3$ the statistic accumulates the small upward
+      deviations and first exceeds $h=4$ at $n=8$.
+
+      Two slips are common. Forgetting the reset lets $S_2=-1.5$ carry forward,
+      giving $S_8=3.4$ and no alarm by $n=8$. Forgetting $k$ accumulates $X_n-10$
+      and first exceeds 4 at $n=7$ ($S_7=5.8$; $S_6=4.0$ only ties $h$), an earlier alarm bought with many
+      more false alarms when the process is on target. No single
+      observation exceeds $\mu_0+3=13$, so a three-sigma Shewhart rule with
+      $\sigma=1$ would not have signalled at all; CUSUM caught the drift by
+      accumulating it.
   - title: Which properties hold for purely non-deterministic processes
     type: msq
     difficulty: 2
@@ -1731,49 +2479,87 @@ postgrad:
     - wold-decomposition
     - stationary-processes
     problem: |
-      Assume a weakly stationary process with positive innovation variance. Which
+      Let $\{X_t\}$ be a weakly stationary, purely non-deterministic process with
+      Wold representation $X_t=\sum_{j\ge 0}\psi_j\varepsilon_{t-j}$. Which
       statements are true? Select all that apply.
     choices:
-    - Every weakly stationary process is automatically $\alpha$-mixing with summable coefficients.
-    - Wold's theorem supplies an MA$(\infty)$ representation plus a deterministic $V_t$.
-    - Purely non-deterministic means $V_t\equiv 0$.
-    - The Wold innovations are the one-step linear prediction errors.
+    - 'The Wold innovations $\varepsilon_t$ are the one-step linear prediction errors of $X_t$ from its past.'
+    - 'The Wold coefficients are always absolutely summable, so $\sum_j|\psi_j|<\infty$.'
+    - 'Purely non-deterministic means that the deterministic Wold component $V_t$ is identically zero.'
+    - 'The process is $\alpha$-mixing with summable coefficients, so $\sqrt n(\bar X_n-\mu)$ is normal.'
     correct:
-    - B
+    - A
     - C
-    - D
     hint: |
-      Mixing is a stronger decay condition than stationarity.
+      Wold guarantees $\sum\psi_j^2<\infty$ only. Think of a long-memory process.
     answer: |
-      B, C, and D.
+      A and C. Wold's coefficients need only be square-summable, and second-order
+      structure alone gives no mixing or CLT.
     solution: |
-      B, C, and D are part of Wold's theorem as stated in the chapter. A is false:
-      stationarity alone does not give mixing or a finite long-run variance.
+      **A is true.** Wold defines $\varepsilon_t=X_t-P_{t-1}X_t$, the error of the
+      best linear predictor from $\{X_s:s<t\}$.
 
-      Stationarity alone never implies summable mixing rates or a finite long-run variance.
-  - title: Bartlett lower SPRT threshold
+      **B is false.** Wold guarantees only $\sum\psi_j^2<\infty$. A fractionally
+      integrated process with $0<d<1/2$ has $\psi_j\sim j^{d-1}/\Gamma(d)$; since
+      $2(d-1)<-1$ the squares are summable, but since $d-1>-1$ the absolute values
+      are not.
+
+      **C is true.** That is the definition: $V_t\equiv 0$ in
+      $X_t=\sum\psi_j\varepsilon_{t-j}+V_t$.
+
+      **D is false.** The same long-memory process is purely non-deterministic,
+      but its autocovariances decay like $k^{2d-1}$ and are not summable, so
+      $\sigma_{LR}^2=\infty$ and $\sqrt n$ is the wrong normalisation. Even with
+      summable autocovariances, white-noise innovations that are uncorrelated but
+      dependent need not give any mixing; mixing is a condition on the full
+      dependence structure, not only on second moments.
+  - title: Wald's approximation to the SPRT's expected sample size
     type: nat
-    difficulty: 1
+    difficulty: 2
     style: isi
     topics:
     - sprt
+    - sequential-analysis
     problem: |
-      For $\alpha=0.05$ and $\beta=0.10$, enter the approximate SPRT lower threshold
-      $B\approx\beta/(1-\alpha)$ to three decimal places.
+      An SPRT tests $H_0:\theta=0$ against $H_1:\theta=1$ for i.i.d. $N(\theta,1)$
+      data with $\alpha=0.05$, $\beta=0.10$, $A=(1-\beta)/\alpha$, and
+      $B=\beta/(1-\alpha)$. Ignoring overshoot of the boundaries, Wald's identity
+      gives
+
+      $$\mathbb{E}_1[N]\approx\frac{(1-\beta)\log A+\beta\log B}{\mathbb{E}_1[Z]},\qquad Z=\log\frac{f_1(X)}{f_0(X)}.$$
+
+      Enter this approximation to $\mathbb{E}_1[N]$ to two decimal places.
     numeric:
-      value: 0.105
-      tolerance: 0.0005
+      value: 4.7524
+      tolerance: 0.005
     hint: |
-      Compute $0.10/0.95$.
+      $Z=X-1/2$ here, so $\mathbb{E}_1[Z]=1/2$. Under $H_1$, the walk ends at
+      $\log A$ with probability $1-\beta$ and at $\log B$ with probability $\beta$.
     answer: |
-      $B=0.105$.
+      $\mathbb{E}_1[N]\approx(0.9\log 18+0.1\log(2/19))/0.5\approx 4.75$, about half
+      the fixed-sample $n=9$.
     solution: |
-      $$B\approx\frac{0.10}{0.95}=\frac{2}{19}\approx 0.105263,$$
+      **Increment.** $Z=\log f_1(X)-\log f_0(X)=X-\tfrac12$, so under $H_1$,
+      $\mathbb{E}_1[Z]=1-\tfrac12=\tfrac12$.
 
-      which is $0.105$ to three decimal places.
+      **Boundaries.** $\log A=\log 18\approx 2.8904$ and
+      $\log B=\log(0.10/0.95)\approx -2.2513$.
 
-      Sampling continues while B < Lambda_n < A and stops at the boundaries.
-      Enter $B=0.105$. Together with $A\approx 18$, these approximate thresholds target the nominal error rates $\alpha=0.05$ and $\beta=0.10$.
+      **Wald's identity.** $\mathbb{E}_1[\log\Lambda_N]=\mathbb{E}_1[N]\,\mathbb{E}_1[Z]$.
+      Ignoring overshoot, $\log\Lambda_N$ equals $\log A$ with probability
+      $1-\beta=0.9$ and $\log B$ with probability $0.1$, so
+
+      $$\mathbb{E}_1[N]\approx\frac{0.9(2.8904)+0.1(-2.2513)}{0.5}=\frac{2.3762}{0.5}\approx 4.7524,$$
+
+      which is $4.75$ to two decimal places.
+
+      **Comparison.** A fixed-sample one-sided $z$-test with the same errors needs
+      $n\ge(z_{0.05}+z_{0.10})^2=(1.645+1.282)^2\approx 8.56$, so $n=9$. The same
+      calculation under $H_0$, with $\mathbb{E}_0[Z]=-1/2$, gives
+      $\mathbb{E}_0[N]\approx 3.99$. Overshoot makes the true averages a little
+      larger, but the SPRT still needs about half as many observations, in line with
+      the Wald-Wolfowitz theorem. Using $\mathbb{E}_1[Z]=1$, the mean of $X$
+      rather than of $Z$, halves the answer to $2.38$.
   - title: Spectral density peak of a persistent AR(1)
     type: mcq
     difficulty: 2
@@ -1782,51 +2568,79 @@ postgrad:
     - spectral-density
     - ar1
     problem: |
-      For AR(1) spectral density $f(\lambda)=\sigma_\varepsilon^2/\bigl(2\pi|1-\phi e^{i\lambda}|^2\bigr)$
-      with $\phi$ close to 1 from below, where is the mass concentrated?
+      For the AR(1) spectral density
+      $f(\lambda)=\sigma_\varepsilon^2/\bigl(2\pi|1-\phi e^{i\lambda}|^2\bigr)$ with
+      $\phi$ close to 1 from below, where on $[-\pi,\pi]$ is the mass concentrated?
     choices:
-    - Near $\lambda=\pi$ (highest frequency).
-    - Uniformly across $[-\pi,\pi]$ regardless of $\phi$.
-    - Only at a single atom unrelated to $\phi$.
-    - Near $\lambda=0$ (low frequency), matching persistent slow variation.
+    - 'Near $\lambda=0$, where $|1-\phi e^{i\lambda}|$ reaches its minimum value $1-\phi$.'
+    - 'Near $\lambda=\pm\pi$, because a persistent series switches direction more often.'
+    - 'Evenly over $[-\pi,\pi]$, because the AR(1) is driven by white noise with a flat spectrum.'
+    - 'Near $\lambda=\pm\arccos\phi$, where $1-2\phi\cos\lambda+\phi^2$ reaches its minimum.'
     correct:
-    - D
+    - A
     hint: |
-      Persistent AR(1) looks like a slow trend in the time domain.
+      Expand $|1-\phi e^{i\lambda}|^2=1-2\phi\cos\lambda+\phi^2$ and ask where it is
+      smallest when $\phi>0$.
     answer: |
-      Choice D.
+      A. $|1-\phi e^{i\lambda}|^2=1-2\phi\cos\lambda+\phi^2$ is smallest at
+      $\lambda=0$, so $f$ peaks at low frequencies.
     solution: |
-      As $\phi\to 1$, $|1-\phi e^{i\lambda}|$ is smallest near $\lambda=0$, so $f$ peaks
-      there — the frequency-domain view of strong low-frequency persistence. D is
-      correct.
+      $|1-\phi e^{i\lambda}|^2=1-2\phi\cos\lambda+\phi^2$. For $\phi>0$ this is
+      increasing in $|\lambda|$, smallest at $\lambda=0$, where it equals
+      $(1-\phi)^2$, and largest at $\pm\pi$, where it equals $(1+\phi)^2$. So
 
-      That low-frequency peak is the spectral view of a nearly integrated AR(1).
-  - title: Long-run variance from autocovariances
+      $$\frac{f(0)}{f(\pi)}=\Bigl(\frac{1+\phi}{1-\phi}\Bigr)^2,$$
+
+      which is $81$ at $\phi=0.8$ and $39{,}601$ at $\phi=0.99$. The mass piles up
+      near frequency 0: slow, trend-like swings, the frequency-domain picture of
+      persistence. That is A.
+
+      B describes $\phi$ close to $-1$, where the series alternates sign from one
+      step to the next and the peak sits at $\pm\pi$.
+
+      C forgets the filter. White noise has a flat spectrum, but the AR recursion
+      multiplies it by $|1-\phi e^{i\lambda}|^{-2}$, which is far from flat when
+      $\phi$ is near 1.
+
+      D sets the wrong derivative to zero. The derivative of
+      $1-2\phi\cos\lambda+\phi^2$ is $2\phi\sin\lambda$, which vanishes only at 0
+      and $\pm\pi$; an interior peak needs at least an AR(2) with complex roots.
+  - title: Long-run variance of an MA(1) with negative theta
     type: nat
     difficulty: 2
     style: gate
     topics:
     - long-run-variance
     - autocovariance
+    - ma1
     problem: |
-      Suppose $\gamma_0=4$, $\gamma_k=4\cdot(0.5)^{|k|}$ for $k\neq 0$ (AR(1)-type
-      geometric autocovariances with $\sigma_\varepsilon^2=3$). Enter
-      $\sigma_{LR}^2=\gamma_0+2\sum_{k=1}^\infty\gamma_k$ to one decimal place.
+      Let $X_t=\varepsilon_t-0.4\,\varepsilon_{t-1}$ with $\varepsilon_t$ white noise
+      of variance 1. Enter $\sigma_{LR}^2=\gamma_0+2\sum_{k=1}^\infty\gamma_k$ to two
+      decimal places.
     numeric:
-      value: 12.0
-      tolerance: 0.05
+      value: 0.36
+      tolerance: 0.005
     hint: |
-      Sum the geometric series $\sum_{k\ge 1}4\cdot 0.5^k$.
+      Only $\gamma_0$ and $\gamma_1$ are non-zero for an MA(1).
     answer: |
-      $\sigma_{LR}^2=12.0$.
+      $\gamma_0=1.16$ and $\gamma_1=-0.4$, so $\sigma_{LR}^2=1.16-0.8=0.36=(1-0.4)^2$.
     solution: |
-      $\sum_{k\ge 1}\gamma_k=4\sum_{k\ge 1}(1/2)^k=4\cdot 1=4$, so
-      $\sigma_{LR}^2=4+2\cdot 4=12$.
+      For $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ with $\theta=-0.4$,
+      $\gamma_0=(1+\theta^2)=1.16$, $\gamma_1=\theta=-0.4$, and $\gamma_k=0$ for
+      $k\ge 2$. So
 
-      (Check: this is AR(1) with $\phi=0.5$ and $\gamma_0=4$, hence
-      $\sigma_\varepsilon^2=\gamma_0(1-\phi^2)=3$ and $\sigma_{LR}^2=3/(1-0.5)^2=12$.)
+      $$\sigma_{LR}^2=1.16+2(-0.4)=0.36.$$
 
-      The infinite sum of geometric autocovariances is what produces the factor (1+phi)/(1-phi).
+      In general $\sigma_{LR}^2=\sigma_\varepsilon^2(1+\theta)^2=2\pi f(0)$, here
+      $(0.6)^2=0.36$.
+
+      The long-run variance is less than a third of the marginal variance
+      $1.16$: the negative lag-1 correlation makes consecutive deviations cancel,
+      so $\bar X_n$ is more precise than the i.i.d. formula $\gamma_0/n$ suggests.
+      Entering $\gamma_0=1.16$ ignores the autocovariance; entering
+      $1.16-0.4=0.76$ forgets the factor 2, which counts lags $+1$ and $-1$.
+      At $\theta=-1$ the long-run variance is 0, and $\sum_{t\le n}X_t=\varepsilon_n-\varepsilon_0$
+      stays bounded.
   - title: Cointegration versus spurious regression
     type: mcq
     difficulty: 2
@@ -1836,23 +2650,37 @@ postgrad:
     - spurious-regression
     - unit-root
     problem: |
-      Two series each have a unit root. When is a regression of one on the other
-      estimating a genuine long-run relation rather than a spurious one?
+      Two series $X_t$ and $Y_t$ each have a unit root. When is a regression of
+      $X_t$ on $Y_t$ estimating a genuine long-run relation rather than a spurious
+      one?
     choices:
-    - Always, because unit-root series always co-move.
-    - Never; every such regression is spurious.
-    - When a linear combination $X_t-\beta Y_t$ is itself stationary (cointegration).
-    - Only when both series are white noise.
+    - 'When the regression $R^2$ is high and the slope''s $t$-statistic is far above 2.'
+    - 'When the differences $\Delta X_t$ and $\Delta Y_t$ are correlated with each other.'
+    - 'When the regression residuals have a unit root, sharing the persistence of the walks.'
+    - 'When some linear combination $X_t-\beta Y_t$ is stationary, so the residuals are I(0).'
     correct:
-    - C
+    - D
     hint: |
-      Engle–Granger: stationary residual combination.
+      Engle and Granger: what must be true of the residuals?
     answer: |
-      Choice C.
+      D. Cointegration means a linear combination of the two unit-root series is
+      stationary, and the regression then estimates that combination.
     solution: |
-      Cointegration is exactly the case where a unit-root pair shares a stationary
-      linear combination, so the regression estimates a stable long-run link. Absent
-      that, Granger–Newbold spurious regression applies. C is the definition.
+      $X_t$ and $Y_t$ are cointegrated when some $X_t-\beta Y_t$ is stationary. Then
+      the regression of $X_t$ on $Y_t$ estimates $\beta$, and does so
+      superconsistently, at rate $n$, because any wrong $\beta$ leaves a residual
+      with a unit root and a sum of squares growing like $n^2$. That is D.
+
+      A is the spurious-regression trap: two independent random walks routinely
+      produce a high $R^2$ and a large $t$-statistic, as Granger and Newbold showed.
+
+      B describes short-run co-movement. Correlated innovations can make
+      $\Delta X_t$ and $\Delta Y_t$ correlated while $X_t-\beta Y_t$ still has a unit
+      root for every $\beta$, so the levels drift apart without bound.
+
+      C is the reverse of the condition. Unit-root residuals are the signature of a
+      spurious regression: no combination is stationary, and the usual
+      $t$-statistics are meaningless.
   - title: Birkhoff ergodic theorem statement
     type: short
     difficulty: 1
@@ -1863,21 +2691,33 @@ postgrad:
     problem: |
       State Birkhoff's ergodic theorem for a stationary ergodic process with
       $\mathbb{E}|X_t|<\infty$, in one display and one sentence of interpretation.
+      Then say what the limit is when the process is stationary but not ergodic.
     hint: |
-      Time average converges to the expectation.
+      Time average converges to the expectation. Without ergodicity, condition on
+      the invariant events.
     answer: |
-      $\bar X_n\xrightarrow{a.s.}\mathbb{E}[X_0]$. Along almost every path, the time
-      average equals the ensemble mean because ergodicity rules out non-trivial
-      invariant sets.
+      $\bar X_n\xrightarrow{a.s.}\mathbb{E}[X_0]$: along almost every path, the time
+      average equals the ensemble mean. Without ergodicity, the limit is
+      $\mathbb{E}[X_0\mid\mathcal I]$, a random variable, where $\mathcal I$ is the
+      invariant $\sigma$-field.
     solution: |
-      For stationary ergodic $\{X_t\}$ with integrable marginal,
+      For a stationary ergodic $\{X_t\}$ with integrable marginal,
 
       $$\frac1n\sum_{t=1}^n X_t \xrightarrow{a.s.} \mathbb{E}[X_0].$$
 
-      Ergodicity means invariant events have probability $0$ or $1$, so there is no
-      way to split paths into distinct long-run regimes — the replacement for the
-      i.i.d. LLN under dependence.
-  - title: Prove long-run variance formula for AR(1)
+      Ergodicity means every shift-invariant event has probability 0 or 1, so a
+      single long path explores the whole of the process's behaviour, and its time
+      average recovers the ensemble mean. No independence and no rate of decay are
+      needed, only stationarity, ergodicity, and $\mathbb{E}|X_0|<\infty$.
+
+      For a stationary process that is not ergodic, Birkhoff's theorem still gives
+      almost-sure convergence, but to $\mathbb{E}[X_0\mid\mathcal I]$, where
+      $\mathcal I$ is the $\sigma$-field of shift-invariant events. In a mixture of
+      two regimes chosen once at random, that conditional expectation is the mean
+      of whichever regime was drawn, which varies from path to path. Ergodicity is
+      exactly what makes $\mathcal I$ trivial, so the conditional expectation
+      collapses to the constant $\mathbb{E}[X_0]$.
+  - title: Prove the long-run variance limit for AR(1)
     type: proof
     difficulty: 3
     style: cmi
@@ -1886,32 +2726,41 @@ postgrad:
     - ar1
     - proof
     problem: |
-      For stationary AR(1) with parameter $\phi\in(-1,1)$ and innovation variance
+      For a stationary AR(1) with parameter $\phi\in(-1,1)$ and innovation variance
       $\sigma_\varepsilon^2$, prove that
-      $\sigma_{LR}^2:=\gamma_0+2\sum_{k=1}^\infty\gamma_k$ equals
-      $\sigma_\varepsilon^2/(1-\phi)^2$.
+
+      $$\lim_{n\to\infty}n\operatorname{Var}(\bar X_n)=\gamma_0+2\sum_{k=1}^\infty\gamma_k=\frac{\sigma_\varepsilon^2}{(1-\phi)^2}.$$
     hint: |
-      Use $\gamma_k=\gamma_0\phi^{|k|}$ and $\gamma_0=\sigma_\varepsilon^2/(1-\phi^2)$.
+      Use $\gamma_k=\gamma_0\phi^{|k|}$ with $\gamma_0=\sigma_\varepsilon^2/(1-\phi^2)$,
+      and find a closed form for $\sum_{k=1}^{n-1}(1-k/n)\phi^k$.
     answer: |
-      $\sum_{k\ge 1}\gamma_k=\gamma_0\phi/(1-\phi)$, so
-      $\sigma_{LR}^2=\gamma_0(1+\phi)/(1-\phi)=\sigma_\varepsilon^2/(1-\phi)^2$.
+      $n\operatorname{Var}(\bar X_n)=\gamma_0\bigl[1+\tfrac{2\phi}{1-\phi}-\tfrac{2\phi(1-\phi^n)}{n(1-\phi)^2}\bigr]$,
+      which tends to $\gamma_0(1+\phi)/(1-\phi)=\sigma_\varepsilon^2/(1-\phi)^2$.
     solution: |
-      Stationarity gives $\gamma_0=\sigma_\varepsilon^2/(1-\phi^2)$ and
-      $\gamma_k=\gamma_0\phi^{|k|}$. Then
+      **Exact finite-$n$ form.** From the variance-of-the-mean formula,
+      $n\operatorname{Var}(\bar X_n)=\gamma_0\bigl[1+2S_n\bigr]$ with
+      $S_n=\sum_{k=1}^{n-1}(1-k/n)\phi^k$. Using
+      $\sum_{k=1}^{n-1}\phi^k=\frac{\phi-\phi^n}{1-\phi}$ and
+      $\sum_{k=1}^{n-1}k\phi^k=\frac{\phi-n\phi^n+(n-1)\phi^{n+1}}{(1-\phi)^2}$,
 
-      $$\sum_{k=1}^\infty\gamma_k=\gamma_0\sum_{k=1}^\infty\phi^k=\gamma_0\frac{\phi}{1-\phi}.$$
+      $$S_n=\frac{\phi}{1-\phi}-\frac{\phi(1-\phi^n)}{n(1-\phi)^2}.$$
 
-      Hence
+      **Limit.** Since $|\phi|<1$, $|\phi(1-\phi^n)|\le 2$, so the second term is
+      $O(1/n)$ and $S_n\to\phi/(1-\phi)$. Hence
 
-      $$\sigma_{LR}^2=\gamma_0+2\gamma_0\frac{\phi}{1-\phi}=\gamma_0\frac{1+\phi}{1-\phi}
-      =\frac{\sigma_\varepsilon^2}{1-\phi^2}\cdot\frac{1+\phi}{1-\phi}
-      =\frac{\sigma_\varepsilon^2}{(1-\phi)^2},$$
+      $$\lim_{n\to\infty}n\operatorname{Var}(\bar X_n)=\gamma_0\Bigl(1+\frac{2\phi}{1-\phi}\Bigr)=\gamma_0\,\frac{1+\phi}{1-\phi}.$$
 
-      using $1-\phi^2=(1-\phi)(1+\phi)$.
+      **Identification.** $\gamma_0+2\sum_{k\ge 1}\gamma_k=\gamma_0(1+2\phi/(1-\phi))$,
+      the same quantity, and the series converges absolutely because
+      $\sum|\phi|^k<\infty$. Finally, using $1-\phi^2=(1-\phi)(1+\phi)$,
 
-      The identity 1-phi^2 = (1-phi)(1+phi) is the algebraic step that yields the squared denominator.
-      The calculation shows why persistent AR(1) series have a large long-run variance: as $\phi\to 1$, the factor $(1-\phi)^{-2}$ diverges.
-  - title: Why abrupt truncation of gamma-hat fails
+      $$\gamma_0\,\frac{1+\phi}{1-\phi}=\frac{\sigma_\varepsilon^2}{(1-\phi)(1+\phi)}\cdot\frac{1+\phi}{1-\phi}=\frac{\sigma_\varepsilon^2}{(1-\phi)^2}.$$
+
+      For $\phi=0.5$ and $\sigma_\varepsilon^2=4$ the exact values are $13.87$ at
+      $n=10$ and $15.79$ at $n=100$, approaching the limit 16 at rate $1/n$. As
+      $\phi\to 1$ the limit $(1-\phi)^{-2}$ diverges, which is why persistent series
+      need long samples.
+  - title: Why the untruncated autocovariance sum fails
     type: short
     difficulty: 2
     style: textbook
@@ -1920,20 +2769,34 @@ postgrad:
     - long-run-variance
     - find-the-error
     problem: |
-      A student estimates $\sigma_{LR}^2$ by $\hat\gamma_0+2\sum_{k=1}^{n-1}\hat\gamma_k$
-      with no kernel. Identify two problems with this estimator, and say what
-      Newey–West changes.
+      A student estimates $\sigma_{LR}^2$ by $\hat\gamma_0+2\sum_{k=1}^{n-1}\hat\gamma_k$,
+      where $\hat\gamma_k=n^{-1}\sum_{t=1}^{n-k}(x_t-\bar x)(x_{t+k}-\bar x)$, with no
+      kernel. Show that this estimator equals 0 for every data set, and say what
+      Newey-West changes.
     hint: |
-      Think positive semi-definiteness and noisy high lags.
+      Write $\sum_{|k|<n}\hat\gamma_k$ as a double sum over $s$ and $t$.
     answer: |
-      Including all lags adds noisy high-lag terms and can destroy positive
-      semi-definiteness. Newey–West down-weights higher lags with a kernel such as
-      Bartlett and lets bandwidth $L\to\infty$ slower than $n$.
+      $\sum_{|k|<n}\hat\gamma_k=n^{-1}\bigl(\sum_t(x_t-\bar x)\bigr)^2=0$, so the
+      estimator is identically zero. Newey-West sums only up to a bandwidth
+      $L\ll n$ and downweights lags with Bartlett weights $1-k/(L+1)$.
     solution: |
-      Sample autocovariances at large $k$ are poorly estimated; summing them raw
-      inflates variance and need not yield a PSD quadratic-form estimator. Kernel
-      weights $1-k/(L+1)$ taper the sum, guarantee non-negativity for Bartlett, and
-      with $L\to\infty$, $L/n\to 0$ restore consistency.
+      **The identity.** Using $\hat\gamma_{-k}=\hat\gamma_k$,
+
+      $$\hat\gamma_0+2\sum_{k=1}^{n-1}\hat\gamma_k=\sum_{k=-(n-1)}^{n-1}\hat\gamma_k=\frac1n\sum_{s=1}^n\sum_{t=1}^n(x_s-\bar x)(x_t-\bar x)=\frac1n\Bigl(\sum_{t=1}^n(x_t-\bar x)\Bigr)^2=0,$$
+
+      because every pair $(s,t)$ appears exactly once, at lag $k=t-s$, and deviations
+      from the sample mean sum to zero. A numerical check on any series confirms it
+      up to rounding error.
+
+      **Why this matters.** Large-lag autocovariances are averages of few products
+      and are very noisy; summing all of them does not average out the noise, it
+      cancels the signal exactly. Truncating at a fixed lag without weights avoids
+      the identity but can still give a negative estimate.
+
+      **Newey-West.** Use $\hat\sigma_{LR}^2=\hat\gamma_0+2\sum_{k=1}^{L}(1-k/(L+1))\hat\gamma_k$
+      with $L\to\infty$ and $L/n\to 0$. The Bartlett weights make the estimate a
+      non-negative quadratic form, and the rate conditions make it consistent:
+      enough lags to capture the dependence, few enough that noise vanishes.
   - title: Mixing needed beyond ergodicity
     type: mcq
     difficulty: 2
@@ -1943,25 +2806,38 @@ postgrad:
     - clt
     - ergodicity
     problem: |
-      Ergodicity yields an LLN for dependent stationary data. What extra ingredient
-      does the chapter use for a $\sqrt n$ central limit theorem with variance
-      $\sigma_{LR}^2$?
+      Ergodicity yields a law of large numbers for stationary dependent data. What
+      extra ingredient does a $\sqrt n$ central limit theorem with variance
+      $\sigma_{LR}^2$ use?
     choices:
-    - Only finite mean; mixing is irrelevant.
-    - The process must be a deterministic trend.
-    - The spectral density must be identically zero.
-    - Decay of dependence such as summable $\alpha$-mixing coefficients, plus a moment condition.
+    - 'Fast enough decay of dependence, such as summable $\alpha$-mixing coefficients, plus a moment bound.'
+    - 'Nothing further, since a stationary ergodic process with finite variance always satisfies the CLT.'
+    - 'Strict stationarity, since weak stationarity alone gives the law of large numbers but no CLT.'
+    - 'A finite variance $\gamma_0$, since the limit variance of $\sqrt n(\bar X_n-\mu)$ is then $\gamma_0$.'
     correct:
-    - D
+    - A
     hint: |
-      CLT needs dependence to die out, not merely average out.
+      A CLT needs dependence to die out quickly, not merely to average out.
     answer: |
-      Choice D.
+      A. The CLT needs quantitative decay of dependence, so that
+      $\sigma_{LR}^2<\infty$ and distant blocks are nearly independent.
     solution: |
-      Ergodicity averages out invariant structure for an LLN. A CLT needs
-      quantitative decay of dependence so covariances are summable and
-      $\sigma_{LR}^2<\infty$; $\alpha$-mixing with summable rates (plus moments) is
-      the chapter's stated route. D is correct.
+      Under $\alpha$-mixing with $\sum_k\alpha(k)^{\delta/(2+\delta)}<\infty$ and
+      $\mathbb{E}|X_t|^{2+\delta}<\infty$ for some $\delta>0$, the autocovariances
+      are summable, $\sigma_{LR}^2=\gamma_0+2\sum_{k\ge 1}\gamma_k$ is finite, and
+      $\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma_{LR}^2)$. That is A.
+
+      B is false. A stationary ergodic Gaussian process with long memory, with
+      $\gamma_k\sim Ck^{2d-1}$ for $0<d<1/2$, has finite variance and is ergodic,
+      but $\operatorname{Var}(\sum_{t\le n}X_t)$ grows like $n^{1+2d}$, so
+      $\sqrt n(\bar X_n-\mu)$ has variance tending to infinity.
+
+      C is beside the point. Strict stationarity strengthens the shift invariance
+      but says nothing about how fast dependence decays; the long-memory example
+      above is strictly stationary.
+
+      D is the i.i.d. answer. The limit variance is $\sigma_{LR}^2$, not $\gamma_0$,
+      and finiteness of $\gamma_0$ alone does not make $\sigma_{LR}^2$ finite.
   - title: CUSUM versus a Shewhart three-sigma rule
     type: short
     difficulty: 2
@@ -1974,43 +2850,79 @@ postgrad:
       with a CUSUM tuned through $k$ and $h$, focusing on large abrupt shifts versus
       small persistent ones.
     hint: |
-      Shewhart reacts to single large shocks; CUSUM accumulates.
+      Shewhart reacts to single large deviations; CUSUM accumulates evidence.
     answer: |
-      Shewhart flags a single large deviation quickly but is slow for tiny
+      Shewhart flags a single large deviation quickly but is slow for small
       persistent drifts. CUSUM accumulates small deviations and, via $k$ and $h$,
       trades average run length under no shift against detection delay for a
       targeted shift size.
     solution: |
-      A three-sigma rule is essentially a per-sample threshold: excellent for big
-      jumps, weak for small sustained biases. CUSUM's recursion banks evidence of a
-      shift of size near $2k$, signalling when the bank exceeds $h$. That is the
-      formal refinement of the school-tier control chart.
-  - title: Spectral density of white noise
+      A three-sigma Shewhart rule looks at one observation at a time and signals
+      when $|X_n-\mu_0|>3\sigma$. It has an in-control average run length of about
+      $1/0.0027\approx 370$ and detects a $3\sigma$ shift in about 2 samples on
+      average, but a $1\sigma$ shift takes about $1/P(Z>2)\approx 44$ samples,
+      because each sample alone rarely crosses the limit.
+
+      CUSUM banks the excess $X_n-\mu_0-k$ and signals when the bank exceeds $h$.
+      Setting $k$ to half the shift worth detecting, here $k=\sigma/2$ for a
+      $1\sigma$ shift, and $h$ near $5\sigma$ gives an in-control run length
+      comparable to Shewhart's but detects a $1\sigma$ shift in roughly 10 samples.
+      For a large abrupt jump the Shewhart chart is as fast or faster, so the two
+      are often run together. CUSUM is the sequential-likelihood-ratio refinement
+      of the school-tier control chart.
+  - title: Recover an MA(1) spectrum from two moments
     type: nat
-    difficulty: 2
-    style: jam
+    difficulty: 3
+    style: isi
     topics:
     - spectral-density
-    - white-noise
+    - ma1
+    - long-run-variance
     problem: |
-      White noise with variance $\sigma^2=2$ has constant spectral density
-      $f(\lambda)=\sigma^2/(2\pi)$ on $[-\pi,\pi]$. Enter $f(0)$ to three decimal
-      places.
+      A zero-mean MA(1) $X_t=\varepsilon_t+\theta\varepsilon_{t-1}$ has unknown
+      $\theta$ and unknown white-noise variance $\sigma^2$. Its variance is
+      $\gamma_0=2.72$ and its long-run variance is
+      $\sigma_{LR}^2=\gamma_0+2\sum_{k\ge 1}\gamma_k=0.32$. With spectral density
+      $f(\lambda)=\sigma^2|1+\theta e^{-i\lambda}|^2/(2\pi)$ on $[-\pi,\pi]$, enter
+      $f(\pi)$ to three decimal places.
     numeric:
-      value: 0.318
+      value: 0.814873
       tolerance: 0.0005
     hint: |
-      Compute $2/(2\pi)=1/\pi$.
+      Write $2\pi f(\lambda)$ in terms of $\gamma_0$ and $\gamma_1$ only. Solving for
+      $\theta$ works too, but there are two roots; check whether the answer depends
+      on which one you take.
     answer: |
-      $f(0)\approx 0.318$.
+      $\gamma_1=(0.32-2.72)/2=-1.2$, so $f(\pi)=(\gamma_0-2\gamma_1)/(2\pi)=5.12/(2\pi)\approx 0.815$,
+      the same for both MA(1) parameterisations that match these moments.
     solution: |
-      $$f(\lambda)=\frac{2}{2\pi}=\frac1\pi\approx 0.31831,$$
+      **Route 1: autocovariances.** For an MA(1), only $\gamma_0$ and $\gamma_1$ are
+      non-zero, so $\sigma_{LR}^2=\gamma_0+2\gamma_1$ gives
+      $\gamma_1=(0.32-2.72)/2=-1.2$. The spectral density is the Fourier series of
+      the autocovariances,
 
-      so $0.318$ to three decimal places. Flat spectrum matches uncorrelated
-      shocks.
+      $$2\pi f(\lambda)=\gamma_0+2\gamma_1\cos\lambda,$$
 
-      A flat spectrum is the frequency-domain signature of uncorrelated white noise.
-      Enter $0.318$. Integrating the flat density over $[-\pi,\pi]$ recovers the variance $\sigma^2=2$, as Herglotz requires.
+      so $2\pi f(\pi)=2.72+2.4=5.12$ and
+
+      $$f(\pi)=\frac{5.12}{2\pi}\approx 0.814873,$$
+
+      which is $0.815$ to three decimal places. As a check, $2\pi f(0)=\gamma_0+2\gamma_1=0.32=\sigma_{LR}^2$.
+
+      **Route 2: parameters.** $\sigma^2(1+\theta^2)=2.72$ and
+      $\sigma^2(1+\theta)^2=0.32$, so $(1+\theta)^2/(1+\theta^2)=2/17$, which gives
+      $15\theta^2+34\theta+15=0$ and $\theta\in\{-0.6,\,-5/3\}$. The invertible root
+      $\theta=-0.6$ has $\sigma^2=2$, and $f(\pi)=2(1.6)^2/(2\pi)=5.12/(2\pi)$. The
+      non-invertible root $\theta=-5/3$ has $\sigma^2=0.72$, and
+      $f(\pi)=0.72(8/3)^2/(2\pi)=5.12/(2\pi)$ again. The two parameterisations have
+      the same autocovariances, hence the same spectrum: second moments cannot tell
+      them apart, which is why invertibility is imposed to identify $\theta$.
+
+      **Reading.** The spectrum rises from $f(0)\approx 0.051$ to
+      $f(\pi)\approx 0.815$, a ratio of $16=(1.6/0.4)^2$: negative lag-1 correlation
+      moves the variance to high frequencies. Entering $\gamma_0/(2\pi)\approx 0.433$
+      treats the series as white noise, and entering $0.32/(2\pi)\approx 0.051$
+      gives $f(0)$ instead of $f(\pi)$.
   - title: Local-to-unity and low power
     type: short
     difficulty: 3
@@ -2020,20 +2932,35 @@ postgrad:
     - local-to-unity
     problem: |
       Why do unit-root tests have low power against stationary alternatives with
-      $\phi=0.98$ in moderate samples? Mention local-to-unity asymptotics in your
-      answer.
+      $\phi=0.98$ in samples of about $n=100$? Mention local-to-unity asymptotics in
+      your answer.
     hint: |
-      Write $\phi_n=1-c/n$.
+      Write $\phi_n=1-c/n$ and find $c$.
     answer: |
-      Alternatives $\phi_n=1-c/n$ stay $O(1/n)$ from the null, so finite-sample
-      paths resemble random walks. Local-to-unity limits depend on $c$ and show
-      that distinguishing $\phi=0.98$ from $1$ needs large $n$ or is inherently hard.
+      With $n=100$, $\phi=0.98$ is $\phi_n=1-c/n$ with $c=2$, a local alternative
+      at distance $O(1/n)$ from the null. Under such alternatives the test
+      statistic has a non-degenerate limit depending on $c$, so power tends to a
+      number well below 1, not to 1.
     solution: |
-      A fixed alternative $\phi=0.98$ still implies very persistent autocorrelation.
-      In the local-to-unity embedding $\phi_n=1-c/n$, the limiting experiment is
-      contiguous to the unit-root null, so power does not jump to one at conventional
-      sizes. That is the chapter's "low power near the boundary" warning.
-  - title: Engle–Granger residual stationarity idea
+      **The embedding.** Write $\phi_n=1-c/n$. For $n=100$ and $\phi=0.98$,
+      $c=100(0.02)=2$. Under $\phi_n$, $n^{-1/2}X_{\lfloor nr\rfloor}$ converges not
+      to Brownian motion but to an Ornstein-Uhlenbeck process
+      $J_c(r)=\int_0^re^{-c(r-s)}\,dW(s)$, and the Dickey-Fuller statistic
+      converges to a functional of $J_c$.
+
+      **Consequence.** For each fixed $c$ the limit is a proper distribution,
+      shifted left of the $c=0$ Dickey-Fuller law but overlapping it heavily, so
+      power converges to a number strictly between the size and 1. For $c=2$ that
+      power is only modestly above the nominal 5%: a simulation of the 5%
+      Dickey-Fuller test with a constant at $\phi=0.98$, $n=100$ rejects about 7%
+      of the time. Power rises towards 1 only as
+      $c$ grows, which for $\phi=0.98$ means $n$ in the many hundreds or more.
+
+      **Intuition.** Over 100 observations, $0.98^{100}\approx 0.13$, so a shock
+      still has $13\%$ of its effect at the end of the sample: the path looks
+      very much like a random walk. The local-to-unity analysis makes the "low
+      power near the boundary" warning precise.
+  - title: Engle-Granger residual stationarity idea
     type: mcq
     difficulty: 1
     style: gate
@@ -2041,26 +2968,38 @@ postgrad:
     - cointegration
     - engle-granger
     problem: |
-      In the Engle–Granger framework, cointegration between unit-root series $X_t$
-      and $Y_t$ is investigated by
+      In the Engle-Granger two-step framework, cointegration between unit-root
+      series $X_t$ and $Y_t$ is investigated by
     choices:
-    - Testing whether the residuals from regressing $X_t$ on $Y_t$ are stationary.
-    - Requiring both series to be white noise before regressing.
-    - Using only the contemporaneous correlation $\rho_1$ of an MA(1).
-    - Demanding that the spectral density vanish at every frequency.
+    - 'regressing $\Delta X_t$ on $\Delta Y_t$ and testing whether the slope differs from zero.'
+    - 'testing $X_t$ and $Y_t$ separately for a unit root with ordinary Dickey-Fuller tables.'
+    - 'regressing $X_t$ on $Y_t$ and testing the residuals for a unit root, using special tables.'
+    - 'regressing $X_t$ on $Y_t$ and comparing the slope''s $t$-statistic with the usual $t$ table.'
     correct:
-    - A
+    - C
     hint: |
-      Stationary linear combination $\Leftrightarrow$ stationary residuals.
+      A stationary linear combination means stationary residuals.
     answer: |
-      Choice A.
+      C. If $X_t-\beta Y_t$ is stationary, the residuals from the levels regression
+      are stationary, so testing them for a unit root tests cointegration.
     solution: |
-      If $X_t-\beta Y_t$ is stationary, OLS residuals estimate that combination (up
-      to scaling). Testing residual stationarity is the Engle–Granger idea. A is
-      correct.
+      Step 1 regresses $X_t$ on $Y_t$ in levels to estimate $\beta$. Step 2 applies a
+      unit-root test to the residuals: rejecting a unit root supports
+      cointegration. Because $\hat\beta$ is chosen to make the residuals look as
+      stationary as possible, the critical values are more negative than ordinary
+      Dickey-Fuller ones (about $-3.34$ at 5% for two variables with a constant,
+      against $-2.86$). That is C.
 
-      Absent a stationary combination, the same regression is typically spurious.
-  - title: 'Counterexample: long memory and Newey–West'
+      A studies short-run co-movement. A significant slope between differences says
+      nothing about whether the levels share a stationary combination.
+
+      B is a preliminary step: each series must have a unit root for cointegration
+      to be the question, but individual tests cannot detect a shared combination.
+
+      D is the spurious-regression trap. In a levels regression between unit-root
+      series, the usual $t$-statistic does not have a $t$ distribution whether or
+      not the series are cointegrated.
+  - title: 'Counterexample: long memory and Newey-West'
     type: proof
     difficulty: 3
     style: qual
@@ -2069,24 +3008,40 @@ postgrad:
     - newey-west
     - counterexample
     problem: |
-      Explain why the ordinary Newey–West estimator need not be consistent for
-      processes whose autocovariances decay too slowly for $\sigma_{LR}^2$ to be
-      finite (for instance certain long-memory models). What fails in the $\sqrt n$ CLT
-      story?
+      Let $\{X_t\}$ be stationary with autocovariances $\gamma_k\sim Ck^{2d-1}$ as
+      $k\to\infty$, for some $C>0$ and $d\in(0,1/2)$. Show that
+      $\operatorname{Var}(\sum_{t=1}^nX_t)$ grows like $n^{1+2d}$, and explain why
+      the $\sqrt n$ central limit theorem fails and the Newey-West estimator cannot
+      be consistent for a finite target.
     hint: |
-      Summability of $\gamma_k$ is the issue.
+      $\operatorname{Var}(\sum_tX_t)=\sum_{|k|<n}(n-|k|)\gamma_k$; compare the sum with
+      an integral.
     answer: |
-      If $\sum|\gamma_k|=\infty$, then $\sigma_{LR}^2$ is infinite and
-      $\sqrt n(\bar X_n-\mu)$ is the wrong normalisation. Kernel estimators targeting
-      a finite $\sigma_{LR}^2$ cannot be consistent for an infinite target.
+      $\operatorname{Var}(\sum_tX_t)\sim\frac{C}{d(1+2d)}n^{1+2d}$, so
+      $n\operatorname{Var}(\bar X_n)\to\infty$: $\sigma_{LR}^2=\infty$, the sum must be
+      scaled by $n^{1/2+d}$ rather than $\sqrt n$, and $\hat\sigma_{LR}^2$ diverges as
+      the bandwidth grows.
     solution: |
-      The chapter's CLT uses $\sigma_{LR}^2=\gamma_0+2\sum\gamma_k<\infty$, which
-      needs summable autocovariances (implied by suitable mixing rates). Long-memory
-      processes with $\gamma_k\sim C k^{2d-1}$ for $d\in(0,1/2)$ violate summability:
-      partial-sum variance grows faster than $n$, so a different rate applies.
-      Newey–West assumes a finite long-run variance; it cannot consistently estimate
-      an infinite one, matching the "conditions bite" warning.
-  - title: Wald–Wolfowitz scope is simple versus simple
+      **Divergence of the sum.** $\sum_k\gamma_k$ diverges because
+      $2d-1>-1$, so $\sigma_{LR}^2=\gamma_0+2\sum_{k\ge 1}\gamma_k=\infty$.
+
+      **Growth rate.** $\operatorname{Var}(\sum_{t\le n}X_t)=n\gamma_0+2\sum_{k=1}^{n-1}(n-k)\gamma_k$.
+      The terms with large $k$ dominate, and replacing the sum by an integral,
+
+      $$2C\sum_{k=1}^{n-1}(n-k)k^{2d-1}\sim 2Cn^{1+2d}\int_0^1(1-u)u^{2d-1}\,du=2Cn^{1+2d}\Bigl(\frac{1}{2d}-\frac{1}{2d+1}\Bigr)=\frac{C}{d(1+2d)}\,n^{1+2d}.$$
+
+      The $n\gamma_0$ term is of lower order, so the variance grows like $n^{1+2d}$.
+
+      **The CLT.** $\operatorname{Var}(\sqrt n(\bar X_n-\mu))=n^{-1}\operatorname{Var}(\sum X_t)\sim\frac{C}{d(1+2d)}n^{2d}\to\infty$,
+      so the $\sqrt n$ normalisation does not give a non-degenerate limit; the
+      right one is $n^{1/2-d}(\bar X_n-\mu)$, whose variance converges.
+
+      **Newey-West.** With bandwidth $L\to\infty$, the population analogue of the
+      estimator, $\gamma_0+2\sum_{k\le L}(1-k/(L+1))\gamma_k$, is of order $L^{2d}$
+      and diverges. So $\hat\sigma_{LR}^2$ cannot converge to any finite value, and
+      HAC standard errors built on the $\sqrt n$ rate are too small by a factor
+      of order $(n/L)^d$, which diverges because $L/n\to 0$.
+  - title: Wald-Wolfowitz scope is simple versus simple
     type: short
     difficulty: 2
     style: textbook
@@ -2094,22 +3049,35 @@ postgrad:
     - sprt
     - optimality
     problem: |
-      Why does Wald–Wolfowitz optimality fail to transfer unchanged to a composite
+      Why does Wald-Wolfowitz optimality fail to transfer unchanged to a composite
       alternative such as $\theta\neq\theta_0$?
     hint: |
-      The SPRT likelihood ratio needs two fully specified densities.
+      The SPRT likelihood ratio needs two fully specified densities, and its
+      boundaries are tuned to one alternative.
     answer: |
-      The classical SPRT and its optimality proof compare two fully specified
-      measures. A composite alternative does not define a single likelihood ratio
-      path, so the same exact minimax expected-sample-size guarantee does not hold
-      without further structure.
+      The SPRT and its optimality proof compare two fully specified distributions.
+      A composite alternative gives no single likelihood ratio, and an SPRT tuned
+      to one $\theta_1$ can be far from optimal, or never stop on average, at
+      other $\theta$ values.
     solution: |
-      Wald–Wolfowitz compares procedures controlling type I and II errors for a
-      fixed pair $(\theta_0,\theta_1)$. Once the alternative is a set, error control
-      and likelihood ratios must be redefined (GLR sequential tests, least
-      favourable pairs, and similar devices), and the clean simultaneous optimality
-      theorem does not carry over unchanged — as the chapter notes.
-  - title: AR(1) spectral density at frequency zero
+      Wald-Wolfowitz compares procedures controlling type I and II errors for one
+      fixed pair $(\theta_0,\theta_1)$, and the proof uses the likelihood ratio
+      $\Lambda_n$ for that pair. A composite alternative has many candidate
+      $\theta_1$, each with its own likelihood ratio and its own optimal test.
+
+      An SPRT tuned to one $\theta_1$ performs poorly elsewhere. For $N(\theta,1)$
+      data tuned to $\theta_1=1$, the drift of $\log\Lambda_n$ is
+      $\mathbb{E}_\theta[X-1/2]=\theta-1/2$, which is zero at $\theta=1/2$: there
+      the walk has no drift, and the expected sample size is at its largest, larger
+      than at either $\theta_0$ or $\theta_1$. No single procedure minimises the
+      expected sample size at every $\theta$ at once.
+
+      Composite problems use other devices: mixture or generalised likelihood
+      ratio sequential tests, Kiefer-Weiss formulations that minimise the
+      worst-case expected sample size, and asymptotic optimality as error rates
+      shrink. None inherits the exact, simultaneous optimality of the
+      simple-versus-simple case.
+  - title: Share of AR(1) variance at low frequencies
     type: nat
     difficulty: 3
     style: isi
@@ -2117,24 +3085,41 @@ postgrad:
     - spectral-density
     - ar1
     problem: |
-      For AR(1) with $\phi=0.5$ and $\sigma_\varepsilon^2=1$, enter
-      $f(0)=\sigma_\varepsilon^2/\bigl(2\pi(1-\phi)^2\bigr)$ to three decimal places.
+      For a stationary AR(1) with $\phi=0.6$, the spectral density is
+      $f(\lambda)=\sigma_\varepsilon^2/\bigl(2\pi(1-2\phi\cos\lambda+\phi^2)\bigr)$ and
+      $\gamma_0=\int_{-\pi}^{\pi}f(\lambda)\,d\lambda$. Enter the fraction of
+      $\gamma_0$ contributed by frequencies $|\lambda|\le\pi/2$ to three decimal
+      places.
     numeric:
-      value: 0.637
+      value: 0.844042
       tolerance: 0.0005
     hint: |
-      Compute $1/(2\pi\cdot 0.25)$.
+      For $|\phi|<1$ and $0\le a<\pi$,
+      $\int_0^a\frac{d\lambda}{1-2\phi\cos\lambda+\phi^2}=\frac{2}{1-\phi^2}\arctan\Bigl(\frac{1+\phi}{1-\phi}\tan\frac a2\Bigr)$.
     answer: |
-      $f(0)\approx 0.637$.
+      The fraction is $\frac2\pi\arctan\frac{1+\phi}{1-\phi}=\frac2\pi\arctan 4\approx 0.844$,
+      against $0.5$ for white noise.
     solution: |
-      $$f(0)=\frac{1}{2\pi(1-0.5)^2}=\frac{1}{2\pi\cdot 0.25}=\frac{2}{\pi}\approx 0.63662,$$
+      **Set-up.** With $\gamma_0=\sigma_\varepsilon^2/(1-\phi^2)$, the fraction is
 
-      which is $0.637$ to three decimal places. Note
-      $2\pi f(0)=\sigma_{LR}^2=1/(1-\phi)^2=4$ when $\sigma_\varepsilon^2=1$.
+      $$\frac{1}{\gamma_0}\int_{-\pi/2}^{\pi/2}f(\lambda)\,d\lambda=\frac{1-\phi^2}{2\pi}\cdot 2\int_0^{\pi/2}\frac{d\lambda}{1-2\phi\cos\lambda+\phi^2},$$
 
-      Equivalently 2 pi f(0) equals the long-run variance sigma_LR^2 = 4 here.
-      Enter $0.637$. The same peak height grows like $(1-\phi)^{-2}$ as $\phi$ approaches 1, matching the long-run variance blow-up.
-  - title: Read a tiny Newey–West table
+      using the symmetry of $f$.
+
+      **Integral.** With $a=\pi/2$, $\tan(a/2)=1$, so the hint gives
+      $\frac{2}{1-\phi^2}\arctan\frac{1+\phi}{1-\phi}$. The fraction becomes
+
+      $$\frac{1-\phi^2}{\pi}\cdot\frac{2}{1-\phi^2}\arctan\frac{1+\phi}{1-\phi}=\frac2\pi\arctan\frac{1.6}{0.4}=\frac2\pi\arctan 4\approx\frac{2(1.32582)}{\pi}\approx 0.844042,$$
+
+      which is $0.844$ to three decimal places. Numerical integration agrees.
+
+      **Reading.** White noise ($\phi=0$) gives $\frac2\pi\arctan 1=0.5$, the flat
+      spectrum's even split. Positive $\phi$ moves variance to low frequencies:
+      about $84\%$ here, and $\frac2\pi\arctan 9\approx 0.93$ at $\phi=0.8$. A
+      common slip is to forget the factor 2 from symmetry, giving $0.422$. Dividing
+      by $\sigma_\varepsilon^2$ instead of $\gamma_0$ gives $1.319$, an impossible
+      fraction above 1.
+  - title: Read a tiny Newey-West table
     type: short
     difficulty: 2
     style: applied
@@ -2150,16 +3135,20 @@ postgrad:
       Weights: $2/3$ at lag 1 and $1/3$ at lag 2.
     answer: |
       $\hat\sigma_{LR}^2=4+2\bigl[(2/3)1.2+(1/3)0.3\bigr]=4+2(0.8+0.1)=5.8$. Using only
-      $\hat\gamma_0=4$ would understate the long-run variance.
+      $\hat\gamma_0=4$ would understate the long-run variance by about $31\%$.
     solution: |
-      $L+1=3$, so weights are $1-1/3=2/3$ and $1-2/3=1/3$.
+      $L+1=3$, so the weights are $1-1/3=2/3$ and $1-2/3=1/3$:
 
       $$2\bigl[(2/3)\cdot 1.2+(1/3)\cdot 0.3\bigr]=2(0.8+0.1)=1.8,$$
 
-      hence $\hat\sigma_{LR}^2=4+1.8=5.8>4=\hat\gamma_0$. Positive autocovariance
-      inflates the variance of the mean, so dropping lags understates uncertainty.
+      hence $\hat\sigma_{LR}^2=4+1.8=5.8>4=\hat\gamma_0$.
 
-      Positive lag covariances are exactly why the independent-sample variance understates uncertainty.
+      Ignoring the lags would use $4$ in place of $5.8$, understating the variance
+      of $\bar X$ by $1-4/5.8\approx 31\%$ and the standard error by
+      $1-\sqrt{4/5.8}\approx 17\%$; confidence intervals would be too narrow and
+      tests would over-reject. Without the Bartlett weights the estimate would be
+      $4+2(1.5)=7.0$; the weights shrink the noisier higher lags, trading a little
+      bias for lower variance and a guaranteed non-negative estimate.
   - title: Hilbert-space view of weak stationarity
     type: short
     difficulty: 3
@@ -2171,16 +3160,31 @@ postgrad:
     problem: |
       In $L^2(\Omega)$, weak stationarity means the curve $t\mapsto X_t-\mu$ has
       inner products depending only on time lag. In two sentences, say why that
-      structure makes linear prediction a projection problem.
+      structure makes linear prediction a projection problem, and give the
+      one-step predictor and its error variance for a stationary AR(1).
     hint: |
-      Best predictor = orthogonal projection onto the past subspace.
+      Best linear predictor means orthogonal projection onto the past subspace.
+      For the AR(1), check that the candidate error is orthogonal to the past.
     answer: |
-      The past closed span is a subspace of the Hilbert space $L^2$, and the best
-      linear predictor is the orthogonal projection onto that subspace. Lag-only
-      inner products make the geometry time-invariant, so the same projection
-      machinery applies at every $t$.
+      The closed span of the past is a subspace of the Hilbert space $L^2$, and the
+      best linear predictor is the orthogonal projection onto it; lag-only inner
+      products make the projection coefficients the same at every $t$. For an
+      AR(1) the projection is $\phi X_{t-1}$, with error variance
+      $\sigma_\varepsilon^2$.
     solution: |
-      With $\langle X_t-\mu,X_{t+k}-\mu\rangle=\gamma_k$, shifts are isometries of the
-      second-order structure. Predicting $X_t$ linearly from $\{X_s:s<t\}$ is
-      minimising $\|X_t-Y\|_2$ over the past subspace — exactly orthogonal
-      projection — which is how Wold's innovations are defined.
+      With $\langle X_s-\mu,X_t-\mu\rangle=\gamma_{t-s}$, minimising
+      $\|X_t-Y\|_2$ over $Y$ in $H_{t-1}=\overline{\mathrm{sp}}\{X_s:s<t\}$ is the
+      problem of finding the closest point of a closed subspace, which the
+      projection theorem solves uniquely: $\hat X_t=P_{H_{t-1}}X_t$, characterised by
+      $X_t-\hat X_t\perp H_{t-1}$. The normal equations for the coefficients
+      involve only the $\gamma_k$, which do not depend on $t$, so the same
+      coefficients work at every time; the shift is an isometry of the
+      second-order structure.
+
+      **AR(1).** Try $\hat X_t=\phi X_{t-1}$ (mean zero). The error
+      $X_t-\phi X_{t-1}=\varepsilon_t$ is uncorrelated with every $X_s$, $s<t$,
+      because $X_s$ depends only on shocks up to time $s$. So the orthogonality
+      condition holds, $\phi X_{t-1}$ is the projection, and the prediction error
+      variance is $\sigma_\varepsilon^2=\gamma_0(1-\phi^2)$. These errors are the
+      Wold innovations, and they show why the AR(1)'s Wold coefficients are
+      $\psi_j=\phi^j$.
