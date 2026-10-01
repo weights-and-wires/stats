@@ -31,13 +31,16 @@ type Props = {
 const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview({ chapter, draft, context, as }, ref) {
   // A tailored student reads at their own level, the way the server shapes
   // it: sections they share with the lesson's level stay picked (all of the
-  // core when none is shared), and the chosen problems and pool stay as the
-  // teacher picked them.
+  // core when none is shared), and problems and pool refs picked at the
+  // lesson's level go (back to everything at the student's level when none
+  // is left, though an empty pool stays empty). The running time is the
+  // student's level's.
   const tier = as?.tier && chapter.tiers[as.tier] ? as.tier : draft.tier;
   const view = useMemo(() => {
     if (tier === draft.tier) return draft;
-    return { ...draft, sections: followTier(draft, draft.tier, tier, chapter).sections, tier };
+    return { ...draft, ...followTier(draft, draft.tier, tier, chapter), tier };
   }, [chapter, draft, tier]);
+  const minutes = tier === draft.tier ? draft.duration_minutes : (chapter.tiers[tier]?.minutes ?? chapter.minutes[tier] ?? draft.duration_minutes);
   const parts = tierParts(chapter, tier);
   const body = chapter.tiers[tier];
   const text = useMemo(() => (body ? pickSections(body.body, view.sections) : ""), [body, view.sections]);
@@ -91,10 +94,10 @@ const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview
             {formatDate(draft.scheduled_on)}
           </>
         )}
-        {draft.duration_minutes ? (
+        {minutes ? (
           <>
             <span className="text-ink-4">·</span>
-            {draft.duration_minutes} min
+            {minutes} min
           </>
         ) : null}
       </p>
@@ -181,6 +184,9 @@ const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview
         refs={refs}
         practiceVisible={view.practice_visible}
         practiceMore={view.practice_more}
+        homeworkNote={
+          draft.due_on ? <span className="font-medium text-ink-2">Homework due {formatDate(draft.due_on)}</span> : null
+        }
       />
     </div>
   );

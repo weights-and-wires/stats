@@ -7,7 +7,7 @@ import LecturePlayer from "../../components/LecturePlayer";
 import Markdown from "../../components/Markdown";
 import Problems from "../../components/Problems";
 import { TIER_LABEL } from "../../components/TierSwitch";
-import { Flash, SlidesIcon, slidesUrl } from "../../components/learn/kit";
+import { Flash, SlidesIcon, homeworkDue, homeworkOverdue, lessonDay, slidesUrl } from "../../components/learn/kit";
 import {
   ErrorLine,
   Failure,
@@ -15,7 +15,6 @@ import {
   ProgressBar,
   RequireRole,
   TierTag,
-  formatDate,
   loadChapter,
   plural,
   useLoad,
@@ -194,6 +193,7 @@ function Body({
   const level = TIER_LABEL[lesson.tier].toLowerCase();
   const progress = lesson.progress;
   const done = lesson.done || progress?.state === "completed";
+  const overdue = homeworkOverdue(lesson, done);
 
   async function toggleDone() {
     setBusy(true);
@@ -353,7 +353,13 @@ function Body({
           {lesson.scheduled_on && (
             <>
               <span className="text-ink-4">·</span>
-              {formatDate(lesson.scheduled_on)}
+              {lessonDay(lesson)}
+            </>
+          )}
+          {lesson.due_on && (
+            <>
+              <span className="text-ink-4">·</span>
+              <span className={overdue ? "font-medium text-warn" : ""}>{homeworkDue(lesson, done)}</span>
             </>
           )}
           {lesson.duration_minutes ? (
@@ -499,6 +505,11 @@ function Body({
           practiceMore={lesson.practice_more}
           onCheck={progress ? onCheck : undefined}
           storage={`lesson-${lesson.id}`}
+          homeworkNote={
+            lesson.due_on ? (
+              <span className={overdue ? "font-medium text-warn" : "font-medium text-ink-2"}>{homeworkDue(lesson, done)}</span>
+            ) : null
+          }
           footer={
             progress
               ? (kind, index) => {

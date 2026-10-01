@@ -511,20 +511,24 @@ function ChapterPicker({
 }) {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
-  const shown = useMemo(
-    () =>
-      chapters.filter(
-        (chapter) =>
-          !term ||
-          chapter.title.toLowerCase().includes(term) ||
-          chapter.question.toLowerCase().includes(term) ||
-          chapter.part.toLowerCase().includes(term) ||
-          Object.values(chapter.tiers).some((info) =>
-            info?.sections.some((section) => section.title.toLowerCase().includes(term)),
-          ),
-      ),
-    [chapters, term],
-  );
+  // A title match ranks first, then the chapter's question or part, then a
+  // section title. Chapters keep book order within each rank.
+  const shown = useMemo(() => {
+    if (!term) return chapters;
+    const rank = (chapter: ChapterOverview): number => {
+      if (chapter.title.toLowerCase().includes(term)) return 0;
+      if (chapter.question.toLowerCase().includes(term) || chapter.part.toLowerCase().includes(term)) return 1;
+      const inSections = Object.values(chapter.tiers).some((info) =>
+        info?.sections.some((section) => section.title.toLowerCase().includes(term)),
+      );
+      return inSections ? 2 : -1;
+    };
+    return chapters
+      .map((chapter) => ({ chapter, rank: rank(chapter) }))
+      .filter((entry) => entry.rank >= 0)
+      .sort((a, b) => a.rank - b.rank)
+      .map((entry) => entry.chapter);
+  }, [chapters, term]);
 
   if (chosen) {
     const part = splitPart(chosen.part);

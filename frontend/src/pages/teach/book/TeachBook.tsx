@@ -914,6 +914,9 @@ function ChapterBody({
   );
 }
 
+/** Each level's short name, for the level picker at phone width. */
+const TIER_SHORT: Record<Tier, string> = { school: "S", undergrad: "UG", postgrad: "PG", research: "R" };
+
 function TierPicker({ chapter, tier, onPick }: { chapter: Chapter; tier: Tier; onPick: (tier: Tier) => void }) {
   return (
     <div role="radiogroup" aria-label="Level" className="inline-flex gap-0.5 rounded-lg bg-chrome p-[3px] shadow-[inset_0_0_0_1px_var(--rule)]">
@@ -926,11 +929,13 @@ function TierPicker({ chapter, tier, onPick }: { chapter: Chapter; tier: Tier; o
           disabled={!chapter.tiers[t]}
           onClick={() => onPick(t)}
           title={TIER_LABEL[t]}
+          aria-label={TIER_LABEL[t]}
           className={`flex min-h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium transition-colors disabled:opacity-35 ${
             t === tier ? "bg-raise text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)]" : "text-ink-3 hover:text-ink"
           }`}
         >
           <TierDot tier={t} />
+          <span className="sm:hidden">{TIER_SHORT[t]}</span>
           <span className="hidden sm:inline">{TIER_LABEL[t]}</span>
         </button>
       ))}

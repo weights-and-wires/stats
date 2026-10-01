@@ -418,7 +418,10 @@ export type StudentLesson = {
   chapter_slug: string;
   chapter_title: string;
   tier: Tier;
+  /** The day the lesson is taught. */
   scheduled_on: string | null;
+  /** The day the lesson's homework is due. */
+  due_on: string | null;
   duration_minutes: number | null;
   status: LessonStatus;
   objectives: string;

@@ -327,6 +327,13 @@ function PoolSettings({
   onChange: (patch: Partial<OutlineValue>) => void;
   chosen: number;
 }) {
+  if (chosen === 0) {
+    return (
+      <p className="mt-1 rounded-lg bg-chrome p-2.5 text-[12.5px] leading-snug text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]">
+        No practice problems. Include some from the pool to set how many students see first.
+      </p>
+    );
+  }
   return (
     <div className="mt-1 grid gap-2 rounded-lg bg-chrome p-2.5 shadow-[inset_0_0_0_1px_var(--rule)] sm:grid-cols-2">
       <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
@@ -356,7 +363,7 @@ function PoolSettings({
         Allow Solve more
       </label>
       <p className="text-[11.5px] leading-snug text-ink-4 sm:col-span-2">
-        The percent asks for the first {value.practice_visible}. With Solve more, students can open the rest.
+        The percent asks for the first {Math.min(value.practice_visible, chosen)}. With Solve more, students can open the rest.
       </p>
     </div>
   );

@@ -142,6 +142,60 @@ def test_tailored_tier_changes_the_items(client_for: Callable[..., TestClient]) 
     assert sam.get(f"/api/lessons/{lid}/progress").status_code == 403
 
 
+def test_another_tier_drops_the_lesson_tiers_refs(client_for: Callable[..., TestClient]) -> None:
+    tara, sam, kim, cls = setup(client_for)
+    lesson = tara.post(
+        "/api/lessons",
+        json={
+            "chapter_slug": CHAPTER,
+            "class_id": cls["id"],
+            "tier": "undergrad",
+            "problems": ["undergrad:classwork:0", "undergrad:homework:1"],
+            "practice": ["undergrad:practice:0", "undergrad:practice:1"],
+            "duration_minutes": 50,
+        },
+    ).json()
+    lid = lesson["id"]
+    school_problems = curriculum.problem_refs(chapter(), "school")
+    school_pool = curriculum.practice_refs(chapter(), "school")
+
+    # One student through tailoring, the other through their default for the class.
+    tara.put(f"/api/lessons/{lid}/tailoring/{me(sam)}", json={"tier": "school"})
+    tara.patch(f"/api/classes/{cls['id']}/students/{me(kim)}", json={"tier": "school"})
+    for student in (sam, kim):
+        got = student.get(f"/api/lessons/{lid}").json()
+        assert got["tier"] == "school"
+        assert got["problems"] is None and got["progress"]["problems_total"] == len(school_problems)
+        assert got["practice"] == school_pool
+        assert got["duration_minutes"] == curriculum.tier_minutes(chapter(), "school")
+        assert not any(ref.startswith("undergrad:") for ref in got["practice"])
+        assert student.put(
+            f"/api/lessons/{lid}/items", json={"kind": "problem", "item": "undergrad:classwork:0", "status": "solved"}
+        ).status_code == 422
+        assert mark(student, lid, "problem", school_problems[0], "solved")["problems"] == {school_problems[0]: "solved"}
+
+    # Refs from any other tier stay, and an empty pool stays empty.
+    tara.patch(f"/api/lessons/{lid}", json={"problems": ["undergrad:classwork:0", "postgrad:homework:0"], "practice": []})
+    got = sam.get(f"/api/lessons/{lid}").json()
+    assert got["problems"] == ["postgrad:homework:0"] and got["practice"] == []
+
+    # A tailored extra joins the defaults left once the lesson's refs go.
+    tara.patch(f"/api/lessons/{lid}", json={"problems": ["undergrad:classwork:0"], "practice": ["undergrad:practice:0"]})
+    tara.put(
+        f"/api/lessons/{lid}/tailoring/{me(sam)}",
+        json={"tier": "school", "extra_problems": ["postgrad:homework:0", "postgrad:practice:0"]},
+    )
+    got = sam.get(f"/api/lessons/{lid}").json()
+    assert got["problems"] == [*school_problems, "postgrad:homework:0"]
+    assert got["practice"] == [*school_pool, "postgrad:practice:0"]
+
+    # A student at the lesson's tier still gets the lesson as written.
+    tara.patch(f"/api/classes/{cls['id']}/students/{me(kim)}", json={"tier": "undergrad"})
+    got = kim.get(f"/api/lessons/{lid}").json()
+    assert got["problems"] == ["undergrad:classwork:0"] and got["practice"] == ["undergrad:practice:0"]
+    assert got["duration_minutes"] == 50
+
+
 def test_slides_seen_keeps_the_furthest(client_for: Callable[..., TestClient]) -> None:
     tara, sam, _, cls = setup(client_for)
     lesson = tara.post("/api/lessons", json={"chapter_slug": CHAPTER, "class_id": cls["id"]}).json()

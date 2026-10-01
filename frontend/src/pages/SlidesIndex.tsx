@@ -65,7 +65,9 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
         <header>
           <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-[-0.015em] text-ink">Lectures</h1>
           <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-ink-3">
-            Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels.
+            {listing.data && listing.data.lectures.length >= chapters.length * LECTURE_TIERS.length
+              ? "Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels."
+              : "Lectures are narrated, with captions, at the school, undergraduate, and postgraduate levels. Not every chapter has one yet."}{" "}
             Watch one beside the text, or present its slides to a class.
           </p>
         </header>

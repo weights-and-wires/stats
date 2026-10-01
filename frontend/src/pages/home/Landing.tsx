@@ -38,6 +38,10 @@ export default function Landing({
   const start = next ? `/book/${next.slug}` : "/book";
   const featured = useMemo(() => pickFeatured(lectures.data?.lectures ?? []), [lectures.data]);
   const lectureCount = lectures.data?.lectures.length ?? 0;
+  // The copy claims a lecture for every chapter only once every chapter has
+  // one at the school, undergraduate, and postgraduate levels.
+  const lectureChapters = new Set(lectures.data?.lectures.map((lecture) => lecture.slug)).size;
+  const everyLecture = chapters.length > 0 && lectureCount >= chapters.length * 3;
   // One chapter at every level, to show what "four times over" means.
   const sample = chapters.find((chapter) => TIERS.every((value) => chapter.minutes[value])) ?? chapters[0];
 
@@ -64,7 +68,8 @@ export default function Landing({
             </p>
             <p className="mt-3 max-w-[36rem] text-[14.5px] leading-relaxed text-ink-3">
               Read one level straight through for a whole book at that level, or stay on one chapter and climb. Every
-              chapter has worked problems, a practice pool that checks your answers, and a narrated lecture.
+              chapter has worked problems{everyLecture ? ", a practice pool that checks your answers, and a narrated lecture" : " and a practice pool that checks your answers"}.
+              {!everyLecture && lectureChapters > 0 && ` Narrated lectures are ready for ${lectureChapters} of ${chapters.length} chapters.`}
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link to={start} className="btn btn-primary min-h-11! px-5! text-[14.5px]!">
@@ -199,8 +204,12 @@ export default function Landing({
               </Link>
             }
           >
-            Every chapter has a lecture at the school, undergraduate, and postgraduate levels, with captions. Watch one
-            beside the text, or present its slides to a class.
+            {everyLecture
+              ? "Every chapter has a lecture at the school, undergraduate, and postgraduate levels, with captions."
+              : `Each lecture is narrated at the school, undergraduate, or postgraduate level, with captions.${
+                  lectureCount > 0 ? ` ${lectureCount} of ${chapters.length * 3} are ready.` : ""
+                }`}{" "}
+            Watch one beside the text, or present its slides to a class.
           </SectionHead>
           {featured.length > 0 ? (
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,9 +1,19 @@
 import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import { Flash, JoinBox, LessonRow, SlidesIcon, groupLessons, slidesUrl } from "../../components/learn/kit";
+import {
+  Flash,
+  JoinBox,
+  LessonRow,
+  SlidesIcon,
+  groupLessons,
+  homeworkDue,
+  homeworkOverdue,
+  lessonDay,
+  slidesUrl,
+} from "../../components/learn/kit";
 import { TIER_LABEL, TierDot } from "../../components/TierSwitch";
-import { ProgressBar, TierTag, formatDate, plural } from "../../components/teach/kit";
+import { ProgressBar, TierTag, plural } from "../../components/teach/kit";
 import type { DueItem, Part, StudentDashboard as Data, StudentLesson, Tier } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import type { ReadMap } from "../../lib/progress";
@@ -189,7 +199,13 @@ function ContinueCard({ lesson }: { lesson: StudentLesson }) {
         {lesson.scheduled_on && (
           <>
             <span className="text-ink-4">·</span>
-            <span>Due {formatDate(lesson.scheduled_on)}</span>
+            <span>{lessonDay(lesson)}</span>
+          </>
+        )}
+        {lesson.due_on && (
+          <>
+            <span className="text-ink-4">·</span>
+            <span className={homeworkOverdue(lesson, lesson.done) ? "text-warn" : ""}>{homeworkDue(lesson, lesson.done)}</span>
           </>
         )}
       </p>

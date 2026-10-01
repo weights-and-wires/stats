@@ -34,11 +34,42 @@ export function groupLessons(lessons: StudentLesson[]) {
   };
 }
 
-/** One lesson in a list: what it is, who set it, when it's due, how far the student has got. */
+/** The day a lesson is taught: "Class on" for a class lesson, "Lesson on" for one shared with a link. */
+export function lessonDay(lesson: StudentLesson): string {
+  if (!lesson.scheduled_on) return "";
+  return `${lesson.class_id === null ? "Lesson" : "Class"} on ${formatDate(lesson.scheduled_on)}`;
+}
+
+/** Whether the lesson's homework due date has passed with the lesson unfinished. */
+export function homeworkOverdue(lesson: StudentLesson, done: boolean): boolean {
+  return !done && !!lesson.due_on && lesson.due_on < today();
+}
+
+/** "Homework due Fri 9 Oct", or "Homework was due" once the date has passed. */
+export function homeworkDue(lesson: StudentLesson, done: boolean): string {
+  if (!lesson.due_on) return "";
+  return `${homeworkOverdue(lesson, done) ? "Homework was due" : "Homework due"} ${formatDate(lesson.due_on)}`;
+}
+
+/**
+ * A lesson's dates for a meta line: the day it's taught, then its homework
+ * due date, in the warning colour once that has passed.
+ */
+export function LessonDates({ lesson, done }: { lesson: StudentLesson; done: boolean }) {
+  return (
+    <>
+      {lesson.scheduled_on && <span>{lessonDay(lesson)}</span>}
+      {lesson.due_on && (
+        <span className={homeworkOverdue(lesson, done) ? "font-medium text-warn" : ""}>{homeworkDue(lesson, done)}</span>
+      )}
+    </>
+  );
+}
+
+/** One lesson in a list: what it is, who set it, when it's taught and due, how far the student has got. */
 export function LessonRow({ lesson, showTeacher = true }: { lesson: StudentLesson; showTeacher?: boolean }) {
   const progress = lesson.progress;
   const completed = lesson.done || progress?.state === "completed";
-  const overdue = !completed && !!lesson.scheduled_on && lesson.scheduled_on < today();
   const who = [showTeacher ? lesson.teacher_name : "", lesson.class_name ?? ""].filter(Boolean).join(" · ");
 
   return (
@@ -54,11 +85,7 @@ export function LessonRow({ lesson, showTeacher = true }: { lesson: StudentLesso
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-ink-3">
             <TierTag tier={lesson.tier} />
             {lesson.title !== lesson.chapter_title && <span>{lesson.chapter_title}</span>}
-            {lesson.scheduled_on && (
-              <span className={overdue ? "font-medium text-warn" : ""}>
-                {overdue ? "Was due" : "Due"} {formatDate(lesson.scheduled_on)}
-              </span>
-            )}
+            <LessonDates lesson={lesson} done={completed} />
             {who && <span>{who}</span>}
           </p>
         </div>

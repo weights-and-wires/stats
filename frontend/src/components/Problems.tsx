@@ -121,6 +121,8 @@ type Props = {
   onCheck?: (ref: ProblemRef, correct: boolean) => void;
   /** Keeps checked answers in local storage under this scope, such as the chapter's slug. */
   storage?: string;
+  /** A line at the top of the homework, such as when it's due. */
+  homeworkNote?: ReactNode;
 };
 
 /**
@@ -146,6 +148,7 @@ export default function Problems({
   practiceMore = true,
   onCheck,
   storage,
+  homeworkNote,
 }: Props) {
   const refOf = (kind: ProblemKind, index: number): ProblemRef | null =>
     refs?.[kind]?.[index] ?? (tier ? `${tier}:${kind}:${index}` : null);
@@ -169,6 +172,7 @@ export default function Problems({
         problems={problems.homework}
         parts={["hint", "answer", "solution"]}
         footer={footer}
+        note={homeworkNote}
         {...common}
       />
       {problems.practice && problems.practice.length > 0 && (
@@ -216,11 +220,13 @@ function ProblemSet({
   onCheck,
   storage,
   footer,
-}: Common & { kind: ProblemKind; title: string; lead: string; problems: Problem[]; parts: Part[] }) {
+  note,
+}: Common & { kind: ProblemKind; title: string; lead: string; problems: Problem[]; parts: Part[]; note?: ReactNode }) {
   if (problems.length === 0) return null;
   return (
     <section id={kind} className="mt-14 scroll-mt-16 border-t border-rule pt-8" aria-labelledby={`${kind}-title`}>
       <SetHeading id={kind} title={title} count={plural(problems.length, "problem")} />
+      {note && <p className="mb-1 text-[14px]">{note}</p>}
       <p className="mb-5 text-[14px] text-ink-3">{lead}</p>
       <ol className="space-y-4">
         {problems.map((problem, index) => {

@@ -119,6 +119,14 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
     setPlaying(false);
   }, [index]);
 
+  // An edited hash, or another link to this lesson in the same tab, moves to
+  // that slide. Writing the hash above doesn't fire this event.
+  useEffect(() => {
+    const follow = () => setIndex(startIndex(items.length));
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [items.length]);
+
   const toggleTimer = useCallback(() => {
     setTimer((t) =>
       t.running ? { running: false, elapsed: timerMs(t, Date.now()), since: null } : { running: true, elapsed: t.elapsed, since: Date.now() },
@@ -321,7 +329,10 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
         </button>
         <p className="ml-1 min-w-0 flex-1 truncate text-[13px] font-medium text-ink-2">
           {lesson.title}
-          <span className="hidden font-normal text-ink-3 md:inline"> · {item ? item.title : ""}</span>
+          <span className="hidden font-normal text-ink-3 md:inline">
+            {" · "}
+            {item?.kind === "title" ? (chapter.title !== lesson.title ? chapter.title : KIND_LABEL.title) : (item?.title ?? "")}
+          </span>
         </p>
         <Timer timer={timer} minutes={lesson.duration_minutes} onToggle={toggleTimer} onReset={resetTimer} />
         <HeaderButton onClick={() => setGrid(true)} title="Overview of every item (G)" label="Overview" />

@@ -102,6 +102,17 @@ def _practice_settings(lesson: Mapping[str, Any]) -> tuple[list[str] | None, int
     )
 
 
+def follow_tier(refs: list[str] | None, old_tier: str) -> list[str] | None:
+    """`refs` without the ones from `old_tier`, or null when none are left.
+
+    Null and an empty list come back unchanged.
+    """
+    if not refs:
+        return refs
+    kept = [ref for ref in refs if not ref.startswith(f"{old_tier}:")]
+    return kept or None
+
+
 def student_view(
     chapter: Mapping[str, Any] | None,
     lesson: Mapping[str, Any],
@@ -119,10 +130,18 @@ def student_view(
         known = set(all_section_ids(chapter, tier))
         sections = [s for s in sections if s in known] or None
 
-    # Extra problems turn "every problem the tier has" into a list. An extra
-    # practice ref joins the pool rather than the set problems.
+    # Problem refs name their tier, so at another tier the refs picked at the
+    # lesson's tier go, as when a teacher changes the lesson's tier. A list
+    # that loses every ref means everything at the student's tier, but an
+    # empty list stays empty. Refs from any other tier stay.
     problems = db.loads(lesson["problems"])
     practice, visible, more = _practice_settings(lesson)
+    if tier != lesson["tier"]:
+        problems = follow_tier(problems, lesson["tier"])
+        practice = follow_tier(practice, lesson["tier"])
+
+    # Extra problems turn "every problem the tier has" into a list. An extra
+    # practice ref joins the pool rather than the set problems.
     extra = db.loads(extra_problems, [])
     extra_core = [ref for ref in extra if curriculum.ref_kind(ref) != "practice"]
     extra_pool = [ref for ref in extra if curriculum.ref_kind(ref) == "practice"]

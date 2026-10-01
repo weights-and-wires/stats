@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 
-import { JoinBox } from "../../components/learn/kit";
-import { Failure, Loading, ProgressBar, TierTag, formatDate, plural, today } from "../../components/teach/kit";
+import { JoinBox, LessonDates } from "../../components/learn/kit";
+import { Failure, Loading, ProgressBar, TierTag, plural } from "../../components/teach/kit";
 import type { CourseGroup, StudentLesson } from "../../lib/api";
 import { signInPath, useAuth } from "../../lib/auth";
 import { courseLessons, isDone, useCourse } from "./useCourse";
@@ -150,7 +150,6 @@ export function contentsLine(lesson: StudentLesson): string {
 function Row({ lesson, number }: { lesson: StudentLesson; number: number }) {
   const done = isDone(lesson);
   const progress = lesson.progress;
-  const overdue = !done && !!lesson.scheduled_on && lesson.scheduled_on < today();
   return (
     <li className="border-b border-rule">
       <Link
@@ -169,11 +168,7 @@ function Row({ lesson, number }: { lesson: StudentLesson; number: number }) {
           <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
             <TierTag tier={lesson.tier} />
             <span>{contentsLine(lesson)}</span>
-            {lesson.scheduled_on && (
-              <span className={overdue ? "font-medium text-warn" : ""}>
-                {overdue ? "Was due" : "Due"} {formatDate(lesson.scheduled_on)}
-              </span>
-            )}
+            <LessonDates lesson={lesson} done={done} />
             {progress?.needs_help && <span className="font-medium text-bad">Help asked</span>}
           </span>
           <ProgressBar

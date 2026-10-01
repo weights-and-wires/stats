@@ -411,6 +411,17 @@ def student_lessons(
     return [_student_lesson_out(row, chapters.get(row["chapter_slug"]), records, user_id) for row in rows]
 
 
+def _student_minutes(row: sqlite3.Row, chapter: dict[str, Any] | None, tier: str) -> int | None:
+    """How long the lesson runs for a student, who may read it at another tier.
+
+    The lesson's duration fits its own tier. At another tier, the student
+    gets that tier's running time, or the lesson's when the tier gives none.
+    """
+    if chapter is None or tier == row["tier"]:
+        return row["duration_minutes"]
+    return curriculum.tier_minutes(chapter, tier) or row["duration_minutes"]
+
+
 def _student_lesson_out(
     row: sqlite3.Row, chapter: dict[str, Any] | None, records: progress.Records, user_id: int
 ) -> dict[str, Any]:
@@ -430,7 +441,7 @@ def _student_lesson_out(
         "tier": view.tier,
         "scheduled_on": row["scheduled_on"],
         "due_on": row["due_on"],
-        "duration_minutes": row["duration_minutes"],
+        "duration_minutes": _student_minutes(row, chapter, view.tier),
         "status": row["status"],
         "objectives": row["objectives"],
         "student_notes": row["student_notes"],

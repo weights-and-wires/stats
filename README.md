@@ -146,6 +146,13 @@ The lectures have the following read-only routes:
 `GET /api/chapters/SLUG` also carries the chapter's lectures by tier, and
 each tier's `deep` part and practice pool.
 
+The lecture videos, captions, posters, and slide images are served from an R2
+bucket whose CORS rule allows only `http://localhost:5173`,
+`http://127.0.0.1:5173`, `http://localhost:8000`, and
+`https://stats.dotslasha.me`. On any other origin, such as a dev server on
+another port, the lectures don't load and the page reports that the video
+didn't load.
+
 ## Write a chapter
 
 [docs/CONTENT_CONTRACT.md](docs/CONTENT_CONTRACT.md) is the binding
