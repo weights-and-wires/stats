@@ -9,6 +9,10 @@ Audio is cached by a hash of the model, voice, speed, and spoken text, under
 `lectures/.cache/tts/`. Re-rendering a scene whose narration has not changed
 never runs the synthesiser.
 
+When `lectures/.cache/remote-tts.json` exists, or `KOKORO_REMOTE_URL` is set,
+synthesis goes to that HTTP server (OpenAI-compatible `/v1/audio/speech`)
+instead of loading local Kokoro. Cache keys and voice settings stay the same.
+
 The caption text and the spoken text can differ. Captions keep symbols such
 as `σ²` and `x̄`; the voice reads them through `PRONUNCIATIONS` below, or
 through the `say=` override on `Lecture.narrate`.
@@ -16,9 +20,14 @@ through the `say=` override on `Lecture.narrate`.
 
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
+import io
+import json
 import os
 import re
+import urllib.error
+import urllib.request
 import wave
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +50,9 @@ CUE_MAX_CHARS = 84
 
 REPO = Path(__file__).resolve().parents[2]
 CACHE_DIR = Path(os.environ.get("LECTURE_TTS_CACHE", REPO / "lectures" / ".cache" / "tts"))
+REMOTE_CONFIG_PATH = Path(
+    os.environ.get("KOKORO_REMOTE_CONFIG", REPO / "lectures" / ".cache" / "remote-tts.json")
+)
 
 # Spoken forms. Applied in order to the text sent to the synthesiser only;
 # captions keep the original. Patterns are regular expressions.
@@ -159,6 +171,44 @@ class Speech:
     cues: list[Cue] = field(default_factory=list)  # caption-sized pieces
 
 
+def _remote_config() -> dict | None:
+    """Returns the remote Kokoro config when opted in, else None.
+
+    Opt-in: `KOKORO_REMOTE_URL`, or a JSON file at `KOKORO_REMOTE_CONFIG`
+    (default `lectures/.cache/remote-tts.json`). Absent both, behaviour is
+    unchanged and local Kokoro is used on a cache miss.
+    """
+    url = os.environ.get("KOKORO_REMOTE_URL", "").strip()
+    if url:
+        return {
+            "base_url": url.rstrip("/"),
+            "synthesize_path": os.environ.get("KOKORO_REMOTE_PATH", "/v1/audio/speech"),
+            "token": os.environ.get("KOKORO_REMOTE_TOKEN", ""),
+            "auth": os.environ.get("KOKORO_REMOTE_AUTH", "Bearer"),
+            "voice": os.environ.get("KOKORO_REMOTE_VOICE", VOICE),
+            "speed": float(os.environ.get("KOKORO_REMOTE_SPEED", str(SPEED))),
+            "lang": os.environ.get("KOKORO_REMOTE_LANG", LANG),
+            "model": os.environ.get("KOKORO_REMOTE_MODEL", MODEL_ID),
+            "workers": int(os.environ.get("KOKORO_REMOTE_WORKERS", "6")),
+            "sample_rate": int(os.environ.get("KOKORO_REMOTE_SAMPLE_RATE", str(SAMPLE_RATE))),
+        }
+    if REMOTE_CONFIG_PATH.is_file():
+        cfg = json.loads(REMOTE_CONFIG_PATH.read_text(encoding="utf-8"))
+        return {
+            "base_url": str(cfg["base_url"]).rstrip("/"),
+            "synthesize_path": cfg.get("synthesize_path", "/v1/audio/speech"),
+            "token": cfg.get("token", ""),
+            "auth": cfg.get("auth", "Bearer"),
+            "voice": cfg.get("voice", VOICE),
+            "speed": float(cfg.get("speed", SPEED)),
+            "lang": cfg.get("lang", LANG),
+            "model": cfg.get("model", MODEL_ID),
+            "workers": int(cfg.get("workers", 6)),
+            "sample_rate": int(cfg.get("sample_rate", SAMPLE_RATE)),
+        }
+    return None
+
+
 class Voice:
     """Synthesises and caches narration."""
 
@@ -166,12 +216,20 @@ class Voice:
         self.cache_dir = Path(cache_dir) / f"{MODEL_ID}-{VOICE}-{SPEED}"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._engine = None
+        self._remote = _remote_config()
         self.synthesised = 0  # sentences synthesised in this process
         self.cached = 0  # sentences served from the cache
 
+    @property
+    def remote(self) -> bool:
+        """True when synthesis is routed to the remote Kokoro server."""
+        return self._remote is not None
+
     # The engine loads on the first cache miss, so a fully cached render
-    # never touches the model.
+    # never touches the model. Never called when remote TTS is configured.
     def _kokoro(self):
+        if self._remote is not None:
+            raise RuntimeError("Local Kokoro must not load when remote TTS is configured.")
         if self._engine is None:
             try:
                 from kokoro_onnx import Kokoro
@@ -190,18 +248,98 @@ class Voice:
         blob = f"{MODEL_ID}|{VOICE}|{SPEED}|{LANG}|{spoken_text}".encode()
         return hashlib.sha256(blob).hexdigest()[:24]
 
-    def _sentence_audio(self, spoken_text: str) -> np.ndarray:
-        path = self.cache_dir / f"{self._key(spoken_text)}.wav"
-        if path.exists():
-            self.cached += 1
-            return _read_wav(path)
+    def _cache_path(self, spoken_text: str) -> Path:
+        return self.cache_dir / f"{self._key(spoken_text)}.wav"
+
+    def _synthesize_remote(self, spoken_text: str) -> np.ndarray:
+        cfg = self._remote
+        assert cfg is not None
+        url = f"{cfg['base_url']}{cfg['synthesize_path']}"
+        body = json.dumps(
+            {
+                "model": cfg["model"],
+                "input": spoken_text,
+                "voice": cfg["voice"],
+                "speed": cfg["speed"],
+                "response_format": "wav",
+                "lang": cfg["lang"],
+            }
+        ).encode()
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": "stats-lectures-tts/1",
+        }
+        token = cfg.get("token") or ""
+        if token:
+            headers["Authorization"] = f"{cfg.get('auth', 'Bearer')} {token}"
+        req = urllib.request.Request(url, data=body, method="POST", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = resp.read()
+        except urllib.error.HTTPError as err:
+            detail = err.read()[:300].decode("utf-8", errors="replace")
+            raise RuntimeError(
+                f"Remote Kokoro HTTP {err.code} for {len(spoken_text)} chars: {detail}"
+            ) from err
+        except urllib.error.URLError as err:
+            raise RuntimeError(f"Remote Kokoro unreachable at {cfg['base_url']}: {err}") from err
+        with wave.open(io.BytesIO(data), "rb") as w:
+            if w.getnchannels() != 1 or w.getsampwidth() != 2:
+                raise RuntimeError(
+                    f"Remote Kokoro returned unexpected WAV layout "
+                    f"(channels={w.getnchannels()}, width={w.getsampwidth()})."
+                )
+            rate = w.getframerate()
+            if rate != SAMPLE_RATE:
+                raise RuntimeError(
+                    f"Remote Kokoro returned {rate} Hz audio; the kit expects {SAMPLE_RATE} Hz."
+                )
+            pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).copy()
+        if pcm.size < SAMPLE_RATE // 20:  # under ~50 ms is almost certainly broken
+            raise RuntimeError("Remote Kokoro returned near-empty audio.")
+        return pcm
+
+    def _synthesize_local(self, spoken_text: str) -> np.ndarray:
         samples, rate = self._kokoro().create(spoken_text, voice=VOICE, speed=SPEED, lang=LANG)
         if rate != SAMPLE_RATE:
             raise RuntimeError(f"Kokoro returned {rate} Hz audio; the kit expects {SAMPLE_RATE} Hz.")
-        pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype(np.int16)
-        _write_wav(path, pcm)
-        self.synthesised += 1
-        return pcm
+        return (np.clip(samples, -1.0, 1.0) * 32767).astype(np.int16)
+
+    def _fill_cache(self, spoken_texts: list[str]) -> None:
+        """Synthesises cache misses. Remotely, distinct misses run concurrently."""
+        misses: list[str] = []
+        seen: set[str] = set()
+        for text in spoken_texts:
+            if text in seen:
+                continue
+            seen.add(text)
+            if not self._cache_path(text).exists():
+                misses.append(text)
+        if not misses:
+            return
+        if self._remote is None:
+            for text in misses:
+                pcm = self._synthesize_local(text)
+                _write_wav(self._cache_path(text), pcm)
+                self.synthesised += 1
+            return
+        workers = max(1, min(8, int(self._remote.get("workers", 6))))
+
+        def one(text: str) -> tuple[str, np.ndarray]:
+            return text, self._synthesize_remote(text)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            for text, pcm in pool.map(one, misses):
+                _write_wav(self._cache_path(text), pcm)
+                self.synthesised += 1
+
+    def _sentence_audio(self, spoken_text: str) -> np.ndarray:
+        path = self._cache_path(spoken_text)
+        if path.exists():
+            self.cached += 1
+            return _read_wav(path)
+        self._fill_cache([spoken_text])
+        return _read_wav(path)
 
     def speak(self, text: str, say: str | None = None) -> Speech:
         """Synthesises a narration block and returns its audio and timings.
@@ -224,6 +362,8 @@ class Voice:
                     f"`say` has {len(voiced)} sentences but the text has {len(captions)}; "
                     "give them the same number of sentences."
                 )
+        existed = {t: self._cache_path(t).exists() for t in set(voiced)}
+        self._fill_cache(voiced)
         gap = np.zeros(int(SENTENCE_GAP * SAMPLE_RATE), dtype=np.int16)
         pieces: list[np.ndarray] = []
         sentences: list[Cue] = []
@@ -233,7 +373,12 @@ class Voice:
             if i:
                 pieces.append(gap)
                 cursor += len(gap)
-            pcm = self._sentence_audio(voice_text)
+            pcm = _read_wav(self._cache_path(voice_text))
+            if existed[voice_text]:
+                self.cached += 1
+            else:
+                # First use of a fresh synthesis; further duplicates count as cache hits.
+                existed[voice_text] = True
             start = cursor / SAMPLE_RATE
             end = (cursor + len(pcm)) / SAMPLE_RATE
             sentences.append(Cue(start, end, caption))

@@ -284,6 +284,12 @@ def build_target(target: Target, opts: argparse.Namespace, tag: str) -> dict:
         }
         if opts.only:
             env["LECTURE_ONLY"] = opts.only
+        # Forward remote-TTS opt-in into the container. The JSON config under
+        # lectures/.cache/ is already visible via the repo mount; these env
+        # vars cover the KOKORO_REMOTE_URL form of the same hook.
+        for key, val in os.environ.items():
+            if key.startswith("KOKORO_REMOTE") or key == "LECTURE_TTS_CACHE":
+                env[key] = val
         args = ["manim", "render", *manim_args, "--disable_caching", "--media_dir", in_container(work / "media")]
         if opts.frames:
             args.append("--dry_run")
