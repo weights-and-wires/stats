@@ -30,7 +30,7 @@ unzip -j -o mono.zip 'fonts/ttf/JetBrainsMono-Regular.ttf' 'fonts/ttf/JetBrainsM
   'fonts/ttf/JetBrainsMono-Bold.ttf' -d "$dest"
 fc-cache -f
 
-python3 -m venv /workspace/venv
+python3 -m venv /workspace/venv || { python3 -m pip install virtualenv && python3 -m virtualenv /workspace/venv; }
 /workspace/venv/bin/pip install --upgrade pip
 /workspace/venv/bin/pip install manim==0.21.0 kokoro-onnx==0.4.7 onnxruntime==1.30.0 boto3
 
