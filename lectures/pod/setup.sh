@@ -4,13 +4,15 @@
 # LECTURE_NATIVE=1. Safe to re-run; finished steps are skipped.
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
-STAMP=/workspace/.setup-done
+# The stamp lives on the container disk, which a pod reset wipes along with
+# the apt packages; the venv and the model files on /workspace are reused.
+STAMP=/root/.setup-done-2
 [ -f "$STAMP" ] && exit 0
 
 apt-get update
 apt-get install -y --no-install-recommends git openssh-client curl unzip fontconfig ffmpeg webp \
   build-essential pkg-config libcairo2-dev libpango1.0-dev python3-dev python3-venv \
-  texlive texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures dvisvgm
+  rsync texlive texlive-xetex texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures dvisvgm
 
 dest=/usr/share/fonts/truetype/stats; mkdir -p "$dest"; cd /tmp
 curl -fsSL -o inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
@@ -30,7 +32,7 @@ unzip -j -o mono.zip 'fonts/ttf/JetBrainsMono-Regular.ttf' 'fonts/ttf/JetBrainsM
   'fonts/ttf/JetBrainsMono-Bold.ttf' -d "$dest"
 fc-cache -f
 
-python3 -m venv /workspace/venv || { python3 -m pip install virtualenv && python3 -m virtualenv /workspace/venv; }
+[ -x /workspace/venv/bin/python ] || python3 -m venv /workspace/venv || { python3 -m pip install virtualenv && python3 -m virtualenv /workspace/venv; }
 /workspace/venv/bin/pip install --upgrade pip
 /workspace/venv/bin/pip install manim==0.21.0 kokoro-onnx==0.4.7 onnxruntime==1.30.0 boto3
 

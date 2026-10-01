@@ -15,6 +15,6 @@ grep -h -A30 "BuildError\|Traceback\|failed" /workspace/render.log | tail -300 >
 tail -100 /workspace/setup.log > setup-tail.log 2>/dev/null || true
 tail -100 /workspace/deploy.log > deploy-tail.log 2>/dev/null || true
 tail -50 /workspace/sync.log > sync-tail.log 2>/dev/null || true
-for f in $(find $REPO/lectures/.build -name build.log -newer /workspace/.setup-done 2>/dev/null); do
+for f in $(find $REPO/lectures/.build -name build.log 2>/dev/null); do
   n=$(echo "$f" | sed "s|$REPO/lectures/.build/||; s|/|_|g"); mkdir -p logs; tail -80 "$f" > "logs/$n"
 done
