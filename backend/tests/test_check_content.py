@@ -242,3 +242,44 @@ def test_deep_length_and_stray_files(tmp_path: Path) -> None:
     long = deep_file(["A proof", "B proof", "C proof", "D proof", "E proof", "F proof", "Further reading"])
     assert any("over the 2200 target" in w for w in run_deep(tmp_path, {"school.md": long}).warnings)
 
+
+
+def test_choice_letters_must_match_correct(tmp_path: Path) -> None:
+    def run(item: dict) -> "check.Report":
+        tier = full_tier()
+        tier["practice"][0] = item
+        return run_problems(tmp_path, {"undergrad": tier, "postgrad": full_tier()})
+
+    # Choices reordered after the text was written: the answer names the old keys.
+    report = run(v2("msq", correct=["A", "D"], answer="A and B.\n"))
+    assert any("the answer opens with A, B, but correct is A, D" in e for e in report.errors)
+    report = run(v2("mcq", correct=["C"], answer="B. The variance is 8.25."))
+    assert any("the answer opens with B, but correct is C" in e for e in report.errors)
+
+    # The solution's verdicts are heuristics, so they only warn.
+    stale = v2("mcq", correct=["A"], answer="A. It holds.", solution=SOLUTION + "\n\n**B is true.** It holds.")
+    report = run(stale)
+    assert report.errors == []
+    assert any("the solution calls B true" in w for w in report.warnings)
+    report = run(v2("mcq", correct=["D"], answer="D.", solution=SOLUTION + "\n\nThat makes C true."))
+    assert any("the solution calls C true" in w for w in report.warnings)
+    distractors = "**The distractors.** A is the independent case. B counts too many terms."
+    report = run(v2("mcq", correct=["A"], answer="A.", solution=SOLUTION + "\n\n" + distractors))
+    assert any("the solution calls A false" in w for w in report.warnings)
+
+    # Consistent text, an answer that opens with an article, and a question
+    # that asks for the false statement all pass quietly.
+    good = v2(
+        "msq",
+        correct=["B", "C"],
+        answer="B and C.",
+        solution=SOLUTION + "\n\n**B is true.** Yes.\n\n**A is false.** No.\n\n**D.** It fails. False.",
+    )
+    for item in (
+        good,
+        v2("mcq", correct=["B"], answer="A statistic uses only the data."),
+        v2("mcq", correct=["D"], problem="Which statement is false?", answer="D is false: it fails.",
+           solution=SOLUTION + "\n\n**A is true.** Yes.\n\n**D is false.** No."),
+    ):
+        report = run(item)
+        assert not any("correct is" in m for m in report.errors + report.warnings), report.warnings

@@ -14,7 +14,8 @@ runs from each chapter to the next. It exits non-zero when anything fails.
 A chapter may also carry `problems.yaml`, the classwork, homework, and
 practice pool for the school, undergraduate, and postgraduate tiers. When it
 is there, the script checks the counts, the fields each problem type needs,
-and the same banned words and mathematics over every text field.
+the letters the text names against each choice problem's `correct`, and the
+same banned words and mathematics over every text field.
 
 A chapter may also carry `deep/<tier>.md`, the "Going deeper" sections for
 the web book. The script checks their front matter, their sections, their
@@ -545,6 +546,119 @@ def check_choice_keys(report: Report, where: str, sets: dict) -> None:
         )
 
 
+# The letters an answer opens with: "B.", "A and D.", "B, C, and D.",
+# "Choice C:", "B is false: ...", or "A, the Gumbel cdf."
+_LEADING_LETTERS = re.compile(
+    r"^\s*(?:\*\*)?(?:(?:Choices?|Statements?|Options?)\s+)?"
+    r"(?P<letters>[A-D](?:(?:\s*,\s*(?:and\s+)?|\s+and\s+)[A-D])*)(?:\*\*)?"
+    r"(?=[.;:)]|\s*$|\s+only\b|,\s+(?![A-D]\b)|\s+(?:is|are)\s+(?:true|false|correct|the\s+answer)\b)"
+)
+# A question that asks for the false statement, so its key is a false choice.
+_ASKS_FOR_FALSE = re.compile(
+    r"\b(?:[Ww]hich|[Ww]hat)\b[^.?]*?\b(?:is|are)\s+"
+    r"(?:false|incorrect|not\s+(?:true|correct|valid|necessarily\s+true))\b"
+    r"|\bNOT\b|\bEXCEPT\b"
+)
+_LETTER_LIST = r"(?:[A-D](?:\s*,\s*|\s*,?\s*and\s+))*[A-D]"
+_VERDICT_LABEL = re.compile(rf"\*\*({_LETTER_LIST})\s+(?:is|are)\s+(true|false|correct|wrong)\b")
+_LABEL_START = re.compile(r"\s*(?:- )?\*\*([A-D])[.)]?(?:\*\*|[ .])")
+_NAMED_VERDICT = re.compile(r"\b(?:[Cc]hoice|[Ss]tatement|[Oo]ption)\s+([A-D])\s+(?:is|holds|fails)\s+(\w+)")
+_RUN_IN_VERDICT = re.compile(
+    r"\b(?:makes|so|answer is|key is|leaves)\s+(?:choice\s+)?([A-D])\b(?:\s+(?:is\s+)?(true|false|correct))?"
+)
+_DISTRACTOR_PARAGRAPH = re.compile(
+    r"(?i)distractor|wrong (?:choice|answer|option)s?|other (?:choice|option)s|the others\b"
+)
+_SLIP_VERBS = (
+    r"is|counts|uses|treats|forgets|keeps|gives|drops|assumes|comes|confuses|ignores|adds|"
+    r"multiplies|divides|puts|solves|swaps|omits|misreads|reverses|squares|subtracts|takes"
+)
+_DISTRACTOR_LETTER = re.compile(rf"(?:^|[.:]\s+|\*\*\s*|\n-\s+|\bChoice\s+)([A-D])\s+(?:{_SLIP_VERBS})\b")
+_CHOICE_SLIP = re.compile(
+    r"\b[Cc]hoice\s+([A-D])\s+(?:forgets|drops|ignores|confuses|treats|assumes|misreads|swaps|omits|keeps only|reverses)\b"
+)
+
+
+def leading_letters(answer: str) -> set[str] | None:
+    """Returns the letters an answer opens with, or None if it opens with none."""
+    match = _LEADING_LETTERS.match(answer)
+    return set(re.findall(r"[A-D]", match.group("letters"))) if match else None
+
+
+def letter_claims(text: str) -> list[tuple[str, bool, str]]:
+    """Finds the places a text calls a lettered choice true or false.
+
+    Returns (letter, called true, snippet) triples. The patterns are
+    heuristics: a bold "**B is true.**", a "**C.**" paragraph that ends in
+    "True." or "False.", "Choice D is correct", "That makes C true", and a
+    letter named as a slip in a paragraph about the distractors.
+    """
+    claims: list[tuple[str, bool, str]] = []
+    for match in _VERDICT_LABEL.finditer(text):
+        verdict = match.group(2) in ("true", "correct")
+        claims += [(letter, verdict, match.group(0)) for letter in re.findall(r"[A-D]", match.group(1))]
+    for paragraph in re.split(r"\n\s*\n|\n(?=\s*- )", text):
+        label = _LABEL_START.match(paragraph)
+        if not label:
+            continue
+        tail = re.search(r"\b(True|False)\b[^A-Za-z]*$", paragraph.strip()) or re.search(
+            r"(?:^|[.]\s+)(True|False)[.:]", paragraph
+        )
+        if tail:
+            claims.append((label.group(1), tail.group(1) == "True", paragraph.strip()[:60]))
+    for match in _NAMED_VERDICT.finditer(text):
+        word = match.group(2)
+        if word in ("true", "correct", "right", "holds"):
+            claims.append((match.group(1), True, match.group(0)))
+        elif word in ("false", "wrong", "incorrect", "fails"):
+            claims.append((match.group(1), False, match.group(0)))
+    for match in _RUN_IN_VERDICT.finditer(text):
+        if match.group(2) is None and not re.search(r"answer is|key is", match.group(0)):
+            continue
+        claims.append((match.group(1), (match.group(2) or "true") in ("true", "correct"), match.group(0)))
+    for paragraph in re.split(r"\n\s*\n", text):
+        if _DISTRACTOR_PARAGRAPH.search(paragraph):
+            claims += [(m.group(1), False, m.group(0).strip()) for m in _DISTRACTOR_LETTER.finditer(paragraph)]
+    claims += [(m.group(1), False, m.group(0)) for m in _CHOICE_SLIP.finditer(text)]
+    return claims
+
+
+def check_choice_letters(report: Report, at: str, item: dict) -> None:
+    """Flags lettered references that disagree with `correct`.
+
+    Choices can be reordered after the text is written, so a solution may
+    still name the letters from before. If the answer opens with letters
+    that differ from `correct`, the check reports an error. Letters that the
+    hint, answer, or solution call true or false against `correct` raise a
+    warning, because those patterns are heuristics.
+    """
+    if item.get("type") not in ("mcq", "msq"):
+        return
+    correct = item.get("correct")
+    if not isinstance(correct, list) or not all(isinstance(c, str) for c in correct):
+        return
+    keys = set(correct)
+    answer = str(item.get("answer", ""))
+    named = leading_letters(answer)
+    if named is not None and named != keys:
+        report.error(
+            at,
+            f"the answer opens with {', '.join(sorted(named))}, but correct is "
+            f"{', '.join(correct)}; update the letters in the text to the current choice order",
+        )
+    # In a "which is false?" question, the keyed choice is the false one.
+    asks_for_false = bool(_ASKS_FOR_FALSE.search(str(item.get("problem", ""))))
+    for field in ("hint", "answer", "solution"):
+        for letter, called_true, snippet in letter_claims(str(item.get(field, ""))):
+            if called_true != ((letter in keys) != asks_for_false):
+                verdict = "true" if called_true else "false"
+                report.warn(
+                    at,
+                    f"the {field} calls {letter} {verdict} ({snippet!r}), but correct is "
+                    f"{', '.join(correct)}; check the letter references",
+                )
+
+
 def check_parsed_escapes(report: Report, where: str, value: object, at: str = "") -> None:
     """Flags a string that YAML itself turned into a control character.
 
@@ -646,6 +760,7 @@ def check_problem(report: Report, at: str, kind: str, item: object, required: bo
     ):
         report.error(at, "choices must be two to five non-empty strings")
     check_problem_v2(report, at, item, required)
+    check_choice_letters(report, at, item)
     title = str(item.get("title", ""))
     if len(title) > 80:
         report.error(at, f"the title is {len(title)} characters, over the 80 limit")

@@ -176,8 +176,8 @@ generating function $M(t) = \exp\{\mu t + \sigma^2 t^2/2\}$.
   of a squared standard normal, which the one-variable cdf method of
   [Random variables](/book/07-random-variables) gives, and then the moment
   generating function to add $k$ independent squares. Treat it here as a fact
-  to use, with a pointer to Wackerly §4.6 and this chapter's Going deeper
-  section.
+  to use, with a pointer to Wackerly §4.6 and the Going deeper section of
+  this chapter's web edition.
 - **Beta to uniform.** Setting $\alpha=\beta=1$ in the Beta density gives
   $f(x) = x^0(1-x)^0/B(1,1) = 1$ on $(0,1)$, which is Uniform$(0,1)$ exactly.
 - **Exponential to geometric.** The geometric is the discrete analogue of
