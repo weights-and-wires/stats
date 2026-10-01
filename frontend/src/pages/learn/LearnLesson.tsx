@@ -30,7 +30,7 @@ import {
   type ProblemStatus,
   type StudentLesson,
 } from "../../lib/api";
-import { allRefs, pickSections, readingLabel, resolveRef } from "../../lib/lessons";
+import { allRefs, pickSections, readLine, readingLabel, resolveRef, sectionCounts } from "../../lib/lessons";
 
 /**
  * One lesson as a student reads it: what it is for, the chapter at the level
@@ -276,12 +276,11 @@ function Body({
     [deck, lesson.id, progress, setProgress],
   );
 
-  const read = progress?.sections_done.length ?? 0;
   const worked = progress
     ? Object.entries(progress.problems).filter(([ref, status]) => !pool.has(ref) && status !== "stuck").length
     : 0;
   const summary = [
-    progress && progress.sections_total > 0 ? `${read} of ${plural(progress.sections_total, "section")} read` : null,
+    progress && progress.sections_total > 0 ? readLine(sectionCounts(lesson.sections, progress.sections_total, progress.sections_done)) : null,
     progress && progress.problems_total > 0 ? `${worked} of ${plural(progress.problems_total, "problem")} worked` : null,
     progress && progress.practice_required > 0
       ? `${Math.min(progress.practice_done, progress.practice_required)} of ${progress.practice_required} practice problems`

@@ -92,12 +92,49 @@ export function pickSections(markdown: string, ids: string[] | null, deep = fals
   return out.join("\n");
 }
 
+/** How many core and deep sections a lesson sets, and how many of each the student has read. */
+export type SectionCounts = { core: number; deep: number; coreRead: number; deepRead: number };
+
+function isDeep(id: string): boolean {
+  return id.startsWith(`${DEEP_PREFIX}-`);
+}
+
+/**
+ * Splits a lesson's section total into core and deep sections from its
+ * progress alone, for a page that hasn't loaded the chapter. `ids` is the
+ * lesson's pick, null for the whole core text. `total` is the server's
+ * `sections_total`, which counts both.
+ */
+export function sectionCounts(ids: string[] | null, total: number, done: string[] = []): SectionCounts {
+  const deep = ids ? ids.filter(isDeep).length : 0;
+  return {
+    core: Math.max(0, total - deep),
+    deep,
+    coreRead: done.filter((id) => !isDeep(id)).length,
+    deepRead: done.filter(isDeep).length,
+  };
+}
+
+/** The sections a lesson sets, such as "4 sections + 2 deeper parts". */
+export function sectionsLine(counts: SectionCounts): string {
+  const core = counts.core > 0 || counts.deep === 0 ? `${counts.core} ${counts.core === 1 ? "section" : "sections"}` : "";
+  const deep = counts.deep > 0 ? `${counts.deep} deeper ${counts.deep === 1 ? "part" : "parts"}` : "";
+  return [core, deep].filter(Boolean).join(" + ");
+}
+
+/** What the student has read, such as "1 of 4 sections + 0 of 2 deeper parts read". */
+export function readLine(counts: SectionCounts): string {
+  const core = counts.core > 0 ? `${counts.coreRead} of ${counts.core} ${counts.core === 1 ? "section" : "sections"}` : "";
+  const deep = counts.deep > 0 ? `${counts.deepRead} of ${counts.deep} deeper ${counts.deep === 1 ? "part" : "parts"}` : "";
+  return `${[core, deep].filter(Boolean).join(" + ")} read`;
+}
+
 /**
  * The line above a lesson's reading, such as "4 of 5 sections + 2 deeper
  * parts, at the school level". Core sections count against the core total,
  * and the deep sections a lesson adds are counted on their own, so the count
  * never runs past the total. The student's page and the teacher's preview
- * both use it, so the two agree.
+ * both use it, so the two agree, and it counts the way `sectionsLine` does.
  */
 export function readingLabel(body: TierBody, ids: string[] | null, level: string): string {
   if (ids === null) return `The whole chapter, at the ${level} level`;

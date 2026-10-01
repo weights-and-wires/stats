@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 
 import Markdown from "./Markdown";
+import { useAuth } from "../lib/auth";
 import type { Difficulty, Problem, ProblemKind, ProblemRef, ProblemType, Tier } from "../lib/api";
 
 const LETTERS = "ABCDEFGHIJ";
@@ -40,53 +41,117 @@ export const STYLE_LABEL: Record<string, string> = {
 };
 
 /* ------------------------------------------------------------------------
-   Attempts in local storage, for a reader who isn't in a lesson.
+   Attempts in local storage.
    ------------------------------------------------------------------------ */
 
-const ATTEMPTS_KEY = "stats.attempts.v1";
-
-function readAttempts(): Record<string, Attempt> {
-  try {
-    const raw = window.localStorage.getItem(ATTEMPTS_KEY);
-    const parsed = raw ? (JSON.parse(raw) as unknown) : {};
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, Attempt>) : {};
-  } catch {
-    return {};
-  }
-}
-
 /*
- * The problems whose answer or working a reader has opened, by the same key
- * as their attempts. A right answer checked after that counts as attempted,
- * not solved, and the mark lasts between visits.
+ * Each reader's attempts, and the problems whose answer or working they
+ * opened, live under their own storage key: `u{id}` for a signed-in reader
+ * and `anon` for a reader who isn't signed in, so a second account on the
+ * same browser never sees the first one's answers. A problem's storage key
+ * is `{bucket}/{scope}|{ref}`, such as `u7/lesson-1|school:homework:0`.
+ *
+ * A right answer checked after the answer or the working was open counts as
+ * attempted, not solved, and that mark lasts between visits too.
  */
-const REVEALED_KEY = "stats.revealed.v1";
+const ATTEMPTS_PREFIX = "stats.attempts.v2.";
+const REVEALED_PREFIX = "stats.revealed.v2.";
+const LEGACY_ATTEMPTS = "stats.attempts.v1";
+const LEGACY_REVEALED = "stats.revealed.v1";
 
-function readRevealed(): string[] {
+/** The storage bucket for a reader: their user id, or `anon` when signed out. */
+export function storageBucket(userId: number | null | undefined): string {
+  return userId ? `u${userId}` : "anon";
+}
+
+function splitKey(key: string): { bucket: string; item: string } {
+  const at = key.indexOf("/");
+  return at < 0 ? { bucket: "anon", item: key } : { bucket: key.slice(0, at), item: key.slice(at + 1) };
+}
+
+function readJson(name: string): unknown {
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(REVEALED_KEY) ?? "[]") as unknown;
-    return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === "string") : [];
+    const raw = window.localStorage.getItem(name);
+    return raw ? (JSON.parse(raw) as unknown) : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
-function saveRevealed(key: string) {
+/**
+ * The old attempts weren't kept per reader. Those from the open book move to
+ * the signed-out bucket, once. Those from a lesson belonged to whoever was
+ * signed in at the time, so they're dropped rather than shown to anyone.
+ */
+function migrateLegacy() {
   try {
-    const all = readRevealed();
-    if (!all.includes(key)) window.localStorage.setItem(REVEALED_KEY, JSON.stringify([...all, key]));
+    const attempts = readJson(LEGACY_ATTEMPTS);
+    const revealed = readJson(LEGACY_REVEALED);
+    if (attempts === null && revealed === null) return;
+    const book = (key: string) => !key.startsWith("lesson-");
+    if (attempts && typeof attempts === "object" && !window.localStorage.getItem(`${ATTEMPTS_PREFIX}anon`)) {
+      const kept = Object.fromEntries(Object.entries(attempts as Record<string, Attempt>).filter(([key]) => book(key)));
+      window.localStorage.setItem(`${ATTEMPTS_PREFIX}anon`, JSON.stringify(kept));
+    }
+    if (Array.isArray(revealed) && !window.localStorage.getItem(`${REVEALED_PREFIX}anon`)) {
+      const kept = revealed.filter((key): key is string => typeof key === "string" && book(key));
+      window.localStorage.setItem(`${REVEALED_PREFIX}anon`, JSON.stringify(kept));
+    }
+    window.localStorage.removeItem(LEGACY_ATTEMPTS);
+    window.localStorage.removeItem(LEGACY_REVEALED);
   } catch {
-    // Without storage, the mark lasts as long as the page.
+    // Without storage there's nothing to move.
   }
+}
+
+let migrated = false;
+
+function bucketAttempts(bucket: string): Record<string, Attempt> {
+  if (!migrated) {
+    migrated = true;
+    migrateLegacy();
+  }
+  const parsed = readJson(`${ATTEMPTS_PREFIX}${bucket}`);
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, Attempt>) : {};
+}
+
+function bucketRevealed(bucket: string): string[] {
+  if (!migrated) {
+    migrated = true;
+    migrateLegacy();
+  }
+  const parsed = readJson(`${REVEALED_PREFIX}${bucket}`);
+  return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === "string") : [];
+}
+
+function readAttempt(key: string): Attempt | undefined {
+  const { bucket, item } = splitKey(key);
+  return bucketAttempts(bucket)[item];
 }
 
 function saveAttempt(key: string, attempt: Attempt) {
+  const { bucket, item } = splitKey(key);
   try {
-    const all = readAttempts();
-    all[key] = attempt;
-    window.localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(all));
+    const all = bucketAttempts(bucket);
+    all[item] = attempt;
+    window.localStorage.setItem(`${ATTEMPTS_PREFIX}${bucket}`, JSON.stringify(all));
   } catch {
     // Without storage, an attempt lasts as long as the page.
+  }
+}
+
+function wasRevealed(key: string): boolean {
+  const { bucket, item } = splitKey(key);
+  return bucketRevealed(bucket).includes(item);
+}
+
+function saveRevealed(key: string) {
+  const { bucket, item } = splitKey(key);
+  try {
+    const all = bucketRevealed(bucket);
+    if (!all.includes(item)) window.localStorage.setItem(`${REVEALED_PREFIX}${bucket}`, JSON.stringify([...all, item]));
+  } catch {
+    // Without storage, the mark lasts as long as the page.
   }
 }
 
@@ -181,9 +246,12 @@ export default function Problems({
   const refOf = (kind: ProblemKind, index: number): ProblemRef | null =>
     refs?.[kind]?.[index] ?? (tier ? `${tier}:${kind}:${index}` : null);
 
-  const common = { refOf, onCheck, storage };
+  // Saved answers belong to the reader, so a change of reader reloads them.
+  const { user } = useAuth();
+  const bucket = storageBucket(user?.id);
+  const common = { refOf, onCheck, storage: storage ? `${bucket}/${storage}` : undefined };
   return (
-    <>
+    <Fragment key={bucket}>
       <ProblemSet
         kind="classwork"
         title="Classwork"
@@ -212,7 +280,7 @@ export default function Problems({
           {...common}
         />
       )}
-    </>
+    </Fragment>
   );
 }
 
@@ -436,7 +504,7 @@ function ProblemCard({
   const [open, setOpen] = useState<Set<Part>>(new Set());
   // Whether the answer or the working has been open at any point, even if the
   // reader has closed it since.
-  const [peeked, setPeeked] = useState(() => (storageKey ? readRevealed().includes(storageKey) : false));
+  const [peeked, setPeeked] = useState(() => (storageKey ? wasRevealed(storageKey) : false));
   const offered = parts.filter((part) => part !== "hint" || problem.hint);
   const canCheck = checkable(problem);
 
@@ -564,7 +632,7 @@ function Checker({
   onCheck?: (correct: boolean, revealed: boolean) => void;
 }) {
   const name = useId();
-  const [saved] = useState<Attempt | undefined>(() => (storageKey ? readAttempts()[storageKey] : undefined));
+  const [saved] = useState<Attempt | undefined>(() => (storageKey ? readAttempt(storageKey) : undefined));
   const multi = problem.type === "msq";
   const [picked, setPicked] = useState<string[]>(() =>
     saved && Array.isArray(saved.answer) ? saved.answer : saved && problem.type !== "nat" ? [String(saved.answer)] : [],

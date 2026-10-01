@@ -18,6 +18,7 @@ import type { DueItem, Part, StudentDashboard as Data, StudentLesson, Tier } fro
 import { useAuth } from "../../lib/auth";
 import type { ReadMap } from "../../lib/progress";
 import { LectureTile } from "../home/Landing";
+import { readLine, sectionCounts } from "../../lib/lessons";
 
 /**
  * A student's home page: the lesson to pick up next, what's due, their
@@ -182,7 +183,6 @@ function Heading({ id, title, action }: { id: string; title: string; action?: Re
 function ContinueCard({ lesson }: { lesson: StudentLesson }) {
   const progress = lesson.progress;
   const started = progress && progress.state !== "not_started";
-  const read = progress?.sections_done.length ?? 0;
   const worked = progress ? Object.values(progress.problems).filter((status) => status !== "stuck").length : 0;
   const inCourse = `/course/${lesson.chapter_slug}?lesson=${lesson.id}`;
 
@@ -223,7 +223,7 @@ function ContinueCard({ lesson }: { lesson: StudentLesson }) {
         <div className="mt-4">
           <ProgressBar percent={progress.percent} state={progress.state} />
           <p className="mt-1.5 text-[12.5px] text-ink-3">
-            {progress.sections_total > 0 && `${read} of ${plural(progress.sections_total, "section")} read`}
+            {progress.sections_total > 0 && readLine(sectionCounts(lesson.sections, progress.sections_total, progress.sections_done))}
             {progress.sections_total > 0 && progress.problems_total > 0 && " · "}
             {progress.problems_total > 0 && `${worked} of ${plural(progress.problems_total, "problem")} worked`}
             {progress.needs_help && <span className="font-medium text-bad"> · You asked for help</span>}

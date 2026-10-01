@@ -8,6 +8,7 @@
 
 import { forwardRef, useMemo } from "react";
 
+import CheckYourself from "../../CheckYourself";
 import LecturePlayer from "../../LecturePlayer";
 import Markdown from "../../Markdown";
 import Problems from "../../Problems";
@@ -166,6 +167,7 @@ const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview
           ) : (
             !deepText.trim() && <p className="mt-6 text-[14px] text-ink-3">This lesson sets no reading. The problems are below.</p>
           )}
+          {whole && <CheckYourself questions={body.questions} />}
           {deepText.trim() && (
             <section className="mt-12 border-t-2 border-rule-strong pt-6">
               <h3 className="font-serif text-[1.45rem] font-semibold text-ink">Going deeper</h3>

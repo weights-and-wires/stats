@@ -15,6 +15,7 @@ import {
   Empty,
   ErrorLine,
   Failure,
+  errorMessage,
   Loading,
   ProgressBar,
   ProgressChip,
@@ -30,7 +31,7 @@ import {
 } from "../../components/teach/kit";
 import { ProblemMark, needHelp } from "../../components/teach/progress";
 import { ShareCard, audienceText } from "../../components/teach/share";
-import { api, teachApi, type Chapter, type LessonFields, type TeachLesson } from "../../lib/api";
+import { ApiError, api, teachApi, type Chapter, type LessonFields, type TeachLesson } from "../../lib/api";
 
 type View = "edit" | "progress";
 
@@ -73,18 +74,35 @@ function Editor() {
   return <EditorBody key={lesson.data.id} lesson={lesson.data} chapter={chapter.data} setLesson={lesson.setData} />;
 }
 
-type SaveState = { kind: "idle" | "pending" | "saving" | "saved" | "error"; at?: number; error?: unknown };
+/**
+ * Where the autosave is. `error` is a save that failed on the way, such as a
+ * dropped connection, and keeps the edit to try again. `rejected` is a save
+ * the server refused, such as a due date before the lesson's date: the edit
+ * is undone, and the server's reason shows until the next edit.
+ */
+type SaveState = { kind: "idle" | "pending" | "saving" | "saved" | "error" | "rejected"; at?: number; error?: unknown };
+
+/** A refusal about the edit itself, which sending it again won't fix. */
+function refused(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 400 || error.status === 409 || error.status === 422);
+}
 
 /**
  * Saves the draft a moment after each edit. Only the fields that differ
  * from what the server has go, and what was sent becomes the new base, so a
  * value the server tidies (a trimmed title, say) never sets off another save.
+ *
+ * When the server refuses a save, the fields it carried go back to what the
+ * server has, unless the teacher has changed them again since, so the
+ * preview never shows a value that wasn't saved. Any later edit saves
+ * afresh, and a draft that matches the server again clears a failed save.
  */
 function useAutosave(
   lessonId: number,
   draft: Draft,
   base: Draft,
   setBase: (update: (current: Draft) => Draft) => void,
+  setDraft: (update: (current: Draft) => Draft) => void,
   onSaved: (lesson: TeachLesson) => void,
 ) {
   const [state, setState] = useState<SaveState>({ kind: "idle" });
@@ -99,6 +117,8 @@ function useAutosave(
   const dirty = key !== "{}";
   const latest = useRef(pending);
   latest.current = pending;
+  const baseRef = useRef(base);
+  baseRef.current = base;
 
   const flush = useCallback(async () => {
     const sent = latest.current;
@@ -111,15 +131,32 @@ function useAutosave(
       onSaved(saved);
       setState({ kind: "saved", at: Date.now() });
     } catch (caught) {
-      setState({ kind: "error", error: caught });
+      if (refused(caught)) {
+        const server = baseRef.current as Record<string, unknown>;
+        setDraft((current) => {
+          const next = { ...current } as Record<string, unknown>;
+          for (const [field, value] of Object.entries(sent)) {
+            if (JSON.stringify(next[field]) === JSON.stringify(value)) next[field] = server[field];
+          }
+          return next as Draft;
+        });
+        setState({ kind: "rejected", error: caught });
+      } else {
+        setState({ kind: "error", error: caught });
+      }
     } finally {
       busy.current = false;
     }
-  }, [lessonId, onSaved, setBase]);
+  }, [lessonId, onSaved, setBase, setDraft]);
 
   useEffect(() => {
-    if (!dirty) return;
-    setState((current) => (current.kind === "saving" || current.kind === "error" ? current : { kind: "pending" }));
+    if (!dirty) {
+      // The draft matches the server again, so a failed save has nothing left to send.
+      setState((current) => (current.kind === "error" || current.kind === "pending" ? { kind: "idle" } : current));
+      return;
+    }
+    // A new edit replaces whatever failed before, and saves in its turn.
+    setState((current) => (current.kind === "saving" ? current : { kind: "pending" }));
     const timer = window.setTimeout(() => void flush(), 900);
     return () => window.clearTimeout(timer);
   }, [key, dirty, flush]);
@@ -164,7 +201,7 @@ function EditorBody({
   const audience = useAudience(lesson);
 
   const onSaved = useCallback((saved: TeachLesson) => setLesson(saved), [setLesson]);
-  const save = useAutosave(lesson.id, draft, base, setBase, onSaved);
+  const save = useAutosave(lesson.id, draft, base, setBase, setDraft, onSaved);
 
   const change = useCallback((patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch })), []);
 
@@ -420,6 +457,11 @@ function EditorBody({
   );
 }
 
+/** A message with a full stop at its end, so another sentence can follow it. */
+function asSentence(text: string): string {
+  return /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
+}
+
 function SaveIndicator({ state, dirty, onRetry }: { state: SaveState; dirty: boolean; onRetry: () => void }) {
   const [, tick] = useState(0);
   useEffect(() => {
@@ -427,10 +469,17 @@ function SaveIndicator({ state, dirty, onRetry }: { state: SaveState; dirty: boo
     const timer = window.setInterval(() => tick((n) => n + 1), 30000);
     return () => window.clearInterval(timer);
   }, [state.kind]);
+  if (state.kind === "rejected") {
+    return (
+      <span className="text-bad" role="alert">
+        Not saved: {asSentence(errorMessage(state.error))} The change was undone.
+      </span>
+    );
+  }
   if (state.kind === "error") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-bad" role="alert">
-        Not saved
+      <span className="inline-flex flex-wrap items-center gap-1.5 text-bad" role="alert">
+        Not saved: {errorMessage(state.error)}
         <button type="button" onClick={onRetry} className="font-medium underline">
           Try again
         </button>

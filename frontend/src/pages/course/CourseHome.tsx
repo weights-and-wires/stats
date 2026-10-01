@@ -5,6 +5,7 @@ import { Failure, Loading, ProgressBar, TierTag, plural } from "../../components
 import type { CourseGroup, StudentLesson } from "../../lib/api";
 import { signInPath, useAuth } from "../../lib/auth";
 import { averagePercent, courseLessons, isDone, useCourse } from "./useCourse";
+import { sectionCounts, sectionsLine } from "../../lib/lessons";
 
 /**
  * My course: what a student's teachers shared with them, as a book of its
@@ -138,7 +139,7 @@ export function contentsLine(lesson: StudentLesson): string {
   const progress = lesson.progress;
   if (!progress) return "";
   return [
-    progress.sections_total > 0 ? plural(progress.sections_total, "section") : null,
+    progress.sections_total > 0 ? sectionsLine(sectionCounts(lesson.sections, progress.sections_total)) : null,
     progress.problems_total > 0 ? plural(progress.problems_total, "problem") : null,
     progress.practice_required > 0 ? `${progress.practice_required} practice` : null,
     progress.slides_total > 0 ? plural(progress.slides_total, "slide") : null,

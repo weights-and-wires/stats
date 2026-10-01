@@ -353,13 +353,17 @@ function TailoringRow({
             </p>
           )}
         </div>
+        <label htmlFor={`tailor-tier-${student.id}`} className="sr-only">
+          Level for {name}
+        </label>
         <select
+          id={`tailor-tier-${student.id}`}
           aria-label={`Level for ${name}`}
           value={tailored.tier ?? ""}
           onChange={(event) => void save({ tier: (event.target.value || null) as Tier | null })}
           className="field w-44! py-1.5!"
         >
-          <option value="">{student.tier ? `Their default (${TIER_LABEL[student.tier]})` : "Lesson's level"}</option>
+          <option value="">{student.tier ? `Their default (${TIER_LABEL[student.tier]})` : `Lesson's level (${TIER_LABEL[lesson.tier]})`}</option>
           {TIERS.map((tier) => (
             <option key={tier} value={tier} disabled={!available.includes(tier)}>
               {TIER_LABEL[tier]}
