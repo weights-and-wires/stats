@@ -114,6 +114,14 @@ A student's level for a lesson is the first of these that's set: the lesson's
 tailoring for that student, the student's default level in the class, then the
 lesson's own level.
 
+You pick a lesson's sections, problems, pool, and hidden slides at the
+lesson's level, and each level has its own. A student who reads the lesson at
+another level gets that level's defaults instead, as a new lesson there would
+have them: every core section and no deep ones, the classwork, the homework,
+and the pool, and the whole lecture. Problem and pool refs that you picked
+from a third level stay, and tailored extra problems and your own slides still
+apply. A student at the lesson's level gets the lesson as you wrote it.
+
 ### The teaching book
 
 The teaching book at `/teach/book` is the whole book seen through one class.
@@ -195,13 +203,16 @@ tailoring, and progress behind.
   one earlier or later. Clicking an item's title scrolls the preview to it.
 - **Details**: the title, the level, the status, the date the lesson is
   taught, the date the homework is due, the length, the objectives, a note to
-  students, and notes that only you see.
+  students, and notes that only you see. The due date can't come before the
+  date the lesson is taught.
 - **Slides**: hide any of the lecture's slides, and add slides of your own in
   Markdown, with mathematics, after any lecture slide or at the end.
 - **Students**: the class and audience, the members, and tailoring. For each
   student, tailoring sets a different level, a note that only they see, extra
   problems from any level of the chapter (pool problems included), or
-  **Skip** to leave the lesson out for them.
+  **Skip** to leave the lesson out for them. When a student reads the lesson
+  at another level, a note says that they get that level's default sections,
+  problems, and slides instead of your picks.
 
 The right side is a live student preview. It shows the lesson the way a
 student sees it, edits included: the objectives and notes, the lecture cut to
@@ -235,8 +246,9 @@ lesson's whole selection full screen, in this order:
 
 1. A title card with the lesson's title, level, date, and objectives.
 1. The lecture's kept slides and your own slides, with each chosen section
-   placed after the last slide that teaches it. A section that no slide names
-   follows the section before it.
+   placed before the first slide that teaches it. A section that no slide
+   names follows the section before it. A lecture slide that teaches a
+   section the lesson leaves out doesn't show.
 1. The problems: the chosen classwork and homework, then the pool problems a
    student sees first.
 1. Your own slides that go at the end.

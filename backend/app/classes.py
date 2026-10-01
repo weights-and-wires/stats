@@ -838,6 +838,10 @@ def _apply_fields(
         out["scheduled_on"] = body.scheduled_on
     if "due_on" in given:
         out["due_on"] = body.due_on
+    scheduled = out.get("scheduled_on", current.get("scheduled_on"))
+    due = out.get("due_on", current.get("due_on"))
+    if scheduled and due and due < scheduled:
+        raise _invalid("The due date can't be before the scheduled date")
     if "duration_minutes" in given:
         out["duration_minutes"] = body.duration_minutes
     if "status" in given:
@@ -965,6 +969,8 @@ def update_lesson(
         "problems": db.loads(row["problems"]),
         "practice": db.loads(row["practice"]),
         "hidden_slides": db.loads(row["hidden_slides"], []),
+        "scheduled_on": row["scheduled_on"],
+        "due_on": row["due_on"],
     }
 
     slug = row["chapter_slug"]
@@ -1201,9 +1207,10 @@ def lesson_slides(
     chapter = _chapters().get(row["chapter_slug"])
     if chapter is None or tier not in chapter["tiers"]:
         raise _not_found("chapter")
-    deck = lectures.lesson_deck(
-        chapter["slug"], tier, db.loads(row["hidden_slides"], []), db.loads(row["extra_slides"], [])
-    )
+    # A student tailored to another tier gets that tier's lecture whole,
+    # because the slides the teacher hid belong to the lesson's tier.
+    hidden = db.loads(progress.student_hidden_slides(row, tier), [])
+    deck = lectures.lesson_deck(chapter["slug"], tier, hidden, db.loads(row["extra_slides"], []))
     if not user.is_teacher:
         deck = [{**slide, "notes": ""} for slide in deck]
     return {

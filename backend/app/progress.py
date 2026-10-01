@@ -123,12 +123,12 @@ def student_view(
     """The tier, sections, problems, and pool one student gets for a lesson."""
     tier = effective_tier(chapter, lesson["tier"], enrollment_tier, tailoring_tier)
 
-    # Section ids are per tier. At another tier, keep the ones it shares, and
-    # fall back to the whole tier when it shares none.
+    # Section ids are per tier, and the teacher picked them at the lesson's
+    # tier. A student at another tier gets that tier's defaults instead, as
+    # a new lesson there would: null, so every core section.
     sections = db.loads(lesson["sections"])
-    if sections is not None and chapter is not None and tier != lesson["tier"]:
-        known = set(all_section_ids(chapter, tier))
-        sections = [s for s in sections if s in known] or None
+    if tier != lesson["tier"]:
+        sections = None
 
     # Problem refs name their tier, so at another tier the refs picked at the
     # lesson's tier go, as when a teacher changes the lesson's tier. A list
@@ -221,6 +221,18 @@ def item_titles(
 # A lesson's deck length, per chapter, tier, lecture version, and slide edits.
 # A dashboard asks for many.
 _deck_sizes: dict[tuple[str, str, str, str, str], int] = {}
+
+
+def student_hidden_slides(lesson: Mapping[str, Any], tier: str) -> str:
+    """The lesson's hidden slides, as stored JSON, for a student at `tier`.
+
+    The teacher hid slides of the lecture at the lesson's tier. Another
+    tier's lecture has other slides, so a student there gets that tier's
+    default, which hides none.
+    """
+    if tier != lesson["tier"]:
+        return "[]"
+    return lesson["hidden_slides"] or "[]"
 
 
 def slides_total(chapter: Mapping[str, Any] | None, tier: str, hidden: str | None, extra: str | None) -> int:
@@ -326,7 +338,9 @@ def compute(
     else:
         state = "not_started"
     moments = [m for m in (first_opened, last_opened, completed_at, *visible_marks) if m]
-    total_slides = slides_total(chapter, view.tier, lesson["hidden_slides"], lesson["extra_slides"])
+    total_slides = slides_total(
+        chapter, view.tier, student_hidden_slides(lesson, view.tier), lesson["extra_slides"]
+    )
     return {
         "percent": percent,
         "state": state,

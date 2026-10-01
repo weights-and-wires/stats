@@ -13,7 +13,7 @@ import Markdown from "../../Markdown";
 import Problems from "../../Problems";
 import { TIER_LABEL } from "../../TierSwitch";
 import type { Chapter, Problem, ProblemKind, ProblemRef, Tier } from "../../../lib/api";
-import { pickSections, resolveRef } from "../../../lib/lessons";
+import { pickSections, readingLabel, resolveRef } from "../../../lib/lessons";
 import { TierTag, formatDate } from "../kit";
 import { chosenPractice, chosenProblems, followTier, tierParts, type Draft } from "./draft";
 
@@ -30,15 +30,15 @@ type Props = {
 
 const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview({ chapter, draft, context, as }, ref) {
   // A tailored student reads at their own level, the way the server shapes
-  // it: sections they share with the lesson's level stay picked (all of the
-  // core when none is shared), and problems and pool refs picked at the
+  // it: they get that level's default sections (every core section) and
+  // its whole lecture, and problems and pool refs picked at the
   // lesson's level go (back to everything at the student's level when none
   // is left, though an empty pool stays empty). The running time is the
   // student's level's.
   const tier = as?.tier && chapter.tiers[as.tier] ? as.tier : draft.tier;
   const view = useMemo(() => {
     if (tier === draft.tier) return draft;
-    return { ...draft, ...followTier(draft, draft.tier, tier, chapter), tier };
+    return { ...draft, ...followTier(draft, draft.tier, tier, chapter), sections: null, hidden_slides: [], tier };
   }, [chapter, draft, tier]);
   const minutes = tier === draft.tier ? draft.duration_minutes : (chapter.tiers[tier]?.minutes ?? chapter.minutes[tier] ?? draft.duration_minutes);
   const parts = tierParts(chapter, tier);
@@ -152,7 +152,7 @@ const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview
       ) : (
         <>
           <p className="mt-8 border-t border-rule-strong pt-3 text-[13px] font-semibold text-ink">
-            {whole ? `The whole chapter, at the ${level} level` : `${parts.core.filter((s) => view.sections?.includes(s.id)).length} of ${parts.core.length} sections, at the ${level} level`}
+            {readingLabel(body, view.sections, level)}
           </p>
           {whole && chapter.opening && (
             <div className="mt-6">

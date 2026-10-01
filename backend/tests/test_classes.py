@@ -282,3 +282,24 @@ def test_dev_login_stays_off_over_https(monkeypatch, client_for: Callable[..., T
         headers={"X-Requested-With": "stats", "Origin": "https://stats.example.com"},
     )
     assert response.status_code == 404
+
+
+def test_due_date_cannot_come_before_the_scheduled_date(teacher: TestClient) -> None:
+    cls = new_class(teacher)
+    early = teacher.post(
+        f"/api/classes/{cls['id']}/lessons",
+        json={"chapter_slug": CHAPTER, "scheduled_on": "2026-10-10", "due_on": "2026-10-09"},
+    )
+    assert early.status_code == 422
+    assert early.json()["detail"] == "The due date can't be before the scheduled date"
+
+    lesson = add_lesson(teacher, cls["id"], scheduled_on="2026-10-10", due_on="2026-10-10")
+    url = f"/api/lessons/{lesson['id']}"
+    # Each date is checked against the other as stored, when only one is sent.
+    assert teacher.patch(url, json={"due_on": "2026-10-09"}).status_code == 422
+    assert teacher.patch(url, json={"scheduled_on": "2026-10-11"}).status_code == 422
+    assert teacher.patch(url, json={"scheduled_on": "2026-10-11", "due_on": "2026-10-12"}).status_code == 200
+    # Either date may be cleared, and then the other stands alone.
+    assert teacher.patch(url, json={"scheduled_on": None}).status_code == 200
+    saved = teacher.patch(url, json={"due_on": "2026-10-01"}).json()
+    assert (saved["scheduled_on"], saved["due_on"]) == (None, "2026-10-01")

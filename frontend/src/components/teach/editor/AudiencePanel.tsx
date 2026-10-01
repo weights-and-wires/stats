@@ -346,6 +346,12 @@ function TailoringRow({
               </>
             )}
           </p>
+          {!tailored.skip && effective !== lesson.tier && (
+            <p className="mt-1 text-[12px] text-ink-3">
+              This lesson is set at {TIER_LABEL[lesson.tier]}, so {name} gets the default sections, problems, and slides for{" "}
+              {TIER_LABEL[effective]} instead of your picks. Extra problems still apply.
+            </p>
+          )}
         </div>
         <select
           aria-label={`Level for ${name}`}

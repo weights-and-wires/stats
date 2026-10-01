@@ -337,3 +337,61 @@ def test_student_dashboard(client_for: Callable[..., TestClient]) -> None:
     board = sam.get("/api/dashboard").json()
     assert board["continue"]["id"] == undated["id"]
     assert board["stats"] == {"assigned": 3, "completed": 1, "in_progress": 1, "average_percent": 33}
+
+
+def test_another_tier_gets_that_tiers_default_sections(client_for: Callable[..., TestClient]) -> None:
+    tara, sam, kim, cls = setup(client_for)
+    # The two tiers share `s-a-worked-example`, and deep ids never carry.
+    picked = ["s-the-idea", "s-a-worked-example", "d-why-the-formula-multiplies-deviations"]
+    lesson = tara.post(
+        "/api/lessons",
+        json={"chapter_slug": CHAPTER, "class_id": cls["id"], "tier": "school", "sections": picked},
+    ).json()
+    lid = lesson["id"]
+    tara.put(f"/api/lessons/{lid}/tailoring/{me(sam)}", json={"tier": "undergrad"})
+
+    # A student at another tier gets every core section of their tier, not
+    # just the few ids it happens to share with the lesson's.
+    got = sam.get(f"/api/lessons/{lid}").json()
+    assert got["tier"] == "undergrad" and got["sections"] is None
+    undergrad = progress.section_ids(chapter(), "undergrad")
+    assert got["progress"]["sections_total"] == len(undergrad)
+    assert mark(sam, lid, "section", undergrad[0], "done")["sections_done"] == [undergrad[0]]
+
+    # A student at the lesson's tier still gets the teacher's picks.
+    got = kim.get(f"/api/lessons/{lid}").json()
+    assert got["tier"] == "school" and got["sections"] == picked
+    assert got["progress"]["sections_total"] == len(picked)
+
+    # The teacher's report counts each student at their own tier.
+    report = {row["student"]["username"]: row["progress"] for row in tara.get(f"/api/lessons/{lid}/progress").json()["students"]}
+    assert report["sam"]["sections_total"] == len(undergrad)
+    assert report["kim"]["sections_total"] == len(picked)
+
+
+def test_another_tier_ignores_the_lessons_hidden_slides(client_for: Callable[..., TestClient]) -> None:
+    tara, sam, kim, cls = setup(client_for)
+    # `lecture:title` is in both tiers' lectures, `lecture:scatter` only in school's.
+    lesson = tara.post(
+        "/api/lessons",
+        json={
+            "chapter_slug": CHAPTER,
+            "class_id": cls["id"],
+            "tier": "school",
+            "hidden_slides": ["lecture:title", "lecture:scatter"],
+        },
+    ).json()
+    lid = lesson["id"]
+    tara.put(f"/api/lessons/{lid}/tailoring/{me(sam)}", json={"tier": "undergrad"})
+
+    teacher_deck = [s["id"] for s in tara.get(f"/api/lessons/{lid}/slides").json()["slides"]]
+    assert teacher_deck == ["lecture:formula"]
+    assert [s["id"] for s in kim.get(f"/api/lessons/{lid}/slides").json()["slides"]] == teacher_deck
+    assert kim.get(f"/api/lessons/{lid}").json()["progress"]["slides_total"] == 1
+
+    # The undergraduate lecture comes whole, `lecture:title` included.
+    deck = sam.get(f"/api/lessons/{lid}/slides").json()
+    assert deck["tier"] == "undergrad"
+    ids = [s["id"] for s in deck["slides"]]
+    assert "lecture:title" in ids and len(ids) == 4
+    assert sam.get(f"/api/lessons/{lid}").json()["progress"]["slides_total"] == 4

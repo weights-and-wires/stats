@@ -4,9 +4,10 @@
  * the two always agree on what item 5 is.
  *
  * The order is: a title card; the deck's slides with each chosen section
- * placed after the last lecture slide that teaches it (a section no slide
+ * placed before the first lecture slide that teaches it (a section no slide
  * names follows the section before it); then the problems; then the
- * teacher's own slides that go at the end.
+ * teacher's own slides that go at the end. Lecture slides that teach a
+ * section the lesson leaves out are dropped.
  */
 
 import type { Chapter, Deck, Problem, ProblemRef, Slide, TeachLesson } from "../../../lib/api";
@@ -28,6 +29,29 @@ function sectionBody(markdown: string): string {
   return (at >= 0 ? lines.slice(at + 1) : lines).join("\n").trim();
 }
 
+/**
+ * Where each section card goes among the slides: the index of the slide it
+ * comes before, in the order `sections` lists them.
+ *
+ * A card goes before the first slide that teaches its section. A card for
+ * a section no slide teaches goes before the next section's card, so it
+ * follows the section before it, or after the last slide when no later
+ * section has a slide. `bookSections` holds each slide's `book_section`.
+ */
+export function sectionAnchors(bookSections: (string | null | undefined)[], sections: string[]): number[] {
+  const first = new Map<string, number>();
+  bookSections.forEach((id, i) => {
+    if (id && !first.has(id)) first.set(id, i);
+  });
+  const out = sections.map((id) => first.get(id) ?? -1);
+  let next = bookSections.length;
+  for (let i = out.length - 1; i >= 0; i -= 1) {
+    if (out[i] < 0) out[i] = next;
+    else next = out[i];
+  }
+  return out;
+}
+
 export function presentItems(lesson: TeachLesson, deck: Deck, chapter: Chapter): PresentItem[] {
   const tier = deck.tier;
   const body = chapter.tiers[tier];
@@ -39,20 +63,21 @@ export function presentItems(lesson: TeachLesson, deck: Deck, chapter: Chapter):
     hidden_slides: lesson.hidden_slides,
   };
 
-  // The teacher's slides placed "at the end" go after the problems.
+  // The teacher's slides placed "at the end" go after the problems. A
+  // lecture slide that teaches a section the teacher left out goes too.
   const trailing = new Set(lesson.extra_slides.filter((slide) => !slide.after).map((slide) => slide.id));
-  const out: PresentItem[] = deck.slides
-    .filter((slide) => !trailing.has(slide.id))
-    .map((slide) => ({ kind: "slide", key: slide.id, title: slide.title || "Untitled slide", slide }));
-
   const chosen = new Set(chosenSections(selection, parts));
+  const known = new Set([...parts.core, ...parts.deep].map((section) => section.id));
+  const slides = deck.slides.filter(
+    (slide) => !trailing.has(slide.id) && !(slide.book_section && known.has(slide.book_section) && !chosen.has(slide.book_section)),
+  );
+
   const sections = [...parts.core, ...parts.deep].filter((section) => chosen.has(section.id));
-  let previous = -1;
-  sections.forEach((section) => {
+  const cards: PresentItem[] = sections.map((section) => {
     const source = section.deep ? (body?.deep?.body ?? "") : (body?.body ?? "");
     const coreIndex = parts.core.findIndex((s) => s.id === section.id);
     const deepIndex = parts.deep.findIndex((s) => s.id === section.id);
-    const item: PresentItem = {
+    return {
       kind: "section",
       key: section.id,
       title: section.title,
@@ -61,23 +86,20 @@ export function presentItems(lesson: TeachLesson, deck: Deck, chapter: Chapter):
       body: sectionBody(pickSections(source, [section.id], !!section.deep)),
       number: section.deep ? `Going deeper ${deepIndex + 1}` : `§${coreIndex + 1}`,
     };
-    let at = -1;
-    out.forEach((entry, i) => {
-      if (entry.kind === "slide" && entry.slide.book_section === section.id) at = i;
-    });
-    if (at >= 0) {
-      // After the slide and any of the teacher's slides that follow it.
-      while (out[at + 1]?.kind === "slide" && (out[at + 1] as { slide: Slide }).slide.kind === "custom") at += 1;
-    } else if (previous >= 0) {
-      at = previous;
-    } else {
-      // Before the first slide that teaches a later section, or at the end.
-      const later = out.findIndex((entry) => entry.kind === "slide" && !!entry.slide.book_section);
-      at = later >= 0 ? later - 1 : out.length - 1;
-    }
-    out.splice(at + 1, 0, item);
-    previous = at + 1;
   });
+  const order = sectionAnchors(
+    slides.map((slide) => slide.book_section),
+    sections.map((section) => section.id),
+  );
+
+  const out: PresentItem[] = [];
+  for (let at = 0; at <= slides.length; at += 1) {
+    order.forEach((anchor, i) => {
+      if (anchor === at) out.push(cards[i]);
+    });
+    const slide = slides[at];
+    if (slide) out.push({ kind: "slide", key: slide.id, title: slide.title || "Untitled slide", slide });
+  }
 
   const practice = chosenPractice(selection, parts).slice(0, lesson.practice_visible);
   for (const ref of [...chosenProblems(selection, parts), ...practice]) {

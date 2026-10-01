@@ -4,9 +4,9 @@
  * order a lesson's slides play in.
  */
 
-import type { Chapter, ExtraSlide, Problem, ProblemRef, Slide, Tier } from "./api";
+import type { Chapter, ExtraSlide, Problem, ProblemRef, Slide, Tier, TierBody } from "./api";
 import { TIERS } from "./api";
-import { CORE_PREFIX, DEEP_PREFIX, sectionId } from "./outline";
+import { CORE_PREFIX, DEEP_PREFIX, sectionId, sections as readSections } from "./outline";
 
 /** The kinds a lesson's `problems` holds. The pool is `practice`, in its own field. */
 export type ProblemKind = "classwork" | "homework";
@@ -92,20 +92,38 @@ export function pickSections(markdown: string, ids: string[] | null, deep = fals
   return out.join("\n");
 }
 
+/**
+ * The line above a lesson's reading, such as "4 of 5 sections + 2 deeper
+ * parts, at the school level". Core sections count against the core total,
+ * and the deep sections a lesson adds are counted on their own, so the count
+ * never runs past the total. The student's page and the teacher's preview
+ * both use it, so the two agree.
+ */
+export function readingLabel(body: TierBody, ids: string[] | null, level: string): string {
+  if (ids === null) return `The whole chapter, at the ${level} level`;
+  const picked = new Set(ids);
+  const core = readSections(body.body);
+  const deep = body.deep ? readSections(body.deep.body, true) : [];
+  const coreCount = core.filter((section) => picked.has(section.id)).length;
+  const deepCount = deep.filter((section) => picked.has(section.id)).length;
+  const extra = deepCount > 0 ? ` + ${deepCount} deeper ${deepCount === 1 ? "part" : "parts"}` : "";
+  return `${coreCount} of ${core.length} ${core.length === 1 ? "section" : "sections"}${extra}, at the ${level} level`;
+}
+
 export type DeckEntry =
-  | { kind: "derived"; slide: Slide; hidden: boolean }
+  | { kind: "lecture"; slide: Slide; hidden: boolean }
   | { kind: "custom"; slide: ExtraSlide };
 
 /**
- * A lesson's slides in the order they play: each derived slide, then any
+ * A lesson's slides in the order they play: each lecture slide, then any
  * custom slides placed after it. A custom slide whose anchor has gone, such as
  * after a change of tier, falls to the end, which is what the server does too.
  */
-export function deckOrder(derived: Slide[], hidden: string[], extra: ExtraSlide[]): DeckEntry[] {
-  const ids = new Set(derived.map((slide) => slide.id));
+export function deckOrder(lecture: Slide[], hidden: string[], extra: ExtraSlide[]): DeckEntry[] {
+  const ids = new Set(lecture.map((slide) => slide.id));
   const out: DeckEntry[] = [];
-  for (const slide of derived) {
-    out.push({ kind: "derived", slide, hidden: hidden.includes(slide.id) });
+  for (const slide of lecture) {
+    out.push({ kind: "lecture", slide, hidden: hidden.includes(slide.id) });
     for (const custom of extra) {
       if (custom.after === slide.id) out.push({ kind: "custom", slide: custom });
     }
