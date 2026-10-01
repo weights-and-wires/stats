@@ -77,8 +77,11 @@ CONTENT_TYPES = {
     ".json": "application/json",
 }
 
-# Inside the container the repository is mounted here.
-WORK = "/work"
+# Inside the container the repository is mounted here. With LECTURE_NATIVE=1
+# (a host that already has the image's toolchain, such as a Runpod pod set up
+# by lectures/pod/setup.sh), commands run directly and paths stay as they are.
+NATIVE = os.environ.get("LECTURE_NATIVE") == "1"
+WORK = str(REPO) if NATIVE else "/work"
 
 
 class BuildError(RuntimeError):
@@ -213,6 +216,8 @@ def image_tag() -> str:
 
 
 def ensure_image() -> str:
+    if NATIVE:
+        return "native"
     if shutil.which("docker") is None:
         raise BuildError("docker is not on PATH. Install Docker Desktop.")
     if subprocess.run(["docker", "info"], capture_output=True).returncode != 0:
@@ -234,14 +239,19 @@ def _arm() -> bool:
 
 
 def docker_run(tag: str, args: list[str], env: dict[str, str], log_path: Path) -> None:
-    cmd = ["docker", "run", "--rm", "-v", f"{REPO}:{WORK}", "-w", WORK]
-    for k, v in env.items():
-        cmd += ["-e", f"{k}={v}"]
-    cmd += [tag, *args]
+    if NATIVE:
+        cmd = list(args)
+        run_env = {**os.environ, "PYTHONPATH": str(HERE), **env}
+    else:
+        cmd = ["docker", "run", "--rm", "-v", f"{REPO}:{WORK}", "-w", WORK]
+        for k, v in env.items():
+            cmd += ["-e", f"{k}={v}"]
+        cmd += [tag, *args]
+        run_env = None
     with log_path.open("a") as fh:
         fh.write("$ " + " ".join(cmd) + "\n")
         fh.flush()
-        result = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT)
+        result = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=REPO, env=run_env)
     if result.returncode != 0:
         tail = log_path.read_text(errors="replace").splitlines()[-40:]
         raise BuildError(f"{' '.join(args[:2])} failed (exit {result.returncode}). Last lines of {log_path}:\n" +
