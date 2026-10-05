@@ -56,8 +56,8 @@ cent for each snack tested on its own.
 
 Write $\alpha$ for the significance level used on a single test, usually 0.05,
 meaning five chances in a hundred. Write $m$ for the number of independent
-tests in the batch, where none of the $m$ hypotheses being tested is actually
-true (a "true null").
+tests in the batch, where every one of the $m$ null hypotheses is actually
+true (each is a "true null").
 
 The chance of at least one false alarm across $m$ independent tests, each run
 at level $\alpha$, with no fix applied:

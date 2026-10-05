@@ -205,7 +205,7 @@ $B = 200$ and 2.2% for $B = 1000$. Interval endpoints are harder. The Monte
 Carlo standard deviation of an estimated 2.5% quantile is about
 $\sqrt{0.025 \times 0.975/B}/f$, where $f$ is the bootstrap density at that
 quantile. For a normal-shaped bootstrap distribution with standard deviation
-$s$, that is about $2.67s/\sqrt B$: $0.085s$ at $B = 1000$ and $0.027s$ at
+$s$, that is about $2.67s/\sqrt B$: $0.084s$ at $B = 1000$ and $0.027s$ at
 $B = 10{,}000$. This is why an interval needs ten times the resamples a
 standard error does.
 

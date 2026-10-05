@@ -49,11 +49,11 @@ into a **rejection region** $R$ and its complement. You observe $x$, and you
 reject $H_0$ exactly when $x \in R$.
 
 The **size** of the test is $\alpha = P_{\theta_0}(X \in R)$ when $H_0$ is
-simple, the exact probability of rejecting when the null is true. The
-**level** is any value you are willing to claim as an upper bound on that
-probability; for a composite null it is $\sup_{\theta \in \Theta_0}
-P_\theta(X \in R)$, and choosing $R$ so this supremum equals a target
-$\alpha$ is the design problem.
+simple, the exact probability of rejecting when the null is true. For a
+composite null the size is the worst case, $\sup_{\theta \in \Theta_0}
+P_\theta(X \in R)$. The **level** is any upper bound you claim for the
+size. Choosing $R$ so the size equals
+a target $\alpha$ is the design problem.
 
 For the one-sample $z$ test of $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$,
 the rejection region is derived, not assumed:
@@ -228,15 +228,15 @@ $$2.1,\ 1.4,\ 3.0,\ 0.8,\ 1.9,\ 2.4,\ -0.3,\ 1.6,\ 2.0,\ 1.1$$
 **Step 1.** Compute the mean difference: $\bar d = 16.0/10 = 1.60$ cm.
 
 **Step 2.** Compute the sample standard deviation of the differences:
-summing $(d_i - 1.60)^2$ across the 10 values gives 8.34, so
-$s_D = \sqrt{8.34/9} = \sqrt{0.927} \approx 0.963$.
+summing $(d_i - 1.60)^2$ across the 10 values gives 7.64, so
+$s_D = \sqrt{7.64/9} = \sqrt{0.849} \approx 0.921$.
 
 **Step 3.** Compute the test statistic against $H_0: \mu_D = 0$:
 
-$$t = \frac{1.60}{0.963/\sqrt{10}} = \frac{1.60}{0.305} \approx 5.25$$
+$$t = \frac{1.60}{0.921/\sqrt{10}} = \frac{1.60}{0.291} \approx 5.49$$
 
 **Step 4.** Compare to $t_{9,0.025} = 2.262$ for a two-sided test at
-$\alpha = 0.05$. Since $5.25 \gg 2.262$, reject $H_0$; the two-sided
+$\alpha = 0.05$. Since $5.49 \gg 2.262$, reject $H_0$; the two-sided
 $p$-value is under 0.001.
 
 **Step 5.** Read the result. The routine is associated with a mean gain of

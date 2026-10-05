@@ -213,7 +213,7 @@ print(posterior.ppf([0.025, 0.975]))  # 95% credible interval
 ```
 
 The posterior is $\text{Beta}(15+34, 5+6) = \text{Beta}(49, 11)$, with mean
-$49/60 \approx 0.817$ and a 95% credible interval of roughly $(0.72, 0.90)$.
+$49/60 \approx 0.817$ and a 95% credible interval of roughly $(0.71, 0.90)$.
 The sample proportion alone was $34/40 = 0.85$, and the posterior mean of
 0.817 sits between that and the prior mean of 0.75, pulled toward the data
 because $n = 40$ observations carry more information than the prior's

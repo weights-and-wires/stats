@@ -189,9 +189,12 @@ p_mean = 2 * (1 - t.cdf(1.83, df=15))        # two-sided p-value
 print(round(p_variance, 3), round(p_mean, 3))
 ```
 
-Both statistics land well inside the range a $\chi^2_{15}$ and a $t_{15}$
-routinely produce, so this single sample gives no strong reason to doubt
-either the target mean or the specified spread.
+The variance statistic gives an upper-tail probability of about 0.18, and
+$T$ gives a two-sided p-value of about 0.087. Neither gives strong reason to
+doubt the specified spread or, with $\sigma$ estimated, the target mean. If
+$\sigma = 4$ really is known, though, $Z = 2.1$ gives a two-sided p-value of
+about 0.036, borderline at the 5% level. Which reading applies depends on
+whether you trust the specified $\sigma$.
 
 ## Stepping up
 

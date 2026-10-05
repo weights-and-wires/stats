@@ -147,10 +147,12 @@ $\mathcal{B}$. Checking two distributions against an insufficient collection
 of sets can understate how much they actually agree, or miss a genuine
 difference concentrated on sets outside that collection.
 
-**Skorokhod's theorem needs a Polish space.** The construction above is
-explicit on $\mathbb{R}$, but the general theorem requires the underlying
-space to be separable and completely metrisable. On spaces without that
-structure, weak convergence need not admit an almost-sure coupling at all.
+**Skorokhod's theorem needs separability.** The construction above is
+explicit on $\mathbb{R}$. The general theorem is usually stated for a Polish
+space, one that is separable and completely metrisable, but separability is
+what the proof uses, and any separable metric space suffices. On spaces
+without that structure, weak convergence need not admit an almost-sure
+coupling at all.
 
 ## Stepping up
 

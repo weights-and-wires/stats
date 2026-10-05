@@ -8,7 +8,7 @@ questions:
   - q: "State the Wold decomposition and say what its deterministic component $V_t$ represents."
     a: "Every weakly stationary process whose one-step prediction error variance is positive can be written as $X_t = \\sum_{j=0}^{\\infty}\\psi_j \\varepsilon_{t-j} + V_t$, with $\\{\\varepsilon_t\\}$ white noise and $\\sum_j \\psi_j^2 < \\infty$. $V_t$ is a component that is perfectly predictable, in the $L^2$ sense, from the process's own past: its best linear predictor given the past has zero forecast error. A process with no such component, $V_t \\equiv 0$, is exactly what 'purely non-deterministic' means."
   - q: "Why does testing $\\phi = 1$ in an AR(1) need a different limiting distribution than testing any other fixed value of $\\phi$?"
-    a: "Away from $\\phi = 1$ the process is stationary with finite variance, the ordinary central limit theorem applies to the least-squares estimator of $\\phi$, and the usual t-statistic converges to a standard normal or t distribution. At $\\phi = 1$ the process is a random walk, its variance grows with $t$ instead of settling at a constant, and the estimator and its test statistic converge instead to functionals of a Wiener process, the Dickey-Fuller distribution, with critical values that differ from and are more conservative than the standard tables."
+    a: "Away from $\\phi = 1$ the process is stationary with finite variance, the ordinary central limit theorem applies to the least-squares estimator of $\\phi$, and the usual t-statistic converges to a standard normal or t distribution. At $\\phi = 1$ the process is a random walk, its variance grows with $t$ instead of settling at a constant, and the estimator and its test statistic converge instead to functionals of a Wiener process, the Dickey-Fuller distribution, with critical values more negative than those in the standard tables, so using the standard tables rejects a true unit root too often."
   - q: "State the Wald-Wolfowitz optimality property of the sequential probability ratio test, and say what class of tests it is optimal against."
     a: "Among every test, sequential or fixed-sample, that achieves error rates no worse than a target $\\alpha$ and $\\beta$ for a simple null against a simple alternative, the SPRT minimises the expected sample size under both hypotheses simultaneously. The comparison class is every valid test at those error rates, not only other sequential tests, which is what makes the optimality result strong: no fixed-sample design can beat the SPRT's expected sample size at either hypothesis without also failing to control $\\alpha$ or $\\beta$."
   - q: "Why is the sample autocovariance a poor building block for estimating the long-run variance $\\sigma_{LR}^2$ without a kernel, and what does the Newey-West estimator do about it?"
@@ -130,8 +130,9 @@ process is a random walk, its variance grows with $t$, and the central limit
 theorem above does not apply. Under the null $\phi = 1$, the least-squares
 estimator of $\phi$ and its associated test statistic converge instead to
 functionals of a **Wiener process** (Brownian motion), a limit first derived
-by Dickey and Fuller, with critical values that differ from, and are more
-conservative than, the standard normal or t tables.
+by Dickey and Fuller. Its critical values are more negative than the
+standard normal or t ones, so the standard tables reject a true unit root
+too often.
 
 Two individually non-stationary, unit-root series can still move together in
 the long run. Series $X_t$ and $Y_t$ are **cointegrated** when each has a

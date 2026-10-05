@@ -91,8 +91,8 @@ under consideration and asks for the best test within the restriction.
 A test is **unbiased** if $\beta(\theta) \ge \alpha$ for every
 $\theta \in \Theta_1$: it is at least as likely to reject when the
 alternative holds as when the null does. Ruling out biased tests removes
-the pathological case of a test that is more likely to reject a true
-alternative than to catch it, purely because such a test happened to
+the pathological case of a test that is less likely to reject under some
+alternative than under the null, purely because such a test happened to
 satisfy the size constraint.
 
 A test is **similar** on the boundary of $\Theta_0$ if $\beta(\theta) =

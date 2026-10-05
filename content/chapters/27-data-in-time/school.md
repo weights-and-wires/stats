@@ -175,11 +175,14 @@ $$LCL = 501.9 - 2.19 = 499.71 \text{ ml}$$
 
 $$UCL_R = 2.282 \times 3.0 = 6.85 \text{ ml}, \qquad LCL_R = 0 \times 3.0 = 0$$
 
-**Step 6.** Plot and read. Hours 1 to 4 have means between 499.5 and 500.5,
-comfortably inside the X-bar chart's limits of 499.71 to 504.09, with ranges
-of 2, 4, 3, and 3, all inside the R chart's limits of 0 to 6.85. Hour 5's
-mean, 509.5 ml, sits far above the upper control limit, while its range, 3
-ml, is unremarkable.
+**Step 6.** Plot and read. Hour 5's mean, 509.5 ml, sits far above the
+upper control limit of 504.09, while its range, 3 ml, is unremarkable. Hours
+1 to 3 sit inside the X-bar chart's limits, and hour 4, at 499.5, dips 0.21
+ml below the lower limit of 499.71. That marginal point is an artefact of
+hour 5: its high mean pulls the centre line up. Limits belong to hours when
+the process was in control, so drop hour 5 and recompute: hours 1 to 4 give
+$500.0 \pm 2.19$, or 497.81 to 502.19, and all four means sit inside. All
+five ranges, 2 to 4, sit inside the R chart's limits of 0 to 6.85.
 
 The signal is in the X-bar chart, not the R chart: the process shifted to a
 higher average fill without becoming less consistent, pointing towards

@@ -148,7 +148,8 @@ tier supplies.
 - **Conditioning on $T$ cannot repair bias.** $\mathbb{E}[\varphi(T)] =
   \mathbb{E}[W]$ regardless of whether that quantity equals $\tau(\theta)$.
   Rao-Blackwellizing a biased estimator produces an equally biased one with
-  smaller variance, which is not a clear improvement.
+  smaller variance and so smaller mean squared error, though still centred
+  on the wrong value.
 - **The uniform model breaks the usual intuition about "adding up" data.**
   Because the parameter enters through the boundary of the support rather
   than the shape of the density, matching the factorisation to a familiar

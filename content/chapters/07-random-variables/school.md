@@ -154,7 +154,8 @@ holds for every random variable.
 This tier gave you the two conditions a probability mass function or a
 density satisfies, and asserted them rather than showing where they come
 from or what happens to a measurement that is discrete in part and continuous
-in part, such as a value rounded to the nearest whole number. The
+in part, such as daily rainfall, which is exactly 0 on a dry day and can take
+any positive value otherwise. The
 undergraduate tier answers both. It defines a random variable formally as a
 function on the outcomes of an experiment, states the exact properties a
 cumulative distribution function must have, and shows how to recover a

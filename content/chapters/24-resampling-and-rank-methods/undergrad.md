@@ -83,8 +83,9 @@ symmetric about zero, again with a null distribution free of $F$.
 Both tests lose the information in the actual gaps between values, keeping
 only their order. For data that really is close to normal, this costs some
 sensitivity compared to the $t$ test; for data with heavy tails or outliers,
-a single extreme value cannot move a rank test's statistic by more than one
-rank, so the rank tests often do better. The postgraduate tier makes this
+a single value, however extreme, can only take the largest or smallest rank.
+Its effect on a rank test's statistic is therefore bounded, so the rank tests
+often do better. The postgraduate tier makes this
 trade-off precise with a single number.
 
 ## The nonparametric bootstrap

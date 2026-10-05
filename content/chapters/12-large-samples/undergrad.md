@@ -156,8 +156,10 @@ Taylor approximation gives the stated limit.
 
 ## Assumptions and when they fail
 
-- **Finite variance.** Both results above need $\sigma^2 < \infty$. A
-  Cauchy-distributed population has no finite variance, and $\bar X_n$ has
+- **Finite variance.** Both proofs above need $\sigma^2 < \infty$, and so
+  does the central limit theorem itself. The weak law's conclusion needs only
+  a finite mean, as the postgraduate tier shows. A Cauchy-distributed
+  population has neither a finite mean nor a finite variance, and $\bar X_n$ has
   exactly the same distribution as a single observation for every $n$:
   averaging buys nothing. The postgraduate tier explains this through stable
   laws.

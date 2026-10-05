@@ -137,15 +137,16 @@ $$\widehat{\operatorname{SE}}(\hat\theta) = \frac{1}{\sqrt{-\ell''(\hat\theta)}}
 ## Assumptions and when they fail
 
 - **The true parameter is an interior point.** The normal approximation
-  assumes $\theta$ sits where the score can vanish in both directions. The
-  uniform example above fails this: $\theta$ sits at the boundary of what the
-  data allows, and $\hat\theta$ converges at rate $n$ rather than $\sqrt n$,
-  with no normal limit.
+  assumes $\theta$ sits where the score can vanish in both directions. A true
+  value on the edge of the parameter space, such as a Bernoulli $p = 0$,
+  fails this: the estimate can never fall below the truth, so its sampling
+  distribution cannot be normal around it.
 - **The support does not depend on $\theta$.** The calculus behind the score
   equation assumes you can differentiate through an integral whose limits do
   not move with $\theta$. The uniform distribution's support $[0,\theta]$
   moves with $\theta$, which is exactly why differentiating missed its
-  maximum.
+  maximum. It is also why $\hat\theta$ converges at rate $n$ rather than
+  $\sqrt n$, with no normal limit.
 - **Fisher information is finite and positive.** If $I(\theta) = 0$, the
   asymptotic variance formula has no finite scale, and if it is undefined, the
   normal approximation has nothing to report.

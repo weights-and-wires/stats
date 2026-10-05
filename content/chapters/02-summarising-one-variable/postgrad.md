@@ -203,9 +203,9 @@ values can satisfy $F(\xi_p^-) \le p \le F(\xi_p)$.
 
 **Huber's tuning constant is not free.** Every value of $k$ trades bounded
 influence, hence robustness, against statistical efficiency under a
-well-specified, contamination-free model. There is no value of $k$ that
-achieves the mean's efficiency and the median's breakdown point
-simultaneously; that would contradict the breakdown point bound above.
+well-specified, contamination-free model. No finite $k$ gets the mean's
+full efficiency at the normal: that needs $k \to \infty$, which makes the
+influence function unbounded.
 
 **Glivenko-Cantelli gives no rate.** The theorem guarantees uniform
 convergence but not how fast; a distribution-free rate needs an additional

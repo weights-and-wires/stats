@@ -60,7 +60,7 @@ the observations it is built from.
 
 The normal shape, and both facts above, hold this cleanly because the
 individual bag weights are already normal. Nothing in this chapter tells you
-what happens when they are not — that question belongs to the next chapter.
+what happens when they are not—that question belongs to the next chapter.
 
 ### Two more distributions, for two more jobs
 

@@ -51,8 +51,9 @@ which is, up to a constant that does not depend on the model, the
 Kullback-Leibler divergence from the true density to $f(\cdot \mid
 \hat\theta)$. A Taylor expansion of the log-likelihood around the true
 parameter $\theta_0$, combined with the asymptotic normality of $\hat\theta$,
-shows that $\mathbb{E}[\hat\ell]$ overestimates this risk by approximately
-$k$: the in-sample likelihood is evaluated at a $\hat\theta$ chosen to fit
+shows that $\mathbb{E}[\hat\ell]$ overstates the expected fresh
+log-likelihood by about $k$, so $-2\hat\ell$ understates the risk by about
+$2k$: the in-sample likelihood is evaluated at a $\hat\theta$ chosen to fit
 the same data, which flatters it by one degree of optimism per free
 parameter, in exactly the sense that made training error optimistic in the
 tier below. Correcting for that bias gives

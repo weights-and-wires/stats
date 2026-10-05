@@ -117,7 +117,9 @@ map, the same property that made the properties above one-line arguments.
 
 The Jacobian change-of-variables formula gives a second route to a fact used
 throughout this book: for independent standard normal $Z_1, Z_2$, switch to
-polar coordinates $R^2 = Z_1^2 + Z_2^2$, $\Theta = \arctan(Z_2/Z_1)$. The
+polar coordinates: $R^2 = Z_1^2 + Z_2^2$, and $\Theta$ is the angle of the
+point $(Z_1, Z_2)$, measured anticlockwise from the positive $z_1$-axis and
+taking values in $[0, 2\pi)$. The
 Jacobian of $(z_1,z_2) \to (r,\theta)$ satisfies $dz_1\,dz_2 = r\,dr\,d\theta$,
 so the joint density transforms as
 

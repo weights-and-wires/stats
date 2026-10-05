@@ -12,7 +12,7 @@ questions:
   - q: "Define the noncentral chi-square distribution and explain its role in a power calculation for a chi-square test."
     a: "If $Z_1,\\dots,Z_\\nu$ are independent with $Z_i \\sim N(\\mu_i, 1)$, then $\\sum_i Z_i^2$ follows a noncentral chi-square distribution with $\\nu$ degrees of freedom and noncentrality parameter $\\lambda = \\sum_i \\mu_i^2$, with mean $\\nu + \\lambda$. Under the null hypothesis the test statistic is central, $\\lambda=0$. Under a specific alternative, the same statistic follows the noncentral version with $\\lambda$ set by how far the alternative sits from the null, and the power of the test is the probability that a $\\chi^2_\\nu(\\lambda)$ variable exceeds the null's critical value, computed exactly rather than approximated."
   - q: "Why does independence of $\\bar X$ and $S^2$ fail for a non-normal population, and what does that say about how special the results in this chapter are?"
-    a: "The argument for independence relies on the rotational symmetry of the multivariate normal distribution: an orthogonal transformation of a standard normal vector is again a vector of independent standard normal coordinates, so quantities built from orthogonal projections, such as $\\bar X$ and the deviations behind $S^2$, come out independent. No other family of distributions with finite variance has this property for every sample size, which is a classical characterization result: independence of $\\bar X$ and $S^2$ across sample sizes forces normality. The chi-square, t, and F results are therefore not simplifications that a bigger toolkit later extends to every population; they are specific to the normal family in a way that no amount of generalization removes."
+    a: "The argument for independence relies on the rotational symmetry of the multivariate normal distribution: an orthogonal transformation of a standard normal vector is again a vector of independent standard normal coordinates, so quantities built from orthogonal projections, such as $\\bar X$ and the deviations behind $S^2$, come out independent. No other family of distributions with finite variance has this property for any sample size $n \\ge 2$, which is a classical characterization result due to Lukacs: independence of $\\bar X$ and $S^2$ at a single sample size $n \\ge 2$ forces normality. The chi-square, t, and F results are therefore not simplifications that a bigger toolkit later extends to every population; they are specific to the normal family in a way that no amount of generalization removes."
 ---
 
 The undergraduate tier derived the chi-square, t, and F distributions from an
@@ -136,15 +136,18 @@ Gamma distribution with shape $n$ and rate $n$, for every finite $n$. It is
 never normal, however large $n$ gets; a large-sample argument only shows the
 Gamma distribution's shape approaches the normal one as $n$ grows, which is
 the subject of the next chapter. Using the $\chi^2_{n-1}$ or $t_{n-1}$
-formulas from this chapter on such a sample, for any finite $n$, computes the
-wrong probability, not an approximately right one.
+formulas from this chapter on such a sample computes the wrong probability.
+For $t_{n-1}$ the error is large at small $n$ and shrinks as $n$ grows. For
+$\chi^2_{n-1}$ it does not shrink, because the variance of $S^2$ depends on
+the population's fourth moment, which the chi-square formula fixes at the
+normal value.
 
 **Independence of $\bar X$ and $S^2$ is special to the normal family.** The
 rotational-symmetry argument behind Cochran's theorem uses a property of the
 multivariate normal distribution that no other family with finite variance
-shares for every sample size. It is a classical characterization result that
-independence of $\bar X$ and $S^2$, across sample sizes, forces the population
-to be normal. There is consequently no repair available: the t-distribution
+shares at any sample size $n \ge 2$. It is a classical characterization
+result, due to Lukacs, that independence of $\bar X$ and $S^2$ at a single
+sample size $n \ge 2$ forces the population to be normal. There is consequently no repair available: the t-distribution
 is not a robust approximation waiting to be extended to other populations, and
 a non-normal population needs a different exact argument or a large-sample
 one.

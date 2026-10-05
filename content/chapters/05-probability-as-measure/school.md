@@ -54,8 +54,9 @@ likely.
 Whatever assigns the numbers, three rules must hold for the assignment to
 deserve the name "probability".
 
-1. Every event's probability is between 0 and 1. An event with probability 0
-   never happens; one with probability 1 always does.
+1. Every event's probability is between 0 and 1. With a finite list of
+   outcomes, an event with probability 0 never happens; one with probability
+   1 always does.
 2. The whole sample space has probability 1. Something in your list of
    possible outcomes happens, with certainty.
 3. If two events cannot both happen, meaning they share no outcome, their
