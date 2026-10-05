@@ -5,7 +5,7 @@ import { minutes } from "../components/LecturePlayer";
 import { SlidesIcon, slidesUrl } from "../components/learn/kit";
 import { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
-import { api, type ChapterMeta, type LectureListing, type Part, type Tier } from "../lib/api";
+import { api, type ChapterMeta, type LectureListing, type Part, type SlidesListing, type Tier } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
 
@@ -13,10 +13,12 @@ import { splitPart } from "../lib/parts";
 const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
 
 /**
- * Every lecture in the book: each chapter at the school, undergraduate, and
- * postgraduate levels, with its poster, its length, and links to watch it in
- * the book or present its slides. A lecture that isn't rendered yet shows as
- * such rather than as a broken link. The level filter lives in the address,
+ * Every lecture and slide deck in the book: each chapter at the school,
+ * undergraduate, and postgraduate levels, with the lecture's poster and
+ * length, its slide count, and links to watch the lecture in the book or
+ * present the slides. A lecture that isn't rendered yet shows as such rather
+ * than as a broken link, and a level's slides can be presented before its
+ * lecture is ready. The level filter lives in the address,
  * so a shared link opens the same view. A signed-in student also sees the
  * slides of their own lessons first, which are the ones their teacher
  * changed for them.
@@ -32,6 +34,11 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const byKey = useMemo(() => {
     const map = new Map<string, LectureListing>();
     for (const lecture of listing.data?.lectures ?? []) map.set(`${lecture.slug}|${lecture.tier}`, lecture);
+    return map;
+  }, [listing.data]);
+  const slidesByKey = useMemo(() => {
+    const map = new Map<string, SlidesListing>();
+    for (const entry of listing.data?.slides ?? []) map.set(`${entry.slug}|${entry.tier}`, entry);
     return map;
   }, [listing.data]);
 
@@ -68,7 +75,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
             {listing.data && listing.data.lectures.length >= chapters.length * LECTURE_TIERS.length
               ? "Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels."
               : "Lectures are narrated, with captions, at the school, undergraduate, and postgraduate levels. Not every chapter has one yet."}{" "}
-            Watch one beside the text, or present its slides to a class.
+            Watch one beside the text, or present a level's slides to a class.
           </p>
         </header>
 
@@ -148,6 +155,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                           n={chapters.indexOf(chapter) + 1}
                           tiers={tiers}
                           find={(tier) => byKey.get(`${chapter.slug}|${tier}`) ?? null}
+                          slides={(tier) => slidesByKey.get(`${chapter.slug}|${tier}`)?.count ?? 0}
                         />
                       ))}
                     </ol>
@@ -167,11 +175,14 @@ function ChapterLectures({
   n,
   tiers,
   find,
+  slides,
 }: {
   chapter: ChapterMeta;
   n: number;
   tiers: Tier[];
   find: (tier: Tier) => LectureListing | null;
+  /** How many slides the level has, from its deck or its lecture. */
+  slides: (tier: Tier) => number;
 }) {
   return (
     <li className="border-b border-rule pb-6">
@@ -183,14 +194,14 @@ function ChapterLectures({
       </p>
       <div className={`mt-3 grid items-start gap-3 sm:pl-9 ${tiers.length > 1 ? "sm:grid-cols-3" : "sm:max-w-sm"}`}>
         {tiers.map((tier) => (
-          <LectureCard key={tier} slug={chapter.slug} tier={tier} lecture={find(tier)} />
+          <LectureCard key={tier} slug={chapter.slug} tier={tier} lecture={find(tier)} slides={slides(tier)} />
         ))}
       </div>
     </li>
   );
 }
 
-function LectureCard({ slug, tier, lecture }: { slug: string; tier: Tier; lecture: LectureListing | null }) {
+function LectureCard({ slug, tier, lecture, slides }: { slug: string; tier: Tier; lecture: LectureListing | null; slides: number }) {
   const watch = `/book/${slug}?tier=${tier}#lecture`;
   return (
     <div className="overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule)]" data-tier={tier}>
@@ -205,25 +216,25 @@ function LectureCard({ slug, tier, lecture }: { slug: string; tier: Tier; lectur
         </Link>
       ) : (
         <div className="flex h-14 items-center justify-center bg-sunk px-3 text-center text-[12.5px] text-ink-4 sm:aspect-video sm:h-auto">
-          Not rendered yet
+          Lecture not rendered yet
         </div>
       )}
       <div className="flex items-center gap-2 px-3 py-2">
         <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
           <TierDot tier={tier} />
           {TIER_LABEL[tier]}
-          {lecture && <span className="font-normal text-ink-4">· {lecture.sections} slides</span>}
+          {slides > 0 && <span className="font-normal text-ink-4">· {slides} slides</span>}
         </span>
         {lecture && (
-          <>
-            <Link to={watch} className="text-[12.5px] font-medium text-accent hover:underline">
-              Watch
-            </Link>
-            <Link to={`/slides/${slug}/${tier}`} className="flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
-              <SlidesIcon />
-              Present
-            </Link>
-          </>
+          <Link to={watch} className="text-[12.5px] font-medium text-accent hover:underline">
+            Watch
+          </Link>
+        )}
+        {slides > 0 && (
+          <Link to={`/slides/${slug}/${tier}`} className="flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
+            <SlidesIcon />
+            Present
+          </Link>
         )}
       </div>
     </div>

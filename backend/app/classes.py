@@ -58,7 +58,11 @@ def _iso_date(value: str | None) -> str | None:
 
 
 IsoDate = Annotated[str, Field(max_length=10), AfterValidator(_iso_date)]
-# A lecture slide's id is `lecture:<section id>`, and a custom slide's is `custom-<hex>`.
+# A deck slide's id is `deck:<id>`, a lecture slide's is `lecture:<section id>`,
+# and a custom slide's is `custom-<hex>`. A hidden id is stored as given, even
+# one that names no slide: a lesson saved while its tier showed lecture frames
+# keeps its `lecture:` ids, which hide nothing once the tier has a deck, and
+# saving it again never fails because of them.
 SlideId = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")]
 Ref = Annotated[str, Field(max_length=80)]
 
@@ -890,7 +894,7 @@ def _follow_tier(
     list that loses every ref goes back to everything at the new tier, but
     an empty pool stays empty. Refs from any other tier stay, because a
     teacher put them there on purpose. Hidden slides keep only the ids the
-    new tier's lecture has. A field the same edit sets is left to the edit.
+    new tier's slides have. A field the same edit sets is left to the edit.
     """
     old = current.get("tier")
     out: dict[str, Any] = {}
@@ -1193,9 +1197,10 @@ def lesson_slides(
 ) -> dict[str, Any]:
     """The `Deck` a lesson is taught from, at the tier the viewer reads it at.
 
-    The slides are the lecture's sections, less the ones the teacher hid,
-    with the teacher's own slides placed among them. A tier with no lecture
-    gives the custom slides alone, and `lecture` is null. A student gets no
+    The slides are the tier's deck, or its lecture's sections until it has a
+    deck, less the ones the teacher hid, with the teacher's own slides placed
+    among them. A tier with no slides gives the custom slides alone.
+    `lecture` is the tier's lecture, or null. A student gets no
     speaker notes, because a teacher's notes may hold answers.
     """
     if user.is_teacher:
@@ -1207,7 +1212,7 @@ def lesson_slides(
     chapter = _chapters().get(row["chapter_slug"])
     if chapter is None or tier not in chapter["tiers"]:
         raise _not_found("chapter")
-    # A student tailored to another tier gets that tier's lecture whole,
+    # A student tailored to another tier gets that tier's slides whole,
     # because the slides the teacher hid belong to the lesson's tier.
     hidden = db.loads(progress.student_hidden_slides(row, tier), [])
     deck = lectures.lesson_deck(chapter["slug"], tier, hidden, db.loads(row["extra_slides"], []))

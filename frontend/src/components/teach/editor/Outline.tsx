@@ -1,6 +1,6 @@
 /**
  * Everything one tier of a chapter holds, as a tree of checkboxes: the core
- * sections, the "Going deeper" sections, the lecture's slides, classwork,
+ * sections, the "Going deeper" sections, the tier's slides, classwork,
  * homework, and the practice pool. The teacher picks what the lesson teaches
  * here, with bulk actions for the common cuts and filters for the problems.
  */
@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import Markdown from "../../Markdown";
 import { KIND_LABEL } from "../../../lib/outline";
-import type { Chapter, Problem, ProblemRef, Tier } from "../../../lib/api";
+import { isDeckSlide, tierSlides, type Chapter, type Problem, type ProblemRef, type Slide, type Tier } from "../../../lib/api";
 import { resolveRef } from "../../../lib/lessons";
 import { PRACTICE_STEP } from "../../Problems";
 import { ArrowDownIcon, ArrowUpIcon, Chevron, plural } from "../kit";
@@ -50,7 +50,8 @@ export default function Outline({
 }) {
   const parts = tierParts(chapter, tier);
   const body = chapter.tiers[tier];
-  const lecture = chapter.lectures[tier] ?? null;
+  const slides = tierSlides(chapter, tier);
+  const fromDeck = slides.some(isDeckSlide);
   const [filter, setFilter] = useState<ProblemFilter>(NO_FILTER);
   const tally = counts(value, parts);
   const sections = new Set(chosenSections(value, parts));
@@ -162,19 +163,25 @@ export default function Outline({
       )}
 
       <Group
-        title="Lecture slides"
+        title="Slides"
         count={tally.slides}
-        hint={lecture ? "A hidden slide's stretch of the video is skipped for students too." : undefined}
-        onAll={lecture ? () => onChange({ hidden_slides: [] }) : undefined}
-        onNone={lecture ? () => onChange({ hidden_slides: [...parts.slides] }) : undefined}
+        hint={
+          slides.length === 0
+            ? undefined
+            : fromDeck
+              ? "Students page through the slides you leave in."
+              : "A hidden slide's stretch of the video is skipped for students too."
+        }
+        onAll={slides.length ? () => onChange({ hidden_slides: [] }) : undefined}
+        onNone={slides.length ? () => onChange({ hidden_slides: [...parts.slides] }) : undefined}
         defaultOpen={false}
       >
-        {!lecture ? (
-          <p className="py-2 text-[13px] text-ink-3">This level's lecture isn't ready yet.</p>
+        {slides.length === 0 ? (
+          <p className="py-2 text-[13px] text-ink-3">This level has no slides yet.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-2 py-1 sm:grid-cols-3">
-            {lecture.sections.map((section, index) => {
-              const id = `lecture:${section.id}`;
+            {slides.map((section, index) => {
+              const id = section.id;
               const on = slideShown(value, id);
               return (
                 <li key={id}>
@@ -187,7 +194,7 @@ export default function Outline({
                       on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "opacity-50 shadow-[inset_0_0_0_1px_var(--rule-strong)]"
                     }`}
                   >
-                    <SlideThumb src={section.image} title={section.title} />
+                    <SlideThumb slide={section} />
                     <span className="flex items-start gap-1.5 bg-raise px-1.5 py-1 text-[11.5px] leading-snug text-ink-2">
                       <input type="checkbox" readOnly tabIndex={-1} checked={on} className="mt-px size-3 shrink-0 accent-[var(--accent)]" aria-hidden />
                       <span className="line-clamp-2">
@@ -474,16 +481,32 @@ function Row({
   );
 }
 
-/** A slide's picture, or a plain card with its title when the image is missing or fails. */
-export function SlideThumb({ src, title }: { src: string | null; title: string }) {
+const THUMB_KIND: Partial<Record<Slide["kind"], string>> = {
+  title: "Title",
+  section: "Section",
+  custom: "Yours",
+};
+
+/**
+ * A slide's picture, or a small text card with its title when it has none.
+ * A deck slide has no picture, so its card also names its kind: the title
+ * slide, a section's divider, or the section a content slide sits in.
+ */
+export function SlideThumb({ slide }: { slide: Pick<Slide, "image" | "title"> & Partial<Pick<Slide, "kind" | "section">> }) {
   const [failed, setFailed] = useState(false);
+  const label = (slide.kind && THUMB_KIND[slide.kind]) ?? (slide.kind === "slide" ? slide.section : null);
   return (
     <span className="relative block aspect-video w-full overflow-hidden bg-sunk">
-      {src && !failed ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" draggable={false} />
+      {slide.image && !failed ? (
+        <img src={slide.image} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" draggable={false} />
       ) : (
-        <span className="flex h-full w-full items-center justify-center p-2 text-center font-serif text-[11px] leading-tight text-ink-3">
-          {title}
+        <span
+          className={`flex h-full w-full flex-col items-center justify-center gap-0.5 p-2 text-center font-serif leading-tight ${
+            slide.kind === "title" || slide.kind === "section" ? "text-[12px] font-semibold text-ink-2" : "text-[11px] text-ink-3"
+          }`}
+        >
+          {label && <span className="line-clamp-1 font-sans text-[9px] font-medium text-ink-4">{label}</span>}
+          <span className="line-clamp-3">{slide.title}</span>
         </span>
       )}
     </span>

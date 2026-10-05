@@ -1,7 +1,7 @@
 /**
  * A lesson the way a student sees it, drawn from the editor's unsaved draft:
- * the objectives and notes, the lecture cut to the kept slides, the chosen
- * sections and deep sections, and the problems with the pool as the student
+ * the objectives and notes, the lecture (cut to the kept slides while the
+ * tier has no authored deck), the chosen sections and deep sections, and the problems with the pool as the student
  * meets it. It reads the same fields the student's lesson page does, so what
  * the teacher sees here is what the student gets.
  */
@@ -13,8 +13,8 @@ import LecturePlayer from "../../LecturePlayer";
 import Markdown from "../../Markdown";
 import Problems from "../../Problems";
 import { TIER_LABEL } from "../../TierSwitch";
-import type { Chapter, Problem, ProblemKind, ProblemRef, Tier } from "../../../lib/api";
-import { pickSections, readingLabel, resolveRef } from "../../../lib/lessons";
+import { tierSlides, type Chapter, type Problem, type ProblemKind, type ProblemRef, type Tier } from "../../../lib/api";
+import { pickSections, readingLabel, resolveRef, shownLectureSections } from "../../../lib/lessons";
 import { TierTag, formatDate } from "../kit";
 import { chosenPractice, chosenProblems, followTier, tierParts, type Draft } from "./draft";
 
@@ -32,7 +32,7 @@ type Props = {
 const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview({ chapter, draft, context, as }, ref) {
   // A tailored student reads at their own level, the way the server shapes
   // it: they get that level's default sections (every core section) and
-  // its whole lecture, and problems and pool refs picked at the
+  // its whole set of slides and lecture, and problems and pool refs picked at the
   // lesson's level go (back to everything at the student's level when none
   // is left, though an empty pool stays empty). The running time is the
   // student's level's.
@@ -66,7 +66,7 @@ const StudentPreview = forwardRef<HTMLDivElement, Props>(function StudentPreview
   }, [as?.extra, chapter, parts, view]);
 
   const lecture = chapter.lectures[tier] ?? null;
-  const kept = lecture ? lecture.sections.filter((s) => !view.hidden_slides.includes(`lecture:${s.id}`)).map((s) => s.id) : [];
+  const kept = shownLectureSections(lecture, tierSlides(chapter, tier), (id) => !view.hidden_slides.includes(id));
   const whole = view.sections === null;
   const level = TIER_LABEL[tier].toLowerCase();
 

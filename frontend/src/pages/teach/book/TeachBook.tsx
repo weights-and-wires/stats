@@ -3,7 +3,7 @@
  *
  * `/teach/book` lists every chapter with what the class has of it, and how
  * much of the book that covers. `/teach/book/:slug` opens one chapter, with
- * every core section, deep section, lecture slide, and pool problem beside
+ * every core section, deep section, slide, and pool problem beside
  * a switch that includes it or leaves it out. `?class=ID` picks the class,
  * and `?class=none` looks at the teacher's standalone lessons instead.
  *
@@ -58,10 +58,11 @@ import {
   TIERS,
   api,
   teachApi,
+  tierSlides,
   type Chapter,
   type ChapterOverview,
   type ClassSummary,
-  type LectureSection,
+  type Slide,
   type LessonFields,
   type Overview,
   type Problem,
@@ -243,7 +244,10 @@ function lessonFacts(lesson: TeachLesson, info: ChapterOverview["tiers"][Tier]):
   const deep = sections === null ? 0 : sections.filter((id) => id.startsWith("d-")).length;
   const problems = lesson.problems === null ? info.classwork + info.homework : lesson.problems.length;
   const practice = lesson.practice === null ? info.practice : lesson.practice.length;
-  const slides = Math.max(0, info.slides - lesson.hidden_slides.length);
+  // Count only hidden ids of the tier's current slides: a lesson can keep
+  // `lecture:` ids from before the tier had a deck, and they hide nothing.
+  const prefix = info.deck ? "deck:" : "lecture:";
+  const slides = Math.max(0, info.slides - lesson.hidden_slides.filter((id) => id.startsWith(prefix)).length);
   return [
     `${core}/${info.sections.length} sections`,
     deep ? `${deep} deep` : null,
@@ -659,12 +663,13 @@ function ChapterBody({
   const selectedOnly = scope === "selected";
   const tally = counts(current, parts);
   const lecture = chapter.lectures[tier] ?? null;
+  const tierDeck = tierSlides(chapter, tier);
   const info = overview.chapters.find((c) => c.slug === chapter.slug);
 
-  // Slides tied to a section sit with it. The rest sit with the lecture at the top.
+  // Slides tied to a section sit with it. The rest sit together at the top.
   const sectionIds = new Set([...parts.core, ...parts.deep].map((s) => s.id));
-  const slidesFor = (id: string) => (lecture?.sections ?? []).filter((s) => s.book_section === id);
-  const loose = (lecture?.sections ?? []).filter((s) => !s.book_section || !sectionIds.has(s.book_section));
+  const slidesFor = (id: string) => tierDeck.filter((s) => s.book_section === id);
+  const loose = tierDeck.filter((s) => !s.book_section || !sectionIds.has(s.book_section));
 
   const chosen = new Set(chosenSections(current, parts));
   const included = !!lesson;
@@ -821,12 +826,15 @@ function ChapterBody({
         </div>
       ) : (
         <div className="mt-6 space-y-8">
-          {lecture && loose.length > 0 && (!selectedOnly || loose.some((s) => slideShown(current, `lecture:${s.id}`))) && (
-            <Block title="Lecture" meta={`${plural(lecture.sections.length, "slide")} · ${Math.round(lecture.video.duration / 60)} min`}>
+          {loose.length > 0 && (!selectedOnly || loose.some((s) => slideShown(current, s.id))) && (
+            <Block
+              title="Slides"
+              meta={`${plural(tierDeck.length, "slide")}${lecture ? ` · ${Math.round(lecture.video.duration / 60)} min lecture` : ""}`}
+            >
               <SlideRow slides={loose} picks={current} selectedOnly={selectedOnly} onToggle={(id) => apply({ hidden_slides: toggleSlide(current, id) })} />
             </Block>
           )}
-          {!lecture && tier !== "research" && <p className="text-[13px] text-ink-4">This level's lecture isn't ready yet, so it has no slides.</p>}
+          {tierDeck.length === 0 && tier !== "research" && <p className="text-[13px] text-ink-4">This level's slides aren't ready yet.</p>}
 
           <Block
             title="Reading"
@@ -1004,7 +1012,7 @@ function SectionCard({
   deep?: boolean;
   on: boolean;
   onToggle: () => void;
-  slides: LectureSection[];
+  slides: Slide[];
   picks: Selection;
   selectedOnly: boolean;
   onSlide: (id: string) => void;
@@ -1069,18 +1077,18 @@ function SlideRow({
   onToggle,
   small = false,
 }: {
-  slides: LectureSection[];
+  slides: Slide[];
   picks: Selection;
   selectedOnly: boolean;
   onToggle: (id: string) => void;
   small?: boolean;
 }) {
-  const shown = selectedOnly ? slides.filter((s) => slideShown(picks, `lecture:${s.id}`)) : slides;
+  const shown = selectedOnly ? slides.filter((s) => slideShown(picks, s.id)) : slides;
   if (shown.length === 0) return null;
   return (
     <ul className={`grid gap-2 ${small ? "grid-cols-3 sm:grid-cols-4 lg:grid-cols-5" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"}`}>
       {shown.map((section) => {
-        const id = `lecture:${section.id}`;
+        const id = section.id;
         const on = slideShown(picks, id);
         return (
           <li key={id}>
@@ -1092,7 +1100,7 @@ function SlideRow({
               onClick={() => onToggle(id)}
               className={`block w-full overflow-hidden rounded-md text-left transition ${on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "opacity-45 grayscale shadow-[inset_0_0_0_1px_var(--rule-strong)]"}`}
             >
-              <SlideThumb src={section.image} title={section.title} />
+              <SlideThumb slide={section} />
               <span className={`block truncate bg-raise px-1.5 py-1 text-ink-2 ${small ? "text-[10.5px]" : "text-[11.5px]"}`}>
                 <span aria-hidden className={on ? "text-accent" : "text-ink-4"}>
                   {on ? "● " : "○ "}

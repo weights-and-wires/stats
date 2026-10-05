@@ -507,4 +507,7 @@ def search(query: str, limit: int = 20) -> list[dict[str, Any]]:
 
 
 def reload_content() -> None:
+    from . import decks
+
     load_chapters.cache_clear()
+    decks.reload_decks()

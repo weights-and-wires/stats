@@ -1,32 +1,18 @@
 /**
- * A lesson's deck: the lecture's slides, each of which the teacher can hide,
+ * A lesson's deck: the tier's slides, each of which the teacher can hide,
  * and slides of the teacher's own, in Markdown with mathematics, placed after
- * any lecture slide.
+ * any of them. The tier's slides are its authored deck, or its lecture's
+ * frames until it has a deck.
  */
 
 import { useDeferredValue, useMemo, useState } from "react";
 
 import Markdown from "../../Markdown";
-import type { Chapter, ExtraSlide, Slide, Tier } from "../../../lib/api";
+import { tierSlides, type Chapter, type ExtraSlide, type Slide } from "../../../lib/api";
 import { deckOrder } from "../../../lib/lessons";
 import { ConfirmButton, Field, plural } from "../kit";
 import { SlideThumb } from "./Outline";
 import type { Draft } from "./draft";
-
-/** A tier's lecture sections as slides, the way the server builds them. */
-export function lectureSlides(chapter: Chapter, tier: Tier): Slide[] {
-  return (chapter.lectures[tier]?.sections ?? []).map((section) => ({
-    id: `lecture:${section.id}`,
-    kind: "lecture",
-    title: section.title,
-    body: "",
-    notes: section.notes,
-    image: section.image,
-    start: section.start,
-    end: section.end,
-    book_section: section.book_section,
-  }));
-}
 
 export default function SlidesPanel({
   chapter,
@@ -37,10 +23,13 @@ export default function SlidesPanel({
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
 }) {
-  const lectureDeck = useMemo(() => lectureSlides(chapter, draft.tier), [chapter, draft.tier]);
+  const lectureDeck = useMemo(() => tierSlides(chapter, draft.tier), [chapter, draft.tier]);
   const [editing, setEditing] = useState<ExtraSlide | "new" | null>(null);
   const order = deckOrder(lectureDeck, draft.hidden_slides, draft.extra_slides);
   const shown = order.filter((entry) => entry.kind === "custom" || !entry.hidden).length;
+  // A hidden id can outlive its slide, such as a lecture slide the deck
+  // replaced, so count only the hidden slides the deck still has.
+  const hiddenCount = order.filter((entry) => entry.kind === "lecture" && entry.hidden).length;
   let number = 0;
 
   function toggleHidden(id: string) {
@@ -62,10 +51,10 @@ export default function SlidesPanel({
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink-3">
           {plural(shown, "slide")} in the deck
-          {draft.hidden_slides.length > 0 && `, ${draft.hidden_slides.length} hidden`}.{" "}
+          {hiddenCount > 0 && `, ${hiddenCount} hidden`}.{" "}
           {lectureDeck.length > 0
-            ? "Hide the lecture slides you don't need and add your own."
-            : "This level's lecture isn't ready yet, so the deck holds only the slides you add."}
+            ? "Hide the slides you don't need and add your own."
+            : "This level has no slides yet, so the deck holds only the slides you add."}
         </p>
         <button type="button" className="btn btn-secondary" onClick={() => setEditing("new")} disabled={editing !== null}>
           Add slide
@@ -87,7 +76,7 @@ export default function SlidesPanel({
               <li key={slide.id} className={`flex items-center gap-2.5 border-b border-rule py-2 ${hidden ? "opacity-55" : ""}`}>
                 <span className="w-5 shrink-0 text-right text-[12px] tabular-nums text-ink-4">{hidden ? "" : number}</span>
                 <span className="w-16 shrink-0 overflow-hidden rounded">
-                  <SlideThumb src={slide.image} title={slide.title} />
+                  <SlideThumb slide={slide} />
                 </span>
                 <span className={`min-w-0 flex-1 text-[13px] leading-snug ${hidden ? "text-ink-3 line-through" : "text-ink-2"}`}>
                   <Markdown variant="inline">{slide.title}</Markdown>

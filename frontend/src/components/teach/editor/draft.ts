@@ -10,13 +10,14 @@
  * - `problems` null is every classwork and homework problem of the tier.
  * - `practice` null is the whole pool, in pool order. An empty list is no
  *   pool at all, which is what every lesson made before the pool has.
- * - `hidden_slides` lists the lecture slides left out.
+ * - `hidden_slides` lists the tier's slides left out: deck slides, or
+ *   lecture slides while the tier has no deck.
  *
  * Each helper stores null again when a choice comes back to everything, so a
  * lesson keeps following the chapter if its sections or problems change.
  */
 
-import type { Chapter, ExtraSlide, LessonFields, LessonStatus, ProblemRef, TeachLesson, Tier } from "../../../lib/api";
+import { tierSlides, type Chapter, type ExtraSlide, type LessonFields, type LessonStatus, type ProblemRef, type TeachLesson, type Tier } from "../../../lib/api";
 import { problemRef } from "../../../lib/lessons";
 import { sections as readSections, type Section } from "../../../lib/outline";
 
@@ -105,7 +106,7 @@ export type TierParts = {
   classwork: ProblemRef[];
   homework: ProblemRef[];
   pool: ProblemRef[];
-  /** Lecture slide ids, `lecture:<section id>`, in lecture order. */
+  /** The tier's slide ids, `deck:<id>` or `lecture:<section id>`, in order. */
   slides: string[];
 };
 
@@ -127,7 +128,7 @@ export function tierParts(chapter: Chapter, tier: Tier): TierParts {
     classwork: (problems?.classwork ?? []).map((_, i) => problemRef(tier, "classwork", i)),
     homework: (problems?.homework ?? []).map((_, i) => problemRef(tier, "homework", i)),
     pool: (problems?.practice ?? []).map((_, i) => problemRef(tier, "practice", i)),
-    slides: (chapter.lectures[tier]?.sections ?? []).map((section) => `lecture:${section.id}`),
+    slides: tierSlides(chapter, tier).map((slide) => slide.id),
   };
   byTier.set(tier, parts);
   return parts;

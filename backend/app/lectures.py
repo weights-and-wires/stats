@@ -1,4 +1,4 @@
-"""Lectures: one narrated video per chapter and teaching tier, and its slides.
+"""Lectures: one narrated video per chapter and teaching tier, and every tier's slides.
 
 The render pipeline in `lectures/` writes one manifest per lecture to
 `content/lectures/<slug>/<tier>.json`. A manifest names the video, its poster
@@ -8,11 +8,16 @@ starts and ends in the video. The media live in a public bucket, so a
 manifest carries a `base_url` and every other path in it is relative to that.
 
 Only the school, undergraduate, and postgraduate tiers have lectures. A tier
-without one, or a manifest that doesn't parse, is simply absent: the reader
-shows no player and a lesson's deck holds its custom slides alone.
+without one, or a manifest that doesn't parse, is absent: the reader shows no
+player.
+
+A tier's slides come from its authored deck in `content/slides/` (see
+decks.py). Until a tier has a deck, its slides are the lecture's sections, one
+frame each, so a tier with neither has no slides and a lesson's deck holds its
+custom slides alone.
 
 Everything is read once and cached, like the chapters. `reload_lectures`
-clears the cache.
+clears the lecture cache and the deck cache.
 """
 
 from __future__ import annotations
@@ -25,7 +30,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
-from . import curriculum
+from . import curriculum, decks
 from .config import get_settings
 
 log = logging.getLogger("stats")
@@ -35,7 +40,7 @@ router = APIRouter(prefix="/api")
 LECTURE_TIERS = ("school", "undergrad", "postgrad")
 
 # A lesson's slide ids for lecture sections carry this prefix, so they can't
-# collide with a teacher's `custom-` slides.
+# collide with a teacher's `custom-` slides or a deck's `deck:` slides.
 SLIDE_PREFIX = "lecture:"
 
 
@@ -154,6 +159,7 @@ def load_lectures() -> dict[tuple[str, str], dict[str, Any]]:
 
 def reload_lectures() -> None:
     load_lectures.cache_clear()
+    decks.reload_decks()
 
 
 def get_lecture(slug: str, tier: str) -> dict[str, Any] | None:
@@ -179,6 +185,41 @@ def summary(lecture: dict[str, Any]) -> dict[str, Any]:
 
 
 # Slides --------------------------------------------------------------------
+#
+# A tier's slides come from its authored deck (see decks.py) when it has one
+# that parses cleanly. A tier without a deck falls back to its lecture's
+# frames, one slide per section, so nothing breaks while the decks are being
+# written. Every slide has the shape of a `Slide`:
+#
+#   id            `deck:<id>`, `lecture:<section id>`, or `custom-<hex>`
+#   kind          "title", "section", or "slide" for a deck slide, "lecture"
+#                 for a lecture frame, "custom" for a teacher's own slide
+#   title, body   Markdown; a lecture frame has no body
+#   notes         speaker notes, or the lecture's narration
+#   image         the lecture frame's URL, or null
+#   start, end    the stretch of the lecture video the slide plays, or null
+#   book_section  the tier section the slide teaches, or null
+#   section, subsection  the deck's `#` and `##` headings above the slide
+#   video         the lecture section the slide plays, or null
+
+
+def _blank(**fields: Any) -> dict[str, Any]:
+    slide: dict[str, Any] = {
+        "id": "",
+        "kind": "custom",
+        "title": "",
+        "body": "",
+        "notes": "",
+        "image": None,
+        "start": None,
+        "end": None,
+        "book_section": None,
+        "section": None,
+        "subsection": None,
+        "video": None,
+    }
+    slide.update(fields)
+    return slide
 
 
 def lecture_slides(lecture: dict[str, Any] | None) -> list[dict[str, Any]]:
@@ -186,51 +227,127 @@ def lecture_slides(lecture: dict[str, Any] | None) -> list[dict[str, Any]]:
     if lecture is None:
         return []
     return [
-        {
-            "id": SLIDE_PREFIX + section["id"],
-            "kind": "lecture",
-            "title": section["title"],
-            "body": "",
-            "notes": section["notes"],
-            "image": section["image"],
-            "start": section["start"],
-            "end": section["end"],
-            "book_section": section["book_section"],
-        }
+        _blank(
+            id=SLIDE_PREFIX + section["id"],
+            kind="lecture",
+            title=section["title"],
+            notes=section["notes"],
+            image=section["image"],
+            start=section["start"],
+            end=section["end"],
+            book_section=section["book_section"],
+            video=section["id"],
+        )
         for section in lecture["sections"]
     ]
 
 
+def deck_slides(slug: str, tier: str) -> list[dict[str, Any]] | None:
+    """A tier's authored deck as `Slide`s, or None when it has no valid deck.
+
+    A slide whose `video` names a section of the tier's lecture plays that
+    section's stretch of the video. A `video` that names no section, or a
+    tier with no lecture, leaves `start` and `end` null. The title slide's
+    body is the deck's subtitle, or the chapter's question when it has none.
+    """
+    deck = decks.get_deck(slug, tier)
+    if deck is None:
+        return None
+    lecture = get_lecture(slug, tier)
+    times = {s["id"]: (s["start"], s["end"]) for s in lecture["sections"]} if lecture else {}
+    out: list[dict[str, Any]] = []
+    for slide in deck.slides:
+        body = slide.body
+        if slide.kind == "title" and not body:
+            chapter = curriculum.get_chapter(slug)
+            body = str(chapter.get("question") or "") if chapter else ""
+        start, end = times.get(slide.video or "", (None, None))
+        out.append(
+            _blank(
+                id=decks.SLIDE_PREFIX + slide.id,
+                kind=slide.kind,
+                title=slide.title,
+                body=body,
+                notes=slide.notes,
+                start=start,
+                end=end,
+                book_section=slide.book,
+                section=slide.section,
+                subsection=slide.subsection,
+                video=slide.video if slide.video in times else None,
+            )
+        )
+    return out
+
+
+def tier_slides(slug: str, tier: str) -> list[dict[str, Any]]:
+    """A tier's slides: its deck, or its lecture's frames when it has no deck."""
+    found = deck_slides(slug, tier)
+    return found if found is not None else lecture_slides(get_lecture(slug, tier))
+
+
+def chapter_slides(slug: str) -> dict[str, list[dict[str, Any]]]:
+    """A chapter's slides, keyed by tier, for each tier that has any."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for tier in decks.DECK_TIERS:
+        slides = tier_slides(slug, tier)
+        if slides:
+            out[tier] = slides
+    return out
+
+
+def slides_version(slug: str, tier: str) -> str:
+    """A key that changes whenever a tier's slides do, for caching counts."""
+    deck = decks.get_deck(slug, tier)
+    if deck is not None:
+        return "deck:" + ",".join(slide.id for slide in deck.slides)
+    lecture = get_lecture(slug, tier)
+    return "lecture:" + (lecture["version"] if lecture else "")
+
+
 def slide_ids(slug: str, tier: str) -> set[str]:
-    return {slide["id"] for slide in lecture_slides(get_lecture(slug, tier))}
+    return {slide["id"] for slide in tier_slides(slug, tier)}
+
+
+def _anchor(deck: list[dict[str, Any]], after: Any) -> int | None:
+    """Where a custom slide anchored `after` a slide goes: that slide's index.
+
+    A lesson saved before its tier had a deck anchors custom slides to
+    `lecture:<section>` ids. When the deck replaces the lecture's frames,
+    such a slide follows the last deck slide that plays that section.
+    """
+    if not isinstance(after, str):
+        return None
+    index = next((k for k, s in enumerate(deck) if s["id"] == after), None)
+    if index is None and after.startswith(SLIDE_PREFIX):
+        section = after[len(SLIDE_PREFIX):]
+        matches = [k for k, s in enumerate(deck) if s["kind"] != "lecture" and s["video"] == section]
+        index = matches[-1] if matches else None
+    return index
 
 
 def lesson_deck(
     slug: str, tier: str, hidden: list[str], extra: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """A lesson's deck: the lecture's slides with the teacher's changes applied.
+    """A lesson's deck: the tier's slides with the teacher's changes applied.
 
     A teacher's own slides are placed before anything is hidden, so a custom
     slide anchored to a hidden slide keeps its place in the order. A custom
     slide whose anchor is missing, or names no slide at all, goes at the end.
-    A tier with no lecture gives a deck of custom slides alone.
+    A hidden id that names no slide, such as a `lecture:` id once the tier
+    has a deck, hides nothing. A tier with no slides gives a deck of custom
+    slides alone.
     """
-    deck = lecture_slides(get_lecture(slug, tier))
+    deck = tier_slides(slug, tier)
     for slide in extra:
-        custom = {
-            "id": str(slide.get("id", "")),
-            "kind": "custom",
-            "title": str(slide.get("title", "")),
-            "body": str(slide.get("body", "")),
-            "notes": str(slide.get("notes", "")),
-            "image": None,
-            "start": None,
-            "end": None,
-            "book_section": None,
-        }
-        after = slide.get("after")
-        index = next((k for k, s in enumerate(deck) if s["id"] == after), None)
-        if after is None or index is None:
+        custom = _blank(
+            id=str(slide.get("id", "")),
+            title=str(slide.get("title", "")),
+            body=str(slide.get("body", "")),
+            notes=str(slide.get("notes", "")),
+        )
+        index = _anchor(deck, slide.get("after"))
+        if index is None:
             deck.append(custom)
         else:
             deck.insert(index + 1, custom)
@@ -243,7 +360,12 @@ def lesson_deck(
 
 @router.get("/lectures")
 def list_lectures() -> dict[str, Any]:
-    """Every lecture, in book order, as `LectureSummary`s with their chapter."""
+    """Every lecture, in book order, as `LectureSummary`s with their chapter.
+
+    `slides` lists every chapter and tier that has slides, in book order, with
+    how many and whether they come from an authored deck. A tier can have a
+    deck before its lecture is rendered.
+    """
     order = {chapter["slug"]: (i, chapter) for i, chapter in enumerate(curriculum.load_chapters())}
     out: list[dict[str, Any]] = []
     for (slug, tier), lecture in load_lectures().items():
@@ -259,7 +381,15 @@ def list_lectures() -> dict[str, Any]:
             }
         )
     out.sort(key=lambda entry: (entry["chapter_index"], LECTURE_TIERS.index(entry["tier"])))
-    return {"tiers": list(LECTURE_TIERS), "lectures": out}
+    slides: list[dict[str, Any]] = []
+    for slug, (_, chapter) in order.items():
+        for tier in LECTURE_TIERS:
+            if tier not in chapter["tiers"]:
+                continue
+            count = len(tier_slides(slug, tier))
+            if count:
+                slides.append({"slug": slug, "tier": tier, "count": count, "deck": decks.get_deck(slug, tier) is not None})
+    return {"tiers": list(LECTURE_TIERS), "lectures": out, "slides": slides}
 
 
 @router.get("/lectures/{slug}/{tier}")

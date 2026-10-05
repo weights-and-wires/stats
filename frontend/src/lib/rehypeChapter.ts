@@ -3,8 +3,9 @@
  * the flat list of blocks Markdown produces, and:
  *
  * - wraps each `##` section in a <section> that knows its kind and number;
- * - turns `> [!KEY]`, `[!TIP]`, and `[!WARNING]` blockquotes into labelled
- *   callouts;
+ * - turns `> [!KEY]`, `[!TIP]`, `[!WARNING]`, and `[!QUESTION]` blockquotes
+ *   into labelled callouts, setting a question's first line apart from its
+ *   answer;
  * - frames display maths;
  * - boxes each `### Worked example`; and
  * - marks defined terms and run-in headings.
@@ -35,6 +36,7 @@ const CALLOUT_LABEL: Record<string, string> = {
   KEY: "Key idea",
   TIP: "Tip",
   WARNING: "Watch out",
+  QUESTION: "You might ask",
 };
 
 function el(tagName: string, properties: Record<string, unknown>, children: Node[]): Element {
@@ -100,13 +102,48 @@ function callout(node: Element): Element | null {
   if (!label) return null;
 
   (lead as Text).value = (lead as Text).value.slice(match[0].length);
+  const opening = kind === "QUESTION" ? splitQuestion(node, first) : first;
   const body = node.children.filter(
-    (c) => !(c === first && !textOf(first).trim() && first.children.length <= 1),
+    (c) => !(c === opening && !textOf(opening).trim() && opening.children.length <= 1),
   );
   return el("aside", { className: ["callout", `callout-${kind.toLowerCase()}`], role: "note" }, [
     el("div", { className: ["callout-label"] }, [{ type: "text", value: label }]),
     el("div", { className: ["callout-body"] }, body),
   ]);
+}
+
+/**
+ * Splits a question callout's first paragraph at its first line break, so
+ * `> [!QUESTION] Why n − 1?` followed by `> Because…` gives the question a
+ * paragraph of its own, set in bold, and the answer the next one.
+ */
+function splitQuestion(node: Element, first: Element): Element {
+  const question: Node[] = [];
+  const rest: Node[] = [];
+  let split = false;
+  for (const child of first.children) {
+    if (split) {
+      rest.push(child);
+      continue;
+    }
+    const value = child.type === "text" ? (child as Text).value : null;
+    const at = value?.indexOf("\n") ?? -1;
+    if (value !== null && at >= 0) {
+      question.push({ type: "text", value: value.slice(0, at) });
+      rest.push({ type: "text", value: value.slice(at + 1) });
+      split = true;
+    } else if (isElement(child, "br")) {
+      split = true;
+    } else {
+      question.push(child);
+    }
+  }
+  const index = node.children.indexOf(first);
+  const ask = el("p", { className: ["callout-question-text"] }, question);
+  const parts: Node[] = [ask];
+  if (rest.some((child) => textOf(child).trim() || isElement(child))) parts.push(el("p", {}, rest));
+  node.children.splice(index, 1, ...parts);
+  return ask;
 }
 
 /** Walks inline content, marking terms and run-in headings. */

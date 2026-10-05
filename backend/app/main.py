@@ -104,7 +104,10 @@ def chapters() -> dict[str, Any]:
 
 @app.get("/api/chapters/{slug}")
 def chapter(slug: str) -> dict[str, Any]:
-    """One chapter with all four tiers, their deep sections, and their lectures.
+    """One chapter with all four tiers, their deep sections, lectures, and slides.
+
+    `slides` maps each tier that has slides to its `Slide`s: the authored
+    deck, or the lecture's frames for a tier without a deck yet.
 
     Every tier ships in one response. That costs one request and makes
     switching tiers instant, which matters because switching tiers is the
@@ -117,7 +120,11 @@ def chapter(slug: str) -> dict[str, Any]:
     found = curriculum.get_chapter(slug)
     if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
-    return {**found, "lectures": lectures.chapter_lectures(found["slug"])}
+    return {
+        **found,
+        "lectures": lectures.chapter_lectures(found["slug"]),
+        "slides": lectures.chapter_slides(found["slug"]),
+    }
 
 
 # The PDF editions are served under /api, so /book stays free for the web

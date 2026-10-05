@@ -6,7 +6,7 @@ import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
 import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
-import { api, TIERS, type Chapter, type Lecture, type StudentLesson, type Tier, type TierInfo } from "../lib/api";
+import { api, tierSlides, TIERS, type Chapter, type Lecture, type StudentLesson, type Tier, type TierInfo } from "../lib/api";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
 import { chapterLessons, useCourse } from "./course/useCourse";
@@ -234,6 +234,8 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
     : [];
   const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
   const lecture = chapter.lectures?.[tier] ?? null;
+  // The level's slides: its authored deck, or its lecture's frames.
+  const slideCount = tierSlides(chapter, tier).length;
 
   return (
     <article
@@ -326,11 +328,11 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           </div>
           <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
 
-          {body && lecture && (
+          {body && slideCount > 0 && (
             <Link
               to={`/slides/${chapter.slug}/${tier}`}
-              aria-label={`Present the ${levelLabel.toLowerCase()} lecture's slides`}
-              title={`Present the ${levelLabel.toLowerCase()} lecture's slides`}
+              aria-label={`Present the ${levelLabel.toLowerCase()} slides`}
+              title={`Present the ${levelLabel.toLowerCase()} slides`}
               className="btn btn-ghost h-8 min-h-0! px-2!"
             >
               <SlidesIcon />
@@ -398,12 +400,18 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
             watching={watching}
             onWatch={() => setWatching(true)}
             present={`/slides/${chapter.slug}/${tier}`}
+            slides={slideCount}
           />
         )}
         {body && !lecture && LECTURE_TIERS.includes(tier) && (
           <p className="mt-5 flex items-center gap-2 text-[13px] text-ink-4">
             <SlidesIcon />
             The {levelLabel.toLowerCase()} lecture for this chapter isn't ready yet.
+            {slideCount > 0 && (
+              <Link to={`/slides/${chapter.slug}/${tier}`} className="text-accent underline decoration-1 underline-offset-[3px]">
+                Present the {slideCount} slides
+              </Link>
+            )}
           </p>
         )}
 
@@ -758,12 +766,15 @@ function LectureCard({
   watching,
   onWatch,
   present,
+  slides,
 }: {
   lecture: Lecture;
   level: string;
   watching: boolean;
   onWatch: () => void;
   present: string;
+  /** How many slides the level has, from its deck or the lecture. */
+  slides: number;
 }) {
   if (watching) {
     return (
@@ -773,9 +784,11 @@ function LectureCard({
           <span>
             The {level.toLowerCase()} lecture, with captions. The text below covers the same ground in full.
           </span>
-          <Link to={present} className="text-accent underline decoration-1 underline-offset-[3px]">
-            Present the slides
-          </Link>
+          {slides > 0 && (
+            <Link to={present} className="text-accent underline decoration-1 underline-offset-[3px]">
+              Present the slides
+            </Link>
+          )}
         </p>
       </div>
     );
@@ -803,16 +816,18 @@ function LectureCard({
         <p className="text-[14px] font-semibold text-ink">Watch the lecture</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-ink-3">
           <TierDot tier={lecture.tier} />
-          {level} · {minutes(lecture.video.duration)} · {lecture.sections.length} sections · captions
+          {level} · {minutes(lecture.video.duration)} · captions{slides > 0 ? ` · ${slides} slides` : ""}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={onWatch} className="btn btn-primary min-h-8!">
             Watch
           </button>
-          <Link to={present} className="btn btn-ghost min-h-8! shadow-[inset_0_0_0_1px_var(--rule-strong)]">
-            <SlidesIcon />
-            Slides
-          </Link>
+          {slides > 0 && (
+            <Link to={present} className="btn btn-ghost min-h-8! shadow-[inset_0_0_0_1px_var(--rule-strong)]">
+              <SlidesIcon />
+              Slides
+            </Link>
+          )}
         </div>
       </div>
     </div>

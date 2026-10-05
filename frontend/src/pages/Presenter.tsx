@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 
 import Markdown from "../components/Markdown";
+import SlideFrame from "../components/SlideFrame";
 import { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, useLoad } from "../components/teach/kit";
 import Segment from "../components/teach/present/Segment";
@@ -25,14 +26,14 @@ function slideFromHash(): number {
 /**
  * A deck on a full-window stage.
  *
- * The same presenter plays a chapter's lecture slides at one level, a
- * lesson's deck for the teacher who planned it, and the same lesson's deck
- * for a student. The server decides which slides each of them gets; this
- * only plays them.
+ * The same presenter plays a chapter's slides at one level, a lesson's deck
+ * for the teacher who planned it, and the same lesson's deck for a student.
+ * The server decides which slides each of them gets; this only plays them.
  *
- * A lecture slide is the final frame of one section of the lecture video,
- * and **V** plays that section's stretch of the video in place. A teacher's
- * own slide is Markdown with mathematics, rendered here.
+ * A deck slide, from the tier's authored deck, and a teacher's own slide are
+ * Markdown with mathematics, rendered here. A lecture slide, shown while a
+ * tier has no deck, is the final frame of one section of the lecture video.
+ * **V** plays the stretch of the lecture video any slide names, in place.
  */
 export default function Presenter({ source }: { source: Source }) {
   const { user, loading } = useAuth();
@@ -179,7 +180,7 @@ function Stage({
   }, [index, slides]);
 
   const current = slides[index];
-  const canPlay = !!deck.lecture && current?.kind === "lecture" && current.start !== null && current.end !== null;
+  const canPlay = !!deck.lecture && !!current && current.start !== null && current.end !== null;
   const togglePlay = useCallback(() => {
     if (canPlay) setPlaying((v) => !v);
   }, [canPlay]);
@@ -368,7 +369,7 @@ function Stage({
                   onDone={() => setPlaying(false)}
                 />
               ) : (
-                slide && <SlideView key={slide.id} slide={slide} frame={frame} />
+                slide && <SlideView key={slide.id} slide={slide} tier={deck.tier} frame={frame} />
               )}
             </div>
           )}
@@ -380,7 +381,7 @@ function Stage({
             className="max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-rule bg-chrome px-5 py-4 lg:max-h-none lg:w-[26rem] lg:border-l lg:border-t-0"
           >
             <p className="text-[12px] font-semibold text-ink-3">
-              {slide?.kind === "lecture" ? "Narration" : "Speaker notes"}
+              {slide && slide.kind === "lecture" ? "Narration" : "Speaker notes"}
             </p>
             <div className="slide-notes mt-2 text-[14.5px] leading-relaxed text-ink-2">
               {slide?.notes?.trim() ? (
@@ -447,7 +448,7 @@ function Stage({
   );
 }
 
-function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTMLDivElement | null> }) {
+function SlideView({ slide, tier, frame }: { slide: Slide; tier: Tier; frame: React.RefObject<HTMLDivElement | null> }) {
   // A lecture slide is a picture of the video's settled frame, so it is shown
   // whole, letterboxed, rather than laid out as text.
   if (slide.kind === "lecture" && slide.image) {
@@ -457,23 +458,10 @@ function SlideView({ slide, frame }: { slide: Slide; frame: React.RefObject<HTML
       </div>
     );
   }
-  return (
-    <div ref={frame} className="slide-frame fade-in" data-kind={slide.kind}>
-      {slide.title && (
-        <h2 className="slide-title">
-          <Markdown variant="inline">{slide.title}</Markdown>
-        </h2>
-      )}
-      {slide.body?.trim() && (
-        <div className="slide-body">
-          <Markdown>{slide.body}</Markdown>
-        </div>
-      )}
-    </div>
-  );
+  return <SlideFrame slide={slide} tier={tier} frame={frame} />;
 }
 
-/** The honest empty state: a tier with no lecture yet, or a lesson with no slides. */
+/** The honest empty state: a tier with no slides yet, or a lesson with no slides. */
 function NoSlides({ deck, onExit, lesson }: { deck: Deck; onExit: () => void; lesson: boolean }) {
   const level = (TIER_LABEL[deck.tier] ?? deck.tier).toLowerCase();
   return (
@@ -481,10 +469,10 @@ function NoSlides({ deck, onExit, lesson }: { deck: Deck; onExit: () => void; le
       <p className="font-serif text-xl text-ink">{deck.lesson_title || deck.title}</p>
       <p className="max-w-md text-[14px] leading-snug text-ink-3">
         {deck.tier === "research"
-          ? "The research level has no lecture, so it has no slides."
+          ? "The research level has no slides."
           : lesson
-            ? `This lesson has no slides yet. The ${level} lecture isn't ready, and no slides of your own have been added.`
-            : `The ${level} lecture for this chapter isn't ready yet, so it has no slides.`}
+            ? `This lesson has no slides yet. The ${level} slides for this chapter aren't ready, and no slides of your own have been added.`
+            : `The ${level} slides for this chapter aren't ready yet.`}
       </p>
       <button type="button" onClick={onExit} className="btn btn-secondary">
         Go back

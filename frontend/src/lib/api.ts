@@ -126,11 +126,19 @@ export type LectureSummary = {
 
 export type LectureListing = LectureSummary & { chapter_title: string; chapter_index: number; part: string };
 
+/** How many slides one chapter has at one level, and whether they come from an authored deck. */
+export type SlidesListing = { slug: string; tier: Tier; count: number; deck: boolean };
+
 export type Chapter = ChapterMeta & {
   opening: string;
   tiers: Partial<Record<Tier, TierBody>>;
   /** The chapter's lectures, by tier. Research never has one, and a tier not rendered yet has none. */
   lectures: Partial<Record<Tier, Lecture>>;
+  /**
+   * Each tier's slides: its authored deck, or its lecture's frames until it
+   * has a deck. A tier with neither is absent. See `tierSlides`.
+   */
+  slides: Partial<Record<Tier, Slide[]>>;
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
   index: number;
@@ -261,8 +269,10 @@ export type TierOverview = {
   classwork: number;
   homework: number;
   practice: number;
-  /** The lecture's slides, or 0 when the tier has no lecture. */
+  /** How many slides the tier has: its deck's, or its lecture's until it has a deck. */
   slides: number;
+  /** True when the slides come from an authored deck, so their ids start `deck:`. */
+  deck: boolean;
   lecture: LectureSummary | null;
 };
 
@@ -295,15 +305,25 @@ export type Overview = {
 };
 
 /**
- * One slide. A `lecture` slide is a section of the lecture video: its id is
- * `lecture:<section id>`, `image` is its final frame, and `start` and `end`
- * are its segment of the video. A `custom` slide is one a teacher wrote, in
- * Markdown with mathematics, and has no image or segment. `notes` is the
- * narration or the teacher's notes, and is empty for a student.
+ * One slide.
+ *
+ * - A deck slide comes from the tier's authored deck. Its id is `deck:<id>`,
+ *   and its kind is `title` (the opening slide, whose body is the subtitle),
+ *   `section` (a section's divider), or `slide`. Its body is Markdown.
+ * - A `lecture` slide is a section of the lecture video, shown while a tier
+ *   has no deck: its id is `lecture:<section id>` and `image` is its final
+ *   frame.
+ * - A `custom` slide is one a teacher wrote, in Markdown with mathematics.
+ *
+ * `start` and `end` are the stretch of the lecture video the slide plays, and
+ * `video` names that lecture section; all three are null when it plays none.
+ * `section` and `subsection` are the deck headings above a deck slide.
+ * `notes` is the speaker notes, the narration, or the teacher's notes, and is
+ * empty for a student.
  */
 export type Slide = {
   id: string;
-  kind: "lecture" | "custom";
+  kind: "title" | "section" | "slide" | "lecture" | "custom";
   title: string;
   body: string;
   notes: string;
@@ -311,16 +331,29 @@ export type Slide = {
   start: number | null;
   end: number | null;
   book_section: string | null;
+  section: string | null;
+  subsection: string | null;
+  video: string | null;
 };
+
+/** True for a slide from an authored deck. */
+export function isDeckSlide(slide: Pick<Slide, "kind">): boolean {
+  return slide.kind === "title" || slide.kind === "section" || slide.kind === "slide";
+}
+
+/** A tier's slides from the chapter payload: its deck, or its lecture's frames. */
+export function tierSlides(chapter: Pick<Chapter, "slides">, tier: Tier): Slide[] {
+  return chapter.slides?.[tier] ?? [];
+}
 
 export type Deck = {
   slug: string;
   title: string;
   tier: Tier;
-  /** The lecture the slides come from, or null when the tier has none. */
+  /** The tier's lecture, which slides with `start` and `end` play from, or null. */
   lecture: Lecture | null;
   slides: Slide[];
-  /** Set on a lesson's deck, which is the lecture's slides as that lesson changes them. */
+  /** Set on a lesson's deck, which is the tier's slides as that lesson changes them. */
   lesson_id?: number;
   lesson_title?: string;
   /** The lesson's notes for the teacher. Empty for a student. */
@@ -397,7 +430,7 @@ export type Lesson = {
   practice_visible: number;
   /** Whether a student may ask for more of the pool with "Solve more". */
   practice_more: boolean;
-  /** Slide ids hidden from the deck, such as `lecture:sample-mean`. */
+  /** Slide ids hidden from the deck, such as `deck:sample-mean`. Ids that name no slide hide nothing. */
   hidden_slides: string[];
   extra_slides: ExtraSlide[];
   tailoring: Tailoring[];
@@ -720,10 +753,10 @@ export const api = {
     request<{ ok: boolean; commit: string; chapters: number; lectures: number; tiers: Tier[]; book: number }>(
       "/api/health",
     ),
-  /** A tier's lecture slides as a deck. A tier with no lecture has `lecture: null` and no slides. */
+  /** A tier's slides as a deck: its authored deck, or its lecture's frames. A tier with neither has none. */
   slides: (slug: string, tier: Tier) =>
     request<Deck>(`/api/chapters/${slug}/slides?tier=${encodeURIComponent(tier)}`),
-  lectures: () => request<{ tiers: Tier[]; lectures: LectureListing[] }>("/api/lectures"),
+  lectures: () => request<{ tiers: Tier[]; lectures: LectureListing[]; slides: SlidesListing[] }>("/api/lectures"),
   lecture: (slug: string, tier: Tier) => request<Lecture>(`/api/lectures/${slug}/${tier}`),
 
   me: () => request<AuthState>("/api/auth/me"),

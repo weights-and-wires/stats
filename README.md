@@ -36,8 +36,8 @@ checked on the page.
 Each tier can also have a **Going deeper** part after the core text: fuller
 derivations, more worked examples, counterexamples, and further reading. It
 appears in the web book only. Each of the school, undergraduate, and
-postgraduate tiers has a narrated lecture video, with captions, whose
-sections double as the slides a teacher presents.
+postgraduate tiers has an authored slide deck that a teacher presents and a
+narrated lecture video, with captions.
 
 ## What is in here
 
@@ -45,6 +45,7 @@ sections double as the slides a teacher presents.
 |---|---|
 | `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork, homework, and practice problems and a `deep/` directory of "Going deeper" files. |
 | `content/lectures/` | One manifest per lecture, `SLUG/TIER.json`, naming the video, captions, and slides in the media bucket. |
+| `content/slides/` | One authored slide deck per chapter and level, `SLUG/TIER.md`, in the format `docs/SLIDES.md` describes. |
 | `lectures/` | The manim pipeline that renders, captions, and uploads the lectures. |
 | `backend/` | FastAPI: the contents, one chapter, search, lectures, and the teaching API. Sign-in and lesson plans live in one SQLite file. |
 | `backend/tests/` | The backend's tests, run with `pytest`. |
@@ -138,13 +139,13 @@ read, so restart it when you add one.
 The lectures have the following read-only routes:
 
 - `GET /api/lectures`: every lecture, in book order, with its poster and
-  length.
+  length, and every chapter and tier that has slides, with the slide count.
 - `GET /api/lectures/SLUG/TIER`: one lecture with its sections.
-- `GET /api/chapters/SLUG/slides?tier=TIER`: a tier's lecture slides as a
-  deck.
+- `GET /api/chapters/SLUG/slides?tier=TIER`: a tier's slides as a deck: its
+  authored deck, or its lecture's frames while it has no deck.
 
-`GET /api/chapters/SLUG` also carries the chapter's lectures by tier, and
-each tier's `deep` part and practice pool.
+`GET /api/chapters/SLUG` also carries the chapter's lectures and slides by
+tier, and each tier's `deep` part and practice pool.
 
 The lecture videos, captions, posters, and slide images are served from an R2
 bucket whose CORS rule allows only `http://localhost:5173`,

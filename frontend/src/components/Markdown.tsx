@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
 import { getDemo } from "../demos";
+import MermaidBlock from "./MermaidBlock";
 import { fenceDisplayMath } from "../lib/displayMath";
 import { rehypeHighlightCode } from "../lib/highlight";
 import rehypeChapter from "../lib/rehypeChapter";
@@ -65,7 +66,7 @@ function MissingDemo({ reason }: { reason: string }) {
   );
 }
 
-/** A code block with its language named and a copy button, or a demo. */
+/** A code block with its language named and a copy button, a demo, or a Mermaid diagram. */
 function Pre({ node, children, ...props }: ComponentProps<"pre"> & { node?: unknown }) {
   const first = (node as { children?: unknown[] } | undefined)?.children?.[0] as
     | { type?: string; tagName?: string; properties?: Record<string, unknown> }
@@ -74,6 +75,7 @@ function Pre({ node, children, ...props }: ComponentProps<"pre"> & { node?: unkn
     const names = first.properties?.className;
     const list = Array.isArray(names) ? names.map(String) : [String(names ?? "")];
     if (list.includes("language-demo")) return <DemoBlock source={nodeText(first)} />;
+    if (list.includes("language-mermaid")) return <MermaidBlock source={nodeText(first).replace(/\n$/, "")} />;
   }
   return <CodeBlock {...props}>{children}</CodeBlock>;
 }
@@ -152,8 +154,9 @@ const inlineComponents: Components = {
 /**
  * Chapter Markdown: GitHub-flavoured Markdown, KaTeX for the mathematics
  * (with its display blocks fenced first, see lib/displayMath),
- * lowlight for the code, the demo registry for fenced demo blocks, and
- * rehypeChapter for the sections, callouts, and terms.
+ * lowlight for the code, the demo registry for fenced demo blocks, Mermaid
+ * for fenced mermaid blocks, and rehypeChapter for the sections, callouts,
+ * and terms. Slides use the `chapter` variant, so their callouts render too.
  *
  * Memoised because a body runs to a few thousand words and the chrome around
  * it rerenders whenever the reader moves a slider inside a demo.

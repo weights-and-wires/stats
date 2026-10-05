@@ -20,6 +20,9 @@ jobs:
       - name: Validate every chapter
         run: python scripts/check_content.py
 
+      - name: Validate every slide deck
+        run: python scripts/check_slides.py
+
   backend:
     runs-on: ubuntu-latest
     steps:
@@ -55,6 +58,12 @@ jobs:
       - name: Typecheck and build
         working-directory: frontend
         run: npm run build
+
+      # Parses every Mermaid diagram in content/slides with the Mermaid the
+      # site renders with.
+      - name: Check the slide diagrams
+        working-directory: frontend
+        run: npm run check:mermaid
 
   book:
     runs-on: ubuntu-latest

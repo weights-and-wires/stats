@@ -218,7 +218,7 @@ def item_titles(
     }
 
 
-# A lesson's deck length, per chapter, tier, lecture version, and slide edits.
+# A lesson's deck length, per chapter, tier, slides version, and slide edits.
 # A dashboard asks for many.
 _deck_sizes: dict[tuple[str, str, str, str, str], int] = {}
 
@@ -226,8 +226,8 @@ _deck_sizes: dict[tuple[str, str, str, str, str], int] = {}
 def student_hidden_slides(lesson: Mapping[str, Any], tier: str) -> str:
     """The lesson's hidden slides, as stored JSON, for a student at `tier`.
 
-    The teacher hid slides of the lecture at the lesson's tier. Another
-    tier's lecture has other slides, so a student there gets that tier's
+    The teacher hid slides of the lesson's tier. Another tier has other
+    slides, so a student there gets that tier's
     default, which hides none.
     """
     if tier != lesson["tier"]:
@@ -238,8 +238,7 @@ def student_hidden_slides(lesson: Mapping[str, Any], tier: str) -> str:
 def slides_total(chapter: Mapping[str, Any] | None, tier: str, hidden: str | None, extra: str | None) -> int:
     if chapter is None or tier not in chapter["tiers"]:
         return 0
-    lecture = lectures.get_lecture(chapter["slug"], tier)
-    key = (chapter["slug"], tier, lecture["version"] if lecture else "", hidden or "[]", extra or "[]")
+    key = (chapter["slug"], tier, lectures.slides_version(chapter["slug"], tier), hidden or "[]", extra or "[]")
     cached = _deck_sizes.get(key)
     if cached is not None:
         return cached

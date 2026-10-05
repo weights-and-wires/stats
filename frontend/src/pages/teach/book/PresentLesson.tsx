@@ -1,7 +1,7 @@
 /**
  * Present mode: a lesson's whole selection, full screen, for teaching from a
- * projector. It walks the lecture slides (each can play its stretch of the
- * video in place), the chosen sections at projector size, the problems with
+ * projector. It walks the tier's slides (any slide that names a stretch of
+ * the lecture video can play it in place), the chosen sections at projector size, the problems with
  * their hint, answer, and working revealed on a key press, and the teacher's
  * own slides.
  *
@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Markdown from "../../../components/Markdown";
+import SlideFrame from "../../../components/SlideFrame";
 import { STYLE_LABEL } from "../../../components/Problems";
 import { TIER_LABEL, TierDot } from "../../../components/TierSwitch";
 import { ProblemChips } from "../../../components/teach/ProblemChips";
@@ -206,7 +207,7 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
     window.open(`/teach/present/${lesson.id}?view=notes#${index + 1}`, `stats-notes-${lesson.id}`, "width=980,height=720");
   }, [lesson.id, index]);
 
-  const canPlay = item?.kind === "slide" && item.slide.kind === "lecture" && !!deck.lecture && item.slide.start !== null && item.slide.end !== null;
+  const canPlay = item?.kind === "slide" && !!deck.lecture && item.slide.start !== null && item.slide.end !== null;
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -432,8 +433,8 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
                     i === index ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:shadow-[inset_0_0_0_1px_var(--ink-4)]"
                   }`}
                 >
-                  {entry.kind === "slide" && entry.slide.kind === "lecture" ? (
-                    <SlideThumb src={entry.slide.image} title={entry.title} />
+                  {entry.kind === "slide" ? (
+                    <SlideThumb slide={entry.slide} />
                   ) : (
                     <span className="flex aspect-video items-center justify-center bg-sunk p-3 text-center font-serif text-[13px] leading-snug text-ink-2">
                       <span className="line-clamp-3">
@@ -595,16 +596,17 @@ function ItemView({
   }
   if (item.kind === "slide") {
     return (
-      <div ref={frame} className="slide-frame fade-in" data-kind={item.slide.kind}>
-        <h2 className="slide-title">
-          <Markdown variant="inline">{item.slide.title || "Untitled slide"}</Markdown>
-        </h2>
-        {item.slide.body.trim() && (
-          <div className="slide-body">
-            <Markdown>{item.slide.body}</Markdown>
-          </div>
+      <SlideFrame slide={item.slide} tier={deck.tier} frame={frame}>
+        {canPlay && (
+          <button
+            type="button"
+            onClick={onPlay}
+            className="absolute bottom-[3cqw] right-[3cqw] flex items-center gap-2 rounded-full bg-[color-mix(in_oklab,var(--ink)_80%,transparent)] px-4 py-2 font-sans text-[max(12px,1.2cqw)] font-medium text-canvas backdrop-blur hover:bg-ink"
+          >
+            <span aria-hidden>▶</span> Play this part <span className="kbd">V</span>
+          </button>
         )}
-      </div>
+      </SlideFrame>
     );
   }
   if (item.kind === "title") {
@@ -620,7 +622,7 @@ function ItemView({
         {lesson.title !== chapter.title && <p className="mt-[0.3em] font-serif text-[1.05em] text-ink-3">{chapter.title}</p>}
         {chapter.question && <p className="mt-[0.8em] max-w-[36em] font-serif text-[1.05em] italic text-ink-3">{chapter.question}</p>}
         {lesson.objectives.trim() && (
-          <div className="slide-body mt-[1.2em] max-w-[40em] text-[0.85em]">
+          <div className="slide-body mt-[1.2em] max-w-[40em] text-left text-[0.85em]">
             <p className="font-sans text-[0.8em] font-semibold text-ink-3">What this lesson is for</p>
             <Markdown variant="plain">{lesson.objectives}</Markdown>
           </div>
@@ -861,9 +863,7 @@ function ItemCard({ item, small = false }: { item: PresentItem | undefined; smal
   if (!item) return null;
   return (
     <div className={`mt-1.5 overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule-strong)] ${small ? "max-w-72" : ""}`}>
-      {item.kind === "slide" && item.slide.kind === "lecture" ? (
-        <SlideThumb src={item.slide.image} title={item.title} />
-      ) : null}
+      {item.kind === "slide" ? <SlideThumb slide={item.slide} /> : null}
       <div className="px-3 py-2">
         <p className="text-[11.5px] text-ink-4">{item.kind === "problem" ? item.label : item.kind === "section" ? item.number : KIND_LABEL[item.kind]}</p>
         <p className={`font-serif leading-snug text-ink ${small ? "text-[14px]" : "text-[17px]"}`}>

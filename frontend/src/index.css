@@ -31,6 +31,8 @@
   --bad: #b3261e;
   --warn: #975a00;
   --mark: #fae7a0;
+  /* Anticipated questions on slides, the `[!QUESTION]` callout. */
+  --ask: #0d6b78;
 
   /* One colour per reading level, taken from the same palette as the
      semantic colours so no tier shouts louder than the text. */
@@ -70,6 +72,7 @@
   --bad: #f08074;
   --warn: #e3a94f;
   --mark: rgb(227 169 79 / 0.3);
+  --ask: #7fd0d8;
 
   --school: #5fc48f;
   --undergrad: #8cadff;
@@ -729,6 +732,16 @@
   .callout-warning {
     --c: var(--warn);
   }
+  .callout-question {
+    --c: var(--ask);
+  }
+  .callout-question .callout-question-text {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lesson .callout-question .callout-question-text + * {
+    margin-top: 0.35em;
+  }
   .callout-label {
     margin-bottom: 0.3rem;
     font-family: var(--font-sans);
@@ -836,7 +849,43 @@
     padding: 5cqw 6.5cqw 4cqw;
     overflow-y: auto;
     overscroll-behavior: contain;
-    font-size: max(10px, 2.1cqw);
+    /* `--fit` shrinks the type when the content would overflow the stage;
+       see SlideFrame. */
+    font-size: calc(max(10px, 2.1cqw) * var(--fit, 1));
+  }
+  /* The section and subsection above a slide's title, or the level on the
+     title slide. */
+  .slide-eyebrow {
+    margin-bottom: 0.6em;
+    font-family: var(--font-sans);
+    font-size: 0.68em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tier);
+  }
+  .slide-frame[data-kind="slide"] .slide-eyebrow + .slide-title::before {
+    display: none;
+  }
+  /* Diagrams and tables shrink to fit the stage rather than spill out of it.
+     The stage is 16:9, so 30cqw is a little over half its height. */
+  .slide-body .mermaid-block {
+    display: flex;
+    justify-content: center;
+  }
+  .slide-body .mermaid-block svg {
+    max-width: 100%;
+    max-height: calc(31cqw * var(--fit, 1));
+    height: auto;
+  }
+  .slide-body .lesson table {
+    max-width: 100%;
+  }
+  /* A demo is an interactive widget with its own controls. Shrinking or
+     clipping it makes it unusable, so it keeps its size and a "Try it" slide
+     scrolls instead. */
+  .slide-body .lesson figure.demo {
+    margin-block: 0.6em;
   }
   .slide-title {
     font-family: var(--font-serif);
@@ -880,6 +929,37 @@
     font-size: 1.15em;
     color: var(--ink-3);
   }
+  .slide-frame[data-kind="title"],
+  .slide-frame[data-kind="section"] {
+    align-items: center;
+    text-align: center;
+  }
+  .slide-frame[data-kind="title"] .slide-title::before,
+  .slide-frame[data-kind="section"] .slide-title::before {
+    margin-inline: auto;
+  }
+  .slide-frame[data-kind="title"] .slide-eyebrow {
+    color: var(--ink-3);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  /* A section divider sits in the middle of the stage, a size up, with its
+     body below in the quieter ink. */
+  .slide-frame[data-kind="section"] {
+    justify-content: center;
+  }
+  .slide-frame[data-kind="section"] .slide-title {
+    font-size: 2.4em;
+  }
+  .slide-frame[data-kind="section"] .slide-body {
+    max-width: 40em;
+  }
+  .slide-frame[data-kind="section"] .slide-body .lesson {
+    font-size: 1.1em;
+    color: var(--ink-3);
+  }
   /* The level's name is bold on the opening slide, which the chapter
      pipeline reads as a defined term. It is a label here, not a term. */
   .slide-frame[data-kind="title"] strong.term {
@@ -906,7 +986,7 @@
       aspect-ratio: auto;
     }
     .presenter .slide-frame {
-      font-size: max(15px, 4.2cqw);
+      font-size: calc(max(15px, 4.2cqw) * var(--fit, 1));
       padding: 6cqw 6cqw 5cqw;
     }
   }

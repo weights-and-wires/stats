@@ -8,6 +8,12 @@ Lectures come from `fixtures/lectures/`, not `content/lectures/`, so the tests
 don't depend on which lectures the render pipeline has produced. The fixture
 has the school and undergraduate lectures of 03-correlation, and no
 postgraduate one.
+
+Slide decks come from `fixtures/slides/` in the same way. 03-correlation has
+an undergraduate deck, which replaces that tier's lecture frames as its
+slides, and a postgraduate deck with no lecture behind it. Its school tier has
+no deck, so its slides are still the lecture's frames. 04-fitting-a-line has
+an undergraduate deck that doesn't parse, so that tier has no slides.
 """
 
 from __future__ import annotations
@@ -18,12 +24,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import accounts, auth, db, lectures
+from backend.app import accounts, auth, db, decks, lectures
 from backend.app.config import get_settings
 from backend.app.main import app
 
 HEADERS = {"X-Requested-With": "stats"}
 FIXTURE_LECTURES = Path(__file__).parent / "fixtures" / "lectures"
+FIXTURE_SLIDES = Path(__file__).parent / "fixtures" / "slides"
 
 
 def _reset() -> None:
@@ -41,6 +48,7 @@ def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pat
     for name in ("STATS_OIDC_ISSUER", "STATS_OIDC_CLIENT_SECRET", "STATS_PUBLIC_URL", "STATS_REGISTRATION"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(lectures, "_lectures_dir", lambda: FIXTURE_LECTURES)
+    monkeypatch.setattr(decks, "_slides_dir", lambda: FIXTURE_SLIDES)
     lectures.reload_lectures()
     _reset()
     yield data

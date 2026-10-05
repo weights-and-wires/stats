@@ -4,10 +4,11 @@
  * the two always agree on what item 5 is.
  *
  * The order is: a title card; the deck's slides with each chosen section
- * placed before the first lecture slide that teaches it (a section no slide
- * names follows the section before it); then the problems; then the
- * teacher's own slides that go at the end. Lecture slides that teach a
- * section the lesson leaves out are dropped.
+ * placed before the first slide that teaches it, by its `book_section` (a
+ * section no slide names follows the section before it); then the problems;
+ * then the teacher's own slides that go at the end. Slides that teach a
+ * section the lesson leaves out are dropped, and so is an authored deck's own
+ * title slide, because the title card already opens the lesson.
  */
 
 import type { Chapter, Deck, Problem, ProblemRef, Slide, TeachLesson } from "../../../lib/api";
@@ -69,7 +70,10 @@ export function presentItems(lesson: TeachLesson, deck: Deck, chapter: Chapter):
   const chosen = new Set(chosenSections(selection, parts));
   const known = new Set([...parts.core, ...parts.deep].map((section) => section.id));
   const slides = deck.slides.filter(
-    (slide) => !trailing.has(slide.id) && !(slide.book_section && known.has(slide.book_section) && !chosen.has(slide.book_section)),
+    (slide) =>
+      slide.kind !== "title" &&
+      !trailing.has(slide.id) &&
+      !(slide.book_section && known.has(slide.book_section) && !chosen.has(slide.book_section)),
   );
 
   const sections = [...parts.core, ...parts.deep].filter((section) => chosen.has(section.id));
@@ -122,7 +126,7 @@ export function presentItems(lesson: TeachLesson, deck: Deck, chapter: Chapter):
   return [{ kind: "title", key: "title", title: lesson.title }, ...out];
 }
 
-/** What the notes show for an item: the narration, a slide's notes, or a problem's answer and working. */
+/** What the notes show for an item: the narration, a slide's speaker notes, or a problem's answer and working. */
 export function itemNotes(item: PresentItem | undefined): { label: string; text: string }[] {
   if (!item) return [];
   if (item.kind === "slide") return item.slide.notes.trim() ? [{ label: item.slide.kind === "lecture" ? "Narration" : "Speaker notes", text: item.slide.notes }] : [];

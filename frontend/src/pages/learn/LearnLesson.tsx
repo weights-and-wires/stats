@@ -21,6 +21,7 @@ import {
 } from "../../components/teach/kit";
 import {
   api,
+  tierSlides,
   type Chapter,
   type Deck,
   type LessonProgress,
@@ -30,7 +31,7 @@ import {
   type ProblemStatus,
   type StudentLesson,
 } from "../../lib/api";
-import { allRefs, pickSections, readLine, readingLabel, resolveRef, sectionCounts } from "../../lib/lessons";
+import { allRefs, pickSections, readLine, readingLabel, resolveRef, sectionCounts, shownLectureSections } from "../../lib/lessons";
 
 /**
  * One lesson as a student reads it: what it is for, the chapter at the level
@@ -183,12 +184,14 @@ function Body({
   );
   const { problems, refs } = useMemo(() => problemSet(chapter, lesson), [chapter, lesson]);
   const pool = useMemo(() => new Set(lesson.practice ?? []), [lesson.practice]);
-  // The lecture sections the teacher kept, in the deck's order.
+  // The lecture sections the student's player shows: all of them once the
+  // tier has a deck, or those whose slides the teacher kept until then.
   const lecture = deck?.lecture ?? null;
-  const kept = useMemo(
-    () => (deck ? deck.slides.filter((slide) => slide.kind === "lecture").map((slide) => slide.id.slice("lecture:".length)) : []),
-    [deck],
-  );
+  const kept = useMemo(() => {
+    if (!deck) return [];
+    const ids = new Set(deck.slides.map((slide) => slide.id));
+    return shownLectureSections(deck.lecture, tierSlides(chapter, deck.tier), (id) => ids.has(id));
+  }, [chapter, deck]);
   const level = TIER_LABEL[lesson.tier].toLowerCase();
   const progress = lesson.progress;
   const done = lesson.done || progress?.state === "completed";
@@ -261,11 +264,18 @@ function Body({
     [mark, progress],
   );
 
-  /** Reaching a lecture section counts as seeing its slide, as the presenter counts it. */
+  /**
+   * Reaching a lecture section counts as seeing its slide, as the presenter
+   * counts it: the section's lecture slide, or the last deck slide that plays
+   * the section.
+   */
   const onSection = useCallback(
     (section: { id: string }) => {
       if (!deck) return;
-      const at = deck.slides.findIndex((slide) => slide.id === `lecture:${section.id}`);
+      let at = -1;
+      deck.slides.forEach((slide, index) => {
+        if (slide.id === `lecture:${section.id}` || (slide.kind !== "custom" && slide.video === section.id)) at = index;
+      });
       if (at >= 0 && progress && at + 1 > progress.slides_seen) {
         api
           .slidesSeen(lesson.id, at + 1)

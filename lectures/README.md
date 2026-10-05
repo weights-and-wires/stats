@@ -1,9 +1,12 @@
 # Lectures
 
 Each chapter has one narrated manim video lecture per teaching tier (school,
-undergrad, postgrad). The site plays the video, shows captions, and uses each
-section's final frame as a slide, with the section's narration as speaker
-notes.
+undergrad, postgrad). The site plays the video on the chapter page and shows
+captions. The slides a teacher presents are authored decks in
+`content/slides/`, described in `docs/SLIDES.md`, not frames of the video. A
+deck slide can name a section of the video, and the presenter plays that
+section on request. Until a tier has a deck, the site falls back to each
+section's final frame as a slide.
 
 This directory holds the pipeline:
 

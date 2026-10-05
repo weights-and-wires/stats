@@ -2,11 +2,11 @@
 
 The overview is what a teacher plans from: for each chapter and tier, how
 long it takes, what sections it has, which demos and problems it carries, and
-whether it has a lecture. It also says where this teacher has already planned
+whether it has a lecture and how many slides. It also says where this teacher has already planned
 the chapter, so a gap or a repeat shows at a glance.
 
-A chapter's slides are its lecture's sections, and they are public, like the
-lecture. A lesson's deck, with the teacher's hidden and custom slides
+A chapter's slides are each tier's authored deck, or its lecture's sections
+until the tier has a deck, and they are public, like the lecture. A lesson's deck, with the teacher's hidden and custom slides
 applied, is served from `classes.py`, which knows who may see it.
 
 The teaching book is the whole book seen through one class, or through the
@@ -32,7 +32,12 @@ router = APIRouter(prefix="/api")
 
 @router.get("/chapters/{slug}/slides")
 def chapter_slides(slug: str, tier: str = Query(default="undergrad", max_length=20)) -> dict[str, Any]:
-    """A `Deck` of one tier's lecture slides. A tier with no lecture has none."""
+    """A `Deck` of one tier's slides: its authored deck, or its lecture's frames.
+
+    A tier with neither has no slides. `lecture` is the tier's lecture, or
+    null, whichever the slides come from, because a deck slide can play a
+    stretch of it.
+    """
     chapter = curriculum.get_chapter(slug)
     if chapter is None:
         raise HTTPException(status_code=404, detail="No such chapter")
@@ -44,7 +49,7 @@ def chapter_slides(slug: str, tier: str = Query(default="undergrad", max_length=
         "title": chapter["title"],
         "tier": tier,
         "lecture": lecture,
-        "slides": lectures.lecture_slides(lecture),
+        "slides": lectures.tier_slides(chapter["slug"], tier),
     }
 
 
@@ -64,7 +69,8 @@ def tier_overview(chapter: dict[str, Any], tier: str) -> dict[str, Any]:
         "classwork": len(loaded["problems"]["classwork"]),
         "homework": len(loaded["problems"]["homework"]),
         "practice": len(loaded["problems"]["practice"]),
-        "slides": len(lecture["sections"]) if lecture else 0,
+        "slides": len(lectures.tier_slides(chapter["slug"], tier)),
+        "deck": lectures.deck_slides(chapter["slug"], tier) is not None,
         "lecture": lectures.summary(lecture) if lecture else None,
     }
 

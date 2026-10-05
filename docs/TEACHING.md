@@ -141,9 +141,9 @@ once.
 A chapter's page, `/teach/book/SLUG`, shows everything the chapter holds at
 the chosen level, each item with a switch that includes it or leaves it out:
 
-- The lecture's slides, as thumbnails. A slide whose manifest names a
-  `book_section` sits with that section, and the rest sit with the lecture at
-  the top.
+- The level's slides, as thumbnails: a deck slide as a card with its title,
+  or a lecture slide as its picture. A slide that names a book section sits
+  with that section, and the rest sit together at the top.
 - Every core section, which opens to show its text.
 - Every "Going deeper" section.
 - Classwork, homework, and the practice pool, each problem with its type,
@@ -193,7 +193,7 @@ tailoring, and progress behind.
 **Plan and preview** is a two-pane editor. The left side has four panes:
 
 - **Content**: an outline of the chapter at the lesson's level, with a
-  checkbox for every core section, deep section, lecture slide, classwork and
+  checkbox for every core section, deep section, slide, classwork and
   homework problem, and pool problem. The bulk actions are **Everything**,
   **Core text only**, **Classwork only**, and **Clear**, and each group has
   **All** and **None**. The problems have the same search and filters as the
@@ -205,8 +205,8 @@ tailoring, and progress behind.
   taught, the date the homework is due, the length, the objectives, a note to
   students, and notes that only you see. The due date can't come before the
   date the lesson is taught.
-- **Slides**: hide any of the lecture's slides, and add slides of your own in
-  Markdown, with mathematics, after any lecture slide or at the end.
+- **Slides**: hide any of the level's slides, and add slides of your own in
+  Markdown, with mathematics, after any slide or at the end.
 - **Students**: the class and audience, the members, and tailoring. For each
   student, tailoring sets a different level, a note that only they see, extra
   problems from any level of the chapter (pool problems included), or
@@ -245,16 +245,18 @@ in the lessons list, opens Present mode at `/teach/present/ID`. It walks the
 lesson's whole selection full screen, in this order:
 
 1. A title card with the lesson's title, level, date, and objectives.
-1. The lecture's kept slides and your own slides, with each chosen section
+1. The level's kept slides and your own slides, with each chosen section
    placed before the first slide that teaches it. A section that no slide
-   names follows the section before it. A lecture slide that teaches a
-   section the lesson leaves out doesn't show.
+   names follows the section before it. A slide that teaches a section the
+   lesson leaves out doesn't show, and neither does the deck's own title
+   slide.
 1. The problems: the chosen classwork and homework, then the pool problems a
    student sees first.
 1. Your own slides that go at the end.
 
-A lecture slide shows its picture, and **V** plays its stretch of the video
-in place. A section shows its text at projector size, with its mathematics.
+A deck slide shows its section and subsection above its title, a section
+divider sits in the middle of the stage, and a lecture slide shows its
+picture. **V** plays the stretch of the video that a slide names, in place. A section shows its text at projector size, with its mathematics.
 A problem shows its statement first; **H**, **A**, and **S** show or hide the
 hint, the answer, and the working, and **Enter** or **R** shows the next one.
 A choice problem marks the correct choice once the answer shows.
@@ -275,9 +277,10 @@ The keys are as follows:
 | **?** | Show the keys |
 | **Esc** | Stop the video, or leave |
 
-The speaker notes show a lecture slide's narration, a custom slide's notes, a
-problem's hint, answer, and working, and your notes for the lesson. The notes
-window, `/teach/present/ID?view=notes`, follows the stage and can drive it:
+The speaker notes show a deck slide's notes, a lecture slide's narration, a
+custom slide's notes, a problem's hint, answer, and working, and your notes
+for the lesson. The notes window, `/teach/present/ID?view=notes`, follows the
+stage and can drive it:
 it shows the current and next items, the timer, and the list of every item.
 Put it on your own screen and the stage on the projector. The timer counts
 against the lesson's length and turns red when it runs over.
@@ -432,42 +435,82 @@ and what they did most recently.
 
 ## Lectures and slides
 
-Each chapter has a narrated lecture video at the school, undergraduate, and
-postgraduate levels. The research level has none. The lecture is cut into
-sections, and each section is one slide: the section's final, settled frame,
-with its narration as the speaker notes. `lectures/README.md` describes how a
-lecture is rendered and uploaded. The site reads one manifest per lecture from
-`content/lectures/SLUG/TIER.json`, and the video, captions, poster, and slide
-images come from the public media bucket at `https://stats-media.ifkash.dev`.
+Each chapter has an authored slide deck and a narrated lecture video at the
+school, undergraduate, and postgraduate levels. The research level has
+neither. The deck and the video are separate: the deck is what a teacher
+presents and a student pages through, and the video plays on the chapter page.
 
-The lectures appear in the following places:
+- **Slides** come from `content/slides/SLUG/TIER.md`, one Markdown deck per
+  chapter and level. `docs/SLIDES.md` describes the format. A deck has a title
+  slide, a divider slide for each `#` section, and content slides, each with
+  speaker notes. A slide can name a section of the tier's lecture with
+  `video=`, and the presenter's **V** key plays that stretch of the video.
+- **Lectures** come from `content/lectures/SLUG/TIER.json`, one manifest per
+  video. `lectures/README.md` describes how a lecture is rendered and
+  uploaded. The video, captions, and poster come from the public media bucket
+  at `https://stats-media.ifkash.dev`.
+
+The site serves a deck only when it parses without errors. Until a level has
+a deck, its slides are its lecture's sections, one settled frame each, with
+the narration as speaker notes, so a level with neither has no slides.
+
+To check a deck and its diagrams while you write, run the following commands:
+
+```bash
+.venv/bin/python scripts/check_slides.py 09-the-standard-families/undergrad
+cd frontend && npm run check:mermaid -- 09-the-standard-families/undergrad.md
+```
+
+Without arguments, each command checks every deck. `check:mermaid` parses
+each `mermaid` block with the Mermaid version the site renders with, and
+prints the file, line, and slide of each block that fails.
+
+Slides and lectures appear in the following places:
 
 - **The book**: each chapter shows its lecture above the text at the reader's
   level, with captions, a list of sections to jump between, and a playback
-  speed. A level whose lecture isn't rendered yet says so.
+  speed, and links to the level's slides. A level whose lecture isn't
+  rendered yet says so.
 - **The lectures index**: `/lectures` lists every chapter at every level with
-  its poster, its length, and links to watch it or present its slides.
+  its poster, its length, its slide count, and links to watch the lecture or
+  present the slides. A level's slides can be presented before its lecture is
+  rendered.
 - **The presenter**: `/slides/SLUG/TIER` shows a level's slides full screen.
 - **Present mode**: `/teach/present/ID` walks a lesson's slides, sections,
-  and problems full screen. For more information, see
+  and problems full screen. It opens with its own title card, so it leaves
+  out the deck's title slide. For more information, see
   [Present mode](#present-mode).
-- **A lesson**: a lesson's deck is the lecture's slides, less the ones the
-  teacher hid, with the teacher's own slides placed among them. A student's
-  lesson page plays only the kept sections of the video.
+- **A lesson**: a lesson's deck is the level's slides, less the ones the
+  teacher hid, with the teacher's own slides placed among them. While a level
+  shows lecture frames, a student's lesson page plays only the kept sections
+  of the video. Once the level has a deck, the video plays whole.
 
-A lecture slide's id is `lecture:SECTION_ID`, and a custom slide's is
-`custom-` and a few hex digits. A lesson stores the ids it hides. A tier with
-no lecture gives a deck of the teacher's own slides alone.
+The chapter payload, `GET /api/chapters/SLUG`, carries each level's slides in
+`slides`, keyed by tier, so the lesson editor and the teaching book list them
+without another request.
+
+A deck slide's id is `deck:ID`, a lecture slide's is `lecture:SECTION_ID`, and
+a custom slide's is `custom-` and a few hex digits. A lesson stores the ids it
+hides, and a custom slide stores the id it follows. A lesson saved while its
+level showed lecture frames keeps working when the level gets a deck:
+
+- A hidden `lecture:` id hides nothing, and saving the lesson again keeps it
+  without an error. The site stores hidden ids as given and drops the ones
+  that name no slide only when the lesson changes level.
+- A custom slide that follows a `lecture:` id moves to after the last deck
+  slide whose `video=` names that section, or to the end of the deck when no
+  slide does.
 
 In the presenter, the arrow keys, **Space**, and **Page Up** or **Page Down**
 move between slides, **V** plays the slide's stretch of the video in place and
 stops at its end, **N** shows the speaker notes, **B** blacks out the screen,
-**F** goes full screen, and **Esc** stops the video or leaves. A lesson's
-slides alone, at `/teach/lessons/ID/present`, have a **Present mode** link to
-the whole lesson. A teacher's speaker notes show the
-narration, a custom slide's notes, and the lesson's notes for the teacher.
-Students see a lesson's slides without speaker notes, because the notes may
-hold answers.
+**F** goes full screen, and **Esc** stops the video or leaves. A slide whose
+content doesn't fit the stage sets its type smaller, to 70 percent at most,
+and scrolls past that. A lesson's slides alone, at
+`/teach/lessons/ID/present`, have a **Present mode** link to the whole
+lesson. A teacher's speaker notes show the deck's notes or the narration, a
+custom slide's notes, and the lesson's notes for the teacher. Students see a
+lesson's slides without speaker notes, because the notes might hold answers.
 
 The derived decks that earlier versions built from the chapter text are gone.
 When the database migrates, a lesson keeps only the hidden slides that name a
