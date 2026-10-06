@@ -23,7 +23,7 @@ import {
   StatusChip,
   Tabs,
   TierTag,
-  loadChapter,
+  loadTeachChapter,
   plural,
   relativeTime,
   useLoad,
@@ -57,7 +57,7 @@ function Editor() {
   const { id = "" } = useParams();
   const lesson = useLoad(() => teachApi.lesson(id), [id]);
   const slug = lesson.data?.chapter_slug;
-  const chapter = useLoad(() => (slug ? loadChapter(slug) : Promise.resolve(null)), [slug]);
+  const chapter = useLoad(() => (slug ? loadTeachChapter(slug) : Promise.resolve(null)), [slug]);
   const error = lesson.error ?? chapter.error;
   if (error && !(lesson.data && chapter.data)) {
     return (

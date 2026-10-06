@@ -106,8 +106,10 @@ def chapters() -> dict[str, Any]:
 def chapter(slug: str) -> dict[str, Any]:
     """One chapter with all four tiers, their deep sections, lectures, and slides.
 
-    `slides` maps each tier that has slides to its `Slide`s: the authored
-    deck, or the lecture's frames for a tier without a deck yet.
+    `slides` maps each tier that has student slides to its `Slide`s: the
+    lecture's frames. The payload is the same for everyone, signed in or
+    not, so it never holds the teacher slides. A teacher's views fetch those
+    from `/api/teach/chapters/{slug}/slides`.
 
     Every tier ships in one response. That costs one request and makes
     switching tiers instant, which matters because switching tiers is the
@@ -123,7 +125,7 @@ def chapter(slug: str) -> dict[str, Any]:
     return {
         **found,
         "lectures": lectures.chapter_lectures(found["slug"]),
-        "slides": lectures.chapter_slides(found["slug"]),
+        "slides": lectures.chapter_slides(found["slug"], lectures.STUDENT),
     }
 
 

@@ -2,12 +2,16 @@
 
 The overview is what a teacher plans from: for each chapter and tier, how
 long it takes, what sections it has, which demos and problems it carries, and
-whether it has a lecture and how many slides. It also says where this teacher has already planned
-the chapter, so a gap or a repeat shows at a glance.
+whether it has a lecture and how many slides of each set. It also says
+where this teacher has already planned the chapter, so a gap or a repeat
+shows at a glance.
 
-A chapter's slides are each tier's authored deck, or its lecture's sections
-until the tier has a deck, and they are public, like the lecture. A lesson's deck, with the teacher's hidden and custom slides
-applied, is served from `classes.py`, which knows who may see it.
+Each tier has two sets of slides (see lectures.py). The student slides, the
+lecture's frames, are public, like the lecture. The teacher slides, the
+authored deck with its speaker notes, go only to a teacher, and their
+responses are marked `Cache-Control: private, no-store` so no cache hands
+one to anybody else. A lesson's deck, with the teacher's hidden and custom
+slides applied, is served from `classes.py`, which knows who may see it.
 
 The teaching book is the whole book seen through one class, or through the
 teacher's standalone lessons. What a teacher picks for a chapter is stored as
@@ -22,35 +26,94 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from . import classes, curriculum, db, lectures
-from .auth import User, require_teacher
+from .auth import User, current_user, require_teacher
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/chapters/{slug}/slides")
-def chapter_slides(slug: str, tier: str = Query(default="undergrad", max_length=20)) -> dict[str, Any]:
-    """A `Deck` of one tier's slides: its authored deck, or its lecture's frames.
+# Marks a response that holds teacher slides, so neither the browser nor a
+# shared cache keeps it.
+PRIVATE = "private, no-store"
 
-    A tier with neither has no slides. `lecture` is the tier's lecture, or
-    null, whichever the slides come from, because a deck slide can play a
-    stretch of it.
+
+def require_slide_set(which: str, user: User | None) -> None:
+    """Refuses the teacher set to anyone who isn't a teacher: 401 signed out, 403 a student."""
+    if which != lectures.TEACHER:
+        return
+    if user is None:
+        raise HTTPException(status_code=401, detail="Sign in as a teacher to see the teacher slides")
+    if not user.is_teacher:
+        raise HTTPException(status_code=403, detail="Only a teacher can see the teacher slides")
+
+
+@router.get("/chapters/{slug}/slides")
+def chapter_slides(
+    slug: str,
+    response: Response,
+    tier: str = Query(default="undergrad", max_length=20),
+    which: str = Query(default=lectures.STUDENT, alias="set", pattern="^(student|teacher)$"),
+    user: User | None = Depends(current_user),
+) -> dict[str, Any]:
+    """A `Deck` of one set of a tier's slides.
+
+    `set=student`, the default, gives the lecture's frames, which are public.
+    `set=teacher` gives the authored deck, and only to a teacher. A tier has
+    no student slides without a lecture and no teacher slides without a
+    deck. `lecture` is the tier's lecture, or null, because a slide of either
+    set can play a stretch of it.
     """
+    require_slide_set(which, user)
     chapter = curriculum.get_chapter(slug)
     if chapter is None:
         raise HTTPException(status_code=404, detail="No such chapter")
     if tier not in chapter["tiers"]:
         raise HTTPException(status_code=404, detail="No such tier")
-    lecture = lectures.get_lecture(chapter["slug"], tier)
+    if which == lectures.TEACHER:
+        response.headers["Cache-Control"] = PRIVATE
     return {
         "slug": chapter["slug"],
         "title": chapter["title"],
         "tier": tier,
-        "lecture": lecture,
-        "slides": lectures.tier_slides(chapter["slug"], tier),
+        "set": which,
+        "lecture": lectures.get_lecture(chapter["slug"], tier),
+        "slides": lectures.set_slides(chapter["slug"], tier, which),
     }
+
+
+@router.get("/teach/chapters/{slug}/slides")
+def chapter_teacher_slides(slug: str, response: Response, user: User = Depends(require_teacher)) -> dict[str, Any]:
+    """Every tier's teacher slides for one chapter, keyed by tier, for a teacher's planning views.
+
+    It is the teacher's counterpart of the chapter payload's `slides`, which
+    holds the student slides only.
+    """
+    chapter = curriculum.get_chapter(slug)
+    if chapter is None:
+        raise HTTPException(status_code=404, detail="No such chapter")
+    response.headers["Cache-Control"] = PRIVATE
+    return {"slug": chapter["slug"], "slides": lectures.chapter_slides(chapter["slug"], lectures.TEACHER)}
+
+
+@router.get("/teach/slides")
+def teacher_slide_counts(response: Response, user: User = Depends(require_teacher)) -> dict[str, Any]:
+    """How many teacher slides each chapter and tier has, in book order, for a teacher's slide index.
+
+    It is the teacher's counterpart of `/api/lectures`'s `slides`, which
+    counts the student slides only. A tier without a deck is left out.
+    """
+    response.headers["Cache-Control"] = PRIVATE
+    out: list[dict[str, Any]] = []
+    for chapter in curriculum.load_chapters():
+        for tier in lectures.LECTURE_TIERS:
+            if tier not in chapter["tiers"]:
+                continue
+            count = len(lectures.set_slides(chapter["slug"], tier, lectures.TEACHER))
+            if count:
+                out.append({"slug": chapter["slug"], "tier": tier, "count": count})
+    return {"slides": out}
 
 
 def tier_overview(chapter: dict[str, Any], tier: str) -> dict[str, Any]:
@@ -69,8 +132,8 @@ def tier_overview(chapter: dict[str, Any], tier: str) -> dict[str, Any]:
         "classwork": len(loaded["problems"]["classwork"]),
         "homework": len(loaded["problems"]["homework"]),
         "practice": len(loaded["problems"]["practice"]),
-        "slides": len(lectures.tier_slides(chapter["slug"], tier)),
-        "deck": lectures.deck_slides(chapter["slug"], tier) is not None,
+        "slides": len(lectures.set_slides(chapter["slug"], tier, lectures.STUDENT)),
+        "teacher_slides": len(lectures.set_slides(chapter["slug"], tier, lectures.TEACHER)),
         "lecture": lectures.summary(lecture) if lecture else None,
     }
 
@@ -107,7 +170,7 @@ def overview(
     totals = dict.fromkeys(
         (
             "chapters", "sections", "deep_sections", "demos", "questions",
-            "classwork", "homework", "practice", "slides", "lectures",
+            "classwork", "homework", "practice", "slides", "teacher_slides", "lectures",
         ),
         0,
     )
@@ -119,7 +182,7 @@ def overview(
             totals["deep_sections"] += len(tier["deep_sections"])
             totals["demos"] += len(tier["demos"])
             totals["lectures"] += int(tier["lecture"] is not None)
-            for key in ("questions", "classwork", "homework", "practice", "slides"):
+            for key in ("questions", "classwork", "homework", "practice", "slides", "teacher_slides"):
                 totals[key] += tier[key]
         totals["chapters"] += 1
         chapters.append(

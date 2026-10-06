@@ -27,7 +27,7 @@ import sqlite3
 from datetime import date, datetime, timezone
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from . import access, curriculum, db, lectures, progress
@@ -58,11 +58,11 @@ def _iso_date(value: str | None) -> str | None:
 
 
 IsoDate = Annotated[str, Field(max_length=10), AfterValidator(_iso_date)]
-# A deck slide's id is `deck:<id>`, a lecture slide's is `lecture:<section id>`,
-# and a custom slide's is `custom-<hex>`. A hidden id is stored as given, even
-# one that names no slide: a lesson saved while its tier showed lecture frames
-# keeps its `lecture:` ids, which hide nothing once the tier has a deck, and
-# saving it again never fails because of them.
+# A teacher slide's id is `deck:<id>`, a student slide's is
+# `lecture:<section id>`, and a custom slide's is `custom-<hex>`. One list of
+# hidden ids serves both sets: each set honours the ids of its own slides.
+# A hidden id is stored as given, even one that names no slide, so saving an
+# old lesson again never fails because of one.
 SlideId = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9_:-]+$")]
 Ref = Annotated[str, Field(max_length=80)]
 
@@ -894,7 +894,8 @@ def _follow_tier(
     list that loses every ref goes back to everything at the new tier, but
     an empty pool stays empty. Refs from any other tier stay, because a
     teacher put them there on purpose. Hidden slides keep only the ids the
-    new tier's slides have. A field the same edit sets is left to the edit.
+    new tier's slides have, in either set. A field the same edit sets is left
+    to the edit.
     """
     old = current.get("tier")
     out: dict[str, Any] = {}
@@ -1193,35 +1194,47 @@ def untailor_lesson(
 
 @router.get("/lessons/{lesson_id}/slides")
 def lesson_slides(
-    lesson_id: int, user: User = Depends(require_user), conn: sqlite3.Connection = Depends(db.get_db)
+    lesson_id: int,
+    response: Response,
+    which: str | None = Query(default=None, alias="set", pattern="^(student|teacher)$"),
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """The `Deck` a lesson is taught from, at the tier the viewer reads it at.
 
-    The slides are the tier's deck, or its lecture's sections until it has a
-    deck, less the ones the teacher hid, with the teacher's own slides placed
-    among them. A tier with no slides gives the custom slides alone.
-    `lecture` is the tier's lecture, or null. A student gets no
-    speaker notes, because a teacher's notes may hold answers.
+    The slides are one set of the tier's slides, less the ones the teacher
+    hid, with the teacher's own slides placed among them. A teacher gets the
+    teacher set unless `set=student` asks for the other. A student gets the
+    student set only, and asking for the teacher set is refused. A tier with
+    no slides in the set gives the custom slides alone. `lecture` is the
+    tier's lecture, or null. A student gets no speaker notes, because a
+    teacher's notes may hold answers.
     """
     if user.is_teacher:
         row = teacher_lesson(conn, user, lesson_id)
         tier = row["tier"]
     else:
+        if which == lectures.TEACHER:
+            raise HTTPException(status_code=403, detail="Only a teacher can see the teacher slides")
         tier = student_lesson(conn, user, lesson_id)["tier"]
         row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+    which = which or (lectures.TEACHER if user.is_teacher else lectures.STUDENT)
     chapter = _chapters().get(row["chapter_slug"])
     if chapter is None or tier not in chapter["tiers"]:
         raise _not_found("chapter")
     # A student tailored to another tier gets that tier's slides whole,
     # because the slides the teacher hid belong to the lesson's tier.
     hidden = db.loads(progress.student_hidden_slides(row, tier), [])
-    deck = lectures.lesson_deck(chapter["slug"], tier, hidden, db.loads(row["extra_slides"], []))
+    deck = lectures.lesson_deck(chapter["slug"], tier, hidden, db.loads(row["extra_slides"], []), which)
     if not user.is_teacher:
         deck = [{**slide, "notes": ""} for slide in deck]
+    # The lesson is the viewer's own, so no cache keeps it for anyone else.
+    response.headers["Cache-Control"] = "private, no-store"
     return {
         "slug": chapter["slug"],
         "title": chapter["title"],
         "tier": tier,
+        "set": which,
         "lecture": lectures.get_lecture(chapter["slug"], tier),
         "slides": deck,
         "lesson_id": row["id"],

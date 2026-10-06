@@ -36,8 +36,9 @@ checked on the page.
 Each tier can also have a **Going deeper** part after the core text: fuller
 derivations, more worked examples, counterexamples, and further reading. It
 appears in the web book only. Each of the school, undergraduate, and
-postgraduate tiers has an authored slide deck that a teacher presents and a
-narrated lecture video, with captions.
+postgraduate tiers has a narrated lecture video, with captions, and two sets of
+slides: student slides, the lecture's frames, which everyone sees, and teacher
+slides, an authored deck with speaker notes, which only teachers see.
 
 ## What is in here
 
@@ -45,7 +46,7 @@ narrated lecture video, with captions.
 |---|---|
 | `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork, homework, and practice problems and a `deep/` directory of "Going deeper" files. |
 | `content/lectures/` | One manifest per lecture, `SLUG/TIER.json`, naming the video, captions, and slides in the media bucket. |
-| `content/slides/` | One authored slide deck per chapter and level, `SLUG/TIER.md`, in the format `docs/SLIDES.md` describes. |
+| `content/slides/` | One authored slide deck per chapter and level, `SLUG/TIER.md`, in the format `docs/SLIDES.md` describes. These are the teacher slides. |
 | `lectures/` | The manim pipeline that renders, captions, and uploads the lectures. |
 | `backend/` | FastAPI: the contents, one chapter, search, lectures, and the teaching API. Sign-in and lesson plans live in one SQLite file. |
 | `backend/tests/` | The backend's tests, run with `pytest`. |
@@ -139,13 +140,16 @@ read, so restart it when you add one.
 The lectures have the following read-only routes:
 
 - `GET /api/lectures`: every lecture, in book order, with its poster and
-  length, and every chapter and tier that has slides, with the slide count.
+  length, and every chapter and tier that has student slides, with the slide
+  count.
 - `GET /api/lectures/SLUG/TIER`: one lecture with its sections.
-- `GET /api/chapters/SLUG/slides?tier=TIER`: a tier's slides as a deck: its
-  authored deck, or its lecture's frames while it has no deck.
+- `GET /api/chapters/SLUG/slides?tier=TIER`: a tier's student slides, the
+  lecture's frames, as a deck. With `&set=teacher`, a teacher gets the tier's
+  teacher slides instead, and anyone else gets `401` or `403`.
 
-`GET /api/chapters/SLUG` also carries the chapter's lectures and slides by
-tier, and each tier's `deep` part and practice pool.
+`GET /api/chapters/SLUG` also carries the chapter's lectures and student
+slides by tier, and each tier's `deep` part and practice pool. It never
+carries the teacher slides.
 
 The lecture videos, captions, posters, and slide images are served from an R2
 bucket whose CORS rule allows only `http://localhost:5173`,

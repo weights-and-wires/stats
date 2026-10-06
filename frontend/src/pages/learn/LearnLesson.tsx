@@ -21,7 +21,6 @@ import {
 } from "../../components/teach/kit";
 import {
   api,
-  tierSlides,
   type Chapter,
   type Deck,
   type LessonProgress,
@@ -83,7 +82,7 @@ export function LessonView({
   const chapter = useLoad(() => (slug ? loadChapter(slug) : Promise.resolve(null)), [slug]);
   // The deck says which lecture sections the teacher kept. Without it the
   // lesson still reads, so a failure here only costs the video.
-  const deck = useLoad(() => (lesson.data ? api.lessonSlides(lesson.data.id) : Promise.resolve(null)), [lesson.data?.id]);
+  const deck = useLoad(() => (lesson.data ? api.lessonSlides(lesson.data.id, "student") : Promise.resolve(null)), [lesson.data?.id]);
   const loadedId = lesson.data?.id;
   const { setData } = lesson;
 
@@ -184,14 +183,14 @@ function Body({
   );
   const { problems, refs } = useMemo(() => problemSet(chapter, lesson), [chapter, lesson]);
   const pool = useMemo(() => new Set(lesson.practice ?? []), [lesson.practice]);
-  // The lecture sections the student's player shows: all of them once the
-  // tier has a deck, or those whose slides the teacher kept until then.
+  // The lecture sections the student's player shows: those whose slides the
+  // teacher kept.
   const lecture = deck?.lecture ?? null;
   const kept = useMemo(() => {
     if (!deck) return [];
     const ids = new Set(deck.slides.map((slide) => slide.id));
-    return shownLectureSections(deck.lecture, tierSlides(chapter, deck.tier), (id) => ids.has(id));
-  }, [chapter, deck]);
+    return shownLectureSections(deck.lecture, (id) => ids.has(id));
+  }, [deck]);
   const level = TIER_LABEL[lesson.tier].toLowerCase();
   const progress = lesson.progress;
   const done = lesson.done || progress?.state === "completed";
@@ -264,18 +263,11 @@ function Body({
     [mark, progress],
   );
 
-  /**
-   * Reaching a lecture section counts as seeing its slide, as the presenter
-   * counts it: the section's lecture slide, or the last deck slide that plays
-   * the section.
-   */
+  /** Reaching a lecture section counts as seeing its slide, as the presenter counts it. */
   const onSection = useCallback(
     (section: { id: string }) => {
       if (!deck) return;
-      let at = -1;
-      deck.slides.forEach((slide, index) => {
-        if (slide.id === `lecture:${section.id}` || (slide.kind !== "custom" && slide.video === section.id)) at = index;
-      });
+      const at = deck.slides.findIndex((slide) => slide.id === `lecture:${section.id}`);
       if (at >= 0 && progress && at + 1 > progress.slides_seen) {
         api
           .slidesSeen(lesson.id, at + 1)

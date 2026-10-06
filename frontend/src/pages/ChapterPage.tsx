@@ -5,8 +5,10 @@ import CheckYourself from "../components/CheckYourself";
 import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
+import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
 import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { api, tierSlides, TIERS, type Chapter, type Lecture, type StudentLesson, type Tier, type TierInfo } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
 import { chapterLessons, useCourse } from "./course/useCourse";
@@ -50,6 +52,10 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // Everyone reads with the student slides. A teacher also gets links to the
+  // teacher slides, which nobody else can open.
+  const { user } = useAuth();
+  const teacherCounts = useTeacherSlideCounts(user?.role === "teacher");
   // A link that ends `#lecture` opens the page with the lecture playing.
   const [watching, setWatching] = useState(() => window.location.hash === "#lecture");
 
@@ -234,8 +240,10 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
     : [];
   const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
   const lecture = chapter.lectures?.[tier] ?? null;
-  // The level's slides: its authored deck, or its lecture's frames.
+  // The level's student slides, the lecture's frames, which everyone gets.
   const slideCount = tierSlides(chapter, tier).length;
+  const teacherCount = teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0;
+  const presentTeacher = `/slides/${chapter.slug}/${tier}?set=teacher`;
 
   return (
     <article
@@ -328,9 +336,9 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           </div>
           <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
 
-          {body && slideCount > 0 && (
+          {body && (slideCount > 0 || teacherCount > 0) && (
             <Link
-              to={`/slides/${chapter.slug}/${tier}`}
+              to={slideCount > 0 ? `/slides/${chapter.slug}/${tier}` : presentTeacher}
               aria-label={`Present the ${levelLabel.toLowerCase()} slides`}
               title={`Present the ${levelLabel.toLowerCase()} slides`}
               className="btn btn-ghost h-8 min-h-0! px-2!"
@@ -401,6 +409,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
             onWatch={() => setWatching(true)}
             present={`/slides/${chapter.slug}/${tier}`}
             slides={slideCount}
+            teacher={teacherCount > 0 ? { to: presentTeacher, count: teacherCount } : null}
           />
         )}
         {body && !lecture && LECTURE_TIERS.includes(tier) && (
@@ -410,6 +419,11 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
             {slideCount > 0 && (
               <Link to={`/slides/${chapter.slug}/${tier}`} className="text-accent underline decoration-1 underline-offset-[3px]">
                 Present the {slideCount} slides
+              </Link>
+            )}
+            {teacherCount > 0 && (
+              <Link to={presentTeacher} className="text-accent underline decoration-1 underline-offset-[3px]">
+                Present the {teacherCount} teacher slides
               </Link>
             )}
           </p>
@@ -767,14 +781,17 @@ function LectureCard({
   onWatch,
   present,
   slides,
+  teacher,
 }: {
   lecture: Lecture;
   level: string;
   watching: boolean;
   onWatch: () => void;
   present: string;
-  /** How many slides the level has, from its deck or the lecture. */
+  /** How many student slides the level has: the lecture's frames. */
   slides: number;
+  /** For a teacher, where to present the teacher slides and how many there are. Null for anyone else. */
+  teacher: { to: string; count: number } | null;
 }) {
   if (watching) {
     return (
@@ -787,6 +804,11 @@ function LectureCard({
           {slides > 0 && (
             <Link to={present} className="text-accent underline decoration-1 underline-offset-[3px]">
               Present the slides
+            </Link>
+          )}
+          {teacher && (
+            <Link to={teacher.to} className="text-accent underline decoration-1 underline-offset-[3px]">
+              Present the teacher slides
             </Link>
           )}
         </p>
@@ -826,6 +848,16 @@ function LectureCard({
             <Link to={present} className="btn btn-ghost min-h-8! shadow-[inset_0_0_0_1px_var(--rule-strong)]">
               <SlidesIcon />
               Slides
+            </Link>
+          )}
+          {teacher && (
+            <Link
+              to={teacher.to}
+              title={`${teacher.count} teacher slides, with speaker notes. Only teachers can open them.`}
+              className="btn btn-ghost min-h-8! shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+            >
+              <SlidesIcon />
+              Teacher slides
             </Link>
           )}
         </div>

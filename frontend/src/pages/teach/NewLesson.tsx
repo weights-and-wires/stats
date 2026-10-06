@@ -21,7 +21,7 @@ import SlidesPanel from "../../components/teach/editor/SlidesPanel";
 import StudentPreview from "../../components/teach/editor/StudentPreview";
 import { freshDraft, type Draft } from "../../components/teach/editor/draft";
 import { TIER_LABEL, TierDot } from "../../components/TierSwitch";
-import { ErrorLine, Failure, Field, Loading, RequireRole, loadChapter, plural, useLoad } from "../../components/teach/kit";
+import { ErrorLine, Failure, Field, Loading, RequireRole, loadTeachChapter, plural, useLoad } from "../../components/teach/kit";
 import { audienceText } from "../../components/teach/share";
 import {
   TIERS,
@@ -62,7 +62,8 @@ function tierFacts(chapter: ChapterOverview, tier: Tier): string {
     info.deep_sections.length ? `${info.deep_sections.length} deep` : null,
     plural(info.classwork + info.homework, "problem"),
     info.practice ? `${info.practice} practice` : null,
-    info.slides ? plural(info.slides, "slide") : null,
+    info.slides ? plural(info.slides, "student slide") : null,
+    info.teacher_slides ? plural(info.teacher_slides, "teacher slide") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -176,7 +177,7 @@ function Compose({
   onChangeChapter: () => void;
   onReset: (choice: { slug: string; tier: Tier }) => void;
 }) {
-  const chapter = useLoad(() => loadChapter(overview.slug), [overview.slug]);
+  const chapter = useLoad(() => loadTeachChapter(overview.slug), [overview.slug]);
   if (chapter.error && !chapter.data) return <Failure error={chapter.error} onRetry={chapter.reload} />;
   if (!chapter.data) return <Loading label="Loading the chapter…" />;
   return (

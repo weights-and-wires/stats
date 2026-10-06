@@ -11,7 +11,7 @@
  * title slide, because the title card already opens the lesson.
  */
 
-import type { Chapter, Deck, Problem, ProblemRef, Slide, TeachLesson } from "../../../lib/api";
+import type { Chapter, Deck, Problem, ProblemRef, Slide, SlideSet, TeachLesson } from "../../../lib/api";
 import { pickSections, resolveRef } from "../../../lib/lessons";
 import { chosenPractice, chosenProblems, chosenSections, tierParts } from "../../../components/teach/editor/draft";
 
@@ -168,9 +168,24 @@ export function clockText(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
+/**
+ * Where to stand in `next` after the running order changes from `prev`, as
+ * on a switch to the other set of slides: the item at `index`, or the
+ * nearest one before it, that `next` also has, matched by key. Sections,
+ * problems, the title card, and the teacher's own slides are in both sets'
+ * orders; the tier's slides are not.
+ */
+export function followItem(prev: PresentItem[], next: PresentItem[], index: number): number {
+  for (let k = Math.min(index, prev.length - 1); k >= 0; k -= 1) {
+    const at = next.findIndex((item) => item.key === prev[k].key);
+    if (at >= 0) return at;
+  }
+  return 0;
+}
+
 /** Messages between the stage and the notes window. */
 export type PresentMessage =
-  | { type: "state"; index: number; timer: TimerState; reveal: number }
+  | { type: "state"; index: number; timer: TimerState; reveal: number; set?: SlideSet }
   | { type: "go"; index: number }
   | { type: "step"; by: 1 | -1 }
   | { type: "timer"; action: "toggle" | "reset" }

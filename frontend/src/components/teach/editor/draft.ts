@@ -10,8 +10,8 @@
  * - `problems` null is every classwork and homework problem of the tier.
  * - `practice` null is the whole pool, in pool order. An empty list is no
  *   pool at all, which is what every lesson made before the pool has.
- * - `hidden_slides` lists the tier's slides left out: deck slides, or
- *   lecture slides while the tier has no deck.
+ * - `hidden_slides` lists the tier's slides left out, in both sets:
+ *   `lecture:` ids for student slides and `deck:` ids for teacher slides.
  *
  * Each helper stores null again when a choice comes back to everything, so a
  * lesson keeps following the chapter if its sections or problems change.
@@ -106,8 +106,10 @@ export type TierParts = {
   classwork: ProblemRef[];
   homework: ProblemRef[];
   pool: ProblemRef[];
-  /** The tier's slide ids, `deck:<id>` or `lecture:<section id>`, in order. */
+  /** The tier's student slide ids, `lecture:<section id>`, in order. */
   slides: string[];
+  /** The tier's teacher slide ids, `deck:<id>`, in order. Empty unless the chapter came from `loadTeachChapter`. */
+  teacherSlides: string[];
 };
 
 const partsCache = new WeakMap<Chapter, Map<Tier, TierParts>>();
@@ -128,7 +130,8 @@ export function tierParts(chapter: Chapter, tier: Tier): TierParts {
     classwork: (problems?.classwork ?? []).map((_, i) => problemRef(tier, "classwork", i)),
     homework: (problems?.homework ?? []).map((_, i) => problemRef(tier, "homework", i)),
     pool: (problems?.practice ?? []).map((_, i) => problemRef(tier, "practice", i)),
-    slides: tierSlides(chapter, tier).map((slide) => slide.id),
+    slides: tierSlides(chapter, tier, "student").map((slide) => slide.id),
+    teacherSlides: tierSlides(chapter, tier, "teacher").map((slide) => slide.id),
   };
   byTier.set(tier, parts);
   return parts;
@@ -231,7 +234,10 @@ export type Counts = {
   deep: [number, number];
   problems: [number, number];
   practice: [number, number];
+  /** Student slides shown, of all. */
   slides: [number, number];
+  /** Teacher slides shown, of all. */
+  teacherSlides: [number, number];
 };
 
 export function counts(sel: Selection, parts: TierParts): Counts {
@@ -247,6 +253,7 @@ export function counts(sel: Selection, parts: TierParts): Counts {
     ],
     practice: [parts.pool.filter((ref) => practice.has(ref)).length, parts.pool.length],
     slides: [parts.slides.filter((id) => slideShown(sel, id)).length, parts.slides.length],
+    teacherSlides: [parts.teacherSlides.filter((id) => slideShown(sel, id)).length, parts.teacherSlides.length],
   };
 }
 
@@ -254,7 +261,7 @@ export function counts(sel: Selection, parts: TierParts): Counts {
  * What a change of tier does to a selection, the same as the server: the
  * shared sections stay, refs picked at the old tier go (back to everything
  * when none is left, though an empty pool stays empty), and hidden slides
- * keep only ids the new lecture has.
+ * keep only ids the new tier has, in either set.
  */
 export function followTier(sel: Selection, from: Tier, to: Tier, chapter: Chapter): Selection {
   const next = tierParts(chapter, to);
@@ -265,7 +272,7 @@ export function followTier(sel: Selection, from: Tier, to: Tier, chapter: Chapte
     const rest = refs.filter((ref) => !ref.startsWith(`${from}:`));
     return rest.length ? rest : null;
   };
-  const slides = new Set(next.slides);
+  const slides = new Set([...next.slides, ...next.teacherSlides]);
   return {
     sections: kept && kept.length ? normalSections(kept, next) : null,
     problems: dropOld(sel.problems),

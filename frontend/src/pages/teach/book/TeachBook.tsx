@@ -20,6 +20,7 @@ import Markdown from "../../../components/Markdown";
 import { TIER_LABEL, TierDot } from "../../../components/TierSwitch";
 import TeachNav from "../../../components/teach/TeachNav";
 import { NO_FILTER, ProblemChips, ProblemFilterBar, filterActive, matches, type ProblemFilter } from "../../../components/teach/ProblemChips";
+import SlideSetSwitch, { useSlideSet } from "../../../components/SlideSetSwitch";
 import { SlideThumb } from "../../../components/teach/editor/Outline";
 import {
   chosenPractice,
@@ -50,7 +51,7 @@ import {
   StatusChip,
   TierTag,
   formatDate,
-  loadChapter,
+  loadTeachChapter,
   plural,
   useLoad,
 } from "../../../components/teach/kit";
@@ -244,16 +245,18 @@ function lessonFacts(lesson: TeachLesson, info: ChapterOverview["tiers"][Tier]):
   const deep = sections === null ? 0 : sections.filter((id) => id.startsWith("d-")).length;
   const problems = lesson.problems === null ? info.classwork + info.homework : lesson.problems.length;
   const practice = lesson.practice === null ? info.practice : lesson.practice.length;
-  // Count only hidden ids of the tier's current slides: a lesson can keep
-  // `lecture:` ids from before the tier had a deck, and they hide nothing.
-  const prefix = info.deck ? "deck:" : "lecture:";
-  const slides = Math.max(0, info.slides - lesson.hidden_slides.filter((id) => id.startsWith(prefix)).length);
+  // Count each set's slides against its own hidden ids: `lecture:` ids hide
+  // student slides and `deck:` ids teacher slides.
+  const hidden = (prefix: string) => lesson.hidden_slides.filter((id) => id.startsWith(prefix)).length;
+  const slides = Math.max(0, info.slides - hidden("lecture:"));
+  const teacherSlides = Math.max(0, info.teacher_slides - hidden("deck:"));
   return [
     `${core}/${info.sections.length} sections`,
     deep ? `${deep} deep` : null,
     plural(problems, "problem"),
     practice ? `${practice} practice` : null,
-    info.slides ? plural(slides, "slide") : null,
+    info.slides ? plural(slides, "student slide") : null,
+    info.teacher_slides ? plural(teacherSlides, "teacher slide") : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -503,7 +506,7 @@ function ChapterView({
   onBookChange: () => void;
   setBook: (update: (current: TeachingBook) => TeachingBook) => void;
 }) {
-  const chapter = useLoad(() => loadChapter(slug), [slug]);
+  const chapter = useLoad(() => loadTeachChapter(slug), [slug]);
   const entry = book.chapters.find((c) => c.slug === slug);
   if (chapter.error && !chapter.data) return <Failure error={chapter.error} onRetry={chapter.reload} />;
   if (!entry) return <Empty title="That chapter isn't in the book">Go back to the teaching book and pick another.</Empty>;
@@ -663,7 +666,12 @@ function ChapterBody({
   const selectedOnly = scope === "selected";
   const tally = counts(current, parts);
   const lecture = chapter.lectures[tier] ?? null;
-  const tierDeck = tierSlides(chapter, tier);
+  // The book shows the student slides first, as students get them. The
+  // teacher can switch to the teacher slides; each set has its own hidden ids.
+  const [slideSet, setSlideSet] = useSlideSet("book", "student", true);
+  const studentCount = tierSlides(chapter, tier, "student").length;
+  const teacherCount = tierSlides(chapter, tier, "teacher").length;
+  const tierDeck = tierSlides(chapter, tier, slideSet);
   const info = overview.chapters.find((c) => c.slug === chapter.slug);
 
   // Slides tied to a section sit with it. The rest sit together at the top.
@@ -751,7 +759,8 @@ function ChapterBody({
           <span className="w-full min-w-0 text-[12px] text-ink-3 sm:w-auto sm:flex-1">
             {tally.core[0]}/{tally.core[1]} sections
             {tally.deep[1] > 0 && ` · ${tally.deep[0]}/${tally.deep[1]} deep`}
-            {tally.slides[1] > 0 && ` · ${tally.slides[0]}/${tally.slides[1]} slides`}
+            {tally.slides[1] > 0 && ` · ${tally.slides[0]}/${tally.slides[1]} student slides`}
+            {tally.teacherSlides[1] > 0 && ` · ${tally.teacherSlides[0]}/${tally.teacherSlides[1]} teacher slides`}
             {` · ${tally.problems[0]}/${tally.problems[1]} problems`}
             {tally.practice[1] > 0 && ` · ${tally.practice[0]}/${tally.practice[1]} practice`}
           </span>
@@ -826,15 +835,31 @@ function ChapterBody({
         </div>
       ) : (
         <div className="mt-6 space-y-8">
+          {(studentCount > 0 || teacherCount > 0) && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <SlideSetSwitch value={slideSet} onChange={setSlideSet} counts={{ student: studentCount, teacher: teacherCount }} />
+              <p className="text-[12.5px] text-ink-4">
+                {slideSet === "student"
+                  ? "What students get: the lecture's frames."
+                  : "Only you present these, with speaker notes. Students never get them."}
+              </p>
+            </div>
+          )}
           {loose.length > 0 && (!selectedOnly || loose.some((s) => slideShown(current, s.id))) && (
             <Block
-              title="Slides"
+              title={slideSet === "student" ? "Student slides" : "Teacher slides"}
               meta={`${plural(tierDeck.length, "slide")}${lecture ? ` · ${Math.round(lecture.video.duration / 60)} min lecture` : ""}`}
             >
               <SlideRow slides={loose} picks={current} selectedOnly={selectedOnly} onToggle={(id) => apply({ hidden_slides: toggleSlide(current, id) })} />
             </Block>
           )}
-          {tierDeck.length === 0 && tier !== "research" && <p className="text-[13px] text-ink-4">This level's slides aren't ready yet.</p>}
+          {tierDeck.length === 0 && tier !== "research" && (
+            <p className="text-[13px] text-ink-4">
+              {slideSet === "student"
+                ? "This level's lecture isn't ready yet, so it has no student slides."
+                : "This level has no teacher slides yet."}
+            </p>
+          )}
 
           <Block
             title="Reading"

@@ -384,14 +384,14 @@ def test_another_tier_ignores_the_lessons_hidden_slides(client_for: Callable[...
     lid = lesson["id"]
     tara.put(f"/api/lessons/{lid}/tailoring/{me(sam)}", json={"tier": "undergrad"})
 
-    teacher_deck = [s["id"] for s in tara.get(f"/api/lessons/{lid}/slides").json()["slides"]]
-    assert teacher_deck == ["lecture:formula"]
-    assert [s["id"] for s in kim.get(f"/api/lessons/{lid}/slides").json()["slides"]] == teacher_deck
+    student_set = [s["id"] for s in tara.get(f"/api/lessons/{lid}/slides", params={"set": "student"}).json()["slides"]]
+    assert student_set == ["lecture:formula"]
+    assert [s["id"] for s in kim.get(f"/api/lessons/{lid}/slides").json()["slides"]] == student_set
     assert kim.get(f"/api/lessons/{lid}").json()["progress"]["slides_total"] == 1
 
-    # The undergraduate deck comes whole.
+    # The undergraduate lecture comes whole.
     deck = sam.get(f"/api/lessons/{lid}/slides").json()
     assert deck["tier"] == "undergrad"
     ids = [s["id"] for s in deck["slides"]]
-    assert ids[0] == "deck:title" and len(ids) == 9
-    assert sam.get(f"/api/lessons/{lid}").json()["progress"]["slides_total"] == 9
+    assert ids[0] == "lecture:title" and len(ids) == 4
+    assert sam.get(f"/api/lessons/{lid}").json()["progress"]["slides_total"] == 4

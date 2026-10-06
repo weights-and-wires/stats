@@ -148,17 +148,13 @@ export function readingLabel(body: TierBody, ids: string[] | null, level: string
 }
 
 /**
- * The lecture sections a student's player shows, by id. While a tier's
- * slides are its lecture's frames, a hidden slide hides its stretch of the
- * video too, so only the sections whose `lecture:` slides are `kept` show.
- * Once the tier has an authored deck, the video is separate from the slides
- * and plays whole.
+ * The lecture sections a student's player shows, by id. The student slides
+ * are the lecture's frames, so a hidden slide hides its stretch of the video
+ * too: only the sections whose `lecture:` slides are `kept` show.
  */
-export function shownLectureSections(lecture: Lecture | null, tierSlides: Slide[], kept: (id: string) => boolean): string[] {
+export function shownLectureSections(lecture: Lecture | null, kept: (id: string) => boolean): string[] {
   if (!lecture) return [];
-  const all = lecture.sections.map((section) => section.id);
-  if (tierSlides.some(isDeckSlide)) return all;
-  return all.filter((id) => kept(`lecture:${id}`));
+  return lecture.sections.map((section) => section.id).filter((id) => kept(`lecture:${id}`));
 }
 
 export type DeckEntry =
@@ -167,39 +163,69 @@ export type DeckEntry =
 
 /**
  * Where a custom slide anchored `after` an id goes: the index of the slide it
- * follows, or -1. A lesson saved while its tier showed lecture frames anchors
- * to `lecture:<section>` ids; once the tier has a deck, such a slide follows
- * the last deck slide that plays that section. The server does the same.
+ * follows in `slides`, or -1 for the end. The server does the same.
+ *
+ * An anchor in the set's own ids is used as it is. An anchor in the other
+ * set's ids is read through `other`, that set's slides, because a deck slide
+ * and a lecture section are linked by the deck slide's `video`:
+ *
+ * - `deck:<id>`, in the student set, follows the lecture section that slide
+ *   plays, or the one the nearest earlier deck slide plays.
+ * - `lecture:<section>`, in the teacher set, follows the last deck slide that
+ *   plays that section, or failing that an earlier section, nearest first.
  */
-export function anchorIndex(slides: Slide[], after: string | null): number {
+export function anchorIndex(
+  slides: Pick<Slide, "id" | "kind" | "video">[],
+  after: string | null,
+  other: Slide[] = [],
+): number {
   if (!after) return -1;
   const direct = slides.findIndex((slide) => slide.id === after);
-  if (direct >= 0 || !after.startsWith("lecture:")) return direct;
-  const section = after.slice("lecture:".length);
-  for (let k = slides.length - 1; k >= 0; k--) {
-    if (slides[k].kind !== "lecture" && slides[k].video === section) return k;
+  if (direct >= 0) return direct;
+  const at = other.findIndex((slide) => slide.id === after);
+  if (after.startsWith("deck:")) {
+    for (let k = at; k >= 0; k--) {
+      const video = other[k].video;
+      if (video) return slides.findIndex((slide) => slide.id === `lecture:${video}`);
+    }
+    return -1;
+  }
+  if (after.startsWith("lecture:")) {
+    const sections =
+      at >= 0
+        ? other.slice(0, at + 1).map((slide) => slide.id.slice("lecture:".length)).reverse()
+        : [after.slice("lecture:".length)];
+    for (const section of sections) {
+      for (let k = slides.length - 1; k >= 0; k--) {
+        if (isDeckSlide(slides[k]) && slides[k].video === section) return k;
+      }
+    }
   }
   return -1;
 }
 
 /**
- * A lesson's slides in the order they play: each of the tier's slides, then
- * any custom slides placed after it. A custom slide whose anchor has gone,
- * such as after a change of tier, falls to the end, which is what the server
- * does too. Entries of kind `lecture` are the tier's own slides, whether they
- * come from its deck or its lecture.
+ * A lesson's slides in the order they play: one set's slides with the custom
+ * slides placed among them. `other` is the other set's slides, for reading
+ * an anchor from that set (see `anchorIndex`). Entries of kind `lecture` are
+ * the set's own slides, whichever set it is.
+ *
+ * The order is the server's (`lesson_deck`): each custom slide in turn goes
+ * right after its anchor in the order built so far, so a later custom slide
+ * with the same anchor goes before an earlier one, and a custom slide can
+ * follow another. One whose anchor has gone, such as after a change of tier,
+ * falls to the end.
  */
-export function deckOrder(slides: Slide[], hidden: string[], extra: ExtraSlide[]): DeckEntry[] {
-  const anchors = extra.map((custom) => anchorIndex(slides, custom.after));
-  const out: DeckEntry[] = [];
-  slides.forEach((slide, index) => {
-    out.push({ kind: "lecture", slide, hidden: hidden.includes(slide.id) });
-    extra.forEach((custom, k) => {
-      if (anchors[k] === index) out.push({ kind: "custom", slide: custom });
-    });
-  });
-  extra.forEach((custom, k) => {
-    if (anchors[k] < 0) out.push({ kind: "custom", slide: custom });
-  });
+export function deckOrder(slides: Slide[], hidden: string[], extra: ExtraSlide[], other: Slide[] = []): DeckEntry[] {
+  const out: DeckEntry[] = slides.map((slide) => ({ kind: "lecture", slide, hidden: hidden.includes(slide.id) }));
+  for (const custom of extra) {
+    const placed = out.map((entry) =>
+      entry.kind === "lecture" ? entry.slide : { id: entry.slide.id, kind: "custom" as const, video: null },
+    );
+    const index = anchorIndex(placed, custom.after, other);
+    const entry: DeckEntry = { kind: "custom", slide: custom };
+    if (index < 0) out.push(entry);
+    else out.splice(index + 1, 0, entry);
+  }
   return out;
 }

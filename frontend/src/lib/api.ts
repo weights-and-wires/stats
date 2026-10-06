@@ -126,8 +126,8 @@ export type LectureSummary = {
 
 export type LectureListing = LectureSummary & { chapter_title: string; chapter_index: number; part: string };
 
-/** How many slides one chapter has at one level, and whether they come from an authored deck. */
-export type SlidesListing = { slug: string; tier: Tier; count: number; deck: boolean };
+/** How many slides of one set one chapter has at one level. */
+export type SlidesListing = { slug: string; tier: Tier; count: number };
 
 export type Chapter = ChapterMeta & {
   opening: string;
@@ -135,10 +135,16 @@ export type Chapter = ChapterMeta & {
   /** The chapter's lectures, by tier. Research never has one, and a tier not rendered yet has none. */
   lectures: Partial<Record<Tier, Lecture>>;
   /**
-   * Each tier's slides: its authored deck, or its lecture's frames until it
-   * has a deck. A tier with neither is absent. See `tierSlides`.
+   * Each tier's student slides: its lecture's frames. A tier without a
+   * lecture is absent. The server sends the same payload to everyone, so it
+   * never holds the teacher slides. See `tierSlides`.
    */
   slides: Partial<Record<Tier, Slide[]>>;
+  /**
+   * Each tier's teacher slides: its authored deck, with speaker notes. Only
+   * `loadTeachChapter` fills this in, for a teacher. See `tierSlides`.
+   */
+  teacher_slides?: Partial<Record<Tier, Slide[]>>;
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
   index: number;
@@ -269,10 +275,10 @@ export type TierOverview = {
   classwork: number;
   homework: number;
   practice: number;
-  /** How many slides the tier has: its deck's, or its lecture's until it has a deck. */
+  /** How many student slides the tier has: its lecture's frames, with ids starting `lecture:`. */
   slides: number;
-  /** True when the slides come from an authored deck, so their ids start `deck:`. */
-  deck: boolean;
+  /** How many teacher slides the tier has: its authored deck's, with ids starting `deck:`. */
+  teacher_slides: number;
   lecture: LectureSummary | null;
 };
 
@@ -299,6 +305,7 @@ export type Overview = {
     practice: number;
     deep_sections: number;
     slides: number;
+    teacher_slides: number;
     lectures: number;
   };
   chapters: ChapterOverview[];
@@ -307,13 +314,14 @@ export type Overview = {
 /**
  * One slide.
  *
- * - A deck slide comes from the tier's authored deck. Its id is `deck:<id>`,
- *   and its kind is `title` (the opening slide, whose body is the subtitle),
- *   `section` (a section's divider), or `slide`. Its body is Markdown.
- * - A `lecture` slide is a section of the lecture video, shown while a tier
- *   has no deck: its id is `lecture:<section id>` and `image` is its final
- *   frame.
- * - A `custom` slide is one a teacher wrote, in Markdown with mathematics.
+ * - A deck slide is a teacher slide, from the tier's authored deck. Its id is
+ *   `deck:<id>`, and its kind is `title` (the opening slide, whose body is the
+ *   subtitle), `section` (a section's divider), or `slide`. Its body is
+ *   Markdown.
+ * - A `lecture` slide is a student slide, a section of the lecture video: its
+ *   id is `lecture:<section id>` and `image` is its final frame.
+ * - A `custom` slide is one a teacher wrote, in Markdown with mathematics. It
+ *   appears in both sets.
  *
  * `start` and `end` are the stretch of the lecture video the slide plays, and
  * `video` names that lecture section; all three are null when it plays none.
@@ -341,9 +349,24 @@ export function isDeckSlide(slide: Pick<Slide, "kind">): boolean {
   return slide.kind === "title" || slide.kind === "section" || slide.kind === "slide";
 }
 
-/** A tier's slides from the chapter payload: its deck, or its lecture's frames. */
-export function tierSlides(chapter: Pick<Chapter, "slides">, tier: Tier): Slide[] {
-  return chapter.slides?.[tier] ?? [];
+/**
+ * The two sets of a tier's slides. The student slides are the lecture's
+ * frames, and everyone gets them. The teacher slides are the authored deck,
+ * and only a teacher gets them.
+ */
+export type SlideSet = "student" | "teacher";
+
+export const SLIDE_SET_LABEL: Record<SlideSet, string> = {
+  student: "Student slides",
+  teacher: "Teacher slides",
+};
+
+/**
+ * One set of a tier's slides from a chapter. The teacher set is empty unless
+ * the chapter came from `loadTeachChapter`.
+ */
+export function tierSlides(chapter: Pick<Chapter, "slides" | "teacher_slides">, tier: Tier, set: SlideSet = "student"): Slide[] {
+  return (set === "teacher" ? chapter.teacher_slides?.[tier] : chapter.slides?.[tier]) ?? [];
 }
 
 export type Deck = {
@@ -352,6 +375,8 @@ export type Deck = {
   tier: Tier;
   /** The tier's lecture, which slides with `start` and `end` play from, or null. */
   lecture: Lecture | null;
+  /** Which set of the tier's slides this is. */
+  set: SlideSet;
   slides: Slide[];
   /** Set on a lesson's deck, which is the tier's slides as that lesson changes them. */
   lesson_id?: number;
@@ -430,7 +455,7 @@ export type Lesson = {
   practice_visible: number;
   /** Whether a student may ask for more of the pool with "Solve more". */
   practice_more: boolean;
-  /** Slide ids hidden from the deck, such as `deck:sample-mean`. Ids that name no slide hide nothing. */
+  /** Slide ids hidden from the deck, in either set: `lecture:<section>` for a student slide, `deck:<id>` for a teacher slide. Each set honours its own ids. */
   hidden_slides: string[];
   extra_slides: ExtraSlide[];
   tailoring: Tailoring[];
@@ -753,9 +778,12 @@ export const api = {
     request<{ ok: boolean; commit: string; chapters: number; lectures: number; tiers: Tier[]; book: number }>(
       "/api/health",
     ),
-  /** A tier's slides as a deck: its authored deck, or its lecture's frames. A tier with neither has none. */
-  slides: (slug: string, tier: Tier) =>
-    request<Deck>(`/api/chapters/${slug}/slides?tier=${encodeURIComponent(tier)}`),
+  /**
+   * One set of a tier's slides as a deck: the student set, the lecture's
+   * frames, by default. The teacher set is refused to anyone but a teacher.
+   */
+  slides: (slug: string, tier: Tier, set: SlideSet = "student") =>
+    request<Deck>(`/api/chapters/${slug}/slides?tier=${encodeURIComponent(tier)}${set === "teacher" ? "&set=teacher" : ""}`),
   lectures: () => request<{ tiers: Tier[]; lectures: LectureListing[]; slides: SlidesListing[] }>("/api/lectures"),
   lecture: (slug: string, tier: Tier) => request<Lecture>(`/api/lectures/${slug}/${tier}`),
 
@@ -794,7 +822,12 @@ export const api = {
     send<Tailoring>("PUT", `/api/lessons/${lessonId}/tailoring/${userId}`, body),
   untailor: (lessonId: number, userId: number) =>
     send<void>("DELETE", `/api/lessons/${lessonId}/tailoring/${userId}`),
-  lessonSlides: (id: number | string) => request<Deck>(`/api/lessons/${id}/slides`),
+  /**
+   * A lesson's deck. With no `set`, a teacher gets the teacher set and a
+   * student the student set. A student asking for the teacher set is refused.
+   */
+  lessonSlides: (id: number | string, set?: SlideSet) =>
+    request<Deck>(`/api/lessons/${id}/slides${set ? `?set=${set}` : ""}`),
 
   myLessons: () => request<StudentLesson[]>("/api/me/lessons"),
   markDone: (id: number, done: boolean) => send<StudentLesson>("PUT", `/api/lessons/${id}/progress`, { done }),
@@ -899,6 +932,11 @@ export type TeachingBook = {
 };
 
 export const teachApi = {
+  /** How many teacher slides each chapter and level has. Teachers only. */
+  slideCounts: () => request<{ slides: SlidesListing[] }>("/api/teach/slides"),
+  /** Every tier's teacher slides for one chapter, keyed by tier. Teachers only. */
+  chapterSlides: (slug: string) =>
+    request<{ slug: string; slides: Partial<Record<Tier, Slide[]>> }>(`/api/teach/chapters/${slug}/slides`),
   /** The teaching book through a class, or through standalone lessons when `classId` is null. */
   book: (classId: number | null) =>
     request<TeachingBook>(classId === null ? "/api/teach/book" : `/api/teach/book?class_id=${classId}`),

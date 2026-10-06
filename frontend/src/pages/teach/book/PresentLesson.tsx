@@ -1,9 +1,14 @@
 /**
  * Present mode: a lesson's whole selection, full screen, for teaching from a
  * projector. It walks the tier's slides (any slide that names a stretch of
- * the lecture video can play it in place), the chosen sections at projector size, the problems with
- * their hint, answer, and working revealed on a key press, and the teacher's
- * own slides.
+ * the lecture video can play it in place), the chosen sections at projector
+ * size, the problems with their hint, answer, and working revealed on a key
+ * press, and the teacher's own slides.
+ *
+ * It opens on the teacher slides, the authored deck with speaker notes, and
+ * the teacher can switch to the student slides, the lecture's frames that
+ * students get. `?set=` carries the choice to the notes window, and the
+ * stage tells an open notes window when it changes.
  *
  * The teacher gets speaker notes in a panel or in a second window, an
  * overview of every item, a timer, and a blackout. `?view=notes` is the
@@ -16,17 +21,19 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 
 import Markdown from "../../../components/Markdown";
 import SlideFrame from "../../../components/SlideFrame";
+import SlideSetSwitch, { useSlideSet } from "../../../components/SlideSetSwitch";
 import { STYLE_LABEL } from "../../../components/Problems";
 import { TIER_LABEL, TierDot } from "../../../components/TierSwitch";
 import { ProblemChips } from "../../../components/teach/ProblemChips";
 import { SlideThumb } from "../../../components/teach/editor/Outline";
-import { Failure, Loading, RequireRole, formatDate, loadChapter, useLoad } from "../../../components/teach/kit";
+import { Failure, Loading, RequireRole, formatDate, loadTeachChapter, useLoad } from "../../../components/teach/kit";
 import Segment from "../../../components/teach/present/Segment";
-import { api, teachApi, type Chapter, type Deck, type TeachLesson } from "../../../lib/api";
+import { api, teachApi, type Chapter, type Deck, type SlideSet, type TeachLesson } from "../../../lib/api";
 import {
   KIND_LABEL,
   channelName,
   clockText,
+  followItem,
   itemNotes,
   presentItems,
   timerMs,
@@ -58,11 +65,16 @@ export default function PresentLesson() {
 
 function Loader() {
   const { lessonId = "" } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const notesView = params.get("view") === "notes";
+  const [chosen, choose] = useSlideSet("lesson", "teacher", true);
+  // The notes window follows the stage's set, which it names in the address.
+  const asked = params.get("set");
+  const set: SlideSet = notesView && (asked === "student" || asked === "teacher") ? asked : chosen;
   const lesson = useLoad(() => teachApi.lesson(lessonId), [lessonId]);
-  const deck = useLoad(() => api.lessonSlides(lessonId), [lessonId]);
+  const deck = useLoad(() => api.lessonSlides(lessonId, set), [lessonId, set]);
   const slug = lesson.data?.chapter_slug;
-  const chapter = useLoad(() => (slug ? loadChapter(slug) : Promise.resolve(null)), [slug]);
+  const chapter = useLoad(() => (slug ? loadTeachChapter(slug) : Promise.resolve(null)), [slug]);
 
   const error = lesson.error ?? deck.error ?? chapter.error;
   if (error && !(lesson.data && deck.data && chapter.data)) {
@@ -79,26 +91,53 @@ function Loader() {
       </div>
     );
   }
-  if (!lesson.data || !deck.data || !chapter.data) {
+  // The notes window waits for the set the stage named. The stage keeps the
+  // deck it has while another set loads, so its timer and place survive the
+  // switch.
+  if (!lesson.data || !deck.data || !chapter.data || (notesView && deck.data.set !== set)) {
     return (
       <div className="flex h-full flex-col bg-canvas">
         <Loading label="Getting the lesson ready…" />
       </div>
     );
   }
-  if (params.get("view") === "notes") return <NotesWindow lesson={lesson.data} deck={deck.data} chapter={chapter.data} />;
-  return <Stage lesson={lesson.data} deck={deck.data} chapter={chapter.data} />;
+  if (notesView) {
+    return (
+      <NotesWindow
+        lesson={lesson.data}
+        deck={deck.data}
+        chapter={chapter.data}
+        onSet={(next) => setParams({ view: "notes", set: next }, { replace: true })}
+      />
+    );
+  }
+  return (
+    <Stage
+      lesson={lesson.data}
+      deck={deck.data}
+      chapter={chapter.data}
+      switcher={<SlideSetSwitch value={set} onChange={choose} />}
+    />
+  );
 }
 
 /* ------------------------------------------------------------------------
    The stage.
    ------------------------------------------------------------------------ */
 
-function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; chapter: Chapter }) {
+function Stage({ lesson, deck, chapter, switcher }: { lesson: TeachLesson; deck: Deck; chapter: Chapter; switcher: ReactNode }) {
   const navigate = useNavigate();
   const items = useMemo(() => presentItems(lesson, deck, chapter), [lesson, deck, chapter]);
   const last = items.length - 1;
   const [index, setIndex] = useState(() => startIndex(items.length));
+  // When the items change, such as on a switch to the other set of slides,
+  // stay on the same item, or the nearest one before it that both orders
+  // share: a section, a problem, or one of the teacher's own slides.
+  const [shownItems, setShownItems] = useState(items);
+  if (shownItems !== items) {
+    setShownItems(items);
+    setIndex(followItem(shownItems, items, index));
+  }
   const [notes, setNotes] = useState(false);
   const [grid, setGrid] = useState(false);
   const [help, setHelp] = useState(false);
@@ -183,8 +222,8 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
     };
   }, [lesson.id]);
   useEffect(() => {
-    channel.current?.postMessage({ type: "state", index, timer, reveal: shownParts.length } satisfies PresentMessage);
-  }, [index, timer, shownParts.length]);
+    channel.current?.postMessage({ type: "state", index, timer, reveal: shownParts.length, set: deck.set } satisfies PresentMessage);
+  }, [index, timer, shownParts.length, deck.set]);
 
   useEffect(() => {
     const onChange = () => setFull(!!document.fullscreenElement);
@@ -204,8 +243,8 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
   }, [navigate, lesson.id]);
 
   const openNotesWindow = useCallback(() => {
-    window.open(`/teach/present/${lesson.id}?view=notes#${index + 1}`, `stats-notes-${lesson.id}`, "width=980,height=720");
-  }, [lesson.id, index]);
+    window.open(`/teach/present/${lesson.id}?view=notes&set=${deck.set}#${index + 1}`, `stats-notes-${lesson.id}`, "width=980,height=720");
+  }, [lesson.id, index, deck.set]);
 
   const canPlay = item?.kind === "slide" && !!deck.lecture && item.slide.start !== null && item.slide.end !== null;
 
@@ -335,6 +374,7 @@ function Stage({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; cha
             {item?.kind === "title" ? (chapter.title !== lesson.title ? chapter.title : KIND_LABEL.title) : (item?.title ?? "")}
           </span>
         </p>
+        <span className="hidden md:inline-flex">{switcher}</span>
         <Timer timer={timer} minutes={lesson.duration_minutes} onToggle={toggleTimer} onReset={resetTimer} />
         <HeaderButton onClick={() => setGrid(true)} title="Overview of every item (G)" label="Overview" />
         <HeaderButton onClick={() => setNotes((v) => !v)} pressed={notes} title="Speaker notes (N)" label="Notes" />
@@ -753,12 +793,25 @@ function NotesBody({ item, next, teacherNotes }: { item: PresentItem | undefined
   );
 }
 
-function NotesWindow({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Deck; chapter: Chapter }) {
+function NotesWindow({
+  lesson,
+  deck,
+  chapter,
+  onSet,
+}: {
+  lesson: TeachLesson;
+  deck: Deck;
+  chapter: Chapter;
+  /** Called when the stage has switched to another set of slides. */
+  onSet: (set: SlideSet) => void;
+}) {
   const items = useMemo(() => presentItems(lesson, deck, chapter), [lesson, deck, chapter]);
   const [index, setIndex] = useState(() => startIndex(items.length));
   const [timer, setTimer] = useState<TimerState>({ running: false, elapsed: 0, since: null });
   const [linked, setLinked] = useState(false);
   const channel = useRef<BroadcastChannel | null>(null);
+  const onSetRef = useRef(onSet);
+  onSetRef.current = onSet;
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -766,6 +819,10 @@ function NotesWindow({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Dec
     channel.current = bc;
     bc.onmessage = (event: MessageEvent<PresentMessage>) => {
       if (event.data.type === "state") {
+        if (event.data.set && event.data.set !== deck.set) {
+          onSetRef.current(event.data.set);
+          return;
+        }
         setIndex(event.data.index);
         setTimer(event.data.timer);
         setLinked(true);
@@ -773,7 +830,7 @@ function NotesWindow({ lesson, deck, chapter }: { lesson: TeachLesson; deck: Dec
     };
     bc.postMessage({ type: "hello" } satisfies PresentMessage);
     return () => bc.close();
-  }, [lesson.id]);
+  }, [lesson.id, deck.set]);
 
   const send = useCallback((message: PresentMessage) => channel.current?.postMessage(message), []);
 

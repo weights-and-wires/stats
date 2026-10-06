@@ -1,9 +1,19 @@
 # Slide decks
 
 Each chapter has one authored slide deck per teaching tier (school, undergrad,
-postgrad). A deck is what a teacher presents and what a student pages
-through. It's separate from the lecture video: the video still plays on the
-chapter page, and a slide can name the stretch of video that matches it.
+postgrad). A deck is the tier's set of *teacher slides*: what a teacher
+presents, with speaker notes. Only a teacher or an admin can see it.
+
+Each tier also has a set of *student slides*, the lecture video's frames, one
+per section, with the narration as notes. The site shows the student slides
+by default, and they're the only set that students and signed-out visitors
+get. A teacher can switch between the two sets in the presenter, in present
+mode, in the lesson editor, and in the teaching book. For more information
+about who gets which set, see the "Lectures and slides" section of
+[TEACHING.md](TEACHING.md#lectures-and-slides).
+
+A deck is separate from the lecture video: the video plays on the chapter
+page, and a slide can name the stretch of video that matches it.
 
 A deck lives at `content/slides/<slug>/<tier>.md`. To check one while you
 write it, run the following command:

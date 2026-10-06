@@ -11,10 +11,16 @@ Only the school, undergraduate, and postgraduate tiers have lectures. A tier
 without one, or a manifest that doesn't parse, is absent: the reader shows no
 player.
 
-A tier's slides come from its authored deck in `content/slides/` (see
-decks.py). Until a tier has a deck, its slides are the lecture's sections, one
-frame each, so a tier with neither has no slides and a lesson's deck holds its
-custom slides alone.
+Each tier has two sets of slides:
+
+- The student slides are the lecture's sections, one frame each. They are
+  public: anyone reading the book, signed in or not, gets them.
+- The teacher slides are the tier's authored deck in `content/slides/` (see
+  decks.py), with speaker notes. Only a teacher gets them.
+
+A tier without a lecture has no student slides, and a tier without a valid
+deck has no teacher slides. A lesson's deck in either set holds the teacher's
+custom slides as well.
 
 Everything is read once and cached, like the chapters. `reload_lectures`
 clears the lecture cache and the deck cache.
@@ -186,10 +192,10 @@ def summary(lecture: dict[str, Any]) -> dict[str, Any]:
 
 # Slides --------------------------------------------------------------------
 #
-# A tier's slides come from its authored deck (see decks.py) when it has one
-# that parses cleanly. A tier without a deck falls back to its lecture's
-# frames, one slide per section, so nothing breaks while the decks are being
-# written. Every slide has the shape of a `Slide`:
+# A tier has two sets of slides. The student set is its lecture's frames, one
+# slide per section, and is public. The teacher set is its authored deck (see
+# decks.py), and only a teacher may have it. Every slide has the shape of a
+# `Slide`:
 #
 #   id            `deck:<id>`, `lecture:<section id>`, or `custom-<hex>`
 #   kind          "title", "section", or "slide" for a deck slide, "lecture"
@@ -201,6 +207,11 @@ def summary(lecture: dict[str, Any]) -> dict[str, Any]:
 #   book_section  the tier section the slide teaches, or null
 #   section, subsection  the deck's `#` and `##` headings above the slide
 #   video         the lecture section the slide plays, or null
+
+# The two sets of a tier's slides. The student set is the default everywhere.
+STUDENT = "student"
+TEACHER = "teacher"
+SLIDE_SETS = (STUDENT, TEACHER)
 
 
 def _blank(**fields: Any) -> dict[str, Any]:
@@ -280,65 +291,109 @@ def deck_slides(slug: str, tier: str) -> list[dict[str, Any]] | None:
     return out
 
 
-def tier_slides(slug: str, tier: str) -> list[dict[str, Any]]:
-    """A tier's slides: its deck, or its lecture's frames when it has no deck."""
-    found = deck_slides(slug, tier)
-    return found if found is not None else lecture_slides(get_lecture(slug, tier))
+def set_slides(slug: str, tier: str, which: str = STUDENT) -> list[dict[str, Any]]:
+    """One set of a tier's slides: the lecture's frames, or the authored deck.
+
+    The student set is empty for a tier without a lecture, and the teacher
+    set is empty for a tier without a valid deck.
+    """
+    if which == TEACHER:
+        return deck_slides(slug, tier) or []
+    return lecture_slides(get_lecture(slug, tier))
 
 
-def chapter_slides(slug: str) -> dict[str, list[dict[str, Any]]]:
-    """A chapter's slides, keyed by tier, for each tier that has any."""
+def chapter_slides(slug: str, which: str = STUDENT) -> dict[str, list[dict[str, Any]]]:
+    """One set of a chapter's slides, keyed by tier, for each tier that has any."""
     out: dict[str, list[dict[str, Any]]] = {}
     for tier in decks.DECK_TIERS:
-        slides = tier_slides(slug, tier)
+        slides = set_slides(slug, tier, which)
         if slides:
             out[tier] = slides
     return out
 
 
-def slides_version(slug: str, tier: str) -> str:
-    """A key that changes whenever a tier's slides do, for caching counts."""
-    deck = decks.get_deck(slug, tier)
-    if deck is not None:
-        return "deck:" + ",".join(slide.id for slide in deck.slides)
+def slides_version(slug: str, tier: str, which: str = STUDENT) -> str:
+    """A key that changes whenever one set of a tier's slides does, for caching counts."""
+    if which == TEACHER:
+        deck = decks.get_deck(slug, tier)
+        return "deck:" + (",".join(slide.id for slide in deck.slides) if deck else "")
     lecture = get_lecture(slug, tier)
     return "lecture:" + (lecture["version"] if lecture else "")
 
 
 def slide_ids(slug: str, tier: str) -> set[str]:
-    return {slide["id"] for slide in tier_slides(slug, tier)}
+    """Every slide id a tier has, in both sets, as a lesson may hide any of them."""
+    return {slide["id"] for which in SLIDE_SETS for slide in set_slides(slug, tier, which)}
 
 
-def _anchor(deck: list[dict[str, Any]], after: Any) -> int | None:
+def _translate(slug: str, tier: str, after: str) -> str | list[str] | None:
+    """What an anchor from the other set means in this one.
+
+    A deck slide and a lecture section are linked by the deck slide's
+    `video`. An anchor of `deck:<id>` reads, in the student set, as the
+    lecture section that slide plays, or the one the nearest earlier deck
+    slide plays. An anchor of `lecture:<section>` reads, in the teacher set,
+    as the deck slides that play that section, or an earlier section, the
+    nearest first. The caller takes the last of a list that it finds.
+    """
+    if after.startswith(decks.SLIDE_PREFIX):
+        deck = deck_slides(slug, tier) or []
+        index = next((k for k, s in enumerate(deck) if s["id"] == after), None)
+        if index is None:
+            return None
+        for slide in reversed(deck[: index + 1]):
+            if slide["video"]:
+                return SLIDE_PREFIX + slide["video"]
+        return None
+    if after.startswith(SLIDE_PREFIX):
+        lecture = get_lecture(slug, tier)
+        sections = [s["id"] for s in lecture["sections"]] if lecture else []
+        section = after[len(SLIDE_PREFIX):]
+        if section not in sections:
+            return [section]
+        return list(reversed(sections[: sections.index(section) + 1]))
+    return None
+
+
+def _anchor(slug: str, tier: str, slides: list[dict[str, Any]], after: Any) -> int | None:
     """Where a custom slide anchored `after` a slide goes: that slide's index.
 
-    A lesson saved before its tier had a deck anchors custom slides to
-    `lecture:<section>` ids. When the deck replaces the lecture's frames,
-    such a slide follows the last deck slide that plays that section.
+    An anchor in this set's own ids is used as it is. An anchor in the other
+    set's ids is read through `_translate`, so a custom slide placed among
+    the deck's slides lands near the same point of the lecture's frames, and
+    the other way round. A teacher set anchored to a lecture section follows
+    the last deck slide that plays it. An anchor that maps to nothing gives
+    None, and the slide goes at the end.
     """
     if not isinstance(after, str):
         return None
-    index = next((k for k, s in enumerate(deck) if s["id"] == after), None)
-    if index is None and after.startswith(SLIDE_PREFIX):
-        section = after[len(SLIDE_PREFIX):]
-        matches = [k for k, s in enumerate(deck) if s["kind"] != "lecture" and s["video"] == section]
-        index = matches[-1] if matches else None
-    return index
+    index = next((k for k, s in enumerate(slides) if s["id"] == after), None)
+    if index is not None:
+        return index
+    other = _translate(slug, tier, after)
+    if isinstance(other, str):
+        return next((k for k, s in enumerate(slides) if s["id"] == other), None)
+    for section in other or []:
+        matches = [k for k, s in enumerate(slides) if s["kind"] != "lecture" and s["kind"] != "custom" and s["video"] == section]
+        if matches:
+            return matches[-1]
+    return None
 
 
 def lesson_deck(
-    slug: str, tier: str, hidden: list[str], extra: list[dict[str, Any]]
+    slug: str, tier: str, hidden: list[str], extra: list[dict[str, Any]], which: str = STUDENT
 ) -> list[dict[str, Any]]:
-    """A lesson's deck: the tier's slides with the teacher's changes applied.
+    """A lesson's deck: one set of the tier's slides with the teacher's changes applied.
 
-    A teacher's own slides are placed before anything is hidden, so a custom
-    slide anchored to a hidden slide keeps its place in the order. A custom
-    slide whose anchor is missing, or names no slide at all, goes at the end.
-    A hidden id that names no slide, such as a `lecture:` id once the tier
-    has a deck, hides nothing. A tier with no slides gives a deck of custom
-    slides alone.
+    The teacher's own slides appear in both sets. They are placed before
+    anything is hidden, so a custom slide anchored to a hidden slide keeps
+    its place in the order. A custom slide whose anchor is missing, or names
+    no slide in either set, goes at the end. Each set honours its own hidden
+    ids: a `lecture:` id hides nothing in the teacher set, and a `deck:` id
+    hides nothing in the student set. A tier with no slides in the set gives
+    a deck of custom slides alone.
     """
-    deck = tier_slides(slug, tier)
+    deck = set_slides(slug, tier, which)
     for slide in extra:
         custom = _blank(
             id=str(slide.get("id", "")),
@@ -346,7 +401,7 @@ def lesson_deck(
             body=str(slide.get("body", "")),
             notes=str(slide.get("notes", "")),
         )
-        index = _anchor(deck, slide.get("after"))
+        index = _anchor(slug, tier, deck, slide.get("after"))
         if index is None:
             deck.append(custom)
         else:
@@ -362,9 +417,9 @@ def lesson_deck(
 def list_lectures() -> dict[str, Any]:
     """Every lecture, in book order, as `LectureSummary`s with their chapter.
 
-    `slides` lists every chapter and tier that has slides, in book order, with
-    how many and whether they come from an authored deck. A tier can have a
-    deck before its lecture is rendered.
+    `slides` lists every chapter and tier that has student slides, in book
+    order, with how many. It says nothing of the teacher slides, which the
+    teaching overview counts for a teacher.
     """
     order = {chapter["slug"]: (i, chapter) for i, chapter in enumerate(curriculum.load_chapters())}
     out: list[dict[str, Any]] = []
@@ -386,9 +441,9 @@ def list_lectures() -> dict[str, Any]:
         for tier in LECTURE_TIERS:
             if tier not in chapter["tiers"]:
                 continue
-            count = len(tier_slides(slug, tier))
+            count = len(set_slides(slug, tier, STUDENT))
             if count:
-                slides.append({"slug": slug, "tier": tier, "count": count, "deck": decks.get_deck(slug, tier) is not None})
+                slides.append({"slug": slug, "tier": tier, "count": count})
     return {"tiers": list(LECTURE_TIERS), "lectures": out, "slides": slides}
 
 

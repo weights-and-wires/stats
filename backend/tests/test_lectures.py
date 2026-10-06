@@ -1,4 +1,4 @@
-"""Lecture manifests, the lecture routes, every tier's slides, and a lesson's deck."""
+"""Lecture manifests, the lecture routes, both sets of a tier's slides, and a lesson's deck."""
 
 from __future__ import annotations
 
@@ -65,10 +65,11 @@ def test_list_and_get_routes() -> None:
     entry = body["lectures"][1]
     assert entry["duration"] == 120.0 and entry["sections"] == 4 and entry["chapter_title"] == "Correlation"
     assert entry["poster"] == BASE + "poster.webp"
+    # Only the student slides are listed: the postgraduate tier has a deck
+    # but no lecture, so it has no student slides.
     assert body["slides"] == [
-        {"slug": CHAPTER, "tier": "school", "count": 3, "deck": False},
-        {"slug": CHAPTER, "tier": "undergrad", "count": 9, "deck": True},
-        {"slug": CHAPTER, "tier": "postgrad", "count": 3, "deck": True},
+        {"slug": CHAPTER, "tier": "school", "count": 3},
+        {"slug": CHAPTER, "tier": "undergrad", "count": 4},
     ]
 
     one = client.get(f"/api/lectures/{CHAPTER}/undergrad")
@@ -88,14 +89,66 @@ UNDERGRAD_DECK = [
     "deck:section-summary",
     "deck:remember",
 ]
+UNDERGRAD_LECTURE = ["lecture:title", "lecture:covariance", "lecture:bounds", "lecture:summary"]
 
 
-def test_chapter_slides_come_from_the_deck() -> None:
-    client = TestClient(app)
-    deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad"}).json()
+def test_anonymous_and_students_get_the_student_slides(student: TestClient) -> None:
+    for client in (TestClient(app), student):
+        deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad"}).json()
+        assert deck["set"] == "student"
+        assert [s["id"] for s in deck["slides"]] == UNDERGRAD_LECTURE
+        slide = deck["slides"][1]
+        assert slide["kind"] == "lecture" and slide["image"] == BASE + "slides/02-covariance.webp"
+        assert (slide["start"], slide["end"]) == (30.0, 60.0) and slide["notes"]
+        assert slide["video"] == "covariance" and slide["section"] is None
+        # Asking for the student set by name gives the same.
+        named = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad", "set": "student"}).json()
+        assert named["slides"] == deck["slides"]
+
+
+def test_only_a_teacher_gets_the_teacher_slides(client_for: Callable[..., TestClient]) -> None:
+    params = {"tier": "undergrad", "set": "teacher"}
+    url = f"/api/chapters/{CHAPTER}/slides"
+    assert TestClient(app).get(url, params=params).status_code == 401
+    assert client_for("sam", "student").get(url, params=params).status_code == 403
+    assert TestClient(app).get(f"/api/teach/chapters/{CHAPTER}/slides").status_code == 401
+    assert client_for("sam", "student").get(f"/api/teach/chapters/{CHAPTER}/slides").status_code == 403
+    assert TestClient(app).get(url, params={"tier": "undergrad", "set": "both"}).status_code == 422
+
+    for teacher in (client_for("tara"), client_for("ada", "teacher", is_admin=True)):
+        response = teacher.get(url, params=params)
+        assert response.status_code == 200
+        # No cache may keep a teacher's slides for anybody else.
+        assert response.headers["cache-control"] == "private, no-store"
+        assert response.json()["set"] == "teacher"
+        assert [s["id"] for s in response.json()["slides"]] == UNDERGRAD_DECK
+        # The teacher still gets the student set by default.
+        student = teacher.get(url, params={"tier": "undergrad"}).json()
+        assert [s["id"] for s in student["slides"]] == UNDERGRAD_LECTURE
+
+        both = teacher.get(f"/api/teach/chapters/{CHAPTER}/slides")
+        assert both.headers["cache-control"] == "private, no-store"
+        assert {tier: [s["id"] for s in slides][:1] for tier, slides in both.json()["slides"].items()} == {
+            "undergrad": ["deck:title"],
+            "postgrad": ["deck:title"],
+        }
+
+
+def test_teacher_slide_counts_are_for_teachers(client_for: Callable[..., TestClient]) -> None:
+    assert TestClient(app).get("/api/teach/slides").status_code == 401
+    assert client_for("sam", "student").get("/api/teach/slides").status_code == 403
+    response = client_for("tara").get("/api/teach/slides")
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.json()["slides"] == [
+        {"slug": CHAPTER, "tier": "undergrad", "count": 9},
+        {"slug": CHAPTER, "tier": "postgrad", "count": 3},
+    ]
+
+
+def test_teacher_slides_come_from_the_deck(teacher: TestClient) -> None:
+    deck = teacher.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad", "set": "teacher"}).json()
     # The lecture still comes with the deck, so a slide can play its stretch.
     assert deck["lecture"]["version"] == "fixture0001"
-    assert [s["id"] for s in deck["slides"]] == UNDERGRAD_DECK
     by_id = {s["id"]: s for s in deck["slides"]}
 
     title = by_id["deck:title"]
@@ -127,53 +180,59 @@ def test_chapter_slides_come_from_the_deck() -> None:
     assert (remember["start"], remember["end"], remember["video"]) == (None, None, None)
 
 
-def test_a_deck_needs_no_lecture() -> None:
-    client = TestClient(app)
-    deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "postgrad"}).json()
+def test_a_deck_without_a_lecture_has_no_student_slides(teacher: TestClient) -> None:
+    url = f"/api/chapters/{CHAPTER}/slides"
+    deck = teacher.get(url, params={"tier": "postgrad", "set": "teacher"}).json()
     assert deck["lecture"] is None
     assert [s["id"] for s in deck["slides"]] == ["deck:title", "deck:section-introduction", "deck:rho"]
     # With no subtitle, the title slide's body is the chapter's question.
-    chapter = client.get(f"/api/chapters/{CHAPTER}").json()
+    chapter = teacher.get(f"/api/chapters/{CHAPTER}").json()
     assert deck["slides"][0]["body"] == chapter["question"]
     assert all(s["start"] is None for s in deck["slides"])
+    # A student sees the honest empty state.
+    assert TestClient(app).get(url, params={"tier": "postgrad"}).json()["slides"] == []
 
 
-def test_a_tier_without_a_deck_falls_back_to_the_lecture() -> None:
-    client = TestClient(app)
-    deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "school"}).json()
-    assert [s["id"] for s in deck["slides"]] == ["lecture:title", "lecture:scatter", "lecture:formula"]
-    slide = deck["slides"][1]
-    assert slide["kind"] == "lecture" and slide["image"].endswith("slides/02-scatter.webp")
-    assert (slide["start"], slide["end"]) == (30.0, 60.0) and slide["notes"]
-    assert slide["video"] == "scatter" and slide["section"] is None
+def test_a_lecture_without_a_deck_has_no_teacher_slides(teacher: TestClient) -> None:
+    url = f"/api/chapters/{CHAPTER}/slides"
+    assert teacher.get(url, params={"tier": "school", "set": "teacher"}).json()["slides"] == []
+    assert [s["id"] for s in teacher.get(url, params={"tier": "school"}).json()["slides"]] == [
+        "lecture:title", "lecture:scatter", "lecture:formula",
+    ]
 
     # Research never has slides.
-    empty = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "research"}).json()
+    empty = TestClient(app).get(url, params={"tier": "research"}).json()
     assert empty["lecture"] is None and empty["slides"] == []
-    assert client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "nope"}).status_code == 404
-    assert client.get("/api/chapters/nope/slides").status_code == 404
+    assert TestClient(app).get(url, params={"tier": "nope"}).status_code == 404
+    assert TestClient(app).get("/api/chapters/nope/slides").status_code == 404
 
 
-def test_a_deck_that_does_not_parse_is_skipped() -> None:
-    client = TestClient(app)
+def test_a_deck_that_does_not_parse_is_skipped(teacher: TestClient) -> None:
     # 04-fitting-a-line's fixture deck has no title, and the chapter has no lecture.
-    deck = client.get("/api/chapters/04-fitting-a-line/slides", params={"tier": "undergrad"}).json()
+    deck = teacher.get("/api/chapters/04-fitting-a-line/slides", params={"tier": "undergrad", "set": "teacher"}).json()
     assert deck["slides"] == []
 
 
-def test_chapter_payload_carries_every_tiers_slides() -> None:
-    client = TestClient(app)
-    chapter = client.get(f"/api/chapters/{CHAPTER}").json()
-    assert set(chapter["slides"]) == {"school", "undergrad", "postgrad"}
-    assert [s["id"] for s in chapter["slides"]["undergrad"]] == UNDERGRAD_DECK
-    assert chapter["slides"]["school"][0]["kind"] == "lecture"
+def test_chapter_payload_never_carries_teacher_slides(client_for: Callable[..., TestClient]) -> None:
+    payloads = [
+        client.get(f"/api/chapters/{CHAPTER}").json()
+        for client in (TestClient(app), client_for("sam", "student"), client_for("tara"))
+    ]
+    # Everyone gets the same payload, so no cache can mix one up for another.
+    assert payloads[0] == payloads[1] == payloads[2]
+    chapter = payloads[0]
+    assert set(chapter["slides"]) == {"school", "undergrad"}
+    assert [s["id"] for s in chapter["slides"]["undergrad"]] == UNDERGRAD_LECTURE
+    assert "deck:" not in str(chapter["slides"]) and "Divide out the units." not in str(chapter)
 
 
-def test_overview_counts_deck_slides(teacher: TestClient) -> None:
+def test_overview_counts_both_sets(teacher: TestClient) -> None:
     overview = teacher.get("/api/teach/overview").json()
     tiers = next(c for c in overview["chapters"] if c["slug"] == CHAPTER)["tiers"]
-    assert (tiers["school"]["slides"], tiers["undergrad"]["slides"], tiers["postgrad"]["slides"]) == (3, 9, 3)
-    assert (tiers["school"]["deck"], tiers["undergrad"]["deck"], tiers["postgrad"]["deck"]) == (False, True, True)
+    assert (tiers["school"]["slides"], tiers["undergrad"]["slides"], tiers["postgrad"]["slides"]) == (3, 4, 0)
+    assert (
+        tiers["school"]["teacher_slides"], tiers["undergrad"]["teacher_slides"], tiers["postgrad"]["teacher_slides"]
+    ) == (0, 9, 3)
 
 
 def test_lesson_deck_places_custom_slides_and_hides() -> None:
@@ -195,22 +254,47 @@ def test_lesson_deck_places_custom_slides_and_hides() -> None:
     assert [s["kind"] for s in only_custom] == ["custom"]
 
 
-def test_lesson_deck_reads_old_lecture_ids_against_the_deck() -> None:
+
+def test_custom_slides_sharing_an_anchor_go_in_server_order() -> None:
+    # Each custom slide goes right after its anchor in the order built so
+    # far, so the later of two with one anchor comes first, and a custom
+    # slide can follow another. The editor's `deckOrder` copies this order.
     deck = lectures.lesson_deck(
         CHAPTER,
-        "undergrad",
-        # A lesson saved before the tier had a deck: its lecture ids hide nothing.
-        hidden=["lecture:covariance", "deck:why"],
+        "school",
+        hidden=[],
         extra=[
-            # Follows the last deck slide that plays the covariance section.
-            {"id": "custom-a", "title": "Old", "after": "lecture:covariance"},
-            # No deck slide plays the title section, so it goes at the end.
-            {"id": "custom-b", "title": "Lost", "after": "lecture:title"},
-            {"id": "custom-c", "title": "New", "after": "deck:section-introduction"},
+            {"id": "custom-a", "title": "First", "after": "lecture:title"},
+            {"id": "custom-b", "title": "Second", "after": "lecture:title"},
+            {"id": "custom-c", "title": "After a", "after": "custom-a"},
         ],
     )
-    ids = [s["id"] for s in deck]
-    assert ids == [
+    assert [s["id"] for s in deck] == [
+        "lecture:title", "custom-b", "custom-a", "custom-c", "lecture:scatter", "lecture:formula",
+    ]
+
+EXTRA = [
+    # Teacher set: follows the last deck slide that plays the covariance section.
+    {"id": "custom-a", "title": "Lecture anchor", "after": "lecture:covariance"},
+    # Teacher set: no deck slide plays the title section or one before it, so
+    # it goes at the end.
+    {"id": "custom-b", "title": "Lost", "after": "lecture:title"},
+    # Student set: the divider plays nothing, nor does any slide before it, so
+    # it goes at the end.
+    {"id": "custom-c", "title": "Divider anchor", "after": "deck:section-introduction"},
+    # Student set: follows the lecture section the deck slide plays.
+    {"id": "custom-d", "title": "Deck anchor", "after": "deck:bounds-slide"},
+    # Student set: the summary divider plays nothing, so it follows the
+    # section the nearest earlier deck slide plays, bounds.
+    {"id": "custom-e", "title": "Late anchor", "after": "deck:section-summary"},
+]
+HIDDEN = ["lecture:covariance", "deck:why"]
+
+
+def test_teacher_lesson_deck_reads_lecture_anchors_against_the_deck() -> None:
+    deck = lectures.lesson_deck(CHAPTER, "undergrad", HIDDEN, EXTRA, lectures.TEACHER)
+    # The `lecture:` hidden id hides nothing here; `deck:why` is hidden.
+    assert [s["id"] for s in deck] == [
         "deck:title",
         "deck:section-introduction",
         "custom-c",
@@ -219,13 +303,31 @@ def test_lesson_deck_reads_old_lecture_ids_against_the_deck() -> None:
         "deck:scaling",
         "custom-a",
         "deck:bounds-slide",
+        "custom-d",
         "deck:section-summary",
+        "custom-e",
         "deck:remember",
         "custom-b",
     ]
 
 
-def test_lesson_slides_route_hides_notes_from_students(client_for: Callable[..., TestClient]) -> None:
+def test_student_lesson_deck_reads_deck_anchors_against_the_lecture() -> None:
+    deck = lectures.lesson_deck(CHAPTER, "undergrad", HIDDEN, EXTRA, lectures.STUDENT)
+    # The `deck:` hidden id hides nothing here; `lecture:covariance` is hidden,
+    # and the custom slide anchored to it keeps its place.
+    assert [s["id"] for s in deck] == [
+        "lecture:title",
+        "custom-b",
+        "custom-a",
+        "lecture:bounds",
+        "custom-e",
+        "custom-d",
+        "lecture:summary",
+        "custom-c",
+    ]
+
+
+def test_lesson_slides_route_gives_each_role_its_set(client_for: Callable[..., TestClient]) -> None:
     tara = client_for("tara")
     sam = client_for("sam", "student")
     lesson = tara.post(
@@ -235,16 +337,21 @@ def test_lesson_slides_route_hides_notes_from_students(client_for: Callable[...,
     edited = tara.patch(
         f"/api/lessons/{lesson['id']}",
         json={
-            "hidden_slides": ["deck:bounds-slide", "lecture:summary"],
+            "hidden_slides": ["deck:bounds-slide", "lecture:summary", "lecture:nothing"],
             "extra_slides": [{"title": "Quiz", "body": "$r$?", "notes": "Answer: 1", "after": "deck:title"}],
         },
     )
     assert edited.status_code == 200, edited.text
     # Ids that name no slide are stored as given, so a lesson always saves.
-    assert edited.json()["hidden_slides"] == ["deck:bounds-slide", "lecture:summary"]
+    assert edited.json()["hidden_slides"] == ["deck:bounds-slide", "lecture:summary", "lecture:nothing"]
     assert sam.post("/api/join", json={"code": lesson["share_code"]}).status_code == 200
+    url = f"/api/lessons/{lesson['id']}/slides"
 
-    teacher_deck = tara.get(f"/api/lessons/{lesson['id']}/slides").json()
+    # A teacher gets the teacher set by default.
+    response = tara.get(url)
+    assert response.headers["cache-control"] == "private, no-store"
+    teacher_deck = response.json()
+    assert teacher_deck["set"] == "teacher"
     assert [s["kind"] for s in teacher_deck["slides"]][:3] == ["title", "custom", "section"]
     assert "deck:bounds-slide" not in [s["id"] for s in teacher_deck["slides"]]
     assert len(teacher_deck["slides"]) == 9
@@ -252,12 +359,25 @@ def test_lesson_slides_route_hides_notes_from_students(client_for: Callable[...,
     assert teacher_deck["teacher_notes"] == "Ask about outliers."
     assert teacher_deck["lecture"]["tier"] == "undergrad"
 
-    student_deck = sam.get(f"/api/lessons/{lesson['id']}/slides").json()
-    assert [s["id"] for s in student_deck["slides"]] == [s["id"] for s in teacher_deck["slides"]]
-    assert all(s["notes"] == "" for s in student_deck["slides"]) and student_deck["teacher_notes"] == ""
+    # And the student set when it asks. The deck's title slide plays no
+    # lecture section, so the custom slide anchored to it goes at the end.
+    as_student = tara.get(url, params={"set": "student"}).json()
+    assert as_student["set"] == "student"
+    assert [s["id"] for s in as_student["slides"]] == [
+        "lecture:title", "lecture:covariance", "lecture:bounds", teacher_deck["slides"][1]["id"],
+    ]
 
+    # A student gets the student set, without notes, and never the teacher set.
+    student_deck = sam.get(url).json()
+    assert student_deck["set"] == "student"
+    assert [s["id"] for s in student_deck["slides"]] == [s["id"] for s in as_student["slides"]]
+    assert all(s["notes"] == "" for s in student_deck["slides"]) and student_deck["teacher_notes"] == ""
+    assert sam.get(url, params={"set": "student"}).status_code == 200
+    assert sam.get(url, params={"set": "teacher"}).status_code == 403
+
+    # Progress counts the student set.
     progress = sam.get(f"/api/lessons/{lesson['id']}").json()["progress"]
-    assert progress["slides_total"] == 9
+    assert progress["slides_total"] == 4
 
 
 def test_slide_ids_accept_lecture_ids_only_in_shape(teacher: TestClient) -> None:
@@ -271,6 +391,8 @@ def test_reload_lectures_reloads_the_decks(monkeypatch, tmp_path) -> None:  # ty
     from backend.app import decks
 
     assert lectures.slide_ids(CHAPTER, "postgrad") == {"deck:title", "deck:section-introduction", "deck:rho"}
+    # A tier's ids cover both sets.
+    assert lectures.slide_ids(CHAPTER, "undergrad") == set(UNDERGRAD_DECK) | set(UNDERGRAD_LECTURE)
     (tmp_path / CHAPTER).mkdir()
     (tmp_path / CHAPTER / "postgrad.md").write_text("---\ntitle: New\n---\n", encoding="utf-8")
     monkeypatch.setattr(decks, "_slides_dir", lambda: tmp_path)

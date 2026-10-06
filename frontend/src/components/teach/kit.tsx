@@ -11,6 +11,7 @@ import {
   ApiError,
   TIERS,
   api,
+  teachApi,
   type Chapter,
   type LessonStatus,
   type ProgressState,
@@ -91,6 +92,17 @@ export function loadChapter(slug: string): Promise<Chapter> {
     chapterCache.set(slug, found);
   }
   return found;
+}
+
+/**
+ * A chapter with its teacher slides filled in, for a teacher's planning
+ * views. The chapter body comes from the session cache; the teacher slides
+ * are fetched each time and kept nowhere, so they never outlive the
+ * teacher's session in this tab. The server refuses them to anyone else.
+ */
+export async function loadTeachChapter(slug: string): Promise<Chapter> {
+  const [chapter, teacher] = await Promise.all([loadChapter(slug), teachApi.chapterSlides(slug)]);
+  return { ...chapter, teacher_slides: teacher.slides };
 }
 
 /** A failure in words a teacher or a student can act on. */

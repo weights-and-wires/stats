@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { minutes } from "../components/LecturePlayer";
 import { SlidesIcon, slidesUrl } from "../components/learn/kit";
+import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
 import { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
 import { api, type ChapterMeta, type LectureListing, type Part, type SlidesListing, type Tier } from "../lib/api";
@@ -13,12 +14,12 @@ import { splitPart } from "../lib/parts";
 const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
 
 /**
- * Every lecture and slide deck in the book: each chapter at the school,
- * undergraduate, and postgraduate levels, with the lecture's poster and
- * length, its slide count, and links to watch the lecture in the book or
- * present the slides. A lecture that isn't rendered yet shows as such rather
- * than as a broken link, and a level's slides can be presented before its
- * lecture is ready. The level filter lives in the address,
+ * Every lecture in the book: each chapter at the school, undergraduate, and
+ * postgraduate levels, with the lecture's poster and length, its student
+ * slide count, and links to watch the lecture in the book or present its
+ * slides. A lecture that isn't rendered yet shows as such rather than as a
+ * broken link. A teacher also sees each level's teacher slides, with a link
+ * to present them. The level filter lives in the address,
  * so a shared link opens the same view. A signed-in student also sees the
  * slides of their own lessons first, which are the ones their teacher
  * changed for them.
@@ -30,6 +31,9 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const only: Tier | null = fromUrl && LECTURE_TIERS.includes(fromUrl as Tier) ? (fromUrl as Tier) : null;
   const [query, setQuery] = useState("");
   const listing = useLoad(() => api.lectures(), []);
+  // The listing counts the student slides. A teacher also gets the teacher
+  // slides' counts, and a link to present them.
+  const teacherCounts = useTeacherSlideCounts(user?.role === "teacher");
 
   const byKey = useMemo(() => {
     const map = new Map<string, LectureListing>();
@@ -82,7 +86,9 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
         {user?.role === "student" && <LessonDecks />}
         {user?.role === "teacher" && (
           <p className="mt-6 rounded-lg bg-chrome px-4 py-3 text-[13.5px] leading-snug text-ink-3 shadow-[inset_0_0_0_1px_var(--rule)]">
-            To present a lesson with your own slides and speaker notes, open it from{" "}
+            Each level has student slides, the lecture's frames that everyone sees, and teacher slides with speaker
+            notes that only teachers see. The presenter switches between the two. To present a lesson with your own
+            slides added, open it from{" "}
             <Link to="/teach" className="text-accent underline decoration-1 underline-offset-[3px]">
               Lessons
             </Link>{" "}
@@ -156,6 +162,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                           tiers={tiers}
                           find={(tier) => byKey.get(`${chapter.slug}|${tier}`) ?? null}
                           slides={(tier) => slidesByKey.get(`${chapter.slug}|${tier}`)?.count ?? 0}
+                          teacherSlides={(tier) => teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0}
                         />
                       ))}
                     </ol>
@@ -176,13 +183,16 @@ function ChapterLectures({
   tiers,
   find,
   slides,
+  teacherSlides,
 }: {
   chapter: ChapterMeta;
   n: number;
   tiers: Tier[];
   find: (tier: Tier) => LectureListing | null;
-  /** How many slides the level has, from its deck or its lecture. */
+  /** How many student slides the level has: the lecture's frames. */
   slides: (tier: Tier) => number;
+  /** How many teacher slides the level has. Always 0 for anyone but a teacher. */
+  teacherSlides: (tier: Tier) => number;
 }) {
   return (
     <li className="border-b border-rule pb-6">
@@ -194,14 +204,33 @@ function ChapterLectures({
       </p>
       <div className={`mt-3 grid items-start gap-3 sm:pl-9 ${tiers.length > 1 ? "sm:grid-cols-3" : "sm:max-w-sm"}`}>
         {tiers.map((tier) => (
-          <LectureCard key={tier} slug={chapter.slug} tier={tier} lecture={find(tier)} slides={slides(tier)} />
+          <LectureCard
+            key={tier}
+            slug={chapter.slug}
+            tier={tier}
+            lecture={find(tier)}
+            slides={slides(tier)}
+            teacherSlides={teacherSlides(tier)}
+          />
         ))}
       </div>
     </li>
   );
 }
 
-function LectureCard({ slug, tier, lecture, slides }: { slug: string; tier: Tier; lecture: LectureListing | null; slides: number }) {
+function LectureCard({
+  slug,
+  tier,
+  lecture,
+  slides,
+  teacherSlides,
+}: {
+  slug: string;
+  tier: Tier;
+  lecture: LectureListing | null;
+  slides: number;
+  teacherSlides: number;
+}) {
   const watch = `/book/${slug}?tier=${tier}#lecture`;
   return (
     <div className="overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule)]" data-tier={tier}>
@@ -237,6 +266,19 @@ function LectureCard({ slug, tier, lecture, slides }: { slug: string; tier: Tier
           </Link>
         )}
       </div>
+      {teacherSlides > 0 && (
+        <div className="flex items-center gap-2 border-t border-rule px-3 py-1.5">
+          <span className="min-w-0 flex-1 text-[12px] text-ink-4">{teacherSlides} teacher slides</span>
+          <Link
+            to={`/slides/${slug}/${tier}?set=teacher`}
+            title="The authored deck, with speaker notes. Only teachers can open it."
+            className="flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline"
+          >
+            <SlidesIcon />
+            Present as teacher
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

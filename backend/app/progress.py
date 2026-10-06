@@ -218,7 +218,8 @@ def item_titles(
     }
 
 
-# A lesson's deck length, per chapter, tier, slides version, and slide edits.
+# A student's lesson deck length, per chapter, tier, student slides version,
+# and slide edits.
 # A dashboard asks for many.
 _deck_sizes: dict[tuple[str, str, str, str, str], int] = {}
 
@@ -236,6 +237,7 @@ def student_hidden_slides(lesson: Mapping[str, Any], tier: str) -> str:
 
 
 def slides_total(chapter: Mapping[str, Any] | None, tier: str, hidden: str | None, extra: str | None) -> int:
+    """How many slides a student's deck of the lesson holds: the student set, as edited."""
     if chapter is None or tier not in chapter["tiers"]:
         return 0
     key = (chapter["slug"], tier, lectures.slides_version(chapter["slug"], tier), hidden or "[]", extra or "[]")
@@ -244,7 +246,7 @@ def slides_total(chapter: Mapping[str, Any] | None, tier: str, hidden: str | Non
         return cached
     if len(_deck_sizes) > 4096:
         _deck_sizes.clear()
-    count = len(lectures.lesson_deck(chapter["slug"], tier, db.loads(hidden, []), db.loads(extra, [])))
+    count = len(lectures.lesson_deck(chapter["slug"], tier, db.loads(hidden, []), db.loads(extra, []), lectures.STUDENT))
     _deck_sizes[key] = count
     return count
 

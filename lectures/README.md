@@ -2,11 +2,11 @@
 
 Each chapter has one narrated manim video lecture per teaching tier (school,
 undergrad, postgrad). The site plays the video on the chapter page and shows
-captions. The slides a teacher presents are authored decks in
-`content/slides/`, described in `docs/SLIDES.md`, not frames of the video. A
-deck slide can name a section of the video, and the presenter plays that
-section on request. Until a tier has a deck, the site falls back to each
-section's final frame as a slide.
+captions. Each section's final frame is a student slide, with the section's
+narration as its notes: the set of slides everyone sees. The teacher slides
+are authored decks in `content/slides/`, described in `docs/SLIDES.md`, and
+only teachers see them. A deck slide can name a section of the video, and
+the presenter plays that section on request.
 
 This directory holds the pipeline:
 

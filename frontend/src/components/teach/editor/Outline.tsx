@@ -1,6 +1,6 @@
 /**
  * Everything one tier of a chapter holds, as a tree of checkboxes: the core
- * sections, the "Going deeper" sections, the tier's slides, classwork,
+ * sections, the "Going deeper" sections, the tier's student and teacher slides, classwork,
  * homework, and the practice pool. The teacher picks what the lesson teaches
  * here, with bulk actions for the common cuts and filters for the problems.
  */
@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import Markdown from "../../Markdown";
 import { KIND_LABEL } from "../../../lib/outline";
-import { isDeckSlide, tierSlides, type Chapter, type Problem, type ProblemRef, type Slide, type Tier } from "../../../lib/api";
+import { tierSlides, type Chapter, type Problem, type ProblemRef, type Slide, type Tier } from "../../../lib/api";
 import { resolveRef } from "../../../lib/lessons";
 import { PRACTICE_STEP } from "../../Problems";
 import { ArrowDownIcon, ArrowUpIcon, Chevron, plural } from "../kit";
@@ -50,8 +50,6 @@ export default function Outline({
 }) {
   const parts = tierParts(chapter, tier);
   const body = chapter.tiers[tier];
-  const slides = tierSlides(chapter, tier);
-  const fromDeck = slides.some(isDeckSlide);
   const [filter, setFilter] = useState<ProblemFilter>(NO_FILTER);
   const tally = counts(value, parts);
   const sections = new Set(chosenSections(value, parts));
@@ -109,7 +107,8 @@ export default function Outline({
         <p className="px-0.5 text-[12px] text-ink-3">
           {tally.core[0]}/{tally.core[1]} sections
           {tally.deep[1] > 0 && ` · ${tally.deep[0]}/${tally.deep[1]} deep`}
-          {tally.slides[1] > 0 && ` · ${tally.slides[0]}/${tally.slides[1]} slides`}
+          {tally.slides[1] > 0 && ` · ${tally.slides[0]}/${tally.slides[1]} student slides`}
+          {tally.teacherSlides[1] > 0 && ` · ${tally.teacherSlides[0]}/${tally.teacherSlides[1]} teacher slides`}
           {` · ${tally.problems[0]}/${tally.problems[1]} problems`}
           {tally.practice[1] > 0 && ` · ${tally.practice[0]}/${tally.practice[1]} practice`}
         </p>
@@ -162,52 +161,24 @@ export default function Outline({
         </Group>
       )}
 
-      <Group
-        title="Slides"
+      <SlideGroup
+        title="Student slides"
+        slides={tierSlides(chapter, tier, "student")}
         count={tally.slides}
-        hint={
-          slides.length === 0
-            ? undefined
-            : fromDeck
-              ? "Students page through the slides you leave in."
-              : "A hidden slide's stretch of the video is skipped for students too."
-        }
-        onAll={slides.length ? () => onChange({ hidden_slides: [] }) : undefined}
-        onNone={slides.length ? () => onChange({ hidden_slides: [...parts.slides] }) : undefined}
-        defaultOpen={false}
-      >
-        {slides.length === 0 ? (
-          <p className="py-2 text-[13px] text-ink-3">This level has no slides yet.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2 py-1 sm:grid-cols-3">
-            {slides.map((section, index) => {
-              const id = section.id;
-              const on = slideShown(value, id);
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => onChange({ hidden_slides: toggleSlide(value, id) })}
-                    title={on ? "Hide this slide" : "Show this slide"}
-                    className={`group relative block w-full overflow-hidden rounded-md text-left transition-opacity ${
-                      on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "opacity-50 shadow-[inset_0_0_0_1px_var(--rule-strong)]"
-                    }`}
-                  >
-                    <SlideThumb slide={section} />
-                    <span className="flex items-start gap-1.5 bg-raise px-1.5 py-1 text-[11.5px] leading-snug text-ink-2">
-                      <input type="checkbox" readOnly tabIndex={-1} checked={on} className="mt-px size-3 shrink-0 accent-[var(--accent)]" aria-hidden />
-                      <span className="line-clamp-2">
-                        {index + 1}. {section.title}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Group>
+        hint="The lecture's frames, which students page through. A hidden slide's stretch of the video is skipped for students too."
+        empty="This level's lecture isn't ready yet, so it has no student slides."
+        value={value}
+        onChange={onChange}
+      />
+      <SlideGroup
+        title="Teacher slides"
+        slides={tierSlides(chapter, tier, "teacher")}
+        count={tally.teacherSlides}
+        hint="The authored deck with speaker notes, which only you present. Students never get these."
+        empty="This level has no teacher slides yet."
+        value={value}
+        onChange={onChange}
+      />
 
       {allProblems.length > 0 && (
         <div className="pt-1">
@@ -478,6 +449,73 @@ function Row({
         )}
       </span>
     </div>
+  );
+}
+
+/**
+ * One set of the tier's slides as a grid of thumbnails, each a switch that
+ * hides or shows it. "All" and "None" change this set's hidden ids and leave
+ * the other set's alone.
+ */
+function SlideGroup({
+  title,
+  slides,
+  count,
+  hint,
+  empty,
+  value,
+  onChange,
+}: {
+  title: string;
+  slides: Slide[];
+  count: [number, number];
+  hint: string;
+  empty: string;
+  value: OutlineValue;
+  onChange: (patch: Partial<OutlineValue>) => void;
+}) {
+  const ids = new Set(slides.map((slide) => slide.id));
+  const others = value.hidden_slides.filter((id) => !ids.has(id));
+  return (
+    <Group
+      title={title}
+      count={count}
+      hint={slides.length ? hint : undefined}
+      onAll={slides.length ? () => onChange({ hidden_slides: others }) : undefined}
+      onNone={slides.length ? () => onChange({ hidden_slides: [...others, ...ids] }) : undefined}
+      defaultOpen={false}
+    >
+      {slides.length === 0 ? (
+        <p className="py-2 text-[13px] text-ink-3">{empty}</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-2 py-1 sm:grid-cols-3">
+          {slides.map((slide, index) => {
+            const on = slideShown(value, slide.id);
+            return (
+              <li key={slide.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChange({ hidden_slides: toggleSlide(value, slide.id) })}
+                  title={on ? "Hide this slide" : "Show this slide"}
+                  className={`group relative block w-full overflow-hidden rounded-md text-left transition-opacity ${
+                    on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "opacity-50 shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+                  }`}
+                >
+                  <SlideThumb slide={slide} />
+                  <span className="flex items-start gap-1.5 bg-raise px-1.5 py-1 text-[11.5px] leading-snug text-ink-2">
+                    <input type="checkbox" readOnly tabIndex={-1} checked={on} className="mt-px size-3 shrink-0 accent-[var(--accent)]" aria-hidden />
+                    <span className="line-clamp-2">
+                      {index + 1}. {slide.title}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Group>
   );
 }
 

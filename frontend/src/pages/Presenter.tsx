@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Markdown from "../components/Markdown";
 import SlideFrame from "../components/SlideFrame";
+import SlideSetSwitch, { useSlideSet } from "../components/SlideSetSwitch";
 import { TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, useLoad } from "../components/teach/kit";
 import Segment from "../components/teach/present/Segment";
-import { api, TIERS, type Deck, type Slide, type Tier } from "../lib/api";
+import { api, TIERS, type Deck, type Slide, type SlideSet, type Tier } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 type Source = "chapter" | "teacher" | "student";
@@ -30,10 +31,14 @@ function slideFromHash(): number {
  * for the teacher who planned it, and the same lesson's deck for a student.
  * The server decides which slides each of them gets; this only plays them.
  *
- * A deck slide, from the tier's authored deck, and a teacher's own slide are
- * Markdown with mathematics, rendered here. A lecture slide, shown while a
- * tier has no deck, is the final frame of one section of the lecture video.
- * **V** plays the stretch of the lecture video any slide names, in place.
+ * Each level has two sets of slides. The student slides are the lecture's
+ * frames: each is the final frame of one section of the lecture video, and
+ * its notes are the narration. Everyone gets them, and a chapter's deck
+ * opens on them. The teacher slides are the authored deck, Markdown with
+ * mathematics and speaker notes, and only a teacher gets them. A teacher
+ * switches between the two in the header, and a teacher's lesson opens on
+ * the teacher slides. A teacher's own slides are in both sets. **V** plays
+ * the stretch of the lecture video any slide names, in place.
  */
 export default function Presenter({ source }: { source: Source }) {
   const { user, loading } = useAuth();
@@ -43,18 +48,55 @@ export default function Presenter({ source }: { source: Source }) {
   if (source === "teacher" && !loading && user?.role === "student") {
     return <Navigate to={`/learn/lessons/${id}/slides`} replace />;
   }
-  return <Loader source={source} />;
+  // Wait for the sign-in check, so a teacher's deck opens on the set they
+  // chose rather than loading the student set first.
+  if (loading) {
+    return (
+      <div className="flex h-full flex-col bg-canvas">
+        <Loading label="Loading the slides…" />
+      </div>
+    );
+  }
+  // Only a teacher may switch to the teacher slides. A student's own lesson
+  // deck is always the student set.
+  return <Loader source={source} teacher={user?.role === "teacher" && source !== "student"} />;
 }
 
-function Loader({ source }: { source: Source }) {
+function Loader({ source, teacher }: { source: Source; teacher: boolean }) {
   const { slug = "", tier: tierParam = "", id = "" } = useParams();
   const navigate = useNavigate();
   const tier = (TIERS as readonly string[]).includes(tierParam) ? (tierParam as Tier) : "undergrad";
+  // A chapter's deck opens on the student slides, and a teacher's lesson on
+  // the teacher slides.
+  const [params, setParams] = useSearchParams();
+  const [set, setSet] = useSlideSet(
+    source === "chapter" ? "chapter" : "lesson",
+    source === "chapter" ? "student" : "teacher",
+    teacher,
+    params.get("set"),
+  );
 
   const deck = useLoad<Deck>(
-    () => (source === "chapter" ? api.slides(slug, tier) : api.lessonSlides(id)),
-    [source, slug, tier, id],
+    () => (source === "chapter" ? api.slides(slug, tier, set) : api.lessonSlides(id, teacher ? set : "student")),
+    [source, slug, tier, id, set, teacher],
   );
+  // The slide number in the address belongs to the set the deck opened on.
+  const [switched, setSwitched] = useState(false);
+  const switcher = teacher ? (
+    <SlideSetSwitch
+      value={set}
+      onChange={(next) => {
+        setSwitched(true);
+        setSet(next);
+        // A set the link asked for gives way to the teacher's own choice.
+        if (params.has("set")) {
+          const copy = new URLSearchParams(params);
+          copy.delete("set");
+          setParams(copy, { replace: true });
+        }
+      }}
+    />
+  ) : null;
 
   const report = useSeenReporter(source === "student" ? Number(id) : null);
 
@@ -75,7 +117,7 @@ function Loader({ source }: { source: Source }) {
       </div>
     );
   }
-  if (!deck.data) {
+  if (!deck.data || (teacher && deck.data.set !== set)) {
     return (
       <div className="flex h-full flex-col bg-canvas">
         <Loading label="Loading the slides…" />
@@ -83,11 +125,22 @@ function Loader({ source }: { source: Source }) {
     );
   }
   if (deck.data.slides.length === 0) {
-    return <NoSlides deck={deck.data} onExit={exit} lesson={source !== "chapter"} />;
+    return <NoSlides deck={deck.data} onExit={exit} lesson={source !== "chapter"} switcher={switcher} />;
   }
   // Speaker notes carry the answers and a teacher's own notes, so a student
-  // watching the deck on their own doesn't get them.
-  return <Stage deck={deck.data} onExit={exit} withNotes={source !== "student"} onSeen={report} />;
+  // watching the deck on their own doesn't get them. A new set starts again
+  // from its first slide.
+  return (
+    <Stage
+      key={deck.data.set}
+      deck={deck.data}
+      onExit={exit}
+      withNotes={source !== "student"}
+      onSeen={report}
+      switcher={switcher}
+      fromHash={!switched}
+    />
+  );
 }
 
 /**
@@ -138,15 +191,21 @@ function Stage({
   onExit,
   withNotes,
   onSeen,
+  switcher,
+  fromHash,
 }: {
   deck: Deck;
   onExit: () => void;
   withNotes: boolean;
   /** Called with the 1-based number of each slide shown. */
   onSeen?: (seen: number) => void;
+  /** The teacher's switch between the student and teacher slides, or null. */
+  switcher: ReactNode;
+  /** Open on the slide the address names; otherwise on the first. */
+  fromHash: boolean;
 }) {
   const slides = deck.slides;
-  const [index, setIndex] = useState(() => Math.min(slideFromHash(), Math.max(0, slides.length - 1)));
+  const [index, setIndex] = useState(() => (fromHash ? Math.min(slideFromHash(), Math.max(0, slides.length - 1)) : 0));
   const [notes, setNotes] = useState(false);
   const [full, setFull] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -291,7 +350,8 @@ function Stage({
             <span className="hidden font-normal text-ink-3 sm:inline"> · {deck.title}</span>
           )}
         </p>
-        <span className="mr-2 hidden items-center gap-1.5 text-[12.5px] text-ink-3 sm:flex">
+        {switcher}
+        <span className="mx-2 hidden items-center gap-1.5 text-[12.5px] text-ink-3 sm:flex">
           <TierDot tier={deck.tier} />
           {TIER_LABEL[deck.tier] ?? deck.tier}
         </span>
@@ -461,18 +521,23 @@ function SlideView({ slide, tier, frame }: { slide: Slide; tier: Tier; frame: Re
   return <SlideFrame slide={slide} tier={tier} frame={frame} />;
 }
 
+const SET_NOUN: Record<SlideSet, string> = { student: "student slides", teacher: "teacher slides" };
+
 /** The honest empty state: a tier with no slides yet, or a lesson with no slides. */
-function NoSlides({ deck, onExit, lesson }: { deck: Deck; onExit: () => void; lesson: boolean }) {
+function NoSlides({ deck, onExit, lesson, switcher }: { deck: Deck; onExit: () => void; lesson: boolean; switcher: ReactNode }) {
   const level = (TIER_LABEL[deck.tier] ?? deck.tier).toLowerCase();
+  // Only a teacher sees which set is empty; anyone else only has the one.
+  const which = switcher ? SET_NOUN[deck.set] : "slides";
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 bg-canvas p-8 text-center" data-tier={deck.tier}>
+      {switcher}
       <p className="font-serif text-xl text-ink">{deck.lesson_title || deck.title}</p>
       <p className="max-w-md text-[14px] leading-snug text-ink-3">
         {deck.tier === "research"
           ? "The research level has no slides."
           : lesson
-            ? `This lesson has no slides yet. The ${level} slides for this chapter aren't ready, and no slides of your own have been added.`
-            : `The ${level} slides for this chapter aren't ready yet.`}
+            ? `This lesson has no ${which} yet. The ${level} ${which} for this chapter aren't ready, and no slides of your own have been added.`
+            : `The ${level} ${which} for this chapter aren't ready yet.`}
       </p>
       <button type="button" onClick={onExit} className="btn btn-secondary">
         Go back

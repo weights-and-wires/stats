@@ -9,11 +9,12 @@ don't depend on which lectures the render pipeline has produced. The fixture
 has the school and undergraduate lectures of 03-correlation, and no
 postgraduate one.
 
-Slide decks come from `fixtures/slides/` in the same way. 03-correlation has
-an undergraduate deck, which replaces that tier's lecture frames as its
-slides, and a postgraduate deck with no lecture behind it. Its school tier has
-no deck, so its slides are still the lecture's frames. 04-fitting-a-line has
-an undergraduate deck that doesn't parse, so that tier has no slides.
+Slide decks, the teacher slides, come from `fixtures/slides/` in the same
+way. 03-correlation has an undergraduate deck beside that tier's lecture, so
+the tier has both sets, and a postgraduate deck with no lecture behind it, so
+that tier has teacher slides and no student slides. Its school tier has no
+deck, so it has student slides only. 04-fitting-a-line has an undergraduate
+deck that doesn't parse, so that tier has no slides of either set.
 """
 
 from __future__ import annotations

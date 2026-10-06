@@ -1,14 +1,18 @@
 /**
- * A lesson's deck: the tier's slides, each of which the teacher can hide,
- * and slides of the teacher's own, in Markdown with mathematics, placed after
- * any of them. The tier's slides are its authored deck, or its lecture's
- * frames until it has a deck.
+ * A lesson's deck, in both sets of the tier's slides: the student slides
+ * (the lecture's frames, which students get) and the teacher slides (the
+ * authored deck, which only the teacher presents). The teacher switches
+ * between the two and hides any slide of either. Slides of the teacher's
+ * own, in Markdown with mathematics, are in both sets, placed after a slide
+ * of the set the teacher was looking at when placing them; the other set
+ * reads that place through the lecture section the two share.
  */
 
 import { useDeferredValue, useMemo, useState } from "react";
 
 import Markdown from "../../Markdown";
-import { tierSlides, type Chapter, type ExtraSlide, type Slide } from "../../../lib/api";
+import SlideSetSwitch, { useSlideSet } from "../../SlideSetSwitch";
+import { tierSlides, type Chapter, type ExtraSlide, type Slide, type SlideSet } from "../../../lib/api";
 import { deckOrder } from "../../../lib/lessons";
 import { ConfirmButton, Field, plural } from "../kit";
 import { SlideThumb } from "./Outline";
@@ -23,12 +27,14 @@ export default function SlidesPanel({
   draft: Draft;
   onChange: (patch: Partial<Draft>) => void;
 }) {
-  const lectureDeck = useMemo(() => tierSlides(chapter, draft.tier), [chapter, draft.tier]);
+  const [set, setSet] = useSlideSet("editor", "teacher", true);
+  const other: SlideSet = set === "teacher" ? "student" : "teacher";
+  const lectureDeck = useMemo(() => tierSlides(chapter, draft.tier, set), [chapter, draft.tier, set]);
+  const otherDeck = useMemo(() => tierSlides(chapter, draft.tier, other), [chapter, draft.tier, other]);
   const [editing, setEditing] = useState<ExtraSlide | "new" | null>(null);
-  const order = deckOrder(lectureDeck, draft.hidden_slides, draft.extra_slides);
+  const order = deckOrder(lectureDeck, draft.hidden_slides, draft.extra_slides, otherDeck);
   const shown = order.filter((entry) => entry.kind === "custom" || !entry.hidden).length;
-  // A hidden id can outlive its slide, such as a lecture slide the deck
-  // replaced, so count only the hidden slides the deck still has.
+  // One list of hidden ids serves both sets, so count only this set's.
   const hiddenCount = order.filter((entry) => entry.kind === "lecture" && entry.hidden).length;
   let number = 0;
 
@@ -48,13 +54,24 @@ export default function SlidesPanel({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
+      <SlideSetSwitch
+        value={set}
+        onChange={(next) => {
+          setEditing(null);
+          setSet(next);
+        }}
+        counts={{ student: tierSlides(chapter, draft.tier, "student").length, teacher: tierSlides(chapter, draft.tier, "teacher").length }}
+      />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink-3">
-          {plural(shown, "slide")} in the deck
+          {plural(shown, "slide")} in the {set === "teacher" ? "teacher" : "student"} deck
           {hiddenCount > 0 && `, ${hiddenCount} hidden`}.{" "}
+          {set === "teacher"
+            ? "Only you present these, with their speaker notes. "
+            : "Students get these: the lecture's frames. "}
           {lectureDeck.length > 0
-            ? "Hide the slides you don't need and add your own."
-            : "This level has no slides yet, so the deck holds only the slides you add."}
+            ? "Hide the slides you don't need and add your own. Your own slides are in both decks."
+            : `This level has no ${set} slides yet, so this deck holds only the slides you add.`}
         </p>
         <button type="button" className="btn btn-secondary" onClick={() => setEditing("new")} disabled={editing !== null}>
           Add slide
@@ -199,6 +216,9 @@ function CustomSlideForm({
         </Field>
         <Field label="Position" htmlFor={`slide-after-${key}`}>
           <select id={`slide-after-${key}`} value={after} onChange={(event) => setAfter(event.target.value)} className="field py-1.5!">
+            {initial?.after && !lectureDeck.some((slide) => slide.id === initial.after) && (
+              <option value={initial.after}>Where you placed it in the other deck</option>
+            )}
             {lectureDeck.map((slide, index) => (
               <option key={slide.id} value={slide.id}>
                 After {index + 1}. {slide.title}
