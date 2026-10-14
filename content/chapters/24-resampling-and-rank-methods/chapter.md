@@ -5,7 +5,7 @@ part: "Part 6 — Models"
 question: "What can you still conclude if you refuse to assume a distribution?"
 summary: The bootstrap, permutation tests, rank statistics, and the computation that replaced a shelf of distributional tables.
 builds_on: "Every model so far asks you to commit to a distributional form before you see whether it holds."
-leads_to: "Refusing to name a distribution still leaves you choosing a model, and choosing on the same data that fitted it is how you fool yourself."
+leads_to: "Ranks and resampling free a test from a named distribution, and two questions follow: how far that freedom reaches, and how to choose a model without fooling yourself on the data that fitted it."
 minutes:
   school: 12
   undergrad: 19

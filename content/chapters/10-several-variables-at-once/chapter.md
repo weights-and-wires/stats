@@ -5,7 +5,7 @@ part: "Part 3 — Distributions and limits"
 question: "What happens when the quantities you care about are tangled together?"
 summary: Joint, marginal, and conditional distributions, covariance, independence, and how a function of several variables gets its own distribution.
 builds_on: "The standard families each describe one quantity, and the questions worth asking involve several."
-leads_to: "A statistic computed from a sample is exactly such a function of many random variables, so it has a distribution of its own."
+leads_to: "A statistic computed from a sample is exactly such a function of many random variables, so it has a distribution of its own, and finding it takes more than naming the methods."
 minutes:
   school: 13
   undergrad: 20

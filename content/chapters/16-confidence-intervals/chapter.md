@@ -5,7 +5,7 @@ part: "Part 4 — Estimation"
 question: "How do you report a guess together with how wrong it might be?"
 summary: Pivots, inversion, coverage, and the precise and frequently mangled meaning of ninety-five per cent confidence.
 builds_on: "A point estimate hides how far the data actually pinned the parameter down."
-leads_to: "The awkwardness of a confidence statement comes from holding the parameter fixed, and there is a coherent alternative."
+leads_to: "The awkwardness of a confidence statement comes from holding the parameter fixed and putting all the randomness in how the data were drawn, and there is a coherent alternative."
 minutes:
   school: 13
   undergrad: 19

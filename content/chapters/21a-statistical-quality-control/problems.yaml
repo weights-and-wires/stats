@@ -1,0 +1,915 @@
+undergrad:
+  classwork:
+    - title: "X-bar and R chart limits and capability for a shaft diameter"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [xbar-r-chart, control-limits, process-capability]
+      problem: |
+        A lathe turns shafts with a nominal diameter of 25.00 mm. Twenty
+        subgroups of $n = 4$ shafts, taken while the process seemed stable,
+        give a grand mean $\bar{\bar x} = 25.012$ mm and a mean range
+        $\bar R = 0.046$ mm. For $n = 4$, $d_2 = 2.059$, $A_2 = 0.729$,
+        $D_3 = 0$, and $D_4 = 2.282$.
+
+        (a) Find the control limits of the $\bar X$ chart and the $R$ chart.
+
+        (b) Estimate the process standard deviation $\sigma$.
+
+        (c) The specification is $25.00 \pm 0.08$ mm. Compute $C_p$ and
+        $C_{pk}$, and estimate the fraction of shafts outside the
+        specification in parts per million, assuming normality.
+      answer: |
+        (a) $\bar X$ chart from 24.978 to 25.046 mm; $R$ chart from 0 to
+        0.105 mm. (b) $\hat\sigma = 0.0223$ mm. (c) $C_p = 1.19$,
+        $C_{pk} = 1.01$, and about 1190 parts per million fall outside.
+      solution: |
+        **(a) Control limits.** The $\bar X$ chart uses
+        $\bar{\bar x} \pm A_2\bar R$. Here $A_2\bar R = 0.729 \times 0.046 = 0.03353$, so
+
+        $$\mathrm{UCL} = 25.012 + 0.0335 = 25.0455, \qquad \mathrm{LCL} = 25.012 - 0.0335 = 24.9785$$
+
+        The $R$ chart uses $[D_3\bar R, D_4\bar R] = [0,\ 2.282 \times 0.046] = [0,\ 0.1050]$ mm.
+
+        **(b) Estimate of $\sigma$.** For normal subgroups of size 4,
+        $\mathbb{E}[R] = d_2\sigma$, so
+
+        $$\hat\sigma = \frac{\bar R}{d_2} = \frac{0.046}{2.059} = 0.02234 \text{ mm}$$
+
+        **(c) Capability.** The specification runs from 24.92 to 25.08 mm.
+
+        $$C_p = \frac{25.08 - 24.92}{6 \times 0.02234} = \frac{0.16}{0.1340} = 1.19$$
+
+        The distances from the mean to the limits are $25.08 - 25.012 = 0.068$
+        and $25.012 - 24.92 = 0.092$. The nearer is 0.068, so
+
+        $$C_{pk} = \frac{0.068}{3 \times 0.02234} = \frac{0.068}{0.0670} = 1.01$$
+
+        The fraction above the USL is $1 - \Phi(0.068/0.02234) = 1 - \Phi(3.04) = 0.00117$,
+        and below the LSL is $\Phi(-0.092/0.02234) = \Phi(-4.12) = 0.00002$.
+        Together that is about 0.00119, or roughly 1190 parts per million.
+
+        The process has enough spread to spare, $C_p > 1$, but the mean sits
+        0.012 mm above nominal, which drags $C_{pk}$ down to about 1. Moving the
+        mean to 25.00 mm would cut the reject rate sharply without any change in
+        spread.
+    - title: "Average run length of an X-bar chart before and after a shift"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [average-run-length, control-limits, power]
+      problem: |
+        An $\bar X$ chart uses subgroups of $n = 4$ and three-sigma limits
+        $\mu_0 \pm 3\sigma/\sqrt n$, with $\mu_0$ and $\sigma$ known. Assume
+        normal data and independent subgroups.
+
+        (a) Find the in-control average run length $\mathrm{ARL}_0$.
+
+        (b) The process mean shifts to $\mu_0 + 1.5\sigma$. Find the
+        probability that a single subgroup signals, the average run length
+        $\mathrm{ARL}_1$, and the probability that the shift is detected
+        within the first three subgroups after it occurs.
+
+        (c) Repeat the signal probability and $\mathrm{ARL}_1$ for a shift to
+        $\mu_0 + 0.5\sigma$, and comment.
+      answer: |
+        (a) $\mathrm{ARL}_0 \approx 370$. (b) Signal probability 0.5,
+        $\mathrm{ARL}_1 = 2$, and detection within three subgroups with
+        probability 0.875. (c) Signal probability 0.0228 and
+        $\mathrm{ARL}_1 \approx 43.9$: a half-sigma shift goes unnoticed for a
+        long time.
+      solution: |
+        **(a) In control.** Under $H_0$, $Z = (\bar X - \mu_0)/(\sigma/\sqrt n)$ is
+        standard normal, and a point signals when $|Z| > 3$. That has
+        probability $\alpha = 2\{1 - \Phi(3)\} = 0.0027$. The run length is
+        geometric, so $\mathrm{ARL}_0 = 1/0.0027 \approx 370$.
+
+        **(b) Shift of $1.5\sigma$.** After the shift, $\bar X \sim N(\mu_0 + 1.5\sigma, \sigma^2/4)$,
+        so $Z \sim N(1.5\sqrt 4, 1) = N(3, 1)$. The signal probability is
+
+        $$P(Z > 3) + P(Z < -3) = \Phi(0) + \Phi(-6) = 0.5 + 0.000000001 \approx 0.5$$
+
+        Hence $\mathrm{ARL}_1 = 1/0.5 = 2$. The chance of no signal in three
+        independent subgroups is $0.5^3 = 0.125$, so detection within three
+        subgroups has probability $1 - 0.125 = 0.875$.
+
+        **(c) Shift of $0.5\sigma$.** Now $Z \sim N(0.5 \times 2, 1) = N(1, 1)$, so the
+        signal probability is $\Phi(1 - 3) + \Phi(-3 - 1) = \Phi(-2) + \Phi(-4) = 0.02275 + 0.00003 = 0.0228$,
+        and $\mathrm{ARL}_1 = 1/0.0228 \approx 43.9$.
+
+        A chart that catches a large shift almost at once can take more than
+        40 subgroups to catch a small one. That gap is what CUSUM and EWMA
+        charts close.
+    - title: "OC curve, risks, and AOQL for a single sampling plan"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [acceptance-sampling, oc-curve, aoq]
+      problem: |
+        Lots of $N = 1000$ electrical fuses are inspected with the single
+        sampling plan $n = 40$, $c = 1$: accept the lot if the sample holds at
+        most one defective fuse. Use the binomial model.
+
+        (a) Compute $P_a(p)$ at $p = 0.01, 0.02, 0.05$, and $0.10$, and sketch
+        the OC curve.
+
+        (b) Taking $\mathrm{AQL} = 1\%$ and $\mathrm{LTPD} = 10\%$, state the
+        producer's risk and the consumer's risk.
+
+        (c) Under rectifying inspection, compute the average outgoing quality at
+        each $p$ in (a), and estimate the AOQL.
+      answer: |
+        (a) $P_a = 0.939, 0.810, 0.399, 0.080$. (b) Producer's risk 0.061;
+        consumer's risk 0.080. (c) AOQ is 0.0090, 0.0155, 0.0192, and 0.0077;
+        the AOQL is about 0.020, reached near $p = 0.04$.
+      solution: |
+        **(a) Probability of acceptance.** With $D \sim \text{Bin}(40, p)$,
+
+        $$P_a(p) = (1-p)^{40} + 40p(1-p)^{39}$$
+
+        At $p = 0.01$: $0.6690 + 0.2703 = 0.9393$. At $p = 0.02$:
+        $0.4457 + 0.3638 = 0.8095$. At $p = 0.05$: $0.1285 + 0.2706 = 0.3991$.
+        At $p = 0.10$: $0.0148 + 0.0657 = 0.0805$. The OC curve starts at 1 when
+        $p = 0$ and falls in a reversed S shape, passing through these points.
+
+        **(b) Risks.** The producer's risk is the chance of rejecting a lot at
+        the AQL: $1 - P_a(0.01) = 1 - 0.939 = 0.061$. The consumer's risk is the
+        chance of accepting a lot at the LTPD: $P_a(0.10) = 0.080$.
+
+        **(c) Average outgoing quality.** With $(N - n)/N = 960/1000 = 0.96$,
+        $\mathrm{AOQ}(p) = 0.96\,pP_a(p)$:
+
+        - $p = 0.01$: $0.96 \times 0.01 \times 0.9393 = 0.0090$
+        - $p = 0.02$: $0.96 \times 0.02 \times 0.8095 = 0.0155$
+        - $p = 0.05$: $0.96 \times 0.05 \times 0.3991 = 0.0192$
+        - $p = 0.10$: $0.96 \times 0.10 \times 0.0805 = 0.0077$
+
+        Maximising $0.96\,pP_a(p)$ numerically gives a peak of about 0.0200 near
+        $p = 0.040$. The AOQL is therefore about 2%: whatever quality the
+        supplier sends, the long-run fraction defective reaching the buyer
+        stays below 2%, because bad lots are rejected and screened.
+  homework:
+    - title: "p chart and np chart for leaking pouches"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [p-chart, np-chart, attribute-charts]
+      problem: |
+        A packaging line samples 150 pouches every hour and counts those that
+        leak. Over 25 hours, 225 leaking pouches were found in total.
+
+        (a) Find the centre line and three-sigma limits of the $p$ chart.
+
+        (b) Find the limits of the equivalent $np$ chart.
+
+        (c) The next sample holds 19 leaking pouches. Does either chart signal?
+      hint: "Estimate $\\bar p$ as total defectives over total items inspected."
+      answer: |
+        (a) $\bar p = 0.06$, limits 0.0018 and 0.1182. (b) $n\bar p = 9$, limits
+        0.27 and 17.73. (c) Yes: $19/150 = 0.127 > 0.118$ and $19 > 17.73$.
+      solution: |
+        **(a) $p$ chart.** The total inspected is $25 \times 150 = 3750$, so
+        $\bar p = 225/3750 = 0.06$. The standard error of $\hat p$ is
+
+        $$\sqrt{\frac{0.06 \times 0.94}{150}} = \sqrt{0.000376} = 0.01939$$
+
+        The limits are $0.06 \pm 3 \times 0.01939 = 0.06 \pm 0.0582$, giving
+        $\mathrm{LCL} = 0.0018$ and $\mathrm{UCL} = 0.1182$.
+
+        **(b) $np$ chart.** Multiply through by $n = 150$. The centre line is
+        $150 \times 0.06 = 9$, and $\sqrt{150 \times 0.06 \times 0.94} = \sqrt{8.46} = 2.909$,
+        so the limits are $9 \pm 8.73$, from 0.27 to 17.73.
+
+        **(c) The next sample.** The fraction is $19/150 = 0.1267$, above
+        0.1182, and the count 19 is above 17.73. Both charts signal, as they
+        must, since the $np$ chart is the $p$ chart scaled by $n$. With constant
+        $n$ the two charts always agree, and the choice between them is about
+        which number the operator finds easier to read.
+    - title: "c chart for flaws in cloth rolls"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [c-chart, poisson, false-alarm-rate]
+      problem: |
+        Twenty rolls of cloth, all the same length, hold 160 weaving flaws in
+        total.
+
+        (a) Find the centre line and three-sigma limits of the $c$ chart.
+
+        (b) The next roll has 17 flaws. Does the chart signal?
+
+        (c) If the process is in control with flaws Poisson with mean 8, find
+        the probability that one roll has 17 or more flaws, and compare it with
+        the normal-theory one-sided rate of 0.00135.
+      hint: "For a Poisson count, the variance equals the mean."
+      answer: |
+        (a) Centre 8, limits 0 and 16.49. (b) Yes, since $17 > 16.49$.
+        (c) $P(X \ge 17) = 0.0037$, nearly three times the normal-theory 0.00135.
+      solution: |
+        **(a) Limits.** $\bar c = 160/20 = 8$. Poisson counts have variance
+        equal to the mean, so the limits are $8 \pm 3\sqrt 8 = 8 \pm 8.485$. The
+        lower value $-0.485$ is negative, so $\mathrm{LCL} = 0$, and
+        $\mathrm{UCL} = 16.49$.
+
+        **(b) Next roll.** 17 exceeds 16.49, so the chart signals.
+
+        **(c) Exact tail.** For $X \sim \text{Poisson}(8)$,
+        $P(X \ge 17) = 1 - P(X \le 16) = 0.0037$. The three-sigma limit treats
+        the count as normal, which would put $0.00135$ above the upper limit.
+        The Poisson distribution with mean 8 is skewed to the right, so its
+        upper tail is heavier and the actual false-alarm rate on that side is
+        nearly three times the nominal one. Charts for small counts often use
+        probability limits taken from the Poisson distribution for this
+        reason.
+    - title: "R chart constants for subgroups of seven"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [r-chart, control-chart-constants]
+      problem: |
+        For normal subgroups of size $n = 7$, the range satisfies
+        $\mathbb{E}[R] = d_2\sigma$ and $\operatorname{sd}(R) = d_3\sigma$ with
+        $d_2 = 2.704$ and $d_3 = 0.833$.
+
+        (a) Derive general expressions for $D_3$ and $D_4$, the constants that
+        give $R$ chart limits $[D_3\bar R, D_4\bar R]$.
+
+        (b) Compute $D_3$, $D_4$, and $A_2$ for $n = 7$.
+
+        (c) Explain why the $R$ chart for $n = 5$ has $D_3 = 0$ while the chart
+        for $n = 7$ does not.
+      hint: "Write the three-sigma limits for $R$ in terms of $\\sigma$, then replace $\\sigma$ by $\\bar R/d_2$."
+      answer: |
+        (a) $D_3 = \max(0, 1 - 3d_3/d_2)$ and $D_4 = 1 + 3d_3/d_2$. (b)
+        $D_3 = 0.076$, $D_4 = 1.924$, $A_2 = 0.419$. (c) For $n = 5$,
+        $3d_3/d_2 > 1$, so the lower limit would be negative.
+      solution: |
+        **(a) Derivation.** Three-sigma limits for $R$ are
+        $\mathbb{E}[R] \pm 3\operatorname{sd}(R) = d_2\sigma \pm 3d_3\sigma$.
+        Estimating $\sigma$ by $\bar R/d_2$ gives
+
+        $$\bar R \pm 3\frac{d_3}{d_2}\bar R = \bar R\left(1 \pm 3\frac{d_3}{d_2}\right)$$
+
+        So $D_4 = 1 + 3d_3/d_2$ and $D_3 = 1 - 3d_3/d_2$, replaced by 0 when
+        negative because a range cannot be negative.
+
+        **(b) Values for $n = 7$.** $3d_3/d_2 = 3 \times 0.833/2.704 = 0.9242$.
+        So $D_3 = 1 - 0.9242 = 0.076$ and $D_4 = 1.924$. Also
+        $A_2 = 3/(d_2\sqrt 7) = 3/(2.704 \times 2.6458) = 0.419$.
+
+        **(c) Why $n = 5$ differs.** For $n = 5$, $d_2 = 2.326$ and $d_3 = 0.864$,
+        so $3d_3/d_2 = 1.114 > 1$ and $1 - 3d_3/d_2 < 0$. The range of a small
+        subgroup is so variable relative to its mean that three standard
+        deviations below the mean falls below zero. From $n = 7$ upwards the
+        ratio drops below 1, and an unusually small range can signal a fall in
+        spread.
+    - title: "Tabular CUSUM by hand for a drifting fill weight"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [cusum, small-shifts]
+      problem: |
+        Individual fill weights have in-control mean $\mu_0 = 10$ g and known
+        $\sigma = 1$ g. A tabular CUSUM uses $K = 0.5$ and $H = 5$. The first
+        eight observations are
+
+        10.4, 11.2, 10.9, 11.6, 10.8, 11.5, 11.9, 11.3
+
+        (a) Compute $C_i^+$ and $C_i^-$ for $i = 1, \dots, 8$, starting from 0.
+
+        (b) When does the chart signal?
+
+        (c) Estimate the shifted mean with $\hat\mu = \mu_0 + K + C_i^+/N^+$,
+        where $N^+$ is the number of consecutive periods with $C^+ > 0$ up to
+        the signal.
+
+        (d) Would a Shewhart chart on individual values with limits $10 \pm 3$
+        have signalled?
+      hint: "Each step adds $x_i - 10.5$ to $C^+$ and resets to 0 if the result is negative."
+      answer: |
+        (a) $C^+$: 0, 0.7, 1.1, 2.2, 2.5, 3.5, 4.9, 5.7; $C^-$ is 0 throughout.
+        (b) At observation 8, where $C_8^+ = 5.7 > 5$. (c) $\hat\mu \approx 11.31$ g.
+        (d) No: every point lies inside 7 to 13.
+      solution: |
+        **(a) Running sums.** $C_i^+ = \max\{0, x_i - 10.5 + C_{i-1}^+\}$. The
+        increments $x_i - 10.5$ are $-0.1, 0.7, 0.4, 1.1, 0.3, 1.0, 1.4, 0.8$.
+
+        - $i = 1$: $\max(0, -0.1) = 0$
+        - $i = 2$: $0.7$
+        - $i = 3$: $0.7 + 0.4 = 1.1$
+        - $i = 4$: $1.1 + 1.1 = 2.2$
+        - $i = 5$: $2.2 + 0.3 = 2.5$
+        - $i = 6$: $2.5 + 1.0 = 3.5$
+        - $i = 7$: $3.5 + 1.4 = 4.9$
+        - $i = 8$: $4.9 + 0.8 = 5.7$
+
+        For the lower side, $C_i^- = \max\{0, 9.5 - x_i + C_{i-1}^-\}$. Every
+        $x_i$ exceeds 9.5, so each increment is negative and $C_i^-$ stays at 0.
+
+        **(b) Signal.** $C_8^+ = 5.7 > H = 5$, so the chart signals at
+        observation 8.
+
+        **(c) Shift estimate.** $C^+$ has been positive since observation 2, so
+        $N^+ = 7$, and $\hat\mu = 10 + 0.5 + 5.7/7 = 11.31$ g.
+
+        **(d) Shewhart comparison.** The largest observation is 11.9, well
+        inside $[7, 13]$, so the Shewhart chart never signals. The CUSUM catches
+        a shift of a little over one sigma that no single point reveals,
+        because it adds the small excesses together.
+    - title: "Capability indices and parts per million out of specification"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [process-capability, cpk, normal]
+      problem: |
+        A stable process makes resistors with mean $\mu = 50.3\ \Omega$ and
+        standard deviation $\sigma = 0.4\ \Omega$, normally distributed. The
+        specification is 49.0 to 51.5 $\Omega$. Compute $C_p$ and $C_{pk}$, and
+        give the expected number of nonconforming resistors per million,
+        rounded to the nearest whole number.
+      numeric:
+        value: 1927
+        tolerance: 15
+      hint: "Find the $z$-distance from the mean to each specification limit."
+      answer: |
+        $C_p = 1.04$, $C_{pk} = 1.00$, and about 1927 resistors per million are
+        out of specification.
+      solution: |
+        **Indices.** $C_p = (51.5 - 49.0)/(6 \times 0.4) = 2.5/2.4 = 1.042$. The
+        distances to the limits are $51.5 - 50.3 = 1.2$ and
+        $50.3 - 49.0 = 1.3$. The nearer is 1.2, so
+        $C_{pk} = 1.2/(3 \times 0.4) = 1.000$.
+
+        **Fraction out.** Above the USL: $1 - \Phi(1.2/0.4) = 1 - \Phi(3) = 0.001350$.
+        Below the LSL: $\Phi(-1.3/0.4) = \Phi(-3.25) = 0.000577$. The total is
+        $0.001927$, or about 1927 per million.
+
+        A $C_{pk}$ of exactly 1 means the nearer limit sits three sigma from the
+        mean, which alone puts 1350 parts per million outside on that side.
+        That is why many buyers ask for $C_{pk} \ge 1.33$.
+  practice:
+    - title: "The formula for the X-bar chart constant A2"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [xbar-r-chart, control-chart-constants]
+      problem: |
+        For normal subgroups of size $n$, $\mathbb{E}[R] = d_2\sigma$. The
+        $\bar X$ chart limits are written $\bar{\bar x} \pm A_2\bar R$. Which
+        expression gives $A_2$?
+      choices:
+        - "$3/(d_2\\sqrt n)$"
+        - "$3d_2/\\sqrt n$"
+        - "$3/d_2$"
+        - "$3\\sqrt n/d_2$"
+      correct: [A]
+      hint: "Replace $\\sigma$ in $3\\sigma/\\sqrt n$ by its estimate from $\\bar R$."
+      answer: "$A_2 = 3/(d_2\\sqrt n)$."
+      solution: |
+        The three-sigma limits for $\bar X$ are $\mu \pm 3\sigma/\sqrt n$. Since
+        $\mathbb{E}[R] = d_2\sigma$, the unbiased estimate is
+        $\hat\sigma = \bar R/d_2$. Substituting gives
+        $\bar{\bar x} \pm 3\bar R/(d_2\sqrt n)$, so $A_2 = 3/(d_2\sqrt n)$. For
+        $n = 5$ this is $3/(2.326 \times 2.236) = 0.577$. Choice C forgets the
+        $\sqrt n$, which would give limits for individual values rather than
+        for means.
+    - title: "In-control average run length of a three-sigma chart"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [average-run-length, false-alarm-rate]
+      problem: |
+        A Shewhart chart with three-sigma limits monitors a normal statistic
+        whose mean and variance are known. Points are independent. Find the
+        in-control average run length, to the nearest whole number.
+      numeric:
+        value: 370
+        tolerance: 1
+      hint: "The run length is geometric; find the probability that one point falls outside."
+      answer: "$\\mathrm{ARL}_0 = 1/0.0027 \\approx 370$."
+      solution: |
+        One point falls outside $\mu \pm 3\sigma$ with probability
+        $\alpha = 2\{1 - \Phi(3)\} = 2 \times 0.00135 = 0.0027$. Independent points
+        make the run length geometric with success probability $\alpha$, whose
+        mean is $1/\alpha = 1/0.0027 = 370.4$. So a chart on a process that never
+        changes still stops the line about once every 370 points.
+    - title: "Using two-sigma warning limits as action limits"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [average-run-length, false-alarm-rate]
+      problem: |
+        A supervisor proposes stopping the line whenever a subgroup mean falls
+        outside two-sigma limits instead of three-sigma limits. Assuming normal
+        data and independent subgroups, find the in-control false-alarm
+        probability per subgroup and the in-control ARL for the proposal, and
+        compare with the three-sigma chart.
+      hint: "Compute $2\\{1 - \\Phi(2)\\}$."
+      answer: |
+        The false-alarm probability rises to 0.0455 and $\mathrm{ARL}_0$ falls to
+        about 22, against 370 for three-sigma limits.
+      solution: |
+        With two-sigma limits, a point is outside with probability
+        $2\{1 - \Phi(2)\} = 2 \times 0.02275 = 0.0455$ when the process is in
+        control. The in-control ARL is $1/0.0455 = 22.0$.
+
+        The three-sigma chart has $\mathrm{ARL}_0 = 370$, so the proposal stops
+        the line about 17 times as often for nothing. Each stop costs
+        production and teaches operators to ignore the chart. That is why two-sigma
+        lines, where drawn, are warning limits that prompt a closer look rather
+        than a stop.
+    - title: "Choosing a chart for surface defects on sheets of varying area"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [u-chart, attribute-charts]
+      problem: |
+        A mill counts surface defects on each steel sheet it rolls. The sheets
+        differ in area from day to day. Which control chart fits this data?
+      choices:
+        - "A $p$ chart"
+        - "An $np$ chart"
+        - "A $c$ chart"
+        - "A $u$ chart"
+      correct: [D]
+      hint: "Ask whether you are counting defective items or defects, and whether the inspection area is constant."
+      answer: "A $u$ chart, which plots defects per unit area."
+      solution: |
+        The data are counts of defects, which suggests a Poisson model, not
+        counts of defective items out of $n$, which would be binomial. That
+        rules out the $p$ and $np$ charts. A $c$ chart assumes each count comes
+        from the same amount of inspected material. With varying area, divide
+        each count by the sheet's area $n_i$ to get defects per unit area, and
+        use a $u$ chart with limits $\bar u \pm 3\sqrt{\bar u/n_i}$, which widen
+        for small sheets and narrow for large ones.
+    - title: "Which statements about capability indices are true"
+      type: msq
+      difficulty: 2
+      style: jam
+      topics: [process-capability, cp, cpk]
+      problem: |
+        Let $C_p = (\mathrm{USL} - \mathrm{LSL})/6\sigma$ and
+        $C_{pk} = \min(\mathrm{USL} - \mu, \mu - \mathrm{LSL})/3\sigma$ for a
+        stable process. Which of the following statements are true?
+      choices:
+        - "$C_{pk} \\le C_p$ for every value of $\\mu$."
+        - "Shifting $\\mu$ while keeping $\\sigma$ fixed changes $C_p$."
+        - "$C_{pk} = C_p$ exactly when $\\mu$ is the midpoint of the specification."
+        - "$C_{pk}$ is negative when $\\mu$ lies outside the specification limits."
+      correct: [A, C, D]
+      hint: "Write $\\mathrm{USL} - \\mu$ and $\\mu - \\mathrm{LSL}$ as two numbers that add to the full width."
+      answer: "A, C, and D are true."
+      solution: |
+        Let $a = \mathrm{USL} - \mu$ and $b = \mu - \mathrm{LSL}$, so
+        $a + b = \mathrm{USL} - \mathrm{LSL}$.
+
+        - **A is true.** $\min(a, b) \le (a + b)/2$, so
+          $C_{pk} = \min(a, b)/3\sigma \le (a + b)/6\sigma = C_p$.
+        - **B is false.** $C_p$ involves only the width of the specification and
+          $\sigma$, not $\mu$.
+        - **C is true.** Equality in $\min(a, b) \le (a + b)/2$ holds exactly
+          when $a = b$, that is, when $\mu$ is the midpoint.
+        - **D is true.** If $\mu > \mathrm{USL}$, then $a < 0$, so the minimum is
+          negative, and likewise below the LSL.
+    - title: "Probability of accepting a lot with a zero-acceptance plan"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [acceptance-sampling, oc-curve, binomial]
+      problem: |
+        A buyer samples $n = 20$ items from a large lot and accepts it only if
+        none is defective ($c = 0$). If the lot is 5% defective, what is the
+        probability of acceptance? Give your answer to three decimal places.
+      numeric:
+        value: 0.358
+        tolerance: 0.001
+      hint: "Acceptance means all 20 items are good."
+      answer: "$P_a(0.05) = 0.95^{20} \\approx 0.358$."
+      solution: |
+        With a large lot, the number of defectives in the sample is
+        $\text{Bin}(20, 0.05)$. Acceptance needs zero defectives, which has
+        probability $(1 - 0.05)^{20} = 0.95^{20} = 0.3585$. A lot with one item
+        in twenty defective still passes more than a third of the time, which
+        shows how weakly a small sample with $c = 0$ discriminates.
+    - title: "ARL of an X-bar chart after a one-sigma shift"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [average-run-length, power]
+      problem: |
+        An $\bar X$ chart with three-sigma limits uses subgroups of $n = 4$ from
+        a normal process with known $\sigma$. The process mean shifts up by
+        $1\sigma$. Find the average run length after the shift, to two decimal
+        places.
+      numeric:
+        value: 6.303
+        tolerance: 0.02
+      hint: "After the shift, the standardised subgroup mean has mean $\\delta\\sqrt n$."
+      answer: "$p = \\Phi(-1) + \\Phi(-5) = 0.1587$, so $\\mathrm{ARL}_1 \\approx 6.30$."
+      solution: |
+        The standardised mean $Z = (\bar X - \mu_0)/(\sigma/2)$ has distribution
+        $N(1 \times \sqrt 4, 1) = N(2, 1)$ after the shift. The chart signals when
+        $|Z| > 3$:
+
+        $$P(Z > 3) + P(Z < -3) = \Phi(-1) + \Phi(-5) = 0.158655 + 0.0000003 = 0.15866$$
+
+        The run length is geometric, so $\mathrm{ARL}_1 = 1/0.15866 = 6.30$
+        subgroups. The lower tail adds almost nothing; a common shortcut drops
+        it.
+    - title: "Constants and limits for an X-bar and s chart"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [xbar-s-chart, control-chart-constants]
+      problem: |
+        Subgroups of $n = 6$ give $\bar{\bar x} = 12.0$ and $\bar s = 0.5$. For
+        $n = 6$, $c_4 = 0.9515$. Compute $A_3 = 3/(c_4\sqrt n)$,
+        $B_3 = \max(0, 1 - 3\sqrt{1 - c_4^2}/c_4)$, and
+        $B_4 = 1 + 3\sqrt{1 - c_4^2}/c_4$, then give the limits of both charts.
+      hint: "Find $\\sqrt{1 - c_4^2}/c_4$ first; both $B$ constants use it."
+      answer: |
+        $A_3 = 1.287$, $B_3 = 0.030$, $B_4 = 1.970$. $\bar X$ chart from 11.36 to
+        12.64; $s$ chart from 0.015 to 0.985.
+      solution: |
+        **Constants.** $A_3 = 3/(0.9515 \times 2.4495) = 3/2.3307 = 1.287$. Next,
+        $1 - c_4^2 = 1 - 0.90535 = 0.09465$, whose square root is $0.30766$, and
+        $0.30766/0.9515 = 0.32334$. Then $3 \times 0.32334 = 0.9700$, so
+        $B_3 = 1 - 0.9700 = 0.030$ and $B_4 = 1.970$.
+
+        **Limits.** The $\bar X$ chart is $12.0 \pm 1.287 \times 0.5 = 12.0 \pm 0.644$,
+        from 11.356 to 12.644. The $s$ chart runs from $0.030 \times 0.5 = 0.015$
+        to $1.970 \times 0.5 = 0.985$.
+
+        The constants come from $\mathbb{E}[S] = c_4\sigma$ and
+        $\operatorname{Var}(S) = \sigma^2 - (c_4\sigma)^2$, so
+        $\operatorname{sd}(S) = \sigma\sqrt{1 - c_4^2}$. Dividing by $c_4$
+        converts $\sigma$ into multiples of $\bar s$.
+    - title: "Which statements about run rules and run lengths are true"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [western-electric-rules, average-run-length, multiple-testing]
+      problem: |
+        A Shewhart chart with three-sigma limits is supplemented with the
+        Western Electric rules. Points are independent and normal. Which of the
+        following statements are true?
+      choices:
+        - "Adding the rules lowers the in-control average run length."
+        - "Adding the rules lowers the average run length after a one-sigma shift."
+        - "With all four rules, the probability of a false alarm on any given point stays at 0.0027."
+        - "With the three-sigma rule alone, the in-control run length is geometric."
+      correct: [A, B, D]
+      hint: "Each extra rule is an extra test applied at every point."
+      answer: "A, B, and D are true."
+      solution: |
+        - **A is true.** Each rule can fire when the process is in control, so
+          false alarms come more often: $\mathrm{ARL}_0$ falls from about 370 to
+          about 92 with all four rules.
+        - **B is true.** The rules respond to runs of moderate deviations, which
+          a small shift produces. On individual values a one-sigma shift is
+          caught in about 9 points instead of 44.
+        - **C is false.** The combined procedure signals far more often than
+          0.0027 per point in control, for the same reason that running many
+          tests inflates the family-wise error rate.
+        - **D is true.** With one rule, each point signals independently with
+          probability 0.0027, so the waiting time is geometric. The extra rules
+          look at several points at once, so with them the run length is no
+          longer geometric.
+    - title: "Chance of a false alarm during a 50-subgroup shift"
+      type: mcq
+      difficulty: 3
+      style: jam
+      topics: [false-alarm-rate, multiple-testing]
+      problem: |
+        A process stays in control for a whole shift, during which 50
+        independent subgroup means are plotted on a three-sigma $\bar X$ chart.
+        Which value is closest to the probability that the chart raises at
+        least one false alarm during the shift?
+      choices:
+        - "0.0027"
+        - "0.027"
+        - "0.126"
+        - "0.135"
+      correct: [C]
+      hint: "Find the probability of no false alarm in 50 independent points first."
+      answer: "$1 - (1 - 0.0027)^{50} \\approx 0.126$."
+      solution: |
+        Each point is a false alarm with probability $\alpha = 0.0027$. The points
+        are independent, so the chance of none in 50 is
+        $(1 - 0.0027)^{50} = 0.8736$. The chance of at least one is
+        $1 - 0.8736 = 0.126$. Choice D is the Bonferroni-style bound
+        $50 \times 0.0027 = 0.135$, which overstates slightly because it double
+        counts shifts with two or more false alarms. This is the family-wise error
+        rate of 50 tests, and it explains why a chart that is rarely wrong on any
+        one point still stops the line about once every eight shifts.
+    - title: "np chart limits with a negative lower bound"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [np-chart, attribute-charts]
+      problem: |
+        Samples of $n = 100$ capacitors are tested each hour, and the long-run
+        fraction defective is $\bar p = 0.04$. Find the centre line and
+        three-sigma limits of the $np$ chart, and explain how to handle the
+        lower limit.
+      hint: "The standard deviation of the count is $\\sqrt{n\\bar p(1 - \\bar p)}$."
+      answer: |
+        Centre line 4, upper limit 9.88, and the lower limit $-1.88$ is set to 0.
+      solution: |
+        The centre line is $n\bar p = 100 \times 0.04 = 4$. The standard
+        deviation of the count is $\sqrt{100 \times 0.04 \times 0.96} = \sqrt{3.84} = 1.960$.
+        The limits are $4 \pm 3 \times 1.960 = 4 \pm 5.879$, giving
+        $9.879$ and $-1.879$. A count cannot be negative, so the lower limit is
+        set to 0. With no lower limit, the chart cannot signal an improvement in
+        quality. A larger sample, one with $n\bar p(1-\bar p) > 9$, would give a
+        positive lower limit.
+    - title: "Average outgoing quality at a given lot quality"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [aoq, acceptance-sampling, rectifying-inspection]
+      problem: |
+        Lots of $N = 2000$ items are inspected with the plan $n = 50$, $c = 1$
+        under rectifying inspection: rejected lots are screened completely and
+        every defective found is replaced. Incoming lots are 2% defective. Find
+        the probability of acceptance and the average outgoing quality, and
+        explain each factor in the AOQ formula.
+      hint: "Defectives reach the buyer only from accepted lots, and only from the uninspected part of those lots."
+      answer: |
+        $P_a(0.02) = 0.736$ and $\mathrm{AOQ} = 0.02 \times 0.736 \times 1950/2000 = 0.0143$.
+      solution: |
+        **Acceptance.** $P_a(0.02) = 0.98^{50} + 50 \times 0.02 \times 0.98^{49} = 0.3642 + 0.3716 = 0.7358$.
+
+        **AOQ.** A rejected lot leaves with no defectives. An accepted lot
+        leaves with its $n = 50$ inspected items clean and its remaining
+        $N - n = 1950$ items carrying fraction defective $p$. So the expected
+        fraction defective going out is
+
+        $$\mathrm{AOQ} = \frac{pP_a(p)(N - n)}{N} = \frac{0.02 \times 0.7358 \times 1950}{2000} = 0.01435$$
+
+        The factor $p$ is the incoming quality, $P_a(p)$ is the share of lots
+        that pass without screening, and $(N - n)/N$ removes the sampled items,
+        which were inspected and cleaned whatever the decision. Inspection has
+        cut the outgoing defect rate from 2% to about 1.4%.
+    - title: "Average total inspection for a rectifying plan"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [rectifying-inspection, acceptance-sampling]
+      problem: |
+        With the plan $n = 50$, $c = 1$ applied to lots of $N = 2000$ under
+        rectifying inspection, find the average total inspection (ATI) per lot
+        when incoming lots are 5% defective.
+      hint: "Every lot gets $n$ items inspected, and a rejected lot gets the other $N - n$ as well."
+      answer: "$P_a(0.05) = 0.279$, so $\\mathrm{ATI} = 50 + 0.721 \\times 1950 \\approx 1455$."
+      solution: |
+        Every lot has its sample of 50 inspected. A rejected lot, with probability
+        $1 - P_a(p)$, has its remaining $1950$ items inspected too, so
+
+        $$\mathrm{ATI} = n + \{1 - P_a(p)\}(N - n)$$
+
+        At $p = 0.05$, $P_a = 0.95^{50} + 50 \times 0.05 \times 0.95^{49} = 0.0769 + 0.2025 = 0.2794$.
+        Then $\mathrm{ATI} = 50 + 0.7206 \times 1950 = 50 + 1405.1 = 1455.1$.
+
+        At this quality most lots are rejected and screened, so the buyer
+        inspects about 73% of every lot on average. A supplier sending lots
+        this poor pays for that inspection in practice, which is the incentive
+        the plan creates.
+    - title: "Mean and variance of the EWMA statistic"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [ewma, variance]
+      problem: |
+        Let $X_1, X_2, \dots$ be independent with mean $\mu_0$ and variance
+        $\sigma^2$. Define $z_0 = \mu_0$ and
+        $z_i = \lambda X_i + (1 - \lambda)z_{i-1}$ for $0 < \lambda \le 1$. Show
+        that $\mathbb{E}[z_i] = \mu_0$ and
+
+        $$\operatorname{Var}(z_i) = \sigma^2\frac{\lambda}{2 - \lambda}\left\{1 - (1 - \lambda)^{2i}\right\}$$
+
+        and find the limit as $i \to \infty$.
+      hint: "Unroll the recursion to write $z_i$ as a weighted sum of $X_1, \\dots, X_i$ and $z_0$."
+      answer: |
+        Unrolling gives $z_i = \lambda\sum_{j=0}^{i-1}(1-\lambda)^jX_{i-j} + (1-\lambda)^i\mu_0$;
+        the weights sum to 1 and the variance is a geometric series. The limit
+        is $\sigma^2\lambda/(2 - \lambda)$.
+      solution: |
+        **Unroll.** Substituting the recursion into itself $i$ times gives
+
+        $$z_i = \lambda\sum_{j=0}^{i-1}(1-\lambda)^j X_{i-j} + (1-\lambda)^i\mu_0$$
+
+        **Mean.** The weights satisfy
+        $\lambda\sum_{j=0}^{i-1}(1-\lambda)^j = 1 - (1-\lambda)^i$, so
+        $\mathbb{E}[z_i] = \{1 - (1-\lambda)^i\}\mu_0 + (1-\lambda)^i\mu_0 = \mu_0$.
+
+        **Variance.** The $X$'s are independent and $\mu_0$ is a constant, so
+
+        $$\operatorname{Var}(z_i) = \lambda^2\sigma^2\sum_{j=0}^{i-1}(1-\lambda)^{2j} = \lambda^2\sigma^2\frac{1 - (1-\lambda)^{2i}}{1 - (1-\lambda)^2}$$
+
+        The denominator is $1 - (1 - 2\lambda + \lambda^2) = \lambda(2 - \lambda)$,
+        so $\operatorname{Var}(z_i) = \sigma^2\{\lambda/(2-\lambda)\}\{1 - (1-\lambda)^{2i}\}$.
+
+        **Limit.** Since $0 \le 1 - \lambda < 1$, $(1-\lambda)^{2i} \to 0$, and the
+        variance tends to $\sigma^2\lambda/(2 - \lambda)$. With $\lambda = 1$ this
+        is $\sigma^2$, the Shewhart case. Small $\lambda$ averages over many
+        points and shrinks the variance, which is what lets narrow limits catch
+        small shifts.
+    - title: "Proof that Cpk never exceeds Cp"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [process-capability, cpk]
+      problem: |
+        For a process with mean $\mu$ and standard deviation $\sigma > 0$, and
+        specification limits $\mathrm{LSL} < \mathrm{USL}$, prove that
+        $C_{pk} \le C_p$, and find when equality holds. Show also that
+        $C_{pk} = C_p(1 - k)$ with $k = |m - \mu|/\{(\mathrm{USL} - \mathrm{LSL})/2\}$
+        and $m$ the midpoint of the specification.
+      hint: "The minimum of two numbers equals their average minus half their absolute difference."
+      answer: |
+        $\min(a, b) = (a+b)/2 - |a-b|/2$ with $a = \mathrm{USL} - \mu$ and
+        $b = \mu - \mathrm{LSL}$ gives $C_{pk} = C_p(1 - k) \le C_p$, with
+        equality exactly when $\mu = m$.
+      solution: |
+        Let $a = \mathrm{USL} - \mu$, $b = \mu - \mathrm{LSL}$, and
+        $w = \mathrm{USL} - \mathrm{LSL} = a + b$. For any real $a$ and $b$,
+
+        $$\min(a, b) = \frac{a + b}{2} - \frac{|a - b|}{2}$$
+
+        Here $a - b = \mathrm{USL} + \mathrm{LSL} - 2\mu = 2(m - \mu)$, so
+        $|a - b|/2 = |m - \mu|$. Therefore
+
+        $$C_{pk} = \frac{\min(a, b)}{3\sigma} = \frac{w/2 - |m - \mu|}{3\sigma} = \frac{w}{6\sigma}\left(1 - \frac{|m - \mu|}{w/2}\right) = C_p(1 - k)$$
+
+        Since $k \ge 0$, $C_{pk} \le C_p$, with equality exactly when $k = 0$,
+        that is, $\mu = m$. The factor $1 - k$ measures the penalty for running
+        off centre, and $k > 1$ means the mean lies outside the specification.
+    - title: "EWMA statistic and limits by hand"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [ewma, small-shifts]
+      problem: |
+        Individual readings have in-control mean $\mu_0 = 20$ and $\sigma = 2$.
+        An EWMA chart uses $\lambda = 0.2$, $L = 3$, $z_0 = 20$, and the exact
+        limits $\mu_0 \pm L\sigma\sqrt{\lambda/(2-\lambda)\{1 - (1-\lambda)^{2i}\}}$.
+        The first five readings are 21, 19, 23, 24, 25. Compute $z_1, \dots, z_5$
+        and the upper limit at each step, and say when the chart signals.
+      hint: "$z_i = 0.2x_i + 0.8z_{i-1}$, and the limit half-width is $6\\sqrt{(1/9)(1 - 0.64^i)}$."
+      answer: |
+        $z$ is 20.20, 19.96, 20.57, 21.25, 22.00; the upper limits are 21.20,
+        21.54, 21.72, 21.82, 21.89. The chart signals at reading 5.
+      solution: |
+        **EWMA values.** $z_1 = 0.2(21) + 0.8(20) = 20.20$;
+        $z_2 = 0.2(19) + 0.8(20.20) = 19.96$;
+        $z_3 = 0.2(23) + 0.8(19.96) = 20.568$;
+        $z_4 = 0.2(24) + 0.8(20.568) = 21.254$;
+        $z_5 = 0.2(25) + 0.8(21.254) = 22.004$.
+
+        **Limits.** $\lambda/(2 - \lambda) = 0.2/1.8 = 1/9$ and
+        $(1-\lambda)^{2i} = 0.64^i$. The half-width is
+        $3 \times 2 \times \sqrt{(1 - 0.64^i)/9} = 2\sqrt{1 - 0.64^i}$:
+
+        - $i = 1$: $2\sqrt{0.36} = 1.200$, upper limit 21.200
+        - $i = 2$: $2\sqrt{0.5904} = 1.537$, upper limit 21.537
+        - $i = 3$: $2\sqrt{0.7379} = 1.718$, upper limit 21.718
+        - $i = 4$: $2\sqrt{0.8322} = 1.825$, upper limit 21.825
+        - $i = 5$: $2\sqrt{0.8926} = 1.890$, upper limit 21.890
+
+        **Signal.** $z_5 = 22.004 > 21.890$, so the chart signals at reading 5.
+        No reading exceeds the Shewhart limit $20 + 3 \times 2 = 26$, so the
+        accumulated drift is what the EWMA detects.
+    - title: "Recognising an assignable cause"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [assignable-causes, statistical-control]
+      problem: |
+        A bottling line is monitored with an $\bar X$ chart. Which of the
+        following is an assignable cause of variation rather than a chance
+        cause?
+      choices:
+        - "Tiny fluctuations in liquid temperature within the normal range"
+        - "Small random differences in the timing of the filling valve"
+        - "A worn nozzle installed after the night shift's maintenance"
+        - "Minute variations in the bottles' internal volume"
+      correct: [C]
+      hint: "An assignable cause is a specific, identifiable event that can be found and removed."
+      answer: "The worn nozzle is an assignable cause."
+      solution: |
+        Chance causes are the many small, stable sources of variation that
+        together make up the process's ordinary scatter. Fluctuations in
+        temperature, valve timing, and bottle volume within their usual ranges
+        are of this kind, and removing them would need a redesign of the process.
+        A worn nozzle is a specific event with a start time and a fix. It
+        shifts the fill mean or inflates its spread, and a control chart is
+        built to signal exactly that kind of change.
+    - title: "Smallest sample for a zero-acceptance plan with given consumer risk"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [acceptance-sampling, consumer-risk, oc-curve]
+      problem: |
+        A buyer uses a plan with acceptance number $c = 0$ and wants the
+        consumer's risk at an LTPD of 5% to be at most 0.10. Using the binomial
+        model, find the smallest sample size $n$ that achieves this.
+      numeric:
+        value: 45
+        tolerance: 0
+      hint: "Solve $0.95^n \\le 0.10$ for $n$ using logarithms."
+      answer: "$n = 45$, since $0.95^{44} = 0.105$ and $0.95^{45} = 0.099$."
+      solution: |
+        With $c = 0$, $P_a(p) = (1-p)^n$. The condition is
+        $0.95^n \le 0.10$, or $n \ln 0.95 \le \ln 0.10$. Dividing by the negative
+        number $\ln 0.95 = -0.05129$ reverses the inequality:
+        $n \ge \ln 0.10/\ln 0.95 = -2.3026/-0.05129 = 44.89$. So $n = 45$. Check:
+        $0.95^{44} = 0.1047 > 0.10$ and $0.95^{45} = 0.0994 \le 0.10$. The
+        catch is the producer's side: at an AQL of 1%,
+        $P_a = 0.99^{45} = 0.636$, so the producer's risk is 0.364, and a plan
+        with $c = 0$ rejects good lots far too often.
+    - title: "Exact false-alarm rate of a c chart with small mean"
+      type: nat
+      difficulty: 3
+      style: gate
+      topics: [c-chart, poisson, false-alarm-rate]
+      problem: |
+        A $c$ chart has $\bar c = 4$, so its three-sigma limits are 0 and 10.
+        If the defect count is Poisson with mean 4, find the probability that a
+        single in-control point falls above the upper limit. Give your answer
+        to four decimal places.
+      numeric:
+        value: 0.00284
+        tolerance: 0.0001
+      hint: "A point is above 10 when the count is 11 or more."
+      answer: "$P(X \\ge 11) = 0.0028$ for $X \\sim \\text{Poisson}(4)$."
+      solution: |
+        The limits are $4 \pm 3\sqrt 4 = 4 \pm 6$, so $[-2, 10]$, with the lower
+        limit set to 0. A count can never fall below 0, so all false alarms
+        come from the upper side. A point signals when $X \ge 11$:
+
+        $$P(X \ge 11) = 1 - \sum_{x=0}^{10} e^{-4}\frac{4^x}{x!} = 1 - 0.99716 = 0.00284$$
+
+        The two-sided normal-theory rate is 0.0027, so the total happens to be
+        close here. The split is different: all of it sits above the chart and
+        none below, so the chart cannot signal an improvement.
+    - title: "Effect of the sample size on the shape of the OC curve"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [oc-curve, acceptance-sampling]
+      problem: |
+        Compare the single sampling plans $(n, c) = (50, 1)$ and
+        $(100, 2)$, which accept at roughly the same fraction defective in the
+        sample. Which statement about their OC curves is true?
+      choices:
+        - "The curves are identical because $c/n$ is about the same."
+        - "The (100, 2) curve is steeper, so it discriminates better between good and bad lots."
+        - "The (100, 2) curve is flatter, so it discriminates worse."
+        - "The (100, 2) plan accepts more lots at every fraction defective."
+      correct: [B]
+      hint: "Compute $P_a$ for both plans at $p = 0.01$ and $p = 0.08$."
+      answer: "B. The larger plan has a steeper OC curve."
+      solution: |
+        For $(50, 1)$, $P_a(0.01) = 0.911$ and $P_a(0.08) = 0.083$. For
+        $(100, 2)$, $P_a(0.01) = 0.921$ and $P_a(0.08) = 0.011$. The larger plan
+        accepts good lots slightly more often and bad lots far less often, so
+        its curve drops more sharply between them. It does not accept more lots
+        everywhere, which rules out D. A larger sample estimates the lot's
+        fraction defective more precisely, and the ideal OC curve, a step from
+        1 to 0 at one quality level, is the limit as $n$ grows.
+    - title: "Acceptance probability and ASN of a double sampling plan"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [acceptance-sampling, double-sampling, asn]
+      problem: |
+        A double sampling plan takes a first sample of $n_1 = 50$ and accepts
+        the lot if it holds $d_1 \le 1$ defectives, rejects it if $d_1 > 3$,
+        and otherwise takes a second sample of $n_2 = 100$, accepting if the
+        total $d_1 + d_2 \le 3$. Lots are large and 2% defective; use the
+        binomial model. Find the probability of acceptance and the average
+        sample number, each to three significant figures.
+      hint: "List the first-sample outcomes that lead to a second sample, and the second-sample counts that then accept."
+      answer: |
+        $P_a = 0.819$ and $\mathrm{ASN} = 74.6$ items.
+      solution: |
+        **First sample.** With $D_1 \sim \text{Bin}(50, 0.02)$:
+        $P(D_1 = 0) = 0.3642$, $P(D_1 = 1) = 0.3716$, $P(D_1 = 2) = 0.1858$,
+        and $P(D_1 = 3) = 0.0607$. The lot is accepted at once with probability
+        $0.3642 + 0.3716 = 0.7358$, and a second sample is needed when
+        $D_1 = 2$ or $3$, with probability $0.1858 + 0.0607 = 0.2465$.
+
+        **Second sample.** With $D_2 \sim \text{Bin}(100, 0.02)$, acceptance
+        needs $D_2 \le 1$ after $D_1 = 2$ and $D_2 = 0$ after $D_1 = 3$:
+        $P(D_2 \le 1) = 0.4033$ and $P(D_2 = 0) = 0.1326$. So
+
+        $$P_a = 0.7358 + 0.1858 \times 0.4033 + 0.0607 \times 0.1326 = 0.7358 + 0.0749 + 0.0080 = 0.819$$
+
+        **ASN.** Every lot uses 50 items, and 24.65% of lots use 100 more:
+        $\mathrm{ASN} = 50 + 100 \times 0.2465 = 74.6$.
+
+        The first sample alone is the single plan $(50, 1)$, with
+        $P_a(0.02) = 0.736$. The second chance raises acceptance of this
+        fairly good lot to 0.819 while inspecting far fewer than the 150 items
+        a full second stage would cost.

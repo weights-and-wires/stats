@@ -5,7 +5,7 @@ part: "Part 4 — Estimation"
 question: "What changes when the parameter itself has a distribution?"
 summary: Priors, posteriors, conjugacy, credible intervals, and the decision theory that says when shrinking a guess pays.
 builds_on: "Confidence is a statement about a procedure rather than about a parameter, which is not the statement most readers want."
-leads_to: "Estimation answers how much. A different question asks whether there is anything there at all."
+leads_to: "Estimation answers how much, once the posterior can be computed, and a different question asks whether there is anything there at all."
 minutes:
   school: 12
   undergrad: 19

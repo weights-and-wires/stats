@@ -1,0 +1,1067 @@
+postgrad:
+  classwork:
+    - title: "Detailed balance for the Metropolis-Hastings kernel"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [metropolis-hastings, detailed-balance, stationarity]
+      problem: |
+        Let $\pi$ be a density on $\mathbb{R}^d$ and $q(x, y)$ a proposal
+        density. The Metropolis-Hastings kernel moves from $x$ to
+        $y \sim q(x, \cdot)$ with probability
+
+        $$\alpha(x, y) = \min\left\{1, \frac{\pi(y)q(y, x)}{\pi(x)q(x, y)}\right\}$$
+
+        and otherwise stays at $x$. Write the kernel $P(x, dy)$ explicitly,
+        prove that it satisfies detailed balance with respect to $\pi$, and
+        deduce that $\pi$ is stationary. Explain why the normalising constant
+        of $\pi$ is never needed.
+      answer: |
+        $P(x, dy) = q(x,y)\alpha(x,y)\,dy + r(x)\delta_x(dy)$ with
+        $r(x) = 1 - \int q(x,y)\alpha(x,y)\,dy$. For $y \ne x$,
+        $\pi(x)q(x,y)\alpha(x,y) = \min\{\pi(x)q(x,y), \pi(y)q(y,x)\}$ is
+        symmetric, and the point mass is symmetric trivially, so detailed
+        balance holds; integrating over $x$ gives $\pi P = \pi$. Only
+        $\pi(y)/\pi(x)$ appears, so constants cancel.
+      solution: |
+        **The kernel.** With probability $\alpha(x,y)$ the proposal is
+        accepted, so the continuous part has density $q(x,y)\alpha(x,y)$.
+        The rest of the mass stays at $x$:
+
+        $$P(x, dy) = q(x,y)\alpha(x,y)\,dy + r(x)\,\delta_x(dy), \qquad r(x) = 1 - \int q(x,y)\alpha(x,y)\,dy$$
+
+        **Detailed balance.** Detailed balance means
+        $\pi(x)\,dx\,P(x, dy) = \pi(y)\,dy\,P(y, dx)$ as measures on pairs.
+        Split the kernel into its two parts.
+
+        For the continuous part, multiply through:
+
+        $$\pi(x)q(x,y)\alpha(x,y) = \min\{\pi(x)q(x,y),\ \pi(y)q(y,x)\}$$
+
+        If $\pi(y)q(y,x) \ge \pi(x)q(x,y)$, then $\alpha(x,y) = 1$ and the
+        left side is $\pi(x)q(x,y)$, the minimum. Otherwise
+        $\alpha(x,y) = \pi(y)q(y,x)/(\pi(x)q(x,y))$ and the left side is
+        $\pi(y)q(y,x)$, again the minimum. The right side is symmetric in
+        $x$ and $y$, so $\pi(x)q(x,y)\alpha(x,y) = \pi(y)q(y,x)\alpha(y,x)$.
+
+        For the point-mass part, $\pi(x)r(x)\delta_x(dy)$ is supported on
+        the diagonal $\{x = y\}$, where swapping $x$ and $y$ changes nothing.
+
+        **Stationarity.** Integrate detailed balance over $x \in \mathbb{R}^d$:
+
+        $$\int \pi(x)P(x, dy)\,dx = \pi(y)\,dy \int P(y, dx) = \pi(y)\,dy$$
+
+        because $P(y, \cdot)$ is a probability measure. So $\pi P = \pi$.
+
+        **Constants.** If $\pi = \gamma/Z$, the ratio
+        $\pi(y)/\pi(x) = \gamma(y)/\gamma(x)$, so the sampler runs with the
+        unnormalised posterior $p(x \mid \theta)p(\theta)$. Detailed balance
+        gives stationarity only; convergence from an arbitrary start needs
+        irreducibility and aperiodicity in addition.
+    - title: "Full conditionals for a normal model with semi-conjugate priors"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [gibbs-sampling, full-conditionals, conjugacy]
+      problem: |
+        Let $Y_1, \dots, Y_n \mid \mu, \sigma^2$ be independent
+        $N(\mu, \sigma^2)$, with independent priors
+        $\mu \sim N(\mu_0, \tau_0^2)$ and
+        $\sigma^2 \sim \text{Inv-Gamma}(a, b)$, density proportional to
+        $(\sigma^2)^{-a-1}e^{-b/\sigma^2}$. The joint posterior of
+        $(\mu, \sigma^2)$ is not a standard family. Derive both full
+        conditionals and write out one sweep of a Gibbs sampler.
+      answer: |
+        $\mu \mid \sigma^2, y \sim N(m, v)$ with
+        $v = (1/\tau_0^2 + n/\sigma^2)^{-1}$ and
+        $m = v(\mu_0/\tau_0^2 + n\bar y/\sigma^2)$;
+        $\sigma^2 \mid \mu, y \sim \text{Inv-Gamma}\big(a + n/2,\ b + \tfrac12\sum_i (y_i - \mu)^2\big)$.
+        A sweep draws $\mu$ from the first, then $\sigma^2$ from the second
+        at the updated $\mu$.
+      solution: |
+        The joint posterior is proportional to likelihood times priors:
+
+        $$p(\mu, \sigma^2 \mid y) \propto (\sigma^2)^{-n/2}\exp\Big\{-\frac{\sum_i (y_i-\mu)^2}{2\sigma^2}\Big\}\exp\Big\{-\frac{(\mu-\mu_0)^2}{2\tau_0^2}\Big\}(\sigma^2)^{-a-1}e^{-b/\sigma^2}$$
+
+        **Conditional for $\mu$.** Treat $\sigma^2$ as fixed and keep only
+        terms in $\mu$. Using $\sum_i (y_i - \mu)^2 = \sum_i (y_i - \bar y)^2 + n(\bar y - \mu)^2$,
+        the exponent is, up to a constant,
+
+        $$-\frac{n(\mu - \bar y)^2}{2\sigma^2} - \frac{(\mu - \mu_0)^2}{2\tau_0^2} = -\frac12\Big(\frac{n}{\sigma^2} + \frac{1}{\tau_0^2}\Big)\mu^2 + \Big(\frac{n\bar y}{\sigma^2} + \frac{\mu_0}{\tau_0^2}\Big)\mu + \text{const}$$
+
+        A quadratic exponent is a normal. Its precision is the coefficient
+        $1/v = n/\sigma^2 + 1/\tau_0^2$, and its mean is the linear
+        coefficient times $v$, giving $m$ above. The mean is a
+        precision-weighted average of $\bar y$ and $\mu_0$.
+
+        **Conditional for $\sigma^2$.** Treat $\mu$ as fixed and keep terms
+        in $\sigma^2$:
+
+        $$(\sigma^2)^{-(a + n/2) - 1}\exp\Big\{-\frac{b + \frac12\sum_i (y_i-\mu)^2}{\sigma^2}\Big\}$$
+
+        This is the inverse-gamma kernel with shape $a + n/2$ and scale
+        $b + \frac12\sum_i (y_i - \mu)^2$.
+
+        **One sweep.** Given the current $\sigma^{2(t)}$, draw
+        $\mu^{(t+1)} \sim N(m, v)$ evaluated at $\sigma^{2(t)}$. Then draw
+        $\sigma^{2(t+1)}$ from the inverse gamma evaluated at
+        $\mu^{(t+1)}$. Each step is a Metropolis-Hastings move with
+        acceptance probability 1, so no tuning is needed. The model is
+        conditionally conjugate: each full conditional is standard even
+        though the joint posterior is not.
+    - title: "Importance-sampling effective sample size in ten dimensions"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [importance-sampling, effective-sample-size, dimension]
+      problem: |
+        The target is $\pi = N(0, I_d)$ and the proposal is
+        $q = N(0, 4I_d)$. Using the approximation
+        $\mathrm{ESS} \approx n/\mathbb{E}_q[w^2]$, where
+        $w = \pi/q$ has $\mathbb{E}_q[w] = 1$, find the effective sample size
+        of $n = 10{,}000$ importance draws when $d = 10$. Give the answer to
+        the nearest whole number.
+      numeric:
+        value: 160
+        tolerance: 2
+      answer: |
+        $\mathbb{E}_q[w^2] = (4/\sqrt 7)^{10} \approx 62.39$, so
+        $\mathrm{ESS} \approx 10{,}000/62.39 \approx 160$.
+      solution: |
+        **One coordinate.** With $\pi = N(0,1)$ and $q = N(0, s^2)$,
+
+        $$\mathbb{E}_q[w^2] = \int \frac{\pi(x)^2}{q(x)}\,dx = \frac{s}{\sqrt{2\pi}}\int \exp\Big\{-x^2\Big(1 - \frac{1}{2s^2}\Big)\Big\}\,dx = \frac{s}{\sqrt{2\pi}}\sqrt{\frac{\pi}{1 - 1/(2s^2)}} = \frac{s^2}{\sqrt{2s^2 - 1}}$$
+
+        At $s = 2$ this is $4/\sqrt 7 \approx 1.5119$. The integral is
+        finite because $2s^2 - 1 > 0$, which holds whenever the proposal
+        variance exceeds half the target variance.
+
+        **Ten coordinates.** Both densities factorise, so the weight is a
+        product of independent one-dimensional weights and
+        $\mathbb{E}_q[w^2] = 1.5119^{10} \approx 62.39$.
+
+        **Effective sample size.**
+        $\mathrm{ESS} \approx 10{,}000/62.39 \approx 160$. A simulation
+        with a fixed seed gives a sample ESS of about 136, in the same
+        range; the approximation is a rule of thumb.
+
+        A proposal that comfortably covers the target in one dimension
+        loses about 98% of its draws in ten. At $d = 50$ the same
+        calculation gives $\mathbb{E}_q[w^2] \approx 9.5 \times 10^8$, and
+        one weight dominates the sum. This degeneracy is why samplers that
+        move locally replace importance sampling in high dimension.
+  homework:
+    - title: "The ELBO identity and the CAVI update"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [variational-inference, elbo, cavi]
+      problem: |
+        For a model $p(x, \theta)$ with posterior $p(\theta \mid x)$ and any
+        density $q$ with $\operatorname{KL}(q \,\|\, p(\cdot \mid x)) < \infty$:
+
+        (a) Prove
+        $\log p(x) = \mathrm{ELBO}(q) + \operatorname{KL}(q \,\|\, p(\cdot \mid x))$,
+        where $\mathrm{ELBO}(q) = \mathbb{E}_q[\log p(x, \theta)] - \mathbb{E}_q[\log q(\theta)]$.
+
+        (b) For $q(\theta) = \prod_j q_j(\theta_j)$, show that with all
+        factors but $q_j$ fixed, the ELBO is maximised by
+        $q_j^*(\theta_j) \propto \exp\{\mathbb{E}_{-j}[\log p(x, \theta)]\}$.
+      hint: "For (b), write the ELBO as a function of $q_j$ alone and recognise a negative KL divergence."
+      answer: |
+        (a) Substitute $p(x, \theta) = p(\theta \mid x)p(x)$ into the ELBO.
+        (b) As a function of $q_j$, the ELBO equals
+        $-\operatorname{KL}(q_j \,\|\, \tilde q_j) + \text{const}$ with
+        $\tilde q_j \propto \exp\{\mathbb{E}_{-j}[\log p(x,\theta)]\}$, which
+        is maximised at $q_j = \tilde q_j$.
+      solution: |
+        **(a)** Write $\log p(x, \theta) = \log p(\theta \mid x) + \log p(x)$.
+        Then
+
+        $$\mathrm{ELBO}(q) = \mathbb{E}_q[\log p(\theta \mid x)] + \log p(x) - \mathbb{E}_q[\log q(\theta)] = \log p(x) - \operatorname{KL}(q \,\|\, p(\cdot \mid x))$$
+
+        Rearranging gives the identity. Since KL is non-negative,
+        $\mathrm{ELBO}(q) \le \log p(x)$, with equality only when $q$ is the
+        posterior. The left side does not depend on $q$, so maximising the
+        ELBO is the same as minimising the KL divergence, and the ELBO can
+        be evaluated without $p(x)$.
+
+        **(b)** Under the product form,
+        $\mathbb{E}_q[\log q] = \sum_k \mathbb{E}_{q_k}[\log q_k]$. Fix all
+        factors except $q_j$, and write $\mathbb{E}_{-j}$ for the expectation
+        over the others. Then
+
+        $$\mathrm{ELBO} = \mathbb{E}_{q_j}\big[\mathbb{E}_{-j}[\log p(x, \theta)]\big] - \mathbb{E}_{q_j}[\log q_j] + \text{const}$$
+
+        Define $\tilde q_j(\theta_j) = \exp\{\mathbb{E}_{-j}[\log p(x,\theta)]\}/C$
+        with $C$ its normalising constant. Then
+        $\mathbb{E}_{-j}[\log p(x,\theta)] = \log \tilde q_j(\theta_j) + \log C$, and
+
+        $$\mathrm{ELBO} = -\mathbb{E}_{q_j}\Big[\log\frac{q_j}{\tilde q_j}\Big] + \text{const} = -\operatorname{KL}(q_j \,\|\, \tilde q_j) + \text{const}$$
+
+        This is maximised, uniquely, at $q_j = \tilde q_j$. Cycling through
+        $j$ never decreases the ELBO, which is bounded above by
+        $\log p(x)$, so coordinate ascent converges in objective value,
+        though only to a local optimum in general.
+    - title: "Effective sample size of a Gibbs sampler on a correlated normal"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [gibbs-sampling, autocorrelation, effective-sample-size]
+      problem: |
+        A two-block Gibbs sampler targets a standard bivariate normal with
+        correlation $\rho = 0.8$, alternating draws of $X \mid Y$ and
+        $Y \mid X$. It runs for $n = 5{,}000$ sweeps from stationarity. Find
+        the effective sample size of the $X$ draws for estimating
+        $\mathbb{E}[X]$, to the nearest whole number.
+      hint: "Show that the $X$ draws form an AR(1) process and find its coefficient."
+      numeric:
+        value: 1097.56
+        tolerance: 0.5
+      answer: |
+        The $X$ chain is AR(1) with coefficient $\rho^2 = 0.64$, so
+        $\tau = 1.64/0.36 \approx 4.556$ and
+        $\mathrm{ESS} = 5{,}000/4.556 \approx 1{,}098$.
+      solution: |
+        **The X chain.** The conditionals are
+        $X \mid Y = y \sim N(\rho y, 1 - \rho^2)$ and
+        $Y \mid X = x \sim N(\rho x, 1 - \rho^2)$. If $X_t$ is the current
+        value, then $Y_t = \rho X_t + \varepsilon$ and
+        $X_{t+1} = \rho Y_t + \varepsilon'$, so
+
+        $$X_{t+1} = \rho^2 X_t + \rho\varepsilon + \varepsilon'$$
+
+        with fresh independent noise. This is AR(1) with coefficient
+        $\phi = \rho^2 = 0.64$, and the lag-$k$ autocorrelation is
+        $\phi^k$.
+
+        **Autocorrelation time.**
+
+        $$\tau = 1 + 2\sum_{k \ge 1}\phi^k = 1 + \frac{2\phi}{1 - \phi} = \frac{1 + \phi}{1 - \phi} = \frac{1.64}{0.36} \approx 4.556$$
+
+        **Effective sample size.** $5{,}000/4.556 \approx 1{,}097.6$, so
+        about 1,098. The Markov chain CLT gives the Monte Carlo variance of
+        $\bar X_n$ as $\tau/n \approx 4.556/5{,}000$, the same as 1,098
+        independent draws. At $\rho = 0.9$ the coefficient rises to $0.81$
+        and $\tau$ to about $9.53$, so mixing degrades fast as the
+        correlation approaches 1.
+    - title: "Mean-field variational inference for a Gaussian target"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [variational-inference, mean-field, kl-direction]
+      problem: |
+        The target is $p(\theta) = N(\mu, \Sigma)$ on $\mathbb{R}^2$ with
+        precision $\Lambda = \Sigma^{-1}$. Use the CAVI update to find the
+        optimal mean-field approximation $q_1(\theta_1)q_2(\theta_2)$. For
+        $\Sigma = \begin{bmatrix} 1 & 0.8 \\ 0.8 & 1 \end{bmatrix}$, compare
+        the variational and true marginal variances, and explain the sign
+        of the error through the direction of the KL divergence.
+      hint: 'Write $\log p$ as a quadratic form and keep only the terms in $\theta_1$.'
+      answer: |
+        $q_j^* = N(\mu_j, 1/\Lambda_{jj})$, with correct means. Here
+        $\Lambda_{jj} = 1/(1 - 0.64)$, so each variational variance is
+        $0.36$ against a true marginal variance of $1$. Minimising
+        $\operatorname{KL}(q \,\|\, p)$ penalises mass of $q$ off the ridge,
+        so a product $q$ shrinks.
+      solution: |
+        **CAVI update.** Up to a constant,
+        $\log p(\theta) = -\frac12(\theta - \mu)^\top\Lambda(\theta - \mu)$.
+        Keeping terms in $\theta_1$:
+
+        $$-\frac12\Lambda_{11}(\theta_1 - \mu_1)^2 - \Lambda_{12}(\theta_1 - \mu_1)(\theta_2 - \mu_2)$$
+
+        Take $\mathbb{E}_{q_2}$, writing $m_2 = \mathbb{E}_{q_2}[\theta_2]$:
+
+        $$\log q_1^*(\theta_1) = -\frac12\Lambda_{11}\theta_1^2 + \theta_1\big(\Lambda_{11}\mu_1 - \Lambda_{12}(m_2 - \mu_2)\big) + \text{const}$$
+
+        So $q_1^*$ is normal with variance $1/\Lambda_{11}$ and mean
+        $m_1 = \mu_1 - \Lambda_{11}^{-1}\Lambda_{12}(m_2 - \mu_2)$, and
+        symmetrically for $q_2$. The fixed point of the two mean equations
+        is $m_1 = \mu_1$, $m_2 = \mu_2$, since $\Lambda$ is positive
+        definite and the only solution of the linear system is the true
+        mean.
+
+        **Numbers.** $\det\Sigma = 1 - 0.64 = 0.36$, so
+        $\Lambda = \frac{1}{0.36}\begin{bmatrix} 1 & -0.8 \\ -0.8 & 1 \end{bmatrix}$
+        and $\Lambda_{11} = 1/0.36$. The variational variance is $0.36$,
+        about a third of the true marginal variance of $1$.
+
+        **Sign of the error.** $1/\Lambda_{jj}$ is the conditional variance
+        of $\theta_j$ given the other coordinate, which is never larger
+        than the marginal variance. The objective
+        $\operatorname{KL}(q \,\|\, p) = \mathbb{E}_q[\log q - \log p]$ is an
+        average under $q$, so it is large wherever $q$ puts mass where $p$
+        is small. The target's mass lies along a narrow diagonal ridge, and
+        a product distribution can only be axis-aligned, so the optimum
+        fits inside the ridge and understates spread in every direction.
+        The reverse divergence, $\operatorname{KL}(p \,\|\, q)$, is
+        minimised over products by matching the marginals, which gives
+        variance $1$.
+    - title: "Uniform ergodicity of the independence sampler"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [independence-sampler, minorisation, ergodicity]
+      problem: |
+        An independence Metropolis-Hastings sampler proposes $y \sim q$
+        regardless of the current state, so its acceptance probability is
+        $\alpha(x, y) = \min\{1, w(y)/w(x)\}$ with $w = \pi/q$, where $\pi$
+        is the normalised target. Suppose $w(x) \le M$ for all $x$. Prove
+        that $P(x, A) \ge \pi(A)/M$ for every $x$ and every set $A$, and
+        deduce that
+        $\lVert P^n(x, \cdot) - \pi\rVert_{\mathrm{TV}} \le (1 - 1/M)^n$.
+      hint: 'Show that $\min\{1, w(y)/w(x)\} \ge w(y)/M$ for every $x$ and $y$.'
+      answer: |
+        Since $w \le M$, $\min\{1, w(y)/w(x)\} \ge w(y)/M$, so
+        $P(x, A) \ge \int_A q(y)w(y)/M\,dy = \pi(A)/M$. A whole-space
+        minorisation with constant $\varepsilon = 1/M$ gives the geometric
+        bound $(1 - 1/M)^n$ by coupling.
+      solution: |
+        **The pointwise bound.** If $w(y) \ge w(x)$, the minimum is $1$,
+        and $1 \ge w(y)/M$ because $w(y) \le M$. If $w(y) < w(x)$, the
+        minimum is $w(y)/w(x)$, and $w(y)/w(x) \ge w(y)/M$ because
+        $w(x) \le M$. Either way $\min\{1, w(y)/w(x)\} \ge w(y)/M$.
+
+        **Minorisation.** Ignoring the rejection mass, which only adds to
+        $P(x, A)$ when $x \in A$,
+
+        $$P(x, A) \ge \int_A q(y)\min\Big\{1, \frac{w(y)}{w(x)}\Big\}dy \ge \frac1M\int_A q(y)w(y)\,dy = \frac{\pi(A)}{M}$$
+
+        **Geometric convergence.** Set $\varepsilon = 1/M$. Write
+        $P(x, \cdot) = \varepsilon\pi + (1 - \varepsilon)R(x, \cdot)$, where
+        $R$ is a probability kernel by the minorisation. Run two copies of
+        the chain, one from $x$ and one from $\pi$. At each step, with
+        probability $\varepsilon$ draw both next states from the same
+        $\pi$ draw, and they agree from then on; otherwise move each by
+        $R$. The second copy stays distributed as $\pi$, and the two
+        copies have not met after $n$ steps with probability at most
+        $(1 - \varepsilon)^n$. The coupling inequality gives
+
+        $$\lVert P^n(x, \cdot) - \pi\rVert_{\mathrm{TV}} \le P(\text{not coupled by } n) \le (1 - 1/M)^n$$
+
+        uniformly in $x$. Bounded weights are the same condition that gives
+        rejection sampling acceptance rate $1/M$. Without them the sampler
+        loses geometric ergodicity, which is the subject of a practice
+        problem.
+    - title: "Computing the potential scale reduction from four chains"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [r-hat, convergence-diagnostics, multiple-chains]
+      problem: |
+        Four chains of length $n = 400$ each, after burn-in, give the
+        following summaries for one parameter.
+
+        | Chain | Mean | Within-chain variance |
+        |---|---|---|
+        | 1 | 2.0 | 0.8 |
+        | 2 | 2.3 | 0.9 |
+        | 3 | 1.8 | 1.0 |
+        | 4 | 2.1 | 0.9 |
+
+        Compute
+        $\hat R = \sqrt{\big(\frac{n-1}{n}W + \frac1n B\big)/W}$, where $W$
+        is the mean within-chain variance and $B$ is $n$ times the sample
+        variance (divisor $m - 1$) of the chain means. Give $\hat R$ to three
+        decimal places and say whether the chains have mixed by the
+        $1.01$ threshold.
+      hint: "Compute the variance of the four chain means with divisor 3 first."
+      numeric:
+        value: 1.02257
+        tolerance: 0.0005
+      answer: |
+        $W = 0.9$, $B = 400 \times 0.04333 = 17.33$, and
+        $\hat R = \sqrt{0.9411/0.9} \approx 1.023$. That exceeds $1.01$, so
+        run the chains longer.
+      solution: |
+        **Within.** $W = (0.8 + 0.9 + 1.0 + 0.9)/4 = 0.9$.
+
+        **Between.** The grand mean is $8.2/4 = 2.05$. Deviations are
+        $-0.05, 0.25, -0.25, 0.05$, with squares summing to
+        $0.0025 + 0.0625 + 0.0625 + 0.0025 = 0.13$. Dividing by $m - 1 = 3$
+        gives $0.04333$, so $B = 400 \times 0.04333 = 17.333$.
+
+        **Pooled variance estimate.**
+
+        $$\widehat{\operatorname{Var}}^+ = \frac{399}{400}(0.9) + \frac{17.333}{400} = 0.89775 + 0.04333 = 0.94108$$
+
+        **Ratio.** $\hat R = \sqrt{0.94108/0.9} = \sqrt{1.04565} \approx 1.023$.
+
+        The chain means differ by more than within-chain variation can
+        explain: a spread of $0.5$ in means against a posterior standard
+        deviation near $0.95$, with 400 draws each. $\hat R$ exceeds
+        $1.01$, so the chains have not mixed and you should run them
+        longer before reporting a posterior summary.
+  practice:
+    - title: "Acceptance probability with a symmetric proposal"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [metropolis-hastings, random-walk]
+      problem: |
+        A random-walk Metropolis sampler proposes $y = x + \varepsilon$
+        with $\varepsilon \sim N(0, h^2 I)$. Which expression is its
+        acceptance probability for a target density $\pi$?
+      choices:
+        - '$\min\{1, \pi(y)/\pi(x)\}$'
+        - '$\min\{1, \pi(x)/\pi(y)\}$'
+        - '$\pi(y)/(\pi(x) + \pi(y))$'
+        - '$\min\{1, \pi(y)q(x, y)/(\pi(x)q(y, x))\}$ with $q$ not cancelling'
+      correct: [A]
+      hint: "Check whether $q(x, y) = q(y, x)$ for this proposal."
+      answer: 'A. The Gaussian increment is symmetric, so $q(x,y) = q(y,x)$ and the Hastings ratio reduces to $\pi(y)/\pi(x)$.'
+      solution: |
+        The proposal density is $q(x, y) \propto \exp\{-\lVert y - x\rVert^2/(2h^2)\}$,
+        which is symmetric in $x$ and $y$. The general acceptance
+        probability $\min\{1, \pi(y)q(y,x)/(\pi(x)q(x,y))\}$ therefore
+        reduces to $\min\{1, \pi(y)/\pi(x)\}$, the original Metropolis rule.
+        Choice B accepts moves downhill and rejects uphill moves, which
+        targets $1/\pi$ rather than $\pi$. Choice C is Barker's rule, which
+        is also valid but is not the Metropolis acceptance probability.
+        Choice D has the ratio of proposal densities inverted.
+    - title: "Which statements about detailed balance hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [detailed-balance, stationarity, gibbs-sampling]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - 'If a kernel $P$ satisfies detailed balance with respect to $\pi$, then $\pi$ is stationary for $P$.'
+        - 'A deterministic-scan Gibbs sampler that updates $\theta_1$ and then $\theta_2$ is reversible with respect to $\pi$.'
+        - 'The Metropolis-Hastings sampler needs $\pi$ only up to a multiplicative constant.'
+        - 'A kernel with stationary distribution $\pi$ converges to $\pi$ from every starting point.'
+      correct: [A, C]
+      hint: "A composition of two reversible kernels need not be reversible."
+      answer: "A and C."
+      solution: |
+        **A is true.** Integrating
+        $\pi(x)P(x, dy) = \pi(y)P(y, dx)$ over $x$ gives $\pi P = \pi$.
+
+        **B is false.** Each single-coordinate update $P_1$, $P_2$ is
+        reversible, but the composition $P_1P_2$ has adjoint $P_2P_1$ in
+        $L^2(\pi)$, which differs from $P_1P_2$ in general. The sweep still
+        leaves $\pi$ stationary, because each factor does. A random-scan
+        sampler, or the symmetric sweep $P_1P_2P_1$, is reversible.
+
+        **C is true.** Only $\pi(y)/\pi(x)$ enters the acceptance
+        probability.
+
+        **D is false.** Stationarity does not prevent the identity kernel
+        $P(x, \cdot) = \delta_x$, which leaves every distribution
+        stationary and never moves. Convergence needs irreducibility and
+        aperiodicity as well.
+    - title: "Acceptance probability of one random-walk move"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [metropolis-hastings, random-walk]
+      problem: |
+        A random-walk Metropolis sampler with a symmetric proposal targets
+        $\pi = N(0, 1)$. The chain is at $x = 1$ and proposes $y = 2.5$.
+        Find the acceptance probability to four decimal places.
+      hint: "Only the ratio of the two normal densities matters."
+      numeric:
+        value: 0.0724
+        tolerance: 0.0005
+      answer: '$\alpha = \exp\{-(2.5^2 - 1^2)/2\} = e^{-2.625} \approx 0.0724$.'
+      solution: |
+        With a symmetric proposal,
+        $\alpha = \min\{1, \pi(2.5)/\pi(1)\}$. The normalising constants
+        cancel:
+
+        $$\frac{\pi(2.5)}{\pi(1)} = \exp\Big\{-\frac{2.5^2 - 1^2}{2}\Big\} = \exp\{-2.625\} \approx 0.0724$$
+
+        Since this is less than 1, $\alpha \approx 0.0724$. The move goes
+        far into the tail, so it is usually rejected, and the chain stays
+        at $x = 1$ with probability about $0.928$.
+    - title: "Effective sample size for a highly autocorrelated chain"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [effective-sample-size, autocorrelation, mcmc-clt]
+      problem: |
+        The trace of a parameter from an MCMC run of length
+        $n = 20{,}000$ is well described by an AR(1) process with lag-1
+        autocorrelation $\phi = 0.95$. Find the effective sample size, to
+        one decimal place.
+      hint: 'Sum the geometric series $1 + 2\sum_{k\ge1}\phi^k$.'
+      numeric:
+        value: 512.8
+        tolerance: 0.5
+      answer: '$\tau = 1.95/0.05 = 39$, so $\mathrm{ESS} = 20{,}000/39 \approx 512.8$.'
+      solution: |
+        For an AR(1) process the lag-$k$ autocorrelation is $\phi^k$, so the
+        integrated autocorrelation time is
+
+        $$\tau = 1 + 2\sum_{k=1}^\infty \phi^k = \frac{1 + \phi}{1 - \phi} = \frac{1.95}{0.05} = 39$$
+
+        The Markov chain CLT gives $\operatorname{Var}(\bar f_n) \approx \tau\operatorname{Var}_\pi(f)/n$,
+        so the run is worth $n/\tau = 20{,}000/39 \approx 512.8$ independent
+        draws. Twenty thousand iterations look like a lot, but a posterior
+        standard error from this run is about $\sqrt{39} \approx 6.2$ times
+        larger than the naive $\sqrt{\operatorname{Var}_\pi(f)/n}$.
+    - title: "Bias and consistency of self-normalised importance sampling"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [importance-sampling, consistency, delta-method]
+      problem: |
+        Let $\theta_1, \dots, \theta_n \sim q$ independently, with
+        unnormalised target $\gamma = Z\pi$, $q > 0$ wherever $\pi > 0$, and
+        weights $w_i = \gamma(\theta_i)/q(\theta_i)$. Show that the
+        self-normalised estimator
+        $\hat\pi_n(f) = \sum_i w_i f(\theta_i)/\sum_i w_i$ is consistent for
+        $\pi(f)$ when $\pi(|f|) < \infty$, show by an example with $n = 1$
+        that it is biased, and give its asymptotic variance under
+        $\mathbb{E}_q[w^2(1 + f^2)] < \infty$.
+      hint: "Divide numerator and denominator by $n$ and apply the strong law to each."
+      answer: |
+        Numerator over $n$ tends to $Z\pi(f)$ and denominator over $n$ to
+        $Z$ almost surely, so the ratio tends to $\pi(f)$. With $n = 1$ the
+        estimator is $f(\theta_1)$, whose mean is $\mathbb{E}_q[f] \ne \pi(f)$
+        in general. By the delta method,
+        $\sqrt n(\hat\pi_n(f) - \pi(f)) \xrightarrow{d} N\big(0, \mathbb{E}_q[\bar w^2(f - \pi(f))^2]\big)$
+        with $\bar w = \pi/q$.
+      solution: |
+        **Consistency.** $\mathbb{E}_q[w] = \int \gamma = Z$ and
+        $\mathbb{E}_q[wf] = \int \gamma f = Z\pi(f)$, both finite. By the
+        strong law, $n^{-1}\sum w_i f(\theta_i) \to Z\pi(f)$ and
+        $n^{-1}\sum w_i \to Z > 0$ almost surely, so the ratio converges to
+        $\pi(f)$ almost surely.
+
+        **Bias.** With $n = 1$ the weight cancels and
+        $\hat\pi_1(f) = f(\theta_1)$ with $\theta_1 \sim q$, so
+        $\mathbb{E}[\hat\pi_1(f)] = \mathbb{E}_q[f]$, which differs from
+        $\pi(f)$ unless $q$ and $\pi$ give $f$ the same mean. In general
+        the bias is of order $1/n$, from the curvature of the ratio.
+
+        **Asymptotic variance.** Write the estimator as $g(\bar A, \bar B)$
+        with $A = wf$, $B = w$, and $g(a, b) = a/b$. The gradient at
+        $(Z\pi(f), Z)$ is $(1/Z, -\pi(f)/Z)$. The bivariate CLT and the
+        delta method give
+
+        $$\sqrt n\,(\hat\pi_n(f) - \pi(f)) \xrightarrow{d} N\Big(0, \frac{\operatorname{Var}_q(w(f - \pi(f)))}{Z^2}\Big) = N\big(0, \mathbb{E}_q[\bar w^2 (f - \pi(f))^2]\big)$$
+
+        where $\bar w = w/Z = \pi/q$, using $\mathbb{E}_q[\bar w(f - \pi(f))] = 0$.
+        The variance is large when $\bar w$ is large where $f$ is far from
+        its mean, which is the weight degeneracy that dominates in high
+        dimension.
+    - title: "Finite variance of importance weights for exponential targets"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [importance-sampling, tails, weight-variance]
+      problem: |
+        The target is $\pi = \text{Exp}(1)$ and the proposal is
+        $q = \text{Exp}(\lambda)$, density $\lambda e^{-\lambda x}$ on
+        $x > 0$. For which $\lambda$ is $\mathbb{E}_q[w^2]$ finite, where
+        $w = \pi/q$? Evaluate it at $\lambda = 0.5$, and explain why some
+        $\lambda > 1$, a proposal with lighter tails than the target, still
+        give finite variance.
+      hint: 'Compute $\int_0^\infty \pi(x)^2/q(x)\,dx$ directly.'
+      answer: |
+        $\mathbb{E}_q[w^2] = 1/(\lambda(2 - \lambda))$ for $0 < \lambda < 2$,
+        and infinite for $\lambda \ge 2$. At $\lambda = 0.5$ it is $4/3$.
+        For $1 < \lambda < 2$ the weights are unbounded but the second
+        moment is still finite.
+      solution: |
+        **Second moment.**
+
+        $$\mathbb{E}_q[w^2] = \int_0^\infty \frac{e^{-2x}}{\lambda e^{-\lambda x}}\,dx = \frac1\lambda\int_0^\infty e^{-(2 - \lambda)x}\,dx$$
+
+        The integral converges if and only if $2 - \lambda > 0$, and then
+        equals $1/(2 - \lambda)$. So $\mathbb{E}_q[w^2] = 1/(\lambda(2 - \lambda))$
+        for $0 < \lambda < 2$ and is infinite for $\lambda \ge 2$.
+
+        **At $\lambda = 0.5$.** $1/(0.5 \times 1.5) = 4/3 \approx 1.333$,
+        so $\mathrm{ESS} \approx 0.75n$.
+
+        **Lighter-tailed proposals.** For $\lambda > 1$, the weight
+        $w(x) = e^{(\lambda - 1)x}/\lambda$ is unbounded, so the
+        independence sampler with this proposal is not geometrically
+        ergodic. Finite variance of the importance-sampling estimator needs
+        only $\int \pi^2/q < \infty$, a weaker condition than bounded
+        weights: the target's tail $e^{-2x}$ decays fast enough to outrun
+        the growth of $1/q$ while $\lambda < 2$. At $\lambda = 1$ the
+        proposal is the target and the second moment is $1$, its minimum.
+    - title: "Acceptance rate of the Gibbs sampler"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [gibbs-sampling, metropolis-hastings]
+      problem: |
+        Viewed as a Metropolis-Hastings step whose proposal for block
+        $\theta_j$ is the full conditional $\pi(\theta_j \mid \theta_{-j})$,
+        what is the acceptance probability of each Gibbs update?
+      choices:
+        - '$1$'
+        - '$\min\{1, \pi(\theta_j^\prime \mid \theta_{-j})/\pi(\theta_j \mid \theta_{-j})\}$'
+        - '$0.234$'
+        - 'It depends on the correlation between blocks'
+      correct: [A]
+      hint: 'Write the Hastings ratio with $q(\theta, \theta'') = \pi(\theta_j'' \mid \theta_{-j})$.'
+      answer: "A. The Hastings ratio is identically 1."
+      solution: |
+        The proposal changes only block $j$:
+        $q(\theta, \theta') = \pi(\theta_j' \mid \theta_{-j})$ with
+        $\theta'_{-j} = \theta_{-j}$. Write
+        $\pi(\theta) = \pi(\theta_j \mid \theta_{-j})\pi(\theta_{-j})$. Then
+
+        $$\frac{\pi(\theta')q(\theta', \theta)}{\pi(\theta)q(\theta, \theta')} = \frac{\pi(\theta_j' \mid \theta_{-j})\pi(\theta_{-j})\,\pi(\theta_j \mid \theta_{-j})}{\pi(\theta_j \mid \theta_{-j})\pi(\theta_{-j})\,\pi(\theta_j' \mid \theta_{-j})} = 1$$
+
+        Every proposal is accepted. Correlation affects how far each
+        accepted move travels, not whether it is accepted, which is why
+        Gibbs samplers on correlated targets mix slowly despite never
+        rejecting.
+    - title: "The Gibbs chain on a bivariate normal is autoregressive"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [gibbs-sampling, autocorrelation, bivariate-normal]
+      problem: |
+        For a standard bivariate normal $(X, Y)$ with correlation $\rho$,
+        derive the conditional distribution of $X$ given $Y = y$. Show
+        that the $X$ values of a two-block Gibbs sampler form an AR(1)
+        process, find its coefficient and lag-$k$ autocorrelation at
+        stationarity, and say what happens as $|\rho| \to 1$.
+      hint: 'Regress $X$ on $Y$: the slope is $\rho$ and the residual variance is $1 - \rho^2$.'
+      answer: |
+        $X \mid Y = y \sim N(\rho y, 1 - \rho^2)$. The $X$ chain satisfies
+        $X_{t+1} = \rho^2X_t + \eta_t$ with independent
+        $\eta_t \sim N(0, 1 - \rho^4)$, so the lag-$k$ autocorrelation is
+        $\rho^{2k}$. As $|\rho| \to 1$ it tends to 1 at every lag and
+        mixing stalls.
+      solution: |
+        **Conditional.** For jointly normal variables with zero means and
+        unit variances, $\mathbb{E}[X \mid Y = y] = \rho y$ and
+        $\operatorname{Var}(X \mid Y) = 1 - \rho^2$.
+
+        **The chain.** One sweep from $X_t$ draws
+        $Y_t = \rho X_t + \varepsilon_t$, then
+        $X_{t+1} = \rho Y_t + \varepsilon_t'$, with independent
+        $N(0, 1 - \rho^2)$ noises. Substituting,
+
+        $$X_{t+1} = \rho^2 X_t + \rho\varepsilon_t + \varepsilon_t'$$
+
+        The noise $\eta_t = \rho\varepsilon_t + \varepsilon_t'$ has variance
+        $(\rho^2 + 1)(1 - \rho^2) = 1 - \rho^4$, independent of the past.
+
+        **Stationarity and autocorrelation.** A stationary AR(1) with
+        coefficient $\rho^2$ and innovation variance $1 - \rho^4$ has
+        variance $(1 - \rho^4)/(1 - \rho^4) = 1$, matching the $N(0,1)$
+        marginal. Its lag-$k$ autocorrelation is $(\rho^2)^k$.
+
+        **Limit.** As $|\rho| \to 1$, $\rho^2 \to 1$ and the integrated
+        autocorrelation time $(1 + \rho^2)/(1 - \rho^2)$ diverges. Each
+        conditional draw moves only across the narrow ridge, never along
+        it. Reparameterising to $U = X + Y$, $V = X - Y$, which are
+        independent, removes the problem entirely.
+    - title: "Potential scale reduction when one chain is stuck"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [r-hat, convergence-diagnostics, multimodality]
+      problem: |
+        Four chains of length $n = 1{,}000$ have means $0.1$, $0.0$, $1.6$,
+        and $0.2$ for a parameter, and each has within-chain variance
+        $1.0$. Using
+        $\hat R = \sqrt{\big(\frac{n-1}{n}W + \frac1n B\big)/W}$, with $B$
+        equal to $n$ times the sample variance (divisor $m - 1$) of the
+        chain means, compute $\hat R$ to three decimal places.
+      hint: "The grand mean is $0.475$."
+      numeric:
+        value: 1.25226
+        tolerance: 0.0005
+      answer: '$W = 1$, $B = 569.17$, and $\hat R = \sqrt{1.5682} \approx 1.252$, so chain 3 has found a different region.'
+      solution: |
+        **Within.** $W = 1.0$.
+
+        **Between.** The grand mean is $1.9/4 = 0.475$. Squared deviations
+        are $0.140625$, $0.225625$, $1.265625$, and $0.075625$, summing to
+        $1.7075$. Divided by $3$ that is $0.569167$, so
+        $B = 1{,}000 \times 0.569167 = 569.17$.
+
+        **Ratio.**
+
+        $$\hat R = \sqrt{\frac{0.999 \times 1 + 0.56917}{1}} = \sqrt{1.56817} \approx 1.252$$
+
+        This is far above $1.01$. Three chains agree and one does not, which
+        is the signature of a chain in a different mode or a chain that
+        has not left its starting region. Inspect the trace of chain 3
+        before pooling anything.
+    - title: "Which statements about the R-hat diagnostic hold"
+      type: msq
+      difficulty: 2
+      style: applied
+      topics: [r-hat, convergence-diagnostics]
+      problem: |
+        Which of the following statements about $\hat R$ are true?
+      choices:
+        - 'It compares between-chain and within-chain variation across several chains.'
+        - 'A value of $1.00$ guarantees that the chains have converged to the target.'
+        - 'Rank-normalising the draws keeps the diagnostic meaningful when the posterior has heavy tails.'
+        - 'A value of $1.25$ shows that the chains have not mixed.'
+      correct: [A, C, D]
+      hint: "Think of four chains all trapped in the same mode."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** $\hat R$ is the square root of a pooled variance
+        estimate divided by the mean within-chain variance.
+
+        **B is false.** If every chain is trapped in the same mode, or
+        none has left a common starting region, the chains agree and
+        $\hat R$ is near 1 while the output misrepresents $\pi$. A value
+        near 1 is necessary, not sufficient.
+
+        **C is true.** The original diagnostic uses variances, which may
+        not exist for heavy-tailed posteriors. Vehtari and colleagues
+        (2021) replace the draws by normal scores of their ranks, which
+        always have finite variance.
+
+        **D is true.** A value of $1.25$ means the pooled variance is
+        about $56\%$ larger than the within-chain variance, far above the
+        recommended threshold of $1.01$.
+    - title: "Leapfrog volume preservation and the HMC acceptance rule"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [hamiltonian-monte-carlo, leapfrog, reversibility]
+      problem: |
+        In Hamiltonian Monte Carlo with $H(\theta, p) = U(\theta) + \frac12 p^\top p$,
+        one leapfrog step of size $\varepsilon$ is
+        $p \leftarrow p - \frac\varepsilon2\nabla U(\theta)$,
+        $\theta \leftarrow \theta + \varepsilon p$,
+        $p \leftarrow p - \frac\varepsilon2\nabla U(\theta)$. Let $F$ be $L$
+        leapfrog steps followed by a momentum flip $p \mapsto -p$. Prove
+        that $F$ preserves volume and is an involution, and deduce that
+        accepting $F(\theta, p)$ with probability
+        $\min\{1, e^{H(\theta, p) - H(F(\theta, p))}\}$ leaves
+        $e^{-H(\theta, p)}$ invariant.
+      hint: 'Each leapfrog sub-step changes only one of $\theta$ and $p$, by an amount depending only on the other.'
+      answer: |
+        Each sub-step is a shear with unit Jacobian determinant, and so is
+        the flip up to sign, so $|\det DF| = 1$. Running the leapfrog
+        backwards is leapfrog with flipped momentum, so $F \circ F$ is the
+        identity. A deterministic involutive proposal with unit Jacobian
+        gives the Metropolis-Hastings ratio $e^{-H(F(z))}/e^{-H(z)}$.
+      solution: |
+        **Volume.** The first sub-step maps $(\theta, p)$ to
+        $(\theta, p - \frac\varepsilon2\nabla U(\theta))$. Its Jacobian is
+        block lower-triangular with identity blocks on the diagonal, so its
+        determinant is 1. The position update
+        $(\theta, p) \mapsto (\theta + \varepsilon p, p)$ is block
+        upper-triangular with identity diagonal blocks, determinant 1. The
+        flip has determinant $\pm1$. Compositions multiply determinants, so
+        $|\det DF| = 1$.
+
+        **Involution.** Start from $(\theta', p')$, the output of one
+        leapfrog step from $(\theta, p)$, and flip to $(\theta', -p')$. A
+        leapfrog step from there undoes each sub-step in reverse order,
+        because each sub-step is a shear whose inverse is the same shear
+        with the momentum sign reversed. It ends at $(\theta, -p)$. By
+        induction the same holds for $L$ steps, so applying $F$ twice
+        returns $(\theta, p)$.
+
+        **Invariance.** Write $z = (\theta, p)$ and
+        $\rho(z) \propto e^{-H(z)}$. For a deterministic proposal $z \mapsto F(z)$
+        with $F = F^{-1}$ and $|\det DF| = 1$, the flow of probability from
+        a set $A$ to a set $B$ is
+        $\int_A \rho(z)\alpha(z)\mathbf 1\{F(z) \in B\}dz$. Changing
+        variables by $z = F(z')$, which has unit Jacobian, gives
+        $\int_B \rho(F(z'))\alpha(F(z'))\mathbf 1\{F(z') \in A\}dz'$. With
+        $\alpha(z) = \min\{1, \rho(F(z))/\rho(z)\}$, the identity
+        $\rho(z)\alpha(z) = \min\{\rho(z), \rho(F(z))\} = \rho(F(z))\alpha(F(z))$
+        makes the two flows equal, which is detailed balance. Resampling
+        $p \sim N(0, I)$ also leaves $\rho$ invariant, and the
+        $\theta$-marginal of $\rho$ is $\pi$.
+    - title: "HMC acceptance for a given energy error"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [hamiltonian-monte-carlo, acceptance]
+      problem: |
+        A leapfrog trajectory in Hamiltonian Monte Carlo ends at a point
+        where the Hamiltonian is $0.3$ larger than at the start. Find the
+        acceptance probability to three decimal places.
+      hint: 'The acceptance probability is $\min\{1, e^{-\Delta H}\}$.'
+      numeric:
+        value: 0.74082
+        tolerance: 0.0005
+      answer: '$e^{-0.3} \approx 0.741$.'
+      solution: |
+        The acceptance probability is
+        $\min\{1, \exp(H_{\text{start}} - H_{\text{end}})\} = \min\{1, e^{-0.3}\}$.
+        Since $e^{-0.3} \approx 0.7408$, the proposal is accepted with
+        probability about $0.741$. The exact Hamiltonian flow conserves
+        $H$, so $\Delta H$ measures only integrator error, and a smaller
+        step size shrinks it at the cost of more gradient evaluations.
+    - title: "Optimal acceptance rate for random-walk Metropolis"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [optimal-scaling, random-walk, dimension]
+      problem: |
+        For random-walk Metropolis on a $d$-dimensional product target,
+        with the proposal variance scaled as $\ell^2/d$ and $d \to \infty$,
+        what acceptance rate maximises the speed of the limiting diffusion?
+      choices:
+        - '$0.234$'
+        - '$0.5$'
+        - '$0.574$'
+        - '$0.9$'
+      correct: [A]
+      hint: "The answer comes from Roberts, Gelman, and Gilks (1997)."
+      answer: "A, $0.234$."
+      solution: |
+        Roberts, Gelman, and Gilks (1997) showed that, sped up by a factor
+        $d$, the first coordinate of the chain converges to a Langevin
+        diffusion whose speed is $h(\ell) = 2\ell^2\Phi(-\ell\sqrt{I}/2)$,
+        with $I$ a roughness constant of the target. Maximising over $\ell$
+        gives an asymptotic acceptance rate of about $0.234$, whatever the
+        product target. The value $0.574$ is the corresponding optimum for
+        the Metropolis-adjusted Langevin algorithm. The scaling $\ell^2/d$
+        means random-walk Metropolis needs order $d$ iterations to move a
+        fixed distance.
+    - title: "The ELBO is a lower bound on the log evidence"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [variational-inference, elbo, jensen]
+      problem: |
+        Prove, using Jensen's inequality, that for any density $q$ with
+        $q > 0$ only where $p(x, \theta) > 0$,
+
+        $$\log p(x) \ge \mathbb{E}_q[\log p(x, \theta)] - \mathbb{E}_q[\log q(\theta)]$$
+
+        and state when equality holds.
+      hint: 'Write $p(x) = \int q(\theta)\,\frac{p(x,\theta)}{q(\theta)}\,d\theta$.'
+      answer: |
+        $\log p(x) = \log\mathbb{E}_q[p(x,\theta)/q(\theta)] \ge \mathbb{E}_q[\log(p(x,\theta)/q(\theta))]$
+        by concavity of $\log$. Equality holds if and only if
+        $p(x, \theta)/q(\theta)$ is constant $q$-almost surely, that is,
+        $q = p(\cdot \mid x)$.
+      solution: |
+        **Bound.** Since $q > 0$ only where $p(x, \theta) > 0$,
+
+        $$p(x) \ge \int_{q > 0} p(x, \theta)\,d\theta = \mathbb{E}_q\Big[\frac{p(x, \theta)}{q(\theta)}\Big]$$
+
+        with equality when $q$ covers the posterior's support. The
+        logarithm is increasing and concave, so by Jensen's inequality,
+
+        $$\log p(x) \ge \log\mathbb{E}_q\Big[\frac{p(x,\theta)}{q(\theta)}\Big] \ge \mathbb{E}_q\Big[\log\frac{p(x,\theta)}{q(\theta)}\Big] = \mathrm{ELBO}(q)$$
+
+        **Equality.** Jensen's inequality for a strictly concave function
+        is an equality only when the argument is almost surely constant.
+        So $p(x, \theta)/q(\theta) = c$ on the support of $q$, which forces
+        $q(\theta) = p(x, \theta)/c$; integrating gives $c = p(x)$ and
+        $q = p(\cdot \mid x)$. The gap is exactly
+        $\operatorname{KL}(q \,\|\, p(\cdot \mid x))$.
+    - title: "Two Gaussian fits to a bimodal target"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [kl-direction, variational-inference, multimodality]
+      problem: |
+        The target is the mixture $p = \frac12 N(-3, 1) + \frac12 N(3, 1)$.
+        Over Gaussian $q = N(m, s^2)$, find the minimiser of
+        $\operatorname{KL}(p \,\|\, q)$, and describe the minimisers of
+        $\operatorname{KL}(q \,\|\, p)$. Which one does variational inference
+        compute, and what does it report about the target?
+      hint: 'Minimising $\operatorname{KL}(p \,\|\, q)$ over a Gaussian family matches moments.'
+      answer: |
+        $\operatorname{KL}(p \,\|\, q)$ is minimised by moment matching:
+        $m = 0$, $s^2 = 1 + 9 = 10$. $\operatorname{KL}(q \,\|\, p)$ has two
+        local minimisers close to $N(-3, 1)$ and $N(3, 1)$. Variational
+        inference computes the second kind and reports one mode with
+        variance near 1.
+      solution: |
+        **Forward KL.**
+        $\operatorname{KL}(p \,\|\, q) = -\mathbb{E}_p[\log q] + \text{const}$,
+        and $-\mathbb{E}_p[\log q] = \frac12\log(2\pi s^2) + \mathbb{E}_p[(X - m)^2]/(2s^2)$.
+        Minimising over $m$ gives $m = \mathbb{E}_p[X] = 0$. Minimising
+        over $s^2$ gives $s^2 = \operatorname{Var}_p(X)$. By the law of
+        total variance, $\operatorname{Var}_p(X) = 1 + \operatorname{Var}(\pm3) = 1 + 9 = 10$.
+        So $q = N(0, 10)$, which puts its peak where $p$ has almost no
+        mass.
+
+        **Reverse KL.**
+        $\operatorname{KL}(q \,\|\, p) = \mathbb{E}_q[\log q - \log p]$
+        averages under $q$, so a $q$ centred at $0$ pays heavily for its
+        mass in the gap, where $\log p$ is very negative. A $q$ close to
+        $N(3, 1)$ sits where $p \approx \frac12 N(3, 1)$, and its
+        divergence is near $\log 2 \approx 0.69$, the cost of ignoring half
+        the mass. By symmetry there is a mirror minimiser near
+        $N(-3, 1)$.
+
+        **Variational inference** minimises $\operatorname{KL}(q \,\|\, p)$,
+        because only that direction can be computed through the ELBO
+        without $p(x)$. It reports a single mode with confident spread and
+        no sign that the other mode exists. Which mode it finds depends on
+        the initialisation.
+    - title: "Mean-field variance for an unequal-variance normal"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [mean-field, variational-inference, precision-matrix]
+      problem: |
+        The target is bivariate normal with
+        $\operatorname{Var}(\theta_1) = 4$, $\operatorname{Var}(\theta_2) = 1$,
+        and correlation $0.5$. Find the variance of the optimal mean-field
+        factor $q_1(\theta_1)$.
+      hint: 'The mean-field variance is $1/\Lambda_{11}$, the conditional variance of $\theta_1$ given $\theta_2$.'
+      numeric:
+        value: 3
+        tolerance: 0.01
+      answer: '$1/\Lambda_{11} = \sigma_1^2(1 - \rho^2) = 4 \times 0.75 = 3$, against a true marginal variance of 4.'
+      solution: |
+        The covariance is
+        $\Sigma = \begin{bmatrix} 4 & 1 \\ 1 & 1 \end{bmatrix}$, since
+        $\operatorname{Cov} = 0.5 \times 2 \times 1 = 1$. Its determinant is
+        $4 - 1 = 3$, so
+
+        $$\Lambda = \Sigma^{-1} = \frac13\begin{bmatrix} 1 & -1 \\ -1 & 4 \end{bmatrix}, \qquad \Lambda_{11} = \frac13$$
+
+        The CAVI fixed point gives $q_1 = N(\mu_1, 1/\Lambda_{11}) = N(\mu_1, 3)$.
+        This equals the conditional variance
+        $\sigma_1^2(1 - \rho^2) = 4 \times 0.75 = 3$. The variational
+        variance understates the marginal variance of $4$ by a quarter, and
+        the shortfall grows with $|\rho|$.
+    - title: "Quadrature against Monte Carlo in ten dimensions"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [monte-carlo, curse-of-dimensionality, standard-error]
+      problem: |
+        You need $\pi(f)$ for a ten-dimensional posterior.
+
+        (a) A product rule with 10 nodes per axis: how many evaluations of
+        the posterior does it need?
+
+        (b) With independent draws from $\pi$ and $\operatorname{Var}_\pi(f) = 4$,
+        how many draws give a Monte Carlo standard error of $0.01$?
+
+        (c) Which of the two answers changes if the dimension doubles to
+        20?
+      hint: 'The Monte Carlo standard error is $\sqrt{\operatorname{Var}_\pi(f)/n}$.'
+      answer: |
+        (a) $10^{10}$. (b) $n = 4/0.01^2 = 40{,}000$. (c) Only (a), which
+        becomes $10^{20}$; the Monte Carlo count does not depend on
+        dimension.
+      solution: |
+        **(a)** A product grid has $10$ nodes on each of $10$ axes, so
+        $10^{10}$ evaluation points.
+
+        **(b)** Solve $\sqrt{4/n} = 0.01$: $4/n = 10^{-4}$, so
+        $n = 40{,}000$.
+
+        **(c)** The grid grows to $10^{20}$ points. The Monte Carlo standard
+        error depends on $\operatorname{Var}_\pi(f)$ and $n$ only, so
+        $40{,}000$ draws still give $0.01$, provided $\operatorname{Var}_\pi(f)$
+        stays at 4. The catch is that the draws must come from $\pi$ itself;
+        with MCMC you need $40{,}000$ effective draws, and the
+        autocorrelation time may well grow with dimension.
+    - title: "An independence sampler with heavy-tailed weights is not geometric"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [independence-sampler, geometric-ergodicity, tails]
+      problem: |
+        For the independence sampler with proposal $q$ and normalised
+        target $\pi$, write $w = \pi/q$. Show that the probability of
+        leaving state $x$ in one step is at most $1/w(x)$. Deduce that if
+        $w$ is unbounded on the support of $\pi$, the rejection probability
+        $r(x)$ satisfies $\operatorname{ess\,sup}_\pi r(x) = 1$, and explain
+        why this rules out geometric ergodicity.
+      hint: 'Bound $\min\{1, w(y)/w(x)\}$ by $w(y)/w(x)$ and integrate against $q$.'
+      answer: |
+        $1 - r(x) = \int q(y)\min\{1, w(y)/w(x)\}dy \le \int q(y)w(y)\,dy/w(x) = 1/w(x)$.
+        Unbounded $w$ makes $r(x)$ arbitrarily close to 1 on sets of
+        positive $\pi$-measure. A chain that holds at such $x$ for a
+        geometric time with mean $1/(1-r(x))$, unbounded in $x$, cannot
+        converge at a uniform geometric rate from $\pi$-almost every start.
+      solution: |
+        **Leaving probability.** The chain moves from $x$ only by
+        accepting a proposal:
+
+        $$1 - r(x) = \int q(y)\min\Big\{1, \frac{w(y)}{w(x)}\Big\}dy \le \frac{1}{w(x)}\int q(y)w(y)\,dy = \frac{1}{w(x)}$$
+
+        because $\int qw = \int \pi = 1$.
+
+        **Rejection near 1.** If $w$ is unbounded on the support of $\pi$,
+        then for every $\eta > 0$ the set $\{x : w(x) > 1/\eta\}$ has
+        positive $\pi$-measure, and on it $r(x) > 1 - \eta$. So the
+        essential supremum of $r$ under $\pi$ is 1.
+
+        **No geometric ergodicity.** Started at such an $x$, the chain
+        stays put for a geometric number of steps with success probability
+        $1 - r(x) \le 1/w(x)$, so
+        $P^n(x, \{x\}) \ge r(x)^n$ while $\pi(\{x\}) = 0$ for a continuous
+        target. Hence $\lVert P^n(x, \cdot) - \pi\rVert_{\mathrm{TV}} \ge r(x)^n$.
+        A geometric bound $M(x)\rho^n$ with fixed $\rho < 1$ is possible at
+        such points only if $M(x)$ absorbs $r(x)^n$, and the standard
+        result of Roberts and Tweedie (1996) is that a Metropolis-Hastings
+        chain with $\operatorname{ess\,sup}_\pi r = 1$ is not geometrically
+        ergodic. The ergodic theorem still holds, but the Markov chain CLT
+        may fail and reported standard errors can be meaningless.
+    - title: "Iterations needed under a whole-space minorisation"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [minorisation, total-variation, burn-in]
+      problem: |
+        A kernel satisfies $P(x, \cdot) \ge 0.05\,\pi(\cdot)$ for every $x$,
+        so $\lVert P^n(x, \cdot) - \pi\rVert_{\mathrm{TV}} \le 0.95^n$. What
+        is the smallest $n$ that guarantees a total variation distance of
+        at most $0.01$ from every starting point?
+      hint: 'Solve $0.95^n \le 0.01$ with logarithms.'
+      numeric:
+        value: 90
+        tolerance: 0
+      answer: '$n \ge \ln 0.01/\ln 0.95 \approx 89.78$, so $n = 90$.'
+      solution: |
+        Take logarithms of $0.95^n \le 0.01$, remembering that
+        $\ln 0.95 < 0$ flips the inequality:
+
+        $$n \ge \frac{\ln 0.01}{\ln 0.95} = \frac{-4.6052}{-0.05129} \approx 89.78$$
+
+        The smallest integer is $90$. Check: $0.95^{89} \approx 0.0104$ and
+        $0.95^{90} \approx 0.0099$. A whole-space minorisation like this
+        holds only for uniformly ergodic chains, such as the independence
+        sampler with bounded weights. Most practical chains satisfy
+        minorisation only on a small set, and the bound then also needs a
+        drift condition and depends on the starting point.
+    - title: "Which kernels leave the target invariant"
+      type: msq
+      difficulty: 1
+      style: textbook
+      topics: [metropolis-hastings, gibbs-sampling, hamiltonian-monte-carlo]
+      problem: |
+        Which of the following Markov kernels leave the target $\pi$
+        invariant?
+      choices:
+        - 'Random-walk Metropolis with Gaussian increments and acceptance $\min\{1, \pi(y)/\pi(x)\}$.'
+        - 'Random-scan Gibbs sampling from the exact full conditionals.'
+        - 'An independence proposal $y \sim q$, with $q$ not uniform, accepted with probability $\min\{1, \pi(y)/\pi(x)\}$.'
+        - 'Hamiltonian Monte Carlo with leapfrog steps, a momentum flip, and acceptance $\min\{1, e^{-\Delta H}\}$.'
+      correct: [A, B, D]
+      hint: "Check whether each acceptance rule includes the ratio of proposal densities when the proposal is not symmetric."
+      answer: "A, B, and D."
+      solution: |
+        **A** is the Metropolis algorithm with a symmetric proposal, so the
+        proposal ratio is 1 and the rule is correct.
+
+        **B** is a mixture of Gibbs updates, each of which is
+        Metropolis-Hastings with acceptance 1, so each leaves $\pi$
+        invariant and so does the mixture.
+
+        **C** is wrong. The independence proposal is not symmetric, and
+        the correct ratio is $\pi(y)q(x)/(\pi(x)q(y))$. Without the $q$
+        terms, the chain's stationary distribution is proportional to
+        $\pi q$, not $\pi$.
+
+        **D** is the HMC construction: the leapfrog map with a flip is a
+        volume-preserving involution, so $\min\{1, e^{-\Delta H}\}$ is the
+        correct Metropolis-Hastings ratio for the joint density of position
+        and momentum.

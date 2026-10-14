@@ -1,0 +1,893 @@
+undergrad:
+  classwork:
+    - title: "Full one-way ANOVA table for three machines"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [one-way-anova, sum-of-squares, f-test]
+      problem: |
+        Three filling machines are timed on four runs each (seconds per
+        batch).
+
+        | Machine | Times |
+        |---|---|
+        | M1 | 12, 15, 14, 11 |
+        | M2 | 18, 16, 17, 19 |
+        | M3 | 14, 13, 16, 17 |
+
+        Assuming the one-way normal model with a common variance, build the
+        full ANOVA table and test $H_0: \mu_1 = \mu_2 = \mu_3$ at
+        $\alpha = 0.05$. Use $F_{2,9,0.05} = 4.26$.
+      answer: "$\\text{SSTr} = 40.67$, $\\text{SSE} = 25$, $F = 7.32 > 4.26$, so reject $H_0$ (p about 0.013)."
+      solution: |
+        **Group means.** $\bar y_{1\cdot} = 52/4 = 13$,
+        $\bar y_{2\cdot} = 70/4 = 17.5$, $\bar y_{3\cdot} = 60/4 = 15$. The
+        grand mean is $\bar y_{\cdot\cdot} = 182/12 = 15.167$.
+
+        **Treatment sum of squares.**
+
+        $$\text{SSTr} = 4\left[(13 - 15.167)^2 + (17.5 - 15.167)^2 + (15 - 15.167)^2\right] = 4(4.694 + 5.444 + 0.028) = 40.67$$
+
+        **Error sum of squares.** Deviations from each group's own mean:
+        M1 gives $(-1, 2, 1, -2)$, sum of squares 10. M2 gives
+        $(0.5, -1.5, -0.5, 1.5)$, sum of squares 5. M3 gives
+        $(-1, -2, 1, 2)$, sum of squares 10. So $\text{SSE} = 25$.
+
+        **Table.**
+
+        | Source | df | SS | MS | F |
+        |---|---|---|---|---|
+        | Machine | 2 | 40.67 | 20.33 | 7.32 |
+        | Error | 9 | 25.00 | 2.78 | |
+        | Total | 11 | 65.67 | | |
+
+        As a check, $\text{SST} = \sum y_{ij}^2 - 12\bar y_{\cdot\cdot}^2 = 2826 - 12(15.167)^2 = 65.67$.
+
+        **Decision.** $F = 20.33/2.78 = 7.32 > 4.26$, so reject $H_0$ at
+        the 5% level; the p-value is about 0.013. The machines do not all
+        have the same mean time. The test does not say which machines
+        differ; that needs a multiple-comparison procedure.
+    - title: "Expected mean square for treatments"
+      type: proof
+      difficulty: 2
+      style: gate
+      topics: [expected-mean-squares, one-way-anova]
+      problem: |
+        In the one-way model $Y_{ij} = \mu_i + \varepsilon_{ij}$,
+        $i = 1, \dots, k$, $j = 1, \dots, n_i$, with independent errors of
+        mean 0 and variance $\sigma^2$, let $N = \sum_i n_i$ and
+        $\bar\mu = \sum_i n_i\mu_i/N$. Show that
+
+        $$\mathbb{E}[\text{SSTr}] = (k-1)\sigma^2 + \sum_i n_i(\mu_i - \bar\mu)^2$$
+
+        and explain what this says about the F ratio under $H_0$ and under
+        the alternative.
+      answer: "Expand $\\text{SSTr} = \\sum_i n_i\\bar Y_{i\\cdot}^2 - N\\bar Y_{\\cdot\\cdot}^2$ and use $\\mathbb{E}[W^2] = \\operatorname{Var}(W) + (\\mathbb{E}W)^2$ on each mean."
+      solution: |
+        **Rewrite SSTr.** Since $\sum_i n_i\bar Y_{i\cdot} = N\bar Y_{\cdot\cdot}$,
+
+        $$\text{SSTr} = \sum_i n_i(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})^2 = \sum_i n_i\bar Y_{i\cdot}^2 - N\bar Y_{\cdot\cdot}^2$$
+
+        **Moments of the means.** $\bar Y_{i\cdot}$ has mean $\mu_i$ and
+        variance $\sigma^2/n_i$, so
+        $\mathbb{E}[\bar Y_{i\cdot}^2] = \sigma^2/n_i + \mu_i^2$. The grand
+        mean $\bar Y_{\cdot\cdot}$ averages $N$ independent observations,
+        so it has mean $\bar\mu$ and variance $\sigma^2/N$, and
+        $\mathbb{E}[\bar Y_{\cdot\cdot}^2] = \sigma^2/N + \bar\mu^2$.
+
+        **Combine.**
+
+        $$\mathbb{E}[\text{SSTr}] = \sum_i n_i\left(\frac{\sigma^2}{n_i} + \mu_i^2\right) - N\left(\frac{\sigma^2}{N} + \bar\mu^2\right) = (k-1)\sigma^2 + \sum_i n_i\mu_i^2 - N\bar\mu^2$$
+
+        and $\sum_i n_i\mu_i^2 - N\bar\mu^2 = \sum_i n_i(\mu_i - \bar\mu)^2$
+        by the same identity used for SSTr.
+
+        **Meaning.** Dividing by $k-1$,
+        $\mathbb{E}[\text{MSTr}] = \sigma^2 + \sum_i n_i(\mu_i - \bar\mu)^2/(k-1)$,
+        while $\mathbb{E}[\text{MSE}] = \sigma^2$. Under $H_0$ every
+        $\mu_i = \bar\mu$, both mean squares estimate $\sigma^2$, and F
+        hovers near 1. Under the alternative the numerator carries an extra
+        non-negative term, so F tends to be large. No normality was used:
+        the expectations hold for any error distribution with finite
+        variance.
+    - title: "Tukey's HSD after a significant F"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [tukey-hsd, multiple-comparisons]
+      problem: |
+        Four training schemes are tried on six workers each. The scheme
+        means of a productivity score are 52, 58, 61, and 55, and the ANOVA
+        gives $\text{MSE} = 16$ on 20 degrees of freedom. The studentized
+        range quantile is $q_{4,20,0.05} = 3.958$.
+
+        Find Tukey's honestly significant difference and say which pairs of
+        schemes differ at family-wise level 0.05.
+      answer: "$\\text{HSD} = 3.958\\sqrt{16/6} = 6.46$; only scheme 3 against scheme 1 (gap 9) differs."
+      solution: |
+        **The margin.** With equal group sizes $n = 6$, Tukey's interval
+        for $\mu_i - \mu_j$ is $\bar y_{i\cdot} - \bar y_{j\cdot} \pm q\sqrt{\text{MSE}/n}$, so
+
+        $$\text{HSD} = 3.958\sqrt{16/6} = 3.958 \times 1.633 = 6.46$$
+
+        **The six gaps.** Ordering the means as 52, 55, 58, 61 (schemes 1,
+        4, 2, 3):
+
+        | Pair | Gap | Exceeds 6.46? |
+        |---|---|---|
+        | 3 vs 1 | 9 | Yes |
+        | 2 vs 1 | 6 | No |
+        | 3 vs 4 | 6 | No |
+        | 4 vs 1 | 3 | No |
+        | 2 vs 4 | 3 | No |
+        | 3 vs 2 | 3 | No |
+
+        **Conclusion.** Only schemes 3 and 1 differ at family-wise level
+        0.05. Two gaps of 6 fall short of it. An unadjusted $t$ comparison,
+        with margin $2.086\sqrt{2 \times 16/6} = 4.82$, would have declared
+        three pairs different, and the extra two are what the family-wise
+        protection costs.
+  homework:
+    - title: "From a two-sample t to the F statistic"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [f-equals-t-squared, pooled-t]
+      problem: |
+        Two diets are compared on eight rats each. The pooled two-sample
+        $t$ statistic is $t = 2.5$. A one-way ANOVA is run on the same 16
+        observations. Enter the ANOVA F statistic to two decimal places.
+      numeric:
+        value: 6.25
+        tolerance: 0.005
+      hint: "With two groups the ANOVA F equals the square of the pooled t."
+      answer: "$F = t^2 = 6.25$ on $(1, 14)$ degrees of freedom."
+      solution: |
+        With $k = 2$ groups, $\text{SSTr} = n_1n_2(\bar y_1 - \bar y_2)^2/N$
+        and $\text{MSE} = S_p^2$, so
+
+        $$F = \frac{(\bar y_1 - \bar y_2)^2}{S_p^2(1/n_1 + 1/n_2)} = t^2 = 2.5^2 = 6.25$$
+
+        The degrees of freedom are $k - 1 = 1$ and $N - k = 14$. The tests
+        agree: $F_{1,14,0.05} = 4.60 = 2.145^2 = t_{14,0.025}^2$, and both
+        reject at 5%. A common slip is to compare $F$ with
+        $t_{14,0.025} = 2.145$ instead of its square.
+    - title: "Confidence interval for a planned contrast"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [contrasts, confidence-interval]
+      problem: |
+        Three feeds are given to 6, 8, and 6 calves, with mean weight gains
+        40, 46, and 49 kg. The ANOVA gives $\text{MSE} = 12$ on 17 degrees
+        of freedom. Feed 3 is a new formula, and the planned question is
+        whether it beats the average of the two old feeds.
+
+        Build a 95% confidence interval for
+        $L = \mu_3 - (\mu_1 + \mu_2)/2$. Use $t_{17,0.025} = 2.110$.
+      hint: "Find $\\hat L$ and its variance $\\text{MSE}\\sum_i c_i^2/n_i$ with $c = (-1/2, -1/2, 1)$."
+      answer: "$\\hat L = 6$, standard error 1.696, interval $(2.42, 9.58)$ kg."
+      solution: |
+        **Coefficients.** $c = (-\tfrac12, -\tfrac12, 1)$, which sum to
+        zero, so $L$ is a contrast.
+
+        **Estimate.** $\hat L = 49 - (40 + 46)/2 = 49 - 43 = 6$.
+
+        **Standard error.**
+
+        $$\sum_i \frac{c_i^2}{n_i} = \frac{0.25}{6} + \frac{0.25}{8} + \frac{1}{6} = 0.04167 + 0.03125 + 0.16667 = 0.23958$$
+
+        so the standard error is $\sqrt{12 \times 0.23958} = \sqrt{2.875} = 1.696$.
+
+        **Interval.** $6 \pm 2.110 \times 1.696 = 6 \pm 3.58$, giving
+        $(2.42, 9.58)$ kg. The interval excludes zero, so the new feed
+        gains more than the old feeds' average. Because the contrast was
+        planned before the data, the ordinary $t$ multiplier is right; a
+        contrast chosen after looking would need Scheffé's.
+    - title: "Completing a two-way ANOVA table"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [two-way-anova, interaction, anova-table]
+      problem: |
+        A two-way experiment crosses factor A (3 levels) with factor B
+        (2 levels), with 4 replicates per cell. Part of the table is shown.
+
+        | Source | df | SS | MS | F |
+        |---|---|---|---|---|
+        | A | | 60 | | |
+        | B | | | 45 | |
+        | AB | | | | 2.5 |
+        | Error | | 72 | | |
+        | Total | | | | |
+
+        Fill in the table and say which effects are significant at 5%. Use
+        $F_{2,18,0.05} = 3.55$ and $F_{1,18,0.05} = 4.41$.
+      hint: "Start with the degrees of freedom; MSE then follows from the error row."
+      answer: "MSE = 4; $F_A = 7.5$ and $F_B = 11.25$ are significant, $F_{AB} = 2.5$ is not; SST = 197 on 23 df."
+      solution: |
+        **Degrees of freedom.** $a = 3$, $b = 2$, $n = 4$, $N = 24$. So A
+        has 2, B has 1, AB has $(3-1)(2-1) = 2$, error has $ab(n-1) = 18$,
+        and the total has 23. They add: $2 + 1 + 2 + 18 = 23$.
+
+        **Mean squares.** $\text{MSE} = 72/18 = 4$. $\text{MS}_A = 60/2 = 30$.
+        $\text{SS}_B = 45 \times 1 = 45$. From $F_{AB} = 2.5$,
+        $\text{MS}_{AB} = 2.5 \times 4 = 10$ and $\text{SS}_{AB} = 20$.
+
+        | Source | df | SS | MS | F |
+        |---|---|---|---|---|
+        | A | 2 | 60 | 30 | 7.50 |
+        | B | 1 | 45 | 45 | 11.25 |
+        | AB | 2 | 20 | 10 | 2.50 |
+        | Error | 18 | 72 | 4 | |
+        | Total | 23 | 197 | | |
+
+        **Decisions.** $7.50 > 3.55$ and $11.25 > 4.41$, so both main
+        effects are significant (p about 0.004 each). $2.50 < 3.55$, so
+        there is no evidence of interaction (p about 0.11). With no
+        interaction, the main effects describe each factor's effect at
+        every level of the other, and you can report them directly.
+    - title: "Kruskal–Wallis test on three small groups"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [kruskal-wallis, ranks]
+      problem: |
+        Reaction times (seconds) under three lighting conditions are
+        recorded.
+
+        | Condition | Times |
+        |---|---|
+        | Dim | 3.1, 4.5, 2.8, 3.9 |
+        | Bright | 5.2, 6.1, 4.8, 5.6 |
+        | Flicker | 4.0, 3.5, 4.2, 5.0 |
+
+        Compute the Kruskal–Wallis statistic $H$ and test at 5% against
+        $\chi^2_{2,0.05} = 5.99$.
+      hint: "Rank all twelve values together, from 1 for the smallest, then add the ranks within each condition."
+      answer: "Rank sums 14, 41, 23; $H = 7.27 > 5.99$, so reject equal distributions."
+      solution: |
+        **Ranks.** The twelve sorted values are 2.8, 3.1, 3.5, 3.9, 4.0,
+        4.2, 4.5, 4.8, 5.0, 5.2, 5.6, 6.1, with ranks 1 to 12 and no ties.
+        Dim gets ranks 2, 7, 1, 4, sum 14. Bright gets 10, 12, 8, 11, sum
+        41. Flicker gets 5, 3, 6, 9, sum 23. Check: $14 + 41 + 23 = 78 = 12 \times 13/2$.
+
+        **Statistic.** With $N = 12$ and $n_i = 4$,
+
+        $$H = \frac{12}{12 \times 13}\cdot\frac{14^2 + 41^2 + 23^2}{4} - 3 \times 13 = \frac{12}{156} \times \frac{2486}{4} - 39 = 47.81 - 39 = 7.27$$
+
+        **Decision.** $7.27 > 5.99$, so reject the hypothesis that the three
+        conditions have the same distribution (p about 0.026). Bright light
+        gives the slowest reactions. The test needs no normality, only
+        that the observations are independent and continuous; with $n_i = 4$
+        the chi-square approximation is rough, and exact tables would be
+        better in a report.
+    - title: "SSTr depends on the data only through the group means"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [independence, chi-square, one-way-anova]
+      problem: |
+        In the normal one-way model
+        $Y_{ij} \sim N(\mu_i, \sigma^2)$, all independent, show that SSTr
+        and SSE are independent. Then use
+        $\text{SST}/\sigma^2 \sim \chi^2_{N-1}$ under $H_0$ to show that
+        $\text{SSTr}/\sigma^2 \sim \chi^2_{k-1}$ under $H_0$.
+      hint: "Within one normal sample, the mean is independent of the vector of deviations from it."
+      answer: "SSTr is a function of the group means and SSE of the within-group deviations, which are independent; the moment generating functions then factor."
+      solution: |
+        **Independence.** For one normal sample, $\bar Y_{i\cdot}$ is
+        independent of the deviation vector
+        $(Y_{i1} - \bar Y_{i\cdot}, \dots, Y_{in_i} - \bar Y_{i\cdot})$,
+        the result behind the independence of $\bar X$ and $S^2$. Different
+        groups are independent of each other. So the collection of all
+        group means is independent of the collection of all within-group
+        deviations. SSTr is a function of the group means alone, since
+        $\bar Y_{\cdot\cdot} = \sum_i n_i\bar Y_{i\cdot}/N$, and SSE is a
+        function of the deviations alone. Hence SSTr and SSE are
+        independent.
+
+        **Distribution.** Each group gives
+        $\sum_j (Y_{ij} - \bar Y_{i\cdot})^2/\sigma^2 \sim \chi^2_{n_i - 1}$,
+        independently, so $\text{SSE}/\sigma^2 \sim \chi^2_{N-k}$. Under
+        $H_0$ all $N$ observations are a single normal sample, so
+        $\text{SST}/\sigma^2 \sim \chi^2_{N-1}$. Write $M_W(t)$ for a moment
+        generating function. Because $\text{SST} = \text{SSTr} + \text{SSE}$
+        with independent terms, for $t < 1/2$,
+
+        $$(1 - 2t)^{-(N-1)/2} = M_{\text{SSTr}/\sigma^2}(t)\,(1 - 2t)^{-(N-k)/2}$$
+
+        so $M_{\text{SSTr}/\sigma^2}(t) = (1 - 2t)^{-(k-1)/2}$, the moment
+        generating function of $\chi^2_{k-1}$. Uniqueness of moment
+        generating functions finishes the proof, and the F ratio's
+        distribution follows from the definition of $F_{k-1,N-k}$.
+  practice:
+    - title: "Degrees of freedom for error in a one-way layout"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [degrees-of-freedom, one-way-anova]
+      problem: |
+        Five treatments are compared with six observations each in a
+        one-way ANOVA. How many degrees of freedom does the error sum of
+        squares have?
+      choices:
+        - "4"
+        - "25"
+        - "29"
+        - "30"
+      correct: [B]
+      hint: "Each group spends one degree of freedom on its own mean."
+      answer: "B. $N - k = 30 - 5 = 25$."
+      solution: |
+        Each of the $k = 5$ groups contributes $n_i - 1 = 5$ degrees of
+        freedom to SSE, so the error has $5 \times 5 = 25 = N - k$. The
+        treatment row has $k - 1 = 4$, the total has $N - 1 = 29$, and
+        $4 + 25 = 29$.
+
+        The other choices confuse the rows: 4 is the treatment degrees of
+        freedom, 29 is the total, and 30 is the sample size, which forgets
+        that estimating the five group means costs five degrees of freedom.
+    - title: "F ratio from sums of squares"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [f-test, anova-table]
+      problem: |
+        A one-way ANOVA with $k = 4$ groups and $N = 24$ observations has
+        $\text{SSTr} = 84$ and $\text{SSE} = 120$. Enter the F statistic
+        to three decimal places.
+      numeric:
+        value: 4.667
+        tolerance: 0.0005
+      hint: "Divide each sum of squares by its own degrees of freedom first."
+      answer: "$F = 28/6 = 4.667$ on $(3, 20)$ degrees of freedom."
+      solution: |
+        $\text{MSTr} = 84/(4 - 1) = 28$ and $\text{MSE} = 120/(24 - 4) = 6$,
+        so $F = 28/6 = 4.667$. The ratio of the raw sums of squares,
+        $84/120 = 0.7$, is a common wrong entry: it ignores that the two
+        sums have very different degrees of freedom.
+    - title: "What the treatment mean square estimates under the null"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [expected-mean-squares]
+      problem: |
+        In the one-way model with $k$ groups and error variance $\sigma^2$,
+        what is $\mathbb{E}[\text{MSTr}]$ when $H_0: \mu_1 = \dots = \mu_k$
+        is true?
+      choices:
+        - '$(k-1)\sigma^2$'
+        - '$\sigma^2/k$'
+        - '$0$'
+        - '$\sigma^2$'
+      correct: [D]
+      hint: "Recall the general formula and set every group mean equal."
+      answer: "D. $\\mathbb{E}[\\text{MSTr}] = \\sigma^2$ under $H_0$."
+      solution: |
+        In general
+        $\mathbb{E}[\text{MSTr}] = \sigma^2 + \sum_i n_i(\mu_i - \bar\mu)^2/(k-1)$.
+        Under $H_0$ every $\mu_i = \bar\mu$, so the second term vanishes and
+        $\mathbb{E}[\text{MSTr}] = \sigma^2$. That is why F is near 1 under
+        the null.
+
+        $(k-1)\sigma^2$ is the expectation of SSTr, not of the mean square.
+        Zero would hold only if the sample means were all equal, and they
+        vary by chance even when the population means agree.
+    - title: "True statements about the one-way F test"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [f-test, sum-of-squares, one-way-anova]
+      problem: |
+        Which of the following statements about the one-way ANOVA are
+        true?
+      choices:
+        - "The identity SST = SSTr + SSE holds for every data set, whatever the distribution."
+        - "Under the null hypothesis, MSTr and MSE are both unbiased for the error variance."
+        - "A significant F test shows that every pair of group means differs."
+        - "The F test can be used only when all the group sizes are equal."
+      correct: [A, B]
+      hint: "Separate algebraic identities from distributional claims."
+      answer: "A and B."
+      solution: |
+        **A is true.** The partition is algebra: the cross term vanishes
+        because deviations from each group mean sum to zero. No model is
+        involved.
+
+        **B is true.** $\mathbb{E}[\text{MSE}] = \sigma^2$ always, and
+        $\mathbb{E}[\text{MSTr}] = \sigma^2$ when all means are equal.
+
+        **C is false.** The alternative is that at least one mean differs.
+        A large F can come from one group standing apart from the rest.
+
+        **D is false.** The sums of squares and degrees of freedom are
+        defined for any $n_i$. Unequal sizes make the test more sensitive
+        to unequal variances, but they do not make it invalid.
+    - title: "Recovering a sum of squares from a partial table"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [anova-table, f-test]
+      problem: |
+        A one-way ANOVA compares $k = 3$ groups with $N = 18$ observations
+        in total. The table reports $F = 5.0$ and $\text{MSE} = 8$. Enter
+        the treatment sum of squares SSTr.
+      numeric:
+        value: 80
+        tolerance: 0.01
+      hint: "F times MSE gives MSTr."
+      answer: "$\\text{SSTr} = 2 \\times 40 = 80$."
+      solution: |
+        $\text{MSTr} = F \times \text{MSE} = 5 \times 8 = 40$. The treatment
+        row has $k - 1 = 2$ degrees of freedom, so
+        $\text{SSTr} = 2 \times 40 = 80$. For completeness,
+        $\text{SSE} = 15 \times 8 = 120$ and $\text{SST} = 200$. Entering 40
+        stops one step short: that is the mean square, not the sum of
+        squares.
+    - title: "One-way ANOVA with unequal group sizes"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [one-way-anova, unequal-sizes, anova-table]
+      problem: |
+        Three teaching assistants grade quizzes, and the scores they give
+        are as follows.
+
+        | Assistant | Scores |
+        |---|---|
+        | P | 5, 7, 6 |
+        | Q | 9, 8, 10, 9 |
+        | R | 6, 5, 7 |
+
+        Build the ANOVA table and test at 5% whether the assistants' mean
+        scores differ. Use $F_{2,7,0.05} = 4.74$.
+      hint: "Weight each squared gap between a group mean and the grand mean by that group's size."
+      answer: "$\\text{SSTr} = 21.6$, $\\text{SSE} = 6$, $F = 12.6 > 4.74$; reject equal means."
+      solution: |
+        **Means.** $\bar y_P = 6$, $\bar y_Q = 9$, $\bar y_R = 6$, and the
+        grand mean is $72/10 = 7.2$.
+
+        **SSTr.** $3(6 - 7.2)^2 + 4(9 - 7.2)^2 + 3(6 - 7.2)^2 = 4.32 + 12.96 + 4.32 = 21.6$.
+
+        **SSE.** P contributes $1 + 1 + 0 = 2$, Q contributes
+        $0 + 1 + 1 + 0 = 2$, and R contributes $0 + 1 + 1 = 2$, so
+        $\text{SSE} = 6$.
+
+        | Source | df | SS | MS | F |
+        |---|---|---|---|---|
+        | Assistant | 2 | 21.6 | 10.80 | 12.6 |
+        | Error | 7 | 6.0 | 0.857 | |
+        | Total | 9 | 27.6 | | |
+
+        **Decision.** $12.6 > 4.74$ (p about 0.005), so the assistants do
+        not all grade alike on average; Q looks generous. The weights
+        $n_i$ in SSTr matter: using an unweighted average of the three
+        means as the centre gives the wrong partition when sizes differ.
+    - title: "Tukey margin from a given studentized range quantile"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [tukey-hsd, multiple-comparisons]
+      problem: |
+        A one-way ANOVA has $k = 3$ groups of $n = 5$, with
+        $\text{MSE} = 10$ on 12 degrees of freedom. Given
+        $q_{3,12,0.05} = 3.773$, enter Tukey's honestly significant
+        difference for pairwise comparisons, to three decimal places.
+      numeric:
+        value: 5.336
+        tolerance: 0.002
+      hint: "For equal sizes the margin is $q\\sqrt{\\text{MSE}/n}$."
+      answer: "$\\text{HSD} = 3.773\\sqrt{10/5} = 5.336$."
+      solution: |
+        $\text{HSD} = q_{3,12,0.05}\sqrt{\text{MSE}/n} = 3.773\sqrt{2} = 3.773 \times 1.4142 = 5.336$.
+        Two group means more than 5.336 apart differ at family-wise level
+        0.05. A frequent slip is to use $\sqrt{2\,\text{MSE}/n}$ with $q$,
+        which double-counts the $\sqrt 2$: the studentized range already
+        measures a gap between two means, so the factor is built in.
+    - title: "Choosing a procedure for contrasts picked after the fact"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [scheffe, multiple-comparisons]
+      problem: |
+        After a significant one-way ANOVA on five groups, an analyst looks
+        at the means and decides to report intervals for several contrasts
+        that caught her eye, such as $(\mu_1 + \mu_2)/2 - \mu_5$. She
+        wants the family-wise error rate held at 0.05 no matter which
+        contrasts she ends up reporting. Which procedure fits?
+      choices:
+        - "Unadjusted t intervals, one per contrast"
+        - "Tukey's honestly significant difference"
+        - "Scheffé's method"
+        - "Bonferroni over the contrasts she reports"
+      correct: [C]
+      hint: "Which method protects every possible contrast at once?"
+      answer: "C. Scheffé covers all contrasts simultaneously, including data-chosen ones."
+      solution: |
+        Scheffé's intervals, with multiplier $\sqrt{(k-1)F_{k-1,N-k,\alpha}}$,
+        hold simultaneously for every contrast, so choosing contrasts after
+        looking at the data cannot break the guarantee. That is the
+        situation described.
+
+        Unadjusted intervals give no family-wise protection. Tukey covers
+        pairwise differences only, and this contrast is not one. Bonferroni
+        needs the number of comparisons fixed in advance; counting only
+        the contrasts she reports, after choosing them from the data,
+        understates the real number she looked at.
+    - title: "Interval for a contrast with unequal group sizes"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [contrasts, confidence-interval, unequal-sizes]
+      problem: |
+        Groups 1, 2, and 3 have sizes 4, 5, and 6 and means 10, 14, and 15.
+        The ANOVA gives $\text{MSE} = 9$ on 12 degrees of freedom. Find a
+        planned 95% interval for $L = \mu_1 - (\mu_2 + \mu_3)/2$, using
+        $t_{12,0.025} = 2.179$.
+      hint: "Here $c = (1, -1/2, -1/2)$; the smallest group carries the largest weight."
+      answer: "$\\hat L = -4.5$, standard error 1.754, interval $(-8.32, -0.68)$."
+      solution: |
+        $\hat L = 10 - (14 + 15)/2 = -4.5$.
+
+        $$\sum_i \frac{c_i^2}{n_i} = \frac14 + \frac{0.25}{5} + \frac{0.25}{6} = 0.25 + 0.05 + 0.04167 = 0.34167$$
+
+        The standard error is $\sqrt{9 \times 0.34167} = \sqrt{3.075} = 1.754$.
+        The interval is $-4.5 \pm 2.179 \times 1.754 = -4.5 \pm 3.82$, or
+        $(-8.32, -0.68)$. It excludes zero, so group 1 sits below the
+        average of the other two. Most of the variance comes from group 1,
+        whose coefficient is 1 and whose size is smallest.
+    - title: "Scheffé and t coincide for two groups"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [scheffe, f-equals-t-squared]
+      problem: |
+        Show that when $k = 2$, Scheffé's multiplier
+        $\sqrt{(k-1)F_{k-1,N-k,\alpha}}$ equals the ordinary
+        $t_{N-k,\alpha/2}$, and explain why this had to happen.
+      hint: "If $T \\sim t_\\nu$, what is the distribution of $T^2$?"
+      answer: "$T^2 \\sim F_{1,\\nu}$, so $F_{1,\\nu,\\alpha} = t_{\\nu,\\alpha/2}^2$ and the multiplier is $t_{\\nu,\\alpha/2}$."
+      solution: |
+        **The quantile identity.** Let $T \sim t_\nu$ with $\nu = N - 2$.
+        Then $T = Z/\sqrt{V/\nu}$ with $Z$ standard normal and
+        $V \sim \chi^2_\nu$ independent, so
+        $T^2 = (Z^2/1)/(V/\nu) \sim F_{1,\nu}$. By symmetry of $T$,
+
+        $$P(T^2 > t_{\nu,\alpha/2}^2) = P(|T| > t_{\nu,\alpha/2}) = \alpha$$
+
+        so $F_{1,\nu,\alpha} = t_{\nu,\alpha/2}^2$. With $k - 1 = 1$,
+        Scheffé's multiplier is $\sqrt{F_{1,\nu,\alpha}} = t_{\nu,\alpha/2}$.
+        For example, $\nu = 10$ gives $\sqrt{4.965} = 2.228 = t_{10,0.025}$.
+
+        **Why it had to happen.** With two groups, every contrast is a
+        multiple of $\mu_1 - \mu_2$, and the interval for $c(\mu_1 - \mu_2)$
+        is the interval for $\mu_1 - \mu_2$ scaled by $c$. So "all contrasts
+        at once" is a single comparison, and a single comparison needs no
+        adjustment.
+    - title: "Interaction sum of squares from cell means"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [two-way-anova, interaction]
+      problem: |
+        A balanced $2 \times 2$ experiment has $n = 4$ replicates per cell
+        and cell means
+
+        | | B1 | B2 |
+        |---|---|---|
+        | A1 | 10 | 14 |
+        | A2 | 12 | 22 |
+
+        Enter the interaction sum of squares $\text{SS}_{AB}$.
+      numeric:
+        value: 36
+        tolerance: 0.01
+      hint: "Compute $\\bar y_{ij\\cdot} - \\bar y_{i\\cdot\\cdot} - \\bar y_{\\cdot j\\cdot} + \\bar y_{\\cdot\\cdot\\cdot}$ for one cell; in a $2 \\times 2$ table the others are equal in size."
+      answer: "Each interaction residual is $\\pm 1.5$, so $\\text{SS}_{AB} = 4 \\times 4 \\times 2.25 = 36$."
+      solution: |
+        Row means are 12 and 17, column means 11 and 18, and the grand mean
+        is 14.5. For cell (A1, B1): $10 - 12 - 11 + 14.5 = 1.5$. In a
+        $2 \times 2$ table the residuals sum to zero along every row and
+        column, so the four are $1.5, -1.5, -1.5, 1.5$. Then
+
+        $$\text{SS}_{AB} = n\sum_{i,j}(\text{residual})^2 = 4 \times 4 \times 2.25 = 36$$
+
+        An equivalent check: the B effect is 4 at A1 and 10 at A2, a
+        difference of 6, and for a $2 \times 2$ design
+        $\text{SS}_{AB} = n \times 6^2/4 = 36$. Forgetting the factor $n$
+        gives 9.
+    - title: "Reading an interaction plot with crossing lines"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [interaction, interaction-plot, main-effects]
+      problem: |
+        A school compares two teaching methods in small and large classes.
+        The mean test scores, from a balanced design, are as follows.
+
+        | Method | Small class | Large class |
+        |---|---|---|
+        | A | 70 | 64 |
+        | B | 66 | 68 |
+
+        Describe the interaction plot with class size on the horizontal
+        axis. What is the main effect of method, and is it a useful
+        summary?
+      hint: "Compute the method difference separately in small and large classes."
+      answer: "The lines cross: A beats B by 4 in small classes and loses by 4 in large ones. The main effect of method is 0, which describes neither condition."
+      solution: |
+        **The plot.** Method A's line falls from 70 to 64; method B's line
+        rises from 66 to 68. The lines cross between the two class sizes.
+
+        **Simple effects.** In small classes $A - B = 70 - 66 = 4$. In large
+        classes $A - B = 64 - 68 = -4$.
+
+        **Main effect.** Averaging over class size, A's mean is 67 and B's
+        is 67, so the main effect of method is 0. A main-effects-only
+        report would say the method does not matter, while in fact it
+        matters in opposite directions depending on class size. With a
+        crossing interaction, report the simple effects, and test the
+        interaction before interpreting any main effect.
+    - title: "The additive model with one observation per cell"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [additive-model, two-way-anova, interaction]
+      problem: |
+        An $a \times b$ two-way layout has exactly one observation per
+        cell, and the additive model
+        $Y_{ij} = \mu + \alpha_i + \beta_j + \varepsilon_{ij}$ is fitted.
+        Which statements are true?
+      choices:
+        - "The error sum of squares has (a − 1)(b − 1) degrees of freedom."
+        - "The interaction can be tested with the usual F ratio against MSE."
+        - "If a real interaction exists, MSE is inflated and the main-effect tests lose power."
+        - "The error sum of squares equals the interaction sum of squares computed from the cell values."
+      correct: [A, C, D]
+      hint: "With $n = 1$, what is left to estimate $\\sigma^2$ once the main effects are fitted?"
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** $ab$ observations, minus 1 for $\mu$, $a - 1$ for
+        rows, and $b - 1$ for columns, leaves $(a-1)(b-1)$.
+
+        **B is false.** With $n = 1$ there is no pure within-cell error,
+        so the interaction and error are the same quantity and cannot be
+        separated by this F test.
+
+        **C is true.** $\mathbb{E}[\text{MSE}]$ becomes $\sigma^2$ plus the
+        interaction's contribution, so the denominator of each main-effect
+        F grows.
+
+        **D is true.** The additive fit's residual in cell $(i, j)$ is
+        $y_{ij} - \bar y_{i\cdot} - \bar y_{\cdot j} + \bar y_{\cdot\cdot}$,
+        exactly the interaction residual, so the two sums of squares agree.
+    - title: "Kruskal–Wallis statistic from rank sums"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [kruskal-wallis, ranks]
+      problem: |
+        Three groups of five observations each, with no ties, have rank
+        sums 20, 45, and 55 among all 15 observations. Enter the
+        Kruskal–Wallis statistic $H$ to two decimal places.
+      numeric:
+        value: 6.5
+        tolerance: 0.005
+      hint: "$H = \\frac{12}{N(N+1)}\\sum_i R_{i\\cdot}^2/n_i - 3(N+1)$."
+      answer: "$H = 6.50$, which exceeds $\\chi^2_{2,0.05} = 5.99$."
+      solution: |
+        Check the rank sums: $20 + 45 + 55 = 120 = 15 \times 16/2$. Then
+
+        $$H = \frac{12}{15 \times 16}\cdot\frac{400 + 2025 + 3025}{5} - 3 \times 16 = 0.05 \times 1090 - 48 = 6.50$$
+
+        Against $\chi^2_{2,0.05} = 5.99$ the test rejects identical
+        distributions at 5%. Forgetting to subtract $3(N+1) = 48$ gives
+        54.5, an impossible value for three groups of five.
+    - title: "A fan-shaped residual plot"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [residual-plot, transformation, equal-variance]
+      problem: |
+        A one-way ANOVA on bacterial colony counts from four growth media
+        gives group means 12, 40, 95, and 210 and group standard deviations
+        3, 9, 22, and 50. The plot of residuals against fitted values
+        fans out to the right. What assumption fails, why does it matter
+        for the F test, and what would you do?
+      hint: "Compare each standard deviation with its mean."
+      answer: "Equal variances fail, with the standard deviation roughly proportional to the mean; a log transform stabilises it before running ANOVA."
+      solution: |
+        **Diagnosis.** The ratio of standard deviation to mean is
+        $3/12 = 0.25$, $9/40 = 0.225$, $22/95 = 0.23$, and $50/210 = 0.24$,
+        roughly constant. Spread grows in proportion to the mean, which the
+        fan shape shows.
+
+        **Why it matters.** MSE pools all four variances into one number,
+        too large for the low-count groups and too small for the high-count
+        group. Comparisons involving the small groups lose power, and
+        intervals for the large group are too short. With unequal group
+        sizes the F test's size also drifts from $\alpha$.
+
+        **Fix.** When the standard deviation is proportional to the mean,
+        $\log y$ has roughly constant variance, because
+        $\operatorname{Var}(\log Y) \approx \operatorname{Var}(Y)/\mu^2$.
+        Analyse $\log y$, recheck the residual plot, and report effects as
+        ratios. If the spread grew like the square root of the mean, as for
+        Poisson counts, $\sqrt y$ would be the right choice instead.
+    - title: "What Levene's test is built from"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [levene-test, equal-variance]
+      problem: |
+        In the median-centred form of Levene's test for equal variances
+        across $k$ groups, which statistic is computed?
+      choices:
+        - "A one-way ANOVA F statistic on the absolute deviations of each observation from its group median"
+        - "A one-way ANOVA F statistic on the squared group medians"
+        - "The ratio of the largest to the smallest group variance"
+        - "A Kruskal–Wallis statistic on the raw observations"
+      correct: [A]
+      hint: "The test turns a question about spread into a question about means."
+      answer: "A. It is the ANOVA F on $|y_{ij} - \\tilde y_i|$."
+      solution: |
+        Levene's test replaces each observation by $|y_{ij} - \tilde y_i|$,
+        its distance from the group median, and runs an ordinary one-way
+        ANOVA on those distances. Groups with larger spread have larger
+        average distances, so a large F signals unequal variances. Centring
+        at the median, the Brown–Forsythe form, makes it robust to skew.
+
+        The largest-to-smallest variance ratio is Hartley's statistic, a
+        different and less robust test. Kruskal–Wallis on the raw data
+        compares locations, not spreads.
+    - title: "Every contrast's sum of squares is bounded by SSTr"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [scheffe, contrasts, cauchy-schwarz]
+      problem: |
+        For a contrast $L = \sum_i c_i\mu_i$ with $\sum_i c_i = 0$ and
+        estimate $\hat L = \sum_i c_i\bar y_{i\cdot}$, show that
+
+        $$\frac{\hat L^2}{\sum_i c_i^2/n_i} \le \text{SSTr}$$
+
+        for every choice of $c$. Explain how this inequality gives
+        Scheffé's simultaneous intervals.
+      hint: "Since $\\sum_i c_i = 0$, you may replace each $\\bar y_{i\\cdot}$ by $\\bar y_{i\\cdot} - \\bar y_{\\cdot\\cdot}$, then apply Cauchy–Schwarz."
+      answer: "Cauchy–Schwarz on $\\sum_i (c_i/\\sqrt{n_i})(\\sqrt{n_i}(\\bar y_{i\\cdot} - \\bar y_{\\cdot\\cdot}))$ gives the bound; applying it to the centred means gives Scheffé."
+      solution: |
+        **The bound.** Because $\sum_i c_i = 0$,
+        $\hat L = \sum_i c_i(\bar y_{i\cdot} - \bar y_{\cdot\cdot})$. Write
+        each term as $(c_i/\sqrt{n_i}) \cdot \sqrt{n_i}(\bar y_{i\cdot} - \bar y_{\cdot\cdot})$.
+        By Cauchy–Schwarz,
+
+        $$\hat L^2 \le \left(\sum_i \frac{c_i^2}{n_i}\right)\left(\sum_i n_i(\bar y_{i\cdot} - \bar y_{\cdot\cdot})^2\right) = \left(\sum_i \frac{c_i^2}{n_i}\right)\text{SSTr}$$
+
+        and dividing gives the claim. Equality holds when
+        $c_i \propto n_i(\bar y_{i\cdot} - \bar y_{\cdot\cdot})$.
+
+        **Scheffé.** Apply the same argument to $\bar y_{i\cdot} - \mu_i$
+        instead of $\bar y_{i\cdot}$. Writing $\text{SSTr}^*$ for the
+        treatment sum of squares of these centred means,
+        $(\hat L - L)^2/(\sum_i c_i^2/n_i) \le \text{SSTr}^*$ for every
+        contrast at once. $\text{SSTr}^*/\sigma^2 \sim \chi^2_{k-1}$
+        whatever the true means, independent of SSE, so
+        $\text{SSTr}^*/((k-1)\text{MSE}) \sim F_{k-1,N-k}$. Hence, with
+        probability $1 - \alpha$, every contrast satisfies
+
+        $$|\hat L - L| \le \sqrt{(k-1)F_{k-1,N-k,\alpha}}\sqrt{\text{MSE}\textstyle\sum_i c_i^2/n_i}$$
+
+        which is Scheffé's family of intervals. One event controls all
+        contrasts, which is why choosing them after seeing the data is
+        safe.
+    - title: "Two-way ANOVA where the interaction hides the main effect"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [two-way-anova, interaction, f-test]
+      problem: |
+        Two fertilisers (A) are crossed with three soil types (B), with
+        two plots per cell.
+
+        | | Soil 1 | Soil 2 | Soil 3 |
+        |---|---|---|---|
+        | F1 | 10, 12 | 14, 16 | 18, 20 |
+        | F2 | 13, 15 | 15, 17 | 13, 15 |
+
+        Compute the F statistic for the interaction, to two decimal places.
+        Then compare it with $F_{2,6,0.05} = 5.14$ and comment on the
+        fertiliser main effect.
+      numeric:
+        value: 8.6667
+        tolerance: 0.005
+      hint: "Every cell has within-cell sum of squares 2, so SSE is quick; the work is in the cell, row, and column means."
+      answer: "$\\text{SS}_{AB} = 34.67$, $\\text{MSE} = 2$, $F_{AB} = 8.67 > 5.14$; the fertiliser main effect ($F = 0.17$) is near zero only because the effects reverse across soils."
+      solution: |
+        **Means.** Cell means are F1: 11, 15, 19 and F2: 14, 16, 14. Row
+        means are 15 and 14.667; column means are 12.5, 15.5, 16.5; the
+        grand mean is 14.833.
+
+        **Error.** Each cell is $m \pm 1$, so its sum of squares is 2, and
+        $\text{SSE} = 6 \times 2 = 12$ on $ab(n-1) = 6$ degrees of freedom,
+        so $\text{MSE} = 2$.
+
+        **Interaction.** Residuals
+        $\bar y_{ij\cdot} - \bar y_{i\cdot\cdot} - \bar y_{\cdot j\cdot} + \bar y_{\cdot\cdot\cdot}$
+        for F1 are $11 - 15 - 12.5 + 14.833 = -1.667$,
+        $15 - 15 - 15.5 + 14.833 = -0.667$, and
+        $19 - 15 - 16.5 + 14.833 = 2.333$; for F2 they are the negatives.
+        So $\text{SS}_{AB} = 2 \times 2(1.667^2 + 0.667^2 + 2.333^2) = 4 \times 8.667 = 34.67$
+        on 2 degrees of freedom, and $F_{AB} = 17.33/2 = 8.67$.
+
+        **Main effects.** $\text{SS}_A = 6(0.167^2 + 0.167^2) = 0.33$, so
+        $F_A = 0.17$; $\text{SS}_B = 4(2.333^2 + 0.667^2 + 1.667^2) = 34.67$,
+        so $F_B = 8.67$.
+
+        **Reading.** $8.67 > 5.14$ (p about 0.017), so the interaction is
+        real. F1 is worse than F2 by 3 on soil 1 and better by 5 on soil 3.
+        The fertiliser main effect is near zero because these effects
+        cancel on average, not because fertiliser does not matter.
+    - title: "Unequal variances with unequal group sizes"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [equal-variance, robustness, f-test]
+      problem: |
+        Two groups are compared with the pooled $t$ test, the $k = 2$ case
+        of ANOVA, at nominal level 0.05. Group 1 has $n_1 = 20$ and
+        standard deviation 1; group 2 has $n_2 = 5$ and standard deviation
+        3, and the population means are equal. Is the true rejection rate
+        above or below 0.05? Explain from the formula for MSE, and say what
+        happens when the large group has the large variance instead.
+      hint: "MSE weights each group's variance by $n_i - 1$; which variance dominates here?"
+      answer: "Above: MSE is dominated by the large, quiet group, so the test underestimates the noise in the small group's mean and rejects about 27% of the time. Reversing the variances makes it very conservative (about 0.2%)."
+      solution: |
+        **What MSE estimates.** $\text{MSE} = (19S_1^2 + 4S_2^2)/23$, which
+        has expectation $(19 \times 1 + 4 \times 9)/23 = 2.39$. The
+        variance of $\bar Y_1 - \bar Y_2$ is really
+        $1/20 + 9/5 = 1.85$, while the test uses
+        $2.39(1/20 + 1/5) = 0.60$. The denominator is about a third of
+        what it should be, so $|t|$ is inflated by a factor near
+        $\sqrt{1.85/0.60} \approx 1.76$, and the test rejects far too
+        often. A simulation of 200,000 data sets gives a true size near
+        0.27.
+
+        **The reverse case.** With $n_1 = 20$ at standard deviation 3 and
+        $n_2 = 5$ at standard deviation 1, MSE has expectation
+        $(19 \times 9 + 4)/23 = 7.61$ and the test uses
+        $7.61 \times 0.25 = 1.90$, against a true variance of
+        $9/20 + 1/5 = 0.65$. Now the test is too cautious; simulation gives
+        a size near 0.002, and power suffers.
+
+        **Lesson.** With equal sizes the two errors balance and F is fairly
+        robust. With unequal sizes, check variances, and use Welch's
+        version or a transformation when they differ.
+    - title: "The Bonferroni multiplier for three planned comparisons"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [bonferroni, multiple-comparisons]
+      problem: |
+        After a one-way ANOVA with 20 error degrees of freedom, an analyst
+        plans exactly three two-sided comparisons and wants a family-wise
+        confidence level of 95% by Bonferroni. Which multiplier replaces
+        $t_{20,0.025}$ in each interval?
+      choices:
+        - '$t_{20,0.05/3}$'
+        - '$t_{20,0.05/6}$'
+        - '$t_{60,0.025}$'
+        - '$3\,t_{20,0.025}$'
+      correct: [B]
+      hint: "Split $\\alpha$ over the three intervals, then split each share over two tails."
+      answer: "B. $t_{20,0.05/6} = 2.613$."
+      solution: |
+        Bonferroni gives each of the $m = 3$ intervals error rate
+        $0.05/3$, split over two tails, so each tail has $0.05/6$. The
+        multiplier is $t_{20,0.05/6} = 2.613$, against $t_{20,0.025} = 2.086$
+        unadjusted.
+
+        $t_{20,0.05/3}$ forgets that the interval is two-sided.
+        $t_{60,0.025}$ wrongly adds degrees of freedom across comparisons,
+        which all share the same MSE. Tripling the multiplier is far more
+        than the union bound needs.

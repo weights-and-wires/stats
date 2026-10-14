@@ -5,7 +5,7 @@ part: "Part 5 — Testing"
 question: "What breaks when you run a thousand tests?"
 summary: Family-wise error, the false discovery rate, Bonferroni and Benjamini-Hochberg, and what the replication crisis actually was.
 builds_on: "Each test controls its own error rate, and nothing so far controls the error rate of a thousand of them together."
-leads_to: "Testing one difference at a time is a poor way to describe a relationship, and a model describes the whole thing at once."
+leads_to: "Controlling a fixed batch of tests leaves two problems open: tests that keep arriving one after another, and relationships that testing one difference at a time can't describe but a model describes all at once."
 minutes:
   school: 12
   undergrad: 18

@@ -4,7 +4,7 @@ slug: 02-summarising-one-variable
 part: "Part 1 — Reading data"
 question: "Which few numbers can stand in for a thousand?"
 summary: Centre, spread, and shape — what each summary keeps, what it discards, and which ones a single odd value destroys.
-builds_on: "You have a sample standing in for a population you cannot see, and the sample is too long to read."
+builds_on: "You have a sample standing in for a population you cannot see, and even laid out in a table or a chart, the sample is too long to read."
 leads_to: "Summarising variables one at a time hides the thing most questions are about, which is how two quantities move together."
 minutes:
   school: 12

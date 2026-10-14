@@ -1,0 +1,997 @@
+postgrad:
+  classwork:
+    - title: "Exact F distribution of the one-sample Hotelling statistic"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [hotelling-t2, wishart, f-distribution]
+      problem: |
+        Let $\mathbf X_1, \dots, \mathbf X_n$ be independent $N_p(\mu, \Sigma)$ with
+        $\Sigma$ positive definite and $n > p$. Write
+        $A = \sum_i (\mathbf X_i - \bar{\mathbf X})(\mathbf X_i - \bar{\mathbf X})^\top$,
+        $S = A/(n-1)$, and
+        $T^2 = n(\bar{\mathbf X} - \mu_0)^\top S^{-1}(\bar{\mathbf X} - \mu_0)$.
+
+        You may use two facts: $A \sim W_p(n-1, \Sigma)$ independently of
+        $\bar{\mathbf X}$, and, for $W \sim W_p(m, \Sigma)$ with $m \ge p$ and any
+        fixed $\mathbf a \ne 0$,
+        $\mathbf a^\top\Sigma^{-1}\mathbf a / \mathbf a^\top W^{-1}\mathbf a \sim \chi^2_{m-p+1}$.
+
+        Prove that under $H_0 : \mu = \mu_0$,
+        $\frac{n-p}{p(n-1)}T^2 \sim F_{p, n-p}$. Say exactly where independence of
+        $\bar{\mathbf X}$ and $A$ is used.
+      answer: |
+        Conditionally on $\mathbf d = \bar{\mathbf X} - \mu_0$, the ratio
+        $\mathbf d^\top\Sigma^{-1}\mathbf d / \mathbf d^\top A^{-1}\mathbf d$ is
+        $\chi^2_{n-p}$ whatever $\mathbf d$ is, so it is independent of $\mathbf d$.
+        Then $T^2/(n-1) = n\mathbf d^\top\Sigma^{-1}\mathbf d / \chi^2_{n-p}$, a ratio of
+        independent $\chi^2_p$ and $\chi^2_{n-p}$ variables, which gives the $F_{p,n-p}$ law.
+      solution: |
+        **Rewrite the statistic.** Since $S = A/(n-1)$, $S^{-1} = (n-1)A^{-1}$, so
+
+        $$\frac{T^2}{n-1} = n\,\mathbf d^\top A^{-1}\mathbf d = \frac{n\,\mathbf d^\top\Sigma^{-1}\mathbf d}{\mathbf d^\top\Sigma^{-1}\mathbf d / \mathbf d^\top A^{-1}\mathbf d}$$
+
+        where $\mathbf d = \bar{\mathbf X} - \mu_0$, which is nonzero with probability one.
+
+        **The denominator.** Condition on $\mathbf d$. Because $A$ is independent of
+        $\bar{\mathbf X}$, the conditional law of $A$ given $\mathbf d$ is still
+        $W_p(n-1, \Sigma)$, and $\mathbf d$ is a fixed vector in that conditional
+        world. This is the one place independence is used. The second fact with
+        $m = n-1$ gives
+
+        $$R = \frac{\mathbf d^\top\Sigma^{-1}\mathbf d}{\mathbf d^\top A^{-1}\mathbf d} \,\Big|\, \mathbf d \sim \chi^2_{n-p}$$
+
+        The conditional law does not depend on $\mathbf d$, so $R$ is
+        $\chi^2_{n-p}$ unconditionally and independent of $\mathbf d$.
+
+        **The numerator.** Under $H_0$, $\mathbf d \sim N_p(0, \Sigma/n)$, so
+        $\sqrt n\,\Sigma^{-1/2}\mathbf d \sim N_p(0, I)$ and
+        $Q = n\,\mathbf d^\top\Sigma^{-1}\mathbf d \sim \chi^2_p$. $Q$ is a function of
+        $\mathbf d$, so $Q$ and $R$ are independent.
+
+        **Combine.**
+
+        $$\frac{n-p}{p(n-1)}T^2 = \frac{Q/p}{R/(n-p)} \sim F_{p, n-p}$$
+
+        For $p = 1$ this is the familiar fact that $t^2_{n-1} \sim F_{1, n-1}$. A
+        common slip is to forget that $R$'s law must not depend on $\mathbf d$.
+        That is what upgrades a conditional statement to independence.
+
+    - title: "Linear discriminant rule with unequal priors and its error rate"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [lda, bayes-rule, mahalanobis-distance]
+      problem: |
+        Class 1 is $N_2(\mu_1, \Sigma)$ and class 2 is $N_2(\mu_2, \Sigma)$, with
+
+        $$\mu_1 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \quad \mu_2 = \begin{bmatrix} 0 \\ 0 \end{bmatrix}, \quad \Sigma = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$$
+
+        and prior probabilities $\pi_1 = 0.3$ and $\pi_2 = 0.7$.
+
+        1. Starting from the two densities, show that the Bayes rule is linear in
+           $\mathbf x$, and write it out.
+        2. Classify $\mathbf x = (1.5, 1.5)^\top$. Would the answer change with
+           equal priors?
+        3. With equal priors, find the probability of misclassifying a class 1
+           observation, to three decimal places.
+      answer: |
+        The rule assigns to class 1 when $x_1 - 1 > \log(7/3) = 0.847$, since
+        $\Sigma^{-1}(\mu_1 - \mu_2) = (1, 0)^\top$. The point $(1.5, 1.5)$ scores
+        $0.5$, so it goes to class 2, and with equal priors it would go to class 1.
+        With equal priors the error rate is $\Phi(-\sqrt2/2) \approx 0.240$.
+      solution: |
+        **1. The rule.** Assign to class 1 when $\pi_1 f_1(\mathbf x) > \pi_2 f_2(\mathbf x)$.
+        Take logs. The normalising constants and $|\Sigma|$ are equal and cancel,
+        and so do the quadratic terms $\mathbf x^\top\Sigma^{-1}\mathbf x$. What is
+        left is
+
+        $$(\mu_1 - \mu_2)^\top\Sigma^{-1}\mathbf x - \tfrac12(\mu_1^\top\Sigma^{-1}\mu_1 - \mu_2^\top\Sigma^{-1}\mu_2) > \log\frac{\pi_2}{\pi_1}$$
+
+        which is $\mathbf a^\top(\mathbf x - (\mu_1 + \mu_2)/2) > \log(\pi_2/\pi_1)$ with
+        $\mathbf a = \Sigma^{-1}(\mu_1 - \mu_2)$. It is linear in $\mathbf x$.
+
+        **The numbers.** $|\Sigma| = 3$, so
+        $\Sigma^{-1} = \tfrac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$ and
+        $\mathbf a = \tfrac13(4 - 1, -2 + 2)^\top = (1, 0)^\top$. The midpoint is
+        $(1, 0.5)$, so the score is $x_1 - 1$.
+
+        The second coordinate drops out. The reason is that
+        $\mu_1 - \mu_2 = (2, 1)^\top = \Sigma(1, 0)^\top$: the shift in $x_2$ is
+        exactly what the correlation predicts from the shift in $x_1$, so once you
+        know $x_1$, the value of $x_2$ carries no further information about the class.
+
+        **2. Classify.** The score is $1.5 - 1 = 0.5$, and the threshold is
+        $\log(0.7/0.3) = 0.847$. Since $0.5 < 0.847$, assign to class 2. With equal
+        priors the threshold is $0$, and the point goes to class 1. The prior moves
+        the boundary from $x_1 = 1$ to $x_1 = 1.847$.
+
+        **3. Error rate.** $\Delta^2 = (\mu_1 - \mu_2)^\top\mathbf a = 2$. For a class 1
+        observation, the score $\mathbf a^\top(\mathbf X - (\mu_1+\mu_2)/2)$ is
+        $N(\Delta^2/2, \Delta^2)$, so
+
+        $$P(\text{score} < 0) = \Phi\Big(-\frac{\Delta^2/2}{\Delta}\Big) = \Phi(-\Delta/2) = \Phi(-0.7071) \approx 0.240$$
+
+        By symmetry the class 2 error rate is the same.
+
+    - title: "Canonical correlations of an equicorrelated pair of blocks"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [canonical-correlation, eigenvalues]
+      problem: |
+        The vector $(X_1, X_2, Y_1, Y_2)$ has unit variances,
+        $\operatorname{corr}(X_1, X_2) = \operatorname{corr}(Y_1, Y_2) = 0.5$, and every
+        correlation between an $X$ and a $Y$ equal to $0.4$. Find all the canonical
+        correlations between $(X_1, X_2)$ and $(Y_1, Y_2)$, and the first pair of
+        canonical variates.
+      answer: |
+        The first canonical correlation is $8/15 \approx 0.533$, between $X_1 + X_2$
+        and $Y_1 + Y_2$. The second canonical correlation is $0$.
+      solution: |
+        **Set up.** Write $\mathbf 1 = (1, 1)^\top$. Then
+        $\Sigma_{11} = \Sigma_{22} = \begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}$
+        and $\Sigma_{12} = 0.4\,\mathbf 1\mathbf 1^\top$, which has rank one. So there is
+        at most one nonzero canonical correlation.
+
+        **Eigenvalue.** $\mathbf 1$ is an eigenvector of $\Sigma_{11}$ with eigenvalue
+        $1.5$, so $\Sigma_{11}^{-1}\mathbf 1 = \mathbf 1/1.5$ and
+        $\mathbf 1^\top\Sigma_{11}^{-1}\mathbf 1 = 2/1.5 = 4/3$, and the same holds for
+        $\Sigma_{22}$. Then
+
+        $$M = \Sigma_{11}^{-1}\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21} = 0.16\,(\mathbf 1^\top\Sigma_{22}^{-1}\mathbf 1)\,\Sigma_{11}^{-1}\mathbf 1\mathbf 1^\top$$
+
+        The rank-one matrix $\Sigma_{11}^{-1}\mathbf 1\mathbf 1^\top$ has nonzero
+        eigenvalue $\mathbf 1^\top\Sigma_{11}^{-1}\mathbf 1 = 4/3$. So the nonzero
+        eigenvalue of $M$ is $0.16 \times (4/3)^2 = 0.2844$, and
+        $\rho_1 = \sqrt{0.2844} = 0.533$. The other eigenvalue is $0$.
+
+        **Variates.** The eigenvector is $\mathbf a \propto \Sigma_{11}^{-1}\mathbf 1 \propto \mathbf 1$,
+        and by symmetry $\mathbf b \propto \mathbf 1$. Check directly:
+        $\operatorname{Var}(X_1 + X_2) = 1 + 1 + 2(0.5) = 3$, the same for the $Y$ sum,
+        and $\operatorname{Cov}(X_1 + X_2, Y_1 + Y_2) = 4(0.4) = 1.6$. So the
+        correlation is $1.6/3 = 8/15$.
+
+        The first canonical correlation exceeds every single cross-correlation,
+        $0.4$, because averaging within each block cancels part of the noise.
+
+  homework:
+    - title: "Maximum likelihood estimator of a normal covariance matrix"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [mle, covariance-matrix]
+      problem: |
+        Let $\mathbf X_1, \dots, \mathbf X_n$ be independent $N_p(\mu, \Sigma)$ with
+        $n > p$, and let $A = \sum_i (\mathbf X_i - \bar{\mathbf X})(\mathbf X_i - \bar{\mathbf X})^\top$.
+
+        1. Show that the log-likelihood equals, up to a constant,
+           $-\tfrac n2\log|\Sigma| - \tfrac12\operatorname{tr}(\Sigma^{-1}A) - \tfrac n2(\bar{\mathbf x} - \mu)^\top\Sigma^{-1}(\bar{\mathbf x} - \mu)$.
+        2. Prove that the maximum over $\mu$ and positive definite $\Sigma$ is at
+           $\hat\mu = \bar{\mathbf x}$ and $\hat\Sigma = A/n$.
+      hint: "Write the $\\Sigma$ part in terms of the eigenvalues of $A^{1/2}\\Sigma^{-1}A^{1/2}$."
+      answer: |
+        The $\mu$ term is non-positive and is zero at $\mu = \bar{\mathbf x}$. In terms of
+        the eigenvalues $\eta_j$ of $A^{1/2}\Sigma^{-1}A^{1/2}$, the rest is
+        $\tfrac12\sum_j(n\log\eta_j - \eta_j)$ plus a constant, which peaks at every
+        $\eta_j = n$, so $\Sigma = A/n$.
+      solution: |
+        **1. The decomposition.** The log-density of one observation is
+        $-\tfrac p2\log 2\pi - \tfrac12\log|\Sigma| - \tfrac12(\mathbf x_i - \mu)^\top\Sigma^{-1}(\mathbf x_i - \mu)$.
+        Write $\mathbf x_i - \mu = (\mathbf x_i - \bar{\mathbf x}) + (\bar{\mathbf x} - \mu)$.
+        The cross terms sum to zero because $\sum_i(\mathbf x_i - \bar{\mathbf x}) = 0$.
+        A scalar equals its own trace, so
+        $\sum_i(\mathbf x_i - \bar{\mathbf x})^\top\Sigma^{-1}(\mathbf x_i - \bar{\mathbf x}) = \operatorname{tr}(\Sigma^{-1}A)$.
+        Summing over $i$ gives the stated form.
+
+        **2a. The mean.** $\Sigma^{-1}$ is positive definite, so the last term is
+        at most $0$, with equality exactly at $\mu = \bar{\mathbf x}$, whatever
+        $\Sigma$ is.
+
+        **2b. The covariance.** Since $n > p$, $A$ is positive definite with
+        probability one. Let $C = A^{1/2}\Sigma^{-1}A^{1/2}$, which is positive
+        definite with eigenvalues $\eta_1, \dots, \eta_p > 0$. Then
+        $\operatorname{tr}(\Sigma^{-1}A) = \operatorname{tr}C = \sum_j\eta_j$ and
+        $\log|\Sigma| = \log|A| - \log|C| = \log|A| - \sum_j\log\eta_j$. So
+
+        $$-\tfrac n2\log|\Sigma| - \tfrac12\operatorname{tr}(\Sigma^{-1}A) = -\tfrac n2\log|A| + \tfrac12\sum_{j=1}^p(n\log\eta_j - \eta_j)$$
+
+        Each $h(\eta) = n\log\eta - \eta$ is strictly concave with $h'(\eta) = n/\eta - 1$,
+        so it has a unique maximum at $\eta = n$. The maximum is reached when every
+        $\eta_j = n$, which means $C = nI$, that is, $\Sigma^{-1} = nA^{-1}$, so
+        $\hat\Sigma = A/n$.
+
+        The estimator divides by $n$, not $n - 1$, so it is biased:
+        $\mathbb E[A/n] = (n-1)\Sigma/n$. The argument fails when $n \le p$, because
+        $A$ is singular and the likelihood is unbounded.
+
+    - title: "One-sample Hotelling test on two measurements"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [hotelling-t2, f-distribution]
+      problem: |
+        A sample of $n = 15$ units is measured on two variables. The difference
+        between the sample mean and a target is
+        $\bar{\mathbf x} - \mu_0 = (1.0, 0.5)^\top$, and the sample covariance is
+
+        $$S = \begin{bmatrix} 4 & 1 \\ 1 & 2 \end{bmatrix}$$
+
+        Compute Hotelling's $T^2$ to two decimal places. Then convert it to an $F$
+        statistic and decide whether to reject $H_0 : \mu = \mu_0$ at the 5% level,
+        given $F_{2, 13, 0.05} = 3.81$.
+      numeric:
+        value: 4.2857
+        tolerance: 0.005
+      hint: "Invert the $2 \\times 2$ matrix with its determinant, then form the quadratic form."
+      answer: |
+        $T^2 = 30/7 \approx 4.29$, so $F = (13/28)(4.29) = 1.99 < 3.81$. Do not reject
+        $H_0$. The $p$-value is about $0.18$.
+      solution: |
+        **Invert $S$.** $|S| = 4 \cdot 2 - 1 = 7$, so
+        $S^{-1} = \tfrac17\begin{bmatrix} 2 & -1 \\ -1 & 4 \end{bmatrix}$.
+
+        **Quadratic form.** With $\mathbf d = (1.0, 0.5)^\top$,
+
+        $$\mathbf d^\top S^{-1}\mathbf d = \tfrac17\big(2(1)^2 - 2(1)(0.5) + 4(0.5)^2\big) = \tfrac17(2 - 1 + 1) = \tfrac27$$
+
+        **Statistic.** $T^2 = 15 \times 2/7 = 30/7 = 4.286$.
+
+        **Convert.** $F = \frac{n-p}{p(n-1)}T^2 = \frac{13}{28}(4.286) = 1.990$ on
+        $(2, 13)$ degrees of freedom. Since $1.990 < 3.81$, do not reject at 5%.
+        The $p$-value is $0.176$.
+
+        The first coordinate's mean is $0.5$ standard deviations from target, which
+        looks large. But with $n = 15$ and two dimensions to pay for, the evidence
+        is not strong enough.
+
+    - title: "One-factor model fitted to three correlations"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [factor-analysis, heywood-case, identifiability]
+      problem: |
+        Three standardised variables follow a one-factor model
+        $X_j = \ell_j F + \varepsilon_j$, with $\operatorname{Var}(F) = 1$ and
+        $\operatorname{Var}(\varepsilon_j) = \psi_j$.
+
+        1. Show that $\rho_{jk} = \ell_j\ell_k$ for $j \ne k$, and that
+           $\ell_1^2 = \rho_{12}\rho_{13}/\rho_{23}$.
+        2. The correlations are $\rho_{12} = 0.48$, $\rho_{13} = 0.40$, and
+           $\rho_{23} = 0.30$. Find the loadings and the uniquenesses.
+        3. Repeat with $\rho_{12} = 0.9$, $\rho_{13} = 0.7$, and $\rho_{23} = 0.5$, and
+           explain what goes wrong.
+        4. How far are the loadings identified?
+      hint: "Multiply two of the correlation equations and divide by the third."
+      answer: |
+        The loadings are $(0.8, 0.6, 0.5)$, and the uniquenesses are $(0.36, 0.64, 0.75)$.
+        The second set gives $\ell_1^2 = 1.26$ and $\psi_1 = -0.26$, a Heywood case.
+        The loadings are identified up to a common sign.
+      solution: |
+        **1.** $\operatorname{Cov}(X_j, X_k) = \ell_j\ell_k\operatorname{Var}(F) = \ell_j\ell_k$
+        for $j \ne k$, and the variables have unit variance, so this is the
+        correlation. Then $\rho_{12}\rho_{13}/\rho_{23} = \ell_1^2\ell_2\ell_3/(\ell_2\ell_3) = \ell_1^2$.
+        Also $1 = \ell_j^2 + \psi_j$.
+
+        **2.** $\ell_1^2 = 0.48 \times 0.40/0.30 = 0.64$, so $\ell_1 = 0.8$. Then
+        $\ell_2 = 0.48/0.8 = 0.6$ and $\ell_3 = 0.40/0.8 = 0.5$. Check:
+        $\ell_2\ell_3 = 0.30$. The uniquenesses are $1 - 0.64 = 0.36$,
+        $1 - 0.36 = 0.64$, and $1 - 0.25 = 0.75$.
+
+        **3.** $\ell_1^2 = 0.9 \times 0.7/0.5 = 1.26$, so $\psi_1 = 1 - 1.26 = -0.26 < 0$.
+        A negative variance is impossible. The correlation matrix is valid, since
+        its determinant is $0.08 > 0$, but no one-factor model can produce it. This
+        is a Heywood case. In practice an ML fit would push $\psi_1$ to its boundary
+        at $0$.
+
+        **4.** With $p = 3$ and $m = 1$,
+        $s = \tfrac12[(3-1)^2 - (3+1)] = 0$, so the model is just-identified. The
+        three correlations determine the three loadings up to multiplying all of
+        them by $-1$, which is the $1 \times 1$ orthogonal rotation. Replacing $F$ by
+        $-F$ changes nothing observable.
+
+    - title: "Principal components of an equicorrelation matrix"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [pca, eigenvalues, identifiability]
+      problem: |
+        Let $R = (1-\rho)I_p + \rho\,\mathbf 1\mathbf 1^\top$ be the correlation matrix of
+        $p$ variables with common correlation $\rho$.
+
+        1. Find all eigenvalues and an eigenvector for the largest one, assuming
+           $\rho > 0$.
+        2. For $p = 5$ and $\rho = 0.4$, find the proportion of variance explained by
+           the first principal component.
+        3. What can you say about the second to fifth components?
+        4. For which $\rho$ is $R$ a valid correlation matrix?
+      hint: "Apply $R$ to $\\mathbf 1$ and to any vector orthogonal to $\\mathbf 1$."
+      answer: |
+        The largest eigenvalue is $1 + (p-1)\rho$ with eigenvector $\mathbf 1/\sqrt p$, and the
+        other eigenvalue is $1 - \rho$ with multiplicity $p - 1$. For $p = 5$ and $\rho = 0.4$, the
+        proportion is $2.6/5 = 0.52$. The remaining components are not individually
+        identified. $R$ is valid when $-1/(p-1) \le \rho \le 1$.
+      solution: |
+        **1.** $R\mathbf 1 = (1-\rho)\mathbf 1 + \rho p\mathbf 1 = (1 + (p-1)\rho)\mathbf 1$.
+        For any $\mathbf v \perp \mathbf 1$, $R\mathbf v = (1-\rho)\mathbf v$. The
+        orthogonal complement of $\mathbf 1$ has dimension $p - 1$, so $1 - \rho$ has
+        multiplicity $p - 1$. For $\rho > 0$, the largest eigenvalue is
+        $1 + (p-1)\rho$ with normalised eigenvector $\mathbf 1/\sqrt p$. The first
+        component is the scaled average.
+
+        **2.** $\lambda_1 = 1 + 4(0.4) = 2.6$, and the total variance is
+        $\operatorname{tr}R = 5$. The proportion is $2.6/5 = 0.52$. Each of the other four
+        eigenvalues is $0.6$.
+
+        **3.** The eigenvalue $0.6$ is repeated four times. Any orthonormal basis of
+        the subspace orthogonal to $\mathbf 1$ is a valid set of components, so
+        those components are not identified individually. In a sample, the
+        corresponding sample eigenvectors are unstable, and the Anderson
+        asymptotic covariance, with $(\lambda_j - \lambda_k)^{-2}$ terms, is
+        infinite. Only the subspace is estimable.
+
+        **4.** $R$ must be positive semi-definite, so both eigenvalues must be
+        non-negative: $1 - \rho \ge 0$ and $1 + (p-1)\rho \ge 0$. That gives
+        $-1/(p-1) \le \rho \le 1$, which is $-0.25 \le \rho \le 1$ for $p = 5$.
+
+    - title: "Two-group MANOVA reduces to the two-sample Hotelling test"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [manova, wilks-lambda, hotelling-t2]
+      problem: |
+        Two groups of sizes $n_1$ and $n_2$, with $n = n_1 + n_2$, give within-group
+        matrix $W$ and between-group matrix
+        $B = \sum_{k=1}^2 n_k(\bar{\mathbf x}_k - \bar{\mathbf x})(\bar{\mathbf x}_k - \bar{\mathbf x})^\top$.
+        Let $\mathbf d = \bar{\mathbf x}_1 - \bar{\mathbf x}_2$ and $S_p = W/(n-2)$.
+
+        Prove that $B = \frac{n_1n_2}{n}\mathbf d\mathbf d^\top$ and that Wilks'
+        $\Lambda = |W|/|W + B|$ equals $(1 + T^2/(n-2))^{-1}$, where $T^2$ is the
+        two-sample Hotelling statistic. Conclude that the two tests are equivalent.
+      hint: "Express $\\bar{\\mathbf x}_1 - \\bar{\\mathbf x}$ as a multiple of $\\mathbf d$, then use $|W + \\mathbf u\\mathbf u^\\top| = |W|(1 + \\mathbf u^\\top W^{-1}\\mathbf u)$."
+      answer: |
+        $\bar{\mathbf x}_1 - \bar{\mathbf x} = (n_2/n)\mathbf d$ and
+        $\bar{\mathbf x}_2 - \bar{\mathbf x} = -(n_1/n)\mathbf d$ give
+        $B = (n_1n_2/n)\mathbf d\mathbf d^\top$. The matrix determinant lemma gives
+        $\Lambda = (1 + (n_1n_2/n)\mathbf d^\top W^{-1}\mathbf d)^{-1} = (1 + T^2/(n-2))^{-1}$,
+        a decreasing function of $T^2$.
+      solution: |
+        **Between-group matrix.** $\bar{\mathbf x} = (n_1\bar{\mathbf x}_1 + n_2\bar{\mathbf x}_2)/n$,
+        so $\bar{\mathbf x}_1 - \bar{\mathbf x} = (n_2/n)\mathbf d$ and
+        $\bar{\mathbf x}_2 - \bar{\mathbf x} = -(n_1/n)\mathbf d$. Then
+
+        $$B = n_1\frac{n_2^2}{n^2}\mathbf d\mathbf d^\top + n_2\frac{n_1^2}{n^2}\mathbf d\mathbf d^\top = \frac{n_1n_2(n_1 + n_2)}{n^2}\mathbf d\mathbf d^\top = \frac{n_1n_2}{n}\mathbf d\mathbf d^\top$$
+
+        So $B$ has rank one, and $W^{-1}B$ has a single nonzero eigenvalue.
+
+        **Determinant.** Put $\mathbf u = \sqrt{n_1n_2/n}\,\mathbf d$, so $B = \mathbf u\mathbf u^\top$.
+        For invertible $W$, the matrix determinant lemma gives
+        $|W + \mathbf u\mathbf u^\top| = |W|(1 + \mathbf u^\top W^{-1}\mathbf u)$. So
+
+        $$\Lambda = \frac{|W|}{|W + B|} = \frac{1}{1 + \frac{n_1n_2}{n}\mathbf d^\top W^{-1}\mathbf d}$$
+
+        **Link to $T^2$.** $W = (n-2)S_p$, so $W^{-1} = S_p^{-1}/(n-2)$ and
+
+        $$\frac{n_1n_2}{n}\mathbf d^\top W^{-1}\mathbf d = \frac{1}{n-2}\cdot\frac{n_1n_2}{n}\mathbf d^\top S_p^{-1}\mathbf d = \frac{T^2}{n-2}$$
+
+        **Equivalence.** $\Lambda = (1 + T^2/(n-2))^{-1}$ is strictly decreasing in
+        $T^2$. So "reject when $\Lambda$ is small" and "reject when $T^2$ is large"
+        are the same rule, and the exact $F$ law of $T^2$ gives the exact null law of
+        $\Lambda$ when $g = 2$. For the supplier data, $T^2 = 12.43$ and $n = 22$ give
+        $\Lambda = 1/1.6217 = 0.617$.
+
+  practice:
+    - title: "Mean of a Wishart matrix"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [wishart]
+      problem: |
+        Let $W \sim W_p(m, \Sigma)$. What is $\mathbb E[W]$?
+      choices:
+        - "$\\Sigma$"
+        - "$m\\Sigma$"
+        - "$(m - p - 1)\\Sigma$"
+        - "$\\Sigma/m$"
+      correct: [B]
+      hint: "Write $W$ as a sum of $m$ outer products."
+      answer: "B. $\\mathbb E[W] = m\\Sigma$."
+      solution: |
+        By definition $W = \sum_{i=1}^m \mathbf Z_i\mathbf Z_i^\top$ with
+        $\mathbf Z_i \sim N_p(0, \Sigma)$, and $\mathbb E[\mathbf Z_i\mathbf Z_i^\top] = \Sigma$
+        because the mean is zero. Linearity gives $\mathbb E[W] = m\Sigma$.
+
+        The factor $m - p - 1$ belongs to the inverse:
+        $\mathbb E[W^{-1}] = \Sigma^{-1}/(m - p - 1)$ for $m > p + 1$. Mixing up the two
+        is a common slip.
+
+    - title: "Converting a two-sample Hotelling statistic to F"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [hotelling-t2, f-distribution]
+      problem: |
+        A two-sample Hotelling test on $p = 3$ variables, with $n_1 = n_2 = 8$, gives
+        $T^2 = 10$. Compute the $F$ statistic to three decimal places.
+      numeric:
+        value: 2.8571
+        tolerance: 0.0005
+      hint: "The multiplier is $(n_1 + n_2 - p - 1)/(p(n_1 + n_2 - 2))$."
+      answer: |
+        $F = (12/42)(10) = 2.857$ on $(3, 12)$ degrees of freedom. It falls below
+        $F_{3,12,0.05} = 3.49$, so the test does not reject at 5%.
+      solution: |
+        Here $n_1 + n_2 = 16$, so the multiplier is
+        $(16 - 3 - 1)/(3 \times 14) = 12/42 = 0.2857$, and $F = 2.857$.
+
+        The degrees of freedom are $p = 3$ and $n_1 + n_2 - p - 1 = 12$. The 5%
+        critical value is $3.49$, so the test does not reject. The $p$-value is about
+        $0.082$.
+
+        A tempting mistake is to compare $T^2 = 10$ with a $\chi^2_3$ critical value of
+        $7.81$ and reject. That large-sample approximation is poor with 14 degrees of
+        freedom for error.
+
+    - title: "Which properties of the Wishart distribution hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [wishart]
+      problem: |
+        Let $W \sim W_p(m, \Sigma)$ with $\Sigma$ positive definite. Which of the following
+        statements are true?
+      choices:
+        - "For a fixed vector $\\mathbf a \\ne 0$, $\\mathbf a^\\top W\\mathbf a / \\mathbf a^\\top\\Sigma\\mathbf a \\sim \\chi^2_m$."
+        - "If $W_1 \\sim W_p(m_1, \\Sigma)$ and $W_2 \\sim W_p(m_2, \\Sigma)$ are independent, then $W_1 + W_2 \\sim W_p(m_1 + m_2, \\Sigma)$."
+        - "The diagonal entries of $W$ are independent for every $\\Sigma$."
+        - "$W$ has a density on positive definite matrices for every $m \\ge 1$."
+      correct: [A, B]
+      hint: "Check each statement against the definition as a sum of outer products."
+      answer: "A and B."
+      solution: |
+        **A is true.** $\mathbf a^\top W\mathbf a = \sum_i(\mathbf a^\top\mathbf Z_i)^2$ and
+        $\mathbf a^\top\mathbf Z_i \sim N(0, \mathbf a^\top\Sigma\mathbf a)$ independently,
+        so dividing by $\mathbf a^\top\Sigma\mathbf a$ gives a sum of $m$ squared standard
+        normals.
+
+        **B is true.** Concatenate the $m_1$ and $m_2$ outer products. They are
+        $m_1 + m_2$ independent $N_p(0, \Sigma)$ vectors.
+
+        **C is false.** $W_{11} = \sum_i Z_{i1}^2$ and $W_{22} = \sum_i Z_{i2}^2$ are
+        dependent whenever $\Sigma_{12} \ne 0$, because $Z_{i1}$ and $Z_{i2}$ are
+        correlated. They are independent when $\Sigma$ is diagonal.
+
+        **D is false.** $W$ has rank at most $m$, so for $m < p$ it is singular with
+        probability one and has no density on positive definite matrices. A density
+        exists when $m \ge p$.
+
+    - title: "Wilks' lambda and Pillai's trace from the eigenvalues"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [manova, wilks-lambda]
+      problem: |
+        In a MANOVA, the nonzero eigenvalues of $W^{-1}B$ are $\theta_1 = 0.8$ and
+        $\theta_2 = 0.2$. Compute Wilks' $\Lambda$ to three decimal places.
+      numeric:
+        value: 0.46296
+        tolerance: 0.0005
+      hint: "Wilks' lambda is a product over the eigenvalues."
+      answer: |
+        $\Lambda = 1/(1.8 \times 1.2) = 1/2.16 = 0.463$. For comparison, Pillai's trace is
+        $0.611$ and the Lawley-Hotelling trace is $1.0$.
+      solution: |
+        $\Lambda = |W|/|W + B| = |I + W^{-1}B|^{-1} = \prod_i(1 + \theta_i)^{-1}$. So
+
+        $$\Lambda = \frac{1}{(1.8)(1.2)} = \frac{1}{2.16} = 0.463$$
+
+        The other statistics use the same eigenvalues. Pillai's trace is
+        $0.8/1.8 + 0.2/1.2 = 0.444 + 0.167 = 0.611$, the Lawley-Hotelling trace is
+        $0.8 + 0.2 = 1.0$, and Roy's largest root is $0.8$. Small $\Lambda$ and large
+        values of the others all point against equal means.
+
+    - title: "Bartlett's chi-squared approximation for Wilks' lambda"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [manova, wilks-lambda, chi-square-approximation]
+      problem: |
+        A one-way MANOVA with $g = 4$ groups, $p = 3$ responses, and $n = 60$ units in
+        total gives $\Lambda = 0.70$. Compute Bartlett's statistic
+        $-\big(n - 1 - \tfrac{p+g}{2}\big)\log\Lambda$ to two decimal places, and decide
+        at the 5% level.
+      numeric:
+        value: 19.7955
+        tolerance: 0.005
+      hint: "The multiplier is $60 - 1 - 3.5$, and the degrees of freedom are $p(g-1)$."
+      answer: |
+        The statistic is $55.5 \times 0.3567 = 19.80$ on $9$ degrees of freedom. It exceeds
+        $\chi^2_{9, 0.05} = 16.92$, so reject equal mean vectors ($p \approx 0.019$).
+      solution: |
+        The multiplier is $n - 1 - (p+g)/2 = 59 - 3.5 = 55.5$. Next,
+        $-\log 0.70 = 0.35667$. The product is $55.5 \times 0.35667 = 19.80$.
+
+        The degrees of freedom are $p(g-1) = 3 \times 3 = 9$, and
+        $\chi^2_{9, 0.05} = 16.92$. Since $19.80 > 16.92$, reject. The $p$-value is about
+        $0.019$.
+
+        A $\Lambda$ of $0.70$ means the group structure accounts for about 30% of the
+        generalised variance. With 60 units, that is enough to reject.
+
+    - title: "Number of Fisher discriminant functions"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [lda, discriminant-functions]
+      problem: |
+        Fisher's discriminant analysis is applied to $p = 5$ measurements on units from
+        $g = 3$ groups. At most how many discriminant functions have nonzero
+        discriminating power?
+      choices:
+        - "$1$"
+        - "$3$"
+        - "$2$"
+        - "$5$"
+      correct: [C]
+      hint: "Find the rank of the between-group matrix $B$."
+      answer: "C. At most $\\min(p, g-1) = 2$."
+      solution: |
+        The discriminants are eigenvectors of $W^{-1}B$, and only those with nonzero
+        eigenvalues separate the groups. $B$ is a sum of $g$ outer products of
+        deviations $\bar{\mathbf x}_k - \bar{\mathbf x}$. These deviations satisfy one
+        linear constraint, $\sum_k n_k(\bar{\mathbf x}_k - \bar{\mathbf x}) = 0$, so
+        $\operatorname{rank}B \le g - 1 = 2$. Also $\operatorname{rank}B \le p = 5$. So at
+        most $2$ eigenvalues are nonzero.
+
+        Three group means always lie in a plane, so two directions are enough to
+        separate them.
+
+    - title: "Error rate of the linear discriminant rule"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [lda, misclassification]
+      problem: |
+        Two normal classes share a covariance matrix, and their means are at squared
+        Mahalanobis distance $\Delta^2 = 4$. With equal priors, the Bayes rule is used.
+        Find its probability of misclassification to three decimal places.
+      numeric:
+        value: 0.15866
+        tolerance: 0.0005
+      hint: "The error rate depends on $\\Delta$ only."
+      answer: "$\\Phi(-\\Delta/2) = \\Phi(-1) \\approx 0.159$."
+      solution: |
+        With equal priors, the discriminant score for a class 1 observation is
+        $N(\Delta^2/2, \Delta^2)$, and the observation is misclassified when the score
+        is negative. So the error rate is $\Phi(-\Delta/2)$.
+
+        Here $\Delta = 2$, so the error rate is $\Phi(-1) = 0.1587$, about $0.159$. The
+        class 2 error rate is the same by symmetry.
+
+        Using $\Delta^2$ in place of $\Delta$, $\Phi(-2) = 0.023$, is the usual slip.
+
+    - title: "A prior that flips a linear discriminant decision"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [lda, priors, bayes-rule]
+      problem: |
+        A screening test records two standardised scores. Patients with the
+        condition are $N_2((2, 0)^\top, \Sigma)$, and patients without it are
+        $N_2((0, 0)^\top, \Sigma)$, where
+
+        $$\Sigma = \begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}$$
+
+        A patient scores $\mathbf x = (1, 1)^\top$. Classify the patient with the
+        linear discriminant rule under equal priors, and then under a prior of $0.8$
+        for the condition.
+      hint: "Compute $\\mathbf a = \\Sigma^{-1}(\\mu_1 - \\mu_2)$ and the score at the midpoint $(1, 0)$."
+      answer: |
+        $\mathbf a = (8/3, -4/3)^\top$, and the score is $-4/3 \approx -1.333$. With equal priors
+        the patient is classified as not having the condition. With prior $0.8$ the threshold is
+        $\log(0.2/0.8) = -1.386$, and since $-1.333 > -1.386$ the patient is classified as having it.
+      solution: |
+        **Direction.** $|\Sigma| = 0.75$, so
+        $\Sigma^{-1} = \tfrac{1}{0.75}\begin{bmatrix} 1 & -0.5 \\ -0.5 & 1 \end{bmatrix}$ and
+
+        $$\mathbf a = \Sigma^{-1}\begin{bmatrix} 2 \\ 0 \end{bmatrix} = \frac{1}{0.75}\begin{bmatrix} 2 \\ -1 \end{bmatrix} = \begin{bmatrix} 8/3 \\ -4/3 \end{bmatrix}$$
+
+        **Score.** The midpoint of the means is $(1, 0)$, so the score is
+        $\mathbf a^\top(\mathbf x - (1, 0)^\top) = (8/3)(0) + (-4/3)(1) = -1.333$.
+
+        **Equal priors.** The threshold is $0$. The score is negative, so the patient
+        is classified as not having the condition.
+
+        **Prior 0.8.** Class 1 wins when the score exceeds
+        $\log(\pi_2/\pi_1) = \log(0.2/0.8) = -1.386$. Since $-1.333 > -1.386$, the
+        patient is classified as having the condition.
+
+        The second score counts against the condition, even though both groups have
+        mean $0$ on it. Given $x_1 = 1$, a patient with the condition would be
+        expected to have a lower $x_2$, because the scores are correlated. The
+        squared distance between the groups is $\Delta^2 = 2 \times 8/3 = 5.33$.
+
+    - title: "Share of variance in the first component of an equicorrelation matrix"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [pca, eigenvalues]
+      problem: |
+        Four standardised variables have every pairwise correlation equal to $0.6$.
+        What proportion of the total variance does the first principal component of the
+        correlation matrix explain?
+      choices:
+        - "$0.60$"
+        - "$0.45$"
+        - "$0.65$"
+        - "$0.70$"
+      correct: [D]
+      hint: "The largest eigenvalue of an equicorrelation matrix is $1 + (p-1)\\rho$."
+      answer: "D. $(1 + 3 \\times 0.6)/4 = 0.70$."
+      solution: |
+        The largest eigenvalue is $1 + (p-1)\rho = 1 + 3(0.6) = 2.8$, with eigenvector
+        proportional to $(1, 1, 1, 1)$. The total variance is $\operatorname{tr}R = 4$. So
+        the proportion is $2.8/4 = 0.70$. The other three eigenvalues are each
+        $1 - 0.6 = 0.4$.
+
+        Choosing $0.60$ confuses the correlation with the proportion of variance.
+
+    - title: "Standard error of the largest sample eigenvalue"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [pca, asymptotics]
+      problem: |
+        From $n = 200$ normal observations, the largest eigenvalue of the sample
+        covariance matrix is $l_1 = 5.2$, well separated from the second. Use
+        Anderson's asymptotic result to estimate the standard error of $l_1$, to two
+        decimal places.
+      numeric:
+        value: 0.52
+        tolerance: 0.005
+      hint: "The asymptotic variance of $\\sqrt n(l_1 - \\lambda_1)$ is $2\\lambda_1^2$."
+      answer: |
+        $\operatorname{se}(l_1) \approx l_1\sqrt{2/n} = 5.2 \times 0.1 = 0.52$. An approximate
+        95% interval is $5.2 \pm 1.02$.
+      solution: |
+        Anderson's theorem gives $\sqrt n(l_1 - \lambda_1) \xrightarrow{d} N(0, 2\lambda_1^2)$
+        for normal data with a simple eigenvalue. So
+        $\operatorname{se}(l_1) \approx \lambda_1\sqrt{2/n}$. Plug in $l_1$:
+        $5.2\sqrt{2/200} = 5.2 \times 0.1 = 0.52$.
+
+        An approximate 95% interval is $5.2 \pm 1.96 \times 0.52 = 5.2 \pm 1.02$. Because
+        the standard error is proportional to $\lambda_1$, an interval on the log scale,
+        $\log l_1 \pm 1.96\sqrt{2/n}$, is usually better behaved.
+
+        The result needs normality, since otherwise a fourth-moment term enters. It
+        also needs $p$ to be small relative to $n$.
+
+    - title: "Affine invariance of Hotelling's statistic"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [hotelling-t2, invariance]
+      problem: |
+        Let $T^2(\mathbf x_1, \dots, \mathbf x_n; \mu_0)$ be the one-sample Hotelling
+        statistic. For a nonsingular $p \times p$ matrix $C$ and a vector $\mathbf b$, put
+        $\mathbf y_i = C\mathbf x_i + \mathbf b$. Prove that
+        $T^2(\mathbf y_1, \dots, \mathbf y_n; C\mu_0 + \mathbf b) = T^2(\mathbf x_1, \dots, \mathbf x_n; \mu_0)$,
+        and explain why the vector of univariate $t$ statistics lacks this property.
+      hint: "Find how $\\bar{\\mathbf y}$ and $S_y$ depend on $\\bar{\\mathbf x}$ and $S_x$."
+      answer: |
+        $\bar{\mathbf y} - (C\mu_0 + \mathbf b) = C(\bar{\mathbf x} - \mu_0)$ and $S_y = CS_xC^\top$,
+        so $S_y^{-1} = C^{-\top}S_x^{-1}C^{-1}$ and the $C$ factors cancel in the quadratic form.
+        Univariate $t$ statistics change under any $C$ that mixes coordinates.
+      solution: |
+        **Mean and covariance.** $\bar{\mathbf y} = C\bar{\mathbf x} + \mathbf b$, so
+        $\bar{\mathbf y} - (C\mu_0 + \mathbf b) = C(\bar{\mathbf x} - \mu_0)$. Also
+        $\mathbf y_i - \bar{\mathbf y} = C(\mathbf x_i - \bar{\mathbf x})$, so
+        $S_y = CS_xC^\top$. $C$ is nonsingular, so
+        $S_y^{-1} = (C^\top)^{-1}S_x^{-1}C^{-1}$.
+
+        **Cancel.** With $\mathbf d = \bar{\mathbf x} - \mu_0$,
+
+        $$T^2_y = n(C\mathbf d)^\top(C^\top)^{-1}S_x^{-1}C^{-1}(C\mathbf d) = n\,\mathbf d^\top S_x^{-1}\mathbf d = T^2_x$$
+
+        **Why it matters.** The test does not depend on units or on which linear
+        combinations of the measurements you record. A univariate $t$ statistic for
+        coordinate $j$ is invariant only under rescaling and shifting coordinate
+        $j$. A $C$ that mixes coordinates, such as recording sum and difference in
+        place of the two originals, changes every univariate statistic, and so it
+        changes any Bonferroni procedure built from them. $T^2$ is in fact the
+        uniformly most powerful test among tests that are invariant under this
+        group.
+
+    - title: "Principal components depend on the units"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [pca, scaling]
+      problem: |
+        Two measurements have covariance matrix
+
+        $$\Sigma = \begin{bmatrix} 100 & 6 \\ 6 & 1 \end{bmatrix}$$
+
+        Find the principal components of $\Sigma$ and of the corresponding correlation
+        matrix, with the proportion of variance each first component explains.
+        Which analysis would you report, and why?
+      hint: "First find the correlation, then use the $2 \\times 2$ eigenvalue formula."
+      answer: |
+        For $\Sigma$, the eigenvalues are $100.36$ and $0.64$, and the first component is
+        $(0.998, 0.060)$, essentially the first variable, explaining $99.4\%$. The correlation
+        is $0.6$, so the correlation matrix has eigenvalues $1.6$ and $0.4$, and its first
+        component is $(1, 1)/\sqrt2$, explaining $80\%$.
+      solution: |
+        **Covariance matrix.** The trace is $101$ and the determinant is
+        $100 - 36 = 64$. The eigenvalues are
+        $(101 \pm \sqrt{101^2 - 4 \times 64})/2 = (101 \pm 99.725)/2$, which gives $100.36$
+        and $0.64$. The first eigenvector is approximately $(0.998, 0.060)$. It explains
+        $100.36/101 = 99.4\%$ of the variance and is, in effect, the first variable.
+
+        **Correlation matrix.** $\rho = 6/\sqrt{100 \times 1} = 0.6$. The eigenvalues of
+        $\begin{bmatrix} 1 & 0.6 \\ 0.6 & 1 \end{bmatrix}$ are $1.6$ and $0.4$, with
+        eigenvectors $(1, 1)/\sqrt2$ and $(1, -1)/\sqrt2$. The first explains $80\%$.
+
+        **Which to report.** The covariance analysis says only that variable 1 has the
+        larger variance, which is a fact about its units. If the variables are in
+        different units, or in the same units with no reason to weight them by
+        variance, use the correlation matrix. Use the covariance matrix when the
+        units are common and the variances are meaningful, such as pixel intensities.
+
+    - title: "Which statements about the factor model hold"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [factor-analysis, identifiability, heywood-case]
+      problem: |
+        Consider the orthogonal factor model $\Sigma = LL^\top + \Psi$ with $p$ variables,
+        $m$ factors, and diagonal $\Psi$. Which of the following statements are true?
+      choices:
+        - "If $L$ fits, then $LT$ fits equally well for any orthogonal $m \\times m$ matrix $T$."
+        - "The communalities $h_j^2 = \\sum_k \\ell_{jk}^2$ are unchanged by an orthogonal rotation."
+        - "A model with $p = 4$ and $m = 2$ has non-negative degrees of freedom $s$."
+        - "Maximum likelihood estimates of every uniqueness $\\psi_j$ are always strictly positive."
+      correct: [A, B]
+      hint: "Compute $s = \\tfrac12[(p-m)^2 - (p+m)]$ for the third statement."
+      answer: "A and B."
+      solution: |
+        **A is true.** $(LT)(LT)^\top = LTT^\top L^\top = LL^\top$, so $\Sigma$ is unchanged.
+
+        **B is true.** $h_j^2$ is the $j$th diagonal entry of $LL^\top$, which rotation
+        leaves unchanged.
+
+        **C is false.** $s = \tfrac12[(4-2)^2 - (4+2)] = \tfrac12(4 - 6) = -1 < 0$. The
+        model has more free parameters than $\Sigma$ has entries, after the rotation
+        constraint, so it cannot be tested and is not identified in general.
+
+        **D is false.** Heywood cases, where an estimate hits $\psi_j = 0$ or the
+        unconstrained solution goes negative, are common in practice, especially
+        with small samples or too many factors.
+
+    - title: "Degrees of freedom of a two-factor model"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [factor-analysis, degrees-of-freedom]
+      problem: |
+        A two-factor model is fitted to $p = 6$ variables. How many degrees of freedom
+        does the likelihood ratio test of the model against an unrestricted covariance
+        matrix have?
+      numeric:
+        value: 4
+        tolerance: 0
+      hint: "Count the entries of $\\Sigma$, subtract the free parameters, and allow for rotation."
+      answer: "$s = \\tfrac12[(6-2)^2 - (6+2)] = 4$."
+      solution: |
+        $\Sigma$ has $p(p+1)/2 = 21$ distinct entries. The model has $pm = 12$ loadings
+        and $p = 6$ uniquenesses, which is $18$ parameters. Rotation removes
+        $m(m-1)/2 = 1$ of them, which leaves $17$. So $s = 21 - 17 = 4$.
+
+        The closed form agrees: $\tfrac12[(p-m)^2 - (p+m)] = \tfrac12(16 - 8) = 4$.
+
+    - title: "Principal components maximise variance"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [pca, rayleigh-quotient]
+      problem: |
+        Let $\Sigma = \sum_j\lambda_j\mathbf g_j\mathbf g_j^\top$ with
+        $\lambda_1 \ge \dots \ge \lambda_p$ and orthonormal $\mathbf g_j$. Prove that
+        $\max\{\mathbf a^\top\Sigma\mathbf a : \lVert\mathbf a\rVert = 1\} = \lambda_1$, attained
+        at $\mathbf a = \mathbf g_1$. Then prove that the maximum over unit vectors
+        orthogonal to $\mathbf g_1, \dots, \mathbf g_{k-1}$ is $\lambda_k$.
+      hint: "Expand $\\mathbf a$ in the eigenvector basis."
+      answer: |
+        Writing $\mathbf a = \sum_j c_j\mathbf g_j$ with $\sum_j c_j^2 = 1$ gives
+        $\mathbf a^\top\Sigma\mathbf a = \sum_j\lambda_jc_j^2$, a weighted average of the
+        eigenvalues, which is at most $\lambda_1$. Orthogonality to the first $k-1$
+        eigenvectors forces $c_1 = \dots = c_{k-1} = 0$, so the bound becomes $\lambda_k$.
+      solution: |
+        **First component.** The $\mathbf g_j$ form an orthonormal basis, so any unit
+        $\mathbf a$ is $\sum_j c_j\mathbf g_j$ with $\sum_j c_j^2 = 1$. Then
+
+        $$\mathbf a^\top\Sigma\mathbf a = \sum_j\lambda_j(\mathbf g_j^\top\mathbf a)^2 = \sum_j\lambda_jc_j^2 \le \lambda_1\sum_jc_j^2 = \lambda_1$$
+
+        Equality holds at $c_1 = 1$, that is, $\mathbf a = \mathbf g_1$. It is unique up to
+        sign when $\lambda_1 > \lambda_2$.
+
+        **Later components.** If $\mathbf a \perp \mathbf g_1, \dots, \mathbf g_{k-1}$, then
+        $c_1 = \dots = c_{k-1} = 0$, so
+        $\mathbf a^\top\Sigma\mathbf a = \sum_{j \ge k}\lambda_jc_j^2 \le \lambda_k$, with
+        equality at $\mathbf a = \mathbf g_k$.
+
+        **Consequences.** $\operatorname{Var}(\mathbf g_k^\top\mathbf X) = \lambda_k$, and
+        $\operatorname{Cov}(\mathbf g_j^\top\mathbf X, \mathbf g_k^\top\mathbf X) = \mathbf g_j^\top\Sigma\mathbf g_k = 0$
+        for $j \ne k$. When eigenvalues tie, the maximiser is any unit vector in their
+        common eigenspace, which is why tied components are not identified.
+
+    - title: "Union-intersection derivation of Hotelling's statistic"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [hotelling-t2, simultaneous-intervals, union-intersection]
+      problem: |
+        For a normal sample with mean $\bar{\mathbf x}$ and covariance $S$, and a fixed
+        $\mathbf a \ne 0$, let
+        $t_{\mathbf a}^2 = n(\mathbf a^\top(\bar{\mathbf x} - \mu_0))^2/\mathbf a^\top S\mathbf a$.
+
+        1. Prove that $\max_{\mathbf a \ne 0}t_{\mathbf a}^2 = T^2$, and find the maximiser.
+        2. Let $c^2 = \frac{p(n-1)}{n-p}F_{p, n-p, \alpha}$. Deduce that the intervals
+           $\mathbf a^\top\bar{\mathbf x} \pm c\sqrt{\mathbf a^\top S\mathbf a/n}$ cover
+           $\mathbf a^\top\mu$ for every $\mathbf a$ at once, with probability $1 - \alpha$.
+      hint: "Apply Cauchy-Schwarz to $S^{1/2}\\mathbf a$ and $S^{-1/2}\\mathbf d$."
+      answer: |
+        With $\mathbf d = \bar{\mathbf x} - \mu_0$,
+        $(\mathbf a^\top\mathbf d)^2 \le (\mathbf a^\top S\mathbf a)(\mathbf d^\top S^{-1}\mathbf d)$,
+        with equality at $\mathbf a \propto S^{-1}\mathbf d$, so $\max t_{\mathbf a}^2 = T^2$. All the
+        intervals hold exactly when $T^2(\mu) \le c^2$, an event with probability $1 - \alpha$.
+      solution: |
+        **1.** Write $\mathbf a^\top\mathbf d = (S^{1/2}\mathbf a)^\top(S^{-1/2}\mathbf d)$.
+        Cauchy-Schwarz gives
+
+        $$(\mathbf a^\top\mathbf d)^2 \le (\mathbf a^\top S\mathbf a)(\mathbf d^\top S^{-1}\mathbf d)$$
+
+        so $t_{\mathbf a}^2 \le n\,\mathbf d^\top S^{-1}\mathbf d = T^2$ for every $\mathbf a$.
+        Equality holds when $S^{1/2}\mathbf a \propto S^{-1/2}\mathbf d$, that is,
+        $\mathbf a \propto S^{-1}\mathbf d$. So the maximum is $T^2$.
+
+        **2.** Replace $\mu_0$ by the true $\mu$. Every interval covers its target
+        exactly when $t_{\mathbf a}^2(\mu) \le c^2$ for all $\mathbf a$. By part 1, that is
+        the event $T^2(\mu) \le c^2$. At the true $\mu$,
+        $\frac{n-p}{p(n-1)}T^2 \sim F_{p, n-p}$, so this event has probability exactly
+        $1 - \alpha$.
+
+        The intervals are wider than one $t$ interval. For $n = 15$ and $p = 2$,
+        $c = 2.86$, against $t_{14, 0.025} = 2.14$. That is the price of covering every
+        linear combination, including those chosen after looking at the data.
+
+    - title: "Testing independence of two sets with canonical correlations"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [canonical-correlation, independence-test, chi-square-approximation]
+      problem: |
+        For $n = 100$ observations on $p_1 = 2$ variables $\mathbf X^{(1)}$ and $p_2 = 3$
+        variables $\mathbf X^{(2)}$, the sample canonical correlations are $r_1 = 0.4$ and
+        $r_2 = 0.2$. Compute Bartlett's statistic
+        $-\big(n - 1 - \tfrac{p_1 + p_2 + 1}{2}\big)\sum_i\log(1 - r_i^2)$ to two decimal
+        places, and test $\Sigma_{12} = 0$ at the 5% level.
+      numeric:
+        value: 20.6568
+        tolerance: 0.005
+      hint: "There are $p_1p_2$ degrees of freedom."
+      answer: |
+        The statistic is $96 \times 0.21517 = 20.66$ on $6$ degrees of freedom. It exceeds
+        $\chi^2_{6, 0.05} = 12.59$, so reject independence ($p \approx 0.002$).
+      solution: |
+        The multiplier is $100 - 1 - (2 + 3 + 1)/2 = 96$. Then
+        $-\log(1 - 0.16) = 0.17435$ and $-\log(1 - 0.04) = 0.04082$, which sum to
+        $0.21517$. The statistic is $96 \times 0.21517 = 20.66$.
+
+        The degrees of freedom are $p_1p_2 = 6$, and $\chi^2_{6, 0.05} = 12.59$, so reject.
+        The $p$-value is about $0.002$.
+
+        The product $\prod_i(1 - r_i^2) = 0.84 \times 0.96 = 0.806$ is the Wilks-type
+        likelihood ratio statistic. To ask whether the second canonical correlation
+        is also nonzero, drop $r_1$ from the sum and use $(p_1 - 1)(p_2 - 1) = 2$
+        degrees of freedom.
+
+    - title: "Covariance parameters in quadratic discriminant analysis"
+      type: mcq
+      difficulty: 2
+      style: applied
+      topics: [qda, lda, model-complexity]
+      problem: |
+        A classifier separates $g = 3$ classes using $p = 10$ measurements. Linear
+        discriminant analysis estimates one pooled covariance matrix. How many
+        covariance parameters does quadratic discriminant analysis estimate?
+      choices:
+        - "$165$"
+        - "$55$"
+        - "$30$"
+        - "$300$"
+      correct: [A]
+      hint: "A symmetric $p \\times p$ matrix has $p(p+1)/2$ free entries."
+      answer: "A. Three covariance matrices of $55$ entries each, so $165$."
+      solution: |
+        A symmetric $10 \times 10$ matrix has $10 \times 11/2 = 55$ free entries. LDA
+        estimates one, so $55$. QDA estimates one per class, so $3 \times 55 = 165$.
+
+        The count is why QDA often loses to LDA in small samples even when the class
+        covariances truly differ. Each extra parameter adds estimation variance, and
+        the quadratic boundary's lower bias may not pay for it. Choosing $300$ counts
+        all $p^2$ entries for each class and forgets symmetry.
+
+    - title: "Why Hotelling's test breaks when dimension reaches sample size"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [hotelling-t2, high-dimension, sample-covariance]
+      problem: |
+        Show that the sample covariance matrix $S$ of $n$ vectors in $\mathbb R^p$ has
+        rank at most $n - 1$. Explain what this implies for Hotelling's $T^2$ when
+        $p \ge n$, and why the test also loses power when $p < n$ but $p/n$ is not small.
+      hint: "The centred vectors $\\mathbf x_i - \\bar{\\mathbf x}$ sum to zero."
+      answer: |
+        $S$ is a sum of $n$ rank-one matrices built from centred vectors that sum to zero, so
+        they span at most $n - 1$ dimensions and $\operatorname{rank}S \le n - 1$. For $p \ge n$, $S$
+        is singular and $T^2$ is undefined. For $p$ near $n$, the small eigenvalues of $S$ are
+        far below those of $\Sigma$, and the $F_{p, n-p}$ critical value is large.
+      solution: |
+        **Rank.** $(n-1)S = \sum_i\mathbf u_i\mathbf u_i^\top$ with
+        $\mathbf u_i = \mathbf x_i - \bar{\mathbf x}$. Its column space is the span of the
+        $\mathbf u_i$. These satisfy $\sum_i\mathbf u_i = 0$, so at most $n - 1$ of them are
+        linearly independent. Hence $\operatorname{rank}S \le n - 1$.
+
+        **$p \ge n$.** Then $\operatorname{rank}S \le n - 1 < p$, so $S$ is singular and
+        $S^{-1}$ does not exist. The $F_{p, n-p}$ law also needs $n - p \ge 1$.
+
+        **$p$ close to $n$.** The second degrees of freedom $n - p$ is small, so the
+        critical value $\frac{p(n-1)}{n-p}F_{p, n-p, \alpha}$ is large. The smallest
+        eigenvalues of $S$ are also biased far down, and $S^{-1}$ amplifies noise in
+        those directions. Tests for $p > n$ avoid inverting $S$. One example is a
+        statistic built on $\lVert\bar{\mathbf x}_1 - \bar{\mathbf x}_2\rVert^2$ for two samples.
+
+    - title: "When the multivariate test is weaker than a single variable"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [hotelling-t2, interpretation, power]
+      problem: |
+        Two training programmes are compared on two test scores, with $n_1 = n_2 = 15$.
+        The mean difference is $\mathbf d = (0.6, 0.6)^\top$, and the pooled covariance is
+
+        $$S_p = \begin{bmatrix} 1 & 0.8 \\ 0.8 & 1 \end{bmatrix}$$
+
+        Compute both univariate two-sample $t$ statistics and the two-sample $T^2$ with
+        its $F$ statistic. Given $F_{2, 27, 0.05} = 3.35$, interpret the result,
+        and contrast it with a case in which the difference runs against the
+        correlation.
+      hint: "Find $\\mathbf d^\\top S_p^{-1}\\mathbf d$ with $|S_p| = 0.36$."
+      answer: |
+        Each $t = 0.6/\sqrt{2/15} = 1.64$ ($p = 0.11$). $\mathbf d^\top S_p^{-1}\mathbf d = 0.4$, so
+        $T^2 = 7.5 \times 0.4 = 3.0$ and $F = (27/56)(3.0) = 1.45 < 3.35$ ($p = 0.25$). The
+        difference lies along the high-variance direction, so the bivariate test gains
+        nothing and pays for an extra dimension.
+      solution: |
+        **Univariate.** Each $t = 0.6/\sqrt{1 \times (1/15 + 1/15)} = 0.6/0.3651 = 1.643$ on
+        $28$ degrees of freedom, with $p = 0.112$.
+
+        **Multivariate.** $S_p^{-1} = \tfrac{1}{0.36}\begin{bmatrix} 1 & -0.8 \\ -0.8 & 1 \end{bmatrix}$, so
+
+        $$\mathbf d^\top S_p^{-1}\mathbf d = \frac{0.36 - 2(0.8)(0.36) + 0.36}{0.36} = \frac{0.144}{0.36} = 0.4$$
+
+        Then $T^2 = \frac{15 \times 15}{30}(0.4) = 3.0$ and
+        $F = \frac{27}{2 \times 28}(3.0) = 1.446$ on $(2, 27)$ degrees of freedom, with
+        $p = 0.25$. Do not reject.
+
+        **Interpretation.** $T^2$ is always at least as large as each $t^2$, here $3.0 > 2.70$, but its
+        critical value is larger because it guards every direction. The difference
+        $(0.6, 0.6)$ points along $(1, 1)$, the direction of largest variance,
+        $1 + 0.8 = 1.8$. Along that direction the two scores are nearly redundant, so the
+        second score adds almost no evidence.
+
+        **Contrast.** In the supplier example of this chapter, the difference ran
+        against a positive correlation. There, the univariate $p$-values were $0.12$
+        and $0.11$, but $T^2$ gave $p = 0.010$. $T^2$ helps most when the effect lies
+        along a low-variance direction.

@@ -1,0 +1,1628 @@
+school:
+  classwork:
+    - title: "Arrangements of PERMUTATION with the vowels together"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [permutations, identical-objects, restrictions]
+      problem: |
+        Consider the letters of the word PERMUTATION.
+
+        1. How many distinct arrangements of all the letters are there?
+        2. In how many of them do all the vowels sit together?
+      answer: |
+        There are $11!/2! = 19958400$ arrangements, and $302400$ of them keep
+        the five vowels together.
+      solution: |
+        **Count the letters.** PERMUTATION has 11 letters: P, E, R, M, U, T, A,
+        T, I, O, N. The letter T appears twice and every other letter once.
+
+        **Part 1.** With two alike T's, divide $11!$ by $2!$:
+
+        $$\frac{11!}{2!} = \frac{39916800}{2} = 19958400$$
+
+        **Part 2.** The vowels are E, U, A, I, and O, five different letters.
+        Glue them into one block. The block and the six consonants P, R, M, T,
+        T, N make 7 units, with the two T's alike, so the units can be arranged
+        in
+
+        $$\frac{7!}{2!} = \frac{5040}{2} = 2520$$
+
+        ways. Inside the block the five vowels have $5! = 120$ orders. By the
+        multiplication principle the count is $2520 \times 120 = 302400$.
+
+        The step students forget is the $2!$ in part 2. The repeated T is still
+        among the units being arranged after the vowels are glued together.
+    - title: "Seating eight people round a table with two kept apart"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [circular-arrangements, restrictions]
+      problem: |
+        Eight people, including Asha and Ravi, sit round a circular table.
+        Two seatings are the same if every person has the same left and right
+        neighbours. In how many seatings do Asha and Ravi not sit next to each
+        other?
+      numeric:
+        value: 3600
+        tolerance: 0
+      answer: "$7! - 2 \\times 6! = 5040 - 1440 = 3600$ seatings."
+      solution: |
+        **All seatings.** Fix one person's seat to remove rotations and arrange
+        the other 7 in a row: $(8-1)! = 7! = 5040$ seatings.
+
+        **Seatings with Asha and Ravi together.** Glue the two into one unit.
+        That leaves 7 units round the table, arranged in $(7-1)! = 6! = 720$
+        ways. Inside the unit, Asha can sit to Ravi's left or right, 2 ways. So
+        $720 \times 2 = 1440$ seatings have them side by side.
+
+        **Subtract.**
+
+        $$5040 - 1440 = 3600$$
+
+        A common slip is to use $8!$ for the total, treating the table as a row.
+        That counts every seating 8 times, once for each rotation.
+    - title: "Probability of at least three girls on a committee of five"
+      type: mcq
+      difficulty: 2
+      style: jee
+      topics: [combinations, classical-probability, at-least]
+      problem: |
+        A committee of 5 is chosen at random from 7 boys and 5 girls. What is
+        the probability that the committee has at least 3 girls?
+      choices:
+        - "$\\dfrac{41}{132}$"
+        - "$\\dfrac{35}{132}$"
+        - "$\\dfrac{5}{12}$"
+        - "$\\dfrac{91}{132}$"
+      correct: [A]
+      answer: "$246/792 = 41/132 \\approx 0.311$, choice A."
+      solution: |
+        **Total.** All $\binom{12}{5} = 792$ committees are equally likely.
+
+        **Favourable cases.** Split "at least 3 girls" into exact cases, which
+        cannot overlap:
+
+        - 3 girls and 2 boys: $\binom{5}{3}\binom{7}{2} = 10 \times 21 = 210$.
+        - 4 girls and 1 boy: $\binom{5}{4}\binom{7}{1} = 5 \times 7 = 35$.
+        - 5 girls: $\binom{5}{5} = 1$.
+
+        The total is $210 + 35 + 1 = 246$.
+
+        **Probability.**
+
+        $$P = \frac{246}{792} = \frac{41}{132} \approx 0.311$$
+
+        Choice B, $210/792 = 35/132$, counts only the committees with exactly
+        3 girls, and choice D is the complement. Choice C is the share of girls in the group, which is
+        not the answer to a question about committees.
+  homework:
+    - title: "Four-digit even numbers with no repeated digit"
+      type: nat
+      difficulty: 2
+      style: cbse
+      topics: [multiplication-principle, permutations, restrictions]
+      problem: |
+        How many four-digit even numbers can be formed from the digits 0 to 9
+        if no digit is repeated? A four-digit number cannot start with 0.
+      numeric:
+        value: 2296
+        tolerance: 0
+      hint: "Split by whether the last digit is 0, because 0 is the digit that also restricts the first place."
+      answer: "$504 + 1792 = 2296$ numbers."
+      solution: |
+        The number is even when its units digit is 0, 2, 4, 6, or 8. The digit
+        0 matters twice: as a units digit it is allowed, and as a first digit it
+        is not. Split into two cases.
+
+        **Case 1: units digit 0.** The first digit can be any of the 9 non-zero
+        digits, then 8 choices remain for the second place and 7 for the third:
+        $9 \times 8 \times 7 = 504$.
+
+        **Case 2: units digit 2, 4, 6, or 8.** There are 4 choices for the
+        units digit. The first digit cannot be 0 or the units digit, leaving 8
+        choices. The second place has 8 choices, because 0 is now allowed, and
+        the third has 7. That gives $4 \times 8 \times 8 \times 7 = 1792$.
+
+        **Add the cases,** which cannot overlap:
+
+        $$504 + 1792 = 2296$$
+
+        Trying to do it in one product fails, because the number of choices for
+        the first digit depends on whether 0 has already been used.
+    - title: "Using Pascal's rule to add two combinations"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [combinations, pascals-rule]
+      problem: |
+        1. Show from the formula $\binom{n}{r} = \dfrac{n!}{r!(n-r)!}$ that
+           $\binom{n}{r} + \binom{n}{r-1} = \binom{n+1}{r}$.
+        2. Use the rule to find $\binom{8}{3} + \binom{8}{4}$ without
+           computing either term.
+      hint: "Write both terms over the common denominator $r!(n-r+1)!$."
+      answer: |
+        The sum simplifies to $\dfrac{(n+1)!}{r!(n+1-r)!}$, and
+        $\binom{8}{3} + \binom{8}{4} = \binom{9}{4} = 126$.
+      solution: |
+        **Part 1.** Multiply the first term's top and bottom by $(n-r+1)$ and
+        the second term's by $r$:
+
+        $$\binom{n}{r} + \binom{n}{r-1} = \frac{n!\,(n-r+1)}{r!\,(n-r+1)!} + \frac{n!\,r}{r!\,(n-r+1)!}$$
+
+        The numerators add to $n!\,(n - r + 1 + r) = n!\,(n+1) = (n+1)!$, so
+
+        $$\binom{n}{r} + \binom{n}{r-1} = \frac{(n+1)!}{r!\,(n+1-r)!} = \binom{n+1}{r}$$
+
+        **Part 2.** With $n = 8$ and $r = 4$, the rule gives
+        $\binom{8}{4} + \binom{8}{3} = \binom{9}{4} = \dfrac{9 \times 8 \times 7 \times 6}{24} = 126$.
+        As a check, $\binom{8}{3} = 56$ and $\binom{8}{4} = 70$, and
+        $56 + 70 = 126$.
+
+        The counting reason is shorter: a group of 4 chosen from 9 people
+        either contains a named person, leaving 3 more from 8, or does not,
+        needing all 4 from 8.
+    - title: "Four cards from four different suits"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [combinations, classical-probability, cards]
+      problem: |
+        Four cards are dealt from a well-shuffled pack of 52. Find the
+        probability that they come from four different suits. Give your answer
+        to three decimal places.
+      numeric:
+        value: 0.105
+        tolerance: 0.0005
+      hint: "Each suit must supply exactly one card, chosen from its 13."
+      answer: "$13^4 / \\binom{52}{4} = 28561/270725 \\approx 0.105$."
+      solution: |
+        **Total.** A hand of 4 is a selection, so there are
+        $\binom{52}{4} = 270725$ equally likely hands.
+
+        **Favourable.** One card from each suit: 13 choices of heart, 13 of
+        diamond, 13 of club, and 13 of spade, so $13^4 = 28561$ hands.
+
+        **Probability.**
+
+        $$P = \frac{28561}{270725} \approx 0.105$$
+
+        About one four-card hand in ten has a card of every suit. The mistake to
+        avoid is multiplying by $4!$ for the order of the suits: a hand has no
+        order, and the four suits are already fixed by name.
+    - title: "A team that must include one player and exclude another"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [combinations, restrictions]
+      problem: |
+        A cricket team of 11 is chosen from 15 players. The captain must be in
+        the team and one injured player must be left out. In how many ways can
+        the team be chosen?
+      choices:
+        - "$\\binom{15}{11}$"
+        - "$\\binom{13}{10}$"
+        - "$\\binom{14}{10}$"
+        - "$\\binom{13}{11}$"
+      correct: [B]
+      hint: "Put the captain in and the injured player out first, then count what is left."
+      answer: "$\\binom{13}{10} = 286$, choice B."
+      solution: |
+        Place the captain in the team and remove the injured player from the
+        pool. That leaves $15 - 2 = 13$ players to choose from and
+        $11 - 1 = 10$ places to fill:
+
+        $$\binom{13}{10} = \binom{13}{3} = \frac{13 \times 12 \times 11}{6} = 286$$
+
+        Choice C forgets to remove the injured player, and choice D forgets
+        that the captain already fills one place.
+    - title: "Three dice showing three different numbers"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [multiplication-principle, classical-probability, dice]
+      problem: |
+        Three fair dice are rolled. What is the probability that all three show
+        different numbers?
+      choices:
+        - "$\\dfrac{5}{9}$"
+        - "$\\dfrac{5}{54}$"
+        - "$\\dfrac{1}{2}$"
+        - "$\\dfrac{20}{27}$"
+      correct: [A]
+      hint: "Count ordered outcomes for the three dice, both in total and with all faces different."
+      answer: "$\\dfrac{6 \\times 5 \\times 4}{6^3} = \\dfrac{120}{216} = \\dfrac{5}{9}$, choice A."
+      solution: |
+        Treat the dice as first, second, and third, so the $6^3 = 216$ ordered
+        outcomes are equally likely.
+
+        For all different: the first die has 6 choices, the second 5, and the
+        third 4, giving $6 \times 5 \times 4 = 120$ outcomes.
+
+        $$P = \frac{120}{216} = \frac{5}{9}$$
+
+        Choice B divides $\binom{6}{3} = 20$ by 216, mixing an unordered count
+        on top with an ordered count below. The numerator and the denominator
+        must count outcomes the same way.
+  practice:
+    - title: "The value of 8P3"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [permutations, factorials]
+      problem: |
+        What is ${}^8P_3$?
+      choices:
+        - "$56$"
+        - "$336$"
+        - "$512$"
+        - "$40320$"
+      correct: [B]
+      hint: "Multiply three factors counting down from 8."
+      answer: "${}^8P_3 = 8 \\times 7 \\times 6 = 336$, choice B."
+      solution: |
+        $${}^8P_3 = \frac{8!}{5!} = 8 \times 7 \times 6 = 336$$
+
+        Choice A is $\binom{8}{3}$, the number of selections. Choice C is
+        $8^3$, which allows repetition. Choice D is $8!$.
+    - title: "Arrangements of the letters of BANANA"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [identical-objects, permutations]
+      problem: |
+        How many distinct arrangements of the letters of BANANA are there?
+      choices:
+        - "$720$"
+        - "$120$"
+        - "$60$"
+        - "$20$"
+      correct: [C]
+      hint: "Divide by the factorial of the count of each repeated letter."
+      answer: "$6!/(3!\\,2!) = 60$, choice C."
+      solution: |
+        BANANA has 6 letters: A three times, N twice, and B once.
+
+        $$\frac{6!}{3!\,2!} = \frac{720}{12} = 60$$
+
+        Choice A ignores the repeats. Choice B divides only by $3!$, and choice
+        D divides by $3!$ twice.
+    - title: "Number of diagonals of a decagon"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [combinations]
+      problem: |
+        How many diagonals does a polygon with 10 sides have?
+      numeric:
+        value: 35
+        tolerance: 0
+      hint: "Every pair of vertices gives a side or a diagonal."
+      answer: "$\\binom{10}{2} - 10 = 35$ diagonals."
+      solution: |
+        Any 2 of the 10 vertices fix one line segment, so there are
+        $\binom{10}{2} = 45$ segments. Ten of them are sides of the polygon.
+        The rest are diagonals:
+
+        $$45 - 10 = 35$$
+
+        The same argument gives $\binom{n}{2} - n = n(n-3)/2$ diagonals for an
+        $n$-sided polygon.
+    - title: "Solving an equation in nPr"
+      type: short
+      difficulty: 1
+      style: cbse
+      topics: [permutations, factorials]
+      problem: |
+        Find $n$ if ${}^nP_4 = 20 \times {}^nP_2$.
+      hint: "Write both sides as products of consecutive integers and cancel the common factors."
+      answer: "$n = 7$."
+      solution: |
+        Write each side as a product:
+
+        $$n(n-1)(n-2)(n-3) = 20\, n(n-1)$$
+
+        Since ${}^nP_4$ needs $n \ge 4$, the factors $n$ and $n-1$ are not
+        zero, so divide by them:
+
+        $$(n-2)(n-3) = 20$$
+
+        Expanding gives $n^2 - 5n - 14 = 0$, which factors as
+        $(n-7)(n+2) = 0$. The only valid root is $n = 7$.
+
+        Check: ${}^7P_4 = 840$ and ${}^7P_2 = 42$, and $20 \times 42 = 840$.
+    - title: "Ways to answer ten true-or-false questions"
+      type: nat
+      difficulty: 1
+      style: cbse
+      topics: [multiplication-principle]
+      problem: |
+        A quiz has 10 true-or-false questions, and a student answers every one.
+        In how many different ways can the answer sheet be filled?
+      numeric:
+        value: 1024
+        tolerance: 0
+      hint: "Each question is one step with two choices."
+      answer: "$2^{10} = 1024$ ways."
+      solution: |
+        Each of the 10 questions has 2 possible answers, whatever was written
+        for the others. By the multiplication principle,
+
+        $$2 \times 2 \times \cdots \times 2 = 2^{10} = 1024$$
+
+        If the student guesses every answer at random, the chance of a perfect
+        score is $1/1024$, less than one in a thousand.
+    - title: "True statements about permutations and combinations"
+      type: msq
+      difficulty: 2
+      style: isc
+      topics: [permutations, combinations, pascals-rule]
+      problem: |
+        Which of the following statements hold for all whole numbers
+        $0 \le r \le n$?
+      choices:
+        - "$\\binom{n}{r} = \\binom{n}{n-r}$"
+        - "${}^nP_r = r! \\, \\binom{n}{r}$"
+        - "$\\binom{n}{0} = 0$"
+        - "${}^nP_r \\ge \\binom{n}{r}$"
+      correct: [A, B, D]
+      hint: "Test each statement with a small case such as $n = 4$ before trying to prove it."
+      answer: "A, B, and D."
+      solution: |
+        **A holds.** Choosing $r$ objects to take is the same as choosing the
+        $n - r$ to leave, and the formula is symmetric in $r$ and $n - r$.
+
+        **B holds.** Each selection of $r$ objects can be put in order in $r!$
+        ways, and every arrangement arises from exactly one selection.
+
+        **C fails.** There is exactly one way to choose nothing, so
+        $\binom{n}{0} = 1$. The formula agrees, because $0! = 1$.
+
+        **D holds.** From B, ${}^nP_r = r!\binom{n}{r}$ and $r! \ge 1$.
+    - title: "DAUGHTER with the vowels kept apart"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [permutations, restrictions]
+      problem: |
+        Consider arrangements of all the letters of DAUGHTER.
+
+        1. In how many are the vowels not all together?
+        2. In how many are no two vowels next to each other?
+      hint: "For part 2, arrange the consonants first and place the vowels in the gaps between them."
+      answer: "Part 1: $40320 - 4320 = 36000$. Part 2: $120 \\times 120 = 14400$."
+      solution: |
+        DAUGHTER has 8 different letters. The vowels are A, U, and E, and the
+        consonants are D, G, H, T, and R.
+
+        **Part 1.** All arrangements: $8! = 40320$. With the vowels glued into a
+        block, there are 6 units, arranged in $6! = 720$ ways, and $3! = 6$
+        orders inside the block, giving $4320$. So $40320 - 4320 = 36000$
+        arrangements do not have all three vowels together.
+
+        **Part 2.** Arrange the 5 consonants in $5! = 120$ ways. They leave 6
+        gaps: one before the first, four between, and one after the last. Put
+        the 3 different vowels into 3 different gaps in ${}^6P_3 = 120$ ways.
+        That gives $120 \times 120 = 14400$ arrangements.
+
+        Part 2 is much smaller than part 1. An arrangement such as A U D G E H
+        T R has the vowels not all together, but A and U are still adjacent.
+    - title: "Necklaces of seven different beads"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [circular-arrangements]
+      problem: |
+        Seven beads, all of different colours, are threaded on a loop of
+        string to make a necklace. Two necklaces are the same if one can be
+        turned or flipped over to match the other. How many different necklaces
+        can be made?
+      numeric:
+        value: 360
+        tolerance: 0
+      hint: "Start from the count for a round table, then account for flipping."
+      answer: "$(7-1)!/2 = 360$ necklaces."
+      solution: |
+        Round a table, 7 different objects have $(7-1)! = 720$ arrangements,
+        counting rotations as the same.
+
+        A necklace can also be flipped over, which turns a clockwise order into
+        the anticlockwise one. For 3 or more different beads, every arrangement
+        and its mirror image are different table seatings but the same
+        necklace, so each necklace was counted twice:
+
+        $$\frac{720}{2} = 360$$
+
+        Do not halve for people at a table: a person's left and right
+        neighbours are different seats, so mirror images are different
+        seatings.
+    - title: "Choosing four people so that two particular people are not both chosen"
+      type: short
+      difficulty: 2
+      style: cbse
+      topics: [combinations, restrictions, complement]
+      problem: |
+        A group of 4 is chosen from 10 people, among them Neha and Kabir, who
+        refuse to work together. In how many ways can the group be chosen?
+        Solve it in two ways, once by subtraction and once by cases.
+      hint: "Count the groups that contain both of them and remove those."
+      answer: "$\\binom{10}{4} - \\binom{8}{2} = 210 - 28 = 182$ groups."
+      solution: |
+        **By subtraction.** Without the restriction there are
+        $\binom{10}{4} = 210$ groups. A group containing both Neha and Kabir
+        needs 2 more from the other 8, in $\binom{8}{2} = 28$ ways. So
+        $210 - 28 = 182$ groups are allowed.
+
+        **By cases.** The allowed groups contain neither of them, or exactly
+        one:
+
+        - Neither: $\binom{8}{4} = 70$.
+        - Neha but not Kabir: $\binom{8}{3} = 56$.
+        - Kabir but not Neha: $\binom{8}{3} = 56$.
+
+        The total is $70 + 56 + 56 = 182$, matching the first method.
+    - title: "Girls in the even places of a row"
+      type: mcq
+      difficulty: 2
+      style: cbse
+      topics: [permutations, restrictions]
+      problem: |
+        Five boys and four girls stand in a row of 9 places. In how many ways
+        can they stand if the girls occupy the even-numbered places?
+      choices:
+        - "$9!$"
+        - "$126$"
+        - "$2880$"
+        - "$5! + 4!$"
+      correct: [C]
+      hint: "The even places are fixed for the girls, so arrange each group in its own places."
+      answer: "$4! \\times 5! = 2880$, choice C."
+      solution: |
+        Places 2, 4, 6, and 8 are the 4 even places, so the girls fill them in
+        $4! = 24$ ways. The boys fill the 5 odd places in $5! = 120$ ways. The
+        two steps combine by multiplication:
+
+        $$24 \times 120 = 2880$$
+
+        Choice D adds where it must multiply, and choice B,
+        $\binom{9}{4} = 126$, counts only which places the girls take, which
+        is already fixed.
+    - title: "Probability that the two C's in SUCCESS are side by side"
+      type: nat
+      difficulty: 2
+      style: isc
+      topics: [identical-objects, classical-probability, restrictions]
+      problem: |
+        The letters of SUCCESS are arranged in a random order, all distinct
+        arrangements being equally likely. Find the probability that the two
+        C's are next to each other. Give your answer to three decimal places.
+      numeric:
+        value: 0.286
+        tolerance: 0.0005
+      hint: "Count distinct arrangements in total, then treat CC as a single letter."
+      answer: "$120/420 = 2/7 \\approx 0.286$."
+      solution: |
+        SUCCESS has 7 letters: S three times, C twice, and U and E once each.
+
+        **Total.** $\dfrac{7!}{3!\,2!} = \dfrac{5040}{12} = 420$ distinct
+        arrangements.
+
+        **Favourable.** Treat CC as one letter. The 6 units S, S, S, U, E, CC
+        have $\dfrac{6!}{3!} = 120$ distinct arrangements. The two C's are
+        alike, so there is no factor of $2!$ inside the block.
+
+        $$P = \frac{120}{420} = \frac{2}{7} \approx 0.286$$
+    - title: "At least one ace among three cards"
+      type: nat
+      difficulty: 2
+      style: jee
+      topics: [combinations, complement, cards]
+      problem: |
+        Three cards are drawn from a well-shuffled pack of 52 without
+        replacement. Find the probability that at least one of them is an ace.
+        Give your answer to three decimal places.
+      numeric:
+        value: 0.217
+        tolerance: 0.0005
+      hint: "Use the complement: count the hands with no ace."
+      answer: "$1 - \\binom{48}{3}/\\binom{52}{3} = 1 - 17296/22100 \\approx 0.217$."
+      solution: |
+        **Total.** $\binom{52}{3} = 22100$ equally likely hands.
+
+        **No ace.** All three cards come from the 48 non-aces:
+        $\binom{48}{3} = 17296$ hands.
+
+        $$P(\text{at least one ace}) = 1 - \frac{17296}{22100} = \frac{4804}{22100} \approx 0.217$$
+
+        Counting directly needs three cases, 1, 2, or 3 aces. The tempting
+        shortcut, $4 \times \binom{51}{2}$, counts a hand with two aces twice
+        and a hand with three aces three times.
+    - title: "Rectangles on a chessboard"
+      type: short
+      difficulty: 3
+      style: jee
+      topics: [combinations, multiplication-principle]
+      problem: |
+        An $8 \times 8$ chessboard is drawn with 9 horizontal and 9 vertical
+        lines. How many rectangles, including squares, of any size are formed
+        by the lines of the board?
+      hint: "A rectangle is fixed by its two horizontal sides and its two vertical sides."
+      answer: "$\\binom{9}{2}^2 = 36^2 = 1296$ rectangles."
+      solution: |
+        Every rectangle on the board has a top and a bottom edge on two of the
+        9 horizontal lines, and a left and a right edge on two of the 9
+        vertical lines. Conversely, any choice of 2 horizontal and 2 vertical
+        lines gives exactly one rectangle.
+
+        Choose the horizontal pair in $\binom{9}{2} = 36$ ways and the vertical
+        pair in 36 ways:
+
+        $$36 \times 36 = 1296$$
+
+        The key move is to count the objects that fix a rectangle, the lines,
+        rather than the rectangles themselves.
+    - title: "Three numbers from 1 to 20 with an even sum"
+      type: mcq
+      difficulty: 3
+      style: jee
+      topics: [combinations, cases]
+      problem: |
+        Three different numbers are chosen from $1, 2, \dots, 20$. In how many
+        ways can this be done so that their sum is even?
+      choices:
+        - "$1140$"
+        - "$120$"
+        - "$450$"
+        - "$570$"
+      correct: [D]
+      hint: "A sum of three whole numbers is even when it has zero or two odd terms."
+      answer: "$\\binom{10}{3} + \\binom{10}{2}\\binom{10}{1} = 120 + 450 = 570$, choice D."
+      solution: |
+        There are 10 even and 10 odd numbers. A sum of three numbers is even
+        exactly when the number of odd terms is even, so 0 or 2.
+
+        - No odd numbers: three evens, $\binom{10}{3} = 120$.
+        - Two odd and one even: $\binom{10}{2}\binom{10}{1} = 45 \times 10 = 450$.
+
+        $$120 + 450 = 570$$
+
+        This is exactly half of the $\binom{20}{3} = 1140$ selections. Choices
+        B and C are the two cases on their own.
+    - title: "Alternate seating of six men and six women"
+      type: short
+      difficulty: 2
+      style: isc
+      topics: [circular-arrangements, restrictions]
+      problem: |
+        Six men and six women sit round a circular table so that men and women
+        alternate. In how many ways can they sit?
+      hint: "Seat the men round the table first; then the gaps between them become fixed, distinguishable seats."
+      answer: "$5! \\times 6! = 86400$ ways."
+      solution: |
+        **Seat the men.** Six men round a table: $(6-1)! = 120$ ways.
+
+        **Seat the women.** Once the men are seated, there are 6 gaps between
+        neighbouring men. The men's positions break the rotation, so the gaps
+        are 6 different seats, and the women fill them in $6! = 720$ ways.
+
+        $$120 \times 720 = 86400$$
+
+        The common error is $5! \times 5!$, which removes rotations twice. The
+        rotation is removed once, when the men are seated.
+    - title: "Five-digit numbers divisible by 3 without repeated digits"
+      type: nat
+      difficulty: 3
+      style: jee
+      topics: [permutations, cases, restrictions]
+      problem: |
+        Five-digit numbers are formed from the digits 0, 1, 2, 3, 4, 5, with no
+        digit repeated. How many of them are divisible by 3?
+      numeric:
+        value: 216
+        tolerance: 0
+      hint: "A number is divisible by 3 when its digit sum is, and leaving out one digit of six fixes the sum."
+      answer: "$120 + 96 = 216$ numbers."
+      solution: |
+        A five-digit number uses 5 of the 6 digits, so it leaves out one. The
+        six digits sum to 15. The number is divisible by 3 exactly when its
+        digit sum, $15$ minus the missing digit, is a multiple of 3. That
+        happens when the missing digit is 0 or 3.
+
+        **Leave out 0.** The digits 1, 2, 3, 4, 5 can go in any order:
+        $5! = 120$ numbers.
+
+        **Leave out 3.** The digits 0, 1, 2, 4, 5 cannot start with 0. There
+        are 4 choices for the first digit and $4! = 24$ orders for the rest:
+        $4 \times 24 = 96$ numbers.
+
+        $$120 + 96 = 216$$
+    - title: "All four S's together in ASSASSINATION"
+      type: short
+      difficulty: 3
+      style: isc
+      topics: [identical-objects, classical-probability, restrictions]
+      problem: |
+        The letters of ASSASSINATION are arranged at random, all distinct
+        arrangements being equally likely.
+
+        1. How many distinct arrangements are there? Leave the answer in
+           factorials.
+        2. Find the probability that the four S's are together, as a fraction
+           in lowest terms.
+      hint: "Glue the four S's into one block; the block has only one internal order."
+      answer: |
+        $\dfrac{13!}{3!\,4!\,2!\,2!}$ arrangements, and the probability is
+        $\dfrac{2}{143} \approx 0.014$.
+      solution: |
+        **Count the letters.** ASSASSINATION has 13 letters: A three times,
+        S four times, I twice, N twice, and T and O once each.
+
+        **Part 1.**
+
+        $$\text{total} = \frac{13!}{3!\,4!\,2!\,2!}$$
+
+        **Part 2.** Glue the four S's into one block. That leaves 10 units:
+        the block, A three times, I twice, N twice, T, and O. They have
+        $\dfrac{10!}{3!\,2!\,2!}$ distinct arrangements. The S's are alike, so
+        the block has only one internal order.
+
+        Dividing, the $3!\,2!\,2!$ cancels:
+
+        $$P = \frac{10!}{3!\,2!\,2!} \cdot \frac{3!\,4!\,2!\,2!}{13!} = \frac{10!\,4!}{13!} = \frac{24}{13 \times 12 \times 11} = \frac{24}{1716} = \frac{2}{143}$$
+
+        That is about 0.014. Leaving the answer in factorials until the last
+        step avoids arithmetic with numbers in the billions.
+    - title: "Prizes to students who can win at most one each"
+      type: mcq
+      difficulty: 1
+      style: cbse
+      topics: [permutations]
+      problem: |
+        A first, a second, and a third prize are given to 3 of 10 students. No
+        student can win more than one prize. In how many ways can the prizes
+        be given?
+      choices:
+        - "$120$"
+        - "$30$"
+        - "$1000$"
+        - "$720$"
+      correct: [D]
+      hint: "The prizes are different, so order matters."
+      answer: "${}^{10}P_3 = 720$, choice D."
+      solution: |
+        The first prize has 10 possible winners, the second 9, and the third 8:
+
+        $${}^{10}P_3 = 10 \times 9 \times 8 = 720$$
+
+        Choice A, $\binom{10}{3}$, would be right if the three prizes were
+        identical. Choice C, $10^3$, allows one student to win several.
+    - title: "Find the error: a committee with at least two seniors"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [combinations, at-least, overcounting]
+      problem: |
+        A club has 8 juniors and 5 seniors. A committee of 4 must include at
+        least 2 seniors. A student argues: "Choose 2 seniors in
+        $\binom{5}{2} = 10$ ways, then fill the other 2 places from the
+        remaining 11 people in $\binom{11}{2} = 55$ ways, so there are
+        $10 \times 55 = 550$ committees."
+
+        1. Find the correct number of committees.
+        2. Explain exactly how the student's method overcounts, and show that
+           it accounts for the difference.
+      hint: "Split by the exact number of seniors, then ask how many times the student counts a committee with 3 seniors."
+      answer: |
+        The correct count is $280 + 80 + 5 = 365$. The student counts each
+        3-senior committee 3 times and each 4-senior committee 6 times:
+        $280 + 3 \times 80 + 6 \times 5 = 550$.
+      solution: |
+        **Part 1.** Split by the exact number of seniors:
+
+        - 2 seniors, 2 juniors: $\binom{5}{2}\binom{8}{2} = 10 \times 28 = 280$.
+        - 3 seniors, 1 junior: $\binom{5}{3}\binom{8}{1} = 10 \times 8 = 80$.
+        - 4 seniors: $\binom{5}{4} = 5$.
+
+        The total is $280 + 80 + 5 = 365$.
+
+        **Part 2.** The student's method labels 2 seniors as "the chosen two".
+        A committee with exactly 2 seniors has one way to be built. A
+        committee with 3 seniors can be built from any 2 of its 3 seniors,
+        $\binom{3}{2} = 3$ ways. A committee with 4 seniors can be built in
+        $\binom{4}{2} = 6$ ways. So the student's total is
+
+        $$280 \times 1 + 80 \times 3 + 5 \times 6 = 280 + 240 + 30 = 550$$
+
+        which is exactly the 550 they found. Splitting into exact cases, or
+        counting the complement, removes the double counting.
+    - title: "Which statements about binomial coefficients are true"
+      type: msq
+      difficulty: 3
+      style: jee
+      topics: [combinations, pascals-rule]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "$\\binom{10}{4} + \\binom{10}{5} = \\binom{11}{5}$"
+        - "$\\dfrac{\\binom{n}{r}}{\\binom{n}{r-1}} = \\dfrac{n-r+1}{r}$ for $1 \\le r \\le n$"
+        - "If $\\binom{12}{r} = \\binom{12}{r+2}$, then $r = 5$"
+        - "${}^6P_3 = \\binom{6}{3}$"
+      correct: [A, B, C]
+      hint: "Use Pascal's rule for A, the factorial formula for B, and the symmetry rule for C."
+      answer: "A, B, and C."
+      solution: |
+        **A is true.** Pascal's rule with $n = 10$ and $r = 5$ gives
+        $\binom{10}{5} + \binom{10}{4} = \binom{11}{5}$. Both sides equal 462.
+
+        **B is true.** From the factorial formula,
+
+        $$\frac{\binom{n}{r}}{\binom{n}{r-1}} = \frac{n!}{r!(n-r)!} \cdot \frac{(r-1)!(n-r+1)!}{n!} = \frac{n-r+1}{r}$$
+
+        **C is true.** Two different positions in a row of Pascal's triangle
+        hold equal values only when they are mirror images, so
+        $r + (r + 2) = 12$, giving $r = 5$. Check: $\binom{12}{5} = \binom{12}{7} = 792$.
+
+        **D is false.** ${}^6P_3 = 120$ while $\binom{6}{3} = 20$. They differ
+        by the factor $3! = 6$.
+undergrad:
+  classwork:
+    - title: "Letters in envelopes with no letter correctly placed"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [inclusion-exclusion, derangements, matching-problem]
+      problem: |
+        A secretary puts $n$ letters into $n$ addressed envelopes at random,
+        all $n!$ assignments being equally likely.
+
+        1. Let $A_i$ be the event that letter $i$ goes in its own envelope.
+           Show that for any $j$ distinct indices,
+           $P(A_{i_1} \cap \cdots \cap A_{i_j}) = (n-j)!/n!$.
+        2. Use inclusion–exclusion to show that
+           $P(\text{no letter is correctly placed}) = \sum_{j=0}^{n} (-1)^j/j!$.
+        3. Evaluate the probability for $n = 5$.
+      answer: |
+        $P(\text{no match}) = \sum_{j=0}^{n}(-1)^j/j!$, which for $n = 5$ is
+        $44/120 = 11/30 \approx 0.367$.
+      solution: |
+        **Part 1.** If letters $i_1, \dots, i_j$ are fixed in their own
+        envelopes, the other $n - j$ letters can go in any order among the
+        other $n - j$ envelopes, in $(n-j)!$ ways. Each assignment has
+        probability $1/n!$, so the intersection has probability $(n-j)!/n!$.
+
+        **Part 2.** Inclusion–exclusion gives
+
+        $$P\Big(\bigcup_i A_i\Big) = \sum_{j=1}^{n} (-1)^{j+1} \sum_{i_1 < \cdots < i_j} P(A_{i_1} \cap \cdots \cap A_{i_j})$$
+
+        The inner sum has $\binom{n}{j}$ equal terms, so it equals
+        $\binom{n}{j}(n-j)!/n! = 1/j!$. Therefore
+
+        $$P(\text{no match}) = 1 - \sum_{j=1}^{n}\frac{(-1)^{j+1}}{j!} = \sum_{j=0}^{n}\frac{(-1)^j}{j!}$$
+
+        **Part 3.** For $n = 5$:
+
+        $$1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} - \frac{1}{120} = \frac{60 - 20 + 5 - 1}{120} = \frac{44}{120} \approx 0.367$$
+
+        So $D_5 = 44$ of the 120 assignments are derangements. The value is
+        already within 0.002 of $1/e \approx 0.368$, and adding more letters
+        barely changes it.
+    - title: "Positive solutions of a linear equation with an upper bound"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [stars-and-bars, inclusion-exclusion]
+      problem: |
+        How many solutions does $x_1 + x_2 + x_3 + x_4 = 12$ have in positive
+        integers with $x_1 \le 5$?
+      numeric:
+        value: 145
+        tolerance: 0
+      answer: "$\\binom{11}{3} - \\binom{6}{3} = 165 - 20 = 145$."
+      solution: |
+        **Without the bound.** Positive solutions of
+        $x_1 + \cdots + x_4 = 12$: put one unit in each variable and distribute
+        the remaining 8 freely, or place 3 bars in the 11 gaps between 12
+        stars. Either way the count is $\binom{11}{3} = 165$.
+
+        **Solutions breaking the bound.** If $x_1 \ge 6$, write
+        $x_1 = y_1 + 5$ with $y_1 \ge 1$. Then $y_1 + x_2 + x_3 + x_4 = 7$ in
+        positive integers, which has $\binom{6}{3} = 20$ solutions.
+
+        **Subtract.**
+
+        $$165 - 20 = 145$$
+
+        With bounds on several variables, the same subtraction becomes full
+        inclusion–exclusion over the events "variable $i$ exceeds its bound".
+    - title: "Eight rolls of a die showing every face"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [occupancy, inclusion-exclusion]
+      problem: |
+        A fair die is rolled 8 times.
+
+        1. Find the probability that every face from 1 to 6 appears at least
+           once.
+        2. Compare with the probability that 6 rolls show every face.
+
+        Enter the answer to part 1 to three decimal places.
+      numeric:
+        value: 0.114
+        tolerance: 0.0005
+      answer: |
+        Part 1: $191520/6^8 \approx 0.114$. Part 2: $6!/6^6 \approx 0.0154$.
+      solution: |
+        **Part 1.** The $6^8 = 1679616$ ordered sequences of rolls are equally
+        likely. Let $B_j$ be the event that face $j$ never appears. Any $i$
+        named faces are all missing with probability $(1 - i/6)^8$, and
+        inclusion–exclusion gives
+
+        $$P(\text{no face missing}) = \sum_{i=0}^{6} (-1)^i \binom{6}{i}\Big(1 - \frac{i}{6}\Big)^8$$
+
+        In counts, $6^8 - 6 \cdot 5^8 + 15 \cdot 4^8 - 20 \cdot 3^8 + 15 \cdot 2^8 - 6 \cdot 1^8 + 0$:
+
+        $$1679616 - 2343750 + 983040 - 131220 + 3840 - 6 = 191520$$
+
+        So the probability is $191520/1679616 \approx 0.114$.
+
+        **Part 2.** With 6 rolls, every face appearing means the rolls are a
+        permutation of $1, \dots, 6$: $6!/6^6 = 720/46656 \approx 0.0154$.
+
+        Two extra rolls raise the chance about sevenfold, yet it stays near
+        one in nine. The count $191520$ is $6!$ times the number of ways to
+        split 8 labelled rolls into 6 non-empty groups.
+  homework:
+    - title: "Vandermonde's identity and the sum of squared binomial coefficients"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [vandermonde, binomial-identities, double-counting]
+      problem: |
+        1. Prove by counting that
+           $\sum_{j=0}^{r} \binom{m}{j}\binom{n}{r-j} = \binom{m+n}{r}$,
+           with $\binom{a}{b} = 0$ when $b > a$.
+        2. Deduce that $\sum_{j=0}^{n} \binom{n}{j}^2 = \binom{2n}{n}$, and
+           check it for $n = 4$.
+      hint: "Count the committees of size $r$ from $m$ women and $n$ men in two ways."
+      answer: |
+        Both sides count $r$-subsets of an $(m+n)$-set; set $m = n = r$ and use
+        symmetry. For $n = 4$: $1 + 16 + 36 + 16 + 1 = 70 = \binom{8}{4}$.
+      solution: |
+        **Part 1.** Take $m$ women and $n$ men. The number of committees of
+        size $r$ is $\binom{m+n}{r}$. Split them by the number $j$ of women.
+        For a fixed $j$, choose the women in $\binom{m}{j}$ ways and the men in
+        $\binom{n}{r-j}$ ways. The cases $j = 0, \dots, r$ are disjoint and
+        cover every committee, so the counts add:
+
+        $$\sum_{j=0}^{r}\binom{m}{j}\binom{n}{r-j} = \binom{m+n}{r}$$
+
+        **Part 2.** Put $m = n$ and $r = n$, and use
+        $\binom{n}{n-j} = \binom{n}{j}$:
+
+        $$\sum_{j=0}^{n}\binom{n}{j}\binom{n}{n-j} = \sum_{j=0}^{n}\binom{n}{j}^2 = \binom{2n}{n}$$
+
+        For $n = 4$ the left side is $1 + 16 + 36 + 16 + 1 = 70$, and
+        $\binom{8}{4} = 70$.
+
+        Dividing part 1 by $\binom{m+n}{r}$ shows that the hypergeometric
+        probabilities sum to 1, which is how the identity is used later.
+    - title: "Each bridge player receives exactly one ace"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [multinomial, classical-probability, cards]
+      problem: |
+        A pack of 52 cards is dealt into four hands of 13 for players North,
+        East, South, and West. Find the probability that each player receives
+        exactly one ace. Give your answer to four decimal places.
+      numeric:
+        value: 0.1055
+        tolerance: 0.00005
+      hint: "Count the deals as a multinomial coefficient, then count deals where the four aces go one to each player."
+      answer: |
+        $\dfrac{4!\,\cdot 48!/(12!)^4}{52!/(13!)^4} = \dfrac{2197}{20825} \approx 0.1055$.
+      solution: |
+        **Total.** A deal splits 52 cards into four labelled groups of 13, so
+        there are $\dfrac{52!}{(13!)^4}$ equally likely deals.
+
+        **Favourable.** Give the four aces to the four players, one each, in
+        $4!$ ways. Split the other 48 cards into four groups of 12 in
+        $\dfrac{48!}{(12!)^4}$ ways.
+
+        **Ratio.** Using $13! = 13 \cdot 12!$ and
+        $52! = 52 \cdot 51 \cdot 50 \cdot 49 \cdot 48!$,
+
+        $$P = \frac{4! \cdot 13^4}{52 \cdot 51 \cdot 50 \cdot 49} = \frac{24 \times 28561}{6497400} = \frac{2197}{20825} \approx 0.1055$$
+
+        A quicker route gives the same number. The aces occupy 4 of the 52
+        positions in the deal, all $\binom{52}{4}$ choices equally likely, and
+        one per hand happens for $13^4$ of them: $13^4/\binom{52}{4}$. That is
+        the probability that four cards drawn from a pack come from four
+        different suits, by the same count.
+    - title: "Ice cream in a cup and on a cone"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [sampling, stars-and-bars]
+      problem: |
+        A shop sells 8 flavours. A customer orders 3 scoops, and flavours may
+        repeat. In a cup only the multiset of flavours matters, while on a
+        cone the scoops are stacked, so the order from bottom to top matters.
+        How many different cups and how many different cones are possible?
+      choices:
+        - "120 cups and 512 cones"
+        - "56 cups and 336 cones"
+        - "120 cups and 336 cones"
+        - "56 cups and 512 cones"
+      correct: [A]
+      hint: "Both orders allow repetition; one is ordered and one is not."
+      answer: "Cups: $\\binom{10}{3} = 120$. Cones: $8^3 = 512$. Choice A."
+      solution: |
+        **Cones.** Ordered with replacement: $8^3 = 512$.
+
+        **Cups.** Unordered with replacement, a stars-and-bars count with
+        $n = 8$ flavours and $k = 3$ scoops:
+
+        $$\binom{n + k - 1}{k} = \binom{10}{3} = 120$$
+
+        Choices B and D use $\binom{8}{3} = 56$ and ${}^8P_3 = 336$, the counts
+        without replacement, which forbid two scoops of one flavour.
+
+        If a customer picks the three scoops at random, the 120 cups are not
+        equally likely: three different flavours arise from 6 of the 512
+        cones, but three scoops of one flavour arise from 1.
+    - title: "Stirling's approximation to the chance of exactly 500 heads"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [stirling, binomial-coefficients]
+      problem: |
+        A fair coin is tossed 1000 times. Use Stirling's formula to approximate
+        the probability of exactly 500 heads. Give your answer to four decimal
+        places.
+      numeric:
+        value: 0.0252
+        tolerance: 0.00005
+      hint: "Apply Stirling's formula to each factorial in $\\binom{2n}{n}$ and simplify before substituting $n = 500$."
+      answer: "$\\binom{1000}{500}2^{-1000} \\approx 1/\\sqrt{500\\pi} \\approx 0.0252$."
+      solution: |
+        Write $2n = 1000$. Stirling's formula gives
+
+        $$\binom{2n}{n} = \frac{(2n)!}{(n!)^2} \sim \frac{\sqrt{4\pi n}\,(2n/e)^{2n}}{2\pi n\,(n/e)^{2n}} = \frac{4^n}{\sqrt{\pi n}}$$
+
+        The powers of $e$ cancel and $(2n)^{2n}/n^{2n} = 4^n$. The probability
+        is $\binom{2n}{n}/2^{2n} = \binom{2n}{n}/4^n$, so
+
+        $$P(\text{exactly } n \text{ heads}) \approx \frac{1}{\sqrt{\pi n}} = \frac{1}{\sqrt{500\pi}} \approx 0.02523$$
+
+        The exact value is 0.02522. The relative error is about $1/(8n)$, and
+        the approximation is good to three significant figures. The most likely
+        single outcome of 1000 tosses still happens only one time in forty.
+    - title: "Exactly one letter in its own envelope among six"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [derangements, matching-problem]
+      problem: |
+        Six letters are placed at random in six addressed envelopes, one letter
+        per envelope. Find the probability that exactly one letter is in its own
+        envelope. Give your answer to three decimal places.
+      numeric:
+        value: 0.367
+        tolerance: 0.0005
+      hint: "Choose the letter that is matched, then derange the rest."
+      answer: "$6 D_5/6! = 6 \\times 44/720 = 11/30 \\approx 0.367$."
+      solution: |
+        Choose which letter is correctly placed, 6 ways. The other 5 letters
+        must all be wrong, which happens in $D_5$ ways, where
+
+        $$D_5 = 5!\Big(1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} - \frac{1}{120}\Big) = 44$$
+
+        So exactly one match occurs in $6 \times 44 = 264$ of the $720$ orders:
+
+        $$P = \frac{264}{720} = \frac{11}{30} \approx 0.367$$
+
+        The limiting value is $e^{-1}/1! \approx 0.368$, the Poisson(1)
+        probability of one. For large $n$, exactly one match and no match are
+        almost equally likely.
+  practice:
+    - title: "Non-negative solutions of x + y + z = 10"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [stars-and-bars]
+      problem: |
+        How many solutions does $x + y + z = 10$ have in non-negative integers?
+      choices:
+        - "$36$"
+        - "$66$"
+        - "$120$"
+        - "$1000$"
+      correct: [B]
+      hint: "Arrange 10 stars and 2 bars."
+      answer: "$\\binom{12}{2} = 66$, choice B."
+      solution: |
+        A solution is a row of 10 stars and 2 bars, the bars separating $x$,
+        $y$, and $z$. There are $\binom{12}{2} = 66$ ways to place the bars.
+
+        Choice A, $\binom{9}{2} = 36$, counts positive solutions. Choice C,
+        $\binom{10}{3}$, uses the wrong number of symbols.
+    - title: "Arrangements of MISSISSIPPI"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [multinomial]
+      problem: |
+        How many distinct words can be made from all the letters of
+        MISSISSIPPI?
+      choices:
+        - "$39916800$"
+        - "$69300$"
+        - "$34650$"
+        - "$4989600$"
+      correct: [C]
+      hint: "Count how many times each letter appears."
+      answer: "$11!/(1!\\,4!\\,4!\\,2!) = 34650$, choice C."
+      solution: |
+        The letters are M once, I four times, S four times, and P twice, 11 in
+        all. The multinomial coefficient gives
+
+        $$\frac{11!}{1!\,4!\,4!\,2!} = \frac{39916800}{1152} = 34650$$
+
+        Choice A is $11!$, ignoring repeats, and choice B forgets the $2!$ for
+        the P's.
+    - title: "A coefficient in a trinomial expansion"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [multinomial]
+      problem: |
+        Find the coefficient of $x^3 y^2 z$ in the expansion of $(x + y + z)^6$.
+      numeric:
+        value: 60
+        tolerance: 0
+      hint: "Use the multinomial theorem."
+      answer: "$\\dfrac{6!}{3!\\,2!\\,1!} = 60$."
+      solution: |
+        Each term of the expansion picks $x$, $y$, or $z$ from each of the 6
+        brackets. The term $x^3y^2z$ arises once for every way to choose which
+        3 brackets give $x$, which 2 give $y$, and which 1 gives $z$:
+
+        $$\binom{6}{3,2,1} = \frac{6!}{3!\,2!\,1!} = \frac{720}{12} = 60$$
+    - title: "Which binomial identities hold"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [binomial-identities, pascals-rule]
+      problem: |
+        For a positive integer $n$ and $1 \le k \le n - 1$, which of the
+        following hold?
+      choices:
+        - "$\\sum_{j=0}^{n}\\binom{n}{j} = 2^n$"
+        - "$\\sum_{j=0}^{n} j\\binom{n}{j} = n\\,2^n$"
+        - "$\\sum_{j=0}^{n}\\binom{n}{j}^2 = \\binom{2n}{n}$"
+        - "$\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$"
+      correct: [A, C, D]
+      hint: "Differentiate $(1+x)^n$ to check B."
+      answer: "A, C, and D."
+      solution: |
+        **A holds.** Put $x = 1$ in $(1+x)^n = \sum_j \binom{n}{j}x^j$.
+
+        **B fails.** Differentiate: $n(1+x)^{n-1} = \sum_j j\binom{n}{j}x^{j-1}$.
+        Putting $x = 1$ gives $\sum_j j\binom{n}{j} = n\,2^{n-1}$. For $n = 2$
+        the sum is $0 + 2 + 2 = 4 = 2 \cdot 2^1$, not $2 \cdot 2^2 = 8$.
+
+        **C holds.** It is Vandermonde's identity with $m = n = r$.
+
+        **D holds.** It is Pascal's rule: split the $k$-subsets by whether
+        they contain a named element.
+    - title: "Smallest hash table load with an even chance of a collision"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [birthday-problem, occupancy]
+      problem: |
+        Keys are hashed independently and uniformly into a table of 1000
+        slots. What is the smallest number of keys for which the probability
+        that two keys share a slot is at least $1/2$?
+      numeric:
+        value: 38
+        tolerance: 0
+      hint: "Start from $\\sqrt{2N\\ln 2}$, then check the exact product on either side."
+      answer: "$k = 38$: the collision probability is 0.490 at $k = 37$ and 0.509 at $k = 38$."
+      solution: |
+        The probability of no collision among $k$ keys is
+        $\prod_{i=0}^{k-1}(1 - i/1000)$, and it falls as $k$ grows.
+
+        **Estimate.** The approximation $1 - \exp(-k(k-1)/2000) = 1/2$ gives
+        $k(k-1) \approx 2000\ln 2 \approx 1386$, so $k$ is about 37 or 38.
+
+        **Check exactly.**
+
+        - $k = 37$: $1 - \prod_{i=0}^{36}(1 - i/1000) \approx 0.490$.
+        - $k = 38$: $1 - \prod_{i=0}^{37}(1 - i/1000) \approx 0.509$.
+
+        So 38 keys are needed. A table with a thousand slots already has an
+        even chance of a collision with fewer than forty keys, which is why
+        hash tables plan for collisions from the start.
+    - title: "Identical and distinguishable balls with no empty box"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [stars-and-bars, occupancy, inclusion-exclusion]
+      problem: |
+        Ten balls go into 4 labelled boxes.
+
+        1. If the balls are identical, how many fillings leave no box empty?
+        2. If the balls are distinguishable and each is placed independently
+           and uniformly at random, find the probability that no box is empty,
+           to three decimal places.
+        3. Explain why the answer to part 2 is not the number from part 1
+           divided by the total number of fillings of identical balls.
+      hint: "Part 1 is stars and bars with one ball fixed in each box; part 2 is inclusion–exclusion over empty boxes."
+      answer: |
+        Part 1: $\binom{9}{3} = 84$. Part 2: $818520/4^{10} \approx 0.781$.
+        Part 3: the 286 fillings of identical balls are not equally likely.
+      solution: |
+        **Part 1.** Put one ball in each box, then distribute the other 6
+        freely: $\binom{6 + 4 - 1}{3} = \binom{9}{3} = 84$ fillings.
+
+        **Part 2.** The $4^{10} = 1048576$ assignments are equally likely.
+        Inclusion–exclusion over the events "box $j$ is empty" gives the count
+
+        $$4^{10} - 4 \cdot 3^{10} + 6 \cdot 2^{10} - 4 \cdot 1^{10} = 1048576 - 236196 + 6144 - 4 = 818520$$
+
+        so the probability is $818520/1048576 \approx 0.781$.
+
+        **Part 3.** There are $\binom{13}{3} = 286$ fillings of identical balls,
+        and $84/286 \approx 0.294$ is far from 0.781. A filling of identical
+        balls such as $(10, 0, 0, 0)$ arises from only one assignment of the
+        distinguishable balls, while $(3, 3, 2, 2)$ arises from
+        $10!/(3!\,3!\,2!\,2!) = 25200$ assignments. Fillings are not equally
+        likely when balls are thrown independently, so they cannot serve as
+        the denominator.
+    - title: "A committee with a chair, and the sum of k times n choose k"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [double-counting, binomial-identities]
+      problem: |
+        1. Prove by counting that $k\binom{n}{k} = n\binom{n-1}{k-1}$ for
+           $1 \le k \le n$.
+        2. Deduce that $\sum_{k=1}^{n} k\binom{n}{k} = n\,2^{n-1}$.
+      hint: "Count committees of size $k$ with one member named chair, choosing the chair first or last."
+      answer: |
+        Both sides count chaired $k$-committees from $n$ people; summing over
+        $k$ counts pairs (chair, any subset of the rest), giving $n2^{n-1}$.
+      solution: |
+        **Part 1.** Count the ways to choose a committee of $k$ from $n$
+        people and name one member chair.
+
+        - Committee first: $\binom{n}{k}$ committees, then $k$ choices of
+          chair, giving $k\binom{n}{k}$.
+        - Chair first: $n$ choices of chair, then $\binom{n-1}{k-1}$ ways to
+          choose the other members, giving $n\binom{n-1}{k-1}$.
+
+        Both count the same set, so they are equal.
+
+        **Part 2.** Sum over $k$:
+
+        $$\sum_{k=1}^{n} k\binom{n}{k} = n\sum_{k=1}^{n}\binom{n-1}{k-1} = n\sum_{i=0}^{n-1}\binom{n-1}{i} = n\,2^{n-1}$$
+
+        In words, the left side counts chaired committees of every size. The
+        right side picks the chair in $n$ ways and then any subset of the other
+        $n - 1$ people. Dividing by $2^n$ shows that a random subset of an
+        $n$-set has mean size $n/2$.
+    - title: "Dealing fifteen books to three students"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [multinomial]
+      problem: |
+        Fifteen different books are shared among three students, Ana, Bo, and
+        Chen, so that each receives 5. In how many ways can this be done? Then
+        say how the count changes if the books are split into three unlabelled
+        piles of 5.
+      numeric:
+        value: 756756
+        tolerance: 0
+      hint: "The students are labelled groups of fixed size."
+      answer: "$15!/(5!)^3 = 756756$ ways; unlabelled piles give $756756/3! = 126126$."
+      solution: |
+        Labelled groups of sizes 5, 5, and 5 are counted by the multinomial
+        coefficient:
+
+        $$\binom{15}{5,5,5} = \binom{15}{5}\binom{10}{5}\binom{5}{5} = 3003 \times 252 \times 1 = 756756$$
+
+        If the piles carry no labels, each split into three piles is counted
+        $3! = 6$ times, once for each way to hand the piles to the three
+        students. So there are $756756/6 = 126126$ unlabelled splits.
+
+        The division by $3!$ applies only because the three groups have the
+        same size. Unequal sizes already tell the groups apart.
+    - title: "Derangements of six objects"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [derangements]
+      problem: |
+        How many permutations of $\{1, 2, 3, 4, 5, 6\}$ leave no element in its
+        own position?
+      choices:
+        - "$264$"
+        - "$720$"
+        - "$44$"
+        - "$265$"
+      correct: [D]
+      hint: "Use $D_n = n!\\sum_{j=0}^{n}(-1)^j/j!$, or the nearest integer to $n!/e$."
+      answer: "$D_6 = 265$, choice D."
+      solution: |
+        $$D_6 = 720\Big(1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} - \frac{1}{120} + \frac{1}{720}\Big) = 360 - 120 + 30 - 6 + 1 = 265$$
+
+        As a check, $720/e \approx 264.87$, and $D_n$ is the nearest integer
+        to $n!/e$. Choice A, 264, is the number of permutations of 6 objects
+        with exactly one fixed point, $6 \times D_5$. Choice C is $D_5$.
+    - title: "Full house and two pair in poker"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [combinations, classical-probability, cards]
+      problem: |
+        A five-card hand is dealt from a well-shuffled pack of 52. Compute,
+        with every count shown:
+
+        1. The probability of a full house: three cards of one rank and two of
+           another.
+        2. The probability of two pair: two cards of one rank, two of a
+           second rank, and one card of a third rank.
+      hint: "Choose the ranks first, paying attention to whether the two chosen ranks play different roles."
+      answer: |
+        Full house: $3744/2598960 \approx 0.00144$. Two pair:
+        $123552/2598960 \approx 0.0475$.
+      solution: |
+        There are $\binom{52}{5} = 2598960$ equally likely hands.
+
+        **Full house.** The rank of the triple and the rank of the pair play
+        different roles, so choose them in order: $13 \times 12$ ways. Then
+        choose 3 of 4 suits for the triple and 2 of 4 for the pair:
+
+        $$13 \cdot \binom{4}{3} \cdot 12 \cdot \binom{4}{2} = 13 \cdot 4 \cdot 12 \cdot 6 = 3744$$
+
+        giving $3744/2598960 \approx 0.00144$.
+
+        **Two pair.** The two pair ranks play the same role, so choose them as a
+        set: $\binom{13}{2} = 78$. Choose suits for each pair,
+        $\binom{4}{2}^2 = 36$, and the fifth card from the 44 cards of the
+        other ranks:
+
+        $$78 \cdot 36 \cdot 44 = 123552$$
+
+        giving $123552/2598960 \approx 0.0475$.
+
+        Using $13 \times 12$ for the two-pair ranks double-counts every hand,
+        because "kings then sevens" and "sevens then kings" are the same hand.
+    - title: "A recurrence for derangements"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [derangements, recurrences]
+      problem: |
+        Let $D_n$ be the number of permutations of $\{1, \dots, n\}$ with no
+        fixed point, with $D_1 = 0$ and $D_2 = 1$.
+
+        1. Prove that $D_n = (n-1)(D_{n-1} + D_{n-2})$ for $n \ge 3$.
+        2. Use it to compute $D_5$.
+      hint: "Look at where element $n$ is sent, say to $i$, and split on whether $i$ is sent back to $n$."
+      answer: |
+        Split derangements by the image $i$ of $n$ and whether $i \mapsto n$;
+        $D_3 = 2$, $D_4 = 9$, $D_5 = 44$.
+      solution: |
+        **Part 1.** In a derangement $\sigma$, element $n$ goes to some
+        $i \ne n$, with $n - 1$ choices of $i$. Fix $i$ and split into two
+        cases.
+
+        - **$\sigma(i) = n$.** Then $n$ and $i$ swap, and the other $n - 2$
+          elements must form a derangement among themselves: $D_{n-2}$ ways.
+        - **$\sigma(i) \ne n$.** Remove $n$, and send whatever went to $n$ to
+          $i$ instead. Concretely, define $\tau$ on $\{1, \dots, n-1\}$ by
+          $\tau(j) = \sigma(j)$ unless $\sigma(j) = n$, in which case
+          $\tau(j) = i$. Since $\sigma(i) \ne n$ and $\sigma(i) \ne i$, $\tau$
+          has no fixed point, and the construction reverses. So this case has
+          $D_{n-1}$ derangements.
+
+        For each of the $n - 1$ values of $i$ there are $D_{n-1} + D_{n-2}$
+        derangements, which gives the recurrence.
+
+        **Part 2.**
+
+        - $D_3 = 2(D_2 + D_1) = 2(1 + 0) = 2$.
+        - $D_4 = 3(D_3 + D_2) = 3(2 + 1) = 9$.
+        - $D_5 = 4(D_4 + D_3) = 4(9 + 2) = 44$.
+
+        This agrees with the inclusion–exclusion formula, which gives
+        $D_5 = 44$.
+    - title: "Solutions of x1 + x2 + x3 = 15 with every part at most 6"
+      type: nat
+      difficulty: 3
+      style: jam
+      topics: [stars-and-bars, inclusion-exclusion]
+      problem: |
+        How many solutions does $x_1 + x_2 + x_3 = 15$ have in integers with
+        $0 \le x_i \le 6$ for every $i$?
+      numeric:
+        value: 10
+        tolerance: 0
+      hint: "Count all non-negative solutions, then remove those in which some $x_i \\ge 7$ by inclusion–exclusion."
+      answer: "$\\binom{17}{2} - 3\\binom{10}{2} + 3\\binom{3}{2} = 136 - 135 + 9 = 10$."
+      solution: |
+        **All non-negative solutions.** $\binom{15 + 2}{2} = \binom{17}{2} = 136$.
+
+        **One variable too big.** If $x_1 \ge 7$, set $x_1 = y_1 + 7$:
+        $y_1 + x_2 + x_3 = 8$ has $\binom{10}{2} = 45$ solutions. Three
+        variables give $3 \times 45 = 135$.
+
+        **Two variables too big.** If $x_1, x_2 \ge 7$, the remainder is 1,
+        with $\binom{3}{2} = 3$ solutions, and there are 3 pairs: $9$. Three
+        variables at least 7 would need a sum of at least 21, so that term is 0.
+
+        $$136 - 135 + 9 - 0 = 10$$
+
+        **Check by listing.** The solutions are the orderings of
+        $(6, 6, 3)$, 3 of them, of $(6, 5, 4)$, 6 of them, and $(5, 5, 5)$,
+        1 of them, which makes 10.
+    - title: "Distinct outcomes of rolling three identical dice"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [sampling, stars-and-bars]
+      problem: |
+        Three dice that look identical are rolled together, and only the
+        multiset of faces showing is recorded. How many different records are
+        possible?
+      choices:
+        - "$20$"
+        - "$56$"
+        - "$120$"
+        - "$216$"
+      correct: [B]
+      hint: "This is unordered sampling with replacement from 6 faces."
+      answer: "$\\binom{6 + 3 - 1}{3} = \\binom{8}{3} = 56$, choice B."
+      solution: |
+        A record says how many dice show each face, so it is a solution of
+        $x_1 + \cdots + x_6 = 3$ in non-negative integers:
+
+        $$\binom{8}{3} = 56$$
+
+        The check by type agrees: 6 records with all three faces equal, 30 with
+        exactly two equal ($6 \times 5$), and 20 with all different
+        ($\binom{6}{3}$), for 56 in all.
+
+        The 56 records are not equally likely. Each all-different record comes
+        from 6 of the 216 ordered rolls and each triple from only 1, so a
+        probability must still be computed with denominator 216.
+    - title: "Two balls in two boxes, ordered and unordered"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [sampling, equally-likely]
+      problem: |
+        Two distinguishable balls are placed independently and uniformly into
+        two boxes. List the equally likely ordered outcomes, then find the
+        probability of each unordered outcome: both in box 1, one in each, and
+        both in box 2. Explain why "each of the three unordered outcomes has
+        probability $1/3$" is wrong.
+      hint: "Write each outcome as (box of ball A, box of ball B)."
+      answer: |
+        Probabilities $1/4$, $1/2$, and $1/4$. The unordered outcomes are not
+        equally likely, because "one in each" arises from two ordered outcomes.
+      solution: |
+        The ordered outcomes, written as (box of ball A, box of ball B), are
+        $(1,1)$, $(1,2)$, $(2,1)$, and $(2,2)$. Each has probability $1/4$,
+        because each ball goes to either box with probability $1/2$
+        independently.
+
+        - Both in box 1: $(1,1)$ only, probability $1/4$.
+        - One in each: $(1,2)$ or $(2,1)$, probability $1/2$.
+        - Both in box 2: $(2,2)$ only, probability $1/4$.
+
+        Stars and bars counts $\binom{3}{2} = 3$ unordered outcomes, but
+        dividing by 3 assumes they are equally likely, which they are not. The
+        equally likely outcomes are the ordered ones, and the counting rule
+        $|A|/|S|$ only applies to those.
+    - title: "How accurate Stirling's formula is at ten"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [stirling]
+      problem: |
+        Compute the ratio of Stirling's approximation $\sqrt{2\pi n}(n/e)^n$ to
+        $n!$ at $n = 10$. Give your answer to three decimal places.
+      numeric:
+        value: 0.992
+        tolerance: 0.0005
+      hint: "Compute $(10/e)^{10}$ first, then multiply by $\\sqrt{20\\pi}$."
+      answer: "$3598696/3628800 \\approx 0.992$."
+      solution: |
+        $(10/e)^{10} \approx 3.6788^{10} \approx 454000$, and
+        $\sqrt{20\pi} \approx 7.9267$. Their product is about $3598696$.
+
+        $$\frac{3598696}{3628800} \approx 0.9917$$
+
+        So the formula is 0.83% low at $n = 10$, close to the rule of thumb
+        $1/(12n) = 1/120 \approx 0.0083$. The approximation always falls
+        short, and the shortfall shrinks like $1/n$.
+    - title: "Stirling's formula for the central binomial coefficient"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [stirling, binomial-coefficients]
+      problem: |
+        1. Use Stirling's formula to show that
+           $\binom{2n}{n} \sim \dfrac{4^n}{\sqrt{\pi n}}$.
+        2. Compare the approximation with the exact value at $n = 10$, and
+           state the ratio of exact to approximate to three decimal places.
+        3. Explain why the relative error is larger than the relative error of
+           Stirling's formula for a single factorial.
+      hint: "Write $\\binom{2n}{n} = (2n)!/(n!)^2$ and approximate each factorial."
+      answer: |
+        $\binom{20}{10} = 184756$ against $4^{10}/\sqrt{10\pi} \approx 187079$, a
+        ratio of 0.988. The errors of three factorials combine.
+      solution: |
+        **Part 1.** Substituting $m! \sim \sqrt{2\pi m}(m/e)^m$:
+
+        $$\frac{(2n)!}{(n!)^2} \sim \frac{\sqrt{4\pi n}\,(2n)^{2n}e^{-2n}}{2\pi n\,n^{2n}e^{-2n}} = \frac{2\sqrt{\pi n}}{2\pi n}\,4^n = \frac{4^n}{\sqrt{\pi n}}$$
+
+        **Part 2.** At $n = 10$, $4^{10} = 1048576$ and
+        $\sqrt{10\pi} \approx 5.6050$, so the approximation is about
+        $187079$. The exact value is $\binom{20}{10} = 184756$, and the ratio
+        is $184756/187079 \approx 0.988$.
+
+        **Part 3.** Each factorial is underestimated by a factor of about
+        $1 - 1/(12m)$. The numerator $(2n)!$ loses about $1/(24n)$ and the
+        denominator $(n!)^2$ loses about $2/(12n) = 1/(6n)$. The quotient is
+        therefore too large by about $1/(6n) - 1/(24n) = 1/(8n)$, which is
+        $0.0125$ at $n = 10$, matching the ratio found in part 2.
+    - title: "Which counts for drawing three balls from ten are right"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [sampling]
+      problem: |
+        An urn holds 10 balls numbered 1 to 10. Three draws are made. Which of
+        the following statements are correct?
+      choices:
+        - "Ordered draws without replacement give $720$ outcomes"
+        - "Unordered draws with replacement give $120$ outcomes"
+        - "Ordered draws with replacement give $1000$ outcomes"
+        - "Unordered draws without replacement give $120$ outcomes"
+      correct: [A, C, D]
+      hint: "Fill in the four-cell table of sampling counts with $n = 10$ and $k = 3$."
+      answer: "A, C, and D."
+      solution: |
+        With $n = 10$ and $k = 3$:
+
+        - Ordered without replacement: $10 \times 9 \times 8 = 720$. A is right.
+        - Ordered with replacement: $10^3 = 1000$. C is right.
+        - Unordered without replacement: $\binom{10}{3} = 120$. D is right.
+        - Unordered with replacement: $\binom{12}{3} = 220$, not 120. B is
+          wrong.
+
+        Of the four, only the unordered-with-replacement outcomes fail to be
+        equally likely under random draws.
+    - title: "At least two fixed points in a random permutation of eight"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [derangements, matching-problem, complement]
+      problem: |
+        A permutation of $\{1, \dots, 8\}$ is chosen uniformly at random. Find
+        the probability that it has at least two fixed points. Give your answer
+        to three decimal places.
+      numeric:
+        value: 0.264
+        tolerance: 0.0005
+      hint: "Subtract the probabilities of no fixed point and exactly one fixed point from 1."
+      answer: "$1 - (14833 + 14832)/40320 = 10655/40320 \\approx 0.264$."
+      solution: |
+        **No fixed point.** $D_8 = 14833$, computed from
+        $D_8 = 8!\sum_{j=0}^{8}(-1)^j/j!$ or from the recurrence with
+        $D_6 = 265$ and $D_7 = 1854$: $D_8 = 7(1854 + 265) = 14833$.
+
+        **Exactly one.** Choose the fixed point in 8 ways and derange the other
+        7: $8 \times 1854 = 14832$.
+
+        $$P(\text{at least two}) = 1 - \frac{14833 + 14832}{40320} = \frac{10655}{40320} \approx 0.264$$
+
+        The Poisson(1) limit gives $1 - 2/e \approx 0.264$, already matching to
+        three decimal places at $n = 8$.
+    - title: "Matching three numbers in a 6-from-49 lottery"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [vandermonde, hypergeometric, classical-probability]
+      problem: |
+        A lottery draws 6 numbers from 1 to 49, all $\binom{49}{6}$ sets
+        equally likely. You hold one ticket of 6 numbers.
+
+        1. Find the probability that exactly 3 of your numbers are drawn, to
+           four decimal places.
+        2. Explain why the probabilities of matching $j = 0, 1, \dots, 6$
+           numbers add up to 1, using an identity from the chapter.
+        3. The lottery pays a fixed prize of 50 for three matches. What does a
+           ticket return on average from that prize alone?
+      hint: "The drawn set splits into numbers on your ticket and numbers not on it."
+      answer: |
+        $\binom{6}{3}\binom{43}{3}/\binom{49}{6} = 246820/13983816 \approx 0.0177$.
+        Vandermonde gives the sum. Average return about $0.88$.
+      solution: |
+        **Part 1.** A draw with exactly 3 of your numbers takes 3 of your 6,
+        in $\binom{6}{3} = 20$ ways, and 3 of the other 43, in
+        $\binom{43}{3} = 12341$ ways:
+
+        $$P = \frac{20 \times 12341}{13983816} = \frac{246820}{13983816} \approx 0.0177$$
+
+        **Part 2.** The number of draws with exactly $j$ matches is
+        $\binom{6}{j}\binom{43}{6-j}$. Vandermonde's identity with $m = 6$,
+        $n = 43$, and $r = 6$ gives $\sum_j \binom{6}{j}\binom{43}{6-j} = \binom{49}{6}$,
+        so the probabilities add to 1.
+
+        **Part 3.** The expected payout from the three-match prize is
+        $50 \times 0.01765 \approx 0.88$. About one ticket in 57 wins it.
+    - title: "Compositions of n counted by stars and bars"
+      type: proof
+      difficulty: 2
+      style: cmi
+      topics: [stars-and-bars, binomial-identities]
+      problem: |
+        A composition of $n$ into $k$ parts is an ordered list of $k$ positive
+        integers summing to $n$.
+
+        1. Prove that there are $\binom{n-1}{k-1}$ compositions of $n$ into $k$
+           parts.
+        2. Deduce that $n$ has $2^{n-1}$ compositions in total, and list them
+           for $n = 4$.
+      hint: "Write $n$ as a row of $n$ stars and choose which of the $n - 1$ gaps get a bar."
+      answer: |
+        Choose $k - 1$ of the $n - 1$ gaps; summing over $k$ gives
+        $2^{n-1}$, and $n = 4$ has 8 compositions.
+      solution: |
+        **Part 1.** Write $n$ as $n$ stars in a row. There are $n - 1$ gaps
+        between neighbouring stars. Putting bars in $k - 1$ distinct gaps cuts
+        the row into $k$ non-empty blocks, read left to right as the parts.
+        Every composition arises from exactly one choice of gaps, so there are
+        $\binom{n-1}{k-1}$ of them.
+
+        **Part 2.** Summing over $k = 1, \dots, n$:
+
+        $$\sum_{k=1}^{n}\binom{n-1}{k-1} = \sum_{i=0}^{n-1}\binom{n-1}{i} = 2^{n-1}$$
+
+        Equivalently, each of the $n - 1$ gaps either gets a bar or does not.
+        For $n = 4$ the $2^3 = 8$ compositions are 4; 3+1, 1+3, 2+2;
+        2+1+1, 1+2+1, 1+1+2; and 1+1+1+1.
+    - title: "Two uniform numbers that land close together"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [geometric-probability]
+      problem: |
+        Two numbers $X$ and $Y$ are drawn independently and uniformly from
+        $[0, 1]$. Find $P(|X - Y| < 1/3)$. Give your answer to three decimal
+        places.
+      numeric:
+        value: 0.556
+        tolerance: 0.0005
+      hint: "Draw the unit square and find the area of the region where the gap is at least $1/3$."
+      answer: "$1 - (2/3)^2 = 5/9 \\approx 0.556$."
+      solution: |
+        The pair $(X, Y)$ is uniform on the unit square, so a probability is
+        an area. The event $|X - Y| \ge 1/3$ is two corner triangles, one with
+        $Y \ge X + 1/3$ and one with $X \ge Y + 1/3$. Each has legs of length
+        $2/3$, so each has area $\tfrac{1}{2}(2/3)^2 = 2/9$, and together they
+        cover $4/9$.
+
+        $$P(|X - Y| < 1/3) = 1 - \frac{4}{9} = \frac{5}{9} \approx 0.556$$
+
+        The same picture with a gap of $1/2$ gives $3/4$. Counting has become
+        measuring area, with the uniform draw playing the role of equally
+        likely outcomes.

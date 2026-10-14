@@ -1,0 +1,914 @@
+undergrad:
+  classwork:
+    - title: "Exact sign test for a claimed median waiting time"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [sign-test, binomial, exact-test]
+      problem: |
+        A bank claims that the median waiting time at its counter is 10
+        minutes. You time 12 customers, chosen independently, and 9 of them
+        wait longer than 10 minutes while 3 wait less. No time equals exactly
+        10 minutes.
+
+        Test $H_0: m = 10$ against $H_1: m > 10$ with the sign test. Give the
+        exact one-sided p-value to four decimal places, and state your
+        decision at the 5% level.
+      numeric:
+        value: 0.07300
+        tolerance: 0.00005
+      answer: "$p = 299/4096 \\approx 0.0730$, so the sign test doesn't reject $H_0$ at the 5% level."
+      solution: |
+        **Statistic.** Let $S$ be the number of waiting times above 10. Under
+        $H_0$ each time exceeds the median with probability $1/2$,
+        independently, so $S \sim \operatorname{Binomial}(12, 1/2)$. The
+        observed value is $S = 9$.
+
+        **P-value.** Large $S$ favours $H_1$, so
+
+        $$p = P(S \ge 9) = \frac{\binom{12}{9} + \binom{12}{10} + \binom{12}{11} + \binom{12}{12}}{2^{12}} = \frac{220 + 66 + 12 + 1}{4096} = \frac{299}{4096} \approx 0.0730.$$
+
+        **Decision.** Since $0.0730 > 0.05$, you don't reject $H_0$. Nine of
+        twelve looks lopsided, but with only twelve signs a split this
+        uneven happens by chance about 7% of the time. The test is exact: no
+        normality and no large-sample approximation entered the calculation.
+    - title: "Exact Mann-Whitney test for two teaching methods"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [mann-whitney, rank-sum, exact-test]
+      problem: |
+        Four students taught by method A and five taught by method B take
+        the same timed task. Their completion times, in minutes, are:
+
+        - A: 12, 15, 9, 20
+        - B: 18, 22, 25, 17, 30
+
+        Test whether method A tends to give shorter times, at the 5% level.
+        Compute the rank sum $W_A$, the Mann-Whitney statistic $U_A$ (the
+        number of pairs with an A time above a B time), and the exact
+        one-sided p-value.
+      answer: |
+        $W_A = 12$, $U_A = 2$, and the exact p-value is
+        $P(U_A \le 2) = 4/126 \approx 0.0317$, so you reject $H_0$ at 5% and
+        conclude that method A tends to give shorter times.
+      solution: |
+        **Ranks.** The pooled sample in order is 9 (A), 12 (A), 15 (A), 17
+        (B), 18 (B), 20 (A), 22 (B), 25 (B), 30 (B). The A ranks are 1, 2, 3,
+        and 6, so $W_A = 12$.
+
+        **The U statistic.** $U_A = W_A - n_A(n_A+1)/2 = 12 - 10 = 2$. As a
+        check, the only A time above any B time is 20, which beats 17 and
+        18, so $U_A = 2$.
+
+        **Null distribution.** Under $H_0$ the four A ranks are a random
+        subset of $\{1,\dots,9\}$, each of the $\binom{9}{4} = 126$ subsets
+        equally likely. Small $U_A$ favours $H_1$. The subsets with
+        $U_A \le 2$, that is $W_A \le 12$, are:
+
+        - $\{1,2,3,4\}$ with $W_A = 10$
+        - $\{1,2,3,5\}$ with $W_A = 11$
+        - $\{1,2,3,6\}$ and $\{1,2,4,5\}$ with $W_A = 12$
+
+        So $p = 4/126 \approx 0.0317$.
+
+        **Decision.** Since $0.0317 < 0.05$, reject $H_0$. With samples this
+        small, the exact count is the right tool: the normal approximation,
+        with mean $10$ and variance $4 \cdot 5 \cdot 10/12 = 16.67$, would be
+        rough.
+    - title: "Kruskal-Wallis test for three fertilisers"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [kruskal-wallis, ranks, chi-squared]
+      problem: |
+        Fifteen plots are split at random among three fertilisers, five
+        plots each. The yields, in kilograms, are:
+
+        - Fertiliser 1: 42, 47, 51, 39, 45
+        - Fertiliser 2: 55, 49, 58, 53, 60
+        - Fertiliser 3: 44, 50, 41, 48, 46
+
+        Compute the Kruskal-Wallis statistic $H$ to two decimal places, and
+        test at the 5% level whether the three yield distributions are the
+        same.
+      numeric:
+        value: 7.98
+        tolerance: 0.005
+      answer: "$H = 7.98 > \\chi^2_{2,0.05} = 5.99$, so reject $H_0$ (approximate p-value 0.018)."
+      solution: |
+        **Rank the pooled data.** In order, the 15 yields are 39, 41, 42, 44,
+        45, 46, 47, 48, 49, 50, 51, 53, 55, 58, 60, with ranks 1 to 15. No
+        values tie.
+
+        **Rank sums.**
+
+        - Fertiliser 1: $3 + 7 + 11 + 1 + 5 = 27$
+        - Fertiliser 2: $13 + 9 + 14 + 12 + 15 = 63$
+        - Fertiliser 3: $4 + 10 + 2 + 8 + 6 = 30$
+
+        The sums total $120 = 15 \cdot 16/2$, as they must.
+
+        **Statistic.** With $n = 15$ and $n_j = 5$,
+
+        $$H = \frac{12}{15 \cdot 16}\cdot\frac{27^2 + 63^2 + 30^2}{5} - 3 \cdot 16 = 0.05 \cdot \frac{729 + 3969 + 900}{5} - 48 = 55.98 - 48 = 7.98.$$
+
+        **Decision.** Under $H_0$, $H$ is approximately $\chi^2_2$, with
+        upper 5% point $5.99$. Since $7.98 > 5.99$, reject $H_0$; the
+        approximate p-value is $0.018$. Fertiliser 2 carries most of the high
+        ranks. The test says the distributions differ, not which pairs
+        differ; follow-up pairwise rank-sum tests need a multiple-testing
+        correction.
+  homework:
+    - title: "Normal approximation to the signed-rank test"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [signed-rank, normal-approximation]
+      problem: |
+        In a paired study with $n = 20$ nonzero differences and no ties in
+        their absolute values, the sum of the ranks of the positive
+        differences is $W^+ = 160$. Using the normal approximation with a
+        continuity correction, find the one-sided p-value for
+        $H_1$: the differences tend to be positive. Give it to three decimal
+        places.
+      numeric:
+        value: 0.02094
+        tolerance: 0.0005
+      hint: |
+        Compute $\mathbb{E}[W^+] = n(n+1)/4$ and $\operatorname{Var}(W^+) = n(n+1)(2n+1)/24$ first.
+      answer: "$z = (159.5 - 105)/26.79 = 2.03$, so $p \\approx 0.021$."
+      solution: |
+        **Null moments.** With $n = 20$,
+
+        $$\mathbb{E}[W^+] = \frac{20 \cdot 21}{4} = 105, \qquad \operatorname{Var}(W^+) = \frac{20 \cdot 21 \cdot 41}{24} = 717.5,$$
+
+        so the standard deviation is $\sqrt{717.5} = 26.79$.
+
+        **Standardise.** $W^+$ takes integer values, so the continuity
+        correction moves 160 half a step towards the mean:
+
+        $$z = \frac{159.5 - 105}{26.79} = 2.035.$$
+
+        **P-value.** $p = 1 - \Phi(2.035) \approx 0.021$. Without the
+        correction, $z = 2.053$ and $p = 0.020$; the correction matters little
+        at $n = 20$. The differences tend to be positive at the 5% level.
+    - title: "Exact runs test for clustering on a production line"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [runs-test, exact-test, combinatorics]
+      problem: |
+        Ten items come off a line in the order G G G D D D D D G G, where G
+        is good and D is defective. Under the null hypothesis that all
+        arrangements of 5 G and 5 D are equally likely, find the exact
+        probability of observing at most as many runs as this sequence has.
+        Give it to four decimal places, and say whether it is evidence of
+        clustering at the 5% level.
+      numeric:
+        value: 0.03968
+        tolerance: 0.00005
+      hint: "Count the arrangements with exactly two runs and exactly three runs, out of 252."
+      answer: "The sequence has $R = 3$ runs, and $P(R \\le 3) = 10/252 \\approx 0.0397 < 0.05$, which is evidence of clustering."
+      solution: |
+        **Runs.** The sequence splits into GGG, DDDDD, GG, so $R = 3$.
+
+        **All arrangements.** Choosing the positions of the 5 G among 10
+        gives $\binom{10}{5} = 252$ equally likely arrangements.
+
+        **Two runs.** All G then all D, or all D then all G: 2
+        arrangements.
+
+        **Three runs.** Either G-D-G or D-G-D. For G-D-G, split the 5 G into
+        two nonempty blocks, which you can do in $\binom{4}{1} = 4$ ways, and
+        keep the D as one block, 1 way. That gives 4 arrangements, and D-G-D
+        gives 4 more, so 8 in all.
+
+        **P-value.** Too few runs signals clustering, so
+
+        $$P(R \le 3) = \frac{2 + 8}{252} = \frac{10}{252} \approx 0.0397.$$
+
+        Since $0.0397 < 0.05$, reject randomness in favour of clustering:
+        defectives seem to come in a batch. The normal approximation, with
+        mean 6 and variance $2.22$, would be poor with only ten items.
+    - title: "One-sample Kolmogorov-Smirnov test against a uniform"
+      type: nat
+      difficulty: 2
+      style: gate
+      topics: [kolmogorov-smirnov, goodness-of-fit, edf]
+      problem: |
+        A random number generator should produce $\operatorname{Uniform}(0,1)$
+        values. Five outputs are 0.08, 0.27, 0.35, 0.61, and 0.95. Compute
+        the Kolmogorov-Smirnov statistic $D_5$ to two decimal places. The
+        exact 5% critical value for $n = 5$ is 0.563. Do you reject
+        uniformity?
+      numeric:
+        value: 0.25
+        tolerance: 0.005
+      hint: |
+        At each ordered value $x_{(i)}$, compare $F_0(x_{(i)}) = x_{(i)}$ with both $i/n$ and $(i-1)/n$.
+      answer: "$D_5 = 0.25$, attained immediately after 0.35. Since $0.25 < 0.563$, you don't reject uniformity."
+      solution: |
+        **Gaps.** With $F_0(x) = x$ and $n = 5$, compute both one-sided gaps
+        at each ordered point:
+
+        | $i$ | $x_{(i)}$ | $i/5 - x_{(i)}$ | $x_{(i)} - (i-1)/5$ |
+        |---|---|---|---|
+        | 1 | 0.08 | 0.12 | 0.08 |
+        | 2 | 0.27 | 0.13 | 0.07 |
+        | 3 | 0.35 | 0.25 | $-0.05$ |
+        | 4 | 0.61 | 0.19 | 0.01 |
+        | 5 | 0.95 | 0.05 | 0.15 |
+
+        **Statistic.** The largest entry is $0.25$, at $i = 3$: immediately after
+        0.35 the empirical distribution function is $0.6$ while $F_0$ is
+        $0.35$. So $D_5 = 0.25$.
+
+        **Decision.** $0.25 < 0.563$, so you don't reject. The exact p-value
+        is about 0.84. Five points can't reveal much: with $n = 5$ the test
+        only detects gaps larger than a half.
+    - title: "Spearman and Kendall correlation between two judges"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [spearman, kendall, rank-correlation]
+      problem: |
+        Two judges rank eight dishes. Listed in judge 1's order, from 1 to 8,
+        judge 2's ranks are 3, 1, 2, 5, 4, 8, 6, 7.
+
+        Compute Spearman's $r_s$ and Kendall's $\tau$. Using the normal
+        approximations $Z = r_s\sqrt{n-1}$ and
+        $Z = \tau/\sqrt{2(2n+5)/[9n(n-1)]}$, test for positive agreement at
+        the 5% level.
+      hint: "For Kendall, count the pairs that judge 2 places in the opposite order to judge 1."
+      answer: |
+        $r_s = 1 - 6 \cdot 14/504 = 0.833$ with $Z = 2.20$, and
+        $\tau = (23 - 5)/28 = 0.643$ with $Z = 2.23$. Both exceed 1.645, so
+        both tests find positive agreement at 5%.
+      solution: |
+        **Spearman.** The rank differences $d_i$, judge 1 minus judge 2, are
+        $-2, 1, 1, -1, 1, -2, 1, 1$, so $\sum d_i^2 = 14$ and
+
+        $$r_s = 1 - \frac{6 \cdot 14}{8(64 - 1)} = 1 - \frac{84}{504} = 0.833.$$
+
+        Then $Z = 0.833\sqrt{7} = 2.20$, with one-sided $p \approx 0.014$.
+
+        **Kendall.** Since judge 1's ranks are in order, a pair is discordant
+        exactly when judge 2's sequence 3, 1, 2, 5, 4, 8, 6, 7 has the larger
+        number first. Those pairs are (3, 1), (3, 2), (5, 4), (8, 6), and
+        (8, 7), so $D = 5$ and $C = 28 - 5 = 23$. Then
+        $\tau = (23 - 5)/28 = 0.643$.
+
+        The null variance is $2(21)/(9 \cdot 8 \cdot 7) = 0.0833$, so
+        $Z = 0.643/0.289 = 2.23$, with one-sided $p \approx 0.013$.
+
+        **Decision.** Both $Z$ values exceed $z_{0.05} = 1.645$: the judges
+        agree more than chance allows. The two coefficients differ in size
+        because they measure different things: $\tau$ is a difference of
+        probabilities of concordance and discordance, and $r_s$ is a
+        correlation of ranks. With $n = 8$ the normal approximations are
+        rough, and exact tables give the same decision here.
+    - title: "Friedman test for three recipes tasted by four judges"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [friedman, randomised-blocks, exact-test]
+      problem: |
+        Four judges each score three recipes out of 10:
+
+        | Judge | Recipe A | Recipe B | Recipe C |
+        |---|---|---|---|
+        | 1 | 7 | 9 | 5 |
+        | 2 | 6 | 8 | 7 |
+        | 3 | 5 | 9 | 6 |
+        | 4 | 6 | 7 | 4 |
+
+        Compute the Friedman statistic and test at 5% with the chi-squared
+        approximation. The exact null probability $P(\chi^2_r \ge 6)$ for
+        $b = 4$ and $k = 3$ is $90/1296 = 0.069$. What does the comparison
+        tell you?
+      hint: "Rank the recipes within each judge's row, then sum the ranks down each column."
+      answer: |
+        Rank sums are 6, 12, and 6, giving $\chi^2_r = 6.0$. The chi-squared
+        approximation gives $p = 0.0498$, a bare rejection, but the exact
+        p-value is $0.069$, so the correct conclusion is not to reject at 5%.
+      solution: |
+        **Rank within blocks.** In each row, rank the three scores from 1 to
+        3:
+
+        | Judge | A | B | C |
+        |---|---|---|---|
+        | 1 | 2 | 3 | 1 |
+        | 2 | 1 | 3 | 2 |
+        | 3 | 1 | 3 | 2 |
+        | 4 | 2 | 3 | 1 |
+
+        The rank sums are $R_A = 6$, $R_B = 12$, and $R_C = 6$, totalling
+        $24 = bk(k+1)/2$.
+
+        **Statistic.** With $b = 4$ and $k = 3$,
+
+        $$\chi^2_r = \frac{12}{4 \cdot 3 \cdot 4}(36 + 144 + 36) - 3 \cdot 4 \cdot 4 = 0.25 \cdot 216 - 48 = 6.0.$$
+
+        **Approximate test.** $\chi^2_{2,0.05} = 5.99$, so the approximation
+        rejects, with $p = e^{-3} = 0.0498$.
+
+        **Exact test.** Under $H_0$ each row's ranks are one of $3! = 6$
+        permutations, independently, so there are $6^4 = 1296$ equally likely
+        rank tables. Of these, 90 give $\chi^2_r \ge 6$, so the exact p-value
+        is $0.069$, and you don't reject at 5%.
+
+        **Lesson.** Recipe B is every judge's favourite, which is suggestive,
+        but with four blocks the chi-squared approximation is too generous in
+        the tail. For small $b$, use exact tables.
+  practice:
+    - title: "Efficiency of the Wilcoxon test under normality"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [asymptotic-relative-efficiency, signed-rank]
+      problem: |
+        For normally distributed data, what is the asymptotic relative
+        efficiency of the Wilcoxon signed-rank test with respect to the
+        one-sample $t$ test?
+      choices:
+        - "$3/\\pi$"
+        - "$2/\\pi$"
+        - "$9/\\pi^2$"
+        - "$1$"
+      correct: [A]
+      hint: "The answer is close to, but below, 1."
+      answer: "$3/\\pi \\approx 0.955$."
+      solution: |
+        Under normality the signed-rank test has asymptotic relative
+        efficiency $3/\pi \approx 0.955$ against the $t$ test, the same value
+        as the rank-sum test against the two-sample $t$ test. The value
+        $2/\pi \approx 0.637$ belongs to the sign test, and
+        $9/\pi^2 \approx 0.912$ to Spearman's and Kendall's tests against
+        Pearson's. The Wilcoxon test needs under 5% more observations than
+        the $t$ test when the data really are normal.
+    - title: "Exact sign test with eight paired differences"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [sign-test, paired-data]
+      problem: |
+        Eight runners are timed before and after a training block. Seven
+        improve and one gets slower, and no time is unchanged. Using the sign
+        test, find the exact one-sided p-value for the hypothesis that
+        training improves times. Give it to four decimal places.
+      numeric:
+        value: 0.03516
+        tolerance: 0.00005
+      hint: "Under the null the number of improvements is Binomial(8, 1/2)."
+      answer: "$P(S \\ge 7) = 9/256 \\approx 0.0352$."
+      solution: |
+        Let $S$ count improvements. Under $H_0$ the differences have median
+        zero, so $S \sim \operatorname{Binomial}(8, 1/2)$. Then
+
+        $$P(S \ge 7) = \frac{\binom{8}{7} + \binom{8}{8}}{2^8} = \frac{8 + 1}{256} = 0.0352.$$
+
+        At the 5% level, you conclude that training improves times. The test
+        uses only the direction of each change, so it doesn't matter whether
+        the slower runner lost one second or one minute.
+    - title: "Which properties of rank tests hold"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [distribution-free, mann-whitney, kolmogorov-smirnov]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "Under $H_0$ of one common continuous distribution, the null distribution of the Mann-Whitney $U$ is the same for every such distribution."
+        - "The signed-rank test's exact null distribution requires the differences to be normally distributed."
+        - "The null distribution of the one-sample Kolmogorov-Smirnov statistic is the same for every fully specified continuous $F_0$."
+        - "The Kruskal-Wallis test can only be used when every group has the same size."
+      correct: [A, C]
+      hint: "Ask, for each statistic, what has to be uniform under the null."
+      answer: "A and C."
+      solution: |
+        **A is true.** Under $H_0$ every assignment of the pooled ranks to
+        the two samples is equally likely, whatever the continuous $F$, so
+        $U$ has one null distribution.
+
+        **B is false.** The signed-rank test needs the differences to be
+        symmetric about zero under $H_0$, which makes each rank equally
+        likely to carry either sign. Normality is not needed.
+
+        **C is true.** $F_0(X_i)$ is uniform for a continuous $F_0$, and
+        $D_n$ depends on the data only through these values.
+
+        **D is false.** The statistic
+        $H = \frac{12}{n(n+1)}\sum R_j^2/n_j - 3(n+1)$ allows any group
+        sizes $n_j$.
+    - title: "A point probability of the signed-rank statistic"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [signed-rank, exact-distribution]
+      problem: |
+        For $n = 5$ nonzero differences with distinct absolute values, find
+        $P(W^+ = 3)$ under the null hypothesis of symmetry about zero. Give
+        the answer to four decimal places.
+      numeric:
+        value: 0.0625
+        tolerance: 0.00005
+      hint: "List the subsets of {1, 2, 3, 4, 5} whose elements sum to 3."
+      answer: "$P(W^+ = 3) = 2/32 = 0.0625$."
+      solution: |
+        Under $H_0$ each of the $2^5 = 32$ sign patterns is equally likely,
+        and $W^+$ is the sum of the ranks that carry a positive sign. The
+        subsets of $\{1,2,3,4,5\}$ summing to 3 are $\{3\}$ and $\{1, 2\}$, so
+
+        $$P(W^+ = 3) = \frac{2}{32} = 0.0625.$$
+
+        Point probabilities like this one build the whole exact table: the
+        number of subsets summing to $w$ is the coefficient of $t^w$ in
+        $\prod_{i=1}^n (1 + t^i)$.
+    - title: "Mean and variance of the signed-rank statistic"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [signed-rank, expectation, variance]
+      problem: |
+        Let $D_1,\dots,D_n$ be independent, continuous, and symmetric about
+        zero. Rank $|D_1|,\dots,|D_n|$ and let $W^+$ be the sum of the ranks
+        of the positive $D_i$. Show that
+        $\mathbb{E}[W^+] = n(n+1)/4$ and
+        $\operatorname{Var}(W^+) = n(n+1)(2n+1)/24$.
+      hint: "Write $W^+$ as a sum over ranks $i$ of $i$ times the indicator that rank $i$ carries a positive sign."
+      answer: |
+        $W^+ = \sum_{i=1}^n i\,I_i$ with $I_i$ independent Bernoulli(1/2),
+        so the mean is $\tfrac12\sum i$ and the variance is $\tfrac14\sum i^2$.
+      solution: |
+        **Representation.** Let $I_i = 1$ if the difference with the $i$-th
+        smallest absolute value is positive, and $0$ otherwise. Then
+        $W^+ = \sum_{i=1}^n i\,I_i$.
+
+        **Distribution of the indicators.** By symmetry about zero, the sign
+        of $D_j$ is independent of $|D_j|$ and equals $+$ with probability
+        $1/2$. Independence across $j$ makes the signs independent of the
+        whole set of absolute values, and so of the ranks. Therefore
+        $I_1,\dots,I_n$ are independent Bernoulli(1/2), with mean $1/2$ and
+        variance $1/4$.
+
+        **Mean.**
+
+        $$\mathbb{E}[W^+] = \frac12\sum_{i=1}^n i = \frac{n(n+1)}{4}.$$
+
+        **Variance.** Independence lets the variances add:
+
+        $$\operatorname{Var}(W^+) = \frac14\sum_{i=1}^n i^2 = \frac14\cdot\frac{n(n+1)(2n+1)}{6} = \frac{n(n+1)(2n+1)}{24}.$$
+
+        The symmetry assumption carries the whole proof: without it, the sign
+        of a difference can depend on its size, and the $I_i$ are no longer
+        fair coins.
+    - title: "The Mann-Whitney U is a shifted rank sum"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [mann-whitney, rank-sum]
+      problem: |
+        Two samples $X_1,\dots,X_{n_1}$ and $Y_1,\dots,Y_{n_2}$ have no ties.
+        Let $W$ be the sum of the ranks of the $X$ values in the pooled
+        sample and $U$ the number of pairs $(i, j)$ with $X_i > Y_j$. Prove
+        that $U = W - n_1(n_1+1)/2$.
+      hint: "Ask how many $Y$ values lie below the $k$-th smallest $X$."
+      answer: |
+        The $k$-th smallest $X$, with pooled rank $r_k$, has $k - 1$ values of
+        $X$ and $r_k - k$ values of $Y$ below it. Summing $r_k - k$ over $k$
+        gives $U = W - n_1(n_1+1)/2$.
+      solution: |
+        **One X at a time.** Order the $X$ values as
+        $X_{(1)} < \dots < X_{(n_1)}$ and let $r_k$ be the pooled rank of
+        $X_{(k)}$. Exactly $r_k - 1$ pooled values lie below $X_{(k)}$. Of
+        these, $k - 1$ are the smaller $X$ values, so the remaining
+        $r_k - k$ are $Y$ values.
+
+        **Sum over X.** $U$ counts, for each $X$, the $Y$ values below it,
+        so
+
+        $$U = \sum_{k=1}^{n_1}(r_k - k) = \sum_{k=1}^{n_1} r_k - \sum_{k=1}^{n_1} k = W - \frac{n_1(n_1+1)}{2}.$$
+
+        **Consequence.** $U$ and $W$ differ by a constant, so the Mann-Whitney
+        and Wilcoxon rank-sum tests are the same test, and
+        $\mathbb{E}[U] = n_1n_2/2$ follows from
+        $\mathbb{E}[W] = n_1(n+1)/2$.
+    - title: "Exact distribution of runs for three of each symbol"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [runs-test, exact-distribution, combinatorics]
+      problem: |
+        A sequence holds 3 symbols A and 3 symbols B, arranged at random with
+        all arrangements equally likely. Find the probability that the
+        sequence has exactly 4 runs. Give it to one decimal place.
+      numeric:
+        value: 0.4
+        tolerance: 0.01
+      hint: "Four runs means each symbol forms exactly two blocks."
+      answer: "$P(R = 4) = 8/20 = 0.4$."
+      solution: |
+        There are $\binom{6}{3} = 20$ arrangements. Four runs alternate
+        A-B-A-B or B-A-B-A, so each symbol forms two nonempty blocks. Split 3
+        A's into two blocks in $\binom{2}{1} = 2$ ways, and the same for the
+        B's, giving $2 \cdot 2 = 4$ arrangements per starting symbol and 8 in
+        all. So $P(R = 4) = 8/20 = 0.4$.
+
+        The full distribution is $P(R = 2, 3, 4, 5, 6) = 2, 4, 8, 4, 2$ out
+        of 20, symmetric about its mean $2 \cdot 9/6 + 1 = 4$.
+    - title: "Large-sample runs test on weather records"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [runs-test, normal-approximation]
+      problem: |
+        Over 20 days, a town records 12 dry days and 8 wet days. The sequence
+        has only 5 runs. Use the normal approximation to the runs
+        distribution to test randomness against either too few or too many
+        runs at the 5% level.
+      hint: "Use $\\mathbb{E}[R] = 2n_1n_2/n + 1$ and the variance formula from the runs test section."
+      answer: |
+        $\mathbb{E}[R] = 10.6$, $\operatorname{Var}(R) = 4.345$, and
+        $z = (5 - 10.6)/2.085 = -2.69$, so the two-sided p-value is about
+        $0.007$ and you reject randomness: wet and dry days cluster.
+      solution: |
+        **Moments.** With $n_1 = 12$, $n_2 = 8$, and $n = 20$,
+        $2n_1n_2 = 192$, so
+
+        $$\mathbb{E}[R] = \frac{192}{20} + 1 = 10.6, \qquad \operatorname{Var}(R) = \frac{192(192 - 20)}{20^2 \cdot 19} = \frac{33024}{7600} = 4.345.$$
+
+        **Standardise.** The standard deviation is $2.085$, so
+        $z = (5 - 10.6)/2.085 = -2.69$.
+
+        **Decision.** The two-sided p-value is $2\Phi(-2.69) \approx 0.007$.
+        Reject randomness. Five runs is far fewer than the 10.6 expected, so
+        weather persists from day to day, which is what you'd expect from
+        weather systems lasting several days.
+    - title: "Two-sample Kolmogorov-Smirnov statistic"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [kolmogorov-smirnov, two-sample, edf]
+      problem: |
+        Sample 1 is 1.2, 2.5, 3.1, 4.0, 5.6. Sample 2 is 3.5, 4.4, 6.0, 6.8,
+        7.3. What is the two-sample Kolmogorov-Smirnov statistic
+        $D = \sup_x |\hat F_5(x) - \hat G_5(x)|$?
+      choices:
+        - "0.4"
+        - "0.8"
+        - "1.0"
+        - "0.6"
+      correct: [D]
+      hint: "Check the gap between the two step functions at each data point of sample 1."
+      answer: "$D = 0.6$, attained on $[4.0, 4.4)$."
+      solution: |
+        Both functions jump by $1/5$ at each of their points. At 3.1,
+        $\hat F_5 = 0.6$ and $\hat G_5 = 0$, a gap of 0.6. At 3.5,
+        $\hat G_5$ rises to 0.2 and the gap falls to 0.4. At 4.0, $\hat F_5$
+        rises to 0.8 while $\hat G_5$ stays at 0.2, so the gap is 0.6 again.
+        At 4.4 it falls to 0.4, and after 5.6 the gap is at most 0.4. So
+        $D = 0.6$.
+
+        With $m = n = 5$, a gap of 0.6 is not significant: the exact p-value
+        is about 0.36. The test needs larger samples to detect a shift of
+        this size.
+    - title: "Kolmogorov-Smirnov with estimated parameters"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [kolmogorov-smirnov, goodness-of-fit, lilliefors]
+      problem: |
+        You compute $\bar x$ and $s$ from a sample of 50 observations, then
+        run the one-sample Kolmogorov-Smirnov test of $H_0$: the data are
+        $N(\bar x, s^2)$, using the standard KS critical values. Which
+        statement describes the test?
+      choices:
+        - "It has exactly the nominal level, because $D_n$ is distribution-free."
+        - "Its true level is above the nominal level, so it rejects too often."
+        - "Its true level is below the nominal level, so it rejects too rarely."
+        - "It is valid only when $n$ is below 30."
+      correct: [C]
+      hint: "Think about what fitting the parameters does to the distance between the empirical distribution function and the fitted curve."
+      answer: "C: the standard table is conservative when parameters are estimated from the same data."
+      solution: |
+        The distribution-free property holds only when $F_0$ is fully
+        specified before you see the data. Choosing $\bar x$ and $s$ to fit
+        the sample moves the fitted normal curve towards $\hat F_n$, so $D_n$
+        tends to be smaller than it would be against a fixed $F_0$. Compared
+        with the standard table, it rejects too rarely: the true level is
+        below the nominal one and power is lost. The Lilliefors test supplies
+        the correct critical values for the normal case. Sample size doesn't
+        rescue the standard table, so D is wrong.
+    - title: "Kruskal-Wallis with two groups is the rank-sum test"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [kruskal-wallis, rank-sum, chi-squared]
+      problem: |
+        With $k = 2$ groups of sizes $n_1$ and $n_2$, $n = n_1 + n_2$, and no
+        ties, show that the Kruskal-Wallis statistic satisfies
+
+        $$H = \frac{\bigl(W - n_1(n+1)/2\bigr)^2}{n_1n_2(n+1)/12},$$
+
+        where $W = R_1$ is the rank sum of group 1. Conclude that the
+        Kruskal-Wallis test with $k = 2$ is the two-sided rank-sum test with
+        the normal approximation.
+      hint: "First rewrite $H$ as a weighted sum of squared deviations $R_j - n_j(n+1)/2$, using $R_1 + R_2 = n(n+1)/2$."
+      answer: |
+        $H = \frac{12}{n(n+1)}\sum_j (R_j - n_j(n+1)/2)^2/n_j$, and with two
+        groups the two deviations are $\pm\Delta$, which gives
+        $H = 12\Delta^2/[n_1n_2(n+1)]$, the square of the standardised rank
+        sum.
+      solution: |
+        **Rewrite $H$.** Let $\Delta_j = R_j - n_j(n+1)/2$. Since
+        $\sum_j R_j = n(n+1)/2$ and $\sum_j n_j = n$,
+
+        $$\sum_j \frac{\Delta_j^2}{n_j} = \sum_j \frac{R_j^2}{n_j} - (n+1)\sum_j R_j + \frac{(n+1)^2}{4}\sum_j n_j = \sum_j \frac{R_j^2}{n_j} - \frac{n(n+1)^2}{4}.$$
+
+        Multiply by $12/[n(n+1)]$: the last term becomes $3(n+1)$, so
+        $H = \frac{12}{n(n+1)}\sum_j \Delta_j^2/n_j$.
+
+        **Two groups.** $\Delta_1 + \Delta_2 = n(n+1)/2 - n(n+1)/2 = 0$, so
+        $\Delta_2 = -\Delta_1 = -\Delta$. Then
+
+        $$H = \frac{12\Delta^2}{n(n+1)}\left(\frac{1}{n_1} + \frac{1}{n_2}\right) = \frac{12\Delta^2}{n(n+1)}\cdot\frac{n}{n_1n_2} = \frac{\Delta^2}{n_1n_2(n+1)/12}.$$
+
+        **Conclusion.** Under $H_0$, $\mathbb{E}[W] = n_1(n+1)/2$ and
+        $\operatorname{Var}(W) = n_1n_2(n+1)/12$, so $H = Z^2$ where $Z$ is
+        the standardised rank sum. Rejecting when $H > \chi^2_{1,\alpha}$ is
+        rejecting when $|Z| > z_{\alpha/2}$, since $\chi^2_{1,\alpha} = z_{\alpha/2}^2$.
+    - title: "Spearman's rho from squared rank differences"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [spearman, rank-correlation]
+      problem: |
+        Ten students are ranked on two tests with no ties, and the sum of the
+        squared rank differences is $\sum d_i^2 = 30$. Find Spearman's $r_s$
+        to three decimal places.
+      numeric:
+        value: 0.81818
+        tolerance: 0.0005
+      hint: "Use $r_s = 1 - 6\\sum d_i^2/[n(n^2-1)]$."
+      answer: "$r_s = 1 - 180/990 = 0.818$."
+      solution: |
+        With $n = 10$, $n(n^2 - 1) = 10 \cdot 99 = 990$, so
+
+        $$r_s = 1 - \frac{6 \cdot 30}{990} = 1 - 0.1818 = 0.818.$$
+
+        For a test, $Z = 0.818\sqrt{9} = 2.45$, well past 1.645, so the two
+        rankings agree strongly. The shortcut formula holds only without
+        ties.
+    - title: "Kendall's tau-b with tied ranks"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [kendall, ties, rank-correlation]
+      problem: |
+        Five units have the following paired values:
+
+        | Unit | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $x$ | 1 | 2 | 2 | 3 | 4 |
+        | $y$ | 2 | 1 | 3 | 3 | 5 |
+
+        Classify all 10 pairs of units as concordant, discordant, tied on
+        $x$, or tied on $y$. Compute $\tau_a = (C - D)/\binom{5}{2}$ and
+        $\tau_b$, and explain why they differ.
+      hint: "Units 2 and 3 tie on $x$, and units 3 and 4 tie on $y$."
+      answer: |
+        $C = 7$, $D = 1$, $T_x = 1$, $T_y = 1$. Then $\tau_a = 6/10 = 0.6$
+        and $\tau_b = 6/\sqrt{9 \cdot 9} = 0.667$.
+      solution: |
+        **Classify pairs.** A pair is concordant when $x$ and $y$ move in the
+        same direction:
+
+        - Discordant: (1, 2), where $x$ rises and $y$ falls.
+        - Tied on $x$: (2, 3).
+        - Tied on $y$: (3, 4).
+        - Concordant: (1, 3), (1, 4), (1, 5), (2, 4), (2, 5), (3, 5), and (4, 5).
+
+        So $C = 7$, $D = 1$, $T_x = 1$, and $T_y = 1$, accounting for all
+        10 pairs.
+
+        **The two coefficients.**
+
+        $$\tau_a = \frac{7 - 1}{10} = 0.6, \qquad \tau_b = \frac{7 - 1}{\sqrt{(10 - 1)(10 - 1)}} = \frac{6}{9} = 0.667.$$
+
+        **Why they differ.** Tied pairs count in the denominator of $\tau_a$
+        but can never be concordant, so $\tau_a$ can't reach 1 even when $y$
+        never decreases as $x$ increases. $\tau_b$ removes the tied pairs from
+        each variable's count, restoring the range $[-1, 1]$. With ties,
+        report $\tau_b$ and use a tie-corrected variance for testing.
+    - title: "Null distribution of the sign statistic with zero differences"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [sign-test, ties]
+      problem: |
+        In a paired study of 15 subjects, 9 differences are positive, 3 are
+        negative, and 3 are exactly zero. Under the usual treatment of zeros,
+        what is the null distribution of the number of positive differences
+        $S$?
+      choices:
+        - "$\\operatorname{Binomial}(15, 1/2)$"
+        - "$\\operatorname{Binomial}(12, 1/2)$"
+        - "$\\operatorname{Binomial}(15, 9/15)$"
+        - "$\\operatorname{Binomial}(12, 3/4)$"
+      correct: [B]
+      hint: "Zeros carry no sign."
+      answer: "$S \\sim \\operatorname{Binomial}(12, 1/2)$."
+      solution: |
+        The usual rule drops the zeros, which carry no information about the
+        direction of a difference, and conditions on the number of nonzero
+        differences, here $n = 12$. Under $H_0$ each nonzero difference is
+        positive with probability $1/2$, so
+        $S \sim \operatorname{Binomial}(12, 1/2)$. The observed $S = 9$ gives
+        a one-sided p-value of $299/4096 \approx 0.073$. Choices C and D plug
+        in the observed proportion, which describes the data, not the null.
+    - title: "Median test for two diets"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [median-test, fisher-exact, contingency-table]
+      problem: |
+        Twenty patients are split into two diet groups of 10. The pooled
+        median weight loss is computed, and no value equals it. In diet 1,
+        8 patients lie above the pooled median; in diet 2, 2 do. Carry out
+        the median test with Fisher's exact test, and also give the
+        uncorrected chi-squared statistic.
+      hint: "Under $H_0$, the number above the median in diet 1 is hypergeometric: 10 'above' tickets among 20, 10 drawn."
+      answer: |
+        The two-sided Fisher p-value is $2 \cdot 2126/184756 \approx 0.023$,
+        and $\chi^2 = 7.2$. Both reject equal medians at 5%.
+      solution: |
+        **Table.** The $2 \times 2$ table has rows diet 1 (8 above, 2 below)
+        and diet 2 (2 above, 8 below). Every margin is 10.
+
+        **Fisher's exact test.** Under $H_0$, the count $X$ above the median
+        in diet 1 is hypergeometric with $P(X = x) = \binom{10}{x}\binom{10}{10 - x}/\binom{20}{10}$
+        and $\binom{20}{10} = 184756$. Then
+
+        $$P(X \ge 8) = \frac{45 \cdot 45 + 10 \cdot 10 + 1}{184756} = \frac{2126}{184756} = 0.0115.$$
+
+        The distribution is symmetric about 5, so the two-sided p-value is
+        $0.023$.
+
+        **Chi-squared.** Each expected count is 5, so
+        $\chi^2 = 4 \cdot (8 - 5)^2/5 = 7.2$, with $p = 0.007$ on 1 degree of
+        freedom. The approximation overstates the evidence here because the
+        expected counts are only 5.
+
+        Both reject at 5%. The median test throws away everything except
+        which side of the median each value falls, so it is less powerful
+        than the rank-sum test when that test's assumptions hold.
+    - title: "Which statements about efficiency are true"
+      type: msq
+      difficulty: 3
+      style: isi
+      topics: [asymptotic-relative-efficiency, sign-test, kruskal-wallis]
+      problem: |
+        Which of the following statements about asymptotic relative
+        efficiency (ARE) are true?
+      choices:
+        - "Under normality, the ARE of the sign test with respect to the $t$ test is $2/\\pi$."
+        - "For every continuous distribution with a density, the ARE of the Wilcoxon test with respect to the $t$ test for a shift is at least 0.864."
+        - "Under normality, the ARE of the Kruskal-Wallis test with respect to the one-way $F$ test is $3/\\pi$."
+        - "Under normality, the sign test is more efficient than the signed-rank test."
+      correct: [A, B, C]
+      hint: "Divide two of the normal-theory values to compare the sign and signed-rank tests."
+      answer: "A, B, and C."
+      solution: |
+        **A is true.** The sign test's ARE against $t$ under normality is
+        $2/\pi \approx 0.637$.
+
+        **B is true.** This is the Hodges-Lehmann bound, $108/125 = 0.864$,
+        attained by a parabolic density.
+
+        **C is true.** The Kruskal-Wallis test inherits the rank-sum test's
+        efficiency, $3/\pi \approx 0.955$.
+
+        **D is false.** The ARE of the sign test against the signed-rank test
+        under normality is $(2/\pi)/(3/\pi) = 2/3$, so the sign test needs
+        about 50% more data. The sign test can win for heavy-tailed shapes,
+        such as the Laplace, where its ARE against $t$ is 2 and the
+        signed-rank test's is 1.5.
+    - title: "Sample size implied by the sign test's efficiency"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [asymptotic-relative-efficiency, sign-test, sample-size]
+      problem: |
+        A $t$ test on normal data needs 100 observations to reach a target
+        power against a small shift. Using the asymptotic relative
+        efficiency, about how many observations does the sign test need for
+        the same power? Give the answer to the nearest whole number.
+      numeric:
+        value: 157.08
+        tolerance: 0.5
+      hint: "Efficiency is the ratio $n_t/n_{\\text{sign}}$."
+      answer: "About $100/(2/\\pi) = 50\\pi \\approx 157$ observations."
+      solution: |
+        The ARE of the sign test to the $t$ test is
+        $n_t/n_{\text{sign}} = 2/\pi$, so
+
+        $$n_{\text{sign}} = \frac{100}{2/\pi} = 50\pi \approx 157.$$
+
+        The signed-rank test would need about $100/(3/\pi) \approx 105$. The
+        figures are large-sample approximations for small shifts, so treat
+        them as a guide to the cost of discarding magnitudes, not as an exact
+        sample-size calculation.
+    - title: "Friedman statistic from rank sums"
+      type: nat
+      difficulty: 3
+      style: gate
+      topics: [friedman, randomised-blocks, chi-squared]
+      problem: |
+        Six blocks each receive four treatments, ranked 1 to 4 within each
+        block. The treatment rank sums are 10, 14, 19, and 17. Compute the
+        Friedman statistic to one decimal place, and decide at 5% using the
+        chi-squared approximation.
+      numeric:
+        value: 4.6
+        tolerance: 0.05
+      hint: "Check that the rank sums total $bk(k+1)/2$ before you compute."
+      answer: "$\\chi^2_r = 4.6 < \\chi^2_{3,0.05} = 7.81$, so you don't reject $H_0$."
+      solution: |
+        **Check.** With $b = 6$ and $k = 4$, the sums should total
+        $6 \cdot 4 \cdot 5/2 = 60$, and $10 + 14 + 19 + 17 = 60$.
+
+        **Statistic.**
+
+        $$\chi^2_r = \frac{12}{6 \cdot 4 \cdot 5}(10^2 + 14^2 + 19^2 + 17^2) - 3 \cdot 6 \cdot 5 = 0.1 \cdot 946 - 90 = 4.6.$$
+
+        **Decision.** On $k - 1 = 3$ degrees of freedom the 5% point is
+        $7.81$, and $4.6 < 7.81$, so you don't reject. The approximate
+        p-value is about 0.20. The spread from 10 to 19 looks large, but under
+        $H_0$ each sum has mean 15 and standard deviation
+        $\sqrt{b(k^2 - 1)/12} = \sqrt{7.5} \approx 2.7$, so the observed sums
+        are unremarkable.
+    - title: "Choosing between the sign and signed-rank tests"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [sign-test, signed-rank, assumptions]
+      problem: |
+        A firm records, for 30 employees, the change in monthly commute cost
+        after a policy change. A histogram of the changes is strongly
+        right-skewed: most changes are small and negative, and a few are
+        large and positive. The firm wants to test whether the median change
+        is zero. Should it use the sign test or the signed-rank test? Explain
+        what could go wrong with the other one.
+      hint: "Ask what each test's null hypothesis says about the shape of the differences."
+      answer: |
+        Use the sign test. The signed-rank test's null hypothesis is symmetry
+        about zero, so strong skewness can make it reject even when the median
+        change is exactly zero.
+      solution: |
+        **What each test assumes.** The sign test uses only $P(D > 0) = 1/2$,
+        which is exactly the statement that the median is zero. Its null
+        distribution, $\operatorname{Binomial}(30, 1/2)$, needs no symmetry.
+        The signed-rank test's exact null distribution requires each rank to
+        carry either sign with probability $1/2$, which holds when the
+        distribution is symmetric about zero.
+
+        **What goes wrong.** Suppose the true median is zero but the positive
+        changes are much larger than the negative ones. The positive
+        differences then take the high ranks, $W^+$ comes out large, and the
+        signed-rank test rejects, though the median hypothesis is true. It is
+        really detecting the asymmetry.
+
+        **Recommendation.** Use the sign test. It loses efficiency against
+        the signed-rank test when the data are symmetric, but here the
+        signed-rank test answers a different question from the one asked.
+    - title: "Large-sample test of Kendall's tau"
+      type: nat
+      difficulty: 3
+      style: gate
+      topics: [kendall, normal-approximation, rank-correlation]
+      problem: |
+        For $n = 10$ pairs with no ties, there are 36 concordant and 9
+        discordant pairs. Compute Kendall's $\tau$ and the standardised
+        statistic $Z = \tau/\sqrt{2(2n+5)/[9n(n-1)]}$. Give $Z$ to two
+        decimal places.
+      numeric:
+        value: 2.41495
+        tolerance: 0.005
+      hint: "First check that $C + D = \\binom{10}{2}$."
+      answer: "$\\tau = 27/45 = 0.6$ and $Z = 0.6/0.2485 = 2.41$, one-sided $p \\approx 0.008$."
+      solution: |
+        **Coefficient.** $C + D = 45 = \binom{10}{2}$, as it must be without
+        ties. Then $\tau = (36 - 9)/45 = 0.6$.
+
+        **Null variance.**
+
+        $$\operatorname{Var}(\tau) = \frac{2(2 \cdot 10 + 5)}{9 \cdot 10 \cdot 9} = \frac{50}{810} = 0.0617,$$
+
+        with standard deviation $0.2485$.
+
+        **Statistic.** $Z = 0.6/0.2485 = 2.41$, and the one-sided p-value is
+        $1 - \Phi(2.41) \approx 0.008$. The two variables are positively
+        associated. The variance of $\tau$ is smaller than that of $r_s$,
+        $1/(n-1)$, because $\tau$ lives on a smaller scale; the two tests
+        have the same efficiency.

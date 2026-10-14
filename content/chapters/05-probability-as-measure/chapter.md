@@ -5,7 +5,7 @@ part: "Part 2 — The language of uncertainty"
 question: "What does a number between zero and one attached to an event mean?"
 summary: Sample spaces, events, and the three axioms that make everything later in the book provable rather than merely plausible.
 builds_on: "Saying how good a guess is means reasoning about data you have not seen, and that needs its own arithmetic."
-leads_to: "Most probabilities worth having are not fixed, because they change the moment you learn something."
+leads_to: "Equally likely outcomes still have to be counted, and most probabilities worth having are not fixed, because they change the moment you learn something."
 minutes:
   school: 12
   undergrad: 17

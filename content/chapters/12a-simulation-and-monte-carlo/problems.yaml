@@ -1,0 +1,857 @@
+undergrad:
+  classwork:
+    - title: "Running a small linear congruential generator"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [pseudo-random-numbers, linear-congruential-generator]
+      problem: |
+        A linear congruential generator uses $x_{k+1} = (a\,x_k + c) \bmod m$
+        and $u_k = x_k/m$.
+
+        1. With $a = 5$, $c = 1$, $m = 8$, and seed $x_0 = 3$, list
+           $x_1, \dots, x_8$ and the first four uniforms $u_1, \dots, u_4$.
+           What is the period?
+        2. Repeat with $a = 3$, keeping $c = 1$, $m = 8$, and $x_0 = 3$. What
+           is the period?
+        3. Say what the two runs tell you about choosing $a$, $c$, and $m$.
+      answer: |
+        With $a = 5$ the states are $0, 1, 6, 7, 4, 5, 2, 3$, the uniforms
+        start $0, 0.125, 0.75, 0.875$, and the period is 8, the full modulus.
+        With $a = 3$ the states cycle $2, 7, 6, 3$, so the period is only 4.
+      solution: |
+        **Part 1.** Each step multiplies by 5, adds 1, and keeps the
+        remainder on division by 8:
+
+        - $x_1 = (5 \cdot 3 + 1) \bmod 8 = 16 \bmod 8 = 0$
+        - $x_2 = (0 + 1) \bmod 8 = 1$
+        - $x_3 = 6 \bmod 8 = 6$
+        - $x_4 = 31 \bmod 8 = 7$
+        - $x_5 = 36 \bmod 8 = 4$
+        - $x_6 = 21 \bmod 8 = 5$
+        - $x_7 = 26 \bmod 8 = 2$
+        - $x_8 = 11 \bmod 8 = 3$
+
+        The state is back at the seed after 8 steps and every value from 0
+        to 7 appeared once, so the period is 8, the largest possible. The
+        first uniforms are $0/8 = 0$, $1/8 = 0.125$, $6/8 = 0.75$, and
+        $7/8 = 0.875$.
+
+        **Part 2.** With $a = 3$: $x_1 = 10 \bmod 8 = 2$,
+        $x_2 = 7$, $x_3 = 22 \bmod 8 = 6$, $x_4 = 19 \bmod 8 = 3$. The state
+        returns to the seed after 4 steps, so the period is 4 and the values
+        0, 1, 4, and 5 never appear.
+
+        **Part 3.** The constants decide how many distinct values the stream
+        visits before repeating. A generator that repeats early feeds the
+        same "random" numbers into a simulation over and over, so its
+        averages stop behaving like averages of independent draws. Real
+        generators use a huge modulus and constants chosen to reach the full
+        period; for an LCG with $m$ a power of 2 that means $c$ odd and
+        $a - 1$ divisible by 4, which $a = 5$ meets and $a = 3$ does not.
+    - title: "Inverse transform for a continuous and a discrete target"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [inverse-transform, geometric]
+      problem: |
+        You have independent draws $U \sim \operatorname{Uniform}(0,1)$.
+
+        1. Give a formula that turns $U$ into a draw from the density
+           $f(x) = 3x^2$ on $(0, 1)$, and evaluate it at $u = 0.512$.
+        2. $X$ is geometric on $\{1, 2, \dots\}$ with
+           $P(X = k) = p(1-p)^{k-1}$ and $p = 0.3$. Use the generalised
+           inverse $F^{-1}(u) = \min\{x : F(x) \ge u\}$ to show that
+           $X = \lceil \log(1-U)/\log(1-p) \rceil$ has this distribution,
+           and evaluate it at $u = 0.5$.
+      answer: |
+        $X = U^{1/3}$, which gives $0.8$ at $u = 0.512$. For the geometric,
+        $X = \lceil \log(1-u)/\log 0.7 \rceil = \lceil 1.943 \rceil = 2$ at
+        $u = 0.5$.
+      solution: |
+        **Part 1.** The distribution function is $F(x) = x^3$ on $[0, 1]$,
+        which is continuous and strictly increasing there. Solving $u = x^3$
+        gives $F^{-1}(u) = u^{1/3}$, so $X = U^{1/3}$ has density $3x^2$.
+        At $u = 0.512$, $X = 0.512^{1/3} = 0.8$.
+
+        **Part 2.** For a positive integer $k$,
+        $F(k) = 1 - (1-p)^k$. The generalised inverse returns the smallest
+        integer $k$ with $1 - (1-p)^k \ge u$, which rearranges to
+        $(1-p)^k \le 1 - u$. Taking logarithms, and remembering that
+        $\log(1-p) < 0$ flips the inequality,
+
+        $$k \ge \frac{\log(1-u)}{\log(1-p)}$$
+
+        The smallest such integer is the ceiling, so
+        $X = \lceil \log(1-U)/\log(1-p) \rceil$. It equals $k$ exactly when
+        $F(k-1) < U \le F(k)$, an event of probability
+        $F(k) - F(k-1) = p(1-p)^{k-1}$, which is the geometric mass function.
+
+        At $u = 0.5$ and $p = 0.3$, $\log 0.5/\log 0.7 = -0.6931/-0.3567
+        = 1.943$, so $X = 2$. Checking directly, $F(1) = 0.3 < 0.5$ and
+        $F(2) = 1 - 0.49 = 0.51 \ge 0.5$, so the table search also stops at
+        2. The usual slip is to round instead of taking the ceiling, which
+        would put too much mass on the smaller values.
+    - title: "Acceptance rate for half-normal draws from an exponential proposal"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [acceptance-rejection, acceptance-rate]
+      problem: |
+        The half-normal density is $f(x) = \sqrt{2/\pi}\,e^{-x^2/2}$ for
+        $x > 0$. You sample it by acceptance–rejection with the
+        $\operatorname{Exp}(1)$ proposal $g(x) = e^{-x}$.
+
+        1. Find the smallest $c$ with $f(x) \le c\,g(x)$ for all $x > 0$.
+        2. Write the acceptance condition for a proposal $Y$ and a uniform
+           $U$ in its simplest form.
+        3. Find the probability that a proposal is accepted, to three
+           decimal places.
+      numeric:
+        value: 0.760
+        tolerance: 0.001
+      answer: |
+        $c = \sqrt{2e/\pi} \approx 1.3155$, accept when
+        $U \le e^{-(Y-1)^2/2}$, and the acceptance probability is
+        $1/c \approx 0.760$.
+      solution: |
+        **Part 1.** The ratio is
+
+        $$\frac{f(x)}{g(x)} = \sqrt{\frac{2}{\pi}}\,e^{x - x^2/2} = \sqrt{\frac{2}{\pi}}\,e^{1/2}\,e^{-(x-1)^2/2}$$
+
+        after completing the square, $x - x^2/2 = \tfrac12 - \tfrac12(x-1)^2$.
+        The last factor is at most 1, with equality at $x = 1$, so the
+        smallest valid constant is $c = \sqrt{2e/\pi} = \sqrt{1.7305} \approx
+        1.3155$.
+
+        **Part 2.** Accept when $U \le f(Y)/\{c\,g(Y)\}$. Dividing the ratio
+        above by $c$ leaves $e^{-(Y-1)^2/2}$, so the rule is accept when
+        $U \le e^{-(Y-1)^2/2}$.
+
+        **Part 3.** The acceptance probability is $1/c = \sqrt{\pi/(2e)}
+        \approx 0.760$. About 76% of proposals are kept, and one accepted
+        draw costs on average $c \approx 1.32$ proposals. Attaching a random
+        sign to each accepted draw turns it into a standard normal draw,
+        which is one practical way to generate normals.
+  homework:
+    - title: "Sample size for a Monte Carlo estimate of pi"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [monte-carlo-integration, standard-error, replications]
+      problem: |
+        Since $\int_0^1 4/(1+x^2)\,dx = \pi$, you estimate $\pi$ by averaging
+        $h(U_i) = 4/(1+U_i^2)$ over independent uniforms $U_i$.
+
+        1. Using $\int_0^1 (1+x^2)^{-2}\,dx = \tfrac14 + \tfrac{\pi}{8}$, find
+           $\sigma^2 = \operatorname{Var}(h(U))$ exactly and to four decimal
+           places.
+        2. How many draws make the 95% half-width $1.96\,\sigma/\sqrt n$ at
+           most 0.01? Give the smallest whole number.
+      numeric:
+        value: 15889
+        tolerance: 2
+      hint: "Compute the second moment of $h(U)$ first, then subtract $\\pi^2$."
+      answer: |
+        $\sigma^2 = 4 + 2\pi - \pi^2 \approx 0.4136$, and $n = 15{,}889$
+        draws are enough.
+      solution: |
+        **Part 1.** The second moment is
+        $\mathbb{E}[h(U)^2] = 16\int_0^1 (1+x^2)^{-2}\,dx = 16(\tfrac14 +
+        \tfrac{\pi}{8}) = 4 + 2\pi$. The mean is $\pi$, so
+
+        $$\sigma^2 = 4 + 2\pi - \pi^2 = 4 + 6.2832 - 9.8696 = 0.4136$$
+
+        and $\sigma \approx 0.6431$.
+
+        **Part 2.** You need $1.96\,\sigma/\sqrt n \le 0.01$, so
+
+        $$n \ge \left(\frac{1.96 \times 0.6431}{0.01}\right)^2 = 126.05^2 \approx 15{,}888.1$$
+
+        The smallest whole number is 15,889. Getting one more decimal place,
+        a half-width of 0.001, would need 100 times as many draws, about 1.6
+        million, because the error falls like $1/\sqrt n$.
+    - title: "Hit-or-miss against the sample-mean estimator"
+      type: short
+      difficulty: 2
+      style: cmi
+      topics: [monte-carlo-integration, variance-comparison]
+      problem: |
+        A second way to estimate $\pi$ draws independent points
+        $(U_1, U_2)$ uniformly in the unit square and averages
+        $H = 4 \cdot \mathbf{1}\{U_1^2 + U_2^2 \le 1\}$, where $\mathbf{1}$ is
+        the indicator.
+
+        1. Show that $\mathbb{E}[H] = \pi$ and find $\operatorname{Var}(H)$.
+        2. The previous problem's estimator has variance
+           $4 + 2\pi - \pi^2 \approx 0.4136$ per draw. How many times more
+           draws does hit-or-miss need for the same standard error?
+        3. Give one reason someone might still prefer hit-or-miss.
+      hint: "The indicator is a Bernoulli variable with success probability equal to the area of a quarter disc."
+      answer: |
+        $\operatorname{Var}(H) = \pi(4 - \pi) \approx 2.697$, which is about
+        6.5 times the sample-mean variance, so hit-or-miss needs about 6.5
+        times as many draws.
+      solution: |
+        **Part 1.** The point lands in the quarter disc with probability
+        equal to its area, $\pi/4$, so the indicator is Bernoulli$(\pi/4)$.
+        Then $\mathbb{E}[H] = 4 \cdot \pi/4 = \pi$ and
+
+        $$\operatorname{Var}(H) = 16 \cdot \frac{\pi}{4}\left(1 - \frac{\pi}{4}\right) = \pi(4 - \pi) \approx 3.1416 \times 0.8584 = 2.6968$$
+
+        **Part 2.** The standard error is $\sigma/\sqrt n$, so equal standard
+        errors need $n$ in proportion to $\sigma^2$. The ratio is
+        $2.6968/0.4136 \approx 6.52$, so hit-or-miss needs about 6.5 times
+        as many draws.
+
+        **Part 3.** Hit-or-miss only needs to decide whether a point lies in
+        a region, which works for regions with no convenient function to
+        integrate, such as the volume of an irregular body defined by
+        inequalities. When you can integrate a function directly, the
+        sample-mean form wins, because replacing the 0–1 indicator by its
+        conditional expectation removes variance.
+    - title: "Antithetic pairs and a control variate for log 2"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [antithetic-variates, control-variates, variance-reduction]
+      problem: |
+        You estimate $\theta = \mathbb{E}[1/(1+U)] = \log 2$ with
+        $U \sim \operatorname{Uniform}(0,1)$. Let $h(u) = 1/(1+u)$.
+
+        1. Show that $\operatorname{Var}(h(U)) = \tfrac12 - (\log 2)^2$.
+        2. Using $\frac{1}{(1+u)(2-u)} = \frac13\left(\frac{1}{1+u} +
+           \frac{1}{2-u}\right)$, find $\operatorname{Cov}(h(U), h(1-U))$
+           and the correlation $\rho$. By what fraction do antithetic pairs
+           cut the variance relative to two independent draws?
+        3. Use $C = U$ as a control variate. Find the optimal $b^*$ and the
+           fraction of variance removed.
+      hint: "For part 3, $\\mathbb{E}[U/(1+U)] = 1 - \\log 2$ because $u/(1+u) = 1 - 1/(1+u)$."
+      answer: |
+        $\operatorname{Var}(h(U)) \approx 0.01955$, $\rho \approx -0.939$, so
+        antithetic pairs remove about 93.9% of the variance. The control
+        variate has $b^* = 12(1.5\log 2 - 1) \approx 0.477$ and removes about
+        96.9%.
+      solution: |
+        **Part 1.** $\mathbb{E}[h(U)^2] = \int_0^1 (1+u)^{-2}\,du =
+        1 - \tfrac12 = \tfrac12$, so $\operatorname{Var}(h(U)) = \tfrac12 -
+        (\log 2)^2 = 0.5 - 0.48045 = 0.01955$.
+
+        **Part 2.** Since $h(1-U) = 1/(2-U)$,
+
+        $$\mathbb{E}[h(U)h(1-U)] = \frac13\int_0^1 \left(\frac{1}{1+u} + \frac{1}{2-u}\right)du = \frac13(\log 2 + \log 2) = \frac{2\log 2}{3}$$
+
+        So $\operatorname{Cov} = \tfrac23\log 2 - (\log 2)^2 = 0.46210 -
+        0.48045 = -0.01835$, and $\rho = -0.01835/0.01955 \approx -0.939$. A
+        pair average has variance $\tfrac{\sigma^2}{2}(1 + \rho)$ against
+        $\tfrac{\sigma^2}{2}$ for two independent draws, so the factor is
+        $1 + \rho \approx 0.061$, a cut of about 93.9%.
+
+        **Part 3.** $\mathbb{E}[U h(U)] = \mathbb{E}[1 - 1/(1+U)] = 1 -
+        \log 2$, so $\operatorname{Cov}(h(U), U) = 1 - \log 2 - \tfrac12\log 2
+        = 1 - 1.5\log 2 \approx -0.03972$. With $\operatorname{Var}(U) =
+        1/12$,
+
+        $$b^* = -\frac{-0.03972}{1/12} \approx 0.477$$
+
+        The remaining variance is $\sigma^2 - \operatorname{Cov}^2/\operatorname{Var}(U)
+        = 0.019547 - 0.018933 = 0.000614$, so the control variate removes
+        about 96.9% of the variance. Both methods work because $h$ is
+        monotone and close to linear on $(0, 1)$.
+    - title: "Importance sampling for a far normal tail"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [importance-sampling, rare-events, weights]
+      problem: |
+        You want $\theta = P(Z > 4) \approx 3.167 \times 10^{-5}$ for
+        $Z \sim N(0,1)$, using $n = 10{,}000$ draws.
+
+        1. For plain Monte Carlo, find the probability that no draw exceeds
+           4, and the standard error relative to $\theta$.
+        2. You draw $X_i \sim N(4, 1)$ instead. Find the weight $w(x) =
+           \phi(x)/\phi(x-4)$ in simplified form.
+        3. Show that the second moment
+           $\mathbb{E}_g[\mathbf{1}\{X > 4\}\,w(X)^2]$ equals
+           $e^{16}P(Z > 8)$. Given $P(Z > 8) \approx 6.221 \times 10^{-16}$,
+           find the standard error of the importance-sampling estimate
+           relative to $\theta$.
+      hint: "Complete the square in the exponent of $w(x)^2\\phi(x-4)$."
+      answer: |
+        Plain sampling sees no exceedance with probability about 0.73 and
+        has relative error about 178%. The weight is $w(x) = e^{8 - 4x}$,
+        and importance sampling has relative error about 2.1%.
+      solution: |
+        **Part 1.** Each draw exceeds 4 with probability $\theta$, so
+        $P(\text{none}) = (1 - \theta)^{10000} \approx e^{-0.3167} \approx
+        0.729$. The standard error is $\sqrt{\theta(1-\theta)/n} \approx
+        5.63 \times 10^{-5}$, which is about 1.78 times $\theta$ itself.
+        Plain Monte Carlo usually reports 0.
+
+        **Part 2.** $w(x) = \exp\{-x^2/2 + (x-4)^2/2\} = \exp(8 - 4x)$.
+
+        **Part 3.** With $g$ the $N(4,1)$ density, the second moment is
+
+        $$\mathbb{E}_g[\mathbf{1}\{X > 4\}w^2] = \int_4^\infty e^{16 - 8x}\phi(x - 4)\,dx$$
+
+        Completing the square gives $e^{16-8x}\phi(x-4) =
+        e^{16}\phi(x+4)$, since
+        $16 - 8x - (x-4)^2/2 = 16 - (x+4)^2/2$. Substituting $y = x + 4$
+        gives $e^{16}P(Z > 8) \approx 8.886 \times 10^6 \times 6.221
+        \times 10^{-16} \approx 5.53 \times 10^{-9}$. The per-draw variance
+        is $5.53 \times 10^{-9} - \theta^2 \approx 4.52 \times 10^{-9}$, so
+        the standard error with $n = 10{,}000$ is $\sqrt{4.52 \times
+        10^{-13}} \approx 6.73 \times 10^{-7}$, about 2.1% of $\theta$. The
+        variance is about 7,000 times smaller than plain sampling's,
+        because every draw lands near the region that matters and the
+        weights correct for the shift.
+    - title: "Auditing the coverage of a Wald interval for a proportion"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [coverage, simulation-study, monte-carlo-error]
+      problem: |
+        A student checks the 95% Wald interval $\hat p \pm 1.96\sqrt{\hat
+        p(1-\hat p)/n}$ for a binomial proportion with $n = 20$ and true
+        $p = 0.1$. In $R = 4{,}000$ simulated data sets the interval covers
+        0.1 in 3,500.
+
+        1. Give the estimated coverage and its Monte Carlo standard error.
+        2. Is the shortfall from 0.95 real, or plausibly Monte Carlo noise?
+        3. How many replications would pin a coverage near 0.95 to within
+           $\pm 0.005$ with 95% confidence?
+      hint: "The coverage estimate is a sample proportion over $R$ replications."
+      answer: |
+        Coverage $0.875$ with standard error about 0.0052. The shortfall is
+        about 22 null standard errors, so it is real; the exact coverage is
+        0.876. About 7,300 replications give $\pm 0.005$.
+      solution: |
+        **Part 1.** $\hat c = 3500/4000 = 0.875$, with standard error
+        $\sqrt{0.875 \times 0.125/4000} \approx 0.0052$.
+
+        **Part 2.** If the true coverage were 0.95, the estimate would have
+        standard error $\sqrt{0.95 \times 0.05/4000} \approx 0.00345$. The
+        observed shortfall of 0.075 is about 22 such standard errors, far
+        beyond noise. The exact coverage, summing binomial probabilities over
+        the counts whose interval contains 0.1 (1 to 6 successes), is
+        0.876, which the simulation matches. The Wald interval undercovers
+        when $np$ is small, because $\hat p$ is skewed and the interval
+        collapses to a point when $\hat p = 0$.
+
+        **Part 3.** $R \ge 1.96^2 \times 0.95 \times 0.05/0.005^2 \approx
+        7{,}300$. A simulation study reports its Monte Carlo standard error
+        so a reader can tell a real failure from sampling noise.
+  practice:
+    - title: "Next value of a linear congruential generator"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [linear-congruential-generator]
+      problem: |
+        A generator uses $x_{k+1} = (3x_k + 2) \bmod 11$ and $u_k = x_k/11$,
+        with seed $x_0 = 4$. Which pair gives $x_1$ and $u_1$?
+      choices:
+        - '$x_1 = 14$, $u_1 = 1.273$'
+        - '$x_1 = 3$, $u_1 = 0.273$'
+        - '$x_1 = 3$, $u_1 = 0.300$'
+        - '$x_1 = 2$, $u_1 = 0.182$'
+      correct: [B]
+      hint: "Compute $3 \\cdot 4 + 2$ and take the remainder on division by 11."
+      answer: "B: $x_1 = 3$ and $u_1 = 3/11 \\approx 0.273$."
+      solution: |
+        $3 \times 4 + 2 = 14$, and $14 \bmod 11 = 3$, so $x_1 = 3$ and
+        $u_1 = 3/11 \approx 0.273$. Choice A forgets the reduction modulo 11,
+        and choice C divides by 10 instead of the modulus.
+    - title: "What a seed does"
+      type: msq
+      difficulty: 1
+      style: textbook
+      topics: [seeds, reproducibility]
+      problem: |
+        Which statements about the seed of a pseudo-random number generator
+        are true?
+      choices:
+        - "Running a simulation twice with the same seed gives identical output."
+        - "Setting a seed makes the numbers truly random rather than pseudo-random."
+        - "Recording the seed lets another analyst reproduce your Monte Carlo estimate exactly."
+        - "Choosing the seed after seeing which one gives the most favourable result is a sound way to report a simulation."
+      correct: [A, C]
+      hint: "A generator is a deterministic rule, and the seed is its starting state."
+      answer: "A and C."
+      solution: |
+        The generator is a fixed rule, and the seed is its starting state, so
+        the same seed gives the same stream (A) and anyone with the seed can
+        reproduce the run (C). B is false: the stream stays deterministic
+        whatever the seed. D is false: picking among seeds after looking at
+        the results is a form of selective reporting, and the reported error
+        bar no longer describes the procedure. Fix the seed before running,
+        and report it.
+    - title: "Inverse transform for an exponential draw"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [inverse-transform, exponential]
+      problem: |
+        $X$ is exponential with rate $\lambda = 2$, so $F(x) = 1 - e^{-2x}$
+        for $x \ge 0$. Using inverse-transform sampling with $u = 0.7$, find
+        the draw $x$ to three decimal places.
+      numeric:
+        value: 0.602
+        tolerance: 0.001
+      hint: "Solve $u = 1 - e^{-2x}$ for $x$."
+      answer: "$x = -\\log(0.3)/2 \\approx 0.602$."
+      solution: |
+        Setting $u = 1 - e^{-2x}$ gives $e^{-2x} = 1 - u$, so
+        $x = -\log(1-u)/2$. At $u = 0.7$, $x = -\log 0.3/2 = 1.20397/2
+        \approx 0.602$. Because $1 - U$ is also uniform, $-\log U/2$ gives an
+        equally valid sampler, but it returns a different number for this
+        particular $u$.
+    - title: "Discrete inverse transform at a boundary"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [inverse-transform, discrete-distribution]
+      problem: |
+        $X$ takes the values 0, 1, 2, 3 with probabilities 0.1, 0.3, 0.4, 0.2.
+        Using the generalised inverse $F^{-1}(u) = \min\{x : F(x) \ge u\}$,
+        what value does $u = 0.80$ produce?
+      choices:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+      correct: [C]
+      hint: "Write out the cumulative probabilities and find the first one that is at least 0.80."
+      answer: "C: $X = 2$, because $F(2) = 0.8 \\ge 0.80$."
+      solution: |
+        The cumulative values are $F(0) = 0.1$, $F(1) = 0.4$, $F(2) = 0.8$,
+        and $F(3) = 1$. The smallest $x$ with $F(x) \ge 0.80$ is 2, because
+        the inequality is not strict. Each value $x_j$ is returned on the
+        interval $(F(x_{j-1}), F(x_j)]$, whose length is $p(x_j)$; the
+        endpoint itself has probability 0 under a continuous $U$, so the
+        convention never changes the distribution, only this one draw.
+    - title: "Sampling a Cauchy variable by inversion"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [inverse-transform, cauchy]
+      problem: |
+        The standard Cauchy distribution has
+        $F(x) = \tfrac12 + \tfrac{1}{\pi}\arctan x$. Derive an
+        inverse-transform sampler, evaluate it at $u = 0.75$, and explain why
+        averaging many such draws is useless for estimating a mean.
+      hint: "Solve $u = \\tfrac12 + \\arctan(x)/\\pi$ for $x$."
+      answer: |
+        $X = \tan\{\pi(U - \tfrac12)\}$, which gives $\tan(\pi/4) = 1$ at
+        $u = 0.75$. The Cauchy distribution has no mean, so the average does
+        not settle.
+      solution: |
+        Rearranging $u = \tfrac12 + \arctan(x)/\pi$ gives $\arctan x =
+        \pi(u - \tfrac12)$, so $x = \tan\{\pi(u - \tfrac12)\}$. Because
+        $\pi(U - \tfrac12)$ lies in $(-\pi/2, \pi/2)$, the tangent is defined
+        and covers the whole real line. At $u = 0.75$, $x = \tan(\pi/4) = 1$,
+        the upper quartile.
+
+        The sampler is fine, but a Monte Carlo average of these draws
+        estimates nothing: $\mathbb{E}|X| = \infty$, so the weak law does not
+        apply, and the average of $n$ standard Cauchy draws is again standard
+        Cauchy for every $n$. Any Monte Carlo error bar computed from $s$
+        would be meaningless.
+    - title: "Acceptance rate for a Beta(2, 3) target"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [acceptance-rejection, acceptance-rate, beta]
+      problem: |
+        You sample the $\operatorname{Beta}(2, 3)$ density
+        $f(x) = 12x(1-x)^2$ on $(0,1)$ by acceptance–rejection with a
+        $\operatorname{Uniform}(0,1)$ proposal and the smallest valid $c$.
+        Find the acceptance probability to four decimal places.
+      numeric:
+        value: 0.5625
+        tolerance: 0.00005
+      hint: "The smallest valid $c$ is the maximum of $f$, which you find by setting $f'(x) = 0$."
+      answer: "$c = 16/9$, so the acceptance probability is $9/16 = 0.5625$."
+      solution: |
+        With $g = 1$ on $(0,1)$, the smallest valid $c$ is $\max f$.
+        Differentiating, $f'(x) = 12(1-x)^2 - 24x(1-x) = 12(1-x)(1 - 3x)$,
+        which is zero inside $(0,1)$ at $x = 1/3$. Then
+        $c = f(1/3) = 12 \cdot \tfrac13 \cdot \tfrac49 = \tfrac{16}{9}
+        \approx 1.778$. The acceptance probability is $1/c = 9/16 = 0.5625$,
+        so each accepted draw costs on average $16/9$ proposals.
+    - title: "Why acceptance–rejection returns the right density"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [acceptance-rejection, proof]
+      problem: |
+        Densities $f$ and $g$ satisfy $f(x) \le c\,g(x)$ for all $x$. Repeat:
+        draw $Y \sim g$ and an independent $U \sim \operatorname{Uniform}(0,1)$,
+        and stop when $U \le f(Y)/\{c\,g(Y)\}$, returning $X = Y$. Prove that
+        $X$ has density $f$, and that the number of iterations $N$ has mean
+        $c$.
+      hint: "Compute $P(Y \\le x, \\text{accept})$ for a single iteration, then condition on acceptance."
+      answer: |
+        One iteration accepts with $Y \le x$ with probability $F(x)/c$ and
+        accepts at all with probability $1/c$. The iterations are
+        independent, so $X$ has distribution function $F$ and $N$ is
+        geometric with mean $c$.
+      solution: |
+        Consider one iteration. Conditioning on $Y = y$, acceptance has
+        probability $f(y)/\{c\,g(y)\}$, which lies in $[0, 1]$ because
+        $f \le c\,g$. So
+
+        $$P(Y \le x, \text{accept}) = \int_{-\infty}^x g(y)\,\frac{f(y)}{c\,g(y)}\,dy = \frac{F(x)}{c}$$
+
+        Letting $x \to \infty$ gives $P(\text{accept}) = 1/c$.
+
+        The iterations use fresh, independent draws, so the returned value
+        has the distribution of $Y$ given acceptance in any one iteration:
+
+        $$P(X \le x) = \frac{P(Y \le x, \text{accept})}{P(\text{accept})} = \frac{F(x)/c}{1/c} = F(x)$$
+
+        Each iteration succeeds independently with probability $1/c$, so
+        $N$ is geometric on $\{1, 2, \dots\}$ with success probability $1/c$,
+        and $\mathbb{E}[N] = c$. The proof used $f \le c\,g$ in one place:
+        to make the acceptance probability a genuine probability. Where the
+        bound fails, the ratio is capped at 1 and the output undersamples
+        that region.
+    - title: "Probability that a rejection sampler needs many proposals"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [acceptance-rejection, geometric]
+      problem: |
+        An acceptance–rejection sampler has $c = 2$. What is the probability
+        that it needs more than three proposals to produce one accepted
+        draw?
+      choices:
+        - "0.125"
+        - "0.250"
+        - "0.500"
+        - "0.875"
+      correct: [A]
+      hint: "More than three proposals means the first three were all rejected."
+      answer: "A: $(1 - 1/2)^3 = 0.125$."
+      solution: |
+        Each proposal is accepted with probability $1/c = 0.5$,
+        independently. Needing more than three proposals means the first
+        three were rejected, with probability $0.5^3 = 0.125$. Choice D is
+        the probability of the complement, at most three proposals.
+    - title: "Standard error of a Monte Carlo average"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [monte-carlo-integration, standard-error]
+      problem: |
+        A Monte Carlo run averages $h(X_i)$ over $n = 900$ independent draws
+        and finds a sample standard deviation $s = 2.4$. Find the estimated
+        standard error of the average, to two decimal places.
+      numeric:
+        value: 0.08
+        tolerance: 0.001
+      hint: "Divide the standard deviation by the square root of the number of draws."
+      answer: "$\\operatorname{SE} = 2.4/\\sqrt{900} = 0.08$."
+      solution: |
+        The standard error of an average of $n$ independent draws is
+        $\sigma/\sqrt n$, estimated by $s/\sqrt n = 2.4/30 = 0.08$. An
+        approximate 95% interval is the average $\pm 1.96 \times 0.08 =
+        \pm 0.157$.
+    - title: "Planning replications from a pilot run"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [replications, pilot-run, standard-error]
+      problem: |
+        A pilot run of 500 draws estimates $\operatorname{sd}(h(X)) \approx
+        3.1$. You want the final 95% interval for $\mathbb{E}[h(X)]$ to have
+        half-width at most 0.05. How many draws should the main run use,
+        and why is the pilot estimate of $\sigma$ itself a source of risk?
+      hint: "Solve $1.96\\,\\sigma/\\sqrt n \\le 0.05$ for $n$."
+      answer: |
+        $n \ge (1.96 \times 3.1/0.05)^2 \approx 14{,}767.1$, so about 14,800
+        draws. Pad the number, because the pilot's $s$ may underestimate
+        $\sigma$.
+      solution: |
+        The half-width is $1.96\,\sigma/\sqrt n$. Setting it at most 0.05
+        and substituting $s = 3.1$ for $\sigma$ gives
+
+        $$n \ge \left(\frac{1.96 \times 3.1}{0.05}\right)^2 = 121.52^2 \approx 14{,}767.1$$
+
+        so at least 14,768 draws. The pilot $s$ is itself random. With 500
+        draws it is usually close to $\sigma$, but a heavy right tail in
+        $h(X)$ can leave the pilot without its rare large values, so $s$
+        understates $\sigma$ and the main run falls short of the target.
+        Rounding up, to 15,000 or 20,000, and recomputing the half-width
+        from the main run's own $s$ guards against that.
+    - title: "Properties of the plain Monte Carlo error"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [monte-carlo-integration, convergence-rate]
+      problem: |
+        $\hat\theta_n$ averages $h(X_i)$ over $n$ independent draws, with
+        $\operatorname{Var}(h(X)) = \sigma^2 < \infty$. Which statements are
+        true?
+      choices:
+        - "Quadrupling $n$ halves the standard error."
+        - "The standard error is $\\sigma/\\sqrt n$ whatever the dimension of $X$."
+        - "$\\hat\\theta_n$ is biased for finite $n$, and the bias vanishes as $n$ grows."
+        - "An approximate 95% interval is $\\hat\\theta_n \\pm 1.96\\,s/\\sqrt n$, by the central limit theorem."
+      correct: [A, B, D]
+      hint: "Write the standard error as a function of $n$, and compute $\\mathbb{E}[\\hat\\theta_n]$ directly."
+      answer: "A, B, and D."
+      solution: |
+        The standard error is $\sigma/\sqrt n$, so $4n$ draws give
+        $\sigma/(2\sqrt n)$ (A). Nothing in $\sigma/\sqrt n$ depends on the
+        dimension of $X$, which is why Monte Carlo competes with grids in high
+        dimensions (B). By linearity $\mathbb{E}[\hat\theta_n] =
+        \mathbb{E}[h(X)]$ exactly, so the plain estimator is unbiased and C
+        is false. With finite variance, the central limit theorem and
+        Slutsky's theorem justify the interval with $s$ in place of
+        $\sigma$ (D).
+    - title: "Comparing two Monte Carlo estimators of an integral"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [monte-carlo-integration, variance-comparison]
+      problem: |
+        Two estimators target $\theta = \int_0^1 x^2\,dx = 1/3$ from uniform
+        draws. The sample-mean estimator averages $U_i^2$. The hit-or-miss
+        estimator draws $(U_i, V_i)$ and averages
+        $\mathbf{1}\{V_i \le U_i^2\}$. Find the per-draw variance of each,
+        and say which needs fewer draws for a given standard error.
+      hint: "The indicator is Bernoulli with success probability $\\theta$, and $\\mathbb{E}[U^4] = 1/5$."
+      answer: |
+        Sample mean: $1/5 - 1/9 = 4/45 \approx 0.0889$. Hit-or-miss:
+        $\tfrac13 \cdot \tfrac23 = 2/9 \approx 0.2222$. The sample-mean
+        estimator needs 2.5 times fewer draws.
+      solution: |
+        For the sample mean, $\operatorname{Var}(U^2) = \mathbb{E}[U^4] -
+        (\mathbb{E}[U^2])^2 = 1/5 - 1/9 = 4/45 \approx 0.0889$.
+
+        For hit-or-miss, $P(V \le U^2) = \mathbb{E}[U^2] = 1/3$, so the
+        indicator is Bernoulli$(1/3)$ with variance $\tfrac13 \cdot \tfrac23 =
+        2/9 \approx 0.2222$.
+
+        The required number of draws is proportional to the variance, and
+        $(2/9)/(4/45) = 2.5$, so hit-or-miss needs 2.5 times as many. The
+        sample-mean estimator is the conditional expectation of the
+        indicator given $U$, and conditioning never increases variance.
+    - title: "Correlation of an antithetic pair for the square"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [antithetic-variates, correlation]
+      problem: |
+        With $U \sim \operatorname{Uniform}(0,1)$, find the correlation
+        between $U^2$ and $(1-U)^2$, to three decimal places. Use
+        $\mathbb{E}[U^2(1-U)^2] = 1/30$.
+      numeric:
+        value: -0.875
+        tolerance: 0.0005
+      hint: "Both variables have mean $1/3$ and variance $4/45$."
+      answer: "$\\rho = (1/30 - 1/9)/(4/45) = -7/8 = -0.875$."
+      solution: |
+        Both $U^2$ and $(1-U)^2$ have mean $1/3$ and variance
+        $1/5 - 1/9 = 4/45$, because $1 - U$ is also uniform. The covariance is
+
+        $$\mathbb{E}[U^2(1-U)^2] - \frac19 = \frac{1}{30} - \frac{1}{9} = \frac{3 - 10}{90} = -\frac{7}{90}$$
+
+        so $\rho = (-7/90)/(8/90) = -7/8 = -0.875$. An antithetic pair then
+        has variance $\tfrac{\sigma^2}{2}(1 - 0.875)$, one eighth of what two
+        independent draws give.
+    - title: "When antithetic pairs backfire"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [antithetic-variates, monotonicity]
+      problem: |
+        You estimate $\mathbb{E}[h(U)]$ with $h(u) = (u - \tfrac12)^2$ by
+        averaging antithetic pairs $\tfrac12\{h(U) + h(1-U)\}$. Compared with
+        two independent draws per pair, the variance of one pair average is
+      choices:
+        - "zero."
+        - "about one eighth as large."
+        - "the same."
+        - "twice as large."
+      correct: [D]
+      hint: "Compare $h(1-U)$ with $h(U)$."
+      answer: "D: $h(1-U) = h(U)$, so $\\rho = 1$ and the variance doubles."
+      solution: |
+        $h(1-u) = (\tfrac12 - u)^2 = h(u)$, so the pair average equals
+        $h(U)$ and its variance is $\sigma^2$. Two independent draws give
+        $\sigma^2/2$, so the antithetic pair has twice the variance, the
+        $\rho = 1$ case of $\tfrac{\sigma^2}{2}(1 + \rho)$. Antithetic
+        variates help when $h$ is monotone, and this $h$ is symmetric about
+        $\tfrac12$.
+    - title: "A control variate for a quarter-circle integral"
+      type: short
+      difficulty: 3
+      style: cmi
+      topics: [control-variates, variance-reduction]
+      problem: |
+        You estimate $\theta = \mathbb{E}[\sqrt{1 - U^2}] = \pi/4$ with the
+        control variate $C = U^2$, whose mean is $1/3$. You may use
+        $\mathbb{E}[U^2\sqrt{1-U^2}] = \pi/16$.
+
+        1. Find $\operatorname{Var}(\sqrt{1-U^2})$ and
+           $\operatorname{Cov}(\sqrt{1-U^2}, U^2)$.
+        2. Find the optimal $b^*$ and the fraction of variance the control
+           variate removes.
+      hint: "$\\mathbb{E}[1 - U^2] = 2/3$ and $\\operatorname{Var}(U^2) = 4/45$."
+      answer: |
+        $\operatorname{Var} = 2/3 - \pi^2/16 \approx 0.04982$,
+        $\operatorname{Cov} = -\pi/48 \approx -0.06545$,
+        $b^* = 45\pi/192 \approx 0.736$, and about 96.7% of the variance is
+        removed.
+      solution: |
+        **Part 1.** $\operatorname{Var}(\sqrt{1-U^2}) = \mathbb{E}[1 - U^2] -
+        (\pi/4)^2 = 2/3 - \pi^2/16 \approx 0.66667 - 0.61685 = 0.04982$.
+        The covariance is $\pi/16 - (\pi/4)(1/3) = \pi/16 - \pi/12 =
+        -\pi/48 \approx -0.06545$.
+
+        **Part 2.** With $\operatorname{Var}(U^2) = 4/45$,
+
+        $$b^* = -\frac{-\pi/48}{4/45} = \frac{45\pi}{192} \approx 0.736$$
+
+        The remaining variance is $0.04982 - (0.06545)^2/(4/45) = 0.04982 -
+        0.04819 = 0.00162$, so the control removes about 96.7%. The
+        correlation is about $-0.984$, and the fraction removed is $\rho^2$.
+        A control variate needs a known mean and a strong correlation, and
+        the sign of $b^*$ takes care of the direction.
+    - title: "Variance gain from importance sampling an exponential tail"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [importance-sampling, weights, rare-events]
+      problem: |
+        $X \sim \operatorname{Exp}(1)$, and you want $\theta = P(X > 5) =
+        e^{-5}$. Instead of sampling $f(x) = e^{-x}$ you sample
+        $g(x) = 0.2\,e^{-0.2x}$, the exponential with mean 5, and average
+        $\mathbf{1}\{X_i > 5\}\,w(X_i)$ with $w = f/g$. Find the ratio of the
+        plain Monte Carlo per-draw variance to the importance-sampling
+        per-draw variance, to one decimal place.
+      numeric:
+        value: 22.503
+        tolerance: 0.05
+      hint: "The second moment under $g$ is $\\int_5^\\infty f(x)^2/g(x)\\,dx$."
+      answer: "About 22.5: the importance-sampling variance is roughly $2.97 \\times 10^{-4}$ against $6.69 \\times 10^{-3}$."
+      solution: |
+        $\theta = e^{-5} \approx 0.006738$. The plain per-draw variance is
+        $\theta(1-\theta) \approx 0.006693$.
+
+        The weight is $w(x) = e^{-x}/(0.2\,e^{-0.2x}) = 5\,e^{-0.8x}$. The
+        second moment of the importance-sampling term is
+
+        $$\int_5^\infty \frac{f(x)^2}{g(x)}\,dx = 5\int_5^\infty e^{-1.8x}\,dx = \frac{5}{1.8}e^{-9} \approx 0.0003428$$
+
+        so its variance is $0.0003428 - \theta^2 \approx 0.0003428 -
+        0.0000454 = 0.0002974$. The ratio is $0.006693/0.0002974 \approx
+        22.5$, so importance sampling needs about 22 times fewer draws. The
+        proposal has heavier tails than $f$, so the weights are bounded by
+        $5e^{-4} \approx 0.09$ on the region that counts.
+    - title: "Facts about importance-sampling weights"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [importance-sampling, weights]
+      problem: |
+        You estimate $\mathbb{E}_f[h(X)]$ by averaging $h(X_i)w(X_i)$ with
+        $X_i \sim g$ and $w = f/g$. Which statements are true?
+      choices:
+        - "The estimator is unbiased when $g > 0$ wherever $h f \\ne 0$."
+        - "$\\mathbb{E}_g[w(X)] = 1$."
+        - "Any proposal $g$ gives a smaller variance than sampling from $f$ directly."
+        - "A proposal with lighter tails than $f$ can give infinite variance."
+      correct: [A, B, D]
+      hint: "Write each expectation under $g$ as an integral and cancel $g$."
+      answer: "A, B, and D."
+      solution: |
+        $\mathbb{E}_g[h w] = \int h\,(f/g)\,g = \int h f$, which needs $g > 0$
+        wherever $hf \ne 0$ so nothing is lost (A). Taking $h = 1$ gives
+        $\mathbb{E}_g[w] = \int f = 1$ (B), which makes the average weight a
+        useful diagnostic. C is false: a poor $g$ can inflate the variance
+        enormously. D is true: the second moment is $\int h^2 f^2/g$, and if
+        $g$ decays faster than $f$ the integrand can blow up in the tails.
+    - title: "Monte Carlo standard error of a coverage estimate"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [coverage, monte-carlo-error]
+      problem: |
+        A simulation study of $R = 5{,}000$ replications finds that a
+        nominal 95% interval covers the truth in 93% of them. Find the Monte
+        Carlo standard error of the coverage estimate, to four decimal
+        places.
+      numeric:
+        value: 0.0036
+        tolerance: 0.0001
+      hint: "Treat the coverage estimate as a sample proportion."
+      answer: "$\\sqrt{0.93 \\times 0.07/5000} \\approx 0.0036$."
+      solution: |
+        Each replication covers or not, independently, so the coverage
+        estimate is a proportion with standard error
+        $\sqrt{\hat p(1-\hat p)/R} = \sqrt{0.93 \times 0.07/5000} =
+        \sqrt{0.00001302} \approx 0.0036$. The shortfall of 0.02 from 0.95 is
+        more than five such standard errors, so the undercoverage is real.
+    - title: "Is the size of a test inflated"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [size, simulation-study, monte-carlo-error]
+      problem: |
+        To check a test at nominal level $\alpha = 0.05$, you simulate
+        10,000 data sets from a model where $H_0$ is true. The test rejects
+        in 612 of them.
+
+        1. Estimate the size and its Monte Carlo standard error.
+        2. Test, at the 5% level, whether the true size exceeds 0.05.
+        3. Name one feature of the data-generating model that commonly
+           causes this kind of result for a $t$ test.
+      hint: "Under a true size of 0.05, the rejection count is binomial with $n = 10{,}000$."
+      answer: |
+        Size $\approx 0.0612$ with standard error about 0.0024. The excess
+        is about 5.1 null standard errors, so the size is inflated.
+        Skewness with small samples is a common cause.
+      solution: |
+        **Part 1.** $\hat\alpha = 612/10000 = 0.0612$, with standard error
+        $\sqrt{0.0612 \times 0.9388/10000} \approx 0.0024$.
+
+        **Part 2.** Under a true size of 0.05 the standard error is
+        $\sqrt{0.05 \times 0.95/10000} \approx 0.00218$, so
+
+        $$z = \frac{0.0612 - 0.05}{0.00218} \approx 5.14$$
+
+        which exceeds $z_{0.05} = 1.645$ by a wide margin. The test rejects a
+        true null more often than it claims.
+
+        **Part 3.** The $t$ test assumes normal data. With a skewed
+        population and a small $n$, $\bar X$ and $S$ are correlated and the
+        $t$ statistic is skewed, so a two-sided test rejects too often; for
+        exponential data with $n = 10$ the size is close to 0.10. Heavy
+        tails, unequal variances in a pooled two-sample test, and dependent
+        observations cause similar inflation.
+    - title: "Two normal draws by Box–Muller"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [box-muller, normal]
+      problem: |
+        The Box–Muller transform sets $Z_1 = \sqrt{-2\log U_1}\cos(2\pi U_2)$
+        and $Z_2 = \sqrt{-2\log U_1}\sin(2\pi U_2)$. Compute $Z_1$ and $Z_2$
+        for $u_1 = 0.5$ and $u_2 = 0.25$, to four decimal places, and say
+        what distribution the pair has.
+      hint: "Compute $\\sqrt{-2\\log 0.5}$ first; $2\\pi \\times 0.25 = \\pi/2$."
+      answer: |
+        $Z_1 = 0$ and $Z_2 = \sqrt{2\log 2} \approx 1.1774$. The pair is two
+        independent standard normal draws.
+      solution: |
+        The radius is $\sqrt{-2\log 0.5} = \sqrt{2\log 2} = \sqrt{1.3863}
+        \approx 1.1774$. The angle is $2\pi \times 0.25 = \pi/2$, with cosine
+        0 and sine 1. So $Z_1 = 0$ and $Z_2 \approx 1.1774$.
+
+        For independent uniforms $U_1$ and $U_2$, $Z_1$ and $Z_2$ are
+        independent $N(0,1)$ draws. The squared radius $-2\log U_1$ is
+        exponential with mean 2, which is the $\chi^2_2$ distribution of
+        $Z_1^2 + Z_2^2$, and the angle is uniform on $(0, 2\pi)$.

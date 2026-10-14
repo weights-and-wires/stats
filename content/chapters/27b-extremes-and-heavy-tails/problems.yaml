@@ -1,0 +1,861 @@
+postgrad:
+  classwork:
+    - title: "Exponential maxima converge to the Gumbel law"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [maxima, gumbel, domain-of-attraction]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with rate 1 and
+        $M_n = \max_i X_i$.
+
+        (a) Show that $P(M_n - \log n \le x) \to \exp(-e^{-x})$ for every
+        real $x$.
+
+        (b) Compute $P(M_{100} > 7)$ exactly, and compare it with the
+        Gumbel approximation from (a). Give both to four decimal places.
+      answer: |
+        (a) $P(M_n - \log n \le x) = (1 - e^{-x}/n)^n \to \exp(-e^{-x})$.
+        (b) Exactly $1 - (1 - e^{-7})^{100} \approx 0.0872$; the Gumbel
+        approximation $1 - \exp(-e^{-(7 - \log 100)}) \approx 0.0872$
+        agrees to four decimal places.
+      solution: |
+        **(a)** By independence, $P(M_n \le y) = F(y)^n = (1 - e^{-y})^n$
+        for $y \ge 0$. Put $y = x + \log n$, which is non-negative once
+        $n \ge e^{-x}$. Then
+
+        $$P(M_n - \log n \le x) = \left(1 - e^{-x - \log n}\right)^n = \left(1 - \frac{e^{-x}}{n}\right)^n$$
+
+        The limit $(1 + c/n)^n \to e^{c}$ with $c = -e^{-x}$ gives
+        $\exp(-e^{-x})$, the standard Gumbel distribution function. The
+        normalising constants are $a_n = 1$ and $b_n = \log n$.
+
+        **(b)** Exactly, $e^{-7} = 0.000912$, and
+        $P(M_{100} > 7) = 1 - (1 - 0.000912)^{100} = 0.08719$. For the
+        approximation, $7 - \log 100 = 7 - 4.6052 = 2.3948$, so
+        $e^{-2.3948} = 0.09119$ and $1 - \exp(-0.09119) = 0.08715$. Both
+        round to $0.0872$.
+
+        The exponential converges fast because its tail is exactly
+        $e^{-x}$; the normal, also in the Gumbel domain, converges far more
+        slowly.
+    - title: "A 100-year return level from a fitted GEV"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [return-level, gev]
+      problem: |
+        A GEV fitted to 60 years of annual maximum daily rainfall, in
+        millimetres, gives $\hat\mu = 40$, $\hat\sigma = 10$, and
+        $\hat\xi = 0.1$.
+
+        (a) Compute the 100-year return level.
+
+        (b) Compute the 100-year level under a Gumbel model with the same
+        $\mu$ and $\sigma$, and say why the two differ.
+
+        (c) Find the probability that the 100-year level from (a) is
+        exceeded at least once in the 50-year life of a culvert, assuming
+        independent years.
+      answer: |
+        (a) About $98.4$ mm. (b) About $86.0$ mm; the positive shape
+        thickens the tail. (c) $1 - 0.99^{50} \approx 0.395$.
+      solution: |
+        **(a)** With $p = 0.01$, $y_p = -\log(1 - p) = -\log 0.99 =
+        0.010050$. Then $\log y_p = -4.6002$, so
+        $y_p^{-0.1} = e^{0.46002} = 1.5841$. The return level is
+
+        $$z_p = \mu - \frac{\sigma}{\xi}\left(1 - y_p^{-\xi}\right) = 40 - 100(1 - 1.5841) = 98.4 \text{ mm}$$
+
+        **(b)** The Gumbel level is
+        $\mu - \sigma\log y_p = 40 + 10 \times 4.6002 = 86.0$ mm. Under
+        $\xi > 0$ the GEV has a power tail, so its upper quantiles grow
+        like $y_p^{-\xi}$, while the Gumbel's grow like $-\log y_p$. The
+        gap widens with the return period: at $T = 1000$ the two give
+        $139.5$ and $109.1$ mm.
+
+        **(c)** Each year exceeds $z_p$ with probability 0.01, so the
+        chance of no exceedance in 50 independent years is
+        $0.99^{50} = 0.605$, and the chance of at least one is
+        $0.395$.
+
+        A 100-year level is a level with a 1% annual exceedance
+        probability, not one reached once a century.
+    - title: "Hill estimate of a tail index and what it implies"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [hill-estimator, tail-index, moments]
+      problem: |
+        The six largest claims in a portfolio, in lakh rupees, are
+        $95.0, 48.0, 30.0, 21.0, 15.5$, and $12.0$. Use $k = 5$, so the
+        threshold is the 6th largest, $X_{(n-5)} = 12.0$.
+
+        (a) Compute the Hill estimate $\hat\gamma_5$ and the implied
+        $\hat\alpha$.
+
+        (b) Taking the approximate standard error $\hat\gamma/\sqrt k$,
+        say whether the data establish that the mean claim is infinite.
+      answer: |
+        (a) $\hat\gamma_5 \approx 1.037$, so $\hat\alpha \approx 0.964$.
+        (b) No. The standard error is about $0.46$, and $\gamma < 1$
+        (finite mean) is well within the uncertainty.
+      solution: |
+        **(a)** The log-ratios to the threshold 12.0 are
+
+        - $\log(15.5/12) = 0.2559$
+        - $\log(21/12) = 0.5596$
+        - $\log(30/12) = 0.9163$
+        - $\log(48/12) = 1.3863$
+        - $\log(95/12) = 2.0690$
+
+        They sum to $5.1871$, so $\hat\gamma_5 = 5.1871/5 = 1.037$ and
+        $\hat\alpha = 1/\hat\gamma_5 = 0.964$.
+
+        **(b)** A tail index below 1 would mean $\mathbb{E}[X] = \infty$,
+        because $\mathbb{E}[X^r] < \infty$ only for $r < \alpha$. But the
+        standard error is $1.037/\sqrt 5 = 0.464$, so an approximate 95%
+        interval for $\gamma$ is $1.037 \pm 0.909$, about $(0.13, 1.95)$.
+        Values of $\gamma$ well below 1 are plausible.
+
+        Five exceedances cannot settle whether the mean exists. The
+        practical lesson is the reverse: the data cannot rule out a tail
+        heavy enough to make the sample mean claim meaningless.
+  homework:
+    - title: "Pareto maxima converge to the Fréchet law"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [maxima, frechet, gev]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with $P(X > x) = x^{-\alpha}$ for
+        $x \ge 1$, where $\alpha > 0$. Show that
+        $n^{-1/\alpha}M_n \xrightarrow{d}$ a law with distribution function
+        $\exp(-x^{-\alpha})$ on $x > 0$, and write this limit as a GEV,
+        giving $\mu$, $\sigma$, and $\xi$.
+      hint: 'Write $P(n^{-1/\alpha}M_n \le x) = F(n^{1/\alpha}x)^n$ and use $n^{1/\alpha}x \ge 1$ for large $n$.'
+      answer: |
+        $F(n^{1/\alpha}x)^n = (1 - x^{-\alpha}/n)^n \to \exp(-x^{-\alpha})$.
+        This is the GEV with $\xi = 1/\alpha$, $\mu = 1$, and
+        $\sigma = 1/\alpha$.
+      solution: |
+        **Limit.** Fix $x > 0$. For $n \ge x^{-\alpha}$, $n^{1/\alpha}x \ge
+        1$, so
+
+        $$P(n^{-1/\alpha}M_n \le x) = \left(1 - (n^{1/\alpha}x)^{-\alpha}\right)^n = \left(1 - \frac{x^{-\alpha}}{n}\right)^n \to \exp(-x^{-\alpha})$$
+
+        For $x \le 0$ the probability is 0 for every $n$. The limit is
+        non-degenerate, so $a_n = n^{1/\alpha}$ and $b_n = 0$ work.
+
+        **GEV form.** With $\xi = 1/\alpha$, $\mu = 1$, and
+        $\sigma = 1/\alpha$,
+        $1 + \xi(z - \mu)/\sigma = 1 + (z - 1) = z$, so
+        $G(z) = \exp(-z^{-1/\xi}) = \exp(-z^{-\alpha})$ on $z > 0$, which
+        is the limit.
+
+        The shape is the reciprocal of the tail index: the heavier the
+        tail, the larger $\xi$.
+    - title: "Uniform maxima and a negative shape"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [maxima, reversed-weibull, gev]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. uniform on $(0, 1)$. Find the limit
+        of $P(n(M_n - 1) \le x)$ for $x < 0$, and write it as a GEV with
+        explicit $\mu$, $\sigma$, and $\xi$. What is the upper endpoint of
+        the limit?
+      hint: "For $x < 0$ and large $n$, $1 + x/n$ lies in $(0, 1)$."
+      answer: |
+        The limit is $e^{x}$ for $x < 0$ and 1 for $x \ge 0$: the GEV with
+        $\xi = -1$, $\mu = -1$, and $\sigma = 1$, with upper endpoint 0.
+      solution: |
+        For $x < 0$ and $n > -x$,
+        $P(n(M_n - 1) \le x) = P(M_n \le 1 + x/n) = (1 + x/n)^n \to e^{x}$.
+        For $x \ge 0$ the probability is 1.
+
+        With $\xi = -1$, the GEV is
+        $\exp\{-[1 - (z - \mu)/\sigma]\}$ on $z < \mu + \sigma$. Taking
+        $\mu = -1$ and $\sigma = 1$ gives $\exp\{-(1 - z - 1)\} = e^{z}$ on
+        $z < 0$, which matches. The upper endpoint is
+        $\mu - \sigma/\xi = -1 + 1 = 0$, matching $M_n \le 1$.
+
+        A bounded distribution lands in the $\xi < 0$ class, and the
+        normalisation $a_n = 1/n$ shows how fast the maximum approaches the
+        endpoint.
+    - title: "Threshold stability of the generalised Pareto distribution"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [gpd, threshold-stability, mean-excess]
+      problem: |
+        Suppose $X - u$ given $X > u$ has the generalised Pareto
+        distribution with shape $\xi$ and scale $\sigma_u$:
+        $P(X - u > y \mid X > u) = (1 + \xi y/\sigma_u)^{-1/\xi}$ for
+        $y > 0$ and $1 + \xi y/\sigma_u > 0$.
+
+        (a) Show that for $v > u$, $X - v$ given $X > v$ is generalised
+        Pareto with shape $\xi$ and scale $\sigma_u + \xi(v - u)$.
+
+        (b) For $\xi < 1$, derive the mean excess
+        $e(v) = \mathbb{E}[X - v \mid X > v]$ and explain how this
+        justifies the mean residual life plot.
+      hint: "Divide the conditional survival function at $v - u + y$ by its value at $v - u$."
+      answer: |
+        (a) The ratio simplifies to
+        $(1 + \xi y/(\sigma_u + \xi(v - u)))^{-1/\xi}$. (b)
+        $e(v) = (\sigma_u + \xi(v - u))/(1 - \xi)$, linear in $v$ with
+        slope $\xi/(1 - \xi)$.
+      solution: |
+        **(a)** For $y > 0$,
+
+        $$P(X - v > y \mid X > v) = \frac{P(X - u > v - u + y \mid X > u)}{P(X - u > v - u \mid X > u)} = \left(\frac{\sigma_u + \xi(v - u + y)}{\sigma_u + \xi(v - u)}\right)^{-1/\xi}$$
+
+        Writing $\sigma_v = \sigma_u + \xi(v - u)$, the ratio is
+        $(1 + \xi y/\sigma_v)^{-1/\xi}$, a GPD with shape $\xi$ and scale
+        $\sigma_v$.
+
+        **(b)** For a GPD with shape $\xi < 1$ and scale $\sigma$, the mean
+        is $\int_0^\infty (1 + \xi y/\sigma)^{-1/\xi}\,dy$. Substituting
+        $t = 1 + \xi y/\sigma$ gives
+        $(\sigma/\xi)\int_1^\infty t^{-1/\xi}\,dt = \sigma/(1 - \xi)$ for
+        $0 < \xi < 1$, and the same answer holds for $\xi \le 0$ by a
+        direct calculation. So $e(v) = \sigma_v/(1 - \xi) =
+        (\sigma_u + \xi(v - u))/(1 - \xi)$.
+
+        If the GPD holds above $u$, the empirical mean excess plotted
+        against $v$ should be linear for $v > u$. The lowest $u$ above
+        which the plot looks linear is the threshold to choose.
+    - title: "The Hill estimator under an exact Pareto tail"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [hill-estimator, renyi-representation, mle]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with $P(X > x) = x^{-1/\gamma}$
+        for $x \ge 1$. Show that the Hill estimator
+        $\hat\gamma_k = k^{-1}\sum_{i=1}^k \log X_{(n-i+1)} - \log X_{(n-k)}$
+        has $\mathbb{E}[\hat\gamma_k] = \gamma$ and
+        $\operatorname{Var}(\hat\gamma_k) = \gamma^2/k$, and that it is the
+        maximum likelihood estimator of $\gamma$ given the $k + 1$ largest
+        order statistics.
+      hint: 'Show that $\log X$ is exponential with mean $\gamma$, then use the memoryless property of exponential order statistics.'
+      answer: |
+        $E = \log X$ is exponential with mean $\gamma$. Conditional on
+        $E_{(n-k)}$, the excesses $E_{(n-i+1)} - E_{(n-k)}$ are the order
+        statistics of $k$ i.i.d. exponentials with mean $\gamma$, so
+        $\hat\gamma_k$ is their mean: unbiased with variance $\gamma^2/k$.
+        It also maximises the conditional likelihood.
+      solution: |
+        **Step 1.** $P(\log X > t) = P(X > e^t) = e^{-t/\gamma}$ for
+        $t \ge 0$, so $E_i = \log X_i$ are i.i.d. exponential with mean
+        $\gamma$, and $\log$ preserves order.
+
+        **Step 2.** By Rényi's representation, given $E_{(n-k)} = c$, the
+        $k$ values above $c$ are distributed as $k$ i.i.d. draws from the
+        law of $E$ conditioned on $E > c$, which by memorylessness is
+        $c$ plus an exponential with mean $\gamma$. So the excesses
+        $Y_i = E_{(n-i+1)} - E_{(n-k)}$, $i = 1, \dots, k$, are, as an
+        unordered set, i.i.d. exponential with mean $\gamma$, independent of
+        $E_{(n-k)}$.
+
+        **Step 3.** $\hat\gamma_k = k^{-1}\sum_i Y_i$, so
+        $\mathbb{E}[\hat\gamma_k] = \gamma$ and
+        $\operatorname{Var}(\hat\gamma_k) = \gamma^2/k$; indeed
+        $k\hat\gamma_k$ is Gamma with shape $k$ and scale $\gamma$.
+
+        **Step 4.** The conditional likelihood of the excesses is
+        $\gamma^{-k}\exp(-\sum_i Y_i/\gamma)$. Setting the derivative of
+        $-k\log\gamma - \sum_i Y_i/\gamma$ to zero gives
+        $\gamma = k^{-1}\sum_i Y_i = \hat\gamma_k$.
+
+        For a tail that is only approximately Pareto, Step 2 holds only
+        approximately, and the error grows with $k$: that is the source of
+        the Hill estimator's bias.
+    - title: "How slowly the sample mean settles under infinite variance"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [heavy-tails, stable-law, sample-mean]
+      problem: |
+        Let $P(X > x) = x^{-1.5}$ for $x \ge 1$.
+
+        (a) Find $\mu = \mathbb{E}[X]$, and say which moments
+        $\mathbb{E}[X^r]$ are finite.
+
+        (b) At what rate does $\bar X - \mu$ shrink, and by what factor must
+        $n$ grow to cut the typical error by a factor of 10? Compare with
+        a finite-variance population.
+      hint: 'Use $\mathbb{E}[X^r] = \int_0^\infty r x^{r-1} P(X > x)\,dx$, and recall the stable-law scaling $n^{1/\alpha}$ for the sum.'
+      answer: |
+        (a) $\mu = 3$; $\mathbb{E}[X^r] < \infty$ exactly for $r < 1.5$, so
+        the variance is infinite. (b) The error shrinks like $n^{-1/3}$, so
+        $n$ must grow by $1000$, against $100$ under finite variance.
+      solution: |
+        **(a)** $\mathbb{E}[X^r] = 1 + \int_1^\infty r x^{r-1}x^{-1.5}\,dx$,
+        which is finite if and only if $r - 2.5 < -1$, that is $r < 1.5$.
+        For $r = 1$, $\mathbb{E}[X] = 1 + \int_1^\infty x^{-1.5}\,dx = 1 + 2
+        = 3$, matching $\alpha/(\alpha - 1) = 1.5/0.5$. The second moment
+        is infinite.
+
+        **(b)** With $\alpha = 1.5 \in (1, 2)$, the generalised central
+        limit theorem gives $(S_n - n\mu)/n^{1/\alpha} \xrightarrow{d}$ a
+        non-normal stable law, so $\bar X - \mu$ is of order
+        $n^{1/\alpha - 1} = n^{-1/3}$. Cutting the error by 10 needs
+        $n^{1/3}$ to grow by 10, so $n$ grows by $10^3 = 1000$. Under finite
+        variance the error is of order $n^{-1/2}$ and $n$ grows by
+        $10^2 = 100$.
+
+        A confidence interval built from $S^2/n$ is wrong here twice over:
+        the limit is not normal, and $S^2$ itself does not converge.
+  practice:
+    - title: "Normalising constants for exponential maxima"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [maxima, gumbel]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with rate $\lambda$.
+        Which choice of $a_n$ and $b_n$ makes $(M_n - b_n)/a_n$ converge to
+        the standard Gumbel law $\exp(-e^{-x})$?
+      choices:
+        - "$a_n = \\lambda$, $b_n = \\lambda\\log n$"
+        - "$a_n = 1/\\sqrt n$, $b_n = 1/\\lambda$"
+        - "$a_n = n^{1/\\lambda}$, $b_n = 0$"
+        - "$a_n = 1/\\lambda$, $b_n = (\\log n)/\\lambda$"
+      correct: [D]
+      hint: "Write $F(a_n x + b_n)^n$ and choose $b_n$ so that $n e^{-\\lambda b_n} = 1$."
+      answer: "D. With $a_n = 1/\\lambda$ and $b_n = (\\log n)/\\lambda$, $F(a_n x + b_n)^n = (1 - e^{-x}/n)^n$."
+      solution: |
+        $\bar F(t) = e^{-\lambda t}$, so
+        $n\bar F(a_n x + b_n) = n e^{-\lambda a_n x - \lambda b_n}$. Taking
+        $a_n = 1/\lambda$ and $b_n = (\log n)/\lambda$ makes this
+        $e^{-x}$ for every $n$, and $(1 - e^{-x}/n)^n \to \exp(-e^{-x})$.
+
+        A scales the wrong way for $\lambda \ne 1$. B is a central limit
+        scaling and gives a degenerate limit. C is a Fréchet-type
+        normalisation, which suits power tails, not exponential ones.
+    - title: "Which distribution has maxima in the Fréchet domain"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [domain-of-attraction, frechet]
+      problem: |
+        For which of these distributions do suitably normalised maxima
+        converge to a GEV with $\xi > 0$?
+      choices:
+        - "Normal"
+        - "Lognormal"
+        - "Student $t$ with 3 degrees of freedom"
+        - "Gamma with shape 2"
+      correct: [C]
+      hint: "The Fréchet domain needs a regularly varying tail, a power law up to a slowly varying factor."
+      answer: "C. The $t_3$ tail decays like $x^{-3}$, so $\\xi = 1/3$."
+      solution: |
+        The $t_\nu$ density is proportional to $(1 + x^2/\nu)^{-(\nu+1)/2}$,
+        so its tail $\bar F(x)$ is regularly varying with index $-\nu$, and
+        the maxima lie in the Fréchet domain with $\xi = 1/\nu = 1/3$.
+
+        The normal, lognormal, and gamma all lie in the Gumbel domain,
+        $\xi = 0$. The lognormal is the one people get wrong: its tail is
+        heavier than any exponential and all its moments are finite, yet it
+        is not regularly varying, because $\log X$ is normal.
+    - title: "Properties of maximum likelihood for the GEV"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [gev, maximum-likelihood, regularity]
+      problem: |
+        Block maxima are fitted by maximum likelihood to a GEV with
+        parameters $(\mu, \sigma, \xi)$. Which of the following hold?
+      choices:
+        - "For $\\xi > -1/2$ the estimator is asymptotically normal with the usual inverse-information covariance."
+        - "For $\\xi < -1$ the likelihood can be unbounded, so the estimator may not exist."
+        - "Standard regularity cannot be assumed, because the support depends on the parameters."
+        - "Profile likelihood intervals for long return levels are symmetric about the estimate."
+      correct: [A, B, C]
+      hint: "Recall Smith's (1985) three regimes for $\\xi$."
+      answer: "A, B, and C."
+      solution: |
+        The GEV support is $\{z : 1 + \xi(z - \mu)/\sigma > 0\}$, which
+        moves with the parameters, so C holds and the textbook conditions
+        must be checked rather than assumed. Smith (1985) showed that for
+        $\xi > -1/2$ the estimator behaves regularly (A), for
+        $-1 < \xi < -1/2$ it exists but converges at a non-standard rate,
+        and for $\xi < -1$ the likelihood can grow without bound as the
+        endpoint approaches the largest observation (B).
+
+        D is false. The likelihood for a long return level is skewed, and
+        the profile interval is longer on the upper side. That asymmetry is
+        why it is preferred to the symmetric delta-method interval.
+    - title: "Chance of exceeding a 50-year level within 30 years"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [return-period]
+      problem: |
+        A river level has a 50-year return period, so it is exceeded in any
+        year with probability $0.02$, independently across years. Find the
+        probability that it is exceeded at least once in 30 years. Give
+        your answer to three decimal places.
+      numeric:
+        value: 0.45452
+        tolerance: 0.0005
+      hint: "Find the probability of no exceedance first."
+      answer: "$1 - 0.98^{30} \\approx 0.455$."
+      solution: |
+        No exceedance in 30 independent years has probability
+        $0.98^{30} = 0.5455$. At least one exceedance has probability
+        $1 - 0.5455 = 0.4545$, which rounds to $0.455$.
+
+        A 50-year level is close to a coin flip over a 30-year design life.
+    - title: "A Gumbel return level"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [return-level, gumbel]
+      problem: |
+        Annual maximum wind gusts, in km/h, follow a Gumbel distribution with
+        $\mu = 100$ and $\sigma = 20$. Find the 50-year return level. Give
+        your answer to one decimal place.
+      numeric:
+        value: 178.039
+        tolerance: 0.05
+      hint: "Use $z_p = \\mu - \\sigma\\log(-\\log(1 - p))$ with $p = 0.02$."
+      answer: "$z_{0.02} \\approx 178.0$ km/h."
+      solution: |
+        With $p = 0.02$, $-\log(0.98) = 0.020203$ and
+        $\log(0.020203) = -3.9019$. So
+        $z_p = 100 - 20 \times (-3.9019) = 178.04$, which rounds to
+        $178.0$ km/h.
+
+        The return level grows like $-\log y_p \approx \log T$ under the
+        Gumbel model, so doubling the return period adds only about
+        $\sigma\log 2 \approx 13.9$ km/h.
+    - title: "A tail probability from a GPD fit"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [gpd, peaks-over-threshold, tail-probability]
+      problem: |
+        Daily insurance losses above the threshold $u = 50$ are modelled by a
+        GPD with $\xi = 0.2$ and $\sigma_u = 12$. The proportion of days
+        above $u$ is $\zeta_u = 0.05$. Estimate $P(X > 100)$ for a single
+        day. Give your answer to four decimal places.
+      numeric:
+        value: 0.002414
+        tolerance: 0.00005
+      hint: "Multiply $\\zeta_u$ by the GPD survival probability at $y = 50$."
+      answer: "$P(X > 100) \\approx 0.0024$."
+      solution: |
+        $P(X > 100) = \zeta_u\,P(X - 50 > 50 \mid X > 50) =
+        0.05\,(1 + 0.2 \times 50/12)^{-1/0.2}$. Here
+        $1 + 0.2 \times 50/12 = 1.8333$ and
+        $1.8333^{-5} = 0.04828$, so
+        $P(X > 100) = 0.05 \times 0.04828 = 0.00241$.
+
+        An exponential tail with the same scale would give
+        $0.05\,e^{-50/12} = 0.00078$, three times smaller: the shape
+        parameter carries the tail.
+    - title: "A Hill estimate of the tail index"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [hill-estimator, tail-index]
+      problem: |
+        In a sample of network transfer sizes, the 9th largest is 10 MB and
+        the 8 largest are $11, 12, 13.5, 15, 17.5, 21, 28$, and $44$ MB.
+        Compute the Hill estimate with $k = 8$ and report the implied tail
+        index $\hat\alpha = 1/\hat\gamma_8$ to two decimal places.
+      numeric:
+        value: 1.668
+        tolerance: 0.005
+      hint: "Average $\\log(X_{(n-i+1)}/10)$ over the 8 largest values."
+      answer: "$\\hat\\gamma_8 \\approx 0.5995$, so $\\hat\\alpha \\approx 1.67$."
+      solution: |
+        The log-ratios to 10 are $0.0953, 0.1823, 0.3001, 0.4055, 0.5596,
+        0.7419, 1.0296$, and $1.4816$. Their sum is $4.7960$, so
+        $\hat\gamma_8 = 4.7960/8 = 0.5995$ and
+        $\hat\alpha = 1/0.5995 = 1.668$, which rounds to $1.67$.
+
+        A tail index below 2 means infinite variance, but with $k = 8$ the
+        standard error of $\hat\gamma$ is about $0.5995/\sqrt 8 = 0.21$,
+        so the evidence is weak.
+    - title: "Reading the shape from a mean residual life plot"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [mean-excess, threshold-choice, gpd]
+      problem: |
+        A mean residual life plot is linear above $u = 20$, passing through
+        the mean excesses $e(20) = 10$, $e(30) = 12.5$, $e(40) = 15$, and
+        $e(50) = 17.5$. Assuming a GPD above $u = 20$, estimate $\xi$ and the
+        scale $\sigma_{20}$.
+      hint: "The slope of the mean excess function is $\\xi/(1 - \\xi)$ and its value at $u$ is $\\sigma_u/(1 - \\xi)$."
+      answer: "$\\xi = 0.2$ and $\\sigma_{20} = 8$."
+      solution: |
+        Above $u$, $e(v) = (\sigma_u + \xi(v - u))/(1 - \xi)$. The slope is
+        $(12.5 - 10)/10 = 0.25 = \xi/(1 - \xi)$, so $\xi = 0.25/1.25 = 0.2$.
+        At $v = u = 20$, $e(20) = \sigma_{20}/(1 - \xi) = 10$, so
+        $\sigma_{20} = 10 \times 0.8 = 8$.
+
+        A positive slope signals a heavy tail, a flat plot an exponential
+        tail, and a negative slope a bounded one.
+    - title: "Moments of a regularly varying tail"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [regular-variation, moments, gev]
+      problem: |
+        Let $P(X > x) = x^{-2.5}$ for $x \ge 1$. Which of the following hold?
+      choices:
+        - "$\\mathbb{E}[X^2] < \\infty$"
+        - "$\\mathbb{E}[X^3] < \\infty$"
+        - "$\\sqrt n(\\bar X - \\mu)$ converges in distribution to a normal law"
+        - "Normalised block maxima converge to a GEV with $\\xi = 0.4$"
+      correct: [A, C, D]
+      hint: "Moments of order $r$ exist exactly when $r < \\alpha$."
+      answer: "A, C, and D."
+      solution: |
+        Here $\alpha = 2.5$, and $\mathbb{E}[X^r] = 1 + \int_1^\infty r
+        x^{r - 3.5}\,dx$ is finite if and only if $r < 2.5$. So
+        $\mathbb{E}[X^2]$ is finite (A) and $\mathbb{E}[X^3]$ is not (B
+        fails). Finite variance gives the ordinary central limit theorem
+        (C). The tail is regularly varying with index $-2.5$, so the maxima
+        lie in the Fréchet domain with $\xi = 1/2.5 = 0.4$ (D).
+    - title: "Max-stability of an extreme-value limit"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [max-stability, convergence-to-types, gev]
+      problem: |
+        Suppose $F^n(a_n x + b_n) \to G(x)$ for a non-degenerate $G$. Using
+        the convergence-to-types theorem, show that for each integer
+        $k \ge 1$ there are $A_k > 0$ and $B_k$ with
+        $G^k(A_k x + B_k) = G(x)$ for all $x$. Then check directly that the
+        Gumbel law $G(x) = \exp(-e^{-x})$ satisfies this with $A_k = 1$ and
+        a $B_k$ you name.
+      hint: "Look at the subsequence $F^{nk}$ normalised by $(a_{nk}, b_{nk})$ and by $(a_n, b_n)$."
+      answer: |
+        $F^{nk}(a_{nk}x + b_{nk}) \to G(x)$ and
+        $F^{nk}(a_n x + b_n) \to G^k(x)$, so convergence to types gives
+        $G^k(A_k x + B_k) = G(x)$. For the Gumbel law, $B_k = \log k$.
+      solution: |
+        **Two normalisations.** Along the subsequence $nk$,
+        $F^{nk}(a_{nk}x + b_{nk}) \to G(x)$ by assumption. Also
+        $F^{nk}(a_n x + b_n) = [F^n(a_n x + b_n)]^k \to G^k(x)$, which is
+        non-degenerate because $G$ is.
+
+        **Convergence to types.** If $H_n(c_n x + d_n) \to U(x)$ and
+        $H_n(\gamma_n x + \delta_n) \to V(x)$, both non-degenerate, then
+        $\gamma_n/c_n \to A > 0$, $(\delta_n - d_n)/c_n \to B$, and
+        $V(x) = U(Ax + B)$. Apply it with $H_n = F^{nk}$,
+        $(c_n, d_n) = (a_n, b_n)$, $U = G^k$, and
+        $(\gamma_n, \delta_n) = (a_{nk}, b_{nk})$, $V = G$:
+        $G(x) = G^k(A_k x + B_k)$.
+
+        **Gumbel check.** $G^k(x + B_k) = \exp(-k e^{-x - B_k})$, which
+        equals $\exp(-e^{-x})$ exactly when $k e^{-B_k} = 1$, so
+        $B_k = \log k$.
+
+        Max-stability is the functional equation whose only non-degenerate
+        solutions are the GEV laws, which completes the
+        Fisher–Tippett–Gnedenko theorem.
+    - title: "The Gumbel law as the zero-shape limit of the GEV"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [gev, gumbel]
+      problem: |
+        Show that for every fixed real $z$,
+        $\lim_{\xi \to 0}(1 + \xi z)^{-1/\xi} = e^{-z}$, and conclude that the
+        GEV distribution function converges to the Gumbel distribution
+        function as $\xi \to 0$.
+      hint: 'Take logarithms and use $\log(1 + t) = t + O(t^2)$.'
+      answer: |
+        $-\xi^{-1}\log(1 + \xi z) = -z + O(\xi) \to -z$, so the limit is
+        $e^{-z}$ and the GEV tends to $\exp(-e^{-(z - \mu)/\sigma})$.
+      solution: |
+        For fixed $z$ and $|\xi|$ small enough that $1 + \xi z > 0$,
+
+        $$\log\left[(1 + \xi z)^{-1/\xi}\right] = -\frac{\log(1 + \xi z)}{\xi} = -\frac{\xi z - \xi^2 z^2/2 + O(\xi^3)}{\xi} = -z + \frac{\xi z^2}{2} + O(\xi^2)$$
+
+        which tends to $-z$. Exponentiating gives $e^{-z}$. With
+        $z = (x - \mu)/\sigma$, the GEV
+        $\exp\{-[1 + \xi z]^{-1/\xi}\}$ tends to $\exp(-e^{-z})$ by
+        continuity of $\exp$, the Gumbel law.
+
+        This is why the GEV is a single continuous family and why software
+        can estimate $\xi$ without deciding the type in advance.
+    - title: "Optimal number of order statistics for the Hill estimator"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [hill-estimator, bias-variance, second-order]
+      problem: |
+        Suppose the Hill estimator has asymptotic variance $\gamma^2/k$ and
+        asymptotic bias $c\,(n/k)^{\rho}/(1 - \rho)$ for constants $c \ne 0$
+        and $\rho < 0$. Find the order of the $k$ that minimises the
+        asymptotic mean squared error, and the resulting order of the mean
+        squared error, as functions of $n$. Evaluate both for $\rho = -1$.
+      hint: "Write the mean squared error as $\\gamma^2/k + B^2 k^{-2\\rho}n^{2\\rho}$ and differentiate in $k$."
+      answer: |
+        $k_{\text{opt}} \asymp n^{-2\rho/(1 - 2\rho)}$ and the mean squared
+        error is of order $n^{2\rho/(1 - 2\rho)}$. For $\rho = -1$:
+        $k \asymp n^{2/3}$ and error of order $n^{-2/3}$.
+      solution: |
+        Let $B = c/(1 - \rho)$ and $r = -2\rho > 0$. The mean squared error
+        is
+
+        $$\text{AMSE}(k) = \frac{\gamma^2}{k} + B^2\left(\frac{k}{n}\right)^{r}$$
+
+        Its derivative in $k$ is $-\gamma^2/k^2 + rB^2k^{r-1}n^{-r}$, which
+        vanishes at $k^{r+1} = \gamma^2 n^r/(rB^2)$. So
+        $k_{\text{opt}} \asymp n^{r/(r+1)} = n^{-2\rho/(1 - 2\rho)}$. At the
+        optimum both terms are of the order of $1/k_{\text{opt}}$, so the
+        mean squared error is of order $n^{-r/(r+1)} = n^{2\rho/(1 - 2\rho)}$.
+
+        For $\rho = -1$, $r = 2$, $k_{\text{opt}} \asymp n^{2/3}$, and the
+        error is of order $n^{-2/3}$, slower than the parametric $n^{-1}$.
+        As $\rho \to 0$ the tail approaches its Pareto form more slowly,
+        and both $k_{\text{opt}}/n$ and the attainable accuracy collapse.
+    - title: "Normalising constants for normal block maxima"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [maxima, gumbel, normal]
+      problem: |
+        For i.i.d. standard normal data, the Gumbel normalisation can be
+        taken as $b_n = \Phi^{-1}(1 - 1/n)$ and $a_n = 1/(n\phi(b_n))$.
+        Compute $b_n$ and $a_n$ for $n = 365$ to three decimal places, and
+        compare $a_n$ with $1/b_n$.
+      hint: "Use Mills' ratio, $\\bar\\Phi(x) \\approx \\phi(x)/x$ for large $x$."
+      answer: |
+        $b_{365} \approx 2.777$, $a_{365} \approx 0.325$, and
+        $1/b_{365} \approx 0.360$.
+      solution: |
+        $b_{365} = \Phi^{-1}(1 - 1/365) = \Phi^{-1}(0.99726) = 2.777$. Then
+        $\phi(2.777) = e^{-2.777^2/2}/\sqrt{2\pi} = 0.008430$, so
+        $a_{365} = 1/(365 \times 0.008430) = 0.325$. Also
+        $1/b_{365} = 0.360$.
+
+        By Mills' ratio $n\phi(b_n) \approx b_n\,n\bar\Phi(b_n) = b_n$, so
+        $a_n \approx 1/b_n$ for large $n$. The 10% gap at $n = 365$ is one
+        sign of how slowly normal maxima approach the Gumbel law: the error
+        decays like $1/\log n$.
+    - title: "Moments from regular variation"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [regular-variation, moments, potter-bounds]
+      problem: |
+        Let $X \ge 0$ have $P(X > x) = x^{-\alpha}L(x)$ with $L$ slowly
+        varying and $\alpha > 0$. Using Potter's bounds, that for every
+        $\varepsilon > 0$ there is $x_0$ with
+        $x^{-\varepsilon} \le L(x) \le x^{\varepsilon}$ for $x \ge x_0$,
+        show that $\mathbb{E}[X^r] < \infty$ for $0 < r < \alpha$ and
+        $\mathbb{E}[X^r] = \infty$ for $r > \alpha$.
+      hint: "Split $\\int_0^\\infty r x^{r-1}P(X > x)\\,dx$ at $x_0$."
+      answer: |
+        For $r < \alpha$ pick $\varepsilon < \alpha - r$; the integrand is
+        at most $r x^{r - 1 - \alpha + \varepsilon}$ beyond $x_0$, which is
+        integrable. For $r > \alpha$ pick $\varepsilon < r - \alpha$; the
+        integrand is at least $r x^{r - 1 - \alpha - \varepsilon}$, which is
+        not.
+      solution: |
+        Write $\mathbb{E}[X^r] = \int_0^{x_0} r x^{r-1}P(X > x)\,dx +
+        \int_{x_0}^\infty r x^{r-1}x^{-\alpha}L(x)\,dx$. The first integral
+        is at most $x_0^r$.
+
+        **Case $r < \alpha$.** Take $\varepsilon = (\alpha - r)/2$. Beyond
+        $x_0$ the integrand is at most $r x^{r - 1 - \alpha + \varepsilon}
+        = r x^{-1 - (\alpha - r)/2}$, whose integral to infinity is finite.
+
+        **Case $r > \alpha$.** Take $\varepsilon = (r - \alpha)/2$. Beyond
+        $x_0$ the integrand is at least $r x^{-1 + (r - \alpha)/2}$, whose
+        integral diverges.
+
+        At $r = \alpha$ the bounds give nothing: $L(x) = 1$ makes
+        $\mathbb{E}[X^\alpha]$ infinite, while $L(x) = (\log x)^{-2}$ for
+        large $x$ makes it finite.
+    - title: "Geometric maxima have no extreme-value limit"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [domain-of-attraction, discrete, maxima]
+      problem: |
+        Let $X$ be geometric on $\{0, 1, 2, \dots\}$ with
+        $P(X \ge j) = q^{j}$ for $0 < q < 1$. A necessary condition for the
+        maxima of a distribution with $x_F = \infty$ to have a
+        non-degenerate limit is $P(X = j)/P(X \ge j) \to 0$ as
+        $j \to \infty$. Show the geometric fails it, and explain in words
+        why integer-valued maxima with this tail cannot converge after
+        linear normalisation.
+      hint: "Compute the ratio exactly; it does not depend on $j$."
+      answer: |
+        $P(X = j)/P(X \ge j) = (q^j - q^{j+1})/q^j = 1 - q$, a positive
+        constant, so the condition fails.
+      solution: |
+        $P(X = j) = q^j - q^{j+1} = q^j(1 - q)$, so
+        $P(X = j)/P(X \ge j) = 1 - q$ for every $j$, which does not tend to
+        0.
+
+        **Why it matters.** Convergence needs
+        $n P(X > a_n x + b_n) \to -\log G(x)$ for a continuous $-\log G$.
+        For an integer-valued $X$ the function $t \mapsto nP(X > t)$ is
+        constant between integers and jumps at each integer by the factor
+        $1/q$, a jump that does not shrink. Any linear normalisation either
+        keeps those jumps, giving a step function in $x$ that changes with
+        $n$, or spreads them out until the limit is degenerate. The maximum
+        behaves like $\log n/\log(1/q)$ plus a bounded term that keeps
+        oscillating.
+
+        A continuous exponential with the same mean is in the Gumbel domain;
+        discretising it destroys the limit.
+    - title: "Excesses of an exact Pareto are generalised Pareto"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [gpd, peaks-over-threshold, pareto]
+      problem: |
+        Let $P(X > x) = x^{-4}$ for $x \ge 1$, and let $u > 1$. The excess
+        $X - u$ given $X > u$ is exactly generalised Pareto with which shape
+        and scale?
+      choices:
+        - "$\\xi = 0.25$, $\\sigma_u = u/4$"
+        - "$\\xi = 4$, $\\sigma_u = u$"
+        - "$\\xi = 0.25$, $\\sigma_u = u$"
+        - "$\\xi = -0.25$, $\\sigma_u = u/4$"
+      correct: [A]
+      hint: "Write $P(X - u > y \\mid X > u)$ as $(1 + y/u)^{-4}$ and match to $(1 + \\xi y/\\sigma)^{-1/\\xi}$."
+      answer: "A. The excess survival function is $(1 + y/u)^{-4} = (1 + 0.25\\,y/(u/4))^{-1/0.25}$."
+      solution: |
+        $P(X - u > y \mid X > u) = (u + y)^{-4}/u^{-4} = (1 + y/u)^{-4}$.
+        Matching $(1 + \xi y/\sigma)^{-1/\xi}$ needs $1/\xi = 4$, so
+        $\xi = 0.25$, and $\xi/\sigma = 1/u$, so $\sigma = u/4$.
+
+        The scale grows linearly in the threshold with slope $\xi$, which
+        is threshold stability. C has the right shape and the wrong scale,
+        B confuses $\xi$ with $\alpha$, and D has the sign of a bounded
+        tail.
+    - title: "A 100-year level from peaks over threshold"
+      type: nat
+      difficulty: 3
+      style: applied
+      topics: [peaks-over-threshold, return-level, gpd]
+      problem: |
+        Daily losses above $u = 50$ follow a GPD with $\xi = 0.2$ and
+        $\sigma_u = 12$, and a fraction $\zeta_u = 0.05$ of days exceed $u$.
+        With 365 observations a year, find the level exceeded on average
+        once in 100 years. Give your answer to one decimal place.
+      numeric:
+        value: 259.404
+        tolerance: 0.05
+      hint: "Use $x_m = u + (\\sigma_u/\\xi)[(m\\zeta_u)^{\\xi} - 1]$ with $m = 36500$."
+      answer: "$x_{36500} \\approx 259.4$."
+      solution: |
+        $m = 100 \times 365 = 36500$ observations, so
+        $m\zeta_u = 1825$. Then $1825^{0.2} = e^{0.2\log 1825} =
+        e^{1.5019} = 4.4901$, and
+
+        $$x_m = 50 + \frac{12}{0.2}(4.4901 - 1) = 50 + 60 \times 3.4901 = 259.4$$
+
+        The formula solves $\zeta_u(1 + \xi(x - u)/\sigma_u)^{-1/\xi} =
+        1/m$. Exceedances of a daily series cluster, so in practice the
+        data are declustered first, or the result reads as a level whose
+        exceedances, not storms, average one per century.
+    - title: "Standard error of a Gumbel return level by the delta method"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [return-level, delta-method, gumbel]
+      problem: |
+        A Gumbel fit to annual maxima gives $\hat\mu = 100$ and
+        $\hat\sigma = 20$, with estimated variances
+        $\operatorname{Var}(\hat\mu) = 4$, $\operatorname{Var}(\hat\sigma) =
+        2.25$, and $\operatorname{Cov}(\hat\mu, \hat\sigma) = 1.2$. Find the
+        delta-method standard error of the 50-year return level. Give your
+        answer to two decimal places.
+      numeric:
+        value: 6.9008
+        tolerance: 0.005
+      hint: "The gradient of $z_p = \\mu - \\sigma\\log y_p$ is $(1, -\\log y_p)$."
+      answer: "The standard error is about $6.90$, around $\\hat z_p \\approx 178.0$."
+      solution: |
+        With $p = 0.02$, $-\log y_p = -\log(-\log 0.98) = 3.9019$. The
+        gradient of $z_p$ in $(\mu, \sigma)$ is $(1, 3.9019)$, so
+
+        $$\operatorname{Var}(\hat z_p) \approx 4 + 3.9019^2 \times 2.25 + 2 \times 3.9019 \times 1.2 = 4 + 34.256 + 9.365 = 47.621$$
+
+        and the standard error is $\sqrt{47.621} = 6.90$.
+
+        The positive covariance adds to the variance. For long return
+        periods the likelihood is skewed, so the symmetric interval
+        $178.0 \pm 1.96 \times 6.90$ understates the upper uncertainty.
+    - title: "The single big jump for a sum of two Pareto variables"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [subexponential, heavy-tails, sums]
+      problem: |
+        Let $X_1, X_2$ be i.i.d. with $P(X > x) = x^{-\alpha}$ for $x \ge 1$.
+        Show that $P(X_1 + X_2 > x)/P(X > x) \to 2$ as $x \to \infty$, and
+        interpret the result.
+      hint: "For a lower bound use $\\{\\max(X_1, X_2) > x\\}$; for an upper bound split on whether one term exceeds $(1 - \\delta)x$."
+      answer: |
+        The lower bound $P(\max > x) = 2\bar F(x) - \bar F(x)^2$ and the
+        upper bound $2\bar F((1 - \delta)x) + \bar F(\delta x)^2$ give
+        $\liminf \ge 2$ and $\limsup \le 2(1 - \delta)^{-\alpha}$ for every
+        $\delta$, so the ratio tends to 2.
+      solution: |
+        Write $\bar F(x) = x^{-\alpha}$.
+
+        **Lower bound.** Both variables are positive, so
+        $\{X_1 + X_2 > x\} \supseteq \{\max(X_1, X_2) > x\}$, which has
+        probability $1 - (1 - \bar F(x))^2 = 2\bar F(x) - \bar F(x)^2$.
+        Divided by $\bar F(x)$, this tends to 2.
+
+        **Upper bound.** Fix $\delta \in (0, 1/2)$. If $X_1 + X_2 > x$ then
+        either some $X_i > (1 - \delta)x$, or both exceed $\delta x$. So
+
+        $$P(X_1 + X_2 > x) \le 2\bar F((1 - \delta)x) + \bar F(\delta x)^2$$
+
+        Dividing by $\bar F(x)$ gives
+        $2(1 - \delta)^{-\alpha} + \delta^{-2\alpha}x^{-\alpha}$, which tends
+        to $2(1 - \delta)^{-\alpha}$. Letting $\delta \to 0$ gives
+        $\limsup \le 2$.
+
+        **Interpretation.** $P(X_1 + X_2 > x) \sim P(\max(X_1, X_2) > x)$:
+        a large sum arises from one large term, not from two moderate ones.
+        For a light tail such as the normal the opposite holds.
+    - title: "The sample mean at the boundary tail index two"
+      type: mcq
+      difficulty: 3
+      style: qual
+      topics: [heavy-tails, clt, domain-of-attraction]
+      problem: |
+        Let $X$ be symmetric with $P(|X| > x) = x^{-2}$ for $x \ge 1$, and
+        let $X_1, \dots, X_n$ be i.i.d. copies. Which statement is true?
+      choices:
+        - "$\\sqrt n\\,\\bar X \\xrightarrow{d} N(0, \\sigma^2)$ for a finite $\\sigma^2$"
+        - "$\\sqrt{n/\\log n}\\;\\bar X \\xrightarrow{d} N(0, 1)$"
+        - "$\\sqrt n\\,\\bar X$ converges to a non-normal stable law with index below 2"
+        - "$\\bar X$ does not converge to 0 in probability"
+      correct: [B]
+      hint: "Compute the truncated second moment $\\mathbb{E}[X^2\\,\\mathbb{1}\\{|X| \\le x\\}]$ and check whether it is slowly varying."
+      answer: "B. The truncated second moment is $2\\log x$, slowly varying, so $S_n/\\sqrt{n\\log n} \\xrightarrow{d} N(0, 1)$."
+      solution: |
+        $\mathbb{E}[X^2\,\mathbb{1}\{|X| \le x\}] = \int_1^x t^2 \cdot 2t^{-3}\,dt
+        = 2\log x$, which diverges, so the variance is infinite and A fails.
+        But it is slowly varying, which is the necessary and sufficient
+        condition for the normal domain of attraction. The scale $c_n$
+        solves $c_n^2 \approx n \cdot 2\log c_n$, so $c_n^2 \approx n\log n$,
+        and $S_n/\sqrt{n\log n} \xrightarrow{d} N(0, 1)$. Dividing through
+        by $n$ gives B.
+
+        C fails because the limit is normal. D fails because the mean is
+        finite (the tail index is $2 > 1$), so the weak law of large
+        numbers gives $\bar X \xrightarrow{p} 0$.
+
+        Infinite variance alone does not decide the limit; the tail index
+        does, and $\alpha = 2$ is the boundary case that stays normal.

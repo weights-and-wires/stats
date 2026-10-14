@@ -4,7 +4,7 @@ slug: 26-causal-questions
 part: "Part 7 — Statistics at scale"
 question: "When does a fitted relationship tell you what would happen if you intervened?"
 summary: Potential outcomes, confounding, randomisation, and the assumptions that let observational data answer a question about intervening.
-builds_on: "A model that predicts well can be useless for deciding what to do."
+builds_on: "A model that predicts well, even one whose coefficients carry honest intervals, can be useless for deciding what to do."
 leads_to: "Causal reasoning assumed your observations were interchangeable, and observations that arrive in order are not."
 minutes:
   school: 12

@@ -1,0 +1,880 @@
+postgrad:
+  classwork:
+    - title: "Glivenko–Cantelli for any distribution function by a finite grid"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [glivenko-cantelli, brackets, empirical-distribution]
+      problem: |
+        Let $X_1, X_2, \dots$ be i.i.d. with an arbitrary distribution
+        function $F$ on $\mathbb{R}$, and let
+        $\hat F_n(x) = n^{-1}\sum_{i=1}^n\mathbf 1\{X_i \le x\}$.
+
+        (a) For an integer $k \ge 1$, let $t_j = F^{-1}(j/k)$ for
+        $j = 1, \dots, k-1$, with $F^{-1}(u) = \inf\{x : F(x) \ge u\}$,
+        $t_0 = -\infty$, and $t_k = \infty$. Show that
+        $F(t_j-) - F(t_{j-1}) \le 1/k$ for every $j$.
+
+        (b) Show that
+        $\sup_x|\hat F_n(x) - F(x)| \le \max_{0\le j\le k}\max\{|\hat F_n(t_j) - F(t_j)|, |\hat F_n(t_j-) - F(t_j-)|\} + 1/k$.
+
+        (c) Conclude that $\sup_x|\hat F_n(x) - F(x)| \to 0$ almost surely.
+      answer: |
+        The quantile grid gives brackets of probability at most $1/k$,
+        monotonicity traps $\hat F_n - F$ between grid values up to $1/k$,
+        and the strong law at $2(k+1)$ fixed points finishes the proof.
+      solution: |
+        **(a)** By the definition of $F^{-1}$, $F(x) < j/k$ for every
+        $x < t_j$, so $F(t_j-) \le j/k$. Right-continuity gives
+        $F(t_{j-1}) \ge (j-1)/k$ for $1 \le j-1 \le k-1$, and
+        $F(t_0) = 0$ by convention. Subtracting, $F(t_j-) - F(t_{j-1}) \le 1/k$.
+
+        **(b)** Take $x \in [t_{j-1}, t_j)$. Both $\hat F_n$ and $F$ are
+        nondecreasing, so
+
+        $$\hat F_n(x) - F(x) \le \hat F_n(t_j-) - F(t_{j-1}) = \{\hat F_n(t_j-) - F(t_j-)\} + \{F(t_j-) - F(t_{j-1})\},$$
+
+        which is at most $|\hat F_n(t_j-) - F(t_j-)| + 1/k$. In the other
+        direction,
+
+        $$\hat F_n(x) - F(x) \ge \hat F_n(t_{j-1}) - F(t_j-) = \{\hat F_n(t_{j-1}) - F(t_{j-1})\} - \{F(t_j-) - F(t_{j-1})\},$$
+
+        which is at least $-|\hat F_n(t_{j-1}) - F(t_{j-1})| - 1/k$. Taking
+        the supremum over $x$ and $j$ gives the bound.
+
+        **(c)** For each fixed $t$, $\hat F_n(t)$ and $\hat F_n(t-)$ are
+        averages of i.i.d. indicators with means $F(t)$ and $F(t-)$, so the
+        strong law gives almost sure convergence at each of the finitely
+        many grid values. Hence $\limsup_n\sup_x|\hat F_n - F| \le 1/k$
+        almost surely. Intersecting the probability-one events over
+        $k = 1, 2, \dots$ gives the limit 0. The proof never used continuity
+        of $F$. The pairs of neighbouring indicators are brackets, which is
+        why the argument extends to any class with finite bracketing numbers.
+
+    - title: "Misspecified exponential fit and the sandwich standard error"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [misspecification, sandwich, kl-projection]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. from a distribution on $(0,\infty)$
+        with mean $\mu$ and variance $\sigma^2 < \infty$. You fit the
+        exponential model $p_\lambda(x) = \lambda e^{-\lambda x}$ by maximum
+        likelihood.
+
+        (a) Find the limit $\lambda^\star$ of $\hat\lambda$, and show it
+        minimises $\operatorname{KL}(P\,\|\,P_\lambda)$.
+
+        (b) Find the model-based asymptotic variance $1/I(\lambda^\star)$ and
+        the sandwich variance of $\sqrt n(\hat\lambda - \lambda^\star)$.
+
+        (c) The data are Gamma with shape $1/2$ and rate 1. Find the
+        probability, to three decimal places, that the model-based nominal
+        95% interval $\hat\lambda \pm 1.96\,\hat\lambda/\sqrt n$ covers
+        $\lambda^\star$ for large $n$.
+      answer: |
+        $\lambda^\star = 1/\mu$. The model says $1/\mu^2$ and the sandwich
+        says $\sigma^2/\mu^4$, a ratio of $\sigma^2/\mu^2$. For the Gamma
+        data, $\lambda^\star = 2$, the variances are 4 and 8, and the
+        coverage is $2\Phi(1.96/\sqrt2) - 1 = 0.834$.
+      solution: |
+        **(a)** The log-likelihood is $n\log\lambda - \lambda\sum_i X_i$, so
+        $\hat\lambda = 1/\bar X \to 1/\mu$ almost surely by the strong law
+        and continuity. As a function of $\lambda$,
+        $\operatorname{KL}(P\,\|\,P_\lambda) = \text{const} - P\log p_\lambda = \text{const} - \log\lambda + \lambda\mu$,
+        which is convex with derivative $-1/\lambda + \mu$, so its minimiser
+        is $1/\mu = \lambda^\star$.
+
+        **(b)** The score is $\psi_\lambda(x) = 1/\lambda - x$. The
+        population map $P\psi_\lambda = 1/\lambda - \mu$ has derivative
+        $A = -1/\lambda^{\star2} = -\mu^2$ at $\lambda^\star$, and
+        $B = \operatorname{Var}\psi_{\lambda^\star}(X) = \sigma^2$. The
+        sandwich is $A^{-1}BA^{-1} = \sigma^2/\mu^4$. The model's information
+        is $I(\lambda) = 1/\lambda^2$, so the model-based variance is
+        $\lambda^{\star2} = 1/\mu^2$. The ratio, sandwich over model, is
+        $\sigma^2/\mu^2$, the squared coefficient of variation. The delta
+        method on $1/\bar X$ gives $\sigma^2/\mu^4$ directly, a check.
+
+        **(c)** Gamma with shape $1/2$ and rate 1 has $\mu = \sigma^2 = 1/2$,
+        so $\lambda^\star = 2$, the model variance is 4, and the sandwich is
+        $0.5/0.0625 = 8$. The interval's half-width is
+        $1.96\sqrt{4/n}$ while the true standard deviation is $\sqrt{8/n}$,
+        so the coverage is
+
+        $$P\big(|Z| \le 1.96\sqrt{4/8}\big) = 2\Phi(1.386) - 1 = 0.834.$$
+
+        For data more dispersed than exponential the model-based interval is
+        too short. For Gamma shape 2 the ratio is $1/2$ and the same
+        interval over-covers, at 0.994.
+
+    - title: "Huber's estimator as a Z-estimator at the normal"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [z-estimator, huber, influence-function]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\theta_0, 1)$ and let
+        $\hat\theta_n$ solve $\sum_i\psi_k(X_i - \theta) = 0$ with
+        $\psi_k(u) = \max(-k, \min(k, u))$ and $k = 1.345$.
+
+        (a) Find $A$, the derivative of $\theta \mapsto \mathbb{E}\psi_k(X - \theta)$
+        at $\theta_0$, and $B = \mathbb{E}\psi_k(X - \theta_0)^2$, to four
+        decimal places.
+
+        (b) Find the asymptotic variance of $\sqrt n(\hat\theta_n - \theta_0)$
+        and the efficiency relative to $\bar X$.
+
+        (c) Give the influence function and its largest absolute value.
+      answer: |
+        $A = -0.8214$, $B = 0.7102$, asymptotic variance $1.053$, efficiency
+        $0.950$. $\mathrm{IF}(x) = \psi_k(x - \theta_0)/0.8214$, bounded by
+        $1.345/0.8214 = 1.637$.
+      solution: |
+        **(a)** Write $Z = X - \theta_0 \sim N(0,1)$. Differentiating under
+        the expectation, $A = -\mathbb{E}\psi_k'(Z) = -P(|Z| \le k) = -(2\Phi(1.345) - 1) = -0.8214$.
+        The second moment splits into the middle and the tails:
+
+        $$B = \int_{-k}^{k}z^2\phi(z)\,dz + 2k^2\{1 - \Phi(k)\} = 0.7102.$$
+
+        **(b)** The set $\{\psi_k(\cdot - \theta)\}$ is Lipschitz in $\theta$
+        with constant 1, so it is Donsker, and the sandwich theorem gives
+        $B/A^2 = 0.7102/0.8214^2 = 1.053$. The mean has variance 1, so the
+        efficiency is $1/1.053 = 0.950$. The constant 1.345 is chosen to
+        make this number 95%.
+
+        **(c)** For a Z-estimator $\mathrm{IF}(x) = -A^{-1}\psi_{\theta_0}(x) = \psi_k(x - \theta_0)/0.8214$.
+        It is bounded by $k/0.8214 = 1.637$, the gross-error sensitivity.
+        The mean's influence function $x - \theta_0$ is unbounded, so you
+        pay 5% efficiency at the normal to cap any one observation's pull.
+
+  homework:
+    - title: "Sample size for a uniform DKW band"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [dkw-inequality, confidence-band]
+      problem: |
+        You want $P(\sup_x|\hat F_n(x) - F(x)| > 0.03) \le 0.01$ for every
+        distribution function $F$, using the Dvoretzky–Kiefer–Wolfowitz
+        inequality with Massart's constant. Find the smallest sample size
+        $n$ the inequality guarantees. Give a whole number.
+      numeric:
+        value: 2944
+        tolerance: 0.5
+      hint: "Set $2e^{-2n\\varepsilon^2}$ equal to $\\alpha$ and solve for $n$."
+      answer: "$n = 2944$."
+      solution: |
+        The inequality gives
+        $P(\sup_x|\hat F_n - F| > \varepsilon) \le 2e^{-2n\varepsilon^2}$.
+        Requiring $2e^{-2n\varepsilon^2} \le \alpha$ gives
+
+        $$n \ge \frac{\ln(2/\alpha)}{2\varepsilon^2} = \frac{\ln 200}{2 \times 0.0009} = \frac{5.2983}{0.0018} = 2943.5,$$
+
+        so $n = 2944$. The guarantee holds for every $F$, continuous or
+        not, which is what you pay for with a conservative constant.
+
+    - title: "Consistency of an M-estimator from the argmax theorem"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [argmax-theorem, consistency, m-estimator]
+      problem: |
+        Let $M_n$ be random functions and $M$ a fixed function on a metric
+        space $(\Theta, d)$. Suppose
+        $\sup_{\theta\in\Theta}|M_n(\theta) - M(\theta)| \xrightarrow{p} 0$,
+        that for every $\varepsilon > 0$,
+        $\sup_{d(\theta,\theta_0)\ge\varepsilon}M(\theta) < M(\theta_0)$, and
+        that $M_n(\hat\theta_n) \ge M_n(\theta_0) - o_p(1)$. Prove that
+        $\hat\theta_n \xrightarrow{p} \theta_0$.
+      hint: "Bound $M(\\theta_0) - M(\\hat\\theta_n)$ by adding and subtracting $M_n$ at both points."
+      answer: |
+        $M(\theta_0) - M(\hat\theta_n) \le o_p(1)$, and the well-separated
+        maximum turns a near-maximal value into a nearby argument.
+      solution: |
+        Write $\Delta_n = \sup_\theta|M_n - M|$. Then
+
+        $$M(\theta_0) - M(\hat\theta_n) = \{M(\theta_0) - M_n(\theta_0)\} + \{M_n(\theta_0) - M_n(\hat\theta_n)\} + \{M_n(\hat\theta_n) - M(\hat\theta_n)\} \le 2\Delta_n + o_p(1),$$
+
+        so $M(\hat\theta_n) \ge M(\theta_0) - o_p(1)$. Fix $\varepsilon > 0$
+        and let $\eta = M(\theta_0) - \sup_{d(\theta,\theta_0)\ge\varepsilon}M(\theta) > 0$.
+        If $d(\hat\theta_n, \theta_0) \ge \varepsilon$, then
+        $M(\theta_0) - M(\hat\theta_n) \ge \eta$. Therefore
+
+        $$P\{d(\hat\theta_n, \theta_0) \ge \varepsilon\} \le P\{M(\theta_0) - M(\hat\theta_n) \ge \eta\} \to 0.$$
+
+        No measurability of $\hat\theta_n$ beyond the event above, no
+        continuity of $M$, and no compactness of $\Theta$ is needed.
+        Separation does the work compactness and continuity usually do.
+
+    - title: "VC dimension of intervals and Sauer's bound"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [vc-dimension, sauer-lemma, shattering]
+      problem: |
+        Let $\mathcal C = \{[a, b] : a \le b\}$ be the closed intervals in
+        $\mathbb{R}$.
+
+        (a) Show that $\mathcal C$ shatters some two-point set and no
+        three-point set, so its VC dimension is 2.
+
+        (b) For $n$ distinct points, count the subsets $\mathcal C$ picks out,
+        and compare with Sauer's bound $\sum_{j\le 2}\binom nj$ for $n = 10$.
+      hint: "An interval picks out a set of consecutive points in sorted order."
+      answer: |
+        (a) Two points are shattered, and for $x_1 < x_2 < x_3$ no interval
+        picks out $\{x_1, x_3\}$. (b) $1 + n + \binom n2$ subsets, which is
+        56 for $n = 10$ and equals Sauer's bound.
+      solution: |
+        **(a)** For $x_1 < x_2$, the intervals $[x_1 - 2, x_1 - 1]$,
+        $[x_1, x_1]$, $[x_2, x_2]$, and $[x_1, x_2]$ pick out $\emptyset$,
+        $\{x_1\}$, $\{x_2\}$, and $\{x_1, x_2\}$. For $x_1 < x_2 < x_3$, any
+        interval containing $x_1$ and $x_3$ contains $x_2$, so
+        $\{x_1, x_3\}$ is never picked out. The VC dimension is 2.
+
+        **(b)** Sort the points. An interval picks out the empty set or a run
+        $\{x_i, \dots, x_j\}$ with $i \le j$, and every run is achievable.
+        There are $n$ runs with $i = j$ and $\binom n2$ with $i < j$, giving
+        $1 + n + \binom n2$. For $n = 10$ this is $1 + 10 + 45 = 56$, and
+        Sauer's bound is $\binom{10}{0} + \binom{10}{1} + \binom{10}{2} = 56$.
+        The bound is attained, and either way 56 is tiny next to
+        $2^{10} = 1024$. That polynomial growth is what drives the uniform law.
+
+    - title: "Heteroscedastic regression through the origin and the sandwich"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [sandwich, heteroscedasticity, least-squares]
+      problem: |
+        Let $(x_i, Y_i)$ be i.i.d. with $x_i \sim \text{Uniform}(0,1)$ and
+        $Y_i = \beta x_i + \varepsilon_i$, where
+        $\mathbb{E}(\varepsilon_i \mid x_i) = 0$ and
+        $\operatorname{Var}(\varepsilon_i \mid x_i) = \sigma^2x_i^2$. The least
+        squares estimator $\hat\beta = \sum x_iY_i/\sum x_i^2$ solves
+        $\sum_i x_i(Y_i - \beta x_i) = 0$.
+
+        The homoscedastic formula estimates the asymptotic variance of
+        $\sqrt n(\hat\beta - \beta)$ by $\mathbb{E}\varepsilon^2/\mathbb{E}x^2$.
+        Find the ratio of the correct sandwich variance to this value, to
+        two decimal places.
+      numeric:
+        value: 1.80
+        tolerance: 0.01
+      hint: "With $\\psi = x(y - \\beta x)$, find $A = -\\mathbb{E}x^2$ and $B = \\mathbb{E}x^2\\varepsilon^2$."
+      answer: "The sandwich is $9\\sigma^2/5$ and the homoscedastic value is $\\sigma^2$, a ratio of 1.80."
+      solution: |
+        For $x \sim \text{Uniform}(0,1)$, $\mathbb{E}x^2 = 1/3$ and
+        $\mathbb{E}x^4 = 1/5$. With $\psi_\beta = x(y - \beta x)$,
+        $A = -\mathbb{E}x^2 = -1/3$, and
+
+        $$B = \mathbb{E}\{x^2\varepsilon^2\} = \mathbb{E}\{x^2\,\sigma^2x^2\} = \sigma^2/5.$$
+
+        The sandwich is $B/A^2 = (\sigma^2/5)/(1/9) = 9\sigma^2/5$. The
+        homoscedastic formula uses
+        $\mathbb{E}\varepsilon^2 = \sigma^2\mathbb{E}x^2 = \sigma^2/3$, so it
+        gives $(\sigma^2/3)/(1/3) = \sigma^2$. The ratio is $9/5 = 1.80$. The
+        noise is largest where $x$ is largest, which is where the points have
+        the most leverage, so the usual formula understates the variance.
+
+    - title: "Asymptotic variance of an upper quantile by the delta method"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [functional-delta-method, quantile, brownian-bridge]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. exponential with rate 1, and let
+        $\hat\xi$ be the sample 0.9 quantile. Using the functional delta
+        method with derivative $h \mapsto -h(\xi)/f(\xi)$, find the
+        asymptotic variance of $\sqrt n(\hat\xi - \xi)$, to two decimal
+        places.
+      numeric:
+        value: 9.00
+        tolerance: 0.01
+      hint: "Find $\\xi$ and $f(\\xi)$, then use $\\operatorname{Var}\\mathbb{B}(p) = p(1-p)$."
+      answer: "$\\xi = \\ln 10$, $f(\\xi) = 0.1$, and the variance is $0.09/0.01 = 9.00$."
+      solution: |
+        The 0.9 quantile solves $1 - e^{-\xi} = 0.9$, so $\xi = \ln 10 = 2.303$
+        and $f(\xi) = e^{-\xi} = 0.1$. Donsker's theorem gives
+        $\sqrt n(\hat F_n - F) \to \mathbb{B}\circ F$, and the delta method
+        gives the limit $-\mathbb{B}(F(\xi))/f(\xi) = -\mathbb{B}(0.9)/0.1$.
+        Its variance is
+
+        $$\frac{0.9 \times 0.1}{0.1^2} = 9.00.$$
+
+        The median has variance $0.25/0.25 = 1$ by the same formula. The
+        upper quantile is nine times noisier because the density there is
+        five times smaller, even though $p(1-p)$ is smaller.
+
+  practice:
+    - title: "Covariance of the Brownian bridge"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [brownian-bridge, donsker]
+      problem: |
+        Donsker's theorem says $\sqrt n(\hat F_n - F)$ converges to
+        $\mathbb{B}\circ F$ for a Brownian bridge $\mathbb{B}$ on $[0,1]$.
+        Which expression is $\operatorname{Cov}(\mathbb{B}(s), \mathbb{B}(t))$
+        for $s, t \in [0,1]$?
+      choices:
+        - "$\\min(s,t) - st$"
+        - "$\\min(s,t)$"
+        - "$st$"
+        - "$\\min(s,t)(1 - \\max(s,t)) + st$"
+      correct: [A]
+      hint: "Compute the covariance of $\\mathbf 1\\{U \\le s\\}$ and $\\mathbf 1\\{U \\le t\\}$ for uniform $U$."
+      answer: "A, $\\min(s,t) - st$."
+      solution: |
+        For $U$ uniform, $\mathbb{E}[\mathbf 1\{U \le s\}\mathbf 1\{U \le t\}] = \min(s,t)$
+        and each indicator has mean $s$ or $t$, so the covariance is
+        $\min(s,t) - st$. The bridge inherits it because
+        $\sqrt n(\hat F_n - F)$ at $F^{-1}(s)$ and $F^{-1}(t)$ is a scaled
+        sum of such indicators. Choice B is Brownian motion, which does not
+        return to 0 at $t = 1$.
+
+    - title: "Asymptotic p-value of a Kolmogorov–Smirnov statistic"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [kolmogorov-smirnov, brownian-bridge]
+      problem: |
+        A sample of $n = 400$ is tested against a fully specified continuous
+        distribution, and the Kolmogorov–Smirnov statistic is
+        $D_n = \sup_x|\hat F_n(x) - F_0(x)| = 0.07$. Using
+        $P(\sup_t|\mathbb{B}(t)| > x) = 2\sum_{k\ge1}(-1)^{k-1}e^{-2k^2x^2}$,
+        find the asymptotic p-value, to three decimal places.
+      numeric:
+        value: 0.040
+        tolerance: 0.001
+      hint: "Scale the statistic by $\\sqrt n$ before using the series."
+      answer: "$\\sqrt n D_n = 1.4$, and the p-value is $0.040$."
+      solution: |
+        $\sqrt{400} \times 0.07 = 1.4$. The series gives
+
+        $$2\{e^{-2(1.4)^2} - e^{-8(1.4)^2} + e^{-18(1.4)^2} - \cdots\} = 2\{0.01984 - 1.5\times10^{-7} + \cdots\} = 0.0397.$$
+
+        The first term dominates. The p-value is about 0.040, so the test
+        rejects at 5% but not at 1%. The table is valid for any continuous
+        $F_0$ because $F_0(X_i)$ is uniform under the null, but only when
+        $F_0$ is fixed before seeing the data.
+
+    - title: "What the DKW inequality does and does not need"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [dkw-inequality, glivenko-cantelli]
+      problem: |
+        The Dvoretzky–Kiefer–Wolfowitz inequality with Massart's constant
+        states $P(\sup_x|\hat F_n(x) - F(x)| > \varepsilon) \le 2e^{-2n\varepsilon^2}$.
+        Which statements are true?
+      choices:
+        - "It holds for every distribution function $F$, including discrete ones."
+        - "It gives a $1-\\alpha$ confidence band $\\hat F_n \\pm \\sqrt{\\ln(2/\\alpha)/(2n)}$ for the whole curve."
+        - "It requires $F$ to be continuous, because the proof uses $F(X_i) \\sim \\text{Uniform}(0,1)$."
+        - "It implies $\\sup_x|\\hat F_n(x) - F(x)| = O_p(n^{-1/2})$."
+      correct: [A, B, D]
+      hint: "Ask which conclusions follow from a sub-Gaussian tail with no constant depending on $F$."
+      answer: "A, B, and D."
+      solution: |
+        A is true: the bound has no constant depending on $F$, and a
+        discontinuous $F$ only makes the supremum stochastically smaller. B
+        is true: set $2e^{-2n\varepsilon^2} = \alpha$ and solve for
+        $\varepsilon$. C is false for the same reason as A; continuity is
+        needed for the Kolmogorov–Smirnov table to be exact, not for DKW.
+        D is true: with $\varepsilon = c/\sqrt n$ the probability is at most
+        $2e^{-2c^2}$, which is small for large $c$.
+
+    - title: "Which classes of sets obey a uniform law for every distribution"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [glivenko-cantelli, vc-dimension]
+      problem: |
+        For a class $\mathcal C$ of subsets of $\mathbb{R}$, say $\mathcal C$
+        is universally Glivenko–Cantelli if
+        $\sup_{C\in\mathcal C}|\mathbb{P}_n(C) - P(C)| \to 0$ almost surely
+        for every distribution $P$. Which classes are?
+      choices:
+        - "Half-lines $(-\\infty, t]$"
+        - "Unions of at most five intervals"
+        - "All finite subsets of $\\mathbb{R}$"
+        - "All open subsets of $\\mathbb{R}$"
+      correct: [A, B]
+      hint: "Check whether the class can contain a set that fits the sample exactly."
+      answer: "A and B."
+      solution: |
+        Half-lines have VC dimension 1 and unions of at most five intervals
+        have VC dimension 10, so both are VC classes and obey a uniform law
+        for every $P$. For C, take $P$ continuous and $C$ the sample itself:
+        $\mathbb{P}_n(C) = 1$ and $P(C) = 0$. For D, take the open set
+        $\mathbb{R}\setminus\{X_1, \dots, X_n\}$ under a continuous $P$:
+        $\mathbb{P}_n = 0$ and $P = 1$. In both failures the class shatters
+        every finite set.
+
+    - title: "VC dimension of half-planes"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [vc-dimension, shattering]
+      problem: |
+        What is the VC dimension of the class of closed half-planes
+        $\{(x, y) : ax + by \ge c\}$ in $\mathbb{R}^2$?
+      choices:
+        - "1"
+        - "2"
+        - "3"
+        - "Infinite"
+      correct: [C]
+      hint: "Try three points in general position, then the two shapes four points can take."
+      answer: "C, 3."
+      solution: |
+        Three non-collinear points are shattered: every subset can be cut off
+        by a line. Among four points, either three are collinear, and no
+        half-plane picks out the two ends without the middle one, or one lies
+        inside the triangle of the other three, and no half-plane picks out
+        the three outer points alone, or they form a convex quadrilateral,
+        and no half-plane picks out one diagonal pair. So no four points are shattered, and
+        the VC dimension is 3. In $\mathbb{R}^d$ half-spaces have VC
+        dimension $d + 1$.
+
+    - title: "Counting the subsets half-lines pick out"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [vc-dimension, sauer-lemma]
+      problem: |
+        Let $x_1 < \dots < x_n$ be distinct reals and $\mathcal C$ the
+        half-lines $(-\infty, t]$. Count the subsets of $\{x_1, \dots, x_n\}$
+        that $\mathcal C$ picks out, find the VC dimension, and compare the
+        count with Sauer's bound.
+      hint: "A half-line picks out an initial segment of the sorted points."
+      answer: |
+        $n + 1$ subsets, VC dimension 1, and Sauer's bound
+        $\binom n0 + \binom n1 = n + 1$ is attained.
+      solution: |
+        The set $(-\infty, t] \cap \{x_1, \dots, x_n\}$ is
+        $\{x_1, \dots, x_k\}$, where $k$ counts points at or below $t$, and
+        $k$ takes each value $0, 1, \dots, n$. That gives $n + 1$ subsets.
+        One point is shattered. For $x_1 < x_2$ the set $\{x_2\}$ is never
+        picked out, so the VC dimension is 1. Sauer gives
+        $\binom n0 + \binom n1 = n + 1$, exactly the count. This polynomial
+        count is the combinatorial reason Glivenko–Cantelli holds.
+
+    - title: "Uniform convergence without a well-separated maximum"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [argmax-theorem, counterexample, consistency]
+      problem: |
+        Let $M(\theta) = -\theta^2e^{-\theta^2}$ on $\Theta = \mathbb{R}$, so
+        $\theta_0 = 0$ is the unique maximiser. Construct deterministic
+        functions $M_n$ with $\sup_\theta|M_n(\theta) - M(\theta)| \to 0$
+        whose maximisers $\hat\theta_n$ satisfy $|\hat\theta_n| \to \infty$.
+        Say which hypothesis of the argmax theorem fails.
+      hint: "Look at how $M$ behaves as $\\theta \\to \\infty$."
+      answer: |
+        Add a tent of height $1/n$ on $[n-1, n+1]$. Then
+        $\sup|M_n - M| = 1/n$ but every maximiser lies in $[n-1, n+1]$. The
+        maximum of $M$ is not well separated.
+      solution: |
+        $M(0) = 0$ and $M(\theta) < 0$ for $\theta \ne 0$, but
+        $M(\theta) \to 0$ as $|\theta| \to \infty$, so
+        $\sup_{|\theta|\ge\varepsilon}M(\theta) = 0 = M(\theta_0)$. Define
+
+        $$M_n(\theta) = M(\theta) + \frac1n\max\{0, 1 - |\theta - n|\}.$$
+
+        The added tent has height $1/n$, so $\sup|M_n - M| = 1/n \to 0$.
+        For $n \ge 2$, $M_n(n) = 1/n - n^2e^{-n^2} > 0$, since
+        $n^3e^{-n^2} < 1$. Outside $[n-1, n+1]$, $M_n = M \le 0$. Hence
+        $\sup M_n > 0$ is attained only inside the tent, and every
+        maximiser satisfies $\hat\theta_n \ge n - 1 \to \infty$. The
+        hypothesis that fails is the well-separated maximum. Compactness of
+        $\Theta$ with continuous $M$ would restore it.
+
+    - title: "Asymptotic variance of Huber's estimator with k equal to 1"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [huber, sandwich, z-estimator]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. $N(\theta_0, 1)$ and $\hat\theta_n$
+        the Huber estimator solving $\sum_i\psi_k(X_i - \theta) = 0$ with
+        $k = 1$. Find the asymptotic variance of
+        $\sqrt n(\hat\theta_n - \theta_0)$, to three decimal places.
+      numeric:
+        value: 1.107
+        tolerance: 0.002
+      hint: "The variance is $\\mathbb{E}\\psi_k(Z)^2/P(|Z| \\le k)^2$."
+      answer: "$0.5161/0.6827^2 = 1.107$, an efficiency of 0.903."
+      solution: |
+        With $Z \sim N(0,1)$, $A = -P(|Z| \le 1) = -0.6827$. The second
+        moment is
+
+        $$B = \int_{-1}^1z^2\phi(z)\,dz + 2\{1 - \Phi(1)\} = 0.19875 + 0.31731 = 0.51606,$$
+
+        using $\int_{-1}^1 z^2\phi = (2\Phi(1) - 1) - 2\phi(1) = 0.68269 - 0.48394 = 0.19875$.
+        The sandwich gives $B/A^2 = 0.51606/0.46607 = 1.107$, so the
+        efficiency relative to the mean is $0.903$. A smaller $k$ buys more
+        robustness and costs more efficiency than $k = 1.345$.
+
+    - title: "When the sandwich collapses to the inverse information"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [sandwich, fisher-information]
+      problem: |
+        For a maximum likelihood estimator with score $\dot\ell_\theta$, let
+        $A = P\ddot\ell_{\theta^\star}$ and $B = P\dot\ell_{\theta^\star}\dot\ell_{\theta^\star}^\top$.
+        When does $A^{-1}BA^{-\top}$ equal $I(\theta^\star)^{-1}$?
+      choices:
+        - "Whenever $\\hat\\theta$ is consistent for $\\theta^\\star$"
+        - "Only when $\\theta$ is one-dimensional"
+        - "Only when $n$ is large enough for the central limit theorem"
+        - "When the model is correctly specified, so the information equality gives $A = -B$"
+      correct: [D]
+      hint: "Recall what the information equality needs."
+      answer: "D."
+      solution: |
+        Under a correct model the information equality gives
+        $-P\ddot\ell_{\theta_0} = P\dot\ell\dot\ell^\top = I(\theta_0)$, so
+        $A = -I$, $B = I$, and $A^{-1}BA^{-\top} = I^{-1}$. A misspecified
+        MLE is consistent for its KL projection $\theta^\star$ but $A \ne -B$
+        in general, so A is wrong. Dimension and sample size are irrelevant
+        to the identity.
+
+    - title: "Coverage of a Poisson interval for overdispersed counts"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [misspecification, sandwich, coverage]
+      problem: |
+        Counts with mean 4 and variance 12 are analysed with a Poisson model.
+        The MLE is $\hat\lambda = \bar X$ and the model-based interval is
+        $\bar X \pm 1.96\sqrt{\bar X/n}$. For large $n$, find the probability
+        that this interval covers the true mean, to three decimal places.
+      numeric:
+        value: 0.7422
+        tolerance: 0.0005
+      hint: "Compare the model variance $\\lambda$ with the sandwich variance."
+      answer: "The sandwich variance is 12 against the model's 4, so the coverage is $2\\Phi(1.96/\\sqrt3) - 1 = 0.742$."
+      solution: |
+        The score is $\psi_\lambda(x) = x/\lambda - 1$, with
+        $A = -\mathbb{E}X/\lambda^2 = -1/\lambda^\star$ at
+        $\lambda^\star = \mathbb{E}X = 4$, and
+        $B = \operatorname{Var}X/\lambda^{\star2}$. The sandwich is
+        $B/A^2 = \operatorname{Var}X = 12$, while the model says
+        $1/I(\lambda^\star) = \lambda^\star = 4$. The half-width uses
+        $\sqrt{4/n}$ but the true standard deviation is $\sqrt{12/n}$, so the
+        coverage is
+
+        $$P\big(|Z| \le 1.96/\sqrt3\big) = 2\Phi(1.1316) - 1 = 0.742.$$
+
+        The point estimate is still consistent for the mean. Only the
+        standard error is wrong, and the sandwich fixes it.
+
+    - title: "KL projection of an exponential onto the normal family"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [kl-projection, misspecification, sandwich]
+      problem: |
+        You fit $N(\mu, \sigma^2)$ by maximum likelihood to i.i.d. data that
+        are really exponential with rate 1.
+
+        (a) Find the limit $(\mu^\star, \sigma^{2\star})$ and show it
+        minimises the Kullback–Leibler divergence from the truth.
+
+        (b) Find the asymptotic variance of $\sqrt n(\hat\sigma^2 - \sigma^{2\star})$
+        that the normal model reports, and the correct value.
+      hint: "The normal log-likelihood depends on the data only through the first two moments."
+      answer: |
+        $(\mu^\star, \sigma^{2\star}) = (1, 1)$. The model reports
+        $2\sigma^{4} = 2$; the correct value is $\mu_4 - \sigma^4 = 9 - 1 = 8$.
+      solution: |
+        **(a)** For data from $P$,
+        $P\log p_{\mu,\sigma^2} = -\tfrac12\log(2\pi\sigma^2) - \{\operatorname{Var}X + (\mathbb{E}X - \mu)^2\}/(2\sigma^2)$.
+        It is maximised at $\mu = \mathbb{E}X = 1$ and
+        $\sigma^2 = \operatorname{Var}X = 1$. Maximising $P\log p_\theta$ is
+        minimising $\operatorname{KL}(P\,\|\,P_\theta)$, because the two differ
+        by $P\log p$, which doesn't depend on $\theta$. The MLE
+        $(\bar X, n^{-1}\sum(X_i - \bar X)^2)$ converges to $(1, 1)$.
+
+        **(b)** The model's inverse information for $\sigma^2$ is $2\sigma^4 = 2$.
+        The estimator is asymptotically linear with influence function
+        $(x - \mu)^2 - \sigma^2$, so the correct variance is
+        $\operatorname{Var}\{(X - \mu)^2\} = \mu_4 - \sigma^4$. For the
+        exponential with rate 1, the fourth central moment is $\mu_4 = 9$,
+        so the variance is 8, four times what the model claims. The sandwich
+        gives the same 8. Variance estimates are the first casualty of heavy
+        tails under a normal working model.
+
+    - title: "Asymptotic normality of a smooth Z-estimator by Taylor expansion"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [z-estimator, sandwich, asymptotic-normality]
+      problem: |
+        Let $\theta \in \Theta \subset \mathbb{R}$, open, and let
+        $\hat\theta_n \xrightarrow{p} \theta_0$ solve
+        $\Psi_n(\theta) = \mathbb{P}_n\psi_\theta = 0$, where
+        $P\psi_{\theta_0} = 0$, $P\psi_{\theta_0}^2 < \infty$,
+        $A = P\dot\psi_{\theta_0} \ne 0$, and $\theta \mapsto \psi_\theta(x)$
+        is twice continuously differentiable with
+        $|\ddot\psi_\theta(x)| \le \ddot\psi(x)$ near $\theta_0$ and
+        $P\ddot\psi < \infty$. Prove that
+        $\sqrt n(\hat\theta_n - \theta_0) \xrightarrow{d} N(0, P\psi_{\theta_0}^2/A^2)$.
+      hint: "Expand $\\Psi_n(\\hat\\theta_n)$ to second order around $\\theta_0$."
+      answer: |
+        $0 = \Psi_n(\theta_0) + (\hat\theta_n - \theta_0)\{\dot\Psi_n(\theta_0) + O_p(|\hat\theta_n - \theta_0|)\}$;
+        the bracket tends to $A$, and the central limit theorem with Slutsky
+        gives $N(0, B/A^2)$.
+      solution: |
+        Taylor's theorem gives, for some $\tilde\theta_n$ between
+        $\hat\theta_n$ and $\theta_0$,
+
+        $$0 = \Psi_n(\theta_0) + (\hat\theta_n - \theta_0)\dot\Psi_n(\theta_0) + \tfrac12(\hat\theta_n - \theta_0)^2\ddot\Psi_n(\tilde\theta_n).$$
+
+        On the event that $\hat\theta_n$ lies in the neighbourhood, which has
+        probability tending to one, $|\ddot\Psi_n(\tilde\theta_n)| \le \mathbb{P}_n\ddot\psi = O_p(1)$
+        by the law of large numbers. Rearranging,
+
+        $$\sqrt n(\hat\theta_n - \theta_0) = \frac{-\sqrt n\,\Psi_n(\theta_0)}{\dot\Psi_n(\theta_0) + \tfrac12(\hat\theta_n - \theta_0)\ddot\Psi_n(\tilde\theta_n)}.$$
+
+        The numerator is $-n^{-1/2}\sum_i\psi_{\theta_0}(X_i) \xrightarrow{d} N(0, B)$
+        with $B = P\psi_{\theta_0}^2$. In the denominator,
+        $\dot\Psi_n(\theta_0) \xrightarrow{p} A$ by the law of large numbers, and
+        the second term is $o_p(1)\cdot O_p(1)$. Slutsky gives
+        $N(0, B/A^2)$. The domination condition is what the empirical process
+        version replaces by a Donsker condition, which is why that version
+        handles the median and this one does not.
+
+    - title: "Influence function of a Z-estimator"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [influence-function, z-estimator, median]
+      problem: |
+        Let $T(F)$ solve $\int\psi(x, T(F))\,dF(x) = 0$, with
+        $\lambda_F(\theta) = \int\psi(x, \theta)\,dF(x)$ differentiable at
+        $\theta_0 = T(F)$ with $\lambda_F'(\theta_0) \ne 0$.
+
+        (a) Show that $\mathrm{IF}(x; T, F) = -\psi(x, \theta_0)/\lambda_F'(\theta_0)$.
+
+        (b) Apply it to the median, $\psi(x, \theta) = \operatorname{sign}(x - \theta)$,
+        and recover its asymptotic variance.
+      hint: "Differentiate the defining equation for $T(F_\\epsilon)$ with $F_\\epsilon = (1-\\epsilon)F + \\epsilon\\delta_x$ at $\\epsilon = 0$."
+      answer: |
+        (a) Implicit differentiation gives the formula. (b)
+        $\lambda_F'(\theta_0) = -2f(\theta_0)$, so
+        $\mathrm{IF} = \operatorname{sign}(x - \theta_0)/(2f(\theta_0))$, and
+        $\mathbb{E}\,\mathrm{IF}^2 = 1/(4f(\theta_0)^2)$.
+      solution: |
+        **(a)** Let $\theta_\epsilon = T(F_\epsilon)$. The defining equation
+        is $(1-\epsilon)\lambda_F(\theta_\epsilon) + \epsilon\psi(x, \theta_\epsilon) = 0$.
+        Differentiate at $\epsilon = 0$, where $\lambda_F(\theta_0) = 0$:
+        $\lambda_F'(\theta_0)\,\dot\theta_0 + \psi(x, \theta_0) = 0$. Solving gives
+        $\dot\theta_0 = -\psi(x, \theta_0)/\lambda_F'(\theta_0)$, which is the
+        influence function. Only $\lambda_F$, an average, needs a derivative.
+
+        **(b)** For continuous $F$,
+        $\lambda_F(\theta) = P(X > \theta) - P(X < \theta) = 1 - 2F(\theta)$,
+        so $\lambda_F'(\theta_0) = -2f(\theta_0)$ and
+        $\mathrm{IF} = \operatorname{sign}(x - \theta_0)/(2f(\theta_0))$.
+        Since $\operatorname{sign}^2 = 1$ almost surely,
+        $\mathbb{E}\,\mathrm{IF}^2 = 1/(4f(\theta_0)^2)$, which is the sandwich
+        $B/A^2$ with $B = 1$ and $A = -2f(\theta_0)$. At $N(0,1)$ it equals
+        $\pi/2 = 1.571$.
+
+    - title: "Median against mean for Laplace data"
+      type: short
+      difficulty: 1
+      style: isi
+      topics: [influence-function, efficiency, median]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with density $\tfrac12e^{-|x - \theta|}$.
+        Use $\mathbb{E}\,\mathrm{IF}^2$ to find the asymptotic variances of
+        $\sqrt n(\bar X - \theta)$ and $\sqrt n(\text{median} - \theta)$, and
+        their ratio.
+      hint: "The Laplace density at its centre is 1/2 and its variance is 2."
+      answer: "The mean has variance 2, the median has variance 1, and the median is twice as efficient."
+      solution: |
+        The mean's influence function is $x - \theta$, so its variance is
+        $\operatorname{Var}X = 2$ for the Laplace distribution. The median's
+        is $\operatorname{sign}(x - \theta)/(2f(\theta))$ with
+        $f(\theta) = 1/2$, so its variance is $1/(4 \times 1/4) = 1$. The
+        asymptotic relative efficiency of the median to the mean is
+        $2/1 = 2$. At the normal the same ratio is $2/\pi = 0.637$ in the
+        mean's favour, so which summary wins depends on the tails.
+
+    - title: "Which functionals are Hadamard differentiable"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [functional-delta-method, hadamard-derivative]
+      problem: |
+        Let $F$ be a continuous distribution function with a density that is
+        positive and continuous everywhere, and view functionals as maps on
+        bounded functions with the supremum norm. Which are Hadamard
+        differentiable at $F$, tangentially to the continuous functions where
+        needed?
+      choices:
+        - "The $p$th quantile, $F \\mapsto F^{-1}(p)$, for fixed $0 < p < 1$"
+        - "Evaluation at a point, $F \\mapsto F(x_0)$"
+        - "The Kolmogorov–Smirnov distance to $F$ itself, $G \\mapsto \\sup_x|G(x) - F(x)|$, at $G = F$"
+        - "The mean, $F \\mapsto \\int x\\,dF(x)$, on all distribution functions"
+      correct: [A, B]
+      hint: "Ask whether a small change in the supremum norm can move the value by a large amount."
+      answer: "A and B."
+      solution: |
+        B is a bounded linear map, so it is its own derivative. A has
+        derivative $h \mapsto -h(\xi_p)/f(\xi_p)$ tangentially to functions
+        continuous at $\xi_p$, which is what makes the quantile delta method
+        work. C fails: at $G = F$ the difference quotient in direction $h$
+        is $\sup_x|h(x)|$, which is not linear in $h$, since $h$ and $-h$
+        give the same value. The map has a directional derivative but no
+        linear one, which is why the Kolmogorov–Smirnov limit is the
+        non-Gaussian $\sup_t|\mathbb{B}(t)|$. D fails for the same reason: mass $t$ moved to $x = 1/t^2$ changes
+        $F$ by $t$ in supremum norm and the mean by about $1/t$. The mean's
+        delta method needs a smaller space with a stronger norm.
+
+    - title: "How often the bootstrap maximum repeats the sample maximum"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [bootstrap, hadamard-derivative, sample-maximum]
+      problem: |
+        Draw a bootstrap resample of size $n$ with replacement from $n$
+        distinct observations. Find the limit, as $n \to \infty$, of the
+        probability that the resample's maximum equals the sample maximum,
+        to three decimal places.
+      numeric:
+        value: 0.632
+        tolerance: 0.001
+      hint: "The resample maximum equals the sample maximum when the largest point is drawn at least once."
+      answer: "$1 - (1 - 1/n)^n \\to 1 - e^{-1} = 0.632$."
+      solution: |
+        The largest point is missed by one draw with probability $1 - 1/n$,
+        and by all $n$ independent draws with probability $(1 - 1/n)^n$.
+        So the probability that $X^*_{(n)} = X_{(n)}$ is
+        $1 - (1 - 1/n)^n \to 1 - e^{-1} = 0.632$. The bootstrap distribution
+        of $n(X_{(n)} - X^*_{(n)})$ has an atom of mass 0.632 at 0, while the
+        true limit of $n(\theta - X_{(n)})$ for uniform data is a continuous
+        exponential. The maximum is not Hadamard differentiable, and the
+        bootstrap inherits the failure.
+
+    - title: "Kolmogorov–Smirnov critical values with estimated parameters"
+      type: mcq
+      difficulty: 2
+      style: applied
+      topics: [kolmogorov-smirnov, lilliefors, donsker]
+      problem: |
+        An analyst tests normality by computing
+        $\sqrt n\sup_x|\hat F_n(x) - \Phi((x - \bar X)/S)|$ and rejecting
+        when it exceeds 1.358, the 5% point of $\sup_t|\mathbb{B}(t)|$.
+        What is the actual rejection rate under a true normal null for large
+        $n$?
+      choices:
+        - "About 5%, because the limit is distribution-free"
+        - "Well below 5%, because the fitted curve tracks the data and shrinks the statistic"
+        - "Well above 5%, because estimating two parameters adds variability"
+        - "Exactly 5% for every $n$"
+      correct: [B]
+      hint: "Ask whether $\\hat F_n$ is closer to $\\Phi((x - \\bar X)/S)$ or to the true $F$."
+      answer: "B. The limit process changes, its 95% point is about 0.9, and the test almost never rejects."
+      solution: |
+        The fitted curve uses the same data, so it moves toward
+        $\hat F_n$, and $\sqrt n(\hat F_n - F_{\hat\theta})$ converges to
+        $\mathbb{B}\circ F$ minus a projection onto the score directions.
+        That process has a smaller supremum. Its 95% point is about 0.9
+        rather than 1.358, and a simulation at $n = 2000$ rejects 0.03% of
+        the time at 1.358. This is the Lilliefors problem, and the remedy is
+        the corrected table or a parametric bootstrap.
+
+    - title: "An expected-value bound from the DKW inequality"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [dkw-inequality, glivenko-cantelli, rates]
+      problem: |
+        Using $P(\sup_x|\hat F_n - F| > \varepsilon) \le 2e^{-2n\varepsilon^2}$,
+        prove that $\mathbb{E}\sup_x|\hat F_n(x) - F(x)| \le \sqrt{\pi/(2n)}$,
+        and evaluate the bound for $n = 100$ to three decimal places.
+      hint: "Write the expectation of a nonnegative variable as the integral of its tail."
+      answer: "$\\int_0^\\infty 2e^{-2n\\varepsilon^2}\\,d\\varepsilon = \\sqrt{\\pi/(2n)}$, which is 0.125 for $n = 100$."
+      solution: |
+        Let $D_n = \sup_x|\hat F_n - F| \ge 0$. Then
+
+        $$\mathbb{E}D_n = \int_0^\infty P(D_n > \varepsilon)\,d\varepsilon \le \int_0^\infty 2e^{-2n\varepsilon^2}\,d\varepsilon = 2 \cdot \frac12\sqrt{\frac{\pi}{2n}} = \sqrt{\frac{\pi}{2n}}.$$
+
+        For $n = 100$ this is $\sqrt{\pi/200} = 0.125$. The bound shows the
+        uniform deviation is of order $n^{-1/2}$ in mean, with a constant
+        that holds for every $F$. Donsker's theorem gives the exact
+        constant for continuous $F$, $\mathbb{E}\sup_t|\mathbb{B}(t)| = \sqrt{\pi/2}\ln 2 = 0.869$,
+        so $\mathbb{E}D_{100} \approx 0.087$.
+
+    - title: "Consistency of the sample median through concavity"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [m-estimator, consistency, median]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with a continuous distribution
+        function $F$ and a unique median $m$, so $F(m - \varepsilon) < 1/2 < F(m + \varepsilon)$
+        for every $\varepsilon > 0$. No moment is assumed. Let
+        $M_n(\theta) = -\mathbb{P}_n(|X - \theta| - |X|)$ and
+        $M(\theta) = -P(|X - \theta| - |X|)$.
+
+        (a) Show $M$ is finite, concave, and has derivative $1 - 2F(\theta)$.
+
+        (b) Prove that any maximiser $\hat\theta_n$ of $M_n$ satisfies
+        $\hat\theta_n \xrightarrow{p} m$.
+      hint: "Subtracting $|X|$ removes the need for a first moment, and concavity reduces the problem to three points."
+      answer: |
+        (a) $||x - \theta| - |x|| \le |\theta|$ makes $M$ finite, and it is
+        concave with derivative $1 - 2F(\theta)$. (b) Concavity of $M_n$ and
+        the law of large numbers at $m - \varepsilon$, $m$, $m + \varepsilon$
+        trap every maximiser in $(m - \varepsilon, m + \varepsilon)$ with
+        probability tending to one.
+      solution: |
+        **(a)** By the triangle inequality $||x - \theta| - |x|| \le |\theta|$,
+        so $M(\theta)$ is finite with no moment condition. Each
+        $\theta \mapsto -|x - \theta|$ is concave, so $M$ and $M_n$ are
+        concave. Differentiating under the expectation, which dominated
+        convergence allows because difference quotients are bounded by 1,
+        gives $M'(\theta) = P(X > \theta) - P(X < \theta) = 1 - 2F(\theta)$.
+
+        **(b)** The derivative is positive for $\theta < m$ and negative for
+        $\theta > m$, so $m$ is the unique maximiser. Uniqueness of the
+        median gives $\eta = \min\{M(m) - M(m - \varepsilon), M(m) - M(m + \varepsilon)\} > 0$.
+        The law of large numbers at the three points shows that, with
+        probability tending to one, $M_n(m) > M_n(m \pm \varepsilon)$. For a
+        concave $M_n$, a value at $m$ above both values at $m \pm \varepsilon$
+        forces every maximiser into $(m - \varepsilon, m + \varepsilon)$: a
+        maximiser at $\theta \ge m + \varepsilon$ would make $M_n$ on the
+        segment from $m$ to $\theta$ dip at $m + \varepsilon$ below both
+        ends, which concavity forbids. So
+        $P(|\hat\theta_n - m| \ge \varepsilon) \to 0$. Concavity replaces
+        the uniform convergence step of the argmax theorem.
+
+    - title: "Correlation of the empirical process at two quartiles"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [brownian-bridge, donsker, empirical-distribution]
+      problem: |
+        Let $F$ be continuous with quartiles $q_1$ and $q_3$, so
+        $F(q_1) = 0.25$ and $F(q_3) = 0.75$. Find the limiting correlation
+        of $\sqrt n(\hat F_n(q_1) - 0.25)$ and $\sqrt n(\hat F_n(q_3) - 0.75)$,
+        to three decimal places.
+      numeric:
+        value: 0.3333
+        tolerance: 0.0005
+      hint: "Use $\\operatorname{Cov}(\\mathbb{B}(s), \\mathbb{B}(t)) = \\min(s,t) - st$."
+      answer: "Covariance $0.0625$, variances $0.1875$ each, correlation $1/3 = 0.333$."
+      solution: |
+        The limit is $(\mathbb{B}(0.25), \mathbb{B}(0.75))$. The covariance is
+        $0.25 - 0.25 \times 0.75 = 0.0625$, and each variance is
+        $0.25 \times 0.75 = 0.1875$. The correlation is
+        $0.0625/0.1875 = 1/3 = 0.333$. The counts below $q_1$ are part of the
+        counts below $q_3$, which is where the positive correlation comes
+        from.

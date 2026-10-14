@@ -1,0 +1,1091 @@
+postgrad:
+  classwork:
+    - title: "Exponential lifetime from right-censored data"
+      type: short
+      difficulty: 1
+      style: qual
+      topics: [censored-likelihood, exponential, fisher-information]
+      problem: |
+        Six patients in a treatment arm have follow-up times, in months, of
+        $6, 9^+, 12, 16, 20^+, 24^+$, where $+$ marks a censored time. Assume
+        the lifetimes are independent $\text{Exponential}(\lambda)$ and the
+        censoring is independent and non-informative.
+
+        (a) Write the likelihood and find the maximum likelihood estimator
+        $\hat\lambda$.
+
+        (b) Find its standard error from the observed information.
+
+        (c) Give a 95% confidence interval for $\lambda$ built on the log
+        scale, and estimate the median lifetime.
+      answer: |
+        $\hat\lambda = 3/87 \approx 0.0345$ deaths per month, standard error
+        $\hat\lambda/\sqrt 3 \approx 0.0199$. The log-scale interval is
+        $(0.0111, 0.107)$, and the estimated median is
+        $\ln 2/\hat\lambda \approx 20.1$ months.
+      solution: |
+        **(a) Likelihood.** A death at $x_i$ contributes the density
+        $\lambda e^{-\lambda x_i}$, and a subject censored at $x_i$
+        contributes the survival probability $e^{-\lambda x_i}$. Independent,
+        non-informative censoring lets you drop the censoring factor, so
+
+        $$L(\lambda) = \lambda^{d} \exp\Big(-\lambda \sum_i x_i\Big), \qquad d = \sum_i \delta_i.$$
+
+        Here $d = 3$ (times 6, 12, and 16) and the total time at risk is
+        $6 + 9 + 12 + 16 + 20 + 24 = 87$. The log-likelihood
+        $\ell(\lambda) = 3\ln\lambda - 87\lambda$ has derivative
+        $3/\lambda - 87$, which is zero at $\hat\lambda = 3/87 = 0.03448$.
+
+        **(b) Standard error.** The observed information is
+        $-\ell''(\hat\lambda) = d/\hat\lambda^2$, so
+
+        $$\operatorname{se}(\hat\lambda) = \frac{\hat\lambda}{\sqrt d} = \frac{0.03448}{\sqrt 3} = 0.0199.$$
+
+        **(c) Interval and median.** By the delta method,
+        $\operatorname{se}(\ln\hat\lambda) = 1/\sqrt d = 0.577$. The interval
+        is $\hat\lambda\exp(\pm 1.96 \times 0.577) = 0.03448 \times
+        e^{\pm 1.132}$, which is $(0.0111, 0.1069)$. The exponential median
+        solves $e^{-\lambda m} = 1/2$, so $\hat m = \ln 2/\hat\lambda =
+        0.6931 \times 29 = 20.1$ months.
+
+        The precision depends on the three deaths, not on the six subjects:
+        censored subjects add time at risk but no information about the
+        rate beyond that. The log-scale interval is asymmetric because with
+        $d = 3$ the likelihood is far from quadratic in $\lambda$.
+    - title: "Kaplan–Meier estimate and Greenwood standard error with ties"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [kaplan-meier, greenwood]
+      problem: |
+        Eight components are put on test. Their failure or censoring times,
+        in weeks, are
+
+        $$2,\ 3,\ 3,\ 4^+,\ 6,\ 7^+,\ 9,\ 11^+.$$
+
+        Compute the Kaplan–Meier estimate $\hat S(6)$ and its Greenwood
+        standard error. Enter $\hat S(6)$ to three decimal places.
+      numeric:
+        value: 0.469
+        tolerance: 0.002
+      answer: |
+        $\hat S(6) = 0.469$, with Greenwood standard error $0.187$.
+      solution: |
+        List each distinct death time with the number at risk $n_j$ (those
+        with $X_i \ge t_j$) and the deaths $d_j$.
+
+        | $t_j$ | $n_j$ | $d_j$ | $1 - d_j/n_j$ | $\hat S(t_j)$ | $d_j/\{n_j(n_j - d_j)\}$ |
+        |---|---|---|---|---|---|
+        | 2 | 8 | 1 | 7/8 | 0.875 | 1/56 = 0.01786 |
+        | 3 | 7 | 2 | 5/7 | 0.625 | 2/35 = 0.05714 |
+        | 6 | 4 | 1 | 3/4 | 0.46875 | 1/12 = 0.08333 |
+
+        The component censored at 4 leaves the risk set before 6, so
+        $n_j = 4$ at $t = 6$ (the units at 6, 7, 9, and 11).
+
+        **Estimate.** $\hat S(6) = 0.875 \times (5/7) \times 0.75 = 0.46875$.
+
+        **Greenwood.** The sum is $0.01786 + 0.05714 + 0.08333 = 0.15833$, so
+
+        $$\widehat{\operatorname{Var}}\,\hat S(6) = 0.46875^2 \times 0.15833 = 0.03479,$$
+
+        and the standard error is $\sqrt{0.03479} = 0.187$.
+
+        A naive estimate that drops the censored unit would put 4 of 7
+        failures at or before 6 and give $3/7 = 0.429$, biased downward,
+        because it discards a unit known to have survived past 4.
+    - title: "The log-rank test is the Cox score test"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [log-rank, cox-model, score-test]
+      problem: |
+        Two groups are compared with a Cox model
+        $\lambda(t \mid z) = \lambda_0(t)e^{\beta z}$, where $z \in \{0, 1\}$
+        marks group 1. Assume there are no tied death times. At the $j$-th
+        death time let $n_j$ be the number at risk, $n_{1j}$ the number at
+        risk in group 1, and $d_{1j} \in \{0, 1\}$ the indicator that the
+        death is in group 1.
+
+        Derive the partial likelihood score $U(\beta)$ and information
+        $I(\beta)$, and show that the score test of $H_0\colon \beta = 0$ is
+        the log-rank test.
+      answer: |
+        $U(0) = \sum_j (d_{1j} - n_{1j}/n_j) = O - E$ and
+        $I(0) = \sum_j (n_{1j}/n_j)(1 - n_{1j}/n_j)$, which is the sum of the
+        hypergeometric variances when each $d_j = 1$. So $U(0)^2/I(0)$ is the
+        log-rank statistic.
+      solution: |
+        **Partial likelihood.** With no ties, the death at $t_j$ belongs to
+        subject $i_j$, so
+
+        $$\ell_p(\beta) = \sum_j \Big[\beta z_{i_j} - \ln \sum_{l \in R_j} e^{\beta z_l}\Big].$$
+
+        **Score and information.** Since $z_l \in \{0, 1\}$, the denominator
+        is $S_j(\beta) = (n_j - n_{1j}) + n_{1j}e^\beta$. Differentiating,
+
+        $$U(\beta) = \sum_j \Big[z_{i_j} - \frac{n_{1j}e^\beta}{n_j - n_{1j} + n_{1j}e^\beta}\Big] = \sum_j \big[z_{i_j} - p_j(\beta)\big],$$
+
+        where $p_j(\beta)$ is the weighted fraction of the risk set in group
+        1. Differentiating again gives $I(\beta) = \sum_j p_j(\beta)(1 -
+        p_j(\beta))$, the sum of the weighted variances of $z$ over each risk
+        set.
+
+        **At $\beta = 0$.** The weights are equal, so $p_j(0) = n_{1j}/n_j$.
+        Then $z_{i_j} = d_{1j}$, and
+
+        $$U(0) = \sum_j d_{1j} - \sum_j \frac{n_{1j}}{n_j} = O - E,$$
+
+        the observed minus expected deaths in group 1, where $E_j =
+        d_j n_{1j}/n_j$ with $d_j = 1$. The information is $I(0) = \sum_j
+        (n_{1j}/n_j)(1 - n_{1j}/n_j)$. The hypergeometric variance of
+        $d_{1j}$ given the margins is
+        $d_j (n_{1j}/n_j)(1 - n_{1j}/n_j)(n_j - d_j)/(n_j - 1)$, and with
+        $d_j = 1$ the last factor is 1. So the two variances agree term by
+        term.
+
+        **Conclusion.** The score statistic $U(0)^2/I(0)$ equals the log-rank
+        statistic $(O - E)^2/\sum_j V_j$, and both are compared with
+        $\chi^2_1$. With ties, Breslow's version of the partial likelihood
+        still gives $U(0) = O - E$, but its information drops the factor
+        $(n_j - d_j)/(n_j - 1)$, so the two statistics differ slightly.
+  homework:
+    - title: "Weibull maximum likelihood under right censoring"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [weibull, censored-likelihood, profile-likelihood]
+      problem: |
+        Lifetimes follow a Weibull law with cumulative hazard
+        $\Lambda(t) = \lambda t^k$, for $\lambda, k > 0$. You observe
+        $(x_i, \delta_i)$, $i = 1, \dots, n$, under independent,
+        non-informative right censoring, with $d = \sum_i \delta_i \ge 1$
+        deaths.
+
+        (a) Write the log-likelihood.
+
+        (b) For fixed $k$, find $\hat\lambda(k)$.
+
+        (c) Show that $\hat k$ solves
+        $$\frac{d}{k} + \sum_i \delta_i \ln x_i - d\,\frac{\sum_i x_i^k \ln x_i}{\sum_i x_i^k} = 0,$$
+        and say how you would test whether the exponential model is enough.
+      hint: 'Use the form $\prod_i \lambda(x_i)^{\delta_i} e^{-\Lambda(x_i)}$ of the censored likelihood.'
+      answer: |
+        $\ell(\lambda, k) = d\ln(\lambda k) + (k - 1)\sum_i \delta_i \ln x_i -
+        \lambda\sum_i x_i^k$, $\hat\lambda(k) = d/\sum_i x_i^k$, and
+        substituting gives the profile score equation in (c). Test the
+        exponential by the likelihood ratio statistic for $k = 1$ against
+        $\chi^2_1$.
+      solution: |
+        **(a)** The hazard is $\lambda(t) = \lambda k t^{k-1}$. The censored
+        likelihood is $\prod_i \lambda(x_i)^{\delta_i}e^{-\Lambda(x_i)}$, so
+
+        $$\ell(\lambda, k) = \sum_i \delta_i\big[\ln\lambda + \ln k + (k-1)\ln x_i\big] - \lambda\sum_i x_i^k.$$
+
+        This equals $d\ln(\lambda k) + (k-1)\sum_i\delta_i\ln x_i -
+        \lambda\sum_i x_i^k$.
+
+        **(b)** $\partial\ell/\partial\lambda = d/\lambda - \sum_i x_i^k$,
+        which is zero at $\hat\lambda(k) = d/\sum_i x_i^k$. The second
+        derivative $-d/\lambda^2 < 0$, so it is a maximum.
+
+        **(c)** Substitute to get the profile log-likelihood
+
+        $$\ell_p(k) = d\ln d - d\ln\sum_i x_i^k + d\ln k + (k-1)\sum_i\delta_i\ln x_i - d.$$
+
+        Differentiate in $k$, using $\tfrac{d}{dk}x^k = x^k\ln x$:
+
+        $$\ell_p'(k) = -d\frac{\sum_i x_i^k\ln x_i}{\sum_i x_i^k} + \frac{d}{k} + \sum_i\delta_i\ln x_i.$$
+
+        Setting it to zero gives the stated equation. The function
+        $\ln\sum_i x_i^k$ is convex in $k$ and $d\ln k$ is concave, so
+        $\ell_p$ is strictly concave and the root is unique when it exists;
+        Newton's method finds it.
+
+        **Exponential check.** At $k = 1$ the model is exponential with
+        $\hat\lambda = d/\sum_i x_i$. The statistic
+        $2[\ell_p(\hat k) - \ell_p(1)]$ is asymptotically $\chi^2_1$ under
+        $k = 1$, since $k = 1$ is interior to $(0, \infty)$. A large value
+        says the hazard is not constant: $\hat k > 1$ means wear-out, and
+        $\hat k < 1$ means burn-in.
+    - title: "Nelson–Aalen estimate against Kaplan–Meier"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [nelson-aalen, kaplan-meier]
+      problem: |
+        Seven patients have survival times, in months,
+        $1, 2^+, 4, 4, 5, 7^+, 8$. Compute the Nelson–Aalen estimate
+        $\hat\Lambda(5)$ and its standard error, and compare
+        $e^{-\hat\Lambda(5)}$ with the Kaplan–Meier estimate $\hat S(5)$.
+        Enter $\hat\Lambda(5)$ to three decimal places.
+      numeric:
+        value: 0.876
+        tolerance: 0.002
+      hint: 'List the death times with the number at risk at each, and add $d_j/n_j$.'
+      answer: |
+        $\hat\Lambda(5) = 0.876$ with standard error $0.460$;
+        $e^{-0.876} = 0.416$ against $\hat S(5) = 0.343$.
+      solution: |
+        The death times and risk sets are as follows.
+
+        | $t_j$ | $n_j$ | $d_j$ | $d_j/n_j$ | $d_j/n_j^2$ | $1 - d_j/n_j$ |
+        |---|---|---|---|---|---|
+        | 1 | 7 | 1 | 0.14286 | 0.02041 | 6/7 |
+        | 4 | 5 | 2 | 0.40000 | 0.08000 | 3/5 |
+        | 5 | 3 | 1 | 0.33333 | 0.11111 | 2/3 |
+
+        The patient censored at 2 is at risk at 1 and gone by 4.
+
+        **Nelson–Aalen.** $\hat\Lambda(5) = 0.14286 + 0.4 + 0.33333 =
+        0.87619$. The variance estimate is $0.02041 + 0.08 + 0.11111 =
+        0.21152$, so the standard error is $0.460$.
+
+        **Comparison.** $e^{-0.87619} = 0.416$. Kaplan–Meier gives
+        $\hat S(5) = (6/7)(3/5)(2/3) = 0.343$.
+
+        Kaplan–Meier multiplies the factors $1 - \Delta\hat\Lambda_j$, and
+        $1 - x \le e^{-x}$, so $e^{-\hat\Lambda}$ is always at least
+        $\hat S$. The gap here is large because the risk sets are small and
+        the increments $d_j/n_j$ are far from zero.
+    - title: "Breslow and Efron partial likelihoods with a tie"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [cox-model, ties, partial-likelihood]
+      problem: |
+        Four subjects have covariate $z$ and times as follows: subject 1,
+        $z = 1$, death at 2; subject 2, $z = 0$, death at 2; subject 3,
+        $z = 1$, death at 3; subject 4, $z = 0$, censored at 5. Fit
+        $\lambda(t \mid z) = \lambda_0(t)e^{\beta z}$.
+
+        Evaluate the partial likelihood at $\beta = \ln 2$ under Breslow's
+        and under Efron's handling of the tie at 2. Compare each with the
+        average, over the two possible orderings of the tied deaths, of the
+        no-ties partial likelihood. Enter the Efron value to four decimal
+        places.
+      numeric:
+        value: 0.049383
+        tolerance: 0.0002
+      hint: 'At $\beta = \ln 2$, the relative risk $e^{\beta z}$ is 2 for $z = 1$ and 1 for $z = 0$.'
+      answer: |
+        Breslow gives $1/27 \approx 0.0370$, Efron gives $4/81 \approx 0.0494$,
+        and the average over orderings is $0.0500$. Efron is much closer.
+      solution: |
+        **Weights.** With $e^\beta = 2$, subjects 1 and 3 have weight 2 and
+        subjects 2 and 4 weight 1.
+
+        **Time 3.** The risk set is $\{3, 4\}$ and subject 3 dies, so the
+        factor is $2/(2 + 1) = 2/3$.
+
+        **Time 2, Breslow.** The risk set is all four, with total weight
+        $W_R = 6$; the tied set $\{1, 2\}$ has product of weights $2 \times 1
+        = 2$ and total weight $W_D = 3$. Breslow's factor is $2/W_R^2 =
+        2/36$, so $PL_B = (2/36)(2/3) = 1/27 = 0.0370$.
+
+        **Time 2, Efron.** The denominator is $W_R(W_R - W_D/2) = 6 \times
+        4.5 = 27$, so the factor is $2/27$ and $PL_E = (2/27)(2/3) = 4/81 =
+        0.0494$.
+
+        **Average over orderings.** If subject 1 died first, the factor
+        would be $(2/6)(1/4) = 1/12$; if subject 2 died first,
+        $(1/6)(2/5) = 1/15$. Their average is $(1/12 + 1/15)/2 = 0.075$, and
+        multiplied by $2/3$ it gives $0.0500$.
+
+        Efron replaces the unknown second denominator, $4$ or $5$, by its
+        average $4.5$, and lands within 2% of the average. Breslow keeps the
+        full denominator $6$ for the second tied death, as if the first had
+        not left the risk set, which understates the factor and, with many
+        ties, pulls $\hat\beta$ toward zero.
+    - title: "Why independent censoring matters"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [independent-censoring, kaplan-meier]
+      problem: |
+        Let $T$ be a continuous lifetime with hazard $\lambda(t)$, and $C$ a
+        censoring time.
+
+        (a) Show that if $T \perp C$, then
+        $P(t \le T < t + h \mid T \ge t, C \ge t) / h \to \lambda(t)$ as
+        $h \downarrow 0$, for every $t$ with $P(C \ge t) > 0$.
+
+        (b) Give an example of dependent censoring under which the
+        Kaplan–Meier estimator is inconsistent for $S$, and find its limit.
+      hint: 'For (b), let censoring remove exactly the subjects who are about to die.'
+      answer: |
+        (a) Independence lets the event $\{C \ge t\}$ factor out of both the
+        numerator and the denominator. (b) If $T \sim \text{Exponential}(1)$
+        and every subject with $T > 1$ is censored at $1$ while subjects with
+        $T \le 1$ are censored at $T/2$, no death is ever observed, so
+        $\hat S \equiv 1$ although $S(t) = e^{-t}$.
+      solution: |
+        **(a)** By independence,
+
+        $$P(t \le T < t+h \mid T \ge t, C \ge t) = \frac{P(t \le T < t+h)\,P(C \ge t)}{P(T \ge t)\,P(C \ge t)} = \frac{P(t \le T < t+h)}{P(T \ge t)}.$$
+
+        Dividing by $h$ and letting $h \downarrow 0$ gives
+        $f(t)/S(t) = \lambda(t)$. So the hazard among subjects still under
+        observation is the population hazard, which is what makes $d_j/n_j$
+        an estimate of the hazard at $t_j$.
+
+        **(b)** Take $T \sim \text{Exponential}(1)$ and define $C = T/2$ if
+        $T \le 1$ and $C = 1$ if $T > 1$. Then $C < T$ always, so every
+        observation is censored, and $\hat S(t) = 1$ for every $t$ up to the
+        largest observation. The truth is $S(t) = e^{-t}$, so
+        $\hat S(t) \to 1 \ne e^{-t}$ for $t > 0$.
+
+        Here the censoring time carries information about $T$: a subject
+        censored at $c < 1/2$ is known to die at $2c$. The crude hazard of
+        observed deaths among those under observation is zero, not
+        $\lambda(t)$. Less extreme versions arise when patients who feel
+        worse drop out, which removes high-risk subjects from the risk set
+        and biases $\hat S$ upward. No test based on $(X, \delta)$ alone can
+        detect it, since Tsiatis (1975) shows an independent model fits the
+        same observable law.
+    - title: "Cumulative incidence under competing risks"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [competing-risks, cumulative-incidence]
+      problem: |
+        Patients after a transplant face two competing events: relapse,
+        with constant cause-specific hazard $\lambda_1 = 0.1$ per year, and
+        death without relapse, with $\lambda_2 = 0.2$ per year. Find the
+        cumulative incidence of relapse by $t = 5$ years. Then find what
+        one minus the Kaplan–Meier estimator for relapse, with deaths treated
+        as censored, converges to at $t = 5$. Enter the cumulative incidence
+        to three decimal places.
+      numeric:
+        value: 0.259
+        tolerance: 0.002
+      hint: 'Integrate $S(u)\lambda_1(u)$ where $S$ is the overall event-free survival.'
+      answer: |
+        $F_1(5) = \tfrac13(1 - e^{-1.5}) = 0.259$. The naive estimate tends to
+        $1 - e^{-0.5} = 0.393$, an overstatement by about half.
+      solution: |
+        **Overall survival.** The all-cause hazard is
+        $\lambda_1 + \lambda_2 = 0.3$, so $S(t) = e^{-0.3t}$.
+
+        **Cumulative incidence.**
+
+        $$F_1(5) = \int_0^5 S(u)\lambda_1\,du = 0.1\int_0^5 e^{-0.3u}\,du = \frac{0.1}{0.3}\big(1 - e^{-1.5}\big) = \frac{1 - 0.22313}{3} = 0.2590.$$
+
+        **Naive estimate.** Treating deaths as censoring, the Kaplan–Meier
+        estimator targets $\exp(-\Lambda_1(t)) = e^{-0.1t}$, because the
+        cause-specific hazard is identified among those still at risk. One
+        minus it tends to $1 - e^{-0.5} = 0.3935$.
+
+        The naive quantity is the relapse probability in a world where
+        nobody dies without relapse first. In the real cohort, 1 in 3 of
+        those who leave the event-free state relapse, and the long-run
+        relapse fraction is $\lambda_1/(\lambda_1 + \lambda_2) = 1/3$, which
+        $0.393$ would soon exceed. The cumulative incidence never can.
+  practice:
+    - title: "Relations between hazard, survival, and density"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [hazard, cumulative-hazard]
+      problem: |
+        Let $T$ be a continuous lifetime with density $f$, survival function
+        $S$, hazard $\lambda$, and cumulative hazard $\Lambda$. Which
+        statement is true for every such $T$?
+      choices:
+        - "$S(t) = e^{-\\Lambda(t)}$"
+        - "$\\lambda(t) = f(t)/F(t)$"
+        - "$\\lambda(t) \\le 1$ for every $t$, because it is a conditional probability"
+        - "$\\Lambda(t) = 1 - S(t)$"
+      correct: [A]
+      hint: 'Differentiate $\ln S(t)$.'
+      answer: |
+        A: $S(t) = e^{-\Lambda(t)}$.
+      solution: |
+        Since $\lambda = f/S = -\tfrac{d}{dt}\ln S$ and $S(0) = 1$,
+        integrating gives $\ln S(t) = -\Lambda(t)$, which is A.
+
+        B divides by $F$ instead of $S$. C is false because the hazard is a
+        rate, not a probability: an $\text{Exponential}(5)$ lifetime, for
+        example, has $\lambda(t) = 5$. D confuses $\Lambda$ with $F = 1 - S$;
+        the two agree only to first order, $1 - e^{-\Lambda} \approx \Lambda$
+        for small $\Lambda$, and $\Lambda$ is unbounded while $F \le 1$.
+    - title: "Conditional survival under a Weibull model"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [weibull, hazard]
+      problem: |
+        A bearing's lifetime $T$, in thousands of hours, has cumulative
+        hazard $\Lambda(t) = 0.01\,t^2$. A bearing has run 10 thousand hours
+        without failing. Find the probability it lasts beyond 15 thousand
+        hours, to four decimal places.
+      numeric:
+        value: 0.286505
+        tolerance: 0.0005
+      hint: '$P(T > 15 \mid T > 10) = S(15)/S(10) = e^{-(\Lambda(15) - \Lambda(10))}$.'
+      answer: |
+        $e^{-1.25} \approx 0.2865$.
+      solution: |
+        Since $S(t) = e^{-\Lambda(t)}$,
+
+        $$P(T > 15 \mid T > 10) = \frac{S(15)}{S(10)} = e^{-0.01(225 - 100)} = e^{-1.25} = 0.2865.$$
+
+        The hazard $0.02t$ increases, so the bearing wears out: compare an
+        exponential with the same $S(10) = e^{-1}$, which would give
+        $e^{-0.5} = 0.607$ for the next 5 thousand hours.
+    - title: "Kinds of incomplete observation"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [censoring, truncation]
+      problem: |
+        Which of the following statements are correct?
+      choices:
+        - "A trial that stops on a fixed calendar date with some patients alive produces right-censored times."
+        - "A study of retirees that enrols only people alive at age 65 produces left-truncated lifetimes measured from birth."
+        - "Under type II censoring, the number of observed deaths is random."
+        - "A disease onset known only to lie between two clinic visits is interval-censored."
+      correct: [A, B, D]
+      hint: 'Ask in each case what you know about $T$ and whether the unit could have been missed entirely.'
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** For a patient alive at the end, you know only $T > C$. Right
+        censoring. True.
+
+        **B.** Anyone who died before 65 never enters the study, so each
+        enrolled lifetime is observed conditional on $T > 65$. That is left
+        truncation, or delayed entry: the subject joins the risk set at 65.
+        True.
+
+        **C.** Type II censoring stops the study at the $r$-th failure, so
+        the number of deaths is fixed at $r$ and the study length is random.
+        False.
+
+        **D.** You know $T \in (v_1, v_2]$. Interval censoring. True.
+
+        Truncation and censoring differ in whether the unit is in the sample
+        at all, and this changes the likelihood: a truncated unit
+        contributes $f(t)/S(v)$ or $S(c)/S(v)$, not $f(t)$ or $S(c)$.
+    - title: "Exponential rate from a censored sample"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [exponential, censored-likelihood]
+      problem: |
+        Seven devices are tested, with times in days
+        $4, 7^+, 2, 9, 5^+, 12^+, 3$. Assuming exponential lifetimes and
+        independent censoring, find the maximum likelihood estimate of the
+        failure rate per day, to four decimal places.
+      numeric:
+        value: 0.0952
+        tolerance: 0.0005
+      hint: 'Divide the number of failures by the total time on test.'
+      answer: |
+        $\hat\lambda = 4/42 \approx 0.0952$ per day.
+      solution: |
+        The censored exponential log-likelihood is
+        $\ell(\lambda) = d\ln\lambda - \lambda\sum_i x_i$, maximised at
+        $\hat\lambda = d/\sum_i x_i$.
+
+        The failures are at 4, 2, 9, and 3, so $d = 4$. The total time is
+        $4 + 7 + 2 + 9 + 5 + 12 + 3 = 42$. So $\hat\lambda = 4/42 = 0.0952$.
+
+        Dropping the censored devices would give $4/18 = 0.222$, and
+        treating censored times as failures would give $7/42 = 0.167$; both
+        overstate the rate.
+    - title: "What a censored observation does to the Kaplan–Meier curve"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [kaplan-meier, censoring]
+      problem: |
+        In a Kaplan–Meier analysis, one subject is censored at time $c$, and
+        no death occurs at $c$. Which statement describes its effect?
+      choices:
+        - "The curve drops at $c$ by $1/n$, where $n$ is the sample size."
+        - "The curve does not drop at $c$, and the later drops are larger because the risk set is smaller."
+        - "The subject is removed from the data before the curve is computed."
+        - "The curve rises at $c$ to compensate for the lost information."
+      correct: [B]
+      hint: 'Censoring changes $n_j$ but not $d_j$.'
+      answer: |
+        B.
+      solution: |
+        $\hat S$ jumps only at death times, so nothing happens at $c$. The
+        subject is counted in every risk set $n_j$ with $t_j \le c$ and in
+        none afterwards. Each later factor $1 - d_j/n_j$ has a smaller
+        $n_j$, so each later drop is larger.
+
+        This is Efron's "redistribution to the right": the probability mass
+        the censored subject would have carried is shared out equally among
+        the subjects still at risk beyond $c$. Removing the subject (C)
+        biases $\hat S$ downward, and $\hat S$ is non-increasing, so D is
+        impossible.
+    - title: "Median survival read from a Kaplan–Meier table"
+      type: mcq
+      difficulty: 1
+      style: applied
+      topics: [kaplan-meier, median-survival]
+      problem: |
+        Eight patients have survival times, in months,
+        $1, 3, 3^+, 4, 6, 6, 8^+, 10$. What is the Kaplan–Meier estimate of
+        the median survival time?
+      choices:
+        - "4 months"
+        - "5 months"
+        - "6 months"
+        - "10 months"
+      correct: [C]
+      hint: 'The median is the first time at which $\hat S$ falls to $0.5$ or below.'
+      answer: |
+        6 months.
+      solution: |
+        The risk sets give the following table.
+
+        | $t_j$ | $n_j$ | $d_j$ | $\hat S(t_j)$ |
+        |---|---|---|---|
+        | 1 | 8 | 1 | 0.875 |
+        | 3 | 7 | 1 | 0.750 |
+        | 4 | 5 | 1 | 0.600 |
+        | 6 | 4 | 2 | 0.300 |
+        | 10 | 1 | 1 | 0 |
+
+        At $t = 3$ one subject dies and one is censored; the censored one
+        counts as at risk at 3 and leaves after, so $n_j = 5$ at 4.
+        $\hat S$ is $0.6 > 0.5$ on $[4, 6)$ and drops to $0.3$ at 6, so the
+        median estimate is 6 months. Linear interpolation (B) is not the
+        convention, and the sample median of all eight times ignores the
+        censoring.
+    - title: "Greenwood standard error after several censorings"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [greenwood, kaplan-meier]
+      problem: |
+        Ten patients have remission times, in weeks,
+        $5, 8, 8^+, 12, 15^+, 20, 22, 30, 30^+, 36^+$. Find $\hat S(22)$ and
+        its Greenwood standard error. Enter the standard error to three
+        decimal places.
+      numeric:
+        value: 0.176
+        tolerance: 0.002
+      hint: 'Censored times tied with a death time count as at risk at that death time.'
+      answer: |
+        $\hat S(22) = 0.411$ with Greenwood standard error $0.176$.
+      solution: |
+        The death times up to 22 give the following table.
+
+        | $t_j$ | $n_j$ | $d_j$ | $1 - d_j/n_j$ | $d_j/\{n_j(n_j-d_j)\}$ |
+        |---|---|---|---|---|
+        | 5 | 10 | 1 | 9/10 | 1/90 = 0.011111 |
+        | 8 | 9 | 1 | 8/9 | 1/72 = 0.013889 |
+        | 12 | 7 | 1 | 6/7 | 1/42 = 0.023810 |
+        | 20 | 5 | 1 | 4/5 | 1/20 = 0.050000 |
+        | 22 | 4 | 1 | 3/4 | 1/12 = 0.083333 |
+
+        **Estimate.** $\hat S(22) = 0.9 \times 0.8889 \times 0.8571 \times
+        0.8 \times 0.75 = 0.4114$.
+
+        **Greenwood.** The sum is $0.182143$, so the variance is
+        $0.4114^2 \times 0.182143 = 0.03083$ and the standard error is
+        $0.1756$.
+
+        A plain binomial standard error, $\sqrt{0.41(0.59)/10} = 0.156$,
+        would understate it, because censoring leaves fewer subjects in the
+        later risk sets than the original ten.
+    - title: "Kaplan–Meier without censoring is the empirical survival function"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [kaplan-meier, empirical-distribution]
+      problem: |
+        Show that if no observation is censored, the Kaplan–Meier estimator
+        equals the empirical survival function
+        $\hat S_n(t) = n^{-1}\#\{i : X_i > t\}$.
+      hint: 'Without censoring, the risk set at the next death time is the risk set at this one minus the deaths.'
+      answer: |
+        Without censoring, $n_{j+1} = n_j - d_j$, so the product telescopes to
+        $n_{J+1}/n_1 = \#\{i : X_i > t\}/n$.
+      solution: |
+        Let $t_1 < \dots < t_J$ be the distinct death times up to $t$. With
+        no censoring, every subject leaves the risk set only by dying, so
+        $n_1 = n$ and $n_{j+1} = n_j - d_j$. Then
+
+        $$\hat S(t) = \prod_{j=1}^{J}\frac{n_j - d_j}{n_j} = \prod_{j=1}^{J}\frac{n_{j+1}}{n_j} = \frac{n_{J+1}}{n_1},$$
+
+        where $n_{J+1} = n_J - d_J$ is the number still alive after $t_J$.
+        Since no death occurs in $(t_J, t]$, this is the number of
+        observations exceeding $t$, so $\hat S(t) = \#\{i : X_i > t\}/n$.
+
+        So Kaplan–Meier extends the empirical distribution function to
+        censored data, and with no censoring Greenwood's formula reduces to
+        the binomial variance $\hat S(1 - \hat S)/n$.
+    - title: "Kaplan–Meier as a nonparametric maximum likelihood estimator"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [kaplan-meier, npmle, discrete-hazard]
+      problem: |
+        Let $t_1 < \dots < t_J$ be the distinct observed death times, with
+        $d_j$ deaths and $n_j$ at risk at $t_j$. Consider distributions
+        that put mass only at $t_1, \dots, t_J$ and beyond the largest
+        observation, with discrete hazards
+        $h_j = P(T = t_j \mid T \ge t_j)$.
+
+        (a) Show that the censored likelihood equals
+        $\prod_j h_j^{d_j}(1 - h_j)^{n_j - d_j}$.
+
+        (b) Deduce that the maximiser is the Kaplan–Meier estimator.
+
+        (c) Explain in one or two sentences why a distribution that puts
+        mass strictly between death times cannot do better.
+      hint: 'Write $P(T = t_j) = h_j\prod_{k<j}(1 - h_k)$ and $P(T > c) = \prod_{t_k \le c}(1 - h_k)$.'
+      answer: |
+        Each subject's contribution is a product of factors $(1 - h_k)$ for
+        every death time it survives, and $h_j$ for the time it dies; the
+        exponents collect into $d_j$ and $n_j - d_j$. Each binomial factor is
+        maximised at $\hat h_j = d_j/n_j$, giving the Kaplan–Meier product.
+      solution: |
+        **(a)** A subject dying at $t_j$ contributes
+        $P(T = t_j) = h_j\prod_{k<j}(1 - h_k)$. A subject censored at $c$
+        contributes $P(T > c) = \prod_{t_k \le c}(1 - h_k)$. Collect powers of
+        each factor. $h_j$ appears once for each death at $t_j$: power $d_j$.
+        $(1 - h_j)$ appears once for each subject who is at risk at $t_j$ and
+        does not die there, meaning those dying later and those censored at
+        or after $t_j$: power $n_j - d_j$. So
+
+        $$L = \prod_{j=1}^J h_j^{d_j}(1 - h_j)^{n_j - d_j}.$$
+
+        **(b)** The likelihood separates into $J$ binomial factors in
+        distinct parameters. Each is maximised at $\hat h_j = d_j/n_j$.
+        Since $S(t) = \prod_{t_j \le t}(1 - h_j)$, invariance gives
+        $\hat S(t) = \prod_{t_j \le t}(1 - d_j/n_j)$.
+
+        **(c)** A death at $t_j$ contributes $P(T = t_j)$, which is zero for
+        a continuous distribution, so the likelihood must put atoms at the
+        death times. Moving any other mass rightward, past a censoring time
+        or to the next death time, never lowers any survival contribution
+        $P(T > c)$ and frees mass for the atoms, so the maximiser has all its
+        mass at the death times and beyond the last observation.
+    - title: "A two-group log-rank test by hand"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [log-rank, hypothesis-test]
+      problem: |
+        Group 1 has times $2, 4, 7^+$, and group 2 has times
+        $3, 5, 6, 8^+$. Compute the log-rank statistic for equal survival
+        in the two groups, to three decimal places, and state whether you
+        reject at the 5% level.
+      numeric:
+        value: 0.058114
+        tolerance: 0.002
+      hint: 'Build the table of $n_j$, $n_{1j}$, $d_j$, and $d_{1j}$ at each of the five death times.'
+      answer: |
+        $O_1 = 2$, $E_1 = 1.745$, $V = 1.117$, so the statistic is $0.058$,
+        with $p \approx 0.81$. Do not reject.
+      solution: |
+        Each death time has $d_j = 1$, so $V_j = (n_{1j}/n_j)(1 - n_{1j}/n_j)$.
+
+        | $t_j$ | $n_j$ | $n_{1j}$ | $d_{1j}$ | $E_j$ | $V_j$ |
+        |---|---|---|---|---|---|
+        | 2 | 7 | 3 | 1 | 0.4286 | 0.2449 |
+        | 3 | 6 | 2 | 0 | 0.3333 | 0.2222 |
+        | 4 | 5 | 2 | 1 | 0.4000 | 0.2400 |
+        | 5 | 4 | 1 | 0 | 0.2500 | 0.1875 |
+        | 6 | 3 | 1 | 0 | 0.3333 | 0.2222 |
+
+        So $O_1 = 2$, $E_1 = 1.7452$, and $V = 1.1168$. The statistic is
+
+        $$\frac{(2 - 1.7452)^2}{1.1168} = \frac{0.06490}{1.1168} = 0.0581.$$
+
+        Against $\chi^2_{1, 0.05} = 3.841$ this is far from significant
+        ($p = 0.81$). With seven subjects and five deaths, the test has
+        almost no power; failing to reject says little about equality.
+    - title: "Properties of the Cox partial likelihood"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [cox-model, partial-likelihood, ties]
+      problem: |
+        Consider the Cox model $\lambda(t \mid \mathbf{z}) =
+        \lambda_0(t)\exp(\mathbf{z}^\top\boldsymbol\beta)$ with time-fixed
+        covariates. Which statements are correct?
+      choices:
+        - "The partial likelihood depends on the observed times only through their ranks and the risk sets they define."
+        - "The log partial likelihood is concave in $\\boldsymbol\\beta$."
+        - "Adding a constant to every covariate vector changes $\\hat{\\boldsymbol\\beta}$."
+        - "With no tied death times, the Breslow and Efron partial likelihoods coincide."
+      correct: [A, B, D]
+      hint: 'The Hessian of the log partial likelihood is minus a sum of weighted covariance matrices.'
+      answer: |
+        A, B, and D.
+      solution: |
+        **A.** Each factor involves only who dies at $t_j$ and who is at
+        risk, both determined by the ordering of the times. Any increasing
+        transformation of time leaves the partial likelihood unchanged.
+        True.
+
+        **B.** The Hessian is $-\sum_j \operatorname{Var}_j(\mathbf{z})$,
+        a sum of covariance matrices of $\mathbf{z}$ over each risk set under
+        weights proportional to $e^{\mathbf{z}^\top\boldsymbol\beta}$. It is
+        negative semidefinite, so the log partial likelihood is concave.
+        True.
+
+        **C.** Adding $\mathbf{c}$ to every $\mathbf{z}$ multiplies the
+        numerator and every term of the denominator by
+        $e^{\mathbf{c}^\top\boldsymbol\beta}$, which cancels. The intercept is
+        absorbed into $\lambda_0$, so $\hat{\boldsymbol\beta}$ is unchanged.
+        False.
+
+        **D.** With $d_j = 1$, Breslow's denominator is $W_R$ and Efron's
+        product has the single term $k = 0$, also $W_R$. True.
+    - title: "Score and information of the Cox partial likelihood"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [cox-model, partial-likelihood, score]
+      problem: |
+        For the Cox model with a scalar covariate and no ties, write the log
+        partial likelihood $\ell_p(\beta)$. Derive the score $U(\beta)$ and
+        the observed information $I(\beta) = -\ell_p''(\beta)$, and interpret
+        each as a moment of $z$ over the risk set. Explain why the baseline
+        hazard does not appear.
+      hint: 'Define weights $w_l(\beta) = e^{\beta z_l}/\sum_{m \in R_j}e^{\beta z_m}$ on the risk set $R_j$.'
+      answer: |
+        $U(\beta) = \sum_j (z_{i_j} - \bar z_j(\beta))$ and
+        $I(\beta) = \sum_j \sum_{l \in R_j} w_l(\beta)(z_l - \bar z_j(\beta))^2$,
+        the observed covariate minus its weighted risk-set mean, and the
+        weighted risk-set variance. The baseline hazard cancels from each
+        conditional probability.
+      solution: |
+        **Why $\lambda_0$ drops out.** Given that one death occurs at $t_j$
+        among $R_j$, the probability it is subject $i_j$ is
+        $\lambda_0(t_j)e^{\beta z_{i_j}}/\sum_{l \in R_j}\lambda_0(t_j)e^{\beta
+        z_l}$. The common factor $\lambda_0(t_j)$ cancels.
+
+        **Log partial likelihood.**
+        $$\ell_p(\beta) = \sum_j\Big[\beta z_{i_j} - \ln\sum_{l \in R_j}e^{\beta z_l}\Big].$$
+
+        **Score.** Differentiating the log-sum-exp gives the weighted mean
+        $\bar z_j(\beta) = \sum_{l \in R_j}w_l(\beta)z_l$, so
+        $U(\beta) = \sum_j(z_{i_j} - \bar z_j(\beta))$: at each death, the
+        covariate of the subject who died minus what you would expect if
+        death picked from the risk set with probabilities $w_l$.
+
+        **Information.** Differentiating $\bar z_j$ again gives
+        $\sum_l w_l z_l^2 - \bar z_j^2$, so
+        $$I(\beta) = \sum_j\sum_{l \in R_j}w_l(\beta)\big(z_l - \bar z_j(\beta)\big)^2 \ge 0.$$
+
+        The information is a sum of weighted risk-set variances: it grows
+        with the number of deaths and with the covariate spread among those
+        at risk, not with the number of censored subjects alone.
+    - title: "Breslow estimate of the baseline cumulative hazard"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [cox-model, breslow-estimator]
+      problem: |
+        Four subjects have $(\text{time}, \delta, z)$ equal to $(1, 1, 0)$,
+        $(3, 1, 1)$, $(4, 0, 0)$, and $(6, 1, 1)$. A Cox model has been
+        fitted with $\hat\beta = 0.5$. Compute the Breslow estimate
+        $\hat\Lambda_0(3)$ to three decimal places.
+      numeric:
+        value: 0.421
+        tolerance: 0.002
+      hint: 'Add $d_j/\sum_{l \in R_j}e^{\hat\beta z_l}$ over death times up to 3.'
+      answer: |
+        $\hat\Lambda_0(3) = 1/(2 + 2e^{0.5}) + 1/(1 + 2e^{0.5}) = 0.189 + 0.233 = 0.421$.
+      solution: |
+        Write $e^{0.5} = 1.6487$.
+
+        **At $t = 1$.** All four are at risk, with weights $1, e^{0.5}, 1,
+        e^{0.5}$, total $2 + 2(1.6487) = 5.2974$. The increment is
+        $1/5.2974 = 0.1888$.
+
+        **At $t = 3$.** The risk set is the subjects at 3, 4, and 6, with
+        weights $e^{0.5}, 1, e^{0.5}$, total $4.2974$. The increment is
+        $1/4.2974 = 0.2327$.
+
+        **Sum.** $\hat\Lambda_0(3) = 0.4215$.
+
+        This estimates the cumulative hazard for $z = 0$; for $z = 1$
+        multiply by $e^{0.5}$, giving $0.695$. With $\hat\beta = 0$ the
+        Breslow estimator reduces to Nelson–Aalen, $1/4 + 1/3 = 0.583$.
+    - title: "Weibull rate with known shape"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [weibull, censored-likelihood]
+      problem: |
+        Engineering experience fixes the Weibull shape at $k = 2$, so
+        $\Lambda(t) = \lambda t^2$. Five units have times
+        $2, 3^+, 5, 6^+, 8$. Find the maximum likelihood estimate of
+        $\lambda$ to four decimal places.
+      numeric:
+        value: 0.0217
+        tolerance: 0.0002
+      hint: 'With $k$ known, $\hat\lambda = d/\sum_i x_i^k$.'
+      answer: |
+        $\hat\lambda = 3/138 \approx 0.0217$.
+      solution: |
+        With $k$ fixed, the log-likelihood in $\lambda$ is
+        $d\ln\lambda - \lambda\sum_i x_i^2$ plus terms free of $\lambda$, so
+        $\hat\lambda = d/\sum_i x_i^2$.
+
+        There are $d = 3$ failures (2, 5, 8), and
+        $\sum_i x_i^2 = 4 + 9 + 25 + 36 + 64 = 138$. So
+        $\hat\lambda = 3/138 = 0.02174$.
+
+        Equivalently, $Y_i = X_i^2$ is exponential with rate $\lambda$, and
+        censoring $X_i$ censors $Y_i$ at the squared time, so the result is
+        the exponential occurrence-exposure rate on the transformed scale.
+    - title: "Scaled Schoenfeld residuals track a time-varying coefficient"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [schoenfeld-residuals, proportional-hazards]
+      problem: |
+        Suppose the true model is $\lambda(t \mid z) = \lambda_0(t)e^{\beta(t)z}$
+        with scalar $z$, and you fit a Cox model with constant $\beta$,
+        obtaining $\hat\beta$. Let $r_j = z_{i_j} - \bar z_j(\hat\beta)$ be
+        the Schoenfeld residual at the $j$-th death time and $V_j(\beta)$
+        the weighted variance of $z$ over the risk set $R_j$.
+
+        (a) Show that $\sum_j r_j = 0$.
+
+        (b) Show that, to first order,
+        $\mathbb{E}[r_j \mid \text{past}] \approx V_j(\hat\beta)(\beta(t_j) - \hat\beta)$.
+
+        (c) Explain how this justifies plotting
+        $r_j^* + \hat\beta$, with $r_j^* = r_j/V_j(\hat\beta)$, against time.
+      hint: 'Given the past, the subject who dies at $t_j$ is drawn from $R_j$ with probabilities proportional to $e^{\beta(t_j)z_l}$.'
+      answer: |
+        (a) It is the score equation at $\hat\beta$. (b) Given the past,
+        $\mathbb{E}[z_{i_j}] = \bar z_j(\beta(t_j))$, and a first-order Taylor
+        expansion with $\partial\bar z_j/\partial\beta = V_j$ gives the
+        result. (c) Then $\mathbb{E}[r_j^*] + \hat\beta \approx \beta(t_j)$, so
+        a smooth of the plot estimates $\beta(t)$, and a non-zero slope
+        reveals non-proportional hazards.
+      solution: |
+        **(a)** The partial likelihood score is
+        $U(\beta) = \sum_j(z_{i_j} - \bar z_j(\beta))$, and $\hat\beta$ solves
+        $U(\hat\beta) = 0$. So $\sum_j r_j = U(\hat\beta) = 0$.
+
+        **(b)** Under the true model, given the history up to $t_j$ and that
+        one death occurs at $t_j$, the subject who dies is $l \in R_j$ with
+        probability proportional to $e^{\beta(t_j)z_l}$. So
+        $\mathbb{E}[z_{i_j} \mid \text{past}] = \bar z_j(\beta(t_j))$. The
+        derivative of $\bar z_j(\beta)$ in $\beta$ is the weighted variance
+        $V_j(\beta)$, as in the information calculation. Expanding around
+        $\hat\beta$,
+
+        $$\bar z_j(\beta(t_j)) \approx \bar z_j(\hat\beta) + V_j(\hat\beta)(\beta(t_j) - \hat\beta),$$
+
+        so $\mathbb{E}[r_j \mid \text{past}] \approx V_j(\hat\beta)(\beta(t_j) - \hat\beta)$.
+
+        **(c)** Dividing by $V_j(\hat\beta)$ gives
+        $\mathbb{E}[r_j^*] + \hat\beta \approx \beta(t_j)$. Plotting
+        $r_j^* + \hat\beta$ against $t_j$ and smoothing estimates the
+        coefficient path. Under proportional hazards the smooth is flat at
+        $\hat\beta$, and a regression of $r_j^*$ on $t_j$ or a transform of
+        it gives a test of zero slope (Grambsch and Therneau, 1994). Because
+        individual $V_j$ are noisy, the usual implementation replaces them
+        with their average, $I(\hat\beta)/d$, giving
+        $r_j^* = d\,I(\hat\beta)^{-1}r_j$.
+    - title: "Expected information under type I censoring"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [exponential, fisher-information, type-i-censoring]
+      problem: |
+        Let $T_1, \dots, T_n$ be independent $\text{Exponential}(\lambda)$,
+        each observed up to a fixed censoring time $c$, so you see
+        $X_i = \min(T_i, c)$ and $\delta_i = \mathbf{1}\{T_i \le c\}$.
+
+        (a) Show that the expected Fisher information is
+        $I(\lambda) = n(1 - e^{-\lambda c})/\lambda^2$.
+
+        (b) Compare it with the uncensored information and interpret the
+        ratio.
+
+        (c) Evaluate the asymptotic standard error of $\hat\lambda$ when
+        $n = 50$, $\lambda = 0.1$, and $c = 10$.
+      hint: 'The observed information is $d/\lambda^2$; take its expectation.'
+      answer: |
+        (a) $-\ell''(\lambda) = d/\lambda^2$ and $\mathbb{E}[d] = n(1 - e^{-\lambda c})$.
+        (b) The ratio to the uncensored $n/\lambda^2$ is
+        $1 - e^{-\lambda c}$, the expected fraction of deaths observed.
+        (c) $I = 3160.6$, so the standard error is $0.0178$.
+      solution: |
+        **(a)** The log-likelihood is $\ell(\lambda) = d\ln\lambda -
+        \lambda\sum_i X_i$ with $d = \sum_i\delta_i$. Then
+        $-\ell''(\lambda) = d/\lambda^2$. Each $\delta_i$ is Bernoulli with
+        mean $P(T_i \le c) = 1 - e^{-\lambda c}$, so
+
+        $$I(\lambda) = \frac{\mathbb{E}[d]}{\lambda^2} = \frac{n(1 - e^{-\lambda c})}{\lambda^2}.$$
+
+        **(b)** Without censoring the information is $n/\lambda^2$. The ratio
+        is $1 - e^{-\lambda c}$: censoring at $c$ keeps exactly the
+        expected fraction of observed deaths. Censored subjects contribute
+        to $\sum X_i$, but under the exponential model all the information
+        about $\lambda$ comes from deaths.
+
+        **(c)** $1 - e^{-1} = 0.63212$, so $I = 50 \times 0.63212/0.01 =
+        3160.6$ and the asymptotic standard error is
+        $1/\sqrt{3160.6} = 0.01779$. Without censoring it would be
+        $0.1/\sqrt{50} = 0.01414$.
+    - title: "The Nelson–Aalen estimator as a martingale integral"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [counting-process, martingale, nelson-aalen]
+      problem: |
+        Let $\bar N(t)$ count the observed deaths up to $t$ and $\bar Y(t)$
+        be the number at risk at $t$, with $\bar N(t) - \int_0^t \bar
+        Y(u)\lambda(u)\,du = \bar M(t)$ a martingale under independent
+        censoring. Let $J(t) = \mathbf{1}\{\bar Y(t) > 0\}$ and
+        $\Lambda^*(t) = \int_0^t J(u)\lambda(u)\,du$.
+
+        (a) Write the Nelson–Aalen estimator as
+        $\hat\Lambda(t) = \int_0^t J(u)\bar Y(u)^{-1}\,d\bar N(u)$ and show that
+        $\hat\Lambda(t) - \Lambda^*(t)$ is a stochastic integral against
+        $\bar M$.
+
+        (b) Deduce that $\mathbb{E}[\hat\Lambda(t) - \Lambda^*(t)] = 0$, and
+        find the predictable variation.
+
+        (c) Explain why $\sum_{t_j \le t} d_j/n_j^2$ estimates the variance.
+      hint: 'Substitute $d\bar N = \bar Y\lambda\,du + d\bar M$.'
+      answer: |
+        $\hat\Lambda(t) - \Lambda^*(t) = \int_0^t J\bar Y^{-1}\,d\bar M$, a
+        martingale with mean zero and predictable variation
+        $\int_0^t J\bar Y^{-1}\lambda\,du$. Replacing $\lambda\,du$ by its
+        estimate $d\bar N/\bar Y$ gives $\sum d_j/n_j^2$.
+      solution: |
+        **(a)** At each death time $\bar N$ jumps by $d_j$ and $\bar Y =
+        n_j$, so $\int_0^t J\bar Y^{-1}d\bar N = \sum_{t_j \le t} d_j/n_j$,
+        the Nelson–Aalen estimator. Substituting
+        $d\bar N = \bar Y\lambda\,du + d\bar M$,
+
+        $$\hat\Lambda(t) = \int_0^t J\lambda\,du + \int_0^t \frac{J(u)}{\bar Y(u)}\,d\bar M(u) = \Lambda^*(t) + \int_0^t \frac{J(u)}{\bar Y(u)}\,d\bar M(u).$$
+
+        **(b)** The integrand $J/\bar Y$ is predictable: it is left-continuous
+        and known strictly before $u$. A stochastic integral of a bounded
+        predictable process against a martingale is a martingale, and it
+        starts at zero, so it has mean zero. The predictable variation of
+        $\bar M$ is $\int \bar Y\lambda\,du$ for continuous $\Lambda$, so the
+        integral has predictable variation
+
+        $$\int_0^t \frac{J(u)}{\bar Y(u)^2}\,\bar Y(u)\lambda(u)\,du = \int_0^t \frac{J(u)\lambda(u)}{\bar Y(u)}\,du.$$
+
+        **(c)** Plugging in $\lambda(u)\,du \approx d\bar N(u)/\bar Y(u)$
+        gives $\int_0^t J\bar Y^{-2}\,d\bar N = \sum_{t_j \le t}d_j/n_j^2$.
+        The estimator targets $\Lambda^*$, which equals $\Lambda$ only while
+        someone is at risk; the gap $\Lambda - \Lambda^*$ is the
+        unidentifiable tail beyond the last observation. Rebolledo's
+        martingale central limit theorem turns this representation into a
+        Gaussian process limit for $\sqrt n(\hat\Lambda - \Lambda)$.
+    - title: "Non-collapsibility of the hazard ratio"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [cox-model, non-collapsibility, frailty]
+      problem: |
+        A randomised trial enrols two equal-sized prognostic strata. Lifetimes
+        are exponential, with control hazards $1$ and $3$ per year in the two
+        strata, and treatment halves the hazard within each stratum, so the
+        conditional hazard ratio is $0.5$ at all times. Treatment is
+        independent of stratum.
+
+        Compute the marginal hazard ratio, treatment against control, at
+        $t = 0$ and at $t = 1$ year, ignoring the stratum. Explain what this
+        means for a Cox model that omits the stratum.
+      hint: 'The marginal hazard is the average of the stratum hazards weighted by each stratum''s surviving fraction, $S_s(t)$.'
+      answer: |
+        The marginal ratio is $0.500$ at $t = 0$ and $0.621$ at $t = 1$. The
+        marginal hazards are not proportional, and a Cox model without the
+        stratum estimates an average closer to 1 than $0.5$, even though
+        randomisation removes confounding.
+      solution: |
+        **Marginal hazard.** In an arm with stratum hazards $a$ and $b$ and
+        equal initial shares, the marginal hazard is
+
+        $$h(t) = \frac{a e^{-at} + b e^{-bt}}{e^{-at} + e^{-bt}}.$$
+
+        **At $t = 0$.** Control: $(1 + 3)/2 = 2$. Treatment:
+        $(0.5 + 1.5)/2 = 1$. Ratio $0.500$.
+
+        **At $t = 1$.** Control: $(e^{-1} + 3e^{-3})/(e^{-1} + e^{-3}) =
+        (0.36788 + 0.14936)/(0.36788 + 0.04979) = 1.2384$. Treatment:
+        $(0.5e^{-0.5} + 1.5e^{-1.5})/(e^{-0.5} + e^{-1.5}) = (0.30327 +
+        0.33470)/(0.60653 + 0.22313) = 0.7689$. Ratio $0.621$.
+
+        **Interpretation.** High-risk control patients die faster, so the
+        control survivors at $t = 1$ are more heavily low-risk than the
+        treated survivors, and the marginal ratio drifts toward 1. There is
+        no confounding at baseline; the selection happens through the risk
+        set. A Cox model that omits the stratum is misspecified, its
+        $\hat\beta$ estimates a weighted average of a time-varying log ratio,
+        and that average is attenuated toward 0. The conditional and
+        marginal hazard ratios answer different questions, and only
+        contrasts of survival curves are free of this selection.
+    - title: "Cumulative incidence with two constant hazards"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [competing-risks, cumulative-incidence]
+      problem: |
+        Machines fail from electrical faults with constant cause-specific
+        hazard $0.05$ per year and from mechanical faults with constant
+        hazard $0.15$ per year. Find the probability that a machine has an
+        electrical failure within 4 years, to three decimal places.
+      numeric:
+        value: 0.137668
+        tolerance: 0.002
+      hint: 'The cumulative incidence is $\tfrac{\lambda_1}{\lambda_1 + \lambda_2}(1 - e^{-(\lambda_1 + \lambda_2)t})$ for constant hazards.'
+      answer: |
+        $F_1(4) = 0.25(1 - e^{-0.8}) = 0.138$.
+      solution: |
+        The overall hazard is $0.2$, so $S(t) = e^{-0.2t}$. Then
+
+        $$F_1(4) = \int_0^4 0.05\,e^{-0.2u}\,du = \frac{0.05}{0.2}\big(1 - e^{-0.8}\big) = 0.25 \times 0.55067 = 0.1377.$$
+
+        Treating mechanical failures as censoring would estimate
+        $1 - e^{-0.05 \times 4} = 0.181$, the electrical failure probability
+        if mechanical faults never happened. That answers a different, and
+        usually hypothetical, question.
+    - title: "Which test when hazards cross"
+      type: mcq
+      difficulty: 2
+      style: applied
+      topics: [log-rank, proportional-hazards]
+      problem: |
+        In a surgery trial, surgical patients have a higher hazard early
+        (operative risk) and a lower hazard later than medically treated
+        patients, and the Kaplan–Meier curves cross at about 18 months.
+        Which statement is most accurate?
+      choices:
+        - "The log-rank test is the most powerful test here, because it is the score test of the Cox model."
+        - "The Cox hazard ratio estimates the hazard ratio at 18 months."
+        - "Crossing curves show that censoring was dependent."
+        - "The log-rank test may have low power, because early and late contributions to $O - E$ have opposite signs and cancel."
+      correct: [D]
+      hint: 'Look at the sign of $d_{1j} - E_j$ before and after the crossing.'
+      answer: |
+        D.
+      solution: |
+        The log-rank statistic sums $d_{1j} - E_j$ over time. Early on the
+        surgical group has more deaths than expected, and later fewer, so
+        the sum can be near zero even when the survival curves differ
+        substantially. The log-rank test is optimal only against
+        proportional hazards alternatives, which this is not, so A is wrong.
+
+        B is wrong: under non-proportional hazards, $\hat\beta$ converges to
+        a weighted average of the time-varying log hazard ratio, with
+        weights that depend on the censoring pattern, not to its value at a
+        particular time. C is wrong: crossing hazards are a feature of the
+        lifetimes, not evidence about censoring. Better analyses compare
+        restricted mean survival times, use a weighted log-rank test, or fit
+        a time-varying coefficient.

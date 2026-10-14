@@ -5,7 +5,7 @@ part: "Part 7 — Statistics at scale"
 question: "How do you choose among models without fooling yourself?"
 summary: Bias against variance, cross-validation, AIC and BIC, ridge and the lasso, and why more parameters stop helping and then help again.
 builds_on: "Refusing to assume a distribution does not save you from having to choose a model."
-leads_to: "A model that predicts well still says nothing about what would happen if you reached in and changed something."
+leads_to: "A model that predicts well on average says nothing about how far to trust any one prediction, or about what would happen if you reached in and changed something."
 minutes:
   school: 12
   undergrad: 20

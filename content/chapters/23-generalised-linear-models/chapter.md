@@ -4,8 +4,8 @@ slug: 23-generalised-linear-models
 part: "Part 6 — Models"
 question: "What do you do when the response is a count, or a yes or no?"
 summary: Exponential families, link functions, logistic and Poisson regression, and fitting by iteratively reweighted least squares.
-builds_on: "The linear model wants a continuous response with constant variance, and counts and yes-or-no answers are neither."
-leads_to: "Every model so far has named a distribution, and sometimes you would rather not name one at all."
+builds_on: "The linear model, with one response or several, wants a continuous response with constant variance, and counts and yes-or-no answers are neither."
+leads_to: "Every model so far has treated observations as independent, and data that arrive in groups share something unmeasured that ties them together."
 minutes:
   school: 12
   undergrad: 20

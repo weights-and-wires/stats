@@ -5,7 +5,7 @@ part: "Part 7 — Statistics at scale"
 question: "What changes when the observations arrive in order?"
 summary: Trend, seasonality, autocorrelation, stationarity, control charts, and testing when the data keep arriving.
 builds_on: "Nearly everything so far assumed independent observations, and data that arrives in order is dependent by construction."
-leads_to: "Every idea in this book predates the machines now doing most of the estimating, and the last chapter asks where all of it went."
+leads_to: "A price index and a moving average read one series, and they leave open how a statistics office builds the numbers it publishes about a whole economy or population, and where every idea in this book went once machines took over most of the estimating."
 minutes:
   school: 14
   undergrad: 19

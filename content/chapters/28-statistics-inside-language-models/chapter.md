@@ -4,8 +4,8 @@ slug: 28-statistics-inside-language-models
 part: "Part 7 — Statistics at scale"
 question: "Where is all of this hiding inside a model that predicts the next token?"
 summary: Cross-entropy as likelihood, scaling laws as regression, preference data as Bradley-Terry, and calibration in practice.
-builds_on: "Every idea in this book predates the machines now doing most of the estimating."
-leads_to: ""
+builds_on: "Every idea in this book, down to the theory of extremes in the tails, predates the machines now doing most of the estimating."
+leads_to: "A model that fits people's data this well raises a question no estimate answers: what do its outputs reveal about any one person in that data?"
 minutes:
   school: 12
   undergrad: 18

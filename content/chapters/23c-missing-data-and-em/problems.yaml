@@ -1,0 +1,1083 @@
+postgrad:
+  classwork:
+    - title: "EM for the genetic linkage model"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [em-algorithm, multinomial, rate-of-convergence]
+      problem: |
+        Counts $y = (125, 18, 20, 34)$ fall in four cells with probabilities
+        $\big(\tfrac12 + \tfrac\theta4, \tfrac{1-\theta}4, \tfrac{1-\theta}4, \tfrac\theta4\big)$,
+        $0 < \theta < 1$.
+
+        (a) Split the first cell into two unobserved cells with probabilities
+        $\tfrac12$ and $\tfrac\theta4$, with counts $x_1 + x_2 = 125$. Write
+        the complete-data log-likelihood and derive the E-step and M-step.
+
+        (b) Run two iterations from $\theta^{(0)} = 0.5$, to four decimal
+        places.
+
+        (c) Find the MLE $\hat\theta$ directly from the observed-data score,
+        and compute the rate of convergence $I_{\text{mis}}/I_{\text{com}}$
+        at $\hat\theta$.
+      answer: |
+        $x_2^{(t)} = 125\,\theta^{(t)}/(2 + \theta^{(t)})$ and
+        $\theta^{(t+1)} = (x_2^{(t)} + 34)/(x_2^{(t)} + 72)$. The iterates are
+        $0.6082$ and $0.6243$; $\hat\theta = 0.6268$, and the rate is
+        $57.8/435.3 \approx 0.133$.
+      solution: |
+        **(a) Complete data.** Up to a constant not involving $\theta$, the
+        complete-data log-likelihood of $(x_1, x_2, 18, 20, 34)$ is
+
+        $$\ell_c(\theta) = (x_2 + 34)\log\theta + (18 + 20)\log(1-\theta)$$
+
+        because $x_1$ multiplies $\log\tfrac12$, which does not involve
+        $\theta$. This is a binomial log-likelihood with $x_2 + 34$
+        successes and $38$ failures.
+
+        **E-step.** Given the observed count $125$, $x_2$ is binomial with
+        $125$ trials and success probability
+        $\dfrac{\theta/4}{1/2 + \theta/4} = \dfrac{\theta}{2 + \theta}$, so
+
+        $$x_2^{(t)} = \mathbb{E}_{\theta^{(t)}}[x_2 \mid y] = \frac{125\,\theta^{(t)}}{2 + \theta^{(t)}}$$
+
+        **M-step.** $Q$ is the binomial log-likelihood with $x_2^{(t)}$ in
+        place of $x_2$, maximised at
+
+        $$\theta^{(t+1)} = \frac{x_2^{(t)} + 34}{x_2^{(t)} + 34 + 38}$$
+
+        **(b) Iterations.** From $0.5$: $x_2^{(0)} = 62.5/2.5 = 25.0$, so
+        $\theta^{(1)} = 59/97 = 0.6082$. Then
+        $x_2^{(1)} = 125(0.6082)/2.6082 = 29.150$, so
+        $\theta^{(2)} = 63.150/101.150 = 0.6243$.
+
+        **(c) MLE and rate.** The observed-data score is
+        $125/(2 + \theta) - 38/(1 - \theta) + 34/\theta = 0$. Clearing
+        denominators gives $197\theta^2 - 15\theta - 68 = 0$, with positive
+        root $\hat\theta = (15 + \sqrt{225 + 53584})/394 = 0.6268$. At
+        $\hat\theta$, $p = \hat\theta/(2 + \hat\theta) = 0.2386$ and
+        $\mathbb{E}[x_2 \mid y] = 29.83$.
+
+        $$I_{\text{com}} = \frac{29.83 + 34}{\hat\theta^2} + \frac{38}{(1 - \hat\theta)^2} = 435.3, \qquad I_{\text{mis}} = \frac{125\,p(1-p)}{\hat\theta^2} = 57.8$$
+
+        The rate is $57.8/435.3 = 0.133$. Each iteration cuts the error by
+        about a factor of $7.5$, which matches the iterates: the errors
+        $0.0186$, $0.0025$, $0.0003$ shrink by roughly $0.13$ each time.
+        The unseen split of one cell costs only $13\%$ of the information.
+    - title: "The ascent property of EM"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [em-algorithm, jensen, kullback-leibler]
+      problem: |
+        Let $\ell(\theta) = \log \int f(y_{\text{obs}}, y_{\text{mis}}; \theta)\, dy_{\text{mis}}$
+        be the observed-data log-likelihood, and let
+        $k(y_{\text{mis}} \mid y_{\text{obs}}; \theta)$ be the conditional
+        density of the missing data. Define
+        $Q(\theta \mid \theta') = \mathbb{E}_{\theta'}[\log f(y_{\text{obs}}, Y_{\text{mis}}; \theta) \mid y_{\text{obs}}]$.
+
+        (a) Prove that $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$ whenever
+        $Q(\theta^{(t+1)} \mid \theta^{(t)}) \ge Q(\theta^{(t)} \mid \theta^{(t)})$.
+
+        (b) Show that equality forces $k_{\theta^{(t+1)}} = k_{\theta^{(t)}}$
+        almost everywhere and $Q(\theta^{(t+1)} \mid \theta^{(t)}) = Q(\theta^{(t)} \mid \theta^{(t)})$.
+      answer: |
+        Decompose $\ell(\theta) = Q(\theta \mid \theta^{(t)}) - H(\theta \mid \theta^{(t)})$
+        with $H$ the expected log conditional density. Jensen's inequality
+        gives $H(\theta \mid \theta^{(t)}) \le H(\theta^{(t)} \mid \theta^{(t)})$,
+        so the increase in $\ell$ is at least the increase in $Q$. Equality
+        needs both increments to vanish, and the $H$ increment vanishes only
+        when the KL divergence is zero.
+      solution: |
+        **Decomposition.** For every $y_{\text{mis}}$,
+        $\log f(y_{\text{obs}}, y_{\text{mis}}; \theta) = \ell(\theta) + \log k(y_{\text{mis}} \mid y_{\text{obs}}; \theta)$.
+        Take the expectation under $k_{\theta^{(t)}}$; $\ell(\theta)$ does
+        not depend on $y_{\text{mis}}$, so
+
+        $$\ell(\theta) = Q(\theta \mid \theta^{(t)}) - H(\theta \mid \theta^{(t)}), \qquad H(\theta \mid \theta^{(t)}) = \mathbb{E}_{\theta^{(t)}}[\log k(Y_{\text{mis}} \mid y_{\text{obs}}; \theta) \mid y_{\text{obs}}]$$
+
+        **The $H$ term.** By Jensen's inequality for the concave logarithm,
+
+        $$H(\theta \mid \theta^{(t)}) - H(\theta^{(t)} \mid \theta^{(t)}) = \mathbb{E}_{\theta^{(t)}}\Big[\log \frac{k_\theta}{k_{\theta^{(t)}}}\Big] \le \log \mathbb{E}_{\theta^{(t)}}\Big[\frac{k_\theta}{k_{\theta^{(t)}}}\Big] \le \log 1 = 0$$
+
+        The left side is $-\mathrm{KL}(k_{\theta^{(t)}} \,\Vert\, k_\theta)$.
+
+        **(a)** Subtract the decomposition at $\theta^{(t)}$ from the one at
+        $\theta^{(t+1)}$:
+
+        $$\ell(\theta^{(t+1)}) - \ell(\theta^{(t)}) = \big[Q(\theta^{(t+1)} \mid \theta^{(t)}) - Q(\theta^{(t)} \mid \theta^{(t)})\big] + \mathrm{KL}(k_{\theta^{(t)}} \,\Vert\, k_{\theta^{(t+1)}})$$
+
+        Both brackets are non-negative, the first by hypothesis and the
+        second by Jensen.
+
+        **(b)** The sum of two non-negative terms is zero only if each is
+        zero. A zero KL divergence means $k_{\theta^{(t+1)}} = k_{\theta^{(t)}}$
+        almost everywhere. The argument uses only that $Q$ does not fall, so
+        it covers generalised EM and ECM as well as exact EM.
+    - title: "Combining five imputations with Rubin's rules"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [multiple-imputation, rubins-rules]
+      problem: |
+        An analyst creates $m = 5$ imputed datasets and fits the same
+        regression to each. The coefficient of interest and its squared
+        standard error are as follows.
+
+        | Imputation | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | $\hat Q_j$ | 2.10 | 2.35 | 1.95 | 2.20 | 2.40 |
+        | $U_j$ | 0.040 | 0.045 | 0.038 | 0.042 | 0.044 |
+
+        Compute $\bar Q$, $W$, $B$, $T$, the degrees of freedom $\nu$, and a
+        $95\%$ interval. Give the total variance $T$ to four decimal places.
+      numeric:
+        value: 0.0823
+        tolerance: 0.00005
+      answer: |
+        $\bar Q = 2.20$, $W = 0.0418$, $B = 0.03375$, $T = 0.0823$,
+        $\nu \approx 16.5$, and the interval is about $(1.59, 2.81)$.
+      solution: |
+        **Point estimate.** $\bar Q = (2.10 + 2.35 + 1.95 + 2.20 + 2.40)/5 = 11.00/5 = 2.20$.
+
+        **Within.** $W = (0.040 + 0.045 + 0.038 + 0.042 + 0.044)/5 = 0.0418$.
+
+        **Between.** Deviations from $2.20$ are $-0.10, 0.15, -0.25, 0, 0.20$,
+        with squares summing to $0.01 + 0.0225 + 0.0625 + 0 + 0.04 = 0.135$.
+        So $B = 0.135/4 = 0.03375$.
+
+        **Total.** $T = 0.0418 + 1.2 \times 0.03375 = 0.0418 + 0.0405 = 0.0823$,
+        and $\sqrt T = 0.2869$.
+
+        **Degrees of freedom.** $r = 0.0405/0.0418 = 0.969$, so
+        $\nu = 4(1 + 1/0.969)^2 = 4(2.032)^2 = 16.5$. Then
+        $t_{16.5, 0.025} = 2.115$.
+
+        **Interval.** $2.20 \pm 2.115 \times 0.2869 = (1.593, 2.807)$.
+
+        The between-imputation term is almost half of $T$: the ratio
+        $0.0405/0.0823 = 0.49$ estimates a large fraction of missing
+        information. Analysing one imputed dataset would report a standard
+        error near $\sqrt{0.042} = 0.20$ instead of $0.29$.
+  homework:
+    - title: "EM for a right-censored normal mean"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [em-algorithm, censoring, truncated-normal]
+      problem: |
+        Ten measurements are $N(\mu, 1)$. Six are observed:
+        $1.2, 0.4, 1.9, 0.8, 1.5, 0.6$. The other four exceeded the
+        instrument's limit $c = 2$ and are recorded only as "$> 2$".
+
+        (a) Derive the E-step and M-step for $\mu$.
+
+        (b) Start from the mean of the six observed values and compute
+        $\mu^{(1)}$.
+
+        (c) Find the MLE $\hat\mu$ to three decimal places.
+      numeric:
+        value: 1.72194
+        tolerance: 0.001
+      hint: "The E-step needs the mean of a normal truncated below at $c$."
+      answer: |
+        $\mu^{(t+1)} = \big(6.4 + 4[\mu^{(t)} + \phi(2 - \mu^{(t)})/(1 - \Phi(2 - \mu^{(t)}))]\big)/10$.
+        From $\mu^{(0)} = 1.067$, $\mu^{(1)} = 1.656$, and $\hat\mu = 1.722$.
+      solution: |
+        **Complete data.** If the four censored values $z_1, \dots, z_4$
+        were seen, $\ell_c(\mu) = -\tfrac12 \sum (x_i - \mu)^2 - \tfrac12 \sum (z_j - \mu)^2$
+        up to a constant. It is linear in the sufficient statistic
+        $\sum x_i + \sum z_j$.
+
+        **E-step.** Each $z_j$ given $z_j > 2$ is a normal truncated below
+        at $2$, with mean
+
+        $$e(\mu) = \mathbb{E}_\mu[Z \mid Z > 2] = \mu + \frac{\phi(2 - \mu)}{1 - \Phi(2 - \mu)}$$
+
+        **M-step.** $\mu^{(t+1)} = \big(\sum x_i + 4\,e(\mu^{(t)})\big)/10$,
+        with $\sum x_i = 6.4$.
+
+        **(b)** $\mu^{(0)} = 6.4/6 = 1.0667$. Then $2 - \mu^{(0)} = 0.9333$,
+        $\phi(0.9333) = 0.2581$, and $1 - \Phi(0.9333) = 0.1753$, so
+        $e = 1.0667 + 1.4720 = 2.5387$ and
+        $\mu^{(1)} = (6.4 + 10.155)/10 = 1.6555$.
+
+        **(c)** Further iterations give $1.7139$, $1.7210$, $1.7218$, and
+        the limit $\hat\mu = 1.722$, which also solves the observed-data
+        score equation $\sum (x_i - \mu) + 4\phi(2 - \mu)/(1 - \Phi(2 - \mu)) = 0$.
+        The rate of convergence is about $0.12$. The complete-case mean
+        $1.067$ is badly biased downwards, because it drops exactly the
+        largest values.
+    - title: "When complete-case analysis is unbiased"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [complete-case, mar, mcar]
+      problem: |
+        Pairs $(X_i, Y_i)$ are i.i.d., $X_i$ is always observed, and $R_i$
+        indicates that $Y_i$ is observed.
+
+        (a) Under MCAR, show that the complete-case mean of $Y$ is
+        unbiased for $\mathbb{E}[Y]$, conditional on at least one response.
+
+        (b) Suppose $P(R = 1 \mid X, Y) = \pi(X)$, which is MAR. Show that
+        $\mathbb{E}[Y \mid X, R = 1] = \mathbb{E}[Y \mid X]$, so a correctly
+        specified regression of $Y$ on $X$ fitted to complete cases is
+        unbiased.
+
+        (c) Give a numerical example where, under the same mechanism, the
+        complete-case mean of $Y$ is biased.
+      hint: "Apply Bayes' rule to the conditional density of $Y$ given $X$ and $R = 1$."
+      answer: |
+        Under MCAR, the responders are a simple random subsample, so their
+        mean has expectation $\mathbb{E}[Y]$. Under MAR given $X$, $R$ is
+        independent of $Y$ given $X$, so conditioning on $R = 1$ leaves
+        $f(y \mid x)$ unchanged. But the responders' distribution of $X$ is
+        tilted by $\pi(X)$, which biases the marginal mean whenever
+        $\mathbb{E}[Y \mid X]$ varies with $X$.
+      solution: |
+        **(a)** Under MCAR, $R$ is independent of $(X, Y)$. Condition on the
+        response vector $R = r$ with $\sum r_i = k \ge 1$. The $Y_i$ with
+        $r_i = 1$ are still i.i.d. with the marginal law of $Y$, so their
+        mean has expectation $\mathbb{E}[Y]$ for every such $r$.
+
+        **(b)** By Bayes' rule,
+
+        $$f(y \mid x, R = 1) = \frac{P(R = 1 \mid x, y)\, f(y \mid x)}{P(R = 1 \mid x)} = \frac{\pi(x) f(y \mid x)}{\pi(x)} = f(y \mid x)$$
+
+        whenever $\pi(x) > 0$. The complete cases therefore follow the same
+        regression of $Y$ on $X$, and least squares on them is unbiased
+        conditional on the observed $X$ values.
+
+        **(c)** Let $X \in \{0, 1\}$ with probability $\tfrac12$ each,
+        $\mathbb{E}[Y \mid X = 0] = 0$, $\mathbb{E}[Y \mid X = 1] = 1$,
+        $\pi(0) = 0.9$, and $\pi(1) = 0.3$. Then $\mathbb{E}[Y] = 0.5$, but
+
+        $$\mathbb{E}[Y \mid R = 1] = \frac{0.5(0.9)(0) + 0.5(0.3)(1)}{0.5(0.9) + 0.5(0.3)} = \frac{0.15}{0.60} = 0.25$$
+
+        The regression is protected because it conditions on the variable
+        that drives selection; the marginal mean is not.
+    - title: "Standard error for the linkage MLE by Louis' formula"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [louis-formula, observed-information, em-algorithm]
+      problem: |
+        In the linkage model of the classwork, $\hat\theta = 0.62682$, and
+        given the data the hidden count $x_2$ is binomial with $125$ trials
+        and success probability $p = \hat\theta/(2 + \hat\theta)$. The
+        complete-data log-likelihood is
+        $\ell_c(\theta) = (x_2 + 34)\log\theta + 38\log(1 - \theta)$.
+
+        Use Louis' formula to compute $I_{\text{obs}}(\hat\theta)$, and
+        check it against the second derivative of the observed-data
+        log-likelihood. Give $\operatorname{se}(\hat\theta)$ to four decimal
+        places.
+      numeric:
+        value: 0.0515
+        tolerance: 0.0003
+      hint: "The complete-data score is linear in $x_2$, so its conditional variance is a binomial variance."
+      answer: |
+        $I_{\text{com}} = 435.3$, $I_{\text{mis}} = 57.8$, so
+        $I_{\text{obs}} = 377.5$ and $\operatorname{se}(\hat\theta) = 0.0515$.
+      solution: |
+        **Pieces.** $p = 0.62682/2.62682 = 0.23862$, so
+        $\mathbb{E}[x_2 \mid y] = 125p = 29.828$ and
+        $\operatorname{Var}(x_2 \mid y) = 125p(1-p) = 22.711$.
+
+        **Expected complete information.**
+        $-\ell_c''(\theta) = (x_2 + 34)/\theta^2 + 38/(1-\theta)^2$, so
+
+        $$\mathbb{E}[-\ell_c'' \mid y] = \frac{63.828}{0.39290} + \frac{38}{0.13926} = 162.45 + 272.87 = 435.32$$
+
+        **Variance of the complete score.**
+        $\ell_c'(\theta) = (x_2 + 34)/\theta - 38/(1 - \theta)$ depends on the
+        missing data only through $x_2/\theta$, so
+
+        $$\operatorname{Var}(\ell_c' \mid y) = \frac{22.711}{0.39290} = 57.80$$
+
+        **Louis.** $I_{\text{obs}} = 435.32 - 57.80 = 377.52$.
+
+        **Check.** Differentiating the observed-data score twice gives
+        $125/(2 + \theta)^2 + 38/(1-\theta)^2 + 34/\theta^2 = 18.12 + 272.87 + 86.54 = 377.52$.
+
+        **Standard error.** $377.52^{-1/2} = 0.0515$. Using $I_{\text{com}}$
+        alone, as if $x_2$ were observed, would give $0.0479$ and overstate
+        the precision by about $7\%$.
+    - title: "One EM step for a two-component normal mixture"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [mixture, em-algorithm, responsibilities]
+      problem: |
+        Six observations are $-1.0, -0.2, 0.3, 2.1, 2.8, 3.5$. Fit
+        $\lambda N(\mu_1, 1) + (1 - \lambda) N(\mu_2, 1)$ with both variances
+        known. Starting from $\lambda = 0.5$, $\mu_1 = 0$, $\mu_2 = 2$,
+        perform one EM iteration. Report the updated $\mu_2$ to three
+        decimal places, and also give the updated $\lambda$ and $\mu_1$.
+      numeric:
+        value: 2.564
+        tolerance: 0.002
+      hint: "With equal weights and variances, each responsibility is a logistic function of $x_i$."
+      answer: |
+        The responsibilities for component 1 are
+        $0.982, 0.917, 0.802, 0.100, 0.027, 0.007$. The update is
+        $\lambda = 0.472$, $\mu_1 = -0.218$, and $\mu_2 = 2.564$.
+      solution: |
+        **E-step.** With $\lambda = 0.5$ and unit variances,
+
+        $$w_i = \frac{\phi(x_i)}{\phi(x_i) + \phi(x_i - 2)} = \frac{1}{1 + \exp(2x_i - 2)}$$
+
+        because $\log[\phi(x - 2)/\phi(x)] = 2x - 2$. This gives
+        $w = (0.9820, 0.9168, 0.8022, 0.0998, 0.0266, 0.0067)$, with sum
+        $2.8341$.
+
+        **M-step.** $\lambda = 2.8341/6 = 0.4723$.
+        $\sum w_i x_i = -0.6173$, so $\mu_1 = -0.6173/2.8341 = -0.218$.
+        $\sum (1 - w_i)x_i = 7.5 + 0.6173 = 8.1173$ over
+        $\sum(1 - w_i) = 3.1659$, so $\mu_2 = 2.564$.
+
+        **Check.** The log-likelihood rises from $-11.223$ to $-10.498$, as
+        the ascent property requires. Both means moved outwards because
+        the starting values sat inside the two clusters.
+    - title: "Inverse probability weighting against complete cases"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [ipw, mar, horvitz-thompson]
+      problem: |
+        A survey samples 300 households: 200 rural ($X = 0$) and 100 urban
+        ($X = 1$). Response rates are $0.8$ in rural and $0.4$ in urban
+        areas, and responders report mean monthly spending of $50$ (rural)
+        and $70$ (urban), in hundreds of rupees. Assume MAR given $X$ and
+        treat the response rates as known.
+
+        Compute the complete-case mean and the IPW estimate
+        $\hat\mu = n^{-1}\sum_i R_i Y_i/\pi(X_i)$ of mean spending, to two
+        decimal places.
+      numeric:
+        value: 56.67
+        tolerance: 0.02
+      hint: "Count the responders in each stratum first."
+      answer: |
+        The complete-case mean is $54.00$ and the IPW estimate is $56.67$,
+        which equals the stratum-weighted mean under MAR.
+      solution: |
+        **Responders.** Rural: $0.8 \times 200 = 160$. Urban:
+        $0.4 \times 100 = 40$.
+
+        **Complete case.** $(160 \times 50 + 40 \times 70)/200 = 10800/200 = 54.00$.
+
+        **IPW.** Each rural responder gets weight $1/0.8 = 1.25$ and each
+        urban responder $1/0.4 = 2.5$. Then
+
+        $$\hat\mu = \frac{160(50)(1.25) + 40(70)(2.5)}{300} = \frac{10000 + 7000}{300} = 56.67$$
+
+        **Check.** Under MAR the stratum means of responders are unbiased
+        for the stratum means, so the target is
+        $(200 \times 50 + 100 \times 70)/300 = 56.67$. The complete-case mean
+        under-represents urban households, which respond less and spend
+        more, and so is biased downwards by $2.67$.
+  practice:
+    - title: "Classifying a dropout mechanism"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [mar, mechanisms, longitudinal]
+      problem: |
+        In a longitudinal trial, a patient's blood pressure is recorded at
+        visits $1, 2, \dots$ until dropout. The probability of dropping out
+        before visit $j$ depends only on the reading at visit $j - 1$, which
+        is always recorded before the patient leaves. Which statement is
+        correct?
+      choices:
+        - 'The data are MCAR, because dropout does not depend on any unrecorded value.'
+        - 'The data are MAR, because dropout depends only on observed readings.'
+        - 'The data are MNAR, because dropout depends on blood pressure.'
+        - 'The mechanism cannot be classified without the value at visit $j$.'
+      correct: [B]
+      hint: "Ask whether the probability of missingness depends on anything that is not recorded."
+      answer: "B. The mechanism depends on an observed value, so it is MAR but not MCAR."
+      solution: |
+        MCAR needs missingness independent of all data values, observed or
+        not. Here dropout depends on the reading at visit $j - 1$, so A
+        fails. MNAR needs dependence on the missing values themselves, the
+        readings at visits $j, j+1, \dots$, and the mechanism given does not
+        use them, so C fails. The probability depends only on $y_{\text{obs}}$,
+        which is the definition of MAR, so B is correct and D is wrong. If
+        dropout depended on the unrecorded reading at visit $j$, the same
+        study would be MNAR, and no test on the observed data could tell the
+        two apart.
+    - title: "Which statements about ignorability hold"
+      type: msq
+      difficulty: 1
+      style: qual
+      topics: [ignorability, mar, mcar]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - 'MCAR implies MAR.'
+        - 'MAR together with distinct parameters makes the mechanism ignorable for likelihood inference about $\theta$.'
+        - 'MAR can be tested by comparing the observed covariates of respondents and non-respondents.'
+        - 'Under MAR the complete-case mean of an incomplete variable is unbiased.'
+      correct: [A, B]
+      hint: "Check what each test or estimator would need the mechanism to be independent of."
+      answer: "A and B."
+      solution: |
+        **A is true.** If $P(R \mid y)$ depends on no part of $y$, it
+        depends on no part of $y_{\text{mis}}$.
+
+        **B is true.** MAR moves the mechanism factor outside the integral
+        over $y_{\text{mis}}$, and distinctness means that factor carries no
+        information about $\theta$. This is Rubin's ignorability result.
+
+        **C is false.** Such a comparison can reject MCAR, because MCAR
+        predicts no difference. It cannot confirm MAR, because every MNAR
+        model has an MAR model with the same fit to the observed data.
+
+        **D is false.** If the probability of response depends on a
+        covariate that is associated with the variable, the responders are a
+        tilted sample and their mean is biased. Unbiasedness of the complete
+        cases holds under MCAR.
+    - title: "Rate of EM for a second linkage dataset"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [em-algorithm, rate-of-convergence, missing-information]
+      problem: |
+        Counts $(70, 12, 14, 24)$ fall in cells with probabilities
+        $\big(\tfrac12 + \tfrac\theta4, \tfrac{1-\theta}4, \tfrac{1-\theta}4, \tfrac\theta4\big)$.
+        Using the data augmentation that splits the first cell into parts
+        with probabilities $\tfrac12$ and $\tfrac\theta4$, find the MLE, and
+        then the linear rate of convergence of EM,
+        $I_{\text{mis}}(\hat\theta)/I_{\text{com}}(\hat\theta)$. Give the
+        rate to three decimal places.
+      numeric:
+        value: 0.12169
+        tolerance: 0.001
+      hint: "Clear denominators in the observed-data score to get a quadratic in $\\theta$."
+      answer: |
+        $\hat\theta = (-1 + \sqrt{641})/40 = 0.6079$, $I_{\text{com}} = 278.2$,
+        $I_{\text{mis}} = 33.9$, and the rate is $0.122$.
+      solution: |
+        **MLE.** The score is $70/(2 + \theta) - 26/(1 - \theta) + 24/\theta = 0$.
+        Multiplying by $\theta(2 + \theta)(1 - \theta)$ gives
+        $-120\theta^2 - 6\theta + 48 = 0$, so $20\theta^2 + \theta - 8 = 0$
+        and $\hat\theta = (-1 + \sqrt{641})/40 = 0.60795$.
+
+        **E-step at the MLE.** $p = \hat\theta/(2 + \hat\theta) = 0.23310$,
+        so $\mathbb{E}[x_2 \mid y] = 70p = 16.318$ and
+        $\operatorname{Var}(x_2 \mid y) = 70p(1 - p) = 12.514$.
+
+        **Information.**
+
+        $$I_{\text{com}} = \frac{16.318 + 24}{0.36960} + \frac{26}{0.15371} = 109.09 + 169.15 = 278.24$$
+
+        $$I_{\text{mis}} = \frac{12.514}{0.36960} = 33.86$$
+
+        **Rate.** $33.86/278.24 = 0.122$. The observed information is
+        $244.4$, and a check by direct differentiation of the score agrees.
+        The rate is slightly below the $0.133$ of the original data because
+        the first cell holds a smaller share of the counts.
+    - title: "EM rate for a normal mean with values missing completely at random"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [missing-information, rate-of-convergence]
+      problem: |
+        Of $n = 100$ draws from $N(\mu, \sigma^2)$ with $\sigma^2$ known, $30$
+        are missing completely at random. You run EM for $\mu$ treating the
+        missing values as missing data, starting from $\mu^{(0)} = 0$. At
+        what linear rate does $\mu^{(t)}$ approach $\hat\mu$?
+      choices:
+        - '$0.7$'
+        - '$0.09$'
+        - '$0.3$'
+        - 'EM converges in one step.'
+      correct: [C]
+      hint: "Write the M-step as an average of observed values and filled-in values."
+      answer: "C. The update is $\\mu^{(t+1)} = (70\\bar y_{\\text{obs}} + 30\\mu^{(t)})/100$, so the rate is $0.3$."
+      solution: |
+        The E-step replaces each missing value by $\mu^{(t)}$. The M-step
+        averages:
+
+        $$\mu^{(t+1)} = \frac{70\,\bar y_{\text{obs}} + 30\,\mu^{(t)}}{100}$$
+
+        The fixed point is $\hat\mu = \bar y_{\text{obs}}$, and
+        $\mu^{(t+1)} - \hat\mu = 0.3(\mu^{(t)} - \hat\mu)$. The rate $0.3$ is
+        the fraction of missing information: complete data carry
+        $100/\sigma^2$ and the observed data $70/\sigma^2$. Choice A confuses
+        the observed fraction with the missing one. EM is pointless here,
+        since $\hat\mu = \bar y_{\text{obs}}$ in closed form, but it shows
+        exactly where the rate comes from.
+    - title: "Variance after mean imputation"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [single-imputation, variance]
+      problem: |
+        A variable is recorded for $40$ of $n = 50$ units, with sample
+        variance $S^2 = 9$ among the $40$. Each of the $10$ missing values is
+        replaced by the observed mean. Compute the sample variance of the
+        completed $50$ values, dividing by $n - 1$, to three decimal
+        places.
+      numeric:
+        value: 7.163
+        tolerance: 0.002
+      hint: "Imputed values sit at the mean, so they add nothing to the sum of squares."
+      answer: "$39 \\times 9/49 = 7.163$, a fall of about $20\\%$."
+      solution: |
+        The completed mean equals the observed mean, so the ten imputed
+        values have zero deviation. The sum of squared deviations is
+        unchanged at $39 \times 9 = 351$, and it is divided by $49$ instead
+        of $39$:
+
+        $$S^2_{\text{completed}} = \frac{351}{49} = 7.163$$
+
+        The factor $(n_{\text{obs}} - 1)/(n - 1) = 39/49$ shrinks the
+        variance even under MCAR. A standard error computed from the
+        completed data is too small twice over: the variance is shrunk, and
+        $n = 50$ is used where only $40$ values carry information.
+    - title: "E- and M-steps for a normal mixture with unequal variances"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [mixture, em-algorithm]
+      problem: |
+        Let $x_1, \dots, x_n$ be i.i.d. from
+        $\sum_{j=1}^K \lambda_j N(\mu_j, \sigma_j^2)$. Introduce latent
+        labels $Z_i \in \{1, \dots, K\}$. Write the complete-data
+        log-likelihood, and derive the E-step and the closed-form M-step for
+        $(\lambda_j, \mu_j, \sigma_j^2)$.
+      hint: "Write the complete-data log-likelihood with indicators $\\mathbb{1}\\{Z_i = j\\}$; it is linear in them."
+      answer: |
+        The E-step computes $w_{ij} = \lambda_j\phi_j(x_i)/\sum_l \lambda_l\phi_l(x_i)$.
+        The M-step sets $\lambda_j = n_j/n$ with $n_j = \sum_i w_{ij}$,
+        $\mu_j = \sum_i w_{ij}x_i/n_j$, and
+        $\sigma_j^2 = \sum_i w_{ij}(x_i - \mu_j)^2/n_j$.
+      solution: |
+        **Complete data.** With $z_{ij} = \mathbb{1}\{Z_i = j\}$,
+
+        $$\ell_c = \sum_i \sum_j z_{ij}\Big[\log\lambda_j - \tfrac12\log(2\pi\sigma_j^2) - \frac{(x_i - \mu_j)^2}{2\sigma_j^2}\Big]$$
+
+        **E-step.** $\ell_c$ is linear in $z_{ij}$, so $Q$ replaces each by
+        $w_{ij} = P(Z_i = j \mid x_i; \theta^{(t)})$, which Bayes' rule gives
+        as $\lambda_j\phi_j(x_i)/\sum_l \lambda_l\phi_l(x_i)$ at the current
+        parameters.
+
+        **M-step for weights.** Maximise $\sum_j n_j\log\lambda_j$ subject to
+        $\sum_j\lambda_j = 1$. A Lagrange multiplier gives
+        $\lambda_j = n_j/n$.
+
+        **M-step for means and variances.** For each $j$, $Q$ is a weighted
+        normal log-likelihood with weights $w_{ij}$. Setting derivatives to
+        zero gives the weighted mean and the weighted variance about it,
+        each with denominator $n_j$.
+
+        Each component is refitted as if it owned a fractional share of
+        every point. This is the soft version of $k$-means, which it becomes
+        when the variances are equal and shrink to zero.
+    - title: "The normal mixture likelihood is unbounded"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [mixture, unbounded-likelihood, em-algorithm]
+      problem: |
+        Let $x_1, \dots, x_n$ be distinct and $n \ge 2$. For the model
+        $\lambda N(\mu_1, \sigma_1^2) + (1 - \lambda)N(\mu_2, \sigma_2^2)$
+        with $0 < \lambda < 1$, prove that $\sup L = \infty$. Explain what this
+        means for EM and give one standard remedy.
+      hint: "Put one component's mean on a data point and shrink its variance."
+      answer: |
+        Fix $\mu_1 = x_1$, $\lambda = \tfrac12$, and any $\mu_2, \sigma_2$.
+        The first factor of $L$ grows like $1/\sigma_1$ while every other
+        factor stays above a positive constant, so $L \to \infty$ as
+        $\sigma_1 \to 0$. EM can converge to such a degenerate point;
+        constraining $\sigma_j \ge \epsilon$ or using a prior fixes this.
+      solution: |
+        **Construction.** Set $\lambda = \tfrac12$, $\mu_1 = x_1$,
+        $\mu_2 = \bar x$, and $\sigma_2 = 1$. The likelihood is
+
+        $$L = \prod_{i=1}^n \Big[\tfrac12\phi_{\sigma_1}(x_i - x_1) + \tfrac12\phi_1(x_i - \bar x)\Big]$$
+
+        **The first factor.** At $i = 1$, $\phi_{\sigma_1}(0) = 1/(\sqrt{2\pi}\sigma_1)$,
+        so the factor is at least $1/(2\sqrt{2\pi}\sigma_1)$.
+
+        **The others.** For $i \ge 2$, each factor is at least
+        $\tfrac12\phi_1(x_i - \bar x) > 0$, a constant $c_i$ not involving
+        $\sigma_1$.
+
+        **Conclusion.** $L \ge \prod_{i \ge 2} c_i / (2\sqrt{2\pi}\sigma_1) \to \infty$
+        as $\sigma_1 \to 0$. So no global MLE exists.
+
+        **For EM.** The ascent property is not violated: EM started near a
+        data point with a small variance can climb towards this singularity.
+        The sensible estimate is a local maximum in the interior. Remedies are
+        a lower bound on $\sigma_j$, a common variance, or a prior on
+        $\sigma_j^2$ that turns the problem into a penalised one.
+    - title: "Degrees of freedom for ten imputations"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [multiple-imputation, rubins-rules]
+      problem: |
+        Ten imputations give estimates of a proportion
+        $0.52, 0.47, 0.55, 0.49, 0.50, 0.51, 0.46, 0.54, 0.48, 0.53$, each
+        with within-imputation variance $U_j = 0.0016$. Compute $T$ and the
+        Rubin degrees of freedom $\nu = (m-1)(1 + 1/r)^2$. Give $\nu$ to one
+        decimal place.
+      numeric:
+        value: 60.2
+        tolerance: 0.3
+      hint: "Compute $B$ from the spread of the ten estimates, with divisor $m - 1$."
+      answer: |
+        $\bar Q = 0.505$, $B = 0.000917$, $T = 0.002608$, $r = 0.630$, and
+        $\nu = 60.2$.
+      solution: |
+        **Between.** The estimates sum to $5.05$, so $\bar Q = 0.505$. The
+        squared deviations sum to $0.00825$, so $B = 0.00825/9 = 0.0009167$.
+
+        **Total.** $W = 0.0016$ and $(1 + 1/10)B = 0.0010083$, so
+        $T = 0.0026083$.
+
+        **Ratio.** $r = 0.0010083/0.0016 = 0.6302$.
+
+        **Degrees of freedom.** $\nu = 9(1 + 1/0.6302)^2 = 9(2.5868)^2 = 60.2$.
+
+        With $\nu$ this large, the $t$ quantile is close to $2.00$, and the
+        $95\%$ interval is $0.505 \pm 2.00 \times 0.0511$. The fraction
+        $(1 + 1/m)B/T = 0.39$ says almost two fifths of the information is
+        missing.
+    - title: "EM for exponential lifetimes with censoring"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [em-algorithm, censoring, exponential]
+      problem: |
+        Twenty components have exponential lifetimes with mean $\theta$. By
+        the end of the test, $d = 12$ have failed. The $8$ survivors have
+        known censoring times. The total time on test, failures plus
+        censoring times, is $480$ hours. Derive the EM update for $\theta$,
+        find its fixed point, and give the linear rate of convergence to one
+        decimal place.
+      numeric:
+        value: 0.4
+        tolerance: 0.01
+      hint: "Memorylessness gives $\\mathbb{E}[T \\mid T > c] = c + \\theta$."
+      answer: |
+        $\theta^{(t+1)} = (480 + 8\theta^{(t)})/20$, with fixed point
+        $\hat\theta = 480/12 = 40$ hours and rate $8/20 = 0.4$.
+      solution: |
+        **Complete data.** If all lifetimes were seen,
+        $\hat\theta = \sum t_i / 20$.
+
+        **E-step.** By memorylessness, a survivor censored at $c_i$ has
+        expected lifetime $c_i + \theta^{(t)}$. The expected total is the
+        total time on test plus $8\theta^{(t)}$.
+
+        **M-step.**
+        $\theta^{(t+1)} = (480 + 8\theta^{(t)})/20 = 24 + 0.4\,\theta^{(t)}$.
+
+        **Fixed point.** $\theta = 24 + 0.4\theta$ gives $\theta = 40$, which
+        is the familiar total time on test divided by the number of
+        failures.
+
+        **Rate.** The map is linear with slope $0.4 = 8/20$, the fraction of
+        units censored. Here it equals the fraction of missing information.
+    - title: "What the ascent property guarantees"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [em-algorithm, convergence]
+      problem: |
+        For a bounded observed-data likelihood, which statement about the
+        EM sequence $\theta^{(t)}$ always holds?
+      choices:
+        - '$\ell(\theta^{(t)})$ is non-decreasing and so converges.'
+        - '$\theta^{(t)}$ converges to the global maximiser.'
+        - '$\theta^{(t)}$ converges quadratically near a maximum.'
+        - '$\theta^{(t)}$ converges to a local maximum.'
+      correct: [A]
+      hint: "Separate what is known about the likelihood values from what is known about the parameters."
+      answer: "A. Monotone and bounded values converge; nothing more is guaranteed in general."
+      solution: |
+        The ascent property gives $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$,
+        and a non-decreasing sequence bounded above converges, so A holds.
+        B fails because EM can stop at a local maximum. D fails because,
+        under Wu's (1983) continuity conditions, limit points are stationary
+        points, which can be saddle points, and without such conditions the
+        parameter sequence need not converge at all. C fails because EM
+        converges linearly, with rate equal to the largest fraction of
+        missing information.
+    - title: "EM for exponential families matches expected sufficient statistics"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [exponential-family, em-algorithm]
+      problem: |
+        Suppose the complete data have density
+        $f(y; \theta) = h(y)\exp\{\theta^\top T(y) - A(\theta)\}$ with natural
+        parameter $\theta$ in an open set. Show that the EM iteration is
+        $\theta^{(t+1)}$ solving
+        $\nabla A(\theta) = \mathbb{E}_{\theta^{(t)}}[T(Y) \mid y_{\text{obs}}]$,
+        and that any fixed point solves the observed-data likelihood
+        equation.
+      hint: "Write $Q$ explicitly; the only term involving the missing data is linear in $T$."
+      answer: |
+        $Q(\theta \mid \theta^{(t)}) = \theta^\top t^{(t)} - A(\theta) + \text{const}$
+        with $t^{(t)} = \mathbb{E}_{\theta^{(t)}}[T \mid y_{\text{obs}}]$, a
+        concave function maximised where $\nabla A(\theta) = t^{(t)}$. At a
+        fixed point, $\mathbb{E}_{\hat\theta}[T \mid y_{\text{obs}}] = \mathbb{E}_{\hat\theta}[T]$,
+        which is the observed-data score equation.
+      solution: |
+        **E-step.** $\log f = \log h(y) + \theta^\top T(y) - A(\theta)$. The
+        $\log h$ term does not involve $\theta$, so
+
+        $$Q(\theta \mid \theta^{(t)}) = \theta^\top t^{(t)} - A(\theta) + \text{const}, \qquad t^{(t)} = \mathbb{E}_{\theta^{(t)}}[T(Y) \mid y_{\text{obs}}]$$
+
+        **M-step.** $A$ is convex, so $Q$ is concave in $\theta$, and its
+        maximiser solves $\nabla A(\theta) = t^{(t)}$. Since
+        $\nabla A(\theta) = \mathbb{E}_\theta[T(Y)]$, this is the complete-data
+        likelihood equation with the expected statistic in place of the
+        unseen one.
+
+        **Fixed points.** The observed-data score is
+        $\nabla\ell(\theta) = \mathbb{E}_\theta[\nabla\log f \mid y_{\text{obs}}] = \mathbb{E}_\theta[T \mid y_{\text{obs}}] - \nabla A(\theta)$,
+        using Fisher's identity. A fixed point $\hat\theta$ satisfies
+        $\nabla A(\hat\theta) = \mathbb{E}_{\hat\theta}[T \mid y_{\text{obs}}]$,
+        so $\nabla\ell(\hat\theta) = 0$. The linkage, censored normal, and
+        mixture examples are all instances.
+    - title: "Deriving Louis' formula"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [louis-formula, observed-information, fisher-identity]
+      problem: |
+        Let $S_c(\theta) = \nabla\log f(y; \theta)$ and
+        $B_c(\theta) = -\nabla^2\log f(y; \theta)$ be the complete-data score
+        and negative Hessian, with $y = (y_{\text{obs}}, y_{\text{mis}})$.
+        Assuming differentiation under the integral sign is allowed, prove
+        that
+
+        $$-\nabla^2\ell(\theta) = \mathbb{E}_\theta[B_c \mid y_{\text{obs}}] - \mathbb{E}_\theta[S_c S_c^\top \mid y_{\text{obs}}] + \nabla\ell(\theta)\nabla\ell(\theta)^\top$$
+
+        and deduce the form at the MLE.
+      hint: "Start from Fisher's identity $\\nabla\\ell = \\mathbb{E}_\\theta[S_c \\mid y_{\\text{obs}}]$ and differentiate it."
+      answer: |
+        Fisher's identity gives $\nabla\ell = \int S_c\, k_\theta\, dy_{\text{mis}}$.
+        Differentiating, and using $\nabla k_\theta = k_\theta(S_c - \nabla\ell)$,
+        gives the formula. At $\hat\theta$, $\nabla\ell = 0$, so
+        $I_{\text{obs}} = \mathbb{E}[B_c \mid y_{\text{obs}}] - \operatorname{Var}(S_c \mid y_{\text{obs}})$.
+      solution: |
+        **Fisher's identity.** $L(\theta) = \int f(y; \theta)\, dy_{\text{mis}}$,
+        so $\nabla\ell = \int \nabla f\, dy_{\text{mis}}/L = \int S_c\, k_\theta\, dy_{\text{mis}}$,
+        where $k_\theta = f/L$ is the conditional density of $y_{\text{mis}}$.
+
+        **Score of $k$.** $\log k_\theta = \log f - \ell$, so
+        $\nabla k_\theta = k_\theta(S_c - \nabla\ell)$.
+
+        **Differentiate again.**
+
+        $$\nabla^2\ell = \int (\nabla S_c)\, k_\theta + \int S_c (S_c - \nabla\ell)^\top k_\theta = -\mathbb{E}[B_c \mid y_{\text{obs}}] + \mathbb{E}[S_c S_c^\top \mid y_{\text{obs}}] - \nabla\ell\,\nabla\ell^\top$$
+
+        where the last term uses $\mathbb{E}[S_c \mid y_{\text{obs}}] = \nabla\ell$.
+        Negating gives the stated formula.
+
+        **At the MLE.** $\nabla\ell(\hat\theta) = 0$, and
+        $\mathbb{E}[S_c \mid y_{\text{obs}}] = 0$ there, so the second moment
+        is a variance:
+        $I_{\text{obs}}(\hat\theta) = \mathbb{E}[B_c \mid y_{\text{obs}}] - \operatorname{Var}(S_c \mid y_{\text{obs}})$.
+        This is the missing information principle,
+        $I_{\text{obs}} = I_{\text{com}} - I_{\text{mis}}$, written in
+        quantities an EM implementation already computes.
+    - title: "A normalised inverse probability weighted mean"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [ipw, hajek-estimator]
+      problem: |
+        Ten people are sampled, and five respond. Their outcomes and
+        estimated response propensities are as follows.
+
+        | $y_i$ | 12 | 15 | 9 | 20 | 14 |
+        |---|---|---|---|---|---|
+        | $\hat\pi_i$ | 0.8 | 0.5 | 0.9 | 0.25 | 0.5 |
+
+        Compute the Hájek estimate
+        $\sum_i R_i y_i/\hat\pi_i \big/ \sum_i R_i/\hat\pi_i$ to two decimal
+        places, and compare it with the Horvitz-Thompson form that divides
+        by $n = 10$.
+      numeric:
+        value: 15.73
+        tolerance: 0.02
+      hint: "Compute the five weights $1/\\hat\\pi_i$ first."
+      answer: |
+        The weights sum to $10.361$ and the weighted total is $163$, so the
+        Hájek estimate is $15.73$; Horvitz-Thompson gives $16.30$, and the
+        complete-case mean is $14.00$.
+      solution: |
+        **Weights.** $1/\hat\pi = 1.25, 2, 1.111, 4, 2$, summing to $10.361$.
+
+        **Weighted total.** $12(1.25) + 15(2) + 9(1.111) + 20(4) + 14(2) = 15 + 30 + 10 + 80 + 28 = 163$.
+
+        **Estimates.** Hájek: $163/10.361 = 15.73$. Horvitz-Thompson:
+        $163/10 = 16.30$. Complete case: $70/5 = 14.00$.
+
+        The weights sum to $10.36$ rather than to the $10$ people sampled,
+        and the Hájek form corrects for that chance excess. The person with
+        $\hat\pi = 0.25$ stands for four people and drives the estimate up,
+        which shows how a single small propensity can dominate.
+    - title: "Properties of inverse probability weighting"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [ipw, positivity, mnar]
+      problem: |
+        Let $\hat\mu_{\text{IPW}} = n^{-1}\sum_i R_i Y_i/\pi(X_i)$. Which
+        statements are true?
+      choices:
+        - 'If $\pi$ is the true response propensity and the data are MAR given $X$, the estimator is unbiased.'
+        - 'If some $X$ values have $\pi(X) = 0$, the estimator remains consistent but has a larger variance.'
+        - 'Its variance grows as the propensities of some units approach zero.'
+        - 'It remains consistent under MNAR if $\pi(X)$ is correctly modelled as a function of $X$.'
+      correct: [A, C]
+      hint: "Write the expectation of $RY/\\pi(X)$ by conditioning on $X$ and $Y$."
+      answer: "A and C."
+      solution: |
+        **A is true.** $\mathbb{E}[RY/\pi(X)] = \mathbb{E}[Y\,\mathbb{E}[R \mid X, Y]/\pi(X)] = \mathbb{E}[Y]$
+        when $\mathbb{E}[R \mid X, Y] = \pi(X)$.
+
+        **B is false.** Where $\pi(X) = 0$, those units are never observed,
+        the weight is undefined, and the mean of $Y$ in that region is not
+        identified. This is a failure of positivity, not a variance problem.
+
+        **C is true.** The second moment involves
+        $\mathbb{E}[Y^2/\pi(X)]$, which grows without bound as $\pi$ falls
+        towards zero on a set of positive probability.
+
+        **D is false.** Under MNAR, $\mathbb{E}[R \mid X, Y]$ depends on $Y$,
+        so it differs from any function of $X$ alone and the identity in A
+        breaks.
+    - title: "A tipping point under a pattern-mixture model"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [mnar, pattern-mixture, sensitivity-analysis]
+      problem: |
+        In a study, $70\%$ of participants report an outcome, with mean $50$.
+        There are no useful covariates. A pattern-mixture model assumes the
+        non-reporters have mean $50 + \delta$. The study's claim is that
+        the population mean exceeds $48$.
+
+        (a) Write the population mean as a function of $\delta$.
+
+        (b) Find the tipping point $\delta^*$ at which the claim fails,
+        ignoring sampling error.
+
+        (c) Explain why the data cannot choose $\delta$, and what a report
+        should contain.
+      hint: "The population mean is a mixture over response patterns."
+      answer: |
+        $\mu(\delta) = 0.7(50) + 0.3(50 + \delta) = 50 + 0.3\delta$. The
+        claim fails when $\delta \le -6.67$. The report should give
+        $\mu(\delta)$ across a range of $\delta$ and ask whether a shift of
+        $6.7$ is plausible.
+      solution: |
+        **(a)** By the law of total expectation over $R$,
+        $\mu = P(R = 1)\,\mathbb{E}[Y \mid R = 1] + P(R = 0)\,\mathbb{E}[Y \mid R = 0] = 0.7(50) + 0.3(50 + \delta) = 50 + 0.3\delta$.
+
+        **(b)** $50 + 0.3\delta^* = 48$ gives $\delta^* = -2/0.3 = -6.67$. If
+        non-reporters average more than $6.67$ below reporters, the claim
+        fails.
+
+        **(c)** The observed data contain no values from non-reporters, so
+        their likelihood is flat in $\delta$. MAR corresponds to
+        $\delta = 0$ and is one choice among many. A sensitivity analysis
+        reports $\mu(\delta)$ for a range, marks the tipping point, and lets
+        someone with subject knowledge judge whether non-reporters plausibly
+        differ by that much. In practice the same calculation is repeated
+        for the confidence limit rather than the point estimate.
+    - title: "Improper imputation understates the variance"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [multiple-imputation, proper-imputation, rubins-rules]
+      problem: |
+        Let $Y_1, \dots, Y_n$ be i.i.d. $N(\mu, \sigma^2)$ with $\sigma^2$
+        known; $n_o$ values are observed MCAR and $n_m = n - n_o$ are
+        missing. The analysis estimates $\mu$ by the completed-data mean,
+        with variance $\sigma^2/n$.
+
+        (a) Improper imputation draws each missing value from
+        $N(\bar y_{\text{obs}}, \sigma^2)$. Show that as $m \to \infty$,
+        Rubin's $T$ tends to $\sigma^2(n + n_m)/n^2$, which is less than the
+        correct $\sigma^2/n_o$.
+
+        (b) Proper imputation first draws $\mu^* \sim N(\bar y_{\text{obs}}, \sigma^2/n_o)$.
+        Show that $T$ then tends to $\sigma^2/n_o$.
+      hint: "Write the completed-data mean as $\\bar y_{\\text{obs}}$ plus the imputation noise, and compute its variance across imputations."
+      answer: |
+        Improperly, $B \to n_m\sigma^2/n^2$, so $T \to \sigma^2(n + n_m)/n^2 < \sigma^2/n_o$.
+        Properly, $B \to (n_m/n)^2\sigma^2/n_o + n_m\sigma^2/n^2$, and
+        $T \to \sigma^2/n_o$ exactly.
+      solution: |
+        **Completed mean.** Write the imputed values as $\mu^* + e_j$ with
+        $e_j$ i.i.d. $N(0, \sigma^2)$. The completed mean is
+
+        $$\hat Q = \bar y_{\text{obs}} + \frac{n_m}{n}(\mu^* - \bar y_{\text{obs}}) + \frac1n\sum_{j=1}^{n_m} e_j$$
+
+        **(a) Improper, $\mu^* = \bar y_{\text{obs}}$.** Across imputations,
+        $B \to \operatorname{Var}(\hat Q \mid y_{\text{obs}}) = n_m\sigma^2/n^2$,
+        and $W = \sigma^2/n$. So $T \to \sigma^2(n + n_m)/n^2$. Compare with
+        $\sigma^2/n_o$: $n_o(n + n_m) = n_o n + n_o n_m < n_o n + n n_m = n^2$,
+        so $T$ is too small whenever $n_m > 0$.
+
+        **(b) Proper.** The extra term adds
+        $(n_m/n)^2\sigma^2/n_o$ to $B$. Multiplying $T$ by $n^2 n_o/\sigma^2$
+        gives $n n_o + n_m^2 + n_m n_o = n n_o + n_m n = n^2$, so
+        $T \to \sigma^2/n_o$, the correct variance of $\bar y_{\text{obs}}$.
+
+        Improper imputation ignores uncertainty about $\mu$ itself. Rubin's
+        rules are calibrated only when that uncertainty is propagated.
+    - title: "Factored likelihood for a bivariate normal with MAR outcome"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [mar, bivariate-normal, factored-likelihood]
+      problem: |
+        For ten units, $X$ is observed: $2, 4, 5, 6, 8, 9, 11, 12, 14, 15$.
+        $Y$ is observed only for the first five: $5, 8, 9, 11, 14$. Assume
+        $(X, Y)$ is bivariate normal and $Y$ is MAR given $X$. The MLE of
+        $\mu_Y$ is $\bar y_{\text{cc}} + \hat\beta(\bar x - \bar x_{\text{cc}})$,
+        where $\hat\beta$ is the least-squares slope from complete cases and
+        $\bar x$ uses all ten units. Compute it to one decimal place.
+      numeric:
+        value: 14.8
+        tolerance: 0.05
+      hint: "Factor the likelihood as $f(x)\\,f(y \\mid x)$ and estimate each factor from the units that inform it."
+      answer: |
+        $\bar y_{\text{cc}} = 9.4$, $\bar x_{\text{cc}} = 5$, $\bar x = 8.6$,
+        $\hat\beta = 1.5$, so $\hat\mu_Y = 9.4 + 1.5(3.6) = 14.8$.
+      solution: |
+        **Factorisation.** $f(x, y) = f(x)\,f(y \mid x)$, and under MAR the
+        observed-data likelihood is
+        $\prod_{i=1}^{10} f(x_i) \prod_{i=1}^{5} f(y_i \mid x_i)$. The
+        marginal of $X$ uses all ten units, and the regression of $Y$ on $X$
+        uses the five complete cases.
+
+        **Pieces.** $\bar x = 86/10 = 8.6$. For complete cases,
+        $\bar x_{\text{cc}} = 5$ and $\bar y_{\text{cc}} = 9.4$. With
+        deviations $x - 5 = (-3, -1, 0, 1, 3)$ and
+        $y - 9.4 = (-4.4, -1.4, -0.4, 1.6, 4.6)$, $S_{xy} = 30$ and
+        $S_{xx} = 20$, so $\hat\beta = 1.5$.
+
+        **Estimate.** $\hat\mu_Y = \hat\alpha + \hat\beta\bar x = 9.4 + 1.5(8.6 - 5) = 14.8$.
+
+        The complete-case mean $9.4$ is badly biased, because the missing
+        $Y$ belong to units with large $X$. EM converges to the same value,
+        which is available in closed form because the pattern is monotone.
+    - title: "Covariance from the SEM algorithm"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [sem-algorithm, observed-information]
+      problem: |
+        For a scalar parameter, the expected complete-data information at
+        the MLE is $I_{\text{com}} = 50$, and the SEM algorithm estimates the
+        derivative of the EM map as $DM = 0.2$. What variance does SEM
+        report for $\hat\theta$?
+      choices:
+        - '$0.020$'
+        - '$0.016$'
+        - '$0.004$'
+        - '$0.025$'
+      correct: [D]
+      hint: "The observed information is $I_{\\text{com}}(1 - DM)$."
+      answer: "D. $V = (1 - DM)^{-1}I_{\\text{com}}^{-1} = 1/(50 \\times 0.8) = 0.025$."
+      solution: |
+        $DM = I_{\text{mis}}/I_{\text{com}}$, so
+        $I_{\text{obs}} = I_{\text{com}} - I_{\text{mis}} = I_{\text{com}}(1 - DM) = 50 \times 0.8 = 40$,
+        and $V = 1/40 = 0.025$. Choice A is $1/I_{\text{com}}$, which treats
+        the missing data as observed and understates the variance by $20\%$.
+        Choice B multiplies by $(1 - DM)$ instead of dividing. Choice C is
+        $DM/I_{\text{com}}$, which is neither the total variance nor the
+        increment $DM/[I_{\text{com}}(1 - DM)] = 0.005$ that the missing
+        data add to the complete-data variance.
+    - title: "Why a selection model is identified only by its distributional form"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [mnar, selection-model, identification]
+      problem: |
+        Consider the selection model $Y \sim N(\mu, \sigma^2)$ and
+        $P(R = 1 \mid Y = y) = \Phi(\gamma_0 + \gamma_1 y)$, with no
+        covariates. Explain why the observed data can, in principle,
+        estimate $\gamma_1$, and why this estimate should not be trusted.
+        Describe what happens if the normal assumption for $Y$ is dropped.
+      hint: "Ask what the observed values' distribution looks like under the model, and what else could produce the same shape."
+      answer: |
+        The responders' density is proportional to
+        $\phi((y - \mu)/\sigma)\,\Phi(\gamma_0 + \gamma_1 y)$, which is skewed
+        when $\gamma_1 \ne 0$. The model reads that skewness as selection.
+        A skewed $Y$ with MAR response gives the same observed density, so
+        $\gamma_1$ is identified only by the normality assumption; without
+        it, $\gamma_1$ is not identified at all.
+      solution: |
+        **Observed density.** Among responders,
+        $f(y \mid R = 1) \propto \phi((y - \mu)/\sigma)\,\Phi(\gamma_0 + \gamma_1 y)$.
+        With $\gamma_1 = 0$ this is normal; with $\gamma_1 \ne 0$ it is a
+        skew-normal shape. The observed response rate adds one more
+        equation.
+
+        **Why it is estimable.** If $Y$ is exactly normal, departures of the
+        responders' histogram from normality can only come from selection,
+        and the likelihood picks them up.
+
+        **Why it is fragile.** Take any density $g$ for $Y$ with MAR
+        response at rate $\rho$. Then the responders follow $g$. Choose
+        $g$ to equal the skewed density above, and both models fit the
+        observed data identically. Every MNAR model has such an MAR twin.
+        The estimate of $\gamma_1$ is the normality assumption restated.
+
+        **Without normality.** With $f$ left unrestricted, the
+        nonresponders' distribution is unconstrained, and $\gamma_1$ is not
+        identified. This is why selection models are best used as one
+        point in a sensitivity analysis, with exclusion restrictions or
+        external information where possible.
+    - title: "Monotonicity of the ECM algorithm"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [ecm, generalised-em, em-algorithm]
+      problem: |
+        Partition $\theta = (\alpha, \beta)$. The ECM algorithm replaces the
+        M-step by two conditional maximisations: first
+        $\alpha^{(t+1)} = \operatorname*{arg\,max}_\alpha Q((\alpha, \beta^{(t)}) \mid \theta^{(t)})$,
+        then
+        $\beta^{(t+1)} = \operatorname*{arg\,max}_\beta Q((\alpha^{(t+1)}, \beta) \mid \theta^{(t)})$.
+        Prove that $\ell(\theta^{(t+1)}) \ge \ell(\theta^{(t)})$.
+      hint: "Show that each conditional step cannot lower $Q$, then use the decomposition $\\ell = Q - H$."
+      answer: |
+        Each conditional maximisation can only raise $Q(\cdot \mid \theta^{(t)})$,
+        so $Q(\theta^{(t+1)} \mid \theta^{(t)}) \ge Q(\theta^{(t)} \mid \theta^{(t)})$.
+        The $H$ term cannot rise, by Jensen, so $\ell$ cannot fall.
+      solution: |
+        **First step.** $\alpha^{(t+1)}$ maximises over $\alpha$ with $\beta$
+        fixed at $\beta^{(t)}$, and $\alpha^{(t)}$ is a candidate, so
+        $Q((\alpha^{(t+1)}, \beta^{(t)}) \mid \theta^{(t)}) \ge Q(\theta^{(t)} \mid \theta^{(t)})$.
+
+        **Second step.** $\beta^{(t)}$ is a candidate for the second
+        maximisation, so
+        $Q(\theta^{(t+1)} \mid \theta^{(t)}) \ge Q((\alpha^{(t+1)}, \beta^{(t)}) \mid \theta^{(t)})$.
+
+        **Chain.** Together, $Q(\theta^{(t+1)} \mid \theta^{(t)}) \ge Q(\theta^{(t)} \mid \theta^{(t)})$,
+        so ECM is a generalised EM algorithm.
+
+        **Ascent.** From $\ell(\theta) = Q(\theta \mid \theta^{(t)}) - H(\theta \mid \theta^{(t)})$
+        and $H(\theta \mid \theta^{(t)}) \le H(\theta^{(t)} \mid \theta^{(t)})$,
+
+        $$\ell(\theta^{(t+1)}) - \ell(\theta^{(t)}) \ge Q(\theta^{(t+1)} \mid \theta^{(t)}) - Q(\theta^{(t)} \mid \theta^{(t)}) \ge 0$$
+
+        The argument never uses that the steps reach a joint maximum, which
+        is why ECM is useful when the joint M-step has no closed form, as in
+        a regression with a covariance parameter.

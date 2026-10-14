@@ -5,7 +5,7 @@ part: "Part 1 — Reading data"
 question: "What can you learn about a whole population from a handful of it?"
 summary: Populations, samples, and why a well-drawn handful tells you about a whole you will never see.
 builds_on: ""
-leads_to: "A sample is only useful once you can compress it into a few numbers, so the next chapter asks which numbers are worth keeping."
+leads_to: "A sample is only useful once it has been drawn well and compressed into a few numbers, so what follows asks how to collect it and which numbers are worth keeping."
 minutes:
   school: 10
   undergrad: 14

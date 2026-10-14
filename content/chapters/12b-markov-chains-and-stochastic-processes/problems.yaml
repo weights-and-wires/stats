@@ -1,0 +1,1556 @@
+undergrad:
+  classwork:
+    - title: "Two-step and long-run probabilities for a machine that breaks"
+      type: short
+      difficulty: 1
+      style: jam
+      topics: [transition-matrix, chapman-kolmogorov, stationary-distribution]
+      problem: |
+        A machine is either working (W) or broken (B) at the start of each
+        day. A working machine is still working the next day with probability
+        0.9. A broken machine is repaired by the next day with probability
+        0.4.
+
+        1. Write the transition matrix with states ordered (W, B).
+        2. Find the probability that a machine working today is broken two
+           days from today.
+        3. Find the stationary distribution, and say what fraction of days
+           the machine is broken in the long run.
+      answer: |
+        $P = \begin{bmatrix} 0.9 & 0.1 \\ 0.4 & 0.6 \end{bmatrix}$. The
+        two-step probability is $0.15$. The stationary distribution is
+        $\pi = (0.8, 0.2)$, so the machine is broken on 20% of days.
+      solution: |
+        **Matrix.** Row W is $(0.9, 0.1)$ and row B is $(0.4, 0.6)$, since
+        each row must sum to 1:
+
+        $$P = \begin{bmatrix} 0.9 & 0.1 \\ 0.4 & 0.6 \end{bmatrix}$$
+
+        **Two steps.** By Chapman–Kolmogorov, condition on tomorrow's state:
+
+        $$p_{WB}^{(2)} = p_{WW}p_{WB} + p_{WB}p_{BB} = 0.9 \times 0.1 + 0.1 \times 0.6 = 0.15$$
+
+        **Stationary distribution.** Solve $\pi P = \pi$. The first
+        coordinate gives $0.9\pi_W + 0.4\pi_B = \pi_W$, so
+        $0.1\pi_W = 0.4\pi_B$ and $\pi_W = 4\pi_B$. With
+        $\pi_W + \pi_B = 1$, $\pi_B = 0.2$ and $\pi_W = 0.8$.
+
+        The chain is finite, irreducible, and aperiodic (both states have
+        self-loops), so the limit theorem applies: whatever its state
+        today, the machine is broken on about 20% of days in the long run.
+        A common slip is to take $0.1/(0.1 + 0.6)$ or another ratio of
+        entries from one row; the stationary distribution balances flow
+        between the two rows.
+    - title: "Ruin probability and expected duration in an unfavourable game"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [gamblers-ruin, first-step-analysis, hitting-times]
+      problem: |
+        A player starts with 4 chips and bets one chip at a time on a game
+        she wins with probability $p = 0.45$. She stops when she has 0 chips
+        or 8 chips.
+
+        1. Set up first-step analysis for $h_i$, the probability of reaching
+           8 from $i$ chips, and solve it.
+        2. Find the probability that she goes broke, to three decimal places.
+        3. Find the expected number of bets, to one decimal place.
+      answer: |
+        $h_4 = (1 - r^4)/(1 - r^8)$ with $r = 11/9$, which is about $0.309$,
+        so she goes broke with probability about $0.691$. The expected
+        number of bets is about $15.2$.
+      solution: |
+        **Equations.** Conditioning on the first bet,
+        $h_i = 0.45\,h_{i+1} + 0.55\,h_{i-1}$ for $0 < i < 8$, with
+        $h_0 = 0$ and $h_8 = 1$. Try $h_i = r^i$: this gives
+        $0.45r^2 - r + 0.55 = 0$, with roots $r = 1$ and
+        $r = 0.55/0.45 = 11/9$. So $h_i = A + B(11/9)^i$, and the boundary
+        conditions give
+
+        $$h_i = \frac{1 - (11/9)^i}{1 - (11/9)^8}$$
+
+        **Ruin probability.** $(11/9)^4 \approx 2.2316$ and
+        $(11/9)^8 \approx 4.9800$, so
+        $h_4 \approx 1.2316/3.9800 \approx 0.309$. She goes broke with
+        probability $1 - 0.309 = 0.691$.
+
+        **Duration.** The expected number of bets $k_i$ satisfies
+        $k_i = 1 + 0.45k_{i+1} + 0.55k_{i-1}$ with $k_0 = k_8 = 0$. Its
+        solution is $k_i = i/(q - p) - (N/(q - p))h_i$ with $q - p = 0.1$:
+
+        $$k_4 = \frac{4}{0.1} - \frac{8}{0.1} \times 0.309 = 40 - 24.76 \approx 15.2$$
+
+        A fair game from the middle would give $h_4 = 0.5$ and
+        $k_4 = 4 \times 4 = 16$. A five-point edge against her moves the
+        ruin probability from 0.5 to almost 0.7 while changing the length of
+        play very little.
+    - title: "Calls to a help desk as a Poisson process"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [poisson-process, conditional-uniformity, thinning]
+      problem: |
+        Calls reach a help desk as a Poisson process with rate 6 per hour.
+
+        1. Find the probability that no call arrives in a 20-minute period.
+        2. Given that exactly 4 calls arrived in the first hour, find the
+           probability that exactly one of them came in the first 15
+           minutes.
+        3. Each call is urgent with probability $1/3$, independently. Find
+           the probability that an hour passes with no urgent call.
+      answer: |
+        (1) $e^{-2} \approx 0.135$. (2) $4(1/4)(3/4)^3 = 27/64 \approx 0.422$.
+        (3) $e^{-2} \approx 0.135$.
+      solution: |
+        **No call in 20 minutes.** The count in 20 minutes, a third of an
+        hour, is Poisson with mean $6 \times 1/3 = 2$. So
+        $P(\text{no call}) = e^{-2} \approx 0.135$.
+
+        **Conditional count.** Given $N(1) = 4$, the four call times are
+        distributed as four independent uniform points on $[0, 1]$ hour.
+        Each lands in the first quarter-hour with probability $1/4$, so the
+        count there is binomial with $n = 4$ and $p = 1/4$:
+
+        $$P(N(1/4) = 1 \mid N(1) = 4) = 4 \cdot \tfrac14 \cdot \left(\tfrac34\right)^3 = \tfrac{27}{64} \approx 0.422$$
+
+        The rate 6 plays no part in this answer.
+
+        **Urgent calls.** By thinning, urgent calls form a Poisson process
+        with rate $6 \times 1/3 = 2$ per hour. The probability of none in an
+        hour is $e^{-2} \approx 0.135$. Parts 1 and 3 agree because both
+        counts are Poisson with mean 2.
+  homework:
+    - title: "Classifying the states of a five-state chain"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [communicating-classes, recurrence, periodicity]
+      problem: |
+        A chain on $\{1, 2, 3, 4, 5\}$ has the following transition matrix:
+
+        $$P = \begin{bmatrix} 0.5 & 0.5 & 0 & 0 & 0 \\ 0.3 & 0.7 & 0 & 0 & 0 \\ 0.2 & 0 & 0.4 & 0.4 & 0 \\ 0 & 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 & 0 \end{bmatrix}$$
+
+        1. Find the communicating classes and say which are closed.
+        2. Classify each state as recurrent or transient, and give its
+           period.
+        3. Starting from state 3, find the probability that the chain ends
+           up in the class containing state 1.
+      hint: "Draw the arrows for each positive entry and look for sets the chain cannot leave."
+      answer: |
+        Classes $\{1, 2\}$ (closed), $\{3\}$ (not closed), and $\{4, 5\}$
+        (closed). States 1 and 2 are recurrent with period 1, state 3 is
+        transient with period 1, and states 4 and 5 are recurrent with
+        period 2. From 3, the chain ends in $\{1, 2\}$ with probability
+        $1/3$.
+      solution: |
+        **Classes.** States 1 and 2 reach each other and nothing else, so
+        $\{1, 2\}$ is a closed class. States 4 and 5 swap with probability
+        1, so $\{4, 5\}$ is a closed class. State 3 can leave to 1 or 4 and
+        nothing returns to it, so $\{3\}$ is a class on its own and is not
+        closed.
+
+        **Recurrence and period.** In a finite chain, closed classes are
+        recurrent and the others transient. So 1, 2, 4, and 5 are recurrent
+        and 3 is transient. States 1, 2, and 3 have self-loops, so period 1.
+        States 4 and 5 return only at even times, so period 2.
+
+        **Absorption.** Let $h$ be the probability of ending in
+        $\{1, 2\}$ from 3. First-step analysis gives
+        $h = 0.2 \times 1 + 0.4h + 0.4 \times 0$, so $0.6h = 0.2$ and
+        $h = 1/3$. The chain ends in $\{4, 5\}$ with probability $2/3$,
+        twice as likely because the two exits from 3 have probabilities
+        0.2 and 0.4.
+    - title: "Stationary probability for a three-state chain"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [stationary-distribution]
+      problem: |
+        A chain on $\{1, 2, 3\}$ has the following transition matrix:
+
+        $$P = \begin{bmatrix} 0.6 & 0.4 & 0 \\ 0.2 & 0.5 & 0.3 \\ 0.1 & 0.2 & 0.7 \end{bmatrix}$$
+
+        Find the stationary probability $\pi_1$ to three decimal places.
+      numeric:
+        value: 0.2727
+        tolerance: 0.0005
+      hint: "Write out the column equations of $\\pi P = \\pi$ and use two of them with $\\pi_1 + \\pi_2 + \\pi_3 = 1$."
+      answer: "$\\pi = (3/11, 4/11, 4/11)$, so $\\pi_1 = 3/11 \\approx 0.273$."
+      solution: |
+        The equations $\pi P = \pi$, column by column, are
+
+        $$\pi_1 = 0.6\pi_1 + 0.2\pi_2 + 0.1\pi_3, \qquad \pi_3 = 0.3\pi_2 + 0.7\pi_3$$
+
+        The second gives $0.3\pi_3 = 0.3\pi_2$, so $\pi_3 = \pi_2$. The
+        first gives $0.4\pi_1 = 0.2\pi_2 + 0.1\pi_3 = 0.3\pi_2$, so
+        $\pi_1 = 0.75\pi_2$. Normalising,
+        $0.75\pi_2 + \pi_2 + \pi_2 = 1$, so $\pi_2 = 4/11$, and
+        $\pi = (3/11, 4/11, 4/11)$.
+
+        The chain is irreducible and aperiodic, so this is also the
+        long-run fraction of time in each state: about 27% in state 1.
+    - title: "Expected tosses until two heads in a row"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [hitting-times, first-step-analysis]
+      problem: |
+        A fair coin is tossed until two consecutive heads appear. Using a
+        Markov chain on the states "no progress" and "last toss was H",
+        find the expected number of tosses. Give an integer.
+      numeric:
+        value: 6
+        tolerance: 0
+      hint: "Let $k_0$ and $k_1$ be the expected remaining tosses from each state and condition on the next toss."
+      answer: "Six tosses on average."
+      solution: |
+        Let $k_0$ be the expected number of tosses from the state with no
+        progress and $k_1$ from the state where the last toss was H. One
+        toss moves the chain:
+
+        $$k_0 = 1 + \tfrac12 k_1 + \tfrac12 k_0, \qquad k_1 = 1 + \tfrac12 \cdot 0 + \tfrac12 k_0$$
+
+        The first gives $k_0 = 2 + k_1$. Substituting into the second,
+        $k_1 = 1 + 1 + k_1/2$, so $k_1 = 4$ and $k_0 = 6$.
+
+        The answer is larger than the 4 tosses a quick guess of
+        $1/(1/4)$ suggests, because a failure after one H throws away the
+        progress made.
+    - title: "A lazy random walk between two absorbing barriers"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [gamblers-ruin, absorption, hitting-times]
+      problem: |
+        A walk on $\{0, 1, 2, 3, 4\}$ is absorbed at 0 and 4. From an
+        interior state it moves up with probability 0.3, down with
+        probability 0.3, and stays put with probability 0.4. It starts at 1.
+
+        1. Find the probability that it is absorbed at 4.
+        2. Find the expected number of steps until absorption.
+      hint: "Write the first-step equations and compare them with the fair gambler's ruin."
+      answer: "It is absorbed at 4 with probability $1/4$, after 5 steps on average."
+      solution: |
+        **Absorption probability.** First-step analysis gives
+        $h_i = 0.3h_{i+1} + 0.3h_{i-1} + 0.4h_i$, so
+        $0.6h_i = 0.3h_{i+1} + 0.3h_{i-1}$, which is the fair-game equation
+        $h_i = \tfrac12 h_{i+1} + \tfrac12 h_{i-1}$. With $h_0 = 0$ and
+        $h_4 = 1$, $h_i = i/4$, so $h_1 = 1/4$.
+
+        **Expected time.** Here
+        $k_i = 1 + 0.3k_{i+1} + 0.3k_{i-1} + 0.4k_i$, so
+        $k_i = 1/0.6 + \tfrac12 k_{i+1} + \tfrac12 k_{i-1}$. Each real
+        move takes on average $1/0.6$ steps, and the walk of real moves is
+        the fair gambler's ruin with expected $i(N - i) = 1 \times 3 = 3$
+        moves. So $k_1 = 3/0.6 = 5$. Solving the three linear equations for
+        $k_1, k_2, k_3$ directly gives $(5, 20/3, 5)$.
+
+        Laziness changes how long absorption takes but not where the walk
+        is absorbed.
+    - title: "Two bus routes at one stop"
+      type: short
+      difficulty: 2
+      style: jam
+      topics: [poisson-process, superposition, exponential]
+      problem: |
+        Route A buses arrive at a stop as a Poisson process with rate 3 per
+        hour, and route B buses independently at rate 2 per hour. A
+        passenger who can take either route arrives at the stop.
+
+        1. Find the probability that the next bus is a route A bus.
+        2. Find the expected wait for the next bus, in minutes.
+        3. Find the probability that at least 2 buses arrive in the next
+           30 minutes, to three decimal places.
+      hint: "Merge the two processes into one before answering."
+      answer: "(1) $0.6$. (2) 12 minutes. (3) $1 - 3.5e^{-2.5} \\approx 0.713$."
+      solution: |
+        **Merged process.** By superposition, all buses arrive as a Poisson
+        process with rate $3 + 2 = 5$ per hour.
+
+        **Which route.** Each arrival is a route A bus with probability
+        $3/5 = 0.6$, independently of the arrival times.
+
+        **Expected wait.** By memorylessness, the wait from the passenger's
+        arrival is exponential with rate 5 per hour, so the mean is
+        $1/5$ hour, or 12 minutes.
+
+        **At least 2 in 30 minutes.** The count is Poisson with mean
+        $5 \times 0.5 = 2.5$:
+
+        $$P(N \ge 2) = 1 - e^{-2.5}(1 + 2.5) = 1 - 3.5 \times 0.0821 \approx 0.713$$
+
+        Accepting either route raises the rate from 3 to 5 per hour, which
+        shortens the mean wait from 20 minutes to 12.
+  practice:
+    - title: "Recognising a valid transition matrix"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [transition-matrix]
+      problem: |
+        Which of the following matrices is a valid transition matrix of a
+        Markov chain?
+      choices:
+        - "$\\begin{bmatrix} 0.5 & 0.5 \\\\ 0.5 & 0.6 \\end{bmatrix}$"
+        - "$\\begin{bmatrix} 0.2 & 0.8 \\\\ 1 & 0 \\end{bmatrix}$"
+        - "$\\begin{bmatrix} 1.2 & -0.2 \\\\ 0.3 & 0.7 \\end{bmatrix}$"
+        - "$\\begin{bmatrix} 0.4 & 0.4 \\\\ 0.6 & 0.6 \\end{bmatrix}$"
+      correct: [B]
+      hint: "Check that every entry is nonnegative and every row sums to 1."
+      answer: "B."
+      solution: |
+        A transition matrix needs nonnegative entries and rows summing to
+        1. Matrix A has a second row summing to 1.1. Matrix C has a
+        negative entry. Matrix D has columns summing to 1 but rows summing
+        to 0.8 and 1.2. Matrix B has nonnegative entries and rows summing
+        to 1, so it is valid. Columns summing to 1 is the wrong check: that
+        is the condition for a doubly stochastic matrix, which also needs
+        rows summing to 1.
+    - title: "Two-step probability in the weather chain"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [chapman-kolmogorov, transition-matrix]
+      problem: |
+        The weather chain on (sunny, cloudy, rainy) has the following
+        transition matrix:
+
+        $$P = \begin{bmatrix} 0.7 & 0.2 & 0.1 \\ 0.3 & 0.5 & 0.2 \\ 0.2 & 0.3 & 0.5 \end{bmatrix}$$
+
+        Today is rainy. Find the probability that the day after tomorrow is
+        sunny, to two decimal places.
+      numeric:
+        value: 0.33
+        tolerance: 0.005
+      hint: "Multiply the rainy row of $P$ by the sunny column of $P$."
+      answer: "$p_{RS}^{(2)} = 0.33$."
+      solution: |
+        By Chapman–Kolmogorov, condition on tomorrow's weather:
+
+        $$p_{RS}^{(2)} = p_{RS}p_{SS} + p_{RC}p_{CS} + p_{RR}p_{RS} = 0.2(0.7) + 0.3(0.3) + 0.5(0.2) = 0.14 + 0.09 + 0.10 = 0.33$$
+
+        This is the (rainy, sunny) entry of $P^2$. The one-step chance is
+        0.2, and two steps already move it most of the way towards the
+        long-run value $19/41 \approx 0.46$.
+    - title: "Stationary probability of the first state"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [stationary-distribution]
+      problem: |
+        A chain on $\{1, 2, 3\}$ has the following transition matrix:
+
+        $$P = \begin{bmatrix} 0.5 & 0.3 & 0.2 \\ 0.2 & 0.6 & 0.2 \\ 0.1 & 0.3 & 0.6 \end{bmatrix}$$
+
+        Find $\pi_1$ to three decimal places.
+      numeric:
+        value: 0.2381
+        tolerance: 0.0005
+      hint: "The second column of $P$ is constant, which pins down $\\pi_2$ at once."
+      answer: "$\\pi = (5/21, 3/7, 1/3)$, so $\\pi_1 = 5/21 \\approx 0.238$."
+      solution: |
+        The second column of $\pi P = \pi$ reads
+        $\pi_2 = 0.3\pi_1 + 0.6\pi_2 + 0.3\pi_3 = 0.3(1 - \pi_2) + 0.6\pi_2$,
+        so $0.7\pi_2 = 0.3$ and $\pi_2 = 3/7$.
+
+        The first column reads $\pi_1 = 0.5\pi_1 + 0.2\pi_2 + 0.1\pi_3$, so
+        $0.5\pi_1 = 0.2\pi_2 + 0.1\pi_3$. Substituting $\pi_2 = 3/7$ and
+        $\pi_3 = 4/7 - \pi_1$ gives
+        $0.5\pi_1 = 6/70 + 4/70 - 0.1\pi_1$, so $0.6\pi_1 = 1/7$ and
+        $\pi_1 = 5/21 \approx 0.238$. Then $\pi_3 = 4/7 - 5/21 = 1/3$.
+
+        The three values sum to $5/21 + 9/21 + 7/21 = 1$, a quick check
+        worth making every time.
+    - title: "Which states of a four-state chain are recurrent"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [recurrence, periodicity, communicating-classes]
+      problem: |
+        A chain on $\{1, 2, 3, 4\}$ has the following transition matrix:
+
+        $$P = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0.5 & 0 & 0.5 & 0 \\ 0 & 0 & 0.5 & 0.5 \\ 0 & 0 & 0.5 & 0.5 \end{bmatrix}$$
+
+        Which of the following statements are true?
+      choices:
+        - "State 1 is recurrent."
+        - "State 2 is transient."
+        - "State 3 is recurrent."
+        - "State 1 has period 2."
+      correct: [B, C, D]
+      hint: "Find the closed classes first."
+      answer: "B, C, and D."
+      solution: |
+        States 1 and 2 communicate, but from 2 the chain moves to 3 with
+        probability 0.5 and never returns. So $\{1, 2\}$ is a class that is
+        not closed, and both its states are transient: A is false and B is
+        true. States 3 and 4 communicate and the chain cannot leave them,
+        so $\{3, 4\}$ is closed and recurrent: C is true.
+
+        From 1 the chain can only return along $1 \to 2 \to 1$, repeated,
+        so returns happen at times $2, 4, 6, \dots$ and the period is 2: D
+        is true. Period is defined for transient states too, as long as a
+        return is possible.
+    - title: "The period of a chain with two cycles"
+      type: mcq
+      difficulty: 2
+      style: jam
+      topics: [periodicity]
+      problem: |
+        A chain on $\{1, 2, 3, 4\}$ moves $1 \to 2$ and $2 \to 3$ with
+        probability 1. From 3 it moves to 1 or to 4 with probability $1/2$
+        each, and from 4 it moves to 1 with probability 1. What is the
+        period of state 1?
+      choices:
+        - "2"
+        - "3"
+        - "1"
+        - "4"
+      correct: [C]
+      hint: "List the lengths of the loops that start and end at state 1."
+      answer: "C. The period is 1."
+      solution: |
+        State 1 returns along $1 \to 2 \to 3 \to 1$ in 3 steps and along
+        $1 \to 2 \to 3 \to 4 \to 1$ in 4 steps. Every return time is a sum
+        of 3s and 4s, and the set contains both 3 and 4, so the gcd is
+        $\gcd(3, 4) = 1$. The chain is aperiodic even though no state has a
+        self-loop. A self-loop is sufficient for aperiodicity, not
+        necessary.
+    - title: "Expected length of a fair game"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [gamblers-ruin, hitting-times]
+      problem: |
+        A player starts with 3 chips and bets one chip at a time on a fair
+        coin, stopping at 0 or 10 chips. Find the expected number of bets.
+        Give an integer.
+      numeric:
+        value: 21
+        tolerance: 0
+      hint: "For a fair game the expected duration is $i(N - i)$."
+      answer: "21 bets."
+      solution: |
+        The expected duration satisfies
+        $k_i = 1 + \tfrac12 k_{i+1} + \tfrac12 k_{i-1}$ with
+        $k_0 = k_{10} = 0$. The function $k_i = i(N - i)$ solves it: its
+        second difference is $-2$, which matches
+        $k_{i+1} - 2k_i + k_{i-1} = -2$. With $i = 3$ and $N = 10$,
+        $k_3 = 3 \times 7 = 21$. The player reaches 10 with probability
+        $3/10$, so most of these games end in ruin.
+    - title: "Winning probability in a favourable game"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [gamblers-ruin, first-step-analysis]
+      problem: |
+        A player starts with 2 chips and wins each one-chip bet with
+        probability 0.6, stopping at 0 or 5 chips. Find the probability
+        that she reaches 5 chips, to three decimal places.
+      numeric:
+        value: 0.6398
+        tolerance: 0.0005
+      hint: "Use $h_i = (1 - r^i)/(1 - r^N)$ with $r = q/p$."
+      answer: "$h_2 = 135/211 \\approx 0.640$."
+      solution: |
+        Here $r = q/p = 0.4/0.6 = 2/3$. Then $r^2 = 4/9$ and
+        $r^5 = 32/243$, so
+
+        $$h_2 = \frac{1 - 4/9}{1 - 32/243} = \frac{5/9}{211/243} = \frac{135}{211} \approx 0.640$$
+
+        Even with the odds in her favour, starting with less than half the
+        target leaves a 36% chance of ruin.
+    - title: "Mean return times in the weather chain"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [stationary-distribution, return-times]
+      problem: |
+        The weather chain has stationary distribution
+        $\pi = (19/41, 13/41, 9/41)$ on (sunny, cloudy, rainy). Find the
+        mean number of days between rainy days, and the mean number between
+        cloudy days. Explain the formula you use.
+      hint: "For an irreducible finite chain, $\\pi_j = 1/m_j$."
+      answer: "$m_R = 41/9 \\approx 4.56$ days and $m_C = 41/13 \\approx 3.15$ days."
+      solution: |
+        The chain is irreducible and finite, so each state's stationary
+        probability equals one over its mean return time, $\pi_j = 1/m_j$.
+        Over $n$ days the chain visits $j$ about $n\pi_j$ times, so the
+        average gap between visits is $1/\pi_j$.
+
+        Rainy: $m_R = 41/9 \approx 4.56$ days. Cloudy:
+        $m_C = 41/13 \approx 3.15$ days. Sunny, for comparison:
+        $41/19 \approx 2.16$ days. The rarest state has the longest return
+        time.
+    - title: "Counts and arrival times in a Poisson process"
+      type: short
+      difficulty: 1
+      style: gate
+      topics: [poisson-process, exponential, gamma]
+      problem: |
+        Customers arrive at a counter as a Poisson process with rate 1.5
+        per minute.
+
+        1. Find the probability that exactly 3 customers arrive in the
+           first 2 minutes, to three decimal places.
+        2. Find the expected arrival time of the third customer.
+      hint: "The count in 2 minutes is Poisson with mean $1.5 \\times 2$."
+      answer: "(1) $e^{-3}3^3/3! \\approx 0.224$. (2) 2 minutes."
+      solution: |
+        **Count.** $N(2) \sim \text{Poisson}(3)$, so
+        $P(N(2) = 3) = e^{-3}3^3/3! = 4.5e^{-3} \approx 0.224$.
+
+        **Third arrival.** The third arrival time is the sum of three
+        independent exponential gaps, each with mean $1/1.5 = 2/3$ minute,
+        so its mean is $3 \times 2/3 = 2$ minutes. Equivalently it has a
+        gamma distribution with shape 3 and rate 1.5, whose mean is
+        $3/1.5$.
+    - title: "Conditional count given a later total"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [poisson-process, conditional-uniformity]
+      problem: |
+        In a Poisson process, 5 arrivals occur in $[0, 3]$. Find the
+        probability that exactly 2 of them occur in $[0, 1]$, to three
+        decimal places.
+      numeric:
+        value: 0.3292
+        tolerance: 0.0005
+      hint: "Given the total, each arrival falls in $[0, 1]$ with probability $1/3$, independently."
+      answer: "$\\binom{5}{2}(1/3)^2(2/3)^3 = 80/243 \\approx 0.329$."
+      solution: |
+        Given $N(3) = 5$, the arrival times are five independent uniform
+        points on $[0, 3]$, sorted. The count in $[0, 1]$ is binomial with
+        $n = 5$ and $p = 1/3$:
+
+        $$P(N(1) = 2 \mid N(3) = 5) = \binom{5}{2}\left(\tfrac13\right)^2\left(\tfrac23\right)^3 = 10 \cdot \tfrac19 \cdot \tfrac{8}{27} = \tfrac{80}{243} \approx 0.329$$
+
+        The rate is not given because it is not needed.
+    - title: "The distribution of spam in a thinned email stream"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [poisson-process, thinning]
+      problem: |
+        Emails arrive as a Poisson process with rate 12 per hour. Each is
+        spam with probability 0.25, independently of everything else. What
+        is the distribution of the number of spam emails in a 20-minute
+        period?
+      choices:
+        - "Poisson with mean 4"
+        - "Binomial with $n = 4$ and $p = 0.25$"
+        - "Poisson with mean 3"
+        - "Poisson with mean 1"
+      correct: [D]
+      hint: "Thin first, then restrict to 20 minutes."
+      answer: "D. Poisson with mean 1."
+      solution: |
+        By thinning, spam arrives as a Poisson process with rate
+        $12 \times 0.25 = 3$ per hour. In 20 minutes, a third of an hour,
+        the count is Poisson with mean $3 \times 1/3 = 1$. Choice B treats
+        the total count as fixed at its mean of 4, but the total is itself
+        random, and mixing a binomial over a Poisson total gives a Poisson.
+    - title: "Memorylessness and the waiting-time paradox"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [exponential, poisson-process, waiting-time-paradox]
+      problem: |
+        Buses arrive as a Poisson process with a mean gap of 15 minutes.
+
+        1. A passenger has already waited 10 minutes. What is the expected
+           further wait?
+        2. Over a long period, a passenger arrives at a random time. What
+           is the expected length of the gap between the bus before and the
+           bus after the arrival? Explain why it is not 15 minutes.
+      hint: "Use memorylessness forwards and backwards in time."
+      answer: "(1) 15 minutes. (2) About 30 minutes, because long gaps are more likely to contain a random arrival."
+      solution: |
+        **Further wait.** Gaps are exponential with rate $1/15$ per
+        minute. Memorylessness gives $P(T > 10 + t \mid T > 10) = P(T > t)$,
+        so the further wait is again exponential with mean 15 minutes. The
+        10 minutes already spent carry no information.
+
+        **Gap containing the arrival.** The wait forward to the next bus
+        has mean 15 minutes. By the same argument run backwards in time,
+        the time since the last bus also has mean 15 minutes, for a
+        passenger arriving long after the service started. The gap
+        containing the arrival therefore has mean about 30 minutes.
+
+        The average gap is 15 minutes, but a random arrival is more likely
+        to fall into a long gap than a short one, in proportion to the
+        gap's length. That length-biased sampling is the waiting-time
+        paradox.
+    - title: "Proving the Chapman–Kolmogorov equations"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [chapman-kolmogorov, markov-property]
+      problem: |
+        For a time-homogeneous Markov chain, prove that
+        $p_{ij}^{(m+n)} = \sum_k p_{ik}^{(m)}p_{kj}^{(n)}$, and deduce that
+        the $n$-step matrix is $P^n$.
+      hint: "Partition on the state at time $m$."
+      answer: "Condition on $X_m = k$ and apply the Markov property to the last $n$ steps."
+      solution: |
+        Start from $X_0 = i$. The events $\{X_m = k\}$, $k \in S$, partition
+        the sample space, so by the law of total probability
+
+        $$p_{ij}^{(m+n)} = \sum_k P(X_{m+n} = j \mid X_m = k, X_0 = i)\,P(X_m = k \mid X_0 = i)$$
+
+        By the Markov property, given $X_m = k$ the earlier value $X_0$ is
+        irrelevant, and by time homogeneity
+        $P(X_{m+n} = j \mid X_m = k) = p_{kj}^{(n)}$. The second factor is
+        $p_{ik}^{(m)}$, which proves the equation.
+
+        The right side is the $(i, j)$ entry of the product
+        $P^{(m)}P^{(n)}$. So $P^{(m+n)} = P^{(m)}P^{(n)}$, and induction
+        from $P^{(1)} = P$ gives $P^{(n)} = P^n$.
+    - title: "A finite chain has a recurrent state"
+      type: proof
+      difficulty: 3
+      style: cmi
+      topics: [recurrence, transience]
+      problem: |
+        Prove that a Markov chain on a finite state space has at least one
+        recurrent state.
+      hint: "A transient state has a finite expected number of visits."
+      answer: "If every state were transient, the total expected number of visits over infinite time would be finite, but it is infinite."
+      solution: |
+        Suppose every state is transient. For transient $j$, the number of
+        visits to $j$ from any start $i$ has finite mean,
+        $\sum_{n=0}^\infty p_{ij}^{(n)} < \infty$. Summing over the finitely
+        many $j$,
+
+        $$\sum_{j \in S}\sum_{n=0}^\infty p_{ij}^{(n)} < \infty$$
+
+        But swapping the order of summation, which is allowed for
+        nonnegative terms, gives
+        $\sum_{n=0}^\infty \sum_j p_{ij}^{(n)} = \sum_{n=0}^\infty 1 = \infty$,
+        since the chain is somewhere at every time. This is a contradiction,
+        so some state is recurrent.
+
+        Finiteness is essential. The walk that always steps from $k$ to
+        $k + 1$ on the integers has every state transient.
+    - title: "Expected tosses until the pattern HTH"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [hitting-times, first-step-analysis]
+      problem: |
+        A fair coin is tossed until the pattern HTH first appears. Set up a
+        Markov chain on the progress made towards the pattern, and find the
+        expected number of tosses.
+      hint: "After HT followed by T, all progress is lost, but after HT followed by H the pattern is complete."
+      answer: "10 tosses on average."
+      solution: |
+        Use states 0 (no progress), 1 (last toss H), and 2 (last two tosses
+        HT). From 0, H moves to 1 and T stays at 0. From 1, H stays at 1
+        and T moves to 2. From 2, H completes the pattern and T returns to
+        0. With $k_s$ the expected remaining tosses,
+
+        $$k_0 = 1 + \tfrac12 k_1 + \tfrac12 k_0, \quad k_1 = 1 + \tfrac12 k_1 + \tfrac12 k_2, \quad k_2 = 1 + \tfrac12 k_0$$
+
+        The first gives $k_0 = 2 + k_1$ and the second gives
+        $k_1 = 2 + k_2$. So $k_0 = 4 + k_2 = 4 + 1 + k_0/2$, which gives
+        $k_0 = 10$, $k_2 = 6$, and $k_1 = 8$.
+
+        HTH takes 10 tosses on average while HTT takes 8, even though both
+        patterns have probability $1/8$. HTH overlaps with itself, so a near
+        miss leaves less progress.
+    - title: "Statements about a doubly stochastic chain"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [stationary-distribution, detailed-balance]
+      problem: |
+        A chain on $\{1, 2, 3\}$ has the following transition matrix, whose
+        columns also sum to 1:
+
+        $$P = \begin{bmatrix} 0.2 & 0.8 & 0 \\ 0.3 & 0.2 & 0.5 \\ 0.5 & 0 & 0.5 \end{bmatrix}$$
+
+        Which of the following statements are true?
+      choices:
+        - "The uniform distribution $(1/3, 1/3, 1/3)$ is stationary."
+        - "The chain is irreducible."
+        - "$p_{ij}^{(n)} \\to 1/3$ for every $i$ and $j$."
+        - "The uniform distribution satisfies detailed balance for this chain."
+      correct: [A, B, C]
+      hint: "Check $\\pi P$ for uniform $\\pi$, and then check whether $P$ is symmetric."
+      answer: "A, B, and C."
+      solution: |
+        With $\pi$ uniform, $(\pi P)_j = \tfrac13\sum_i p_{ij} = \tfrac13$
+        because each column sums to 1, so A is true. The chain moves
+        $1 \to 2 \to 3 \to 1$, so every state reaches every other: B is
+        true. Every state has a self-loop, so the chain is aperiodic, and
+        the limit theorem gives C.
+
+        Detailed balance with uniform $\pi$ requires $p_{ij} = p_{ji}$,
+        but $p_{12} = 0.8$ while $p_{21} = 0.3$. So D is false. Detailed
+        balance is sufficient for stationarity, not necessary.
+    - title: "Random walk on a small graph"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [random-walk-on-graph, detailed-balance, return-times]
+      problem: |
+        A walker moves on the graph with vertices A, B, C, D and edges
+        A–B, A–C, B–C, and C–D. At each step it moves to a neighbour chosen
+        uniformly at random.
+
+        1. Find the stationary distribution.
+        2. Find the mean number of steps between visits to D.
+      hint: "For a random walk on a graph, $\\pi_v = d(v)/(2|E|)$."
+      answer: "$\\pi = (1/4, 1/4, 3/8, 1/8)$ on (A, B, C, D), and the mean return time to D is 8 steps."
+      solution: |
+        The degrees are $d(A) = 2$, $d(B) = 2$, $d(C) = 3$, and $d(D) = 1$,
+        summing to $8 = 2|E|$ for the 4 edges. Detailed balance holds for
+        $\pi_v = d(v)/8$: for an edge $u$–$v$,
+        $\pi_u p_{uv} = (d(u)/8)(1/d(u)) = 1/8 = \pi_v p_{vu}$. So
+        $\pi = (2/8, 2/8, 3/8, 1/8) = (1/4, 1/4, 3/8, 1/8)$.
+
+        The mean return time is $m_D = 1/\pi_D = 8$ steps. The walk has
+        period 1 because of the triangle A–B–C, so $P^n$ also converges to
+        $\pi$.
+    - title: "Expected rolls until two sixes in a row"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [hitting-times, first-step-analysis]
+      problem: |
+        A fair die is rolled until two consecutive sixes appear. Find the
+        expected number of rolls. Give an integer.
+      numeric:
+        value: 42
+        tolerance: 0
+      hint: "Use two states: last roll not a six, and last roll a six."
+      answer: "42 rolls."
+      solution: |
+        Let $k_0$ be the expected number of rolls with no six pending and
+        $k_1$ with the last roll a six:
+
+        $$k_0 = 1 + \tfrac16 k_1 + \tfrac56 k_0, \qquad k_1 = 1 + \tfrac56 k_0$$
+
+        The first gives $k_0 = 6 + k_1$. Substituting the second,
+        $k_0 = 7 + \tfrac56 k_0$, so $k_0 = 42$ and $k_1 = 36$.
+
+        The general answer for two consecutive successes with probability
+        $p$ is $(1 + p)/p^2$, which gives 6 for a coin and 42 for a die.
+    - title: "Merging two independent arrival streams"
+      type: short
+      difficulty: 1
+      style: jam
+      topics: [superposition, poisson-process]
+      problem: |
+        Online orders arrive as a Poisson process with rate 2 per minute,
+        and phone orders independently at rate 3 per minute.
+
+        1. What is the distribution of the total number of orders in one
+           minute?
+        2. What is the probability that the first order is an online order?
+      hint: "Independent Poisson processes add."
+      answer: "(1) Poisson with mean 5. (2) $2/5 = 0.4$."
+      solution: |
+        **Total.** By superposition, all orders form a Poisson process with
+        rate $2 + 3 = 5$ per minute, so the count in one minute is Poisson
+        with mean 5.
+
+        **First order.** The first online order arrives after an
+        exponential time $T_1$ with rate 2 and the first phone order after
+        $T_2$ with rate 3, independently. Then
+
+        $$P(T_1 < T_2) = \int_0^\infty 2e^{-2t}e^{-3t}\,dt = \frac{2}{5}$$
+
+        Each arrival in the merged stream is online with probability 0.4,
+        independently of the others.
+    - title: "Long-run behaviour of a chain that always switches"
+      type: mcq
+      difficulty: 3
+      style: isi
+      topics: [periodicity, stationary-distribution]
+      problem: |
+        A chain on $\{1, 2\}$ has $p_{12} = p_{21} = 1$. Which statement is
+        true?
+      choices:
+        - "$(1/2, 1/2)$ is the unique stationary distribution, and the fraction of time spent in each state tends to $1/2$."
+        - "$P^n$ converges to the matrix with every row equal to $(1/2, 1/2)$."
+        - "The chain has no stationary distribution because it is periodic."
+        - "The chain is reducible, so its stationary distribution is not unique."
+      correct: [A]
+      hint: "Compute $P^2$ and solve $\\pi P = \\pi$."
+      answer: "A."
+      solution: |
+        $P^2 = I$, so $P^n$ alternates between $P$ and $I$ and has no
+        limit: B is false. Solving $\pi P = \pi$ gives $\pi_1 = \pi_2$, so
+        $(1/2, 1/2)$ is the unique stationary distribution, and C is false.
+        The chain alternates states, so it spends exactly half of any even
+        number of steps in each state: A is true. Both states reach each
+        other, so the chain is irreducible and D is false.
+
+        Periodicity destroys convergence of $P^n$ but not the existence of
+        $\pi$ or the law of large numbers for time averages.
+postgrad:
+  classwork:
+    - title: "Gambler's ruin by optional stopping"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [martingales, optional-stopping, gamblers-ruin]
+      problem: |
+        A walk starts at $S_0 = 3$ and takes steps $+1$ with probability
+        $p = 0.6$ and $-1$ with probability $q = 0.4$. Let $T$ be the first
+        time it hits 0 or 6.
+
+        1. Show that $(q/p)^{S_n}$ and $S_n - (p - q)n$ are martingales.
+        2. Use optional stopping to find $P(S_T = 6)$.
+        3. Use optional stopping to find $\mathbb{E}[T]$.
+
+        Justify each use of the optional stopping theorem.
+      answer: |
+        $P(S_T = 6) = (1 - (2/3)^3)/(1 - (2/3)^6) = 27/35 \approx 0.771$ and
+        $\mathbb{E}[T] = (6 \cdot 27/35 - 3)/0.2 = 57/7 \approx 8.14$.
+      solution: |
+        **Martingales.** With $r = q/p$,
+        $\mathbb{E}[r^{S_{n+1}} \mid \mathcal{F}_n] = r^{S_n}(pr + qr^{-1}) = r^{S_n}(q + p) = r^{S_n}$.
+        Also $\mathbb{E}[S_{n+1} - (p - q)(n + 1) \mid \mathcal{F}_n] = S_n + (p - q) - (p - q)(n + 1) = S_n - (p - q)n$.
+        Both are integrable because $|S_n| \le 3 + n$.
+
+        **Justification.** $T$ has finite mean: from any state, six
+        consecutive up-steps end the game, so
+        $P(T > 6k) \le (1 - p^6)^k$, a geometric tail. Before $T$ the walk
+        stays in $[0, 6]$, so $r^{S_{n \wedge T}}$ is bounded, and the
+        second martingale has bounded increments. Both versions of the
+        theorem apply.
+
+        **Hitting probability.** With $h = P(S_T = 6)$ and $r = 2/3$,
+        $r^3 = \mathbb{E}[r^{S_T}] = h r^6 + (1 - h)$, so
+
+        $$h = \frac{1 - r^3}{1 - r^6} = \frac{19/27}{665/729} = \frac{27}{35} \approx 0.771$$
+
+        **Expected duration.** $\mathbb{E}[S_T] - 0.2\,\mathbb{E}[T] = 3$,
+        and $\mathbb{E}[S_T] = 6h = 162/35$, so
+        $\mathbb{E}[T] = (162/35 - 105/35)/0.2 = 57/7 \approx 8.14$.
+
+        This reproduces the undergraduate first-step formulas without
+        solving a difference equation. The work moves into checking the
+        hypotheses of the theorem.
+    - title: "Extinction probability of a branching process"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [branching-process, generating-functions, extinction]
+      problem: |
+        In a Galton–Watson process with $Z_0 = 1$, each individual has 0, 1,
+        or 2 children with probabilities $1/4$, $1/4$, and $1/2$.
+
+        1. Find the mean offspring number and $\mathbb{E}[Z_3]$.
+        2. Find $P(Z_2 = 0)$.
+        3. Find the extinction probability, and justify the choice of root.
+      answer: |
+        $m = 5/4$ and $\mathbb{E}[Z_3] = 125/64$. $P(Z_2 = 0) = 11/32$.
+        The extinction probability is $1/2$.
+      solution: |
+        **Mean.** $m = 0(1/4) + 1(1/4) + 2(1/2) = 5/4$, and
+        $\mathbb{E}[Z_n] = m^n$, so $\mathbb{E}[Z_3] = 125/64 \approx 1.95$.
+
+        **Two generations.** The generating function is
+        $\varphi(s) = 1/4 + s/4 + s^2/2$, and $P(Z_n = 0) = \varphi_n(0)$.
+        So $P(Z_1 = 0) = \varphi(0) = 1/4$ and
+
+        $$P(Z_2 = 0) = \varphi(1/4) = \tfrac14 + \tfrac{1}{16} + \tfrac{1}{32} = \tfrac{11}{32} \approx 0.344$$
+
+        **Extinction.** The equation $\varphi(s) = s$ is
+        $2s^2 - 3s + 1 = 0$, with roots $1/2$ and $1$. The sequence
+        $\varphi_n(0)$ starts at 0, increases because $\varphi$ is
+        increasing, and is bounded above by every fixed point in $[0, 1]$:
+        if $\varphi_n(0) \le s^*$ then
+        $\varphi_{n+1}(0) = \varphi(\varphi_n(0)) \le \varphi(s^*) = s^*$.
+        Its limit is a fixed point, so it is the smallest one,
+        $q = 1/2$.
+
+        The process survives forever with probability $1/2$, although its
+        mean size grows like $(5/4)^n$.
+    - title: "The M/M/1 queue as a birth-death chain"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [continuous-time-chains, detailed-balance, queues]
+      problem: |
+        Customers arrive at a single server as a Poisson process with rate
+        $\lambda = 2$ per hour, and service times are independent
+        exponential with rate $\mu = 3$ per hour.
+
+        1. Write the generator of the number in the system.
+        2. Use detailed balance to find the stationary distribution.
+        3. Find the long-run probability that at least 3 customers are in
+           the system, and the mean number in the system.
+        4. Use Little's law, $L = \lambda W$, to find the mean time a
+           customer spends in the system.
+      answer: |
+        $\pi_n = (1/3)(2/3)^n$. $P(N \ge 3) = 8/27 \approx 0.296$, the mean
+        number is 2, and the mean time in the system is 1 hour.
+      solution: |
+        **Generator.** The state is $n \in \{0, 1, 2, \dots\}$. The rates
+        are $q_{n, n+1} = 2$ for all $n$ and $q_{n, n-1} = 3$ for
+        $n \ge 1$, with diagonal entries $-2$ at $n = 0$ and $-5$ for
+        $n \ge 1$.
+
+        **Stationary distribution.** A birth-death chain has detailed
+        balance across each edge: $\pi_n \lambda = \pi_{n+1}\mu$, so
+        $\pi_{n+1} = \rho\pi_n$ with $\rho = 2/3$. Normalising the geometric
+        sequence gives $\pi_n = (1 - \rho)\rho^n = (1/3)(2/3)^n$. This needs
+        $\rho < 1$: with $\rho \ge 1$ the chain is null recurrent or
+        transient and the queue has no stationary distribution.
+
+        **Tail and mean.** $P(N \ge 3) = \rho^3 = 8/27 \approx 0.296$. The
+        mean of this geometric distribution is $\rho/(1 - \rho) = 2$.
+
+        **Time in system.** $W = L/\lambda = 2/2 = 1$ hour. A server busy
+        two-thirds of the time already produces a mean stay three times the
+        mean service time of 20 minutes.
+  homework:
+    - title: "The simple random walk on the integers is null recurrent"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [null-recurrence, random-walk, stationary-distribution]
+      problem: |
+        Let $S_n$ be the simple symmetric random walk on $\mathbb{Z}$.
+
+        1. Show that $\sum_n p_{00}^{(n)} = \infty$, so 0 is recurrent.
+        2. Show that the walk has no stationary distribution.
+        3. Conclude that the mean return time to 0 is infinite.
+      hint: "Use Stirling's formula for the central binomial coefficient."
+      answer: "$p_{00}^{(2n)} \\sim (\\pi n)^{-1/2}$ is not summable, a stationary distribution would be uniform on $\\mathbb{Z}$, and so $m_0 = \\infty$."
+      solution: |
+        **Recurrence.** Returns happen only at even times, and
+        $p_{00}^{(2n)} = \binom{2n}{n}2^{-2n}$. Stirling's formula gives
+        $\binom{2n}{n} \sim 4^n/\sqrt{\pi n}$, so
+        $p_{00}^{(2n)} \sim 1/\sqrt{\pi n}$. Since $\sum_n n^{-1/2}$
+        diverges, the expected number of returns is infinite, and 0 is
+        recurrent.
+
+        **No stationary distribution.** Suppose $\pi P = \pi$. Then
+        $\pi_k = \tfrac12\pi_{k-1} + \tfrac12\pi_{k+1}$ for all $k$, so
+        $\pi$ is a bounded harmonic sequence on $\mathbb{Z}$: its
+        differences are constant, so it is linear, and a bounded linear
+        sequence on all of $\mathbb{Z}$ is constant. A constant sequence
+        cannot sum to 1, so no stationary distribution exists.
+
+        **Mean return time.** An irreducible chain has a stationary
+        distribution if and only if it is positive recurrent. The walk is
+        recurrent but not positive recurrent, so it is null recurrent:
+        $m_0 = \infty$. The walk comes back with certainty, but the wait has
+        no finite mean.
+    - title: "Mean return time of a knight on a chessboard"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [random-walk-on-graph, return-times, reversibility]
+      problem: |
+        A knight starts in a corner of an $8 \times 8$ chessboard and makes
+        legal knight moves, each chosen uniformly among the legal moves from
+        its square. Find the expected number of moves until it first returns
+        to the starting corner. Give an integer.
+      numeric:
+        value: 168
+        tolerance: 0
+      hint: "The total degree of the knight's-move graph is 336."
+      answer: "168 moves."
+      solution: |
+        The knight performs a random walk on the graph whose vertices are
+        the 64 squares and whose edges join squares a knight's move apart.
+        The graph is connected, so the walk is irreducible and reversible
+        with $\pi_v = d(v)/\sum_u d(u)$.
+
+        Counting legal moves by square, the 4 corners have degree 2, the 8
+        squares next to corners on the edge have degree 3, and so on; the
+        degrees sum to 336. A corner has degree 2, so
+        $\pi_{\text{corner}} = 2/336 = 1/168$, and the mean return time is
+        $m = 1/\pi = 168$.
+
+        The knight's graph is bipartite (every move changes square colour),
+        so the walk has period 2. That stops $P^n$ from converging but does
+        not affect $m = 1/\pi$, which needs only positive recurrence.
+    - title: "Transition function of a two-state continuous-time chain"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [continuous-time-chains, kolmogorov-equations, generators]
+      problem: |
+        A machine works for an exponential time with rate $\alpha = 1$ per
+        day, then is repaired in an exponential time with rate $\beta = 2$
+        per day. Let state 0 be working and state 1 under repair.
+
+        Solve the Kolmogorov forward equation for $p_{00}(t)$ and find
+        $p_{00}(1)$ to three decimal places.
+      numeric:
+        value: 0.6833
+        tolerance: 0.0005
+      hint: "Use $p_{01}(t) = 1 - p_{00}(t)$ to reduce the forward equation to one linear ODE."
+      answer: "$p_{00}(t) = 2/3 + (1/3)e^{-3t}$, so $p_{00}(1) \\approx 0.683$."
+      solution: |
+        The generator is
+        $Q = \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}$. The forward
+        equation $P' = PQ$ gives
+        $p_{00}'(t) = -p_{00}(t) + 2p_{01}(t) = -p_{00}(t) + 2(1 - p_{00}(t)) = 2 - 3p_{00}(t)$.
+
+        With $p_{00}(0) = 1$, the solution is
+        $p_{00}(t) = 2/3 + (1/3)e^{-3t}$. At $t = 1$,
+        $p_{00}(1) = 2/3 + e^{-3}/3 \approx 0.6667 + 0.0166 = 0.683$.
+
+        The limit $2/3 = \beta/(\alpha + \beta)$ is the stationary
+        probability of working, from $\pi Q = 0$, and the approach to it is
+        exponential at rate $\alpha + \beta = 3$, the nonzero eigenvalue's
+        magnitude.
+    - title: "Renewal rates and the inspection paradox for light bulbs"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [renewal-theory, inspection-paradox, renewal-reward]
+      problem: |
+        A bulb is replaced the moment it fails, and bulb lifetimes are
+        independent and uniform on $[0, 2]$ years.
+
+        1. Find the long-run number of replacements per year.
+        2. For a large time $t$, find the limiting mean lifetime of the bulb
+           in use at time $t$, and its limiting mean remaining life.
+        3. Each replacement costs 50 units. Find the long-run cost per year.
+      hint: "Use $\\mathbb{E}[X^2]/\\mathbb{E}[X]$ for the length of the interval covering $t$."
+      answer: "(1) 1 per year. (2) $4/3$ years and $2/3$ year. (3) 50 units per year."
+      solution: |
+        **Rate.** $\mathbb{E}[X] = 1$, so by the elementary renewal theorem
+        $N(t)/t \to 1$ replacement per year.
+
+        **Inspection paradox.** $\mathbb{E}[X^2] = \int_0^2 x^2/2\,dx = 4/3$.
+        The uniform law is non-lattice, so the length of the interval
+        covering $t$ has limiting mean
+        $\mathbb{E}[X^2]/\mathbb{E}[X] = 4/3$ years, longer than the mean
+        lifetime of 1 year. The remaining life has limiting mean
+        $\mathbb{E}[X^2]/(2\mathbb{E}[X]) = 2/3$ year.
+
+        **Cost.** By renewal-reward with cycle length $X$ and reward 50 per
+        cycle, the long-run cost rate is $50/\mathbb{E}[X] = 50$ units per
+        year.
+
+        Inspecting the bulb in use is length-biased sampling: long-lived
+        bulbs occupy more time, so they are more likely to be the one you
+        find.
+    - title: "The Pólya urn and martingale convergence"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [martingales, martingale-convergence]
+      problem: |
+        An urn starts with one red and one blue ball. At each step a ball is
+        drawn uniformly, and it is returned with one more ball of the same
+        colour. Let $Y_n$ be the fraction of red balls after $n$ draws.
+
+        1. Show that $Y_n$ is a martingale.
+        2. Show that $Y_n$ converges almost surely.
+        3. Show that the number of red balls after $n$ draws is uniform on
+           $\{1, \dots, n + 1\}$, and identify the law of the limit.
+      hint: "For part 3, compute the probability of any particular sequence with $k$ red draws."
+      answer: "$Y_n$ is a bounded martingale, so it converges almost surely, and the limit is uniform on $[0, 1]$."
+      solution: |
+        **Martingale.** After $n$ draws there are $n + 2$ balls, $R_n$ of
+        them red, and $Y_n = R_n/(n + 2)$. Then
+
+        $$\mathbb{E}[Y_{n+1} \mid \mathcal{F}_n] = Y_n\frac{R_n + 1}{n + 3} + (1 - Y_n)\frac{R_n}{n + 3} = \frac{R_n + Y_n}{n + 3} = \frac{(n + 2)Y_n + Y_n}{n + 3} = Y_n$$
+
+        **Convergence.** $0 \le Y_n \le 1$, so $\sup_n \mathbb{E}|Y_n| \le 1$
+        and the martingale convergence theorem gives an almost-sure limit
+        $Y_\infty$. Boundedness also gives convergence in $L^1$.
+
+        **Law of the limit.** A sequence with $k$ red and $n - k$ blue draws,
+        in any order, has probability
+        $k!\,(n - k)!/(n + 1)!$, since the numerators run through
+        $1, \dots, k$ and $1, \dots, n - k$ and the denominators through
+        $2, \dots, n + 1$. Multiplying by $\binom{n}{k}$ gives
+        $1/(n + 1)$ for each $k = 0, \dots, n$, so $R_n = k + 1$ is uniform
+        on $\{1, \dots, n + 1\}$. Then $Y_n$ is uniform on
+        $\{1/(n + 2), \dots, (n + 1)/(n + 2)\}$, which converges in
+        distribution to uniform on $[0, 1]$. So $Y_\infty$ is uniform.
+
+        The limit is random: the urn remembers its early draws forever,
+        unlike an ergodic chain.
+  practice:
+    - title: "Existence of a stationary distribution"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [stationary-distribution, positive-recurrence]
+      problem: |
+        For an irreducible Markov chain on a countable state space, which
+        statement is equivalent to the existence of a stationary
+        distribution?
+      choices:
+        - "The chain is recurrent."
+        - "The chain is aperiodic."
+        - "The chain is positive recurrent."
+        - "The state space is finite."
+      correct: [C]
+      hint: "Think of the simple random walk on the integers."
+      answer: "C."
+      solution: |
+        An irreducible chain has a stationary distribution if and only if
+        it is positive recurrent, and then $\pi_j = 1/m_j$. Recurrence is
+        not enough: the simple random walk on $\mathbb{Z}$ is recurrent with
+        no stationary distribution. Aperiodicity is irrelevant to
+        existence. A finite state space is sufficient but not necessary,
+        since the M/M/1 queue with $\lambda < \mu$ has a stationary
+        distribution on an infinite space.
+    - title: "Recurrence of random walks in several dimensions"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [recurrence, random-walk, polya]
+      problem: |
+        Which of the following simple symmetric random walks are recurrent?
+      choices:
+        - "The walk on $\\mathbb{Z}$"
+        - "The walk on $\\mathbb{Z}^2$"
+        - "The walk on $\\mathbb{Z}^3$"
+        - "The walk on a cycle of 1000 vertices"
+      correct: [A, B, D]
+      hint: "Compare $\\sum_n n^{-d/2}$ for each dimension, and remember finite chains."
+      answer: "A, B, and D."
+      solution: |
+        By Pólya's theorem, $p_{00}^{(2n)}$ decays like $n^{-d/2}$, so the
+        expected number of returns is infinite for $d = 1, 2$ and finite for
+        $d = 3$. A and B are recurrent, both null recurrent; C is transient,
+        with return probability about 0.34. The walk on a finite cycle is an
+        irreducible finite chain, so it is positive recurrent, and D is
+        recurrent.
+    - title: "Return time to a leaf of a star graph"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [random-walk-on-graph, return-times]
+      problem: |
+        A random walk moves on a star graph with one centre joined to 5
+        leaves, choosing a uniform neighbour at each step. Find the expected
+        return time to a given leaf. Give an integer.
+      numeric:
+        value: 10
+        tolerance: 0
+      hint: "Use $\\pi_v = d(v)/(2|E|)$."
+      answer: "10 steps."
+      solution: |
+        The graph has 5 edges, so $2|E| = 10$. A leaf has degree 1, so
+        $\pi_{\text{leaf}} = 1/10$ and $m_{\text{leaf}} = 10$. Directly: the
+        walk alternates centre and leaf, and from the centre it picks the
+        given leaf with probability $1/5$, so the number of round trips is
+        geometric with mean 5, each taking 2 steps. The centre has
+        $m = 10/5 = 2$. The walk has period 2, which does not affect mean
+        return times.
+    - title: "Detailed balance implies stationarity"
+      type: proof
+      difficulty: 1
+      style: qual
+      topics: [detailed-balance, reversibility]
+      problem: |
+        Let $\pi$ be a probability distribution on a countable $S$ with
+        $\pi_i p_{ij} = \pi_j p_{ji}$ for all $i, j$. Prove that $\pi P = \pi$,
+        and that the chain started from $\pi$ has
+        $(X_0, X_1) \overset{d}{=} (X_1, X_0)$.
+      hint: "Sum the detailed balance equation over $i$."
+      answer: "Summing over $i$ gives $\\sum_i \\pi_i p_{ij} = \\pi_j\\sum_i p_{ji} = \\pi_j$."
+      solution: |
+        Fix $j$ and sum detailed balance over $i$:
+
+        $$(\pi P)_j = \sum_i \pi_i p_{ij} = \sum_i \pi_j p_{ji} = \pi_j \sum_i p_{ji} = \pi_j$$
+
+        since row $j$ of $P$ sums to 1. The interchange is safe because all
+        terms are nonnegative.
+
+        For the pair, $P(X_0 = i, X_1 = j) = \pi_i p_{ij}$ and
+        $P(X_1 = i, X_0 = j) = \pi_j p_{ji}$. Detailed balance says these
+        are equal for all $i, j$, so the pair has the same law in either
+        order. The converse direction of the first claim fails: a chain can
+        be stationary without detailed balance.
+    - title: "The Metropolis–Hastings kernel is reversible"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [detailed-balance, metropolis-hastings, reversibility]
+      problem: |
+        Let $\pi$ be a positive distribution on a finite set and $q_{ij}$ a
+        proposal matrix with $q_{ij} > 0$ exactly when $q_{ji} > 0$. Define
+        $p_{ij} = q_{ij}\alpha(i, j)$ for $j \ne i$, with
+        $\alpha(i, j) = \min(1, \pi_j q_{ji}/(\pi_i q_{ij}))$, and put the
+        leftover mass on $p_{ii}$. Prove that $P$ satisfies detailed balance
+        with respect to $\pi$, and explain why $\pi$ need only be known up to
+        a constant.
+      hint: "Show that $\\pi_i q_{ij}\\alpha(i, j) = \\min(\\pi_i q_{ij}, \\pi_j q_{ji})$."
+      answer: "$\\pi_i p_{ij} = \\min(\\pi_i q_{ij}, \\pi_j q_{ji})$, which is symmetric in $i$ and $j$."
+      solution: |
+        For $i \ne j$ with $q_{ij} > 0$,
+
+        $$\pi_i p_{ij} = \pi_i q_{ij}\min\!\left(1, \frac{\pi_j q_{ji}}{\pi_i q_{ij}}\right) = \min(\pi_i q_{ij}, \pi_j q_{ji})$$
+
+        The right side is symmetric in $i$ and $j$, so it also equals
+        $\pi_j p_{ji}$. If $q_{ij} = 0$ then $q_{ji} = 0$ and both sides are
+        0. For $i = j$ detailed balance is trivial. So detailed balance
+        holds, and $\pi$ is stationary.
+
+        The acceptance probability uses $\pi$ only through the ratio
+        $\pi_j/\pi_i$, so a normalising constant cancels. This is why the
+        method can sample a posterior known only up to its marginal
+        likelihood. Stationarity alone does not give convergence: the
+        chain must also be irreducible, and aperiodic for $P^n \to \pi$.
+    - title: "Return time to the empty urn in the Ehrenfest model"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [reversibility, return-times, birth-death]
+      problem: |
+        In the Ehrenfest model, 4 balls are split between two urns. At each
+        step a ball is chosen uniformly and moved to the other urn. Let
+        $X_n$ be the number in the first urn. The stationary distribution is
+        binomial with $n = 4$ and $p = 1/2$. Find the expected number of
+        steps to return to $X = 0$ starting from $X_0 = 0$. Give an integer.
+      numeric:
+        value: 16
+        tolerance: 0
+      hint: "Use $m_0 = 1/\\pi_0$."
+      answer: "16 steps."
+      solution: |
+        The binomial distribution satisfies detailed balance:
+        $\pi_k (4 - k)/4 = \pi_{k+1}(k + 1)/4$ reduces to
+        $\binom{4}{k}(4 - k) = \binom{4}{k+1}(k + 1)$, which holds. So
+        $\pi_0 = 2^{-4} = 1/16$ and $m_0 = 16$.
+
+        With $N$ balls the return time to an empty urn is $2^N$, which is
+        astronomically long for a gas with $10^{23}$ molecules. That is how
+        a reversible chain can look irreversible in practice.
+    - title: "When optional stopping fails"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [optional-stopping, martingales]
+      problem: |
+        A gambler bets 1 unit on a fair coin, then doubles the stake after
+        each loss and stops after the first win. Let $M_n$ be the net gain
+        after $n$ bets and $T$ the stopping time.
+
+        1. Show that $M_n$ is a martingale with $M_0 = 0$ and that
+           $M_T = 1$ almost surely.
+        2. Explain which hypotheses of the optional stopping theorem fail.
+        3. Show that a cap of $K$ bets restores $\mathbb{E}[M_{T \wedge K}] = 0$,
+           and find the probability of losing at the cap.
+      hint: "Compute $\\mathbb{E}[T]$ and the size of the loss after $k$ losing bets."
+      answer: "$M_T = 1$ almost surely although $\\mathbb{E}[M_0] = 0$. $\\mathbb{E}[T] = 2$ is finite, but the increments are unbounded and the stopped process is not uniformly integrable. With a cap, the loss $2^K - 1$ occurs with probability $2^{-K}$."
+      solution: |
+        **Martingale.** Bet $k$ has stake $2^{k-1}$ and is a fair coin, so
+        $\mathbb{E}[M_{n+1} - M_n \mid \mathcal{F}_n] = 0$ while play
+        continues, and the increments are 0 after $T$. If the first win is
+        at bet $k$, the gain is $2^{k-1} - (1 + 2 + \dots + 2^{k-2}) = 1$.
+        $T$ is geometric with $p = 1/2$, finite almost surely, so $M_T = 1$.
+
+        **Failed hypotheses.** $T$ is unbounded. $\mathbb{E}[T] = 2$ is
+        finite, but the increments $2^{k-1}$ are unbounded, so that version
+        fails too. The stopped process reaches $-(2^n - 1)$ with probability
+        $2^{-n}$, so it is not bounded, and
+        $\mathbb{E}[\sup_n |M_{n \wedge T}|] = \infty$ rules out dominated
+        convergence.
+
+        **Capped play.** $T \wedge K$ is bounded, so
+        $\mathbb{E}[M_{T \wedge K}] = 0$. The gambler loses all $K$ bets with
+        probability $2^{-K}$, losing $2^K - 1$, and otherwise gains 1:
+        $(1 - 2^{-K}) \cdot 1 - 2^{-K}(2^K - 1) = 0$. The rare large loss
+        exactly cancels the frequent small gain.
+    - title: "Extinction probability with Poisson offspring"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [branching-process, extinction]
+      problem: |
+        A Galton–Watson process has Poisson offspring with mean 2 and
+        $Z_0 = 1$. Find the extinction probability to three decimal places.
+      numeric:
+        value: 0.2032
+        tolerance: 0.0005
+      hint: "The generating function is $e^{2(s - 1)}$; iterate $s \\mapsto \\varphi(s)$ from 0."
+      answer: "$q \\approx 0.203$, the root of $q = e^{2(q - 1)}$ in $(0, 1)$."
+      solution: |
+        The offspring generating function is
+        $\varphi(s) = \sum_k e^{-2}2^k s^k/k! = e^{2(s - 1)}$, with mean 2,
+        so extinction is not certain. The extinction probability is the
+        smallest root of $s = e^{2(s - 1)}$ in $[0, 1]$.
+
+        Iterating from $s_0 = 0$: $s_1 = e^{-2} \approx 0.135$,
+        $s_2 \approx 0.177$, $s_3 \approx 0.193$, and the sequence
+        increases to $q \approx 0.2032$. Newton's method gives the same
+        value. So the line dies out with probability about 0.203.
+    - title: "Extinction with geometric offspring"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [branching-process, generating-functions]
+      problem: |
+        Each individual has $k$ children with probability
+        $(1/3)(2/3)^k$, $k = 0, 1, 2, \dots$. Starting from one individual,
+        find the mean offspring number, the generating function, and the
+        extinction probability.
+      hint: "Sum the geometric series for $\\varphi(s)$."
+      answer: "$m = 2$, $\\varphi(s) = 1/(3 - 2s)$, and $q = 1/2$."
+      solution: |
+        $\varphi(s) = \sum_{k \ge 0}(1/3)(2s/3)^k = (1/3)/(1 - 2s/3) = 1/(3 - 2s)$
+        for $|s| < 3/2$. Then $\varphi'(s) = 2/(3 - 2s)^2$, so
+        $m = \varphi'(1) = 2$.
+
+        The fixed-point equation $s = 1/(3 - 2s)$ is $2s^2 - 3s + 1 = 0$,
+        with roots $1/2$ and $1$. Since $m > 1$, the extinction probability
+        is the smaller root, $q = 1/2$. This process and the one with
+        offspring probabilities $(1/4, 1/4, 1/2)$ have different means, 2
+        and $5/4$, yet the same extinction probability.
+    - title: "Extinction of a critical branching process"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [branching-process, martingale-convergence]
+      problem: |
+        A Galton–Watson process has mean offspring $m = 1$ and $p_1 < 1$,
+        with $Z_0 = 1$. Which statement is true?
+      choices:
+        - "The process survives forever with positive probability because $\\mathbb{E}[Z_n] = 1$ for all $n$."
+        - "$Z_n \\to 0$ almost surely, and $Z_n$ does not converge to 0 in $L^1$."
+        - "$Z_n$ converges in $L^1$ to a random variable with mean 1."
+        - "The extinction probability depends on the variance of the offspring law."
+      correct: [B]
+      hint: "Where does the convex curve $\\varphi$ meet the diagonal when $\\varphi'(1) = 1$?"
+      answer: "B."
+      solution: |
+        With $m \le 1$ and $p_1 < 1$, the only fixed point of $\varphi$ in
+        $[0, 1]$ is 1, so extinction is certain whatever the variance: A
+        and D are false. $Z_n$ is a nonnegative integer martingale, so it
+        converges almost surely, and the limit is 0. But
+        $\mathbb{E}[Z_n] = 1$ for every $n$ while the limit has mean 0, so
+        convergence is not in $L^1$: B is true and C is false. The rare
+        surviving lines grow large enough to keep the mean at 1.
+    - title: "Mean queue length in an M/M/1 system"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [queues, continuous-time-chains]
+      problem: |
+        Jobs arrive at a server as a Poisson process with rate 3 per minute,
+        and service times are exponential with rate 4 per minute. Find the
+        long-run mean number of jobs in the system. Give an integer.
+      numeric:
+        value: 3
+        tolerance: 0
+      hint: "The stationary distribution is geometric with ratio $\\rho = \\lambda/\\mu$."
+      answer: "$L = \\rho/(1 - \\rho) = 3$."
+      solution: |
+        Here $\rho = 3/4 < 1$, so a stationary distribution exists, with
+        $\pi_n = (1/4)(3/4)^n$. Its mean is
+        $\rho/(1 - \rho) = (3/4)/(1/4) = 3$. The server is idle a quarter of
+        the time, and by Little's law each job spends
+        $L/\lambda = 1$ minute in the system on average.
+    - title: "Kolmogorov equations for the Poisson process"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [continuous-time-chains, kolmogorov-equations, poisson-process]
+      problem: |
+        View the Poisson process as a pure-birth chain with rate $\lambda$
+        on $\{0, 1, 2, \dots\}$. Write the forward equations for
+        $p_n(t) = P(N(t) = n)$ starting from $N(0) = 0$, and solve them.
+      hint: "Solve for $p_0$ first, then use induction."
+      answer: "$p_0' = -\\lambda p_0$ and $p_n' = -\\lambda p_n + \\lambda p_{n-1}$, giving $p_n(t) = e^{-\\lambda t}(\\lambda t)^n/n!$."
+      solution: |
+        The generator has $q_{n, n+1} = \lambda$ and $q_{nn} = -\lambda$.
+        The forward equation $P' = PQ$, read along the row of state 0, is
+
+        $$p_0'(t) = -\lambda p_0(t), \qquad p_n'(t) = -\lambda p_n(t) + \lambda p_{n-1}(t) \; (n \ge 1)$$
+
+        with $p_0(0) = 1$ and $p_n(0) = 0$ for $n \ge 1$. The first gives
+        $p_0(t) = e^{-\lambda t}$. Suppose
+        $p_{n-1}(t) = e^{-\lambda t}(\lambda t)^{n-1}/(n-1)!$. Writing
+        $p_n(t) = e^{-\lambda t}u_n(t)$ turns the equation into
+        $u_n' = \lambda(\lambda t)^{n-1}/(n-1)!$, so
+        $u_n = (\lambda t)^n/n!$ with $u_n(0) = 0$.
+
+        So $N(t)$ is Poisson with mean $\lambda t$, recovering the counting
+        definition from the rate description.
+    - title: "Long-run fraction of time with both machines down"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [continuous-time-chains, birth-death, stationary-distribution]
+      problem: |
+        Two machines each fail independently at rate 1 per day while
+        working. One repairer fixes one machine at a time, at rate 3 per
+        day. Let $X(t)$ be the number of broken machines. Find the long-run
+        fraction of time that both machines are broken, to three decimal
+        places.
+      numeric:
+        value: 0.1176
+        tolerance: 0.0005
+      hint: "The failure rate from state 0 is 2, because either machine can fail."
+      answer: "$\\pi = (9/17, 6/17, 2/17)$, so both are broken $2/17 \\approx 0.118$ of the time."
+      solution: |
+        The chain is birth-death on $\{0, 1, 2\}$ with birth rates
+        $\lambda_0 = 2$ and $\lambda_1 = 1$, and death rates
+        $\mu_1 = \mu_2 = 3$. Detailed balance across each edge gives
+        $\pi_1 = (2/3)\pi_0$ and $\pi_2 = (1/3)\pi_1 = (2/9)\pi_0$.
+        Normalising, $\pi_0(1 + 2/3 + 2/9) = 1$, so $\pi_0 = 9/17$,
+        $\pi_1 = 6/17$, and $\pi_2 = 2/17 \approx 0.118$.
+
+        A common error uses a failure rate of 1 from state 0, forgetting
+        that two working machines fail at twice the rate of one.
+    - title: "The quadratic martingale and the exit time of a fair walk"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [martingales, optional-stopping, hitting-times]
+      problem: |
+        Let $S_n$ be a simple symmetric walk from 0 and $T$ the first exit
+        time from $(-a, b)$ for positive integers $a, b$. Prove that
+        $\mathbb{E}[T] = ab$.
+      hint: "Show $S_n^2 - n$ is a martingale and stop it at the bounded time $T \\wedge n$."
+      answer: "Optional stopping applied to $S_n^2 - n$ at $T \\wedge n$, followed by monotone and bounded convergence, gives $\\mathbb{E}[T] = \\mathbb{E}[S_T^2] = ab$."
+      solution: |
+        **Martingale.** $\mathbb{E}[S_{n+1}^2 \mid \mathcal{F}_n] = S_n^2 + 2S_n\mathbb{E}[\xi] + \mathbb{E}[\xi^2] = S_n^2 + 1$,
+        so $S_n^2 - n$ is a martingale.
+
+        **Bounded stopping.** $T \wedge n$ is bounded, so
+        $\mathbb{E}[S_{T \wedge n}^2] = \mathbb{E}[T \wedge n]$. The left side
+        is at most $\max(a, b)^2$, so $\mathbb{E}[T] < \infty$ by monotone
+        convergence, and $T$ is finite almost surely. As $n \to \infty$,
+        bounded convergence on the left and monotone convergence on the right
+        give $\mathbb{E}[S_T^2] = \mathbb{E}[T]$.
+
+        **Evaluation.** The martingale $S_n$ gives $P(S_T = b) = a/(a + b)$,
+        so $\mathbb{E}[S_T^2] = b^2 a/(a + b) + a^2 b/(a + b) = ab$.
+
+        This route avoids assuming $\mathbb{E}[T] < \infty$ in advance; the
+        bounded-time version proves it.
+    - title: "Mean wait for a bus with uniform headways"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [renewal-theory, inspection-paradox]
+      problem: |
+        Gaps between buses are independent and uniform on $[5, 15]$ minutes.
+        A passenger arrives at a random time long after service starts. Find
+        the mean wait for the next bus, in minutes, to two decimal places.
+      numeric:
+        value: 5.4167
+        tolerance: 0.005
+      hint: "The mean residual life is $\\mathbb{E}[X^2]/(2\\mathbb{E}[X])$."
+      answer: "$\\mathbb{E}[X^2]/(2\\mathbb{E}[X]) = (325/3)/20 = 65/12 \\approx 5.42$ minutes."
+      solution: |
+        $\mathbb{E}[X] = 10$ and $\operatorname{Var}(X) = 10^2/12 = 25/3$, so
+        $\mathbb{E}[X^2] = 100 + 25/3 = 325/3$. The limiting mean residual
+        life is
+
+        $$\frac{\mathbb{E}[X^2]}{2\,\mathbb{E}[X]} = \frac{325/3}{20} = \frac{65}{12} \approx 5.42$$
+
+        The naive answer is half the mean gap, 5 minutes. Length-biased
+        sampling adds $\operatorname{Var}(X)/(2\mathbb{E}[X]) = 5/12$ minute.
+        Exponential gaps with mean 10 would give a mean wait of 10 minutes,
+        so regular headways cut the wait almost in half.
+    - title: "What the ergodic theorem does and does not give"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [ergodic-theorem, periodicity, convergence-theorem]
+      problem: |
+        Let $X_n$ be an irreducible, positive recurrent chain with stationary
+        distribution $\pi$ and period 2, and let $f$ be bounded. Which
+        statements are true?
+      choices:
+        - "$n^{-1}\\sum_{k<n} f(X_k) \\to \\sum_j \\pi_j f(j)$ almost surely, from any start."
+        - "$p_{ij}^{(n)} \\to \\pi_j$ for all $i, j$."
+        - "$\\pi_j = 1/m_j$ for every state $j$."
+        - "$\\frac{1}{n}\\sum_{k=1}^n p_{ij}^{(k)} \\to \\pi_j$ for all $i, j$."
+      correct: [A, C, D]
+      hint: "Separate results that come from regeneration from those that need coupling."
+      answer: "A, C, and D."
+      solution: |
+        The ergodic theorem uses regeneration at returns, which needs only
+        irreducibility and positive recurrence, so A holds. Taking
+        expectations in A with $f = \mathbb{1}_{\{j\}}$, and using bounded
+        convergence, gives the Cesàro limit D. The identity $\pi_j = 1/m_j$
+        is the elementary renewal theorem for returns to $j$, so C holds.
+
+        B needs aperiodicity. With period 2, $p_{ii}^{(n)} = 0$ for every
+        odd $n$, so it cannot converge to $\pi_i > 0$.
+    - title: "Holding times of a continuous-time chain"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [continuous-time-chains, generators]
+      problem: |
+        A continuous-time chain has generator
+        $Q = \begin{bmatrix} -3 & 2 & 1 \\ 1 & -1 & 0 \\ 2 & 2 & -4 \end{bmatrix}$.
+        Starting in state 1, what are the distribution of the holding time
+        and the probability that the first jump is to state 2?
+      choices:
+        - "Exponential with rate 3, and $2/3$"
+        - "Exponential with rate 2, and $2/3$"
+        - "Exponential with mean 3, and $1/2$"
+        - "Exponential with rate 3, and $1/3$"
+      correct: [A]
+      hint: "The holding rate is $-q_{11}$ and the jump probabilities are $q_{1j}/q_1$."
+      answer: "A."
+      solution: |
+        The holding time in state 1 is exponential with rate
+        $q_1 = -q_{11} = 3$, so mean $1/3$. The jump chain moves to $j$ with
+        probability $q_{1j}/q_1$, so to state 2 with probability $2/3$ and
+        to state 3 with probability $1/3$. Choice C confuses a rate with a
+        mean.
+    - title: "Total waiting time of passengers before a scheduled bus"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [poisson-process, conditional-uniformity]
+      problem: |
+        Passengers arrive at a stop as a Poisson process with rate
+        $\lambda = 6$ per hour, and a bus leaves at time $t = 0.5$ hours.
+        Find the expected total time that all passengers who board it spend
+        waiting, in passenger-minutes.
+      hint: "Condition on $N(t) = n$ and use the uniform order statistics."
+      answer: "$\\lambda t^2/2 = 0.75$ passenger-hours, which is 45 passenger-minutes."
+      solution: |
+        Let $S_1, \dots, S_{N(t)}$ be the arrival times. The total wait is
+        $W = \sum_{k=1}^{N(t)}(t - S_k)$. Given $N(t) = n$, the arrival
+        times are distributed as $n$ independent uniforms on $[0, t]$,
+        unordered, so each wait $t - U_k$ has mean $t/2$ and
+        $\mathbb{E}[W \mid N(t) = n] = nt/2$. Then
+
+        $$\mathbb{E}[W] = \mathbb{E}[N(t)]\,\frac{t}{2} = \frac{\lambda t^2}{2} = \frac{6 \times 0.25}{2} = 0.75$$
+
+        passenger-hours, or 45 passenger-minutes. The sum is symmetric in
+        the arrival times, which is what lets you replace the sorted times by
+        unsorted uniforms. The quadratic growth in $t$ is why longer
+        headways hurt passengers disproportionately.
+    - title: "A stationary chain that is not reversible"
+      type: mcq
+      difficulty: 2
+      style: qual
+      topics: [reversibility, kolmogorov-criterion]
+      problem: |
+        A chain on three states arranged in a cycle moves clockwise with
+        probability $2/3$ and anticlockwise with probability $1/3$. Which
+        statement is true?
+      choices:
+        - "The stationary distribution is uniform and the chain is reversible."
+        - "The stationary distribution puts more mass on states reached clockwise."
+        - "The chain has no stationary distribution because it drifts clockwise."
+        - "The stationary distribution is uniform and the chain is not reversible."
+      correct: [D]
+      hint: "Check the column sums, then apply Kolmogorov's criterion to the cycle."
+      answer: "D."
+      solution: |
+        Each column of $P$ holds $2/3$, $1/3$, and $0$, so it sums to 1. The
+        matrix is doubly stochastic and the uniform distribution is
+        stationary. Kolmogorov's criterion compares cycle products: the
+        clockwise product is $(2/3)^3 = 8/27$ and the anticlockwise product
+        is $(1/3)^3 = 1/27$. They differ, so the chain is not reversible.
+        Run backwards in time, it would drift anticlockwise, so the forward
+        and reversed paths have different laws.

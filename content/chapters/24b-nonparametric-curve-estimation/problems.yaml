@@ -1,0 +1,874 @@
+postgrad:
+  classwork:
+    - title: "Bias, variance, and the optimal bandwidth of a kernel density estimate"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [kernel-density, bias-variance, bandwidth]
+      problem: |
+        Let $X_1, \dots, X_n$ be i.i.d. with density $f$, where $f''$ is
+        bounded, continuous, and square-integrable. Let $K$ be a symmetric
+        probability density with $\mu_2(K) = \int u^2 K(u)\,du < \infty$ and
+        $R(K) = \int K^2 < \infty$, and let
+        $\hat f_h(x) = (nh)^{-1}\sum_i K((x - X_i)/h)$.
+
+        (a) Show that $\mathbb{E}\hat f_h(x) - f(x) = \tfrac12 h^2\mu_2(K)f''(x) + o(h^2)$
+        as $h \to 0$.
+
+        (b) Show that $\operatorname{Var}\hat f_h(x) = f(x)R(K)/(nh) + o(1/(nh))$
+        when $h \to 0$ and $nh \to \infty$.
+
+        (c) Integrate to get the AMISE, and find the bandwidth that minimises
+        it and the minimum value.
+      answer: |
+        $\operatorname{AMISE}(h) = \tfrac14 h^4\mu_2^2R(f'') + R(K)/(nh)$, minimised at
+        $h^* = \{R(K)/(\mu_2^2R(f'')n)\}^{1/5}$ with minimum
+        $\tfrac54\{\mu_2^2R(K)^4R(f'')\}^{1/5}n^{-4/5}$.
+      solution: |
+        **(a)** Substitute $u = (x - y)/h$:
+
+        $$\mathbb{E}\hat f_h(x) = \frac1h\int K\!\left(\frac{x-y}{h}\right)f(y)\,dy = \int K(u)f(x - hu)\,du.$$
+
+        Taylor's theorem gives $f(x - hu) = f(x) - huf'(x) + \tfrac12h^2u^2f''(\xi)$
+        with $\xi$ between $x$ and $x - hu$. The first term integrates to
+        $f(x)$ because $\int K = 1$. The second integrates to zero because
+        $K$ is symmetric. In the third, $f''(\xi) \to f''(x)$ pointwise as
+        $h \to 0$, and $u^2K(u)\sup|f''|$ is an integrable bound, so dominated
+        convergence gives $\tfrac12h^2\mu_2f''(x) + o(h^2)$.
+
+        **(b)** The terms are i.i.d., so
+        $\operatorname{Var}\hat f_h(x) = n^{-1}\operatorname{Var}(h^{-1}K((x - X)/h))$.
+        The second moment is
+
+        $$\frac{1}{h^2}\int K^2\!\left(\frac{x-y}{h}\right)f(y)\,dy = \frac1h\int K^2(u)f(x-hu)\,du = \frac{f(x)R(K)}{h} + o(1/h).$$
+
+        The squared mean is $\{f(x) + O(h^2)\}^2 = O(1)$, which is
+        $o(1/h)$. Dividing by $n$ gives $f(x)R(K)/(nh) + o(1/(nh))$.
+
+        **(c)** Integrating squared bias plus variance over $x$, and using
+        $\int f = 1$,
+
+        $$\operatorname{AMISE}(h) = \frac{h^4}{4}\mu_2^2R(f'') + \frac{R(K)}{nh}.$$
+
+        Setting the derivative $h^3\mu_2^2R(f'') - R(K)/(nh^2)$ to zero gives
+        $h^{*5} = R(K)/(\mu_2^2R(f'')n)$. At $h^*$ the variance term is four
+        times the squared-bias term, so the AMISE is
+        $\tfrac54R(K)/(nh^*)$, which simplifies to
+        $\tfrac54\{\mu_2^2R(K)^4R(f'')\}^{1/5}n^{-4/5}$. The bias-variance
+        balance, not the kernel, sets the rate $n^{-4/5}$.
+
+    - title: "Boundary bias of Nadaraya–Watson against local linear regression"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [local-linear, nadaraya-watson, boundary-bias]
+      problem: |
+        Let $Y_i = m(X_i) + \varepsilon_i$ with $X_i$ i.i.d. from a density
+        $f_X$ on $[0,1]$ with $f_X(0) > 0$, $m$ twice continuously
+        differentiable, and $\mathbb{E}(\varepsilon_i \mid X_i) = 0$. Use the
+        Epanechnikov kernel $K(u) = \tfrac34(1 - u^2)$ on $[-1, 1]$.
+
+        (a) Find the leading term of the bias of the Nadaraya–Watson estimate
+        at $x = 0$ as $h \to 0$, $nh \to \infty$.
+
+        (b) Explain why the local linear estimate at $x = 0$ has bias of
+        order $h^2$.
+      answer: |
+        (a) The bias is $0.375\,h\,m'(0) + O(h^2)$. (b) The local linear
+        weights satisfy $\sum_i\ell_i(0) = 1$ and $\sum_i\ell_i(0)X_i = 0$
+        exactly, so the linear term of $m$ contributes no bias even when all
+        the data lie on one side of 0.
+      solution: |
+        **(a)** For large $n$ the estimate is close to the ratio of
+        expectations
+
+        $$\frac{\int K_h(-y)m(y)f_X(y)\,dy}{\int K_h(-y)f_X(y)\,dy} = \frac{\int_0^1 K(u)m(hu)f_X(hu)\,du}{\int_0^1K(u)f_X(hu)\,du},$$
+
+        where the integrals run over $u \ge 0$ because $X_i \ge 0$. Expand
+        $m(hu) = m(0) + hum'(0) + O(h^2)$ and $f_X(hu) = f_X(0) + O(h)$.
+        The ratio becomes
+
+        $$m(0) + h\,m'(0)\frac{\int_0^1uK(u)\,du}{\int_0^1K(u)\,du} + O(h^2).$$
+
+        For the Epanechnikov kernel, $\int_0^1 uK = \tfrac34(\tfrac12 - \tfrac14) = 0.1875$
+        and $\int_0^1 K = 0.5$, so the bias is $0.375\,h\,m'(0) + O(h^2)$.
+        In the interior the same first-order term vanishes because
+        $\int_{-1}^1 uK = 0$.
+
+        **(b)** The local linear estimate is $\hat a$ from minimising
+        $\sum_iK_h(X_i)\{Y_i - a - bX_i\}^2$. It is linear in $\mathbf Y$,
+        $\hat m(0) = \sum_i\ell_i(0)Y_i$, and because the fit reproduces any
+        straight line exactly, $\sum_i\ell_i(0) = 1$ and
+        $\sum_i\ell_i(0)X_i = 0$. Then
+
+        $$\mathbb{E}\{\hat m(0) \mid X\} - m(0) = \sum_i\ell_i(0)\{m(X_i) - m(0) - m'(0)X_i\} = \sum_i\ell_i(0)\,\tfrac12m''(\xi_i)X_i^2.$$
+
+        Only points with $X_i \le h$ get weight, so each $X_i^2 \le h^2$, and
+        the weights stay bounded in absolute sum, giving bias of order $h^2$.
+        The identities hold whatever the configuration of points, which is why
+        the boundary doesn't hurt.
+
+    - title: "A two-point lower bound for estimating a Hölder function at a point"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [minimax, le-cam, holder-class]
+      problem: |
+        Observe $Y_i = m(x_i) + \varepsilon_i$, $i = 1, \dots, n$, with
+        $x_i = i/n$ and $\varepsilon_i$ i.i.d. $N(0, \sigma^2)$. Let
+        $\Sigma(\beta, L)$ with $0 < \beta \le 1$ be the functions on $[0,1]$
+        with $|m(x) - m(y)| \le L|x - y|^\beta$. Fix $x_0 = 1/2$.
+
+        Using two hypotheses, show there is $c > 0$ such that for all large $n$,
+
+        $$\inf_{\hat m}\sup_{m\in\Sigma(\beta,L)}\mathbb{E}\{\hat m(x_0) - m(x_0)\}^2 \ge c\,n^{-2\beta/(2\beta+1)}.$$
+
+        You may use the fact that for two distributions with
+        $\mathrm{KL}(P_1, P_0) \le \alpha$, every test $\psi$ has
+        $\max_j P_j(\psi \ne j) \ge \tfrac14e^{-\alpha}$.
+      answer: |
+        Take $m_0 = 0$ and $m_1(x) = Lh^\beta\varphi((x - x_0)/h)$ with
+        $\varphi(u) = \tfrac12(1 - |u|)_+$. With
+        $h = n^{-1/(2\beta+1)}$, the divergence stays bounded and the
+        separation is of order $h^\beta$, giving the bound.
+      solution: |
+        **Hypotheses.** Let $\varphi(u) = \tfrac12(1 - |u|)_+$, which satisfies
+        $|\varphi(u) - \varphi(v)| \le \tfrac12|u - v| \le |u - v|^\beta$ for
+        $|u - v| \le 1$, and $|\varphi(u) - \varphi(v)| \le \tfrac12 \le |u-v|^\beta$
+        otherwise. Set $m_0 \equiv 0$ and
+        $m_1(x) = Lh^\beta\varphi((x - x_0)/h)$. Then
+        $|m_1(x) - m_1(y)| \le Lh^\beta|(x - y)/h|^\beta = L|x - y|^\beta$,
+        so both lie in $\Sigma(\beta, L)$.
+
+        **Separation.** $m_1(x_0) - m_0(x_0) = Lh^\beta\varphi(0) = \tfrac12Lh^\beta$.
+        Write $\delta = \tfrac14Lh^\beta$, half the gap.
+
+        **Divergence.** The two data distributions are products of normals
+        with the same variance, so
+
+        $$\mathrm{KL}(P_1, P_0) = \frac{1}{2\sigma^2}\sum_{i=1}^n m_1(x_i)^2 \le \frac{1}{2\sigma^2}\cdot (2nh + 1)\cdot\frac{L^2h^{2\beta}}{4},$$
+
+        because at most $2nh + 1$ design points fall in $(x_0 - h, x_0 + h)$
+        and $|m_1| \le \tfrac12Lh^\beta$. With $h = n^{-1/(2\beta+1)}$,
+        $nh^{2\beta+1} = 1$, so the divergence is at most
+        $(2 + h^{2\beta})L^2/(8\sigma^2) \le \alpha = 3L^2/(8\sigma^2)$, since $h \le 1$.
+
+        **Reduction to testing.** Given any $\hat m$, define
+        $\psi = 1$ if $|\hat m(x_0) - m_1(x_0)| < |\hat m(x_0) - m_0(x_0)|$
+        and $\psi = 0$ otherwise. If $\psi \ne j$ under $P_j$, then
+        $|\hat m(x_0) - m_j(x_0)| \ge \delta$. By Markov's inequality,
+
+        $$\max_j\mathbb{E}_j\{\hat m(x_0) - m_j(x_0)\}^2 \ge \delta^2\max_jP_j(\psi \ne j) \ge \delta^2\cdot\tfrac14e^{-\alpha}.$$
+
+        Since $\delta^2 = L^2h^{2\beta}/16 = (L^2/16)\,n^{-2\beta/(2\beta+1)}$,
+        the bound holds with $c = (L^2/64)e^{-3L^2/(8\sigma^2)}$. The proof
+        works because the bump is wide enough to change the value at $x_0$
+        by $h^\beta$ but touches only about $nh$ observations, each by
+        $h^\beta$.
+
+  homework:
+    - title: "The optimal histogram bin width under a normal reference"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [histogram, mise, bandwidth]
+      problem: |
+        The histogram's asymptotic MISE is $1/(nh) + h^2R(f')/12$, where
+        $R(f') = \int f'^2$. For $f$ the $N(\mu, \sigma^2)$ density,
+        $R(f') = 1/(4\sqrt\pi\,\sigma^3)$. Find the optimal bin width for
+        $n = 500$ and $\sigma = 2$, to three decimal places.
+      numeric:
+        value: 0.880
+        tolerance: 0.002
+      hint: "Differentiate the AMISE in $h$ and set the derivative to zero before substituting the normal value of $R(f')$."
+      answer: "$h^* = (24\\sqrt\\pi)^{1/3}\\sigma n^{-1/3} = 3.491 \\times 2 \\times 500^{-1/3} \\approx 0.880$."
+      solution: |
+        The derivative of $1/(nh) + h^2R(f')/12$ is
+        $-1/(nh^2) + hR(f')/6$, which is zero at
+        $h^* = \{6/(nR(f'))\}^{1/3}$. Substituting
+        $R(f') = 1/(4\sqrt\pi\sigma^3)$ gives
+
+        $$h^* = (24\sqrt\pi)^{1/3}\sigma n^{-1/3} = 3.4908\,\sigma n^{-1/3}.$$
+
+        With $\sigma = 2$ and $n = 500$, $500^{-1/3} = 0.12599$, so
+        $h^* = 3.4908 \times 2 \times 0.12599 = 0.880$. The cube root, not the
+        fifth root, is the histogram's signature: its bias is of order $h$,
+        not $h^2$.
+
+    - title: "Silverman's rule of thumb with a heavy-tailed sample"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [bandwidth, normal-reference]
+      problem: |
+        A sample of $n = 400$ has standard deviation $S = 4.2$ and
+        interquartile range $5.1$. Compute Silverman's rule-of-thumb bandwidth
+        $h = 0.9\min(S, \mathrm{IQR}/1.34)\,n^{-1/5}$ to three decimal places,
+        and say which scale estimate it used and why that matters.
+      numeric:
+        value: 1.033
+        tolerance: 0.002
+      hint: "Compare $S$ with $\\mathrm{IQR}/1.34$ first."
+      answer: "$\\mathrm{IQR}/1.34 = 3.806 < 4.2$, so $h = 0.9 \\times 3.806 \\times 400^{-1/5} \\approx 1.033$."
+      solution: |
+        For a normal sample, $\mathrm{IQR}/1.34$ estimates $\sigma$. Here
+        $5.1/1.34 = 3.806$, which is smaller than $S = 4.2$, so the rule uses
+        $3.806$. Then $400^{-1/5} = 0.30171$ and
+
+        $$h = 0.9 \times 3.806 \times 0.30171 = 1.033.$$
+
+        An $S$ larger than $\mathrm{IQR}/1.34$ suggests heavy tails or
+        outliers, which inflate $S$ without widening the bulk of the data.
+        Using the smaller scale keeps the bandwidth from oversmoothing the
+        centre of the distribution.
+
+    - title: "Least-squares cross-validation is unbiased for the MISE up to a constant"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [cross-validation, bandwidth, kernel-density]
+      problem: |
+        Let $\hat f_h$ be a kernel density estimate from $X_1, \dots, X_n$,
+        and $\hat f_{h,-i}$ the same estimate computed without $X_i$. Show that
+
+        $$\operatorname{CV}(h) = \int\hat f_h^2 - \frac2n\sum_{i=1}^n\hat f_{h,-i}(X_i)$$
+
+        satisfies $\mathbb{E}\operatorname{CV}(h) = \operatorname{MISE}(h) - \int f^2$.
+        State precisely where the leave-one-out matters.
+      hint: "Expand $\\int(\\hat f_h - f)^2$ into three terms and compute the expectation of the cross term."
+      answer: |
+        $\operatorname{ISE}(h) = \int\hat f_h^2 - 2\int\hat f_hf + \int f^2$, and
+        $\mathbb{E}\hat f_{h,-i}(X_i) = \mathbb{E}\int\hat f_{h,-i}f$ because
+        $X_i$ is independent of the other observations. The leave-one-out is
+        what makes that independence hold.
+      solution: |
+        Expand the integrated squared error:
+
+        $$\int(\hat f_h - f)^2 = \int\hat f_h^2 - 2\int\hat f_hf + \int f^2.$$
+
+        The last term doesn't depend on $h$. The first term is observable. For
+        the cross term, condition on the other observations: $\hat f_{h,-i}$
+        is a function of $\{X_j : j \ne i\}$, and $X_i$ is independent of them
+        with density $f$, so
+
+        $$\mathbb{E}\{\hat f_{h,-i}(X_i) \mid X_j, j \ne i\} = \int\hat f_{h,-i}(x)f(x)\,dx.$$
+
+        Taking expectations, $\mathbb{E}\hat f_{h,-i}(X_i) = \mathbb{E}\int\hat f_{h,-i}f$,
+        which is $\int(\mathbb{E}\hat f_h)f$ because the mean of a kernel
+        estimate doesn't depend on the sample size. Hence
+        $\mathbb{E}\,n^{-1}\sum_i\hat f_{h,-i}(X_i) = \mathbb{E}\int\hat f_hf$, and
+        $\mathbb{E}\operatorname{CV}(h) = \operatorname{MISE}(h) - \int f^2$.
+
+        Without the leave-one-out, $\hat f_h(X_i)$ contains the term
+        $K(0)/(nh)$ from $X_i$ itself, which grows as $h \to 0$ and drives
+        the criterion to choose $h \to 0$. The exact unbiasedness says nothing
+        about variance, and the selected bandwidth is in fact noisy.
+
+    - title: "Expected residual sum of squares of a linear smoother"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [linear-smoother, effective-df, gcv]
+      problem: |
+        Let $\mathbf Y = \mathbf m + \boldsymbol\varepsilon$ with
+        $\mathbb{E}\boldsymbol\varepsilon = 0$ and
+        $\operatorname{Var}\boldsymbol\varepsilon = \sigma^2I_n$, and let
+        $\hat{\mathbf m} = S\mathbf Y$ for a fixed $n \times n$ matrix $S$.
+
+        (a) Find $\mathbb{E}\lVert\mathbf Y - S\mathbf Y\rVert^2$.
+
+        (b) For a symmetric $S$ that is a projection onto a $p$-dimensional
+        space containing $\mathbf m$, show this reduces to $\sigma^2(n - p)$,
+        and explain why $\operatorname{tr}S$ is called the effective degrees
+        of freedom.
+      hint: "Write $\\mathbf Y - S\\mathbf Y = (I - S)\\mathbf m + (I - S)\\boldsymbol\\varepsilon$."
+      answer: |
+        (a) $\lVert(I - S)\mathbf m\rVert^2 + \sigma^2(n - 2\operatorname{tr}S + \operatorname{tr}S^\top S)$.
+        (b) For a projection, $S^\top S = S$ and $(I - S)\mathbf m = 0$, so it
+        is $\sigma^2(n - \operatorname{tr}S) = \sigma^2(n - p)$.
+      solution: |
+        **(a)** $\mathbf Y - S\mathbf Y = (I - S)\mathbf m + (I - S)\boldsymbol\varepsilon$.
+        The cross term has mean zero. For the noise term,
+
+        $$\mathbb{E}\lVert(I - S)\boldsymbol\varepsilon\rVert^2 = \sigma^2\operatorname{tr}\{(I - S)^\top(I - S)\} = \sigma^2(n - 2\operatorname{tr}S + \operatorname{tr}S^\top S).$$
+
+        So $\mathbb{E}\lVert\mathbf Y - S\mathbf Y\rVert^2 = \lVert(I - S)\mathbf m\rVert^2 + \sigma^2(n - 2\operatorname{tr}S + \operatorname{tr}S^\top S)$.
+
+        **(b)** A symmetric projection has $S^\top S = S^2 = S$ and
+        $\operatorname{tr}S = p$. If $\mathbf m$ lies in its range, then
+        $(I - S)\mathbf m = 0$, leaving $\sigma^2(n - p)$. This is the
+        familiar degrees-of-freedom correction of least squares. For a
+        smoother such as a smoothing spline, $S_\lambda$ isn't a projection,
+        but $\operatorname{tr}S_\lambda$ plays the role of $p$, which is why
+        GCV divides the residual sum of squares by
+        $(1 - \operatorname{tr}S_\lambda/n)^2$.
+
+    - title: "Sample size needed in six dimensions to match a one-dimensional rate"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [curse-of-dimensionality, rates]
+      problem: |
+        A kernel density estimate with optimal bandwidth has MISE of order
+        $n^{-4/(d+4)}$ in $d$ dimensions. Ignoring constants, how many
+        observations in $d = 6$ give the same value of $n^{-4/(d+4)}$ as
+        $n = 100$ observations in $d = 1$? Give a whole number.
+      numeric:
+        value: 10000
+        tolerance: 1
+      hint: "Set $n^{-4/10} = 100^{-4/5}$ and solve for $n$."
+      answer: "$n^{-0.4} = 100^{-0.8}$, so $n = 100^2 = 10{,}000$."
+      solution: |
+        In $d = 1$ the order is $100^{-4/5} = 100^{-0.8}$. In $d = 6$ it is
+        $n^{-4/10} = n^{-0.4}$. Setting them equal gives
+        $n^{0.4} = 100^{0.8}$, so $n = 100^2 = 10{,}000$. The exponent halves,
+        so the sample size squares. The constants make the true requirement
+        different, and Silverman's calculation for a normal density puts it
+        larger still, but the exponent alone shows the collapse.
+
+  practice:
+    - title: "Rate of the AMISE-optimal bandwidth"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [kernel-density, bandwidth]
+      problem: |
+        For a kernel density estimate with a symmetric second-order kernel
+        and a density with continuous, square-integrable $f''$, the
+        AMISE-optimal bandwidth behaves as which power of $n$?
+      choices:
+        - "$n^{-1/2}$"
+        - "$n^{-1/3}$"
+        - "$n^{-1/5}$"
+        - "$n^{-4/5}$"
+      correct: [C]
+      hint: "Balance $h^4$ against $1/(nh)$."
+      answer: "$h^* \\asymp n^{-1/5}$."
+      solution: |
+        The AMISE is $c_1h^4 + c_2/(nh)$. Setting the derivative to zero
+        gives $h^5 \propto 1/n$, so $h^* \asymp n^{-1/5}$. The value
+        $n^{-4/5}$ is the resulting MISE, not the bandwidth, and $n^{-1/3}$ is
+        the histogram's bin width.
+
+    - title: "Convergence rate of the best histogram"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [histogram, mise]
+      problem: |
+        For a density with continuous, square-integrable $f'$, the histogram
+        with optimally chosen bin width has MISE of order
+      choices:
+        - "$n^{-2/3}$"
+        - "$n^{-4/5}$"
+        - "$n^{-1}$"
+        - "$n^{-1/2}$"
+      correct: [A]
+      hint: "The histogram's bias is of order $h$, not $h^2$."
+      answer: "$n^{-2/3}$."
+      solution: |
+        The AMISE is $1/(nh) + h^2R(f')/12$. Balancing the two terms gives
+        $h \asymp n^{-1/3}$, and both terms are then of order $n^{-2/3}$. The
+        kernel estimate's $n^{-4/5}$ is faster because centring a symmetric
+        kernel at each point removes the first-order bias.
+
+    - title: "Normal reference bandwidth for a Gaussian kernel"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [bandwidth, normal-reference]
+      problem: |
+        Using the normal reference rule $h = (4/3)^{1/5}\hat\sigma n^{-1/5}$
+        with a Gaussian kernel, find the bandwidth for $n = 2000$ and
+        $\hat\sigma = 1.5$, to three decimal places.
+      numeric:
+        value: 0.347
+        tolerance: 0.002
+      hint: "$(4/3)^{1/5} \\approx 1.059$."
+      answer: "$h = 1.0592 \\times 1.5 \\times 2000^{-1/5} \\approx 0.347$."
+      solution: |
+        $(4/3)^{1/5} = 1.0592$ and $2000^{-1/5} = 0.21868$. So
+
+        $$h = 1.0592 \times 1.5 \times 0.21868 = 0.347.$$
+
+        The rule comes from substituting $R(f'') = 3/(8\sqrt\pi\sigma^5)$
+        and $R(K) = 1/(2\sqrt\pi)$, $\mu_2 = 1$ into the AMISE-optimal
+        bandwidth.
+
+    - title: "The minimum AMISE for a normal density"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [kernel-density, mise]
+      problem: |
+        Data are $n = 500$ draws from $N(0,1)$ and the kernel is Gaussian, so
+        $\mu_2 = 1$, $R(K) = 1/(2\sqrt\pi)$, and
+        $R(f'') = 3/(8\sqrt\pi)$. Compute the minimum AMISE,
+        $\tfrac54\{\mu_2^2R(K)^4R(f'')\}^{1/5}n^{-4/5}$, to four decimal
+        places.
+      numeric:
+        value: 0.0023
+        tolerance: 0.00005
+      hint: "Compute $R(K) = 0.28209$ and $R(f'') = 0.21157$ first."
+      answer: "About $0.0023$, attained at $h^* \\approx 0.306$."
+      solution: |
+        $R(K)^4 = 0.28209^4 = 0.0063326$ and $R(f'') = 0.21157$, so
+        $\{R(K)^4R(f'')\}^{1/5} = (0.0013398)^{1/5} = 0.26632$. Also
+        $500^{-4/5} = 0.0069314$. Then
+
+        $$\tfrac54 \times 0.26632 \times 0.0069314 = 0.00231.$$
+
+        The bandwidth is $h^* = (4/(3 \times 500))^{1/5} = 0.306$. As a
+        check, the variance term $R(K)/(nh^*) = 0.28209/152.8 = 0.00185$ is
+        four fifths of the total.
+
+    - title: "Comparing Nadaraya–Watson and local linear regression"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [nadaraya-watson, local-linear]
+      problem: |
+        With random design density $f_X$, homoscedastic noise of variance
+        $\sigma^2$, a symmetric kernel, $h \to 0$, and $nh \to \infty$, which
+        statements are true at an interior point $x$?
+      choices:
+        - "The local linear bias, to leading order, does not involve $f_X$."
+        - "Both estimators have leading variance $\\sigma^2R(K)/(nhf_X(x))$."
+        - "The Nadaraya–Watson bias contains the term $h^2\\mu_2m'(x)f_X'(x)/f_X(x)$."
+        - "Local linear regression has strictly smaller leading variance than Nadaraya–Watson."
+      correct: [A, B, C]
+      hint: "Write down both bias expansions and the shared variance."
+      answer: "A, B, and C."
+      solution: |
+        The leading biases are
+        $h^2\mu_2\{\tfrac12m'' + m'f_X'/f_X\}$ for Nadaraya–Watson and
+        $\tfrac12h^2\mu_2m''$ for local linear, so A and C hold. In the
+        interior both have variance $\sigma^2R(K)/(nhf_X(x))$ to first order,
+        so B holds and D fails. Local linear removes a bias term at no
+        first-order cost in variance, which is why it is the default.
+
+    - title: "How much more data a Gaussian kernel needs than Epanechnikov"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [kernel-efficiency, kernel-density]
+      problem: |
+        The minimum AMISE is proportional to
+        $\{\sqrt{\mu_2(K)}R(K)\}^{4/5}n^{-4/5}$. The Epanechnikov kernel has
+        $\mu_2 = 1/5$ and $R(K) = 3/5$; the Gaussian kernel has $\mu_2 = 1$
+        and $R(K) = 1/(2\sqrt\pi)$. By what factor must $n$ grow for the
+        Gaussian kernel to match the Epanechnikov kernel's minimum AMISE?
+        Give three decimal places.
+      numeric:
+        value: 1.051
+        tolerance: 0.002
+      hint: "The AMISE depends on $n$ and the kernel through $(C(K)/n)^{4/5}$ with $C(K) = \\sqrt{\\mu_2}R(K)$."
+      answer: "The factor is $C_{\\mathrm{G}}/C_{\\mathrm{E}} = 0.28209/0.26833 \\approx 1.051$."
+      solution: |
+        $C_{\mathrm E} = \sqrt{0.2} \times 0.6 = 0.26833$ and
+        $C_{\mathrm G} = 1 \times 0.28209 = 0.28209$. The minimum AMISE is
+        proportional to $(C(K)/n)^{4/5}$, so equal AMISE needs
+        $C_{\mathrm G}/n_{\mathrm G} = C_{\mathrm E}/n_{\mathrm E}$, giving
+        $n_{\mathrm G}/n_{\mathrm E} = 1.051$. The Gaussian kernel needs about
+        5% more data, an efficiency of $0.951$. The choice of bandwidth
+        matters far more than the choice of kernel.
+
+    - title: "Bias of a kernel estimate at a kink in the density"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [kernel-density, bias, smoothness]
+      problem: |
+        Let $f(x) = \tfrac12e^{-|x|}$, the Laplace density, and let $K = \phi$,
+        the standard normal density. Find the leading term of
+        $\mathbb{E}\hat f_h(0) - f(0)$ as $h \to 0$, and say what it implies
+        for the best pointwise rate at 0 with this estimator.
+      hint: "Use $f(hu) - f(0) = \\tfrac12(e^{-h|u|} - 1) \\approx -\\tfrac12h|u|$."
+      answer: |
+        The bias is $-h/\sqrt{2\pi} + O(h^2) \approx -0.399h$. With variance
+        of order $1/(nh)$, the best rate is $n^{-2/3}$ at $h \asymp n^{-1/3}$.
+      solution: |
+        $\mathbb{E}\hat f_h(0) - f(0) = \int\phi(u)\{f(hu) - f(0)\}\,du$. Here
+        $f(hu) - f(0) = \tfrac12(e^{-h|u|} - 1) = -\tfrac12h|u| + O(h^2u^2)$.
+        Since $\int|u|\phi(u)\,du = \sqrt{2/\pi}$, the bias is
+
+        $$-\tfrac12h\sqrt{2/\pi} + O(h^2) = -\frac{h}{\sqrt{2\pi}} + O(h^2) \approx -0.399\,h.$$
+
+        The symmetry argument that kills the first-order term needs $f$
+        differentiable at the point, and $f$ has a kink at 0. Squared bias of
+        order $h^2$ against variance of order $1/(nh)$ balances at
+        $h \asymp n^{-1/3}$, giving mean squared error of order $n^{-2/3}$
+        instead of $n^{-4/5}$.
+
+    - title: "Exact mean squared error of a uniform-kernel estimate"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [kernel-density, bias-variance]
+      problem: |
+        With the uniform kernel $K(u) = \tfrac12$ on $[-1, 1]$, the estimate
+        is $\hat f_h(x) = N/(2nh)$, where $N$ counts the observations in
+        $[x - h, x + h]$. Let $X_1, \dots, X_{200}$ be i.i.d. $N(0,1)$, $x = 0$,
+        and $h = 0.5$. Compute the exact mean squared error of $\hat f_h(0)$
+        to four decimal places.
+      numeric:
+        value: 0.0014
+        tolerance: 0.00005
+      hint: "$N$ is binomial with $p = \\Phi(0.5) - \\Phi(-0.5)$."
+      answer: "$p = 0.38292$, variance $0.0011815$, squared bias $0.0002566$, so MSE $\\approx 0.0014$."
+      solution: |
+        $N \sim \mathrm{Bin}(n, p)$ with $p = 2\Phi(0.5) - 1 = 0.38292$. With
+        $2h = 1$, $\hat f_h(0) = N/n$, so
+
+        $$\mathbb{E}\hat f_h(0) = p = 0.38292, \qquad \operatorname{Var}\hat f_h(0) = \frac{p(1-p)}{n} = \frac{0.38292 \times 0.61708}{200} = 0.0011815.$$
+
+        The true value is $\phi(0) = 0.39894$, so the bias is $-0.01602$ and
+        the squared bias is $0.0002566$. The MSE is
+        $0.0011815 + 0.0002566 = 0.0014381$. The variance dominates at this
+        bandwidth, which suggests a wider window would help.
+
+    - title: "The rate of kernel density estimation in d dimensions"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [curse-of-dimensionality, rates]
+      problem: |
+        For a $d$-dimensional density with continuous second derivatives and
+        a product kernel with common bandwidth $h$, the optimal MISE is of
+        order
+      choices:
+        - "$n^{-4/5}$ for every $d$"
+        - "$n^{-2/(d+2)}$"
+        - "$n^{-1/d}$"
+        - "$n^{-4/(d+4)}$"
+      correct: [D]
+      hint: "The variance becomes $1/(nh^d)$ while the bias stays $h^2$."
+      answer: "$n^{-4/(d+4)}$."
+      solution: |
+        The squared bias is of order $h^4$ and the variance of order
+        $1/(nh^d)$. Balancing gives $h^{d+4} \asymp 1/n$, so
+        $h \asymp n^{-1/(d+4)}$ and the MISE is of order $n^{-4/(d+4)}$. At
+        $d = 1$ this is the familiar $n^{-4/5}$.
+
+    - title: "The smoothing spline as a ridge-type smoother"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [smoothing-spline, effective-df]
+      problem: |
+        For distinct design points, the fitted values of a smoothing spline
+        are $\hat{\mathbf g} = (I + \lambda\Omega)^{-1}\mathbf Y$, where
+        $\Omega$ is symmetric, nonnegative definite, and has a null space of
+        dimension 2 spanned by the constant and linear vectors. Show that
+        $\operatorname{tr}S_\lambda$ decreases from $n$ to 2 as $\lambda$
+        goes from 0 to $\infty$, and identify the fit at each end.
+      hint: "Diagonalise $\\Omega$ with eigenvalues $d_1 = d_2 = 0 < d_3 \\le \\dots \\le d_n$."
+      answer: |
+        $\operatorname{tr}S_\lambda = \sum_k1/(1 + \lambda d_k) = 2 + \sum_{k\ge3}1/(1 + \lambda d_k)$,
+        which falls from $n$ (interpolation) to 2 (the least-squares line).
+      solution: |
+        Write $\Omega = U\operatorname{diag}(d_k)U^\top$ with orthonormal $U$.
+        Then $S_\lambda = U\operatorname{diag}(1/(1 + \lambda d_k))U^\top$ and
+
+        $$\operatorname{tr}S_\lambda = \sum_{k=1}^n\frac{1}{1 + \lambda d_k} = 2 + \sum_{k=3}^n\frac{1}{1 + \lambda d_k}.$$
+
+        Each term with $d_k > 0$ is strictly decreasing in $\lambda$, equal
+        to 1 at $\lambda = 0$ and tending to 0 as $\lambda \to \infty$. At
+        $\lambda = 0$, $S_0 = I$, so the spline interpolates the data. As
+        $\lambda \to \infty$, $S_\lambda$ tends to the projection onto the
+        null space, the least-squares straight line, since the penalty
+        forces $g'' = 0$. The smoother shrinks each eigencomponent by its
+        own factor, which is the sense in which it is a ridge regression.
+
+    - title: "Statements about bandwidth selectors"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [bandwidth, cross-validation, plug-in]
+      problem: |
+        Which statements about bandwidth selection for a kernel density
+        estimate are true?
+      choices:
+        - "The least-squares cross-validation bandwidth satisfies $\\hat h/h^* - 1 = O_p(n^{-1/10})$."
+        - "The Sheather–Jones plug-in bandwidth converges to $h^*$ at a faster relative rate than least-squares cross-validation."
+        - "Least-squares cross-validation has low sample-to-sample variability, which is why it is preferred to plug-in rules."
+        - "A normal reference rule tends to oversmooth a bimodal density."
+      correct: [A, B, D]
+      hint: "Recall the two relative rates $n^{-1/10}$ and $n^{-5/14}$."
+      answer: "A, B, and D."
+      solution: |
+        Hall and Marron's result gives relative rate $n^{-1/10}$ for least
+        squares cross-validation, so A holds. Sheather–Jones attains
+        $n^{-5/14}$, which is faster, so B holds. Because its rate is slow,
+        cross-validation is highly variable, so C is false. A bimodal density
+        has a larger $R(f'')$ than a normal of the same spread, so the normal
+        reference value of $h^* \propto R(f'')^{-1/5}$ is too large, and D
+        holds.
+
+    - title: "Kernels of order l achieve Hölder bias h to the beta"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [holder-class, kernel-order, bias]
+      problem: |
+        Let $f \in \Sigma(\beta, L)$ on $\mathbb{R}$: $f$ has $\ell = \lceil\beta\rceil - 1$
+        derivatives and $|f^{(\ell)}(x) - f^{(\ell)}(y)| \le L|x - y|^{\beta-\ell}$.
+        Let $K$ be a kernel of order $\ell$: $\int K = 1$,
+        $\int u^jK(u)\,du = 0$ for $j = 1, \dots, \ell$, and
+        $\int|u|^\beta|K(u)|\,du < \infty$. Show
+        $|\mathbb{E}\hat f_h(x) - f(x)| \le C L h^\beta$ for a constant $C$
+        depending only on $K$ and $\ell$, and deduce the rate of the MSE.
+      hint: "Taylor-expand to order $\\ell - 1$ with the remainder at order $\\ell$, then subtract the order-$\\ell$ term at $x$."
+      answer: |
+        The bias is at most $(L/\ell!)\int|u|^\beta|K(u)|\,du\cdot h^\beta$,
+        and with variance of order $1/(nh)$ the choice
+        $h \asymp n^{-1/(2\beta+1)}$ gives MSE of order $n^{-2\beta/(2\beta+1)}$.
+      solution: |
+        Write $\mathbb{E}\hat f_h(x) - f(x) = \int K(u)\{f(x - hu) - f(x)\}\,du$.
+        Taylor's theorem with Lagrange remainder gives
+
+        $$f(x - hu) = \sum_{j=0}^{\ell}\frac{(-hu)^j}{j!}f^{(j)}(x) + \frac{(-hu)^\ell}{\ell!}\{f^{(\ell)}(\xi) - f^{(\ell)}(x)\}$$
+
+        with $\xi$ between $x$ and $x - hu$. The terms $j = 1, \dots, \ell$
+        integrate to zero against $K$ by the moment conditions, and $j = 0$
+        cancels $f(x)$. The remainder is bounded by
+        $|hu|^\ell L|hu|^{\beta - \ell}/\ell! = L|hu|^\beta/\ell!$. So
+
+        $$|\mathbb{E}\hat f_h(x) - f(x)| \le \frac{L h^\beta}{\ell!}\int|u|^\beta|K(u)|\,du.$$
+
+        For $\ell = 0$ the expansion is $f(x - hu) - f(x)$, bounded by
+        $L|hu|^\beta$, consistent with the formula. The variance is
+        $O(1/(nh))$ as for any bounded kernel, so the MSE is at most
+        $C_1L^2h^{2\beta} + C_2/(nh)$, minimised at $h \asymp n^{-1/(2\beta+1)}$
+        with value of order $n^{-2\beta/(2\beta+1)}$. This matches the lower
+        bound, so the rate is minimax.
+
+    - title: "Rates for estimating a density derivative"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [derivative-estimation, bias-variance, rates]
+      problem: |
+        Estimate $f'(x)$ by $\hat f_h'(x) = (nh^2)^{-1}\sum_iK'((x - X_i)/h)$,
+        with $K$ a symmetric, twice-differentiable second-order kernel and $f$
+        with three continuous derivatives. Find the orders of the bias and
+        variance, the optimal bandwidth, and the optimal MSE rate.
+      hint: "Integrate by parts to write $\\mathbb{E}\\hat f_h'(x) = \\int K(u)f'(x - hu)\\,du$."
+      answer: |
+        Bias $\tfrac12h^2\mu_2f'''(x)$, variance $f(x)R(K')/(nh^3)$, so
+        $h \asymp n^{-1/7}$ and MSE of order $n^{-4/7}$.
+      solution: |
+        Integration by parts gives
+        $\mathbb{E}\hat f_h'(x) = h^{-2}\int K'((x-y)/h)f(y)\,dy = \int K(u)f'(x - hu)\,du$,
+        so the bias analysis of the density estimate applies to $f'$:
+        bias $= \tfrac12h^2\mu_2f'''(x) + o(h^2)$.
+
+        For the variance, each term is $h^{-2}K'((x - X)/h)$, whose second
+        moment is $h^{-4}\cdot h\int K'(u)^2f(x - hu)\,du = h^{-3}f(x)R(K') + o(h^{-3})$.
+        So $\operatorname{Var}\hat f_h'(x) = f(x)R(K')/(nh^3) + o(1/(nh^3))$.
+
+        The MSE is of order $h^4 + 1/(nh^3)$, minimised at
+        $h^7 \asymp 1/n$, so $h \asymp n^{-1/7}$ and the MSE is of order
+        $n^{-4/7}$. This matches the general rate
+        $n^{-2(\beta - s)/(2\beta + 1)}$ for the $s$-th derivative with
+        $\beta = 3$, $s = 1$. Each derivative costs two powers of $h$ in
+        the variance.
+
+    - title: "A Le Cam bound from a Gaussian divergence"
+      type: nat
+      difficulty: 2
+      style: qual
+      topics: [le-cam, minimax, kl-divergence]
+      problem: |
+        Two regression functions $m_0 = 0$ and $m_1$ are observed at $n = 500$
+        design points with $N(0, 1)$ noise. At those points,
+        $\sum_i m_1(x_i)^2 = 2$. Using $\max_jP_j(\psi \ne j) \ge \tfrac14e^{-K}$,
+        where $K$ is the Kullback–Leibler divergence between the two data
+        distributions, find the lower bound on the worst-case error
+        probability of any test, to four decimal places.
+      numeric:
+        value: 0.0920
+        tolerance: 0.0002
+      hint: "The divergence between two Gaussian product measures with unit variance is half the squared distance between the mean vectors."
+      answer: "$K = 2/2 = 1$, so the bound is $\\tfrac14e^{-1} \\approx 0.0920$."
+      solution: |
+        The data are $N(\mathbf m_j, I_n)$ for $j = 0, 1$, so
+        $K = \lVert\mathbf m_1 - \mathbf m_0\rVert^2/2 = 2/2 = 1$. The bound
+        is $\tfrac14e^{-1} = 0.0920$. No test distinguishes the two
+        hypotheses with worst-case error below 9.2%. If the two functions
+        differ by $2\delta$ at $x_0$, every estimator then has worst-case
+        mean squared error at least $0.0920\,\delta^2$ there.
+
+    - title: "Minimax rate for a Lipschitz function in three dimensions"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [minimax, holder-class, rates]
+      problem: |
+        For regression over the Lipschitz class $\Sigma(1, L)$ on $[0,1]^3$
+        with Gaussian noise, the minimax mean squared error at a point is of
+        order
+      choices:
+        - "$n^{-2/3}$"
+        - "$n^{-2/5}$"
+        - "$n^{-4/7}$"
+        - "$n^{-1/3}$"
+      correct: [B]
+      hint: "Substitute $\\beta = 1$ and $d = 3$ into $n^{-2\\beta/(2\\beta+d)}$."
+      answer: "$n^{-2/5}$."
+      solution: |
+        The rate is $n^{-2\beta/(2\beta+d)}$, and with $\beta = 1$, $d = 3$
+        that is $n^{-2/5}$. The choice $n^{-2/3}$ is the rate for $\beta = 1$
+        in one dimension, and $n^{-4/7}$ is the rate for $\beta = 2$ in three
+        dimensions.
+
+    - title: "A kernel density estimate at the edge of the support"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [boundary-bias, kernel-density]
+      problem: |
+        Let $f$ be a density on $[0, \infty)$ with $f$ continuous on
+        $[0, \infty)$ and $f(0) > 0$, such as the exponential density. Let $K$
+        be a symmetric density. Show that
+        $\mathbb{E}\hat f_h(0) \to f(0)/2$ as $h \to 0$, and name one fix.
+      hint: "Write $\\mathbb{E}\\hat f_h(0) = \\int K(u)f(-hu)\\,du$ and use that $f(-hu) = 0$ for $u > 0$."
+      answer: |
+        $\mathbb{E}\hat f_h(0) = \int_{-\infty}^0K(u)f(-hu)\,du \to f(0)\int_{-\infty}^0K = f(0)/2$.
+        Reflection, boundary kernels, or local linear density estimation fix it.
+      solution: |
+        As before, $\mathbb{E}\hat f_h(0) = \int K(u)f(-hu)\,du$. For $u > 0$,
+        $-hu < 0$ lies outside the support and $f(-hu) = 0$. So
+
+        $$\mathbb{E}\hat f_h(0) = \int_{-\infty}^0K(u)f(-hu)\,du \to f(0)\int_{-\infty}^0K(u)\,du = \frac{f(0)}{2},$$
+
+        by dominated convergence, using continuity of $f$ at 0 from the
+        right and boundedness of $f$ near 0. The estimate is inconsistent at
+        0 however large $n$ is, because half the kernel mass falls where no
+        data can be. Reflection adds the mirror images $-X_i$ to the sample,
+        which restores the mass. Boundary kernels and local linear density
+        estimation also remove the problem.
+
+    - title: "Nadaraya–Watson and local linear on five points"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [nadaraya-watson, local-linear, boundary-bias]
+      problem: |
+        The data are $(x_i, y_i) = (0, 1), (1, 3), (2, 2), (3, 5), (4, 4)$.
+        Use the Epanechnikov kernel $K(u) = \tfrac34(1 - u^2)$ on $[-1, 1]$
+        with $h = 1.5$. Compute the Nadaraya–Watson estimate at $x = 4$, to
+        three decimal places. Then compute the local linear estimate at
+        $x = 4$, and compare the two at $x = 2$.
+      numeric:
+        value: 4.357
+        tolerance: 0.002
+      hint: "Only the points with $|x_i - 4| < 1.5$ get positive weight."
+      answer: |
+        Nadaraya–Watson gives $4.357$ at $x = 4$, local linear gives $4$.
+        At $x = 2$ both give $3.053$.
+      solution: |
+        At $x = 4$ the scaled distances are $u = -8/3, -2, -4/3, -2/3, 0$,
+        so only $x = 3$ and $x = 4$ get weight:
+        $K(-2/3) = \tfrac34(1 - 4/9) = 0.41667$ and $K(0) = 0.75$. Then
+
+        $$\hat m_{\mathrm{NW}}(4) = \frac{0.41667 \times 5 + 0.75 \times 4}{0.41667 + 0.75} = \frac{5.0833}{1.16667} = 4.357.$$
+
+        Local linear fits a line by weighted least squares through two points
+        with positive weight, so it passes through both: the line through
+        $(3, 5)$ and $(4, 4)$, which gives $\hat m(4) = 4$. Nadaraya–Watson is
+        pulled toward 5 because every neighbour lies on one side, the
+        boundary bias in miniature.
+
+        At $x = 2$ the weights are $0, 0.41667, 0.75, 0.41667, 0$,
+        symmetric about 2, so the weighted mean of $x_i - 2$ is zero. The
+        local linear intercept then equals the weighted mean of $y$, and both
+        estimates are $(1.25 + 1.5 + 2.0833)/1.58333 = 3.053$.
+
+    - title: "Statements about smoothing splines and GCV"
+      type: msq
+      difficulty: 3
+      style: qual
+      topics: [smoothing-spline, gcv, effective-df]
+      problem: |
+        Consider the smoothing spline minimising
+        $\sum_i\{Y_i - g(x_i)\}^2 + \lambda\int g''^2$ with distinct $x_i$.
+        Which statements are true?
+      choices:
+        - "The minimiser over all twice-differentiable functions is a natural cubic spline with knots at the $x_i$."
+        - "The fitted values are a linear function of $\\mathbf Y$ for fixed $\\lambda$."
+        - "GCV chooses $\\lambda$ by minimising $n^{-1}\\lVert\\mathbf Y - S_\\lambda\\mathbf Y\\rVert^2/(1 - \\operatorname{tr}S_\\lambda/n)^2$."
+        - "Asymptotically the spline acts like a kernel smoother whose bandwidth is the same at every $x$, whatever the design density."
+      correct: [A, B, C]
+      hint: "Recall Silverman's equivalent kernel and how its bandwidth depends on $f_X$."
+      answer: "A, B, and C."
+      solution: |
+        A is the classical characterisation: replacing any $g$ by the natural
+        cubic spline interpolating $g(x_i)$ keeps the fit and does not
+        increase $\int g''^2$. B holds because
+        $\hat{\mathbf g} = (I + \lambda\Omega)^{-1}\mathbf Y$. C is the GCV
+        criterion. D is false: Silverman's equivalent kernel has local
+        bandwidth $\{\lambda/(nf_X(x))\}^{1/4}$, which widens where the
+        design is sparse. That design-dependent bandwidth is a strength, not
+        a defect.
+
+    - title: "Local linear weights reproduce straight lines"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [local-linear, linear-smoother]
+      problem: |
+        Let $\hat m(x) = \hat a$, where $(\hat a, \hat b)$ minimise
+        $\sum_iw_i\{Y_i - a - b(X_i - x)\}^2$ with $w_i = K_h(x - X_i) \ge 0$,
+        and assume the weighted design matrix has full rank. Show that
+        $\hat m(x) = \sum_i\ell_i(x)Y_i$ with $\sum_i\ell_i(x) = 1$ and
+        $\sum_i\ell_i(x)(X_i - x) = 0$, and conclude that the conditional
+        bias depends on $m$ only through $m(X_i) - m(x) - m'(x)(X_i - x)$.
+      hint: "Feed the estimator the data $Y_i = \\alpha + \\gamma(X_i - x)$ and use that weighted least squares fits a line exactly when the data lie on one."
+      answer: |
+        With $D$ the matrix with rows $(1, X_i - x)$ and $W = \operatorname{diag}(w_i)$,
+        $\ell(x)^\top = e_1^\top(D^\top WD)^{-1}D^\top W$, and
+        $\ell(x)^\top D = e_1^\top$ gives both identities.
+      solution: |
+        Let $D$ have rows $(1, X_i - x)$ and $W = \operatorname{diag}(w_i)$.
+        The weighted least squares solution is
+        $(\hat a, \hat b)^\top = (D^\top WD)^{-1}D^\top W\mathbf Y$, so
+        $\hat m(x) = \ell(x)^\top\mathbf Y$ with
+        $\ell(x)^\top = e_1^\top(D^\top WD)^{-1}D^\top W$, which is linear in
+        $\mathbf Y$. Multiply on the right by $D$:
+
+        $$\ell(x)^\top D = e_1^\top(D^\top WD)^{-1}D^\top WD = e_1^\top = (1, 0).$$
+
+        The first column of $D$ is the vector of ones, giving
+        $\sum_i\ell_i(x) = 1$. The second column is $(X_i - x)$, giving
+        $\sum_i\ell_i(x)(X_i - x) = 0$. Then
+
+        $$\mathbb{E}\{\hat m(x) \mid X\} - m(x) = \sum_i\ell_i(x)\{m(X_i) - m(x) - m'(x)(X_i - x)\},$$
+
+        because the added terms sum to $m(x)\cdot 1 + m'(x)\cdot 0$. The bias
+        involves only the second-order Taylor remainder, whatever the
+        positions of the $X_i$, which explains both the design-adaptive
+        interior bias and the order-$h^2$ boundary bias.
+
+    - title: "Why the curse of dimensionality bites the variance"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [curse-of-dimensionality, kernel-density]
+      problem: |
+        Points are uniform on $[0,1]^d$. A local average uses the points in
+        a cube of side $h = 0.1$ around $x$. Find the expected fraction of
+        the data in that cube for $d = 1$, $d = 3$, and $d = 10$, and use it to
+        explain why kernel estimates degrade with dimension.
+      hint: "The fraction is the cube's volume, for an interior $x$."
+      answer: |
+        The fractions are $0.1$, $0.001$, and $10^{-10}$. With $n = 10^6$,
+        that is about $10^5$, $10^3$, and $10^{-4}$ points.
+      solution: |
+        For an interior $x$, the expected fraction is the volume $h^d$:
+        $0.1$ in one dimension, $0.1^3 = 0.001$ in three, and
+        $0.1^{10} = 10^{-10}$ in ten. Even with $n = 10^6$ observations, the
+        expected count in ten dimensions is $10^{-4}$, so the window is
+        almost always empty. To keep $nh^d$ large you must widen $h$, which
+        raises the bias. This is the variance term $1/(nh^d)$ in the
+        $n^{-4/(d+4)}$ rate, seen directly.

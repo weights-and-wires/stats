@@ -5,7 +5,7 @@ part: "Part 3 — Distributions and limits"
 question: "Why does nearly everything become normal when the sample is big enough?"
 summary: Convergence in probability and in distribution, the laws of large numbers, the central limit theorem, and the delta method.
 builds_on: "The exact sampling distributions assume a normal population, and almost no real population is normal."
-leads_to: "Knowing how a statistic behaves lets you ask the question estimation is built on, which is which statistic to use as a guess at all."
+leads_to: "Knowing how averages of many draws behave lets you trust an answer built by averaging simulated draws, and lets you ask the question estimation is built on, which is which statistic to use as a guess at all."
 minutes:
   school: 14
   undergrad: 20

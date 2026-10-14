@@ -4,7 +4,7 @@ slug: 06-conditioning-and-bayes
 part: "Part 2 — The language of uncertainty"
 question: "How should evidence change what you believe?"
 summary: Conditional probability, independence, the law of total probability, and Bayes' rule as the arithmetic of learning.
-builds_on: "The axioms hand you probabilities for events, and evidence arrives in pieces that change them."
+builds_on: "The axioms and careful counting hand you probabilities for events, and evidence arrives in pieces that change them."
 leads_to: "Events are a clumsy thing to calculate with, and nearly every question is really about a number attached to the outcome."
 minutes:
   school: 13

@@ -1,0 +1,872 @@
+postgrad:
+  classwork:
+    - title: "Expected mean squares and an unbiased estimator of the between-group variance"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [variance-components, expected-mean-squares, one-way-random-effects]
+      problem: |
+        In the balanced one-way random effects model
+        $Y_{ij} = \mu + u_i + \varepsilon_{ij}$, $i = 1, \dots, m$, $j = 1, \dots, n$,
+        with $u_i \sim N(0, \sigma_u^2)$ and $\varepsilon_{ij} \sim N(0, \sigma^2)$
+        all independent, let
+        $\text{SSA} = n\sum_i(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})^2$ and
+        $\text{SSE} = \sum_i\sum_j(Y_{ij} - \bar Y_{i\cdot})^2$.
+
+        (a) Find the distributions of $\text{SSA}$ and $\text{SSE}$, and show they
+        are independent.
+
+        (b) Deduce $\mathbb{E}[\text{MSA}]$ and $\mathbb{E}[\text{MSE}]$, and give an
+        unbiased estimator of $\sigma_u^2$.
+
+        (c) Show that this estimator is negative with probability
+        $P\big(F_{m-1, m(n-1)} < 1/(1 + n\sigma_u^2/\sigma^2)\big)$.
+      answer: |
+        $\text{SSA}/(\sigma^2 + n\sigma_u^2) \sim \chi^2_{m-1}$ and
+        $\text{SSE}/\sigma^2 \sim \chi^2_{m(n-1)}$, independent. So
+        $\mathbb{E}[\text{MSA}] = \sigma^2 + n\sigma_u^2$, $\mathbb{E}[\text{MSE}] = \sigma^2$,
+        and $\hat\sigma_u^2 = (\text{MSA} - \text{MSE})/n$ is unbiased. It is
+        negative exactly when $\text{MSA}/\text{MSE} < 1$, which gives the stated probability.
+      solution: |
+        **(a) Group means.** $\bar Y_{i\cdot} = \mu + u_i + \bar\varepsilon_{i\cdot}$,
+        and these are independent across $i$ with distribution
+        $N(\mu, \sigma_u^2 + \sigma^2/n)$. The quantity
+        $\sum_i(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})^2$ is $(m-1)$ times the sample
+        variance of $m$ independent normals with variance $\sigma_u^2 + \sigma^2/n$, so
+
+        $$\frac{\sum_i(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})^2}{\sigma_u^2 + \sigma^2/n} \sim \chi^2_{m-1}$$
+
+        Multiplying numerator and denominator by $n$ gives
+        $\text{SSA}/(\sigma^2 + n\sigma_u^2) \sim \chi^2_{m-1}$.
+
+        **Within groups.** $Y_{ij} - \bar Y_{i\cdot} = \varepsilon_{ij} - \bar\varepsilon_{i\cdot}$,
+        so $u_i$ cancels. For each $i$,
+        $\sum_j(\varepsilon_{ij} - \bar\varepsilon_{i\cdot})^2/\sigma^2 \sim \chi^2_{n-1}$,
+        and it is independent of $\bar\varepsilon_{i\cdot}$ (sample variance and
+        sample mean of a normal sample). Summing $m$ independent pieces gives
+        $\text{SSE}/\sigma^2 \sim \chi^2_{m(n-1)}$.
+
+        **Independence.** SSE is a function of the within-group deviations,
+        which are independent of $(\bar\varepsilon_{i\cdot})$ and of $(u_i)$. SSA is a
+        function of $(u_i, \bar\varepsilon_{i\cdot})$ only. So the two are independent.
+
+        **(b)** Dividing by degrees of freedom,
+        $\mathbb{E}[\text{MSA}] = \sigma^2 + n\sigma_u^2$ and
+        $\mathbb{E}[\text{MSE}] = \sigma^2$. Then
+        $\mathbb{E}[(\text{MSA} - \text{MSE})/n] = \sigma_u^2$.
+
+        **(c)** $\hat\sigma_u^2 < 0$ if and only if $\text{MSA} < \text{MSE}$. Write
+        $\text{MSA}/\text{MSE} = (1 + n\sigma_u^2/\sigma^2)\,F$, where
+        $F = \dfrac{\text{MSA}/(\sigma^2 + n\sigma_u^2)}{\text{MSE}/\sigma^2} \sim F_{m-1, m(n-1)}$.
+        So the event is $F < 1/(1 + n\sigma_u^2/\sigma^2)$.
+
+        The probability is large when $\sigma_u^2$ is small relative to
+        $\sigma^2/n$, which is why software truncates the estimate at zero, and
+        why the truncated estimator is no longer unbiased.
+
+    - title: "BLUP for groups of unequal size"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [blup, shrinkage, unbalanced]
+      problem: |
+        Three groups follow $Y_{ij} = \mu + u_i + \varepsilon_{ij}$ with
+        $\sigma_u^2 = 4$ and $\sigma^2 = 8$ known. The group sizes are
+        $n_i = 2, 5, 20$ and the group means are $\bar y_{i\cdot} = 14, 9, 11$.
+
+        (a) Find the GLS estimate $\hat\mu$.
+
+        (b) Find the BLUP $\hat u_i$ for each group, and the predicted group
+        means $\hat\mu + \hat u_i$, to two decimal places.
+
+        (c) Explain which group is shrunk most and why.
+      answer: |
+        $\hat\mu = 11.03$. The shrinkage factors are $0.5, 0.714, 0.909$, giving
+        $\hat u = (1.48, -1.45, -0.03)$ and predicted means $12.52, 9.58, 11.00$.
+        The two-observation group shrinks most because its mean is the noisiest.
+      solution: |
+        **(a)** The group means are independent with
+        $\operatorname{Var}(\bar Y_{i\cdot}) = \sigma_u^2 + \sigma^2/n_i$, which is
+        $8$, $5.6$, and $4.4$. GLS on the group means weights each by the inverse
+        variance, $w_i = 0.125, 0.17857, 0.22727$:
+
+        $$\hat\mu = \frac{0.125(14) + 0.17857(9) + 0.22727(11)}{0.125 + 0.17857 + 0.22727} = \frac{5.8571}{0.53084} = 11.034$$
+
+        **(b)** With $\sigma_u^2$ and $\sigma^2$ known, the BLUP is
+        $\hat u_i = k_i(\bar y_{i\cdot} - \hat\mu)$ with
+        $k_i = n_i\sigma_u^2/(n_i\sigma_u^2 + \sigma^2)$:
+
+        - $k_1 = 8/16 = 0.5$, so $\hat u_1 = 0.5 \times 2.966 = 1.48$ and the prediction is $12.52$.
+        - $k_2 = 20/28 = 0.714$, so $\hat u_2 = 0.714 \times (-2.034) = -1.45$ and the prediction is $9.58$.
+        - $k_3 = 80/88 = 0.909$, so $\hat u_3 = 0.909 \times (-0.034) = -0.03$ and the prediction is $11.00$.
+
+        **(c)** The factor $k_i$ is the share of $\operatorname{Var}(\bar Y_{i\cdot})$
+        that is signal. With two observations, half of the variance of the group
+        mean is noise, so the BLUP keeps only half the deviation. The 20-observation
+        group keeps 91% of its deviation. Shrinkage is strongest where the data
+        are weakest, which is the point of borrowing strength.
+
+    - title: "How often the likelihood ratio for a variance component is zero"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [boundary, likelihood-ratio, variance-components]
+      problem: |
+        In the balanced one-way random effects model, the maximum likelihood
+        estimate of $\sigma_u^2$ is
+        $\max\{0, [(1 - 1/m)\text{MSA} - \text{MSE}]/n\}$.
+
+        (a) Show that $2\log\Lambda$ for $H_0: \sigma_u^2 = 0$ is zero exactly when
+        $F = \text{MSA}/\text{MSE} \le m/(m-1)$.
+
+        (b) Under $H_0$, evaluate this probability for $m = 10$, $n = 5$, and
+        explain why it tends to $1/2$ as $m \to \infty$.
+
+        (c) What does this say about using $\chi^2_1$ as the reference
+        distribution?
+      answer: |
+        (a) The ML estimate is zero exactly when $(1-1/m)\text{MSA} \le \text{MSE}$,
+        and then the restricted and unrestricted maxima coincide. (b)
+        $P(F_{9,40} \le 10/9) = 0.623$, which tends to $1/2$ because both $F$ and
+        $m/(m-1)$ approach 1 while the spread of $F$ shrinks at rate $m^{-1/2}$,
+        slower than the gap $1/(m-1)$. (c) $\chi^2_1$ puts no mass at zero, so it
+        overstates p-values; the limit is $\tfrac12\chi^2_0 + \tfrac12\chi^2_1$.
+      solution: |
+        **(a)** If the unconstrained maximiser over $\sigma_u^2$ is at or below zero,
+        the constrained maximiser over $\sigma_u^2 \ge 0$ is $\sigma_u^2 = 0$, which
+        is the null. The maximised likelihoods under $H_0$ and under the full model
+        are then equal, so $2\log\Lambda = 0$. The ML estimate is zero exactly
+        when $(1 - 1/m)\text{MSA} \le \text{MSE}$, that is $F \le m/(m-1)$. When
+        $F > m/(m-1)$ the full model's maximum is interior and strictly larger,
+        so $2\log\Lambda > 0$.
+
+        **(b)** Under $H_0$, $F \sim F_{m-1, m(n-1)} = F_{9, 40}$. Numerically,
+        $P(F_{9,40} \le 1.111) = 0.623$. As $m \to \infty$, write
+        $F = (\chi^2_{m-1}/(m-1))/(\chi^2_{m(n-1)}/(m(n-1)))$. Both ratios are
+        $1 + O_p(m^{-1/2})$ and asymptotically normal, so
+        $\sqrt{m}(F - 1)$ converges to a centred normal. The threshold satisfies
+        $\sqrt m\,(m/(m-1) - 1) = \sqrt m/(m-1) \to 0$. So
+        $P(F \le m/(m-1)) \to P(N(0, v) \le 0) = 1/2$.
+
+        **(c)** A $\chi^2_1$ reference puts no mass at zero, while the true null
+        distribution puts more than half its mass there in finite samples and
+        exactly half in the limit. The asymptotic reference is
+        $\tfrac12\chi^2_0 + \tfrac12\chi^2_1$, whose tail probabilities are half
+        those of $\chi^2_1$. With few groups even that mixture understates the
+        mass at zero, and the exact $F$ test is preferable in a balanced design.
+
+  homework:
+    - title: "Variance components and intraclass correlation from summary data"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [variance-components, intraclass-correlation]
+      problem: |
+        Six classrooms each contribute $n = 3$ pupils to a reading test. The
+        classroom means are $12, 15, 9, 14, 11, 13$, and the within-classroom
+        sum of squares is $\text{SSE} = 24$. Assuming the balanced one-way random
+        effects model, compute the ANOVA estimate of $\sigma_u^2$, the estimate of
+        $\sigma^2$, and the estimated intraclass correlation. Give the
+        intraclass correlation to three decimal places.
+      numeric:
+        value: 0.667
+        tolerance: 0.002
+      hint: "Find SSA from the classroom means first, remembering the factor $n$."
+      answer: |
+        $\text{MSA} = 14$, $\text{MSE} = 2$, $\hat\sigma_u^2 = 4$, $\hat\sigma^2 = 2$,
+        and $\hat\rho = 4/6 = 0.667$.
+      solution: |
+        The grand mean is $74/6 = 12.333$. The squared deviations of the
+        classroom means sum to
+
+        $$(-0.333)^2 + 2.667^2 + (-3.333)^2 + 1.667^2 + (-1.333)^2 + 0.667^2 = 23.333$$
+
+        So $\text{SSA} = 3 \times 23.333 = 70$ and $\text{MSA} = 70/5 = 14$. The
+        error degrees of freedom are $m(n-1) = 12$, so $\text{MSE} = 24/12 = 2$.
+
+        Then $\hat\sigma_u^2 = (14 - 2)/3 = 4$, $\hat\sigma^2 = 2$, and
+        $\hat\rho = 4/(4 + 2) = 0.667$. The $F$ ratio is $7$ on $(5, 12)$ degrees
+        of freedom, with $p = 0.0028$.
+
+        Two thirds of a pupil's score variance is between classrooms, so two
+        pupils from one classroom have correlation about $0.67$.
+
+    - title: "REML in the ordinary linear model"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [reml, error-contrasts]
+      problem: |
+        Let $\mathbf y \sim N_N(X\boldsymbol\beta, \sigma^2 I)$ with $X$ of full
+        column rank $p$. Let $K$ be an $N \times (N-p)$ matrix with orthonormal
+        columns and $K^\top X = 0$. Show that the maximum likelihood estimator
+        of $\sigma^2$ based on $\mathbf w = K^\top\mathbf y$ is
+        $\text{RSS}/(N - p)$, and compare it with the full-data ML estimator.
+      hint: 'Find the distribution of $\mathbf w$ and express $\mathbf w^\top\mathbf w$ through the residual projection.'
+      answer: |
+        $\mathbf w \sim N_{N-p}(\mathbf 0, \sigma^2 I)$ and
+        $\mathbf w^\top\mathbf w = \mathbf y^\top KK^\top\mathbf y = \text{RSS}$, so the
+        likelihood of $\mathbf w$ is maximised at $\text{RSS}/(N-p)$, which is
+        unbiased; the full-data ML estimator $\text{RSS}/N$ is biased downwards.
+      solution: |
+        **Distribution.** $\mathbb{E}[\mathbf w] = K^\top X\boldsymbol\beta = \mathbf 0$ and
+        $\operatorname{Var}(\mathbf w) = \sigma^2 K^\top K = \sigma^2 I_{N-p}$. So
+        $\mathbf w \sim N_{N-p}(\mathbf 0, \sigma^2 I)$, free of $\boldsymbol\beta$.
+
+        **The quadratic form.** The columns of $K$ are an orthonormal basis of the
+        orthogonal complement of the column space of $X$. So
+        $KK^\top = I - H$ with $H = X(X^\top X)^{-1}X^\top$, and
+
+        $$\mathbf w^\top\mathbf w = \mathbf y^\top(I - H)\mathbf y = \text{RSS}$$
+
+        **Maximisation.** The log-likelihood of $\mathbf w$ is
+        $-\tfrac{N-p}{2}\log\sigma^2 - \text{RSS}/(2\sigma^2)$ plus a constant. Setting
+        the derivative in $\sigma^2$ to zero gives $\hat\sigma^2_R = \text{RSS}/(N-p)$.
+
+        **Comparison.** The full-data ML estimator is $\text{RSS}/N$, with
+        expectation $\sigma^2(N-p)/N$. REML removes the bias because it never
+        sees the $p$ dimensions of $\mathbf y$ that were spent estimating
+        $\boldsymbol\beta$. Any other valid $K$ is $KQ$ for an orthogonal $Q$ and
+        gives the same $\mathbf w^\top\mathbf w$, so the answer does not depend on $K$.
+
+    - title: "Conditional posterior for one school in the eight schools model"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [hierarchical-bayes, partial-pooling, eight-schools]
+      problem: |
+        School A in the eight schools data has $y_A = 28$ and $\sigma_A = 15$.
+        Under $y_j \mid \theta_j \sim N(\theta_j, \sigma_j^2)$ and
+        $\theta_j \mid \mu, \tau \sim N(\mu, \tau^2)$, find the posterior mean and
+        standard deviation of $\theta_A$ given $\mu = 8$ and $\tau = 10$. Then say
+        what happens to the posterior mean as $\tau \to 0$ and as $\tau \to \infty$.
+      hint: "Combine the normal likelihood and normal prior by precision weighting."
+      answer: |
+        $B_A = 225/325 = 0.692$, so the posterior mean is $0.308(28) + 0.692(8) = 14.15$
+        and the standard deviation is $\sqrt{0.308 \times 225} = 8.32$. As
+        $\tau \to 0$ the mean tends to $\mu = 8$; as $\tau \to \infty$ it tends to $28$.
+      solution: |
+        Normal prior times normal likelihood gives a normal posterior with
+        precision $1/\sigma_A^2 + 1/\tau^2$ and a precision-weighted mean.
+        Equivalently, with $B_A = \sigma_A^2/(\sigma_A^2 + \tau^2) = 225/325 = 0.6923$:
+
+        $$\mathbb{E}[\theta_A \mid \mu, \tau, y] = (1 - B_A)y_A + B_A\mu = 0.3077(28) + 0.6923(8) = 8.615 + 5.538 = 14.15$$
+
+        The posterior variance is $(1 - B_A)\sigma_A^2 = 0.3077 \times 225 = 69.23$,
+        standard deviation $8.32$.
+
+        As $\tau \to 0$, $B_A \to 1$ and the mean tends to $\mu$: complete
+        pooling. As $\tau \to \infty$, $B_A \to 0$ and the mean tends to $y_A$: no
+        pooling. A noisy school such as A, with $\sigma_A = 15$, is pulled hard
+        towards $\mu$ even at a moderate $\tau$.
+
+    - title: "James-Stein shrinkage of classroom means towards the grand mean"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [james-stein, empirical-bayes, shrinkage]
+      problem: |
+        Use the six classroom means $12, 15, 9, 14, 11, 13$ (with $n = 3$ pupils
+        each) and suppose the within-classroom variance is known to be
+        $\sigma^2 = 6$. Compute the Efron-Morris estimate
+        $\hat\theta_i = \bar y + (1 - \hat B)(\bar y_i - \bar y)$ with
+        $\hat B = (m-3)(\sigma^2/n)/\sum_i(\bar y_i - \bar y)^2$, and give the
+        shrunken mean for the classroom with mean 15. Explain why $m - 3$, rather
+        than $m - 1$, appears.
+      hint: 'Each classroom mean has variance $\sigma^2/n = 2$ around its true value.'
+      answer: |
+        $\sum_i(\bar y_i - \bar y)^2 = 23.333$, so $\hat B = 3 \times 2/23.333 = 0.257$
+        and the classroom with mean 15 is estimated at $12.333 + 0.743 \times 2.667 = 14.31$.
+        The factor $m - 3$ makes $\hat B$ unbiased for $\sigma^2/(\sigma^2 + n\sigma_u^2)$.
+      solution: |
+        The grand mean is $12.333$ and the sum of squared deviations is $23.333$.
+        With $m = 6$ and $\sigma^2/n = 2$,
+
+        $$\hat B = \frac{3 \times 2}{23.333} = 0.2571$$
+
+        So every deviation keeps $74.3\%$ of its size. For the classroom with
+        mean 15: $12.333 + 0.7429 \times 2.667 = 14.31$. The six estimates are
+        $12.09, 14.31, 9.86, 13.57, 11.34, 12.83$.
+
+        **Why $m - 3$.** Under the random effects model,
+        $\sum_i(\bar Y_i - \bar Y)^2/(\sigma^2/n + \sigma_u^2) \sim \chi^2_{m-1}$, and
+        $\mathbb{E}[1/\chi^2_{m-1}] = 1/(m-3)$ for $m > 3$. So
+        $(m-3)(\sigma^2/n)/\sum_i(\bar Y_i - \bar Y)^2$ is unbiased for
+        $(\sigma^2/n)/(\sigma^2/n + \sigma_u^2)$, the Bayes shrinkage weight. One
+        degree of freedom is lost to estimating the grand mean, which is why the
+        familiar $p - 2$ of James-Stein becomes $m - 3$ here, and why domination
+        needs $m \ge 4$.
+
+    - title: "Marginal coefficient in a random intercept probit model"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [glmm, marginal-effects, attenuation]
+      problem: |
+        Let $P(Y_{ij} = 1 \mid u_i) = \Phi(\beta_0 + \beta_1 x_{ij} + u_i)$ with
+        $u_i \sim N(0, \sigma_u^2)$. Show that the marginal model is also a probit
+        model, $P(Y_{ij} = 1) = \Phi\big((\beta_0 + \beta_1 x_{ij})/\sqrt{1 + \sigma_u^2}\big)$,
+        and interpret the attenuation of $\beta_1$.
+      hint: "Write $Y_{ij} = 1$ as the event that a latent normal variable is positive."
+      answer: |
+        With $Y_{ij} = 1\{\beta_0 + \beta_1x_{ij} + u_i + e_{ij} > 0\}$ and
+        $e_{ij} \sim N(0,1)$ independent of $u_i$, the sum $u_i + e_{ij}$ is
+        $N(0, 1 + \sigma_u^2)$, which gives the stated probit with slope
+        $\beta_1/\sqrt{1 + \sigma_u^2}$. The marginal slope is smaller because it
+        averages over clusters.
+      solution: |
+        **Latent form.** $\Phi(a) = P(-e < a)$ for $e \sim N(0,1)$, so the
+        conditional model is $Y_{ij} = 1\{\eta_{ij} + u_i + e_{ij} > 0\}$ with
+        $\eta_{ij} = \beta_0 + \beta_1 x_{ij}$ and $e_{ij}$ independent of $u_i$.
+
+        **Marginalise.** $u_i + e_{ij} \sim N(0, 1 + \sigma_u^2)$. So
+
+        $$P(Y_{ij} = 1) = P(u_i + e_{ij} > -\eta_{ij}) = \Phi\!\left(\frac{\eta_{ij}}{\sqrt{1 + \sigma_u^2}}\right)$$
+
+        **Interpretation.** The conditional slope $\beta_1$ compares two units in
+        the same cluster. The marginal slope $\beta_1/\sqrt{1 + \sigma_u^2}$
+        compares population proportions, averaging over clusters, and is smaller
+        in magnitude. With $\sigma_u = 1$ it is $\beta_1/\sqrt2$. For the logit
+        link the same attenuation holds only approximately, with $c^2\sigma_u^2$
+        in place of $\sigma_u^2$ and $c \approx 0.588$. Generalised estimating
+        equations target the marginal slope; a GLMM targets the conditional one.
+
+  practice:
+    - title: "Covariance of two observations in the same group"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [one-way-random-effects, covariance]
+      problem: |
+        In the one-way random effects model
+        $Y_{ij} = \mu + u_i + \varepsilon_{ij}$ with independent
+        $u_i \sim N(0, \sigma_u^2)$ and $\varepsilon_{ij} \sim N(0, \sigma^2)$, what
+        is $\operatorname{Cov}(Y_{ij}, Y_{ik})$ for $j \ne k$?
+      choices:
+        - "$0$"
+        - "$\\sigma_u^2$"
+        - "$\\sigma_u^2 + \\sigma^2$"
+        - "$\\sigma_u^2/(\\sigma_u^2 + \\sigma^2)$"
+      correct: [B]
+      hint: "Expand the covariance and keep only the terms that share a random variable."
+      answer: "B, $\\sigma_u^2$."
+      solution: |
+        $\operatorname{Cov}(\mu + u_i + \varepsilon_{ij}, \mu + u_i + \varepsilon_{ik}) = \operatorname{Var}(u_i) + 0 = \sigma_u^2$,
+        because $\varepsilon_{ij}$ and $\varepsilon_{ik}$ are independent of each other
+        and of $u_i$. The ratio $\sigma_u^2/(\sigma_u^2 + \sigma^2)$ is the
+        correlation, not the covariance, and $\sigma_u^2 + \sigma^2$ is the variance
+        of one observation.
+
+    - title: "Intraclass correlation from variance components"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [intraclass-correlation]
+      problem: |
+        A random effects model has $\sigma_u^2 = 3$ and $\sigma^2 = 9$. Find the
+        intraclass correlation to two decimal places.
+      numeric:
+        value: 0.25
+        tolerance: 0.005
+      hint: "The intraclass correlation is the between-group share of total variance."
+      answer: "$\\rho = 3/12 = 0.25$."
+      solution: |
+        The total variance of one observation is
+        $\operatorname{Var}(Y_{ij}) = \sigma_u^2 + \sigma^2 = 3 + 9 = 12$, and the
+        covariance of two observations in one group is $\sigma_u^2 = 3$. So
+
+        $$\rho = \frac{\sigma_u^2}{\sigma_u^2 + \sigma^2} = \frac{3}{12} = 0.25$$
+
+        A quarter of the variance lies between groups, and two observations in
+        one group have correlation $0.25$. A common slip is to report
+        $\sigma_u^2/\sigma^2 = 0.33$, which is a variance ratio, not a correlation.
+
+    - title: "ANOVA estimate of a variance component from mean squares"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [variance-components, anova-estimator]
+      problem: |
+        A balanced one-way random effects analysis with $n = 8$ observations per
+        group gives $\text{MSA} = 50$ and $\text{MSE} = 10$. Find the ANOVA
+        estimate of $\sigma_u^2$, as an exact number.
+      numeric:
+        value: 5
+        tolerance: 0.01
+      hint: "Match MSA and MSE to their expectations."
+      answer: "$\\hat\\sigma_u^2 = (50 - 10)/8 = 5$."
+      solution: |
+        $\mathbb{E}[\text{MSA}] = \sigma^2 + n\sigma_u^2$ and $\mathbb{E}[\text{MSE}] = \sigma^2$,
+        so $\hat\sigma_u^2 = (\text{MSA} - \text{MSE})/n = 40/8 = 5$. The estimate of
+        $\sigma^2$ is $10$, so the estimated intraclass correlation is $5/15 = 0.333$.
+
+    - title: "Expected between-group mean square"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [expected-mean-squares]
+      problem: |
+        In a balanced one-way random effects model with $n = 6$ observations per
+        group, what is $\mathbb{E}[\text{MSA}]$?
+      choices:
+        - "$\\sigma^2 + \\sigma_u^2$"
+        - "$6\\sigma^2 + \\sigma_u^2$"
+        - "$\\sigma^2/6 + \\sigma_u^2$"
+        - "$\\sigma^2 + 6\\sigma_u^2$"
+      correct: [D]
+      hint: "Each group mean has variance $\\sigma_u^2 + \\sigma^2/n$, and MSA carries a factor $n$."
+      answer: "D, $\\sigma^2 + 6\\sigma_u^2$."
+      solution: |
+        The group means have variance $\sigma_u^2 + \sigma^2/6$, and
+        $\text{MSA} = 6 \times$ their sample variance, so
+        $\mathbb{E}[\text{MSA}] = 6(\sigma_u^2 + \sigma^2/6) = \sigma^2 + 6\sigma_u^2$.
+        The choice $\sigma^2/6 + \sigma_u^2$ is the variance of one group mean,
+        which forgets the factor $n$ in SSA.
+
+    - title: "Which statements about REML hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [reml, ml]
+      problem: |
+        Which of the following statements about restricted maximum likelihood
+        (REML) in linear mixed models are true?
+      choices:
+        - "In the balanced one-way model, REML gives the ANOVA estimates whenever $\\text{MSA} \\ge \\text{MSE}$."
+        - "REML log-likelihoods can be compared by a likelihood ratio test between models with different fixed effects."
+        - "For $\\mathbf y \\sim N(X\\boldsymbol\\beta, \\sigma^2 I)$ with $X$ of rank $p$, REML gives $\\text{RSS}/(N-p)$."
+        - "REML estimators of variance components are unbiased in every linear mixed model."
+      correct: [A, C]
+      hint: "Ask what data the REML likelihood is a likelihood for."
+      answer: "A and C."
+      solution: |
+        **A.** In the balanced one-way model the REML equations reproduce the
+        ANOVA estimators when the solution is non-negative. True.
+
+        **B.** The REML likelihood is the likelihood of error contrasts
+        $K^\top\mathbf y$ with $K^\top X = 0$. Changing $X$ changes the contrasts,
+        so the two likelihoods concern different data. Compare fixed effects
+        with ML. False.
+
+        **C.** The error contrasts carry $\text{RSS}$ on $N - p$ degrees of freedom,
+        and maximising gives $\text{RSS}/(N-p)$. True.
+
+        **D.** Truncation at zero makes the estimator biased upward near the
+        boundary, and in unbalanced designs REML is not unbiased in general. False.
+
+    - title: "Probability of a negative ANOVA variance estimate"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [anova-estimator, f-distribution]
+      problem: |
+        A balanced one-way random effects design has $m = 5$ groups and $n = 4$
+        observations per group, and the true ratio is $\sigma_u^2/\sigma^2 = 0.25$.
+        Find the probability that the ANOVA estimate of $\sigma_u^2$ is negative,
+        to three decimal places.
+      numeric:
+        value: 0.264
+        tolerance: 0.002
+      hint: "Write MSA/MSE as $(1 + n\\sigma_u^2/\\sigma^2)$ times an $F$ variable."
+      answer: "$P(F_{4,15} < 0.5) = 0.264$."
+      solution: |
+        $\text{MSA}/\text{MSE} = (1 + n\sigma_u^2/\sigma^2)F = 2F$ with
+        $F \sim F_{4, 15}$. The estimate is negative when $2F < 1$, so the
+        probability is $P(F_{4,15} < 0.5) = 0.264$, by numerical evaluation of the
+        $F$ distribution function. More than a quarter of such studies would
+        report a negative variance before truncation, even though the
+        between-group variance is a quarter of the within-group variance.
+
+    - title: "BLUP shrinkage factor for a small group"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [blup, shrinkage]
+      problem: |
+        In a one-way random effects model with $\sigma_u^2 = 2$ and $\sigma^2 = 8$
+        known, a group has $n_i = 4$ observations. By what factor does the BLUP
+        multiply the deviation $\bar y_{i\cdot} - \hat\mu$? Give the answer to two
+        decimal places.
+      numeric:
+        value: 0.5
+        tolerance: 0.005
+      hint: "The factor is $n_i\\sigma_u^2/(n_i\\sigma_u^2 + \\sigma^2)$."
+      answer: "$8/(8 + 8) = 0.50$."
+      solution: |
+        $k_i = n_i\sigma_u^2/(n_i\sigma_u^2 + \sigma^2) = 8/16 = 0.5$. The variance of
+        the group mean is $\sigma_u^2 + \sigma^2/n_i = 2 + 2 = 4$, of which half is
+        signal, so the BLUP keeps half the observed deviation.
+
+    - title: "Critical value for testing a variance component"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [boundary, likelihood-ratio]
+      problem: |
+        You test $H_0: \sigma_u^2 = 0$ in a linear mixed model with many
+        independent groups using the likelihood ratio statistic and its
+        asymptotic null distribution $\tfrac12\chi^2_0 + \tfrac12\chi^2_1$. What is
+        the critical value at level $0.05$?
+      choices:
+        - "$2.71$"
+        - "$3.84$"
+        - "$5.02$"
+        - "$1.92$"
+      correct: [A]
+      hint: "Half the null mass sits at zero, so the tail of the $\\chi^2_1$ part must carry probability $0.10$."
+      answer: "A, $\\chi^2_{1,0.10} = 2.71$."
+      solution: |
+        $P(\tfrac12\chi^2_0 + \tfrac12\chi^2_1 > c) = \tfrac12P(\chi^2_1 > c)$ for $c > 0$.
+        Setting this to $0.05$ gives $P(\chi^2_1 > c) = 0.10$, so
+        $c = \chi^2_{1,0.10} = 2.71$. The value $3.84$ ignores the boundary and
+        gives a test of actual size $0.025$.
+
+    - title: "Mixture p-value for a variance component"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [boundary, p-value]
+      problem: |
+        A random intercept model gives $2\log\Lambda = 3.2$ for
+        $H_0: \sigma_u^2 = 0$, with many independent clusters. Find the p-value
+        from the $\tfrac12\chi^2_0 + \tfrac12\chi^2_1$ reference, to four decimal
+        places, and say how the naive $\chi^2_1$ p-value compares.
+      numeric:
+        value: 0.0368
+        tolerance: 0.0005
+      hint: "Only the $\\chi^2_1$ half of the mixture contributes to the tail."
+      answer: "$p = \\tfrac12 P(\\chi^2_1 > 3.2) = 0.0368$, against a naive $0.0736$."
+      solution: |
+        $P(\chi^2_1 > 3.2) = 0.0736$, so the mixture p-value is
+        $0.0736/2 = 0.0368$. At the 5% level the mixture test rejects and the naive
+        $\chi^2_1$ test does not. The naive test is conservative because it
+        ignores the half of the null distribution sitting at zero.
+
+    - title: "Inverting the compound symmetry covariance and GLS for the mean"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [compound-symmetry, gls, blup]
+      problem: |
+        Let $V_i = \sigma^2 I_n + \sigma_u^2 J_n$, where $J_n = \mathbf 1\mathbf 1^\top$.
+
+        (a) Show that $V_i^{-1} = \sigma^{-2}\big[I_n - \tfrac{\sigma_u^2}{\sigma^2 + n\sigma_u^2}J_n\big]$.
+
+        (b) Deduce that in the balanced one-way model the GLS estimator of $\mu$
+        is the grand mean $\bar Y_{\cdot\cdot}$.
+
+        (c) Deduce the BLUP $\hat u_i = \tfrac{n\sigma_u^2}{\sigma^2 + n\sigma_u^2}(\bar Y_{i\cdot} - \bar Y_{\cdot\cdot})$.
+      hint: 'Use $J_n^2 = nJ_n$ and $\mathbf 1^\top J_n = n\mathbf 1^\top$.'
+      answer: |
+        Multiplying out with $J_n^2 = nJ_n$ gives the identity. Then
+        $\mathbf 1^\top V_i^{-1} = \mathbf 1^\top/(\sigma^2 + n\sigma_u^2)$, the same for
+        every group, so GLS weights all observations equally. The BLUP formula
+        $\sigma_u^2\mathbf 1^\top V_i^{-1}(\mathbf y_i - \hat\mu\mathbf 1)$ reduces to the stated shrinkage.
+      solution: |
+        **(a)** Let $c = \sigma_u^2/(\sigma^2 + n\sigma_u^2)$. Then
+
+        $$(\sigma^2 I + \sigma_u^2 J)(I - cJ) = \sigma^2 I + \sigma_u^2J - c\sigma^2 J - cn\sigma_u^2 J = \sigma^2 I + [\sigma_u^2 - c(\sigma^2 + n\sigma_u^2)]J = \sigma^2 I$$
+
+        using $J^2 = nJ$. Dividing by $\sigma^2$ gives the inverse.
+
+        **(b)** $\mathbf 1^\top V_i^{-1} = \sigma^{-2}(1 - cn)\mathbf 1^\top$, and
+        $1 - cn = \sigma^2/(\sigma^2 + n\sigma_u^2)$, so
+        $\mathbf 1^\top V_i^{-1} = \mathbf 1^\top/(\sigma^2 + n\sigma_u^2)$. With
+        $X = \mathbf 1_{mn}$ and $V$ block diagonal,
+
+        $$\hat\mu = \frac{\sum_i \mathbf 1^\top V_i^{-1}\mathbf y_i}{\sum_i \mathbf 1^\top V_i^{-1}\mathbf 1} = \frac{\sum_i\sum_j Y_{ij}}{mn} = \bar Y_{\cdot\cdot}$$
+
+        **(c)** Here $G = \sigma_u^2 I_m$ and $Z$ maps each group to its
+        observations, so the $i$th entry of $GZ^\top V^{-1}(\mathbf y - X\hat\mu)$ is
+        $\sigma_u^2\mathbf 1^\top V_i^{-1}(\mathbf y_i - \hat\mu\mathbf 1) = \sigma_u^2 n(\bar Y_{i\cdot} - \hat\mu)/(\sigma^2 + n\sigma_u^2)$,
+        which is the stated formula. In an unbalanced design $\mathbf 1^\top V_i^{-1}\mathbf 1 = n_i/(\sigma^2 + n_i\sigma_u^2)$
+        varies with $i$, and GLS no longer equals the grand mean.
+
+    - title: "Henderson's equations reproduce GLS and BLUP"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [mixed-model-equations, blup, gls]
+      problem: |
+        In the linear mixed model with $V = ZGZ^\top + R$, show that the solution
+        of Henderson's mixed model equations satisfies
+        $\hat{\mathbf u} = GZ^\top V^{-1}(\mathbf y - X\hat{\boldsymbol\beta})$ and that
+        $\hat{\boldsymbol\beta}$ is the GLS estimator.
+      hint: 'First show $(Z^\top R^{-1}Z + G^{-1})GZ^\top = Z^\top R^{-1}V$.'
+      answer: |
+        The identity gives $(Z^\top R^{-1}Z + G^{-1})^{-1}Z^\top R^{-1} = GZ^\top V^{-1}$,
+        so the second block row yields the BLUP. Substituting into the first
+        block row and using
+        $R^{-1} - R^{-1}Z(Z^\top R^{-1}Z + G^{-1})^{-1}Z^\top R^{-1} = V^{-1}$ yields
+        $X^\top V^{-1}X\hat{\boldsymbol\beta} = X^\top V^{-1}\mathbf y$.
+      solution: |
+        **Identity.** $(Z^\top R^{-1}Z + G^{-1})GZ^\top = Z^\top R^{-1}ZGZ^\top + Z^\top = Z^\top R^{-1}(ZGZ^\top + R) = Z^\top R^{-1}V$.
+        Multiplying on the left by $(Z^\top R^{-1}Z + G^{-1})^{-1}$ and on the right
+        by $V^{-1}$ gives $GZ^\top V^{-1} = (Z^\top R^{-1}Z + G^{-1})^{-1}Z^\top R^{-1}$.
+
+        **Second block row.** $(Z^\top R^{-1}Z + G^{-1})\hat{\mathbf u} = Z^\top R^{-1}(\mathbf y - X\hat{\boldsymbol\beta})$, so
+
+        $$\hat{\mathbf u} = (Z^\top R^{-1}Z + G^{-1})^{-1}Z^\top R^{-1}(\mathbf y - X\hat{\boldsymbol\beta}) = GZ^\top V^{-1}(\mathbf y - X\hat{\boldsymbol\beta})$$
+
+        **First block row.** $X^\top R^{-1}X\hat{\boldsymbol\beta} + X^\top R^{-1}Z\hat{\mathbf u} = X^\top R^{-1}\mathbf y$.
+        Substitute $\hat{\mathbf u}$ and write $W = R^{-1} - R^{-1}Z(Z^\top R^{-1}Z + G^{-1})^{-1}Z^\top R^{-1}$.
+        The equation becomes $X^\top WX\hat{\boldsymbol\beta} = X^\top W\mathbf y$. By the
+        Woodbury identity, $W = (R + ZGZ^\top)^{-1} = V^{-1}$, so
+        $\hat{\boldsymbol\beta} = (X^\top V^{-1}X)^{-1}X^\top V^{-1}\mathbf y$.
+
+        The practical gain is that the equations involve $R^{-1}$ and $G^{-1}$,
+        which are diagonal or block diagonal in most designs, and never the dense
+        $N \times N$ matrix $V^{-1}$.
+
+    - title: "ML and REML estimates of a variance component"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [reml, ml, variance-components]
+      problem: |
+        A balanced one-way random effects design has $m = 8$ groups and $n = 5$
+        observations per group, with $\text{MSA} = 60$ and $\text{MSE} = 12$. Compute
+        the ML and REML estimates of $\sigma_u^2$, and explain the difference.
+      hint: "ML replaces MSA by $(1 - 1/m)\\text{MSA}$."
+      answer: "REML gives $(60 - 12)/5 = 9.6$; ML gives $(52.5 - 12)/5 = 8.1$."
+      solution: |
+        REML, which agrees with the ANOVA estimator here because $F = 5 > 1$, gives
+        $\hat\sigma_u^2 = (60 - 12)/5 = 9.6$.
+
+        ML gives $[(1 - 1/8)60 - 12]/5 = (52.5 - 12)/5 = 8.1$.
+
+        ML divides $\text{SSA} = 7 \times 60 = 420$ by $m = 8$ instead of $m - 1 = 7$,
+        because it treats the estimated grand mean as the true mean. The relative
+        bias is governed by the number of groups: with eight groups ML is about
+        16% lower, and collecting more observations per group does not fix it.
+
+    - title: "Which statements about fixed and random effects hold"
+      type: msq
+      difficulty: 2
+      style: textbook
+      topics: [fixed-effects, random-effects]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "Treating a factor with $m$ levels as random replaces $m - 1$ effect parameters by one variance parameter."
+        - "Random effects make observations that share a level correlated."
+        - "Whether a factor is random depends on whether its levels are numeric."
+        - "The random effects GLS estimator of a covariate's coefficient stays consistent when $u_i$ is correlated with that covariate."
+      correct: [A, B]
+      hint: "Think about what the model says about $\\operatorname{Cov}(Y_{ij}, Y_{ik})$ and about $\\mathbb{E}[u_i \\mid \\mathbf x]$."
+      answer: "A and B."
+      solution: |
+        **A.** The levels' effects are summarised by $\sigma_u^2$, one parameter. True.
+
+        **B.** Two observations sharing $u_i$ have covariance $\sigma_u^2$. True.
+
+        **C.** The choice depends on the target of inference, whether the levels
+        are a sample from a population you want to describe. False.
+
+        **D.** If $\mathbb{E}[u_i \mid \mathbf x] \ne 0$, the random effects
+        estimator uses between-group variation contaminated by $u_i$ and is
+        inconsistent. The within-group estimator stays consistent. False.
+
+    - title: "Why the within-group estimator survives correlated random effects"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [fixed-effects, endogeneity, within-estimator]
+      problem: |
+        Let $Y_{ij} = \beta x_{ij} + u_i + \varepsilon_{ij}$, with
+        $\mathbb{E}[\varepsilon_{ij} \mid \mathbf x, \mathbf u] = 0$ but
+        $\mathbb{E}[u_i \mid \mathbf x_i] = \gamma\bar x_{i\cdot}$ for some
+        $\gamma \ne 0$. Show that the within-group estimator
+        $\hat\beta_W = \sum_{ij}(x_{ij} - \bar x_{i\cdot})(Y_{ij} - \bar Y_{i\cdot})/\sum_{ij}(x_{ij} - \bar x_{i\cdot})^2$
+        is conditionally unbiased, and explain why the between-group regression
+        of $\bar Y_{i\cdot}$ on $\bar x_{i\cdot}$ estimates $\beta + \gamma$ instead.
+      hint: "Subtract group means and see which terms survive."
+      answer: |
+        Demeaning gives $Y_{ij} - \bar Y_{i\cdot} = \beta(x_{ij} - \bar x_{i\cdot}) + (\varepsilon_{ij} - \bar\varepsilon_{i\cdot})$,
+        free of $u_i$, so $\mathbb{E}[\hat\beta_W \mid \mathbf x] = \beta$. Group
+        means satisfy $\mathbb{E}[\bar Y_{i\cdot} \mid \mathbf x] = (\beta + \gamma)\bar x_{i\cdot}$.
+      solution: |
+        **Within.** $\bar Y_{i\cdot} = \beta\bar x_{i\cdot} + u_i + \bar\varepsilon_{i\cdot}$, so
+
+        $$Y_{ij} - \bar Y_{i\cdot} = \beta(x_{ij} - \bar x_{i\cdot}) + (\varepsilon_{ij} - \bar\varepsilon_{i\cdot})$$
+
+        and $u_i$ is gone. Then
+        $\hat\beta_W - \beta = \sum_{ij}(x_{ij} - \bar x_{i\cdot})(\varepsilon_{ij} - \bar\varepsilon_{i\cdot})/\sum_{ij}(x_{ij} - \bar x_{i\cdot})^2$,
+        whose conditional expectation given $\mathbf x$ is zero.
+
+        **Between.** $\mathbb{E}[\bar Y_{i\cdot} \mid \mathbf x] = \beta\bar x_{i\cdot} + \gamma\bar x_{i\cdot}$,
+        so regressing group means on $\bar x_{i\cdot}$ estimates $\beta + \gamma$.
+
+        The random effects GLS estimator is a matrix-weighted average of the
+        within and between estimators, so it inherits bias of order $\gamma$.
+        The Hausman test compares $\hat\beta_W$ with the GLS estimate: under
+        $\gamma = 0$ both are consistent and GLS is efficient, and a large
+        difference is evidence that $\gamma \ne 0$.
+
+    - title: "Marginal slope under a probit random intercept"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [glmm, marginal-effects]
+      problem: |
+        A random intercept probit model has conditional slope $\beta_1 = 1.5$ and
+        $\sigma_u = 1$. Find the slope of the population-averaged probit model,
+        to three decimal places.
+      numeric:
+        value: 1.061
+        tolerance: 0.002
+      hint: "The latent error becomes $N(0, 1 + \\sigma_u^2)$ after integrating out $u_i$."
+      answer: "$1.5/\\sqrt2 = 1.061$."
+      solution: |
+        Integrating out $u_i$ turns the latent error $u_i + e_{ij}$ into
+        $N(0, 1 + \sigma_u^2) = N(0, 2)$, so the marginal model is probit with
+        coefficients divided by $\sqrt 2$. The marginal slope is
+        $1.5/1.4142 = 1.061$. A GEE fit of a probit model to the same data would
+        estimate this attenuated slope, not $1.5$.
+
+    - title: "Eight schools posterior means as the between-school variance vanishes"
+      type: mcq
+      difficulty: 2
+      style: textbook
+      topics: [hierarchical-bayes, complete-pooling]
+      problem: |
+        In the eight schools model with known $\sigma_j$ and a flat prior on
+        $\mu$, what does $\mathbb{E}[\theta_j \mid \tau, \mathbf y]$ tend to as
+        $\tau \to 0$, for every school $j$?
+      choices:
+        - "The observed effect $y_j$"
+        - 'The unweighted average $\tfrac18\sum_k y_k$'
+        - 'The precision-weighted mean $\sum_k y_k\sigma_k^{-2}/\sum_k\sigma_k^{-2}$'
+        - "Zero"
+      correct: [C]
+      hint: 'With $\tau = 0$ every $\theta_j$ equals $\mu$.'
+      answer: "C, the precision-weighted mean."
+      solution: |
+        At $\tau = 0$ every $\theta_j = \mu$ and the model says each
+        $y_j \sim N(\mu, \sigma_j^2)$. With a flat prior on $\mu$, the posterior
+        mean of $\mu$ is the precision-weighted mean, $7.69$ for the eight schools
+        data. The observed $y_j$ is the limit as $\tau \to \infty$, and the
+        unweighted average ignores that schools are measured with different
+        precision.
+
+    - title: "An improper posterior from a log-uniform prior on the group scale"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [hierarchical-bayes, improper-prior]
+      problem: |
+        In the model $y_j \mid \theta_j \sim N(\theta_j, \sigma_j^2)$,
+        $\theta_j \sim N(\mu, \tau^2)$, $j = 1, \dots, J$ with $J \ge 2$, and flat
+        prior on $\mu$, the marginal likelihood $p(\mathbf y \mid \tau)$ is
+        continuous on $[0, \infty)$ and positive at $\tau = 0$. Show that the
+        prior $p(\tau) \propto 1/\tau$ gives an improper posterior, while
+        $p(\tau) \propto 1$ does not fail at zero.
+      hint: 'Look at the posterior density near $\tau = 0$.'
+      answer: |
+        Near zero the posterior is about $p(\mathbf y \mid 0)/\tau$, and
+        $\int_0^\epsilon d\tau/\tau = \infty$. Under a flat prior the integrand is
+        bounded near zero, so no divergence arises there.
+      solution: |
+        By continuity, there is $\epsilon > 0$ with
+        $p(\mathbf y \mid \tau) \ge \tfrac12 p(\mathbf y \mid 0) > 0$ on $[0, \epsilon]$.
+        With $p(\tau) \propto 1/\tau$,
+
+        $$\int_0^\epsilon \frac{p(\mathbf y \mid \tau)}{\tau}\,d\tau \ge \tfrac12 p(\mathbf y \mid 0)\int_0^\epsilon \frac{d\tau}{\tau} = \infty$$
+
+        so the posterior cannot be normalised. The data cannot rule out
+        $\tau = 0$, because $\tau = 0$ fits them with positive likelihood, and a
+        prior with infinite mass near zero then dominates.
+
+        With $p(\tau) \propto 1$, the integrand is bounded near zero. For large
+        $\tau$, $p(\mathbf y \mid \tau)$ decays like $\tau^{-(J-1)}$, which is
+        integrable for $J \ge 3$, so the eight schools posterior is proper.
+        This is why Gelman et al. recommend a uniform prior on $\tau$, not on
+        $\log\tau$.
+
+    - title: "Variance and covariance under a random intercept and slope"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [longitudinal, random-slope, covariance]
+      problem: |
+        A growth model has $Y_{ij} = \beta_0 + \beta_1 t_j + u_{0i} + u_{1i}t_j + \varepsilon_{ij}$
+        with $\operatorname{Var}(u_{0i}) = 4$, $\operatorname{Var}(u_{1i}) = 0.5$,
+        $\operatorname{Cov}(u_{0i}, u_{1i}) = -1$, and $\sigma^2 = 1$. Find
+        $\operatorname{Var}(Y_{ij})$ at $t_j = 2$, as an exact number. Also find
+        $\operatorname{Cov}(Y_{i1}, Y_{i2})$ for $t_1 = 0$ and $t_2 = 2$.
+      numeric:
+        value: 3
+        tolerance: 0.01
+      hint: "Expand $\\operatorname{Var}(u_{0i} + u_{1i}t)$ with the covariance term."
+      answer: "$\\operatorname{Var}(Y) = 4 - 4 + 2 + 1 = 3$ at $t = 2$, and the covariance is $4 - 2 = 2$."
+      solution: |
+        $\operatorname{Var}(u_{0i} + u_{1i}t) = 4 + 2(-1)t + 0.5t^2$. At $t = 2$ this is
+        $4 - 4 + 2 = 2$. Adding $\sigma^2 = 1$ gives $\operatorname{Var}(Y_{ij}) = 3$.
+
+        $\operatorname{Cov}(u_{0i} + 0 \cdot u_{1i}, u_{0i} + 2u_{1i}) = 4 + 2(-1) = 2$, and
+        the errors are independent, so the covariance is $2$.
+
+        The variance at $t = 0$ is $5$ and at $t = 2$ is $3$: a negative
+        intercept-slope covariance makes subjects converge, so the marginal
+        variance is not constant over time. That is one thing a random slope
+        buys over compound symmetry.
+
+    - title: "Sampling variance of the ANOVA variance-component estimator"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [anova-estimator, sampling-variance]
+      problem: |
+        In the balanced one-way random effects model, show that
+
+        $$\operatorname{Var}(\hat\sigma_u^2) = \frac{2}{n^2}\left[\frac{(\sigma^2 + n\sigma_u^2)^2}{m-1} + \frac{\sigma^4}{m(n-1)}\right]$$
+
+        for $\hat\sigma_u^2 = (\text{MSA} - \text{MSE})/n$, and explain what it says
+        about the value of more groups versus more observations per group.
+      hint: 'A $\chi^2_k$ variable has variance $2k$.'
+      answer: |
+        $\operatorname{Var}(\text{MSA}) = 2(\sigma^2 + n\sigma_u^2)^2/(m-1)$ and
+        $\operatorname{Var}(\text{MSE}) = 2\sigma^4/(m(n-1))$, independent, which gives
+        the formula. As $n \to \infty$ with $m$ fixed, the variance tends to
+        $2\sigma_u^4/(m-1)$, not zero: only more groups make it small.
+      solution: |
+        $\text{MSA} = (\sigma^2 + n\sigma_u^2)\chi^2_{m-1}/(m-1)$, so
+        $\operatorname{Var}(\text{MSA}) = (\sigma^2 + n\sigma_u^2)^2 \cdot 2(m-1)/(m-1)^2 = 2(\sigma^2 + n\sigma_u^2)^2/(m-1)$.
+        Similarly $\operatorname{Var}(\text{MSE}) = 2\sigma^4/(m(n-1))$. They are
+        independent, so the variance of the difference is the sum, and dividing
+        by $n^2$ gives the formula.
+
+        As $n \to \infty$ with $m$ fixed,
+        $(\sigma^2 + n\sigma_u^2)^2/n^2 \to \sigma_u^4$ and the second term vanishes,
+        so $\operatorname{Var}(\hat\sigma_u^2) \to 2\sigma_u^4/(m-1)$. Even perfect
+        knowledge of every group's mean leaves you with $m$ draws of $u_i$, and
+        a variance estimated from $m$ draws has relative variance $2/(m-1)$. To
+        estimate a between-group variance, you need groups.
+
+    - title: "Where the prior precision enters Henderson's equations"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [mixed-model-equations, ridge]
+      problem: |
+        Henderson's mixed model equations differ from the least squares normal
+        equations for the model $\mathbf y = X\boldsymbol\beta + Z\mathbf u + \boldsymbol\varepsilon$
+        with $\mathbf u$ treated as fixed by one added term. Which term, added to
+        which block?
+      choices:
+        - '$R^{-1}$, added to the $X^\top R^{-1}X$ block'
+        - '$G^{-1}$, added to the $Z^\top R^{-1}Z$ block'
+        - '$V^{-1}$, added to the $X^\top R^{-1}Z$ block'
+        - '$G$, added to the $Z^\top R^{-1}Z$ block'
+      correct: [B]
+      hint: "The equations minimise a sum of squares plus a quadratic penalty on $\\mathbf u$."
+      answer: 'B, $G^{-1}$ added to the $Z^\top R^{-1}Z$ block.'
+      solution: |
+        The equations are the normal equations for minimising
+        $(\mathbf y - X\boldsymbol\beta - Z\mathbf u)^\top R^{-1}(\mathbf y - X\boldsymbol\beta - Z\mathbf u) + \mathbf u^\top G^{-1}\mathbf u$.
+        Differentiating the penalty in $\mathbf u$ adds $G^{-1}\mathbf u$ to the
+        $\mathbf u$ equations, so $G^{-1}$ joins the $Z^\top R^{-1}Z$ block. This is
+        ridge regression on $\mathbf u$; adding $G$ rather than its inverse would
+        penalise in the wrong direction, shrinking hardest the effects with the
+        largest prior variance.
+

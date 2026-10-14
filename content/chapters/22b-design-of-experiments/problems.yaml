@@ -1,0 +1,1546 @@
+undergrad:
+  classwork:
+    - title: "ANOVA table for three varieties in four blocks"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [randomised-block-design, anova-table]
+      problem: |
+        Three wheat varieties, P, Q, and R, are grown in a randomised block
+        design with four blocks. The yields, in quintals per plot, are as
+        follows.
+
+        | Block | P | Q | R |
+        |---|---|---|---|
+        | 1 | 12 | 15 | 18 |
+        | 2 | 10 | 14 | 15 |
+        | 3 | 14 | 17 | 20 |
+        | 4 | 11 | 13 | 16 |
+
+        Build the ANOVA table and test, at the 5% level, whether the
+        varieties differ. Use $F_{2,6,0.05} = 5.14$ and
+        $F_{3,6,0.05} = 4.76$.
+      answer: "SSTr $= 60.67$, SSB $= 30.25$, SSE $= 2.00$; $F = 91.0 > 5.14$, so the varieties differ."
+      solution: |
+        **Totals.** Variety totals are $T_P = 47$, $T_Q = 59$, $T_R = 69$.
+        Block totals are $45, 39, 51, 40$. The grand total is $G = 175$ over
+        $N = 12$ plots, so $\text{CF} = 175^2/12 = 2552.083$.
+
+        **Sums of squares.** The sum of squared yields is 2645, so
+        $\text{SST} = 2645 - 2552.083 = 92.917$. Then
+
+        $$\text{SSTr} = \frac{47^2 + 59^2 + 69^2}{4} - 2552.083 = \frac{10451}{4} - 2552.083 = 60.667$$
+
+        $$\text{SSB} = \frac{45^2 + 39^2 + 51^2 + 40^2}{3} - 2552.083 = \frac{7747}{3} - 2552.083 = 30.250$$
+
+        and $\text{SSE} = 92.917 - 60.667 - 30.250 = 2.000$.
+
+        **Table.** The following table collects the results:
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Varieties | 60.667 | 2 | 30.333 | 91.0 |
+        | Blocks | 30.250 | 3 | 10.083 | 30.25 |
+        | Error | 2.000 | 6 | 0.333 | |
+        | Total | 92.917 | 11 | | |
+
+        **Decision.** $F = 91.0$ far exceeds $F_{2,6,0.05} = 5.14$, so the
+        varieties differ. The block F of 30.25 also exceeds 4.76, which says
+        blocking removed real variation from the error. Without it, the
+        error sum of squares would have been $32.25$ on 9 degrees of freedom.
+    - title: "Missing plot in a four by four Latin square"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [latin-square, missing-plot]
+      problem: |
+        A $4 \times 4$ Latin square compares four feeds. One plot, in row 2
+        and column 3, which received feed D, is lost. From the remaining 15
+        plots, the observed totals are: row 2, $R = 63$; column 3,
+        $C = 68$; feed D, $T = 45$; grand total $G = 305$.
+
+        Estimate the missing value by the missing-plot technique, to two
+        decimal places, and state the error degrees of freedom for the
+        corrected analysis.
+      numeric:
+        value: 15.6667
+        tolerance: 0.006
+      answer: "$x = 47/3 \\approx 15.67$, and the error has $(4-1)(4-2) - 1 = 5$ degrees of freedom."
+      solution: |
+        **Formula.** For a Latin square with $t$ treatments, the value
+        that minimises the error sum of squares is
+
+        $$x = \frac{t(R + C + T) - 2G}{(t-1)(t-2)}$$
+
+        where $R$, $C$, and $T$ are the observed totals of the row, column,
+        and treatment holding the missing plot, and $G$ is the observed
+        grand total.
+
+        **Substitution.** With $t = 4$:
+
+        $$x = \frac{4(63 + 68 + 45) - 2(305)}{3 \times 2} = \frac{704 - 610}{6} = \frac{94}{6} = 15.67$$
+
+        **Degrees of freedom.** A full $4 \times 4$ square has
+        $(t-1)(t-2) = 6$ error degrees of freedom. The estimate is not an
+        observation, so subtract one: 5 for error and 14 for the total.
+
+        Insert $x$ and run the usual analysis. The treatment sum of squares
+        from the filled table is biased upwards, by
+        $[G - R - C - (t-1)T]^2/[(t-1)(t-2)]^2 = (305 - 63 - 68 - 135)^2/36 = 42.25$,
+        so subtract that before forming F.
+    - title: "Effects and sums of squares in a replicated two by two factorial"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [factorial-design, main-effects, interaction]
+      problem: |
+        A $2^2$ factorial with factors A and B is run with $r = 3$
+        replicates. The run totals are $(1) = 60$, $a = 84$, $b = 66$, and
+        $ab = 114$. The error sum of squares is 40 on 8 degrees of freedom.
+
+        Estimate the effects A, B, and AB, find their sums of squares, and
+        test each at the 5% level using $F_{1,8,0.05} = 5.32$.
+      answer: "$A = 12$, $B = 6$, $AB = 4$; SS $= 432$, 108, 48; F $= 86.4$, 21.6, 9.6, so all three are significant."
+      solution: |
+        **Contrasts.** The signs come from the table of plus and minus
+        signs for each run:
+
+        - $A$: $ab - b + a - (1) = 114 - 66 + 84 - 60 = 72$.
+        - $B$: $ab + b - a - (1) = 114 + 66 - 84 - 60 = 36$.
+        - $AB$: $ab - b - a + (1) = 114 - 66 - 84 + 60 = 24$.
+
+        **Effects.** Each effect is $\text{contrast}/(2r) = \text{contrast}/6$,
+        giving $A = 12$, $B = 6$, and $AB = 4$.
+
+        **Sums of squares.** Each is $\text{contrast}^2/(4r) = \text{contrast}^2/12$:
+        $72^2/12 = 432$, $36^2/12 = 108$, and $24^2/12 = 48$.
+
+        **Tests.** $\text{MSE} = 40/8 = 5$. The F ratios are
+        $432/5 = 86.4$, $108/5 = 21.6$, and $48/5 = 9.6$, all above 5.32.
+
+        The interaction is significant, so read A's effect with B in mind.
+        At low B, A adds $(84 - 60)/3 = 8$ per plot. At high B, it adds
+        $(114 - 66)/3 = 16$. The main effect 12 is their average, and the
+        interaction 4 is half their difference.
+  homework:
+    - title: "Efficiency of a block design relative to complete randomisation"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [randomised-block-design, relative-efficiency]
+      problem: |
+        A randomised block design with $t = 5$ treatments and $r = 4$
+        blocks gives a block mean square of 48 and an error mean square of
+        6. Find the efficiency of this design relative to a completely
+        randomised design, to three decimal places.
+      numeric:
+        value: 2.105
+        tolerance: 0.002
+      hint: "Rebuild the error the same plots would have shown with no blocks, counting the treatment degrees of freedom as error."
+      answer: "$E \\approx 2.105$: a completely randomised design would need about twice the replication."
+      solution: |
+        **Formula.** The efficiency of an RBD relative to a CRD is
+
+        $$E = \frac{(r-1)\,\text{MSB} + r(t-1)\,\text{MSE}}{(rt-1)\,\text{MSE}}$$
+
+        **Substitution.** $(r-1)\text{MSB} = 3 \times 48 = 144$,
+        $r(t-1)\text{MSE} = 4 \times 4 \times 6 = 96$, and
+        $(rt - 1)\text{MSE} = 19 \times 6 = 114$. So
+        $E = 240/114 = 2.105$.
+
+        **Meaning.** The estimated CRD error variance is
+        $240/19 = 12.63$, about twice the blocked 6. A CRD would need about
+        $2.1 \times 4 \approx 8.4$ replicates per treatment to match the
+        precision that four blocks gave.
+    - title: "Efficiency of a five by five Latin square"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [latin-square, relative-efficiency]
+      problem: |
+        A $5 \times 5$ Latin square gives row, column, and error mean
+        squares of 30, 18, and 4. Find its efficiency relative to a
+        completely randomised design, to three decimal places. Also find
+        its efficiency relative to a randomised block design that uses the
+        rows as blocks.
+      numeric:
+        value: 2.667
+        tolerance: 0.002
+      hint: "Both rows and columns join the error under a completely randomised design."
+      answer: "Relative to a CRD, $E = 64/24 \\approx 2.667$. Relative to an RBD with rows as blocks, $E = 34/20 = 1.70$."
+      solution: |
+        **Relative to a CRD.** Both classifications join the error, and the
+        treatment degrees of freedom count as error:
+
+        $$E_{\text{LSD:CRD}} = \frac{\text{MSR} + \text{MSC} + (t-1)\text{MSE}}{(t+1)\text{MSE}} = \frac{30 + 18 + 4 \times 4}{6 \times 4} = \frac{64}{24} = 2.667$$
+
+        **Relative to an RBD with rows as blocks.** Only the columns join
+        the error:
+
+        $$E_{\text{LSD:RBD}} = \frac{\text{MSC} + (t-1)\text{MSE}}{t\,\text{MSE}} = \frac{18 + 16}{20} = 1.70$$
+
+        The square is 2.67 times as precise as no blocking, and 1.70 times as
+        precise as blocking on rows alone. The column classification was
+        worth adding.
+    - title: "Yates' algorithm for an unreplicated two-cubed design"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [yates-algorithm, factorial-design]
+      problem: |
+        An unreplicated $2^3$ factorial gives the following responses in
+        standard order: $(1) = 22$, $a = 32$, $b = 24$, $ab = 36$,
+        $c = 20$, $ac = 30$, $bc = 26$, $abc = 40$.
+
+        Use Yates' algorithm to find every contrast, effect, and sum of
+        squares. Say which effects look active.
+      hint: "Each pass writes the pairwise sums in the top half and the differences, second minus first, in the bottom half."
+      answer: "Contrasts 46, 22, 6, 2, 2, 10, 2 for A, B, AB, C, AC, BC, ABC; effects 11.5, 5.5, 1.5, 0.5, 0.5, 2.5, 0.5; A and B dominate."
+      solution: |
+        **Passes.** The following table shows the three passes:
+
+        | Run | $y$ | (1) | (2) | (3) | Effect |
+        |---|---|---|---|---|---|
+        | $(1)$ | 22 | 54 | 114 | 230 | $I$ |
+        | $a$ | 32 | 60 | 116 | 46 | A |
+        | $b$ | 24 | 50 | 22 | 22 | B |
+        | $ab$ | 36 | 66 | 24 | 6 | AB |
+        | $c$ | 20 | 10 | 6 | 2 | C |
+        | $ac$ | 30 | 12 | 16 | 2 | AC |
+        | $bc$ | 26 | 10 | 2 | 10 | BC |
+        | $abc$ | 40 | 14 | 4 | 2 | ABC |
+
+        **Effects and sums of squares.** With $r = 1$ and $k = 3$, each
+        effect is $\text{contrast}/4$ and each sum of squares is
+        $\text{contrast}^2/8$. A is 11.5 with SS 264.5, B is 5.5 with SS
+        60.5, AB is 1.5 with SS 4.5, BC is 2.5 with SS 12.5, and C, AC, and
+        ABC are 0.5 with SS 0.5 each.
+
+        **Check.** The grand total 230 gives a mean of 28.75. The sums of
+        squares add to 343.5, which equals the total sum of squares.
+
+        **Active effects.** A and B are far larger than the rest. With no
+        replication, there is no pure error. A common practice pools the
+        small effects, such as C, AC, and ABC, as error, which is valid only
+        if those effects are truly zero.
+    - title: "Missing plot with bias correction in a block design"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [missing-plot, randomised-block-design]
+      problem: |
+        Three treatments are compared in five blocks. The plot for
+        treatment 2 in block 3 is lost. The remaining yields are as follows,
+        with the missing plot marked $x$.
+
+        | Block | T1 | T2 | T3 |
+        |---|---|---|---|
+        | 1 | 30 | 34 | 38 |
+        | 2 | 28 | 33 | 35 |
+        | 3 | 32 | $x$ | 41 |
+        | 4 | 27 | 31 | 36 |
+        | 5 | 31 | 35 | 40 |
+
+        Estimate $x$, then give the corrected treatment sum of squares,
+        error sum of squares, and F ratio. Use $F_{2,7,0.05} = 4.74$.
+      hint: "Use the observed totals of block 3, treatment 2, and the whole table in the block-design formula."
+      answer: "$x = 36.625$; corrected SSTr $\\approx 176.44$, SSE $\\approx 3.39$ on 7 df, $F \\approx 182$, so the treatments differ."
+      solution: |
+        **Estimate.** Here $r = 5$ blocks and $t = 3$ treatments. The
+        observed totals are $B = 32 + 41 = 73$ for block 3, $T = 133$ for
+        treatment 2, and $G = 471$. Then
+
+        $$x = \frac{rB + tT - G}{(r-1)(t-1)} = \frac{5(73) + 3(133) - 471}{4 \times 2} = \frac{293}{8} = 36.625$$
+
+        **Filled analysis.** With $x$ inserted, $G = 507.625$, and the
+        usual formulas give $\text{SSTr} = 176.452$, $\text{SSB} = 57.671$,
+        and $\text{SSE} = 3.392$.
+
+        **Corrections.** The error loses one degree of freedom:
+        $(5-1)(3-1) - 1 = 7$, so $\text{MSE} = 3.392/7 = 0.485$. The bias in
+        the treatment sum of squares is
+
+        $$\frac{[B - (t-1)x]^2}{t(t-1)} = \frac{(73 - 73.25)^2}{6} = 0.0104$$
+
+        so the corrected SSTr is $176.441$.
+
+        **Test.** $F = (176.441/2)/0.485 = 182.1$, far above 4.74, so the
+        treatments differ. The bias is small here because block 3's other
+        two plots already sit close to what the model predicts.
+    - title: "Which statements about Fisher's principles hold"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [principles-of-design, randomisation]
+      problem: |
+        Which of the following statements about the principles of
+        experimental design are true?
+      choices:
+        - "Replication is needed to estimate the experimental error variance."
+        - "Randomisation removes the need for replication."
+        - "Local control reduces the error mean square by removing between-block variation."
+        - "Randomisation protects the comparison against influences that nobody measured."
+      correct: [A, C, D]
+      hint: "Ask what each principle contributes: an error estimate, validity, or efficiency."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** Without at least two units on some treatment, there
+        is no within-treatment variation from which to estimate
+        $\sigma^2$.
+
+        **B is false.** Randomisation makes the comparison valid, but with
+        one unit per treatment there is still no error estimate and no
+        test. The two principles do different jobs.
+
+        **C is true.** Blocking moves the between-block sum of squares out
+        of the error, which shrinks MSE when blocks differ.
+
+        **D is true.** A chance device can't line up with any property of
+        the units, measured or not, so such properties affect all
+        treatments alike on average.
+  practice:
+    - title: "Error degrees of freedom in a five by five Latin square"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [latin-square, degrees-of-freedom]
+      problem: |
+        A $5 \times 5$ Latin square design is analysed with no missing
+        plots. How many degrees of freedom does the error carry?
+      choices:
+        - "12"
+        - "16"
+        - "20"
+        - "15"
+      correct: [A]
+      hint: "Subtract rows, columns, and treatments from the total."
+      answer: "12."
+      solution: |
+        The total has $25 - 1 = 24$ degrees of freedom. Rows, columns, and
+        treatments each take $5 - 1 = 4$, so error keeps
+        $24 - 12 = 12 = (5-1)(5-2)$. The choice 16 forgets one of the three
+        classifications.
+    - title: "Error mean square from a block design's sums of squares"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [randomised-block-design, anova-table]
+      problem: |
+        A randomised block design with 6 treatments in 5 blocks has total,
+        treatment, and block sums of squares of 420, 180, and 100. Find the
+        error mean square.
+      numeric:
+        value: 7
+        tolerance: 0.01
+      hint: "Find SSE by subtraction, then divide by $(r-1)(t-1)$."
+      answer: "$\\text{MSE} = 140/20 = 7$."
+      solution: |
+        $\text{SSE} = 420 - 180 - 100 = 140$. The error degrees of freedom
+        are $(5-1)(6-1) = 20$. So $\text{MSE} = 140/20 = 7$. Dividing by
+        $N - t = 24$, as in a completely randomised design, forgets that
+        the blocks used 4 degrees of freedom.
+    - title: "Statements about randomisation and blocking"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [principles-of-design, randomised-block-design]
+      problem: |
+        Which of the following statements are true?
+      choices:
+        - "In a randomised block design, treatments are randomised separately within each block."
+        - "Blocking always increases the power of the treatment F test, whatever the blocks."
+        - "If blocks are no more alike within than between, a randomised block design can be slightly less efficient than a completely randomised design."
+        - "A completely randomised design allows unequal numbers of replicates per treatment."
+      correct: [A, C, D]
+      hint: "Count what blocking costs in error degrees of freedom."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** That is the definition of the design.
+
+        **B is false.** Blocking spends $r - 1$ error degrees of freedom. If
+        the blocks don't differ, MSE doesn't fall, and the smaller error
+        degrees of freedom raise the critical value.
+
+        **C is true.** With $\text{MSB} \approx \text{MSE}$, the efficiency
+        formula gives about 1, and the lost degrees of freedom tip the
+        comparison slightly towards the CRD.
+
+        **D is true.** The one-way analysis handles unequal $r_i$ directly.
+    - title: "Missing plot estimate in a block design"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [missing-plot, randomised-block-design]
+      problem: |
+        In a randomised block design with 5 treatments and 4 blocks, one
+        plot is lost. The observed total of its block is 120, the observed
+        total of its treatment is 88, and the observed grand total is 470.
+        Estimate the missing value, to one decimal place.
+      numeric:
+        value: 37.5
+        tolerance: 0.05
+      hint: "Use $x = (rB + tT - G)/((r-1)(t-1))$ with $r$ blocks and $t$ treatments."
+      answer: "$x = 450/12 = 37.5$."
+      solution: |
+        With $r = 4$ blocks and $t = 5$ treatments,
+
+        $$x = \frac{4(120) + 5(88) - 470}{3 \times 4} = \frac{480 + 440 - 470}{12} = \frac{450}{12} = 37.5$$
+
+        A frequent slip swaps $r$ and $t$. In the derivation, the block
+        total enters SSE divided by $t$, and multiplying through by $rt$
+        leaves it multiplied by $r$, the number of blocks.
+    - title: "Missing plot and bias in a five by five Latin square"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [latin-square, missing-plot]
+      problem: |
+        In a $5 \times 5$ Latin square one plot is lost. Its row, column,
+        and treatment have observed totals 80, 84, and 70, and the observed
+        grand total is 410. Estimate the missing value, state the error
+        degrees of freedom, and find the bias to subtract from the
+        treatment sum of squares.
+      hint: "The bias for a Latin square is $[G - R - C - (t-1)T]^2/[(t-1)(t-2)]^2$."
+      answer: "$x = 350/12 \\approx 29.17$; 11 error df; bias $= 34^2/144 \\approx 8.03$."
+      solution: |
+        **Estimate.** With $t = 5$,
+
+        $$x = \frac{t(R + C + T) - 2G}{(t-1)(t-2)} = \frac{5(234) - 820}{12} = \frac{350}{12} = 29.17$$
+
+        **Degrees of freedom.** A complete square has $(t-1)(t-2) = 12$;
+        the estimate costs one, leaving 11.
+
+        **Bias.** $G - R - C - (t-1)T = 410 - 80 - 84 - 280 = -34$, so
+
+        $$\text{bias} = \frac{(-34)^2}{(4 \times 3)^2} = \frac{1156}{144} = 8.03$$
+
+        Subtract 8.03 from the treatment sum of squares computed from the
+        filled table. Without the correction, the treatment F is too large,
+        because $x$ was chosen to fit the error, not the treatment
+        comparison.
+    - title: "Sign of a run in an interaction contrast"
+      type: mcq
+      difficulty: 1
+      style: gate
+      topics: [factorial-design, contrasts]
+      problem: |
+        In a $2^3$ factorial with factors A, B, and C, what sign does the
+        run $ac$ carry in the contrast for the AB interaction?
+      choices:
+        - "$+1$"
+        - "$-1$"
+        - "$0$"
+        - "It depends on the number of replicates"
+      correct: [B]
+      hint: "Multiply the signs of A and B in that run."
+      answer: "$-1$."
+      solution: |
+        In run $ac$, A is high ($+1$) and B is low ($-1$). The AB sign is
+        their product, $(+1)(-1) = -1$. C's level doesn't enter, because C
+        is not in the effect's name.
+    - title: "Sum of squares from a contrast in a replicated two-cubed design"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [factorial-design, sum-of-squares]
+      problem: |
+        A $2^3$ factorial is run with 3 replicates. The contrast for B,
+        computed from run totals, is 48. Find the sum of squares for B.
+      numeric:
+        value: 96
+        tolerance: 0.01
+      hint: "In a $2^k$ design with $r$ replicates, $\\text{SS} = \\text{contrast}^2/(r\\,2^k)$."
+      answer: "$\\text{SS}_B = 48^2/24 = 96$, and the effect is $48/12 = 4$."
+      solution: |
+        With $r = 3$ and $k = 3$, $r\,2^k = 24$, so
+        $\text{SS}_B = 2304/24 = 96$ on one degree of freedom. The effect is
+        $\text{contrast}/(r\,2^{k-1}) = 48/12 = 4$. Dividing by $r\,2^{k-1}$
+        for the sum of squares, a common slip, doubles it.
+    - title: "Effects from a two by two factorial with four replicates"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [factorial-design, main-effects, interaction]
+      problem: |
+        A $2^2$ factorial with 4 replicates gives run totals
+        $(1) = 80$, $a = 100$, $b = 96$, and $ab = 140$. Find the effects
+        A, B, and AB and their sums of squares.
+      hint: "Each effect is the contrast divided by $2r$."
+      answer: "$A = 8$, $B = 7$, $AB = 3$; sums of squares 256, 196, and 36."
+      solution: |
+        **Contrasts.** $A$: $140 - 96 + 100 - 80 = 64$. $B$:
+        $140 + 96 - 100 - 80 = 56$. $AB$: $140 - 96 - 100 + 80 = 24$.
+
+        **Effects.** Divide by $2r = 8$: $A = 8$, $B = 7$, $AB = 3$.
+
+        **Sums of squares.** Divide each squared contrast by $4r = 16$:
+        $4096/16 = 256$, $3136/16 = 196$, and $576/16 = 36$.
+
+        A's effect is $(100 - 80)/4 = 5$ at low B and $(140 - 96)/4 = 11$ at
+        high B. Their average is 8 and half their difference is 3.
+    - title: "Reading an interaction from four cell means"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [interaction, main-effects]
+      problem: |
+        A website test varies button colour (A) and headline (B), each at
+        two levels. The mean sign-ups per thousand visitors are 10 at
+        $(1)$, 14 at $a$, 11 at $b$, and 21 at $ab$. Find the main effect
+        of A and the AB interaction, and explain in one sentence what the
+        interaction means for the team.
+      hint: "Compute A's effect separately at each level of B."
+      answer: "A's effect is 4 at low B and 10 at high B, so $A = 7$ and $AB = 3$: the colour helps much more with the new headline."
+      solution: |
+        **Effect of A at each level of B.** At low B, $14 - 10 = 4$. At high
+        B, $21 - 11 = 10$.
+
+        **Main effect and interaction.** $A = (4 + 10)/2 = 7$ and
+        $AB = (10 - 4)/2 = 3$.
+
+        **Meaning.** The new colour adds 4 sign-ups per thousand with the
+        old headline and 10 with the new one. Two separate tests, each
+        changing one thing with the other fixed at its old level, would
+        have found 4 and 1 and missed the best combination.
+    - title: "Derive the missing-plot estimate in a block design"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [missing-plot, least-squares]
+      problem: |
+        In a randomised block design with $t$ treatments and $r$ blocks,
+        one plot is missing. Let $B$, $T$, and $G$ be the observed totals of
+        its block, its treatment, and the whole table. Show that the value
+        $x$ that minimises the error sum of squares of the filled table is
+        $x = (rB + tT - G)/((r-1)(t-1))$.
+      hint: "Write SSE as SST minus SSTr minus SSB in terms of $x$, differentiate, and set the derivative to zero."
+      answer: "Setting $d\\,\\text{SSE}/dx = 0$ gives $(r-1)(t-1)x = rB + tT - G$."
+      solution: |
+        **SSE as a function of $x$.** In the filled table,
+
+        $$\text{SSE}(x) = \sum y^2 + x^2 - \frac{(T + x)^2}{r} - \frac{(B + x)^2}{t} + \frac{(G + x)^2}{rt} + \text{terms free of } x$$
+
+        because $x$ enters the sum of squares, its treatment total, its
+        block total, and the grand total once each.
+
+        **Derivative.** Differentiate and set to zero:
+
+        $$2x - \frac{2(T + x)}{r} - \frac{2(B + x)}{t} + \frac{2(G + x)}{rt} = 0$$
+
+        Multiply by $rt/2$:
+        $rtx - t(T + x) - r(B + x) + (G + x) = 0$, so
+        $x(rt - t - r + 1) = tT + rB - G$.
+
+        **Result.** Since $rt - t - r + 1 = (r-1)(t-1)$,
+        $x = (rB + tT - G)/((r-1)(t-1))$. The second derivative is
+        $2(r-1)(t-1)/(rt) > 0$, so this is a minimum. The minimised SSE equals
+        the error sum of squares from fitting the model to the observed
+        plots alone.
+    - title: "Statements about the Latin square design"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [latin-square]
+      problem: |
+        Which of the following statements about a $t \times t$ Latin square
+        design are true?
+      choices:
+        - "Each treatment appears exactly once in every row and every column."
+        - "The error carries $(t-1)(t-2)$ degrees of freedom."
+        - "The design lets you estimate the interaction between rows and treatments."
+        - "The number of treatments must equal the number of rows."
+      correct: [A, B, D]
+      hint: "Count how many plots there are for each row and treatment combination."
+      answer: "A, B, and D."
+      solution: |
+        **A and D are true** by construction: $t$ treatments fill each row
+        of length $t$ once each, so the counts must match.
+
+        **B is true.** $t^2 - 1 - 3(t-1) = (t-1)(t-2)$.
+
+        **C is false.** Each row and treatment combination occurs on one
+        plot only, so any row-by-treatment interaction is inseparable from
+        error. The model assumes it is zero.
+    - title: "Efficiency of a six by six Latin square over no blocking"
+      type: nat
+      difficulty: 2
+      style: isi
+      topics: [latin-square, relative-efficiency]
+      problem: |
+        A $6 \times 6$ Latin square has row, column, and error mean squares
+        of 40, 25, and 5. Find its efficiency relative to a completely
+        randomised design, to three decimal places.
+      numeric:
+        value: 2.571
+        tolerance: 0.002
+      hint: "Use $(\\text{MSR} + \\text{MSC} + (t-1)\\text{MSE})/((t+1)\\text{MSE})$."
+      answer: "$E = 90/35 \\approx 2.571$."
+      solution: |
+        $$E = \frac{40 + 25 + 5 \times 5}{7 \times 5} = \frac{90}{35} = 2.571$$
+
+        A completely randomised design would need about 2.6 times as many
+        plots per treatment to match the square's precision.
+    - title: "Choosing a design for machines, operators, and days"
+      type: short
+      difficulty: 1
+      style: applied
+      topics: [choice-of-design, latin-square]
+      problem: |
+        A factory compares four machine settings. Output varies by operator
+        and by day of the week, and there are four operators and four days
+        available, with one run per operator per day. Recommend a design,
+        say how to randomise it, and give the error degrees of freedom.
+      hint: "There are two nuisance factors, each with as many levels as treatments."
+      answer: "A $4 \\times 4$ Latin square with operators as rows and days as columns; 6 error degrees of freedom."
+      solution: |
+        **Design.** Two nuisance sources, operator and day, each with four
+        levels, match the four settings. A $4 \times 4$ Latin square with
+        operators as rows and days as columns puts each setting once with
+        every operator and once on every day.
+
+        **Randomisation.** Pick a standard square, then randomly permute its
+        rows, its columns, and the assignment of settings to letters.
+
+        **Degrees of freedom.** $(4-1)(4-2) = 6$ for error. That is small,
+        so if possible, replicate the square over a second week.
+    - title: "Number of runs in a replicated two-to-the-four factorial"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [factorial-design]
+      problem: |
+        A $2^4$ factorial experiment is replicated three times. How many
+        runs does it need?
+      choices:
+        - "16"
+        - "24"
+        - "48"
+        - "64"
+      correct: [C]
+      hint: "Count combinations, then multiply by replicates."
+      answer: "48."
+      solution: |
+        Four factors at two levels give $2^4 = 16$ combinations. Three
+        replicates of each give $3 \times 16 = 48$ runs. The choice 24
+        computes $2 \times 4 \times 3$, treating $2^4$ as $2 \times 4$.
+    - title: "Replicates a completely randomised design would need"
+      type: nat
+      difficulty: 3
+      style: isi
+      topics: [relative-efficiency, randomised-block-design]
+      problem: |
+        A randomised block design with $t = 4$ treatments and $r = 6$
+        blocks gives $\text{MSB} = 50$ and $\text{MSE} = 4$. How many
+        replicates per treatment would a completely randomised design need
+        to estimate a treatment mean with the same variance? Give a whole
+        number.
+      numeric:
+        value: 21
+        tolerance: 0.5
+      hint: "Estimate the CRD error variance from the block and error mean squares, then scale $r$ by the efficiency."
+      answer: "The CRD error variance is about 14.0, the efficiency is 3.5, and $6 \\times 3.5 = 21$ replicates."
+      solution: |
+        **CRD error variance.** Blocks join the error, and treatment degrees
+        of freedom count as error:
+
+        $$\hat\sigma^2_{\text{CRD}} = \frac{(r-1)\text{MSB} + r(t-1)\text{MSE}}{rt - 1} = \frac{5(50) + 18(4)}{23} = \frac{322}{23} = 14.0$$
+
+        **Efficiency.** $E = 14.0/4 = 3.5$.
+
+        **Replicates.** A treatment mean has variance $\sigma^2/r$. Matching
+        $4/6$ with $14/r'$ gives $r' = 6 \times 3.5 = 21$. Six blocks did the
+        work of 21 replicates.
+    - title: "What the last entry of Yates' final column holds"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [yates-algorithm]
+      problem: |
+        In Yates' algorithm for a $2^3$ factorial with runs in standard
+        order, what does the last entry of the third column equal?
+      choices:
+        - "The grand total"
+        - "The contrast for C"
+        - "The sum of squares for ABC"
+        - "The contrast for ABC"
+      correct: [D]
+      hint: "The final column lists contrasts in the same order as the runs."
+      answer: "The contrast for ABC."
+      solution: |
+        After $k$ passes, the entries line up with the runs $(1)$, $a$, $b$,
+        $ab$, $c$, $ac$, $bc$, $abc$, and each holds the contrast for the
+        effect with the same letters. The first holds the grand total, and
+        the last, in the $abc$ row, holds the ABC contrast. A sum of squares
+        needs one more step: square it and divide by $r\,2^k$.
+    - title: "Correction factor for a block design"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [anova-table]
+      problem: |
+        A randomised block design with 6 treatments in 4 blocks has a grand
+        total of 360. Find the correction factor.
+      numeric:
+        value: 5400
+        tolerance: 0.5
+      hint: "$\\text{CF} = G^2/N$."
+      answer: "$\\text{CF} = 360^2/24 = 5400$."
+      solution: |
+        There are $N = 6 \times 4 = 24$ plots, so
+        $\text{CF} = 129600/24 = 5400$. Every sum of squares in the table
+        subtracts this from a raw sum of squares.
+    - title: "Factorial experiments against one factor at a time"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [factorial-design, interaction]
+      problem: |
+        Which of the following statements comparing a $2^k$ factorial with
+        a one-factor-at-a-time experiment are true?
+      choices:
+        - "The factorial can estimate interactions; one factor at a time cannot."
+        - "In the factorial, every run contributes to the estimate of every main effect."
+        - "One factor at a time gives the same precision as the factorial with fewer runs."
+        - "When AB is large, the main effect of A alone can mislead."
+      correct: [A, B, D]
+      hint: "Look at how many runs enter each main-effect contrast."
+      answer: "A, B, and D."
+      solution: |
+        **A is true.** One factor at a time never varies two factors
+        together, so it can't see whether one factor's effect depends on
+        another.
+
+        **B is true.** Every run carries a sign in every contrast, so each
+        main effect uses all $2^k$ runs. This hidden replication is why the
+        factorial is efficient.
+
+        **C is false.** To match the factorial's precision on each of $k$
+        effects, one factor at a time needs more runs, not fewer.
+
+        **D is true.** With a large interaction, A's effect differs by B's
+        level, and the average over B describes neither.
+    - title: "Full ANOVA for four treatments in four blocks"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [randomised-block-design, anova-table]
+      problem: |
+        Four treatments are compared in four blocks. The responses are as
+        follows.
+
+        | Block | T1 | T2 | T3 | T4 |
+        |---|---|---|---|---|
+        | 1 | 42 | 48 | 45 | 51 |
+        | 2 | 38 | 45 | 40 | 47 |
+        | 3 | 44 | 50 | 49 | 55 |
+        | 4 | 40 | 46 | 42 | 48 |
+
+        Build the ANOVA table, test treatments and blocks at the 5% level
+        with $F_{3,9,0.05} = 3.86$, and find the efficiency relative to a
+        completely randomised design.
+      hint: "Compute treatment and block totals first, and get SSE by subtraction."
+      answer: "SSTr $= 192.25$, SSB $= 112.75$, SSE $= 6.75$; $F_{\\text{Tr}} = 85.4$ and $F_{\\text{B}} = 50.1$, both significant; $E \\approx 10.8$."
+      solution: |
+        **Totals.** Treatment totals are 164, 189, 176, and 201. Block
+        totals are 186, 170, 198, and 176. $G = 730$, $N = 16$, and
+        $\text{CF} = 730^2/16 = 33306.25$. The raw sum of squares is 33618,
+        so $\text{SST} = 311.75$.
+
+        **Sums of squares.**
+        $\text{SSTr} = (164^2 + 189^2 + 176^2 + 201^2)/4 - \text{CF} = 33498.5 - 33306.25 = 192.25$.
+        $\text{SSB} = (186^2 + 170^2 + 198^2 + 176^2)/4 - \text{CF} = 33419 - 33306.25 = 112.75$.
+        $\text{SSE} = 311.75 - 192.25 - 112.75 = 6.75$.
+
+        **Table.** The following table collects the results:
+
+        | Source | SS | df | MS | F |
+        |---|---|---|---|---|
+        | Treatments | 192.25 | 3 | 64.08 | 85.4 |
+        | Blocks | 112.75 | 3 | 37.58 | 50.1 |
+        | Error | 6.75 | 9 | 0.75 | |
+        | Total | 311.75 | 15 | | |
+
+        Both F ratios exceed 3.86.
+
+        **Efficiency.** $E = (3 \times 37.58 + 4 \times 3 \times 0.75)/(15 \times 0.75) = (112.75 + 9)/11.25 = 10.8$.
+        A completely randomised design would need about 10.8 times the
+        replication to match this precision.
+    - title: "Testing main effects in an unreplicated design by pooling"
+      type: short
+      difficulty: 3
+      style: gate
+      topics: [factorial-design, yates-algorithm, pooling]
+      problem: |
+        An unreplicated $2^3$ factorial gives $(1) = 15$, $a = 25$,
+        $b = 17$, $ab = 27$, $c = 21$, $ac = 31$, $bc = 22$, $abc = 34$.
+        Assume all interactions are zero and pool them as error. Test the
+        three main effects at the 5% level with $F_{1,4,0.05} = 7.71$.
+      hint: "Run Yates' algorithm, then add the four interaction sums of squares to form an error with 4 degrees of freedom."
+      answer: "Effects $A = 10.5$, $B = 2$, $C = 6$; pooled MSE $= 0.375$; $F = 588$, 21.3, and 192, all significant."
+      solution: |
+        **Yates.** The three passes give final contrasts 192, 42, 8, 2,
+        24, 2, 0, 2 for $I$, A, B, AB, C, AC, BC, ABC.
+
+        **Effects.** Divide by 4: $A = 10.5$, $B = 2$, $AB = 0.5$,
+        $C = 6$, $AC = 0.5$, $BC = 0$, $ABC = 0.5$.
+
+        **Sums of squares.** Divide each squared contrast by 8: $A$ 220.5,
+        $B$ 8, $C$ 72, and the interactions 0.5, 0.5, 0, 0.5.
+
+        **Pooled error.** $\text{SSE} = 0.5 + 0.5 + 0 + 0.5 = 1.5$ on 4
+        degrees of freedom, so $\text{MSE} = 0.375$.
+
+        **Tests.** $F_A = 220.5/0.375 = 588$, $F_B = 8/0.375 = 21.3$,
+        and $F_C = 72/0.375 = 192$, all above 7.71. The conclusion rests on
+        the assumption that the interactions are zero. If one is not, it
+        inflates the pooled error, which makes the tests conservative
+        rather than wrong in the other direction.
+postgrad:
+  classwork:
+    - title: "Intra-block estimates in a balanced incomplete block design"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [bibd, information-matrix]
+      problem: |
+        A BIBD has parameters $(v, b, r, k, \lambda)$ and incidence matrix
+        $N$. Using $NN^\top = (r - \lambda)I + \lambda J$, show that the
+        information matrix $C = rI - NN^\top/k$ equals
+        $(\lambda v/k)(I - J/v)$. Deduce the intra-block estimate of
+        $\tau_i - \tau_j$ and its variance.
+      answer: "$C = (\\lambda v/k)(I - J/v)$, $\\hat\\tau_i - \\hat\\tau_j = k(Q_i - Q_j)/(\\lambda v)$, with variance $2k\\sigma^2/(\\lambda v)$."
+      solution: |
+        **The information matrix.** Every block has size $k$, so
+        $K = kI$ and $C = rI - NN^\top/k$. Substituting,
+
+        $$C = rI - \frac{(r - \lambda)I + \lambda J}{k} = \frac{r(k-1) + \lambda}{k}I - \frac{\lambda}{k}J$$
+
+        The relation $r(k-1) = \lambda(v-1)$ turns the first coefficient into
+        $\lambda v/k$, so $C = (\lambda v/k)(I - J/v)$.
+
+        **The estimate.** $I - J/v$ is the projection onto contrasts, so it
+        acts as the identity on any contrast vector. The reduced normal
+        equations $C\hat{\boldsymbol\tau} = \mathbf Q$ hold with
+        $\hat{\boldsymbol\tau} = (k/\lambda v)\mathbf Q$, since
+        $\mathbf 1^\top\mathbf Q = 0$. A generalised inverse is
+        $C^- = (k/\lambda v)I$, so
+        $\hat\tau_i - \hat\tau_j = k(Q_i - Q_j)/(\lambda v)$.
+
+        **The variance.** With $\boldsymbol\ell = \mathbf e_i - \mathbf e_j$,
+        $\operatorname{Var} = \sigma^2\boldsymbol\ell^\top C^-\boldsymbol\ell = 2k\sigma^2/(\lambda v)$.
+        It is the same for every pair, which is what "balanced" buys. The
+        ratio to the complete-block variance $2\sigma^2/r$ is the efficiency
+        factor $\lambda v/(rk)$.
+    - title: "Blocks of a two-to-the-five design confounding ABC and CDE"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [confounding, factorial-design]
+      problem: |
+        Arrange a $2^5$ factorial in factors A to E in four blocks of eight
+        runs, confounding ABC and CDE. Find every effect confounded with
+        blocks, list the principal block, and say how to get the other
+        three blocks.
+      answer: "ABC, CDE, and ABDE are confounded. The principal block is $(1), de, bce, bcd, ace, acd, ab, abde$; the others are its cosets."
+      solution: |
+        **Confounded effects.** Four blocks have three degrees of freedom
+        between them, so three effects are lost: ABC, CDE, and their
+        generalised interaction $ABC \cdot CDE = ABC^2DE = ABDE$.
+
+        **Principal block.** Write $x_A, \dots, x_E \in \{0, 1\}$. The
+        principal block holds the runs with
+        $x_A + x_B + x_C \equiv 0$ and $x_C + x_D + x_E \equiv 0 \pmod 2$:
+
+        $$(1),\ de,\ bce,\ bcd,\ ace,\ acd,\ ab,\ abde$$
+
+        Check closure: $de \cdot bce = bcd$ after cancelling the squared
+        $e$, which is in the block.
+
+        **Other blocks.** Multiply every run of the principal block by a run
+        not in it. Multiplying by $e$ gives
+        $e, d, bc, bcde, ac, acde, abe, abd$. Multiplying by $a$ and by $c$
+        gives the remaining two blocks.
+
+        Every main effect and two-factor interaction stays estimable within
+        blocks, since none is among the confounded three.
+    - title: "Alias structure of a sixteen-run fraction in six factors"
+      type: short
+      difficulty: 2
+      style: qual
+      topics: [fractional-factorial, aliasing, resolution]
+      problem: |
+        A $2^{6-2}$ design sets $E = ABC$ and $F = BCD$. Find the defining
+        relation and the resolution. Give the aliases of A, and list every
+        alias chain among two-factor interactions.
+      answer: "$I = ABCE = BCDF = ADEF$, resolution IV; $A = BCE = DEF = ABCDF$; 2fi chains $AB = CE$, $AC = BE$, $AD = EF$, $AE = BC = DF$, $AF = DE$, $BD = CF$, $BF = CD$."
+      solution: |
+        **Defining relation.** The generators give $I = ABCE$ and
+        $I = BCDF$, and their product gives $I = ADEF$. So
+        $I = ABCE = BCDF = ADEF$, with $2^2 - 1 = 3$ words.
+
+        **Resolution.** Every word has four letters, so the resolution is
+        IV.
+
+        **Aliases of A.** Multiply A by each word:
+        $A = BCE = ABCDF = DEF$. A is clear of every two-factor
+        interaction.
+
+        **Two-factor interaction chains.** Multiplying each two-factor
+        interaction by the words and keeping the two-letter results gives
+        the following chains:
+
+        - $AB = CE$, $AC = BE$, $AD = EF$, $AF = DE$
+        - $AE = BC = DF$
+        - $BD = CF$, $BF = CD$
+
+        That accounts for all 15 two-factor interactions. If one member of
+        a chain matters, the fraction can't say which; a follow-up fraction
+        must separate them.
+  homework:
+    - title: "Efficiency factor of a nine-treatment block design"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [bibd, efficiency-factor]
+      problem: |
+        Nine treatments are compared in blocks of three, each treatment
+        appears in four blocks, and each pair appears together once. Check
+        the BIBD relations, find $b$, and find the efficiency factor
+        relative to a complete block design with the same replication, to
+        two decimal places.
+      numeric:
+        value: 0.75
+        tolerance: 0.005
+      hint: "The efficiency factor is $\\lambda v/(rk)$."
+      answer: "$b = 12$, the relations hold, and $E = 9/12 = 0.75$."
+      solution: |
+        **Parameters.** $v = 9$, $k = 3$, $r = 4$, $\lambda = 1$. Then
+        $b = vr/k = 12$, and $\lambda(v-1) = 8 = r(k-1)$, so the relations
+        hold. $b = 12 \ge 9$ satisfies Fisher's inequality. The design
+        exists: it is the affine plane of order 3.
+
+        **Efficiency.** $E = \lambda v/(rk) = 9/12 = 0.75$. A pairwise
+        comparison has variance $2k\sigma^2/(\lambda v) = 2\sigma^2/3$,
+        against $2\sigma^2/4$ for a complete block design with $r = 4$. The
+        ratio is 0.75: blocks of three cost a quarter of the information,
+        which pays off when blocks of nine would be far less homogeneous.
+    - title: "Tests in a split-plot experiment"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [split-plot, expected-mean-squares]
+      problem: |
+        A split-plot experiment has $r = 4$ blocks, three oven temperatures
+        (A) on whole plots, and two recipes (B) on subplots. The mean
+        squares are $\text{MS}_A = 60$, whole-plot error 10,
+        $\text{MS}_B = 40$, $\text{MS}_{AB} = 6$, and subplot error 2.
+
+        Give the degrees of freedom, test A, B, and AB at the 5% level, and
+        estimate $\sigma_\delta^2$. Use $F_{2,6,0.05} = 5.14$,
+        $F_{1,9,0.05} = 5.12$, and $F_{2,9,0.05} = 4.26$. What would
+        testing A against the subplot error have given?
+      hint: "Whole-plot error has expectation $\\sigma^2 + b\\sigma_\\delta^2$ and subplot error has expectation $\\sigma^2$."
+      answer: "$F_A = 6.0$ on (2, 6), significant; $F_B = 20$ on (1, 9), significant; $F_{AB} = 3.0$ on (2, 9), not; $\\hat\\sigma_\\delta^2 = 4$. Against subplot error, $F_A$ would be 30."
+      solution: |
+        **Degrees of freedom.** Blocks 3, A 2, whole-plot error
+        $(r-1)(a-1) = 6$; B 1, AB 2, subplot error
+        $a(r-1)(b-1) = 9$. The total is $24 - 1 = 23$.
+
+        **Tests.** A against whole-plot error: $60/10 = 6.0 > 5.14$. B
+        against subplot error: $40/2 = 20 > 5.12$. AB against subplot error:
+        $6/2 = 3.0 < 4.26$.
+
+        **Variance component.** $\mathbb{E}[\text{MS}_{\text{WP}}] = \sigma^2 + b\sigma_\delta^2$
+        and $\mathbb{E}[\text{MS}_{\text{SP}}] = \sigma^2$, so
+        $\hat\sigma_\delta^2 = (10 - 2)/2 = 4$.
+
+        **The wrong denominator.** $60/2 = 30$ looks overwhelming, but it
+        ignores the whole-plot variance that every comparison of oven
+        temperatures carries. The correct F of 6 is significant here, yet
+        only barely, and with 6 rather than 9 error degrees of freedom.
+    - title: "Steepest ascent and a second-order stationary point"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [response-surface, steepest-ascent, canonical-analysis]
+      problem: |
+        In coded units $x_1 = (\text{time} - 30)/5$ and
+        $x_2 = (\text{temperature} - 150)/10$, a first-order fit gives
+        $\hat y = 40 + 3x_1 + 1.5x_2$.
+
+        1. Give the path of steepest ascent with steps of one coded unit in
+           $x_1$, and the first two points in natural units.
+        2. Near the top, a second-order fit gives
+           $\hat y = 80 + 2x_1 + 4x_2 - 3x_1^2 - 2x_2^2 + x_1x_2$. Find the
+           stationary point, classify it, and give the predicted response.
+      hint: "Move proportionally to the coefficients; for the second part, write the quadratic part as $\\mathbf x^\\top B\\mathbf x$ with the cross term split in half."
+      answer: "Steps $(1, 0.5)$: time 35, temperature 155, then time 40, temperature 160. Stationary point $(12/23, 26/23) \\approx (0.52, 1.13)$, a maximum, with $\\hat y \\approx 82.78$."
+      solution: |
+        **Path.** The gradient is $(3, 1.5)$, so each step of 1 in $x_1$
+        moves $1.5/3 = 0.5$ in $x_2$. In natural units, each step adds 5
+        minutes and 5 degrees: $(35, 155)$, then $(40, 160)$.
+
+        **Second-order model.** Write $\mathbf b = (2, 4)^\top$ and
+
+        $$B = \begin{bmatrix} -3 & 0.5 \\ 0.5 & -2 \end{bmatrix}$$
+
+        The stationary point solves $\mathbf b + 2B\mathbf x = 0$:
+        $\mathbf x_s = -\tfrac12 B^{-1}\mathbf b = (12/23, 26/23) \approx (0.52, 1.13)$,
+        which is time 32.6 and temperature 161.3.
+
+        **Classification.** The eigenvalues of $B$ are $-3.21$ and $-1.79$,
+        both negative, so $\mathbf x_s$ is a maximum.
+
+        **Predicted response.** $\hat y_s = b_0 + \tfrac12\mathbf x_s^\top\mathbf b = 80 + \tfrac12(24/23 + 104/23) = 80 + 64/23 \approx 82.78$.
+        The point lies slightly outside the design's coded square on $x_2$, so
+        confirm it with runs before trusting the prediction.
+    - title: "D-optimal design for straight-line regression"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [optimal-design, equivalence-theorem]
+      problem: |
+        For $\mathbb{E}[Y] = \beta_0 + \beta_1x$ on $x \in [-1, 1]$, show
+        that the design $\xi^*$ with weight $1/2$ at each of $-1$ and $1$ is
+        D-optimal, using the Kiefer-Wolfowitz equivalence theorem. Give the
+        variance function $d(x, \xi^*)$.
+      hint: "Compute $M(\\xi^*)$, invert it, and check that $\\max_x d(x, \\xi^*) = 2$."
+      answer: "$M(\\xi^*) = I$, $d(x, \\xi^*) = 1 + x^2 \\le 2 = p$, so $\\xi^*$ is D-optimal."
+      solution: |
+        **Information matrix.** With $f(x) = (1, x)^\top$,
+
+        $$M(\xi^*) = \tfrac12 f(-1)f(-1)^\top + \tfrac12 f(1)f(1)^\top = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$$
+
+        **Variance function.** $d(x, \xi^*) = f(x)^\top M^{-1}f(x) = 1 + x^2$.
+
+        **Equivalence theorem.** On $[-1, 1]$, $\max_x (1 + x^2) = 2$,
+        attained at $\pm 1$. The model has $p = 2$ parameters, so
+        $\max_x d(x, \xi^*) = p$, and the theorem gives D-optimality.
+
+        **Direct check.** Any design has
+        $\det M = \operatorname{Var}_\xi(x) \le \mathbb{E}_\xi[x^2] \le 1$,
+        with equality only for mass $1/2$ at each endpoint. The design is
+        optimal only for the straight line: it can't detect curvature.
+    - title: "Statements about fractional factorial resolution"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [fractional-factorial, resolution]
+      problem: |
+        Which of the following statements about regular two-level
+        fractional factorial designs are true?
+      choices:
+        - "In a resolution III design, main effects are aliased with two-factor interactions."
+        - "A $2^{5-1}$ design with $I = ABCDE$ has resolution V."
+        - "A resolution IV design estimates every two-factor interaction free of other two-factor interactions."
+        - "Folding over a resolution III design frees main effects from two-factor interactions."
+      correct: [A, B, D]
+      hint: "Resolution is the length of the shortest word in the defining relation."
+      answer: "A, B, and D."
+      solution: |
+        **A is true.** A word of length three, such as $ABC$, gives
+        $A = BC$.
+
+        **B is true.** The only word has five letters, so main effects alias
+        four-factor interactions and two-factor interactions alias
+        three-factor ones.
+
+        **C is false.** In resolution IV, two-factor interactions alias each
+        other in pairs or longer chains, as in $AB = CD$.
+
+        **D is true.** The foldover reverses every sign, which flips the
+        sign of every odd-length word. Combining the two fractions cancels
+        those words, leaving a defining relation with even words only, so
+        main effects become clear of two-factor interactions.
+  practice:
+    - title: "Effects confounded when a two-to-the-six design uses eight blocks"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [confounding]
+      problem: |
+        A $2^6$ factorial is arranged in 8 blocks of 8 runs. How many
+        effects are confounded with blocks?
+      choices:
+        - "7"
+        - "3"
+        - "6"
+        - "8"
+      correct: [A]
+      hint: "Count the degrees of freedom between blocks."
+      answer: "7."
+      solution: |
+        Eight blocks carry $8 - 1 = 7$ degrees of freedom. You choose 3
+        independent effects, and their 3 pairwise products and one triple
+        product are confounded too, for $2^3 - 1 = 7$. Choosing 3 is the
+        common slip that forgets the generalised interactions.
+    - title: "Number of blocks in a design for six treatments"
+      type: nat
+      difficulty: 1
+      style: isi
+      topics: [bibd]
+      problem: |
+        A BIBD has $v = 6$ treatments in blocks of size $k = 3$, with every
+        pair together in $\lambda = 2$ blocks. Find the number of blocks.
+      numeric:
+        value: 10
+        tolerance: 0.01
+      hint: "Find $r$ from $\\lambda(v-1) = r(k-1)$ first."
+      answer: "$r = 5$ and $b = 10$."
+      solution: |
+        $r = \lambda(v-1)/(k-1) = 2 \times 5/2 = 5$, and
+        $b = vr/k = 30/3 = 10$. A 6-set has 20 triples, and the design uses
+        a carefully chosen 10 of them so that every pair meets exactly
+        twice.
+    - title: "Which parameter sets can be balanced incomplete block designs"
+      type: msq
+      difficulty: 2
+      style: isi
+      topics: [bibd, fishers-inequality]
+      problem: |
+        Which of the following $(v, b, r, k, \lambda)$ satisfy all the
+        necessary conditions $bk = vr$, $\lambda(v-1) = r(k-1)$, and
+        $b \ge v$?
+      choices:
+        - "$(7, 7, 4, 4, 2)$"
+        - "$(6, 4, 2, 3, 1)$"
+        - "$(16, 8, 3, 6, 1)$"
+        - "$(9, 12, 4, 3, 1)$"
+      correct: [A, D]
+      hint: "Check the two counting relations, then Fisher's inequality."
+      answer: "A and D."
+      solution: |
+        **A.** $7 \times 4 = 28 = 7 \times 4$, $2 \times 6 = 12 = 4 \times 3$,
+        and $b = v$. It holds; it is the complement of the Fano plane.
+
+        **B.** $bk = 12 = vr$, but $\lambda(v-1) = 5 \ne 4 = r(k-1)$. It
+        fails.
+
+        **C.** $bk = 48 = vr$ and $\lambda(v-1) = 15 = r(k-1)$, but
+        $b = 8 < 16 = v$, so Fisher's inequality rules it out. This is the
+        case where counting alone misleads.
+
+        **D.** $36 = 36$ and $8 = 8$, with $b = 12 \ge 9$. It holds.
+    - title: "Variance of a treatment difference in a six-treatment design"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [bibd, variance]
+      problem: |
+        In the BIBD with $(v, b, r, k, \lambda) = (6, 10, 5, 3, 2)$, find
+        $\operatorname{Var}(\hat\tau_i - \hat\tau_j)$ as a multiple of
+        $\sigma^2$, to two decimal places.
+      numeric:
+        value: 0.5
+        tolerance: 0.005
+      hint: "The intra-block variance is $2k\\sigma^2/(\\lambda v)$."
+      answer: "$2k/(\\lambda v) = 6/12 = 0.5$, so the variance is $0.5\\sigma^2$."
+      solution: |
+        $\operatorname{Var}(\hat\tau_i - \hat\tau_j) = 2k\sigma^2/(\lambda v) = 6\sigma^2/12 = 0.5\sigma^2$.
+        A complete block design with $r = 5$ gives $2\sigma^2/5 = 0.4\sigma^2$,
+        and the ratio $0.4/0.5 = 0.8 = \lambda v/(rk)$ is the efficiency
+        factor.
+    - title: "Prove Fisher's inequality"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [bibd, fishers-inequality]
+      problem: |
+        Prove that every BIBD with $k < v$ has $b \ge v$.
+      hint: "Compute the determinant of $NN^\\top$."
+      answer: "$\\det(NN^\\top) = rk(r - \\lambda)^{v-1} > 0$, so $v = \\operatorname{rank}(NN^\\top) \\le \\operatorname{rank} N \\le b$."
+      solution: |
+        **The matrix.** Diagonal entries of $NN^\top$ count blocks holding
+        treatment $i$, which is $r$. Off-diagonal entries count blocks
+        holding both $i$ and $j$, which is $\lambda$. So
+        $NN^\top = (r - \lambda)I + \lambda J$.
+
+        **Eigenvalues.** $J$ has eigenvalue $v$ on $\mathbf 1$ and 0 on
+        its orthogonal complement. So $NN^\top$ has eigenvalue
+        $r - \lambda + \lambda v = r + \lambda(v-1) = rk$ once and
+        $r - \lambda$ with multiplicity $v - 1$.
+
+        **Positivity.** From $\lambda(v-1) = r(k-1)$ and $k < v$,
+        $\lambda = r(k-1)/(v-1) < r$. So
+        $\det(NN^\top) = rk(r - \lambda)^{v-1} > 0$.
+
+        **Conclusion.** $NN^\top$ is $v \times v$ and non-singular, so
+        $v = \operatorname{rank}(NN^\top) \le \operatorname{rank}(N) \le b$,
+        since $N$ is $v \times b$.
+    - title: "Principal block of a two-to-the-four design in two blocks"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [confounding, factorial-design]
+      problem: |
+        Arrange a $2^4$ factorial in two blocks of eight, confounding ABCD.
+        List both blocks and explain why ABCD is the usual choice.
+      hint: "The principal block holds the runs with an even number of the letters a, b, c, d."
+      answer: "Block 1: $(1), ab, ac, ad, bc, bd, cd, abcd$. Block 2: $a, b, c, d, abc, abd, acd, bcd$. ABCD is the highest-order interaction, the one least likely to matter."
+      solution: |
+        **Rule.** ABCD has sign $+$ on runs with an even number of high
+        factors. Put those in one block:
+        $(1), ab, ac, ad, bc, bd, cd, abcd$.
+
+        **Other block.** The runs with an odd number:
+        $a, b, c, d, abc, abd, acd, bcd$.
+
+        **Why ABCD.** Under the hierarchy principle, the four-factor
+        interaction is the effect least likely to be real, so losing it to
+        blocks costs least. Every main effect and two- and three-factor
+        interaction is balanced across blocks and stays estimable.
+    - title: "Third effect confounded with blocks"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [confounding, generalised-interaction]
+      problem: |
+        A $2^4$ factorial is run in four blocks by confounding AB and CD.
+        Which other effect is confounded with blocks?
+      choices:
+        - "AC"
+        - "ABCD"
+        - "BD"
+        - "No other effect"
+      correct: [B]
+      hint: "Multiply the two chosen words and cancel squared letters."
+      answer: "ABCD."
+      solution: |
+        The generalised interaction is $AB \cdot CD = ABCD$, since AB and
+        CD share no letters and nothing cancels. Four blocks carry three
+        degrees of freedom, so exactly three effects are confounded: AB,
+        CD, and ABCD. Two two-factor interactions are lost here, which is
+        a poor choice unless both are known to be negligible. Every other
+        effect is orthogonal to blocks and stays estimable.
+    - title: "Every four-block arrangement of a two-to-the-four loses a low-order effect"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [confounding, generalised-interaction]
+      problem: |
+        Show that any arrangement of a $2^4$ factorial in four blocks of four
+        by confounding confounds at least one main effect or two-factor
+        interaction.
+      hint: "Look at how many letters two distinct words of length three or four can share among four factors."
+      answer: "The three confounded words $w_1, w_2, w_1w_2$ can't all have length three or four; their product always has length at most two."
+      solution: |
+        **Setup.** The confounded effects are $w_1$, $w_2$, and $w_1w_2$,
+        where the product cancels shared letters. Its length is
+        $|w_1| + |w_2| - 2|w_1 \cap w_2|$.
+
+        **Suppose all three had length at least three.** The candidates
+        among four factors are the four three-letter words and ABCD.
+
+        - Two distinct three-letter words share exactly two letters, so
+          their product has length $3 + 3 - 4 = 2$.
+        - A three-letter word and ABCD share three letters, so their product
+          has length $3 + 4 - 6 = 1$.
+
+        Either way, the third word has length at most two, a contradiction.
+
+        **Conclusion.** Some main effect or two-factor interaction is always
+        lost. The best choice confounds ABCD with two two-factor
+        interactions, such as AB and CD, or two three-factor interactions
+        and one two-factor interaction, such as ABC, BCD, and AD.
+    - title: "Words in the defining relation of a sixteen-run eight-factor design"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [fractional-factorial, defining-relation]
+      problem: |
+        A $2^{8-4}$ fractional factorial is built from four generators. How
+        many words, not counting $I$, does its defining relation contain?
+      numeric:
+        value: 15
+        tolerance: 0.01
+      hint: "The words form a group generated by four independent words."
+      answer: "$2^4 - 1 = 15$."
+      solution: |
+        The defining relation is the group generated by four independent
+        words, which has $2^4 = 16$ elements including $I$. So 15 words,
+        and every effect has 15 aliases besides itself, in chains of 16.
+    - title: "Resolution of a half fraction in five factors"
+      type: mcq
+      difficulty: 1
+      style: isi
+      topics: [fractional-factorial, resolution]
+      problem: |
+        What is the resolution of the $2^{5-1}$ design with defining
+        relation $I = ABCDE$?
+      choices:
+        - "III"
+        - "IV"
+        - "V"
+        - "VI"
+      correct: [C]
+      hint: "Resolution is the length of the shortest word."
+      answer: "V."
+      solution: |
+        The only word, ABCDE, has five letters, so the resolution is V.
+        Main effects alias four-factor interactions, and two-factor
+        interactions alias three-factor interactions, so all main effects
+        and two-factor interactions are estimable if higher-order effects
+        are negligible, from 16 runs instead of 32.
+    - title: "Runs and aliases of a half fraction in four factors"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [fractional-factorial, aliasing]
+      problem: |
+        Build the $2^{4-1}$ design with $D = ABC$. List its eight runs, give
+        its defining relation, resolution, and every alias pair.
+      hint: "Write the full $2^3$ in A, B, C and set D's sign to the product of the other three."
+      answer: "Runs $(1), ad, bd, ab, cd, ac, bc, abcd$; $I = ABCD$, resolution IV; $A = BCD$, $B = ACD$, $C = ABD$, $D = ABC$, $AB = CD$, $AC = BD$, $AD = BC$."
+      solution: |
+        **Runs.** For each run of the $2^3$, set D high when the product of
+        the signs of A, B, and C is $+$. That gives $(1)$, $ad$, $bd$, $ab$, $cd$, $ac$, $bc$, $abcd$.
+
+        **Defining relation.** $D = ABC$ gives $I = ABCD$, resolution IV.
+
+        **Aliases.** Multiply each effect by ABCD: $A = BCD$, $B = ACD$,
+        $C = ABD$, $D = ABC$, $AB = CD$, $AC = BD$, $AD = BC$. Main effects
+        are clear of two-factor interactions, but the three two-factor
+        interaction pairs can't be separated.
+    - title: "Statements about split-plot designs"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [split-plot, error-strata]
+      problem: |
+        Which of the following statements about a split-plot design with a
+        whole-plot factor A and a subplot factor B are true?
+      choices:
+        - "A is tested against the whole-plot error mean square."
+        - "The AB interaction is tested against the whole-plot error mean square."
+        - "Comparisons among levels of B are usually estimated more precisely than comparisons among levels of A."
+        - "Analysing the data as a blocked factorial with one pooled error gives a test for A that rejects too often when $\\sigma_\\delta^2 > 0$."
+      correct: [A, C, D]
+      hint: "Ask which variance components each comparison carries."
+      answer: "A, C, and D."
+      solution: |
+        **A is true.** A's levels differ across whole plots, so they carry
+        $\sigma_\delta^2$, matched by the whole-plot error.
+
+        **B is false.** AB is a within-whole-plot contrast, tested against
+        the subplot error.
+
+        **C is true.** Subplot comparisons cancel $\delta_{ij}$ and have
+        variance $2\sigma^2/(ra)$, against $2(\sigma^2 + b\sigma_\delta^2)/(rb)$
+        for A.
+
+        **D is true.** The pooled error mixes $(r-1)(a-1)$ whole-plot degrees
+        of freedom with $a(r-1)(b-1)$ subplot ones, so its expectation sits
+        close to $\sigma^2$ and below $\sigma^2 + b\sigma_\delta^2$, the
+        variance A's comparisons carry. The F ratio for A is too large.
+    - title: "Estimating the whole-plot variance component"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [split-plot, variance-components]
+      problem: |
+        A split-plot experiment has $b = 5$ subplots in each whole plot.
+        The whole-plot error mean square is 18 and the subplot error mean
+        square is 3. Estimate $\sigma_\delta^2$.
+      numeric:
+        value: 3
+        tolerance: 0.01
+      hint: "Match each mean square to its expectation."
+      answer: "$\\hat\\sigma_\\delta^2 = (18 - 3)/5 = 3$."
+      solution: |
+        $\mathbb{E}[\text{MS}_{\text{WP}}] = \sigma^2 + b\sigma_\delta^2$
+        and $\mathbb{E}[\text{MS}_{\text{SP}}] = \sigma^2$. The method of
+        moments gives $\hat\sigma^2 = 3$ and
+        $\hat\sigma_\delta^2 = (18 - 3)/5 = 3$. Whole plots vary as much as
+        subplots do, which is why A needs its own error.
+    - title: "Variances of whole-plot and subplot comparisons"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [split-plot, variance]
+      problem: |
+        In the split-plot model
+        $y_{ijk} = \mu + \rho_i + \alpha_j + \delta_{ij} + \beta_k + (\alpha\beta)_{jk} + \varepsilon_{ijk}$
+        with $r$ blocks, $a$ whole-plot levels, and $b$ subplot levels,
+        show that
+        $\operatorname{Var}(\bar y_{\cdot j\cdot} - \bar y_{\cdot j'\cdot}) = 2(\sigma^2 + b\sigma_\delta^2)/(rb)$
+        and
+        $\operatorname{Var}(\bar y_{\cdot\cdot k} - \bar y_{\cdot\cdot k'}) = 2\sigma^2/(ra)$.
+      hint: "Write each mean in terms of the random effects, and see which ones cancel in the difference."
+      answer: "The A difference keeps $\\bar\\delta_{\\cdot j}$ terms; the B difference cancels every $\\delta_{ij}$ and keeps only the $\\varepsilon$ terms."
+      solution: |
+        **Whole-plot comparison.** $\bar y_{\cdot j\cdot}$ averages $rb$
+        observations. Its random part is
+        $\bar\delta_{\cdot j} + \bar\varepsilon_{\cdot j\cdot}$, where
+        $\bar\delta_{\cdot j}$ averages $r$ independent $\delta$ terms and
+        $\bar\varepsilon_{\cdot j\cdot}$ averages $rb$ independent errors.
+        So its variance is $\sigma_\delta^2/r + \sigma^2/(rb) = (\sigma^2 + b\sigma_\delta^2)/(rb)$.
+        Different $j$ use disjoint whole plots, so the difference has twice
+        this variance.
+
+        **Subplot comparison.** $\bar y_{\cdot\cdot k}$ averages over all
+        $ra$ whole plots, each contributing one subplot at level $k$. Its
+        random part is $\bar\delta_{\cdot\cdot} + \bar\varepsilon_{\cdot\cdot k}$.
+        The term $\bar\delta_{\cdot\cdot}$ is the same for every $k$ and
+        cancels in the difference. What remains is
+        $\bar\varepsilon_{\cdot\cdot k} - \bar\varepsilon_{\cdot\cdot k'}$,
+        with variance $2\sigma^2/(ra)$.
+
+        Block effects cancel in both differences. The asymmetry is the
+        reason to put the factor you most need to estimate precisely on
+        the subplots.
+    - title: "Axial distance for a rotatable design in four factors"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [response-surface, central-composite-design]
+      problem: |
+        A central composite design in $k = 4$ factors uses a full $2^4$
+        factorial portion. Find the axial distance $\alpha$ that makes it
+        rotatable.
+      numeric:
+        value: 2
+        tolerance: 0.001
+      hint: "$\\alpha = F^{1/4}$ with $F$ the number of factorial points."
+      answer: "$\\alpha = 16^{1/4} = 2$."
+      solution: |
+        $F = 2^4 = 16$, so $\alpha = 16^{1/4} = 2$. The factorial corners
+        also sit at distance $\sqrt 4 = 2$ from the centre, so for $k = 4$
+        every non-centre point lies on one sphere of radius 2.
+    - title: "Runs in a central composite design for three factors"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [response-surface, central-composite-design]
+      problem: |
+        A central composite design in three factors uses a full $2^3$
+        factorial, the axial points, and six centre points. How many runs
+        does it have?
+      choices:
+        - "14"
+        - "17"
+        - "26"
+        - "20"
+      correct: [D]
+      hint: "Add the factorial, the $2k$ axial, and the centre points."
+      answer: "20."
+      solution: |
+        $8$ factorial points, $2 \times 3 = 6$ axial points, and 6 centre
+        points give 20 runs. Enough to fit the 10 parameters of a full
+        second-order model in three factors, with 10 degrees of freedom
+        left for lack of fit and pure error.
+    - title: "Classify a stationary point by canonical analysis"
+      type: short
+      difficulty: 3
+      style: applied
+      topics: [response-surface, canonical-analysis]
+      problem: |
+        A fitted second-order model in coded units is
+        $\hat y = 50 - x_1 + 3x_2 + 2x_1^2 - x_2^2 + 3x_1x_2$. Find the
+        stationary point, classify it, and give the fitted response
+        there. Say what you would do next.
+      hint: "Put the cross-product coefficient halved off the diagonal of $B$."
+      answer: "$\\mathbf x_s = (-7/17, 15/17) \\approx (-0.41, 0.88)$, a saddle (eigenvalues 2.62 and $-1.62$), with $\\hat y_s \\approx 51.53$."
+      solution: |
+        **Matrices.** $\mathbf b = (-1, 3)^\top$ and
+
+        $$B = \begin{bmatrix} 2 & 1.5 \\ 1.5 & -1 \end{bmatrix}$$
+
+        **Stationary point.** $\mathbf x_s = -\tfrac12 B^{-1}\mathbf b$.
+        $\det B = -4.25$, and solving gives
+        $\mathbf x_s = (-7/17, 15/17) \approx (-0.41, 0.88)$.
+
+        **Classification.** The eigenvalues of $B$ are
+        $\tfrac12 \pm \sqrt{2.25 + 2.25} = 0.5 \pm 2.12$, that is $2.62$ and
+        $-1.62$. Mixed signs make it a saddle.
+
+        **Response.** $\hat y_s = 50 + \tfrac12\mathbf x_s^\top\mathbf b = 50 + \tfrac12(7/17 + 45/17) = 50 + 26/17 \approx 51.53$.
+
+        **Next step.** The response rises along the eigenvector of the
+        positive eigenvalue, so there is no maximum in the region. Explore
+        along that direction, a ridge analysis, rather than run at
+        $\mathbf x_s$.
+    - title: "Check the three-point quadratic design with its variance function"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [optimal-design, equivalence-theorem]
+      problem: |
+        For quadratic regression $f(x) = (1, x, x^2)^\top$ on $[-1, 1]$, let
+        $\xi^*$ put weight $1/3$ on each of $-1$, $0$, $1$. Compute
+        $M(\xi^*)$, its inverse, and $d(x, \xi^*)$, and conclude that
+        $\xi^*$ is D-optimal.
+      hint: "The odd moments vanish, and the even moments are $\\mathbb{E}[x^2] = \\mathbb{E}[x^4] = 2/3$."
+      answer: "$d(x, \\xi^*) = 3 - \\tfrac92x^2 + \\tfrac92x^4$, whose maximum on $[-1, 1]$ is 3 $= p$, so $\\xi^*$ is D-optimal; $\\det M = 4/27$."
+      solution: |
+        **Information matrix.** With moments $m_1 = m_3 = 0$ and
+        $m_2 = m_4 = 2/3$,
+
+        $$M = \begin{bmatrix} 1 & 0 & 2/3 \\ 0 & 2/3 & 0 \\ 2/3 & 0 & 2/3 \end{bmatrix}, \qquad M^{-1} = \begin{bmatrix} 3 & 0 & -3 \\ 0 & 3/2 & 0 \\ -3 & 0 & 9/2 \end{bmatrix}$$
+
+        and $\det M = \tfrac23(\tfrac23 - \tfrac49) = 4/27$.
+
+        **Variance function.**
+        $d(x, \xi^*) = 3 - 6x^2 + \tfrac32x^2 + \tfrac92x^4 = 3 - \tfrac92x^2 + \tfrac92x^4$.
+
+        **Maximum.** Write $u = x^2 \in [0, 1]$: $3 - \tfrac92u(1 - u)$ is
+        at most 3, with equality at $u = 0$ and $u = 1$, the support points.
+        Its minimum is $1.875$ at $u = 1/2$.
+
+        **Conclusion.** $\max_x d = 3 = p$, so the equivalence theorem gives
+        D-optimality. The maximum is attained exactly at the support points,
+        as the theorem requires.
+    - title: "What A-optimality minimises"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [optimal-design]
+      problem: |
+        For a design $\xi$ with information matrix $M(\xi)$, which quantity
+        does an A-optimal design minimise?
+      choices:
+        - '$\det M(\xi)^{-1}$'
+        - '$\operatorname{tr} M(\xi)^{-1}$'
+        - 'The largest eigenvalue of $M(\xi)$'
+        - '$\max_x f(x)^\top M(\xi)^{-1}f(x)$'
+      correct: [B]
+      hint: "A stands for average variance."
+      answer: "$\\operatorname{tr} M(\\xi)^{-1}$."
+      solution: |
+        The trace of $M^{-1}$ is the sum of the variances of the parameter
+        estimates, up to $\sigma^2/n$, so A-optimality minimises their
+        average. Minimising $\det M^{-1}$ is D-optimality, and minimising
+        the maximum of $f^\top M^{-1}f$ is G-optimality, which the
+        equivalence theorem ties to D. E-optimality maximises the smallest
+        eigenvalue of $M$, not the largest.
+    - title: "A disconnected block design"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [connectedness, information-matrix, estimability]
+      problem: |
+        Four treatments are run in four blocks of size two:
+        $\{1, 2\}$, $\{1, 2\}$, $\{3, 4\}$, $\{3, 4\}$. Compute the
+        information matrix $C$, find its rank, and say which treatment
+        contrasts are estimable.
+      hint: "Use $C = R - NK^{-1}N^\\top$ with $R = 2I$ and $K = 2I$."
+      answer: "$C$ is block diagonal with blocks $\\begin{bmatrix}1 & -1\\\\ -1 & 1\\end{bmatrix}$; rank 2, not 3. Only contrasts within $\\{1, 2\\}$ and within $\\{3, 4\\}$, such as $\\tau_1 - \\tau_2$, are estimable."
+      solution: |
+        **Incidence.** Each treatment is replicated twice, so $R = 2I$, and
+        each block has $K = 2I$. $NN^\top$ has 2 on the diagonal, 2 for the
+        pairs (1, 2) and (3, 4), and 0 elsewhere.
+
+        **Information matrix.** $C = 2I - NN^\top/2$ is block diagonal with
+        two copies of
+
+        $$\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$$
+
+        **Rank.** Each copy has rank 1, so $\operatorname{rank} C = 2 < 3$.
+        The design is disconnected.
+
+        **Estimability.** A contrast $\boldsymbol\ell^\top\boldsymbol\tau$
+        is estimable when $\boldsymbol\ell$ lies in the row space of $C$,
+        spanned by $(1, -1, 0, 0)$ and $(0, 0, 1, -1)$. So $\tau_1 - \tau_2$
+        and $\tau_3 - \tau_4$ are estimable, but $\tau_1 - \tau_3$ is not:
+        it is confounded with the difference between the two groups of
+        blocks. Swapping one pair, such as using block $\{2, 3\}$, connects
+        the design.

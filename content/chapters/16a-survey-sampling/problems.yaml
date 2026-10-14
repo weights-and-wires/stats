@@ -1,0 +1,1734 @@
+undergrad:
+  classwork:
+    - title: "Every sample of size two from a list of four"
+      type: short
+      difficulty: 1
+      style: textbook
+      topics: [srswor, finite-population-correction]
+      problem: |
+        A population has $N = 4$ units with values $y = (2, 4, 6, 9)$. You draw
+        a simple random sample of size $n = 2$ without replacement.
+
+        1. List all six possible samples and the sample mean $\bar y$ of each.
+        2. Show that $\mathbb{E}[\bar y] = \mu$ and compute
+           $\operatorname{Var}(\bar y)$ directly from the list.
+        3. Check your variance against $(1-f)S_U^2/n$.
+        4. Compute $\operatorname{Var}(\bar y)$ for a sample of size 2 drawn
+           with replacement, and say which design is more precise.
+      answer: |
+        $\mathbb{E}[\bar y] = 5.25 = \mu$ and
+        $\operatorname{Var}(\bar y) = 2.229$, matching
+        $(1 - 0.5) \times 8.917/2$. With replacement the variance is
+        $\sigma^2/n = 6.6875/2 = 3.344$, so sampling without replacement is
+        more precise.
+      solution: |
+        **The samples.** The six pairs and their means are
+        $\{2,4\}: 3$, $\{2,6\}: 4$, $\{2,9\}: 5.5$, $\{4,6\}: 5$,
+        $\{4,9\}: 6.5$, and $\{6,9\}: 7.5$. Each has probability $1/6$.
+
+        **Mean and variance.** The average of the six means is
+        $(3 + 4 + 5.5 + 5 + 6.5 + 7.5)/6 = 31.5/6 = 5.25$, and the
+        population mean is $\mu = 21/4 = 5.25$. The squared deviations from
+        5.25 are 5.0625, 1.5625, 0.0625, 0.0625, 1.5625, and 5.0625, which sum
+        to 13.375, so
+
+        $$\operatorname{Var}(\bar y) = \frac{13.375}{6} = 2.229$$
+
+        **The formula.** The deviations of the four values from 5.25 are
+        $-3.25, -1.25, 0.75, 3.75$, with squares summing to 26.75. So
+        $S_U^2 = 26.75/3 = 8.917$ and $\sigma^2 = 26.75/4 = 6.6875$. With
+        $f = 2/4 = 0.5$,
+
+        $$(1 - f)\frac{S_U^2}{n} = 0.5 \times \frac{8.917}{2} = 2.229$$
+
+        which matches the enumeration exactly.
+
+        **With replacement.** The two draws are independent, so
+        $\operatorname{Var}(\bar y) = \sigma^2/n = 6.6875/2 = 3.344$. Sampling
+        without replacement is more precise because it can't waste a draw on
+        a unit already seen. The common slip is to use $\sigma^2$ in place of
+        $S_U^2$ in the without-replacement formula, which gives 1.672 and
+        understates the variance.
+    - title: "Neyman allocation across two strata"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [stratified-sampling, neyman-allocation]
+      problem: |
+        A college has $N = 1{,}000$ students: 600 day scholars with standard
+        deviation of weekly travel time $S_1 = 4$ hours, and 400 hostel
+        residents with $S_2 = 9$ hours. You can afford a total sample of
+        $n = 50$, drawn by SRSWOR within each stratum.
+
+        1. Find the Neyman allocation.
+        2. Find the variance of $\bar y_{st}$ under proportional allocation.
+        3. Find the variance of $\bar y_{st}$ under Neyman allocation.
+
+        Enter the Neyman variance to three decimal places.
+      numeric:
+        value: 0.678
+        tolerance: 0.0005
+      answer: |
+        Neyman allocation takes 20 day scholars and 30 hostel residents. The
+        variances are $V_{\text{prop}} = 0.798$ and $V_{\text{opt}} = 0.678$.
+      solution: |
+        **Allocation.** $N_hS_h$ is $600 \times 4 = 2{,}400$ and
+        $400 \times 9 = 3{,}600$, which sum to 6,000. So
+        $n_1 = 50 \times 2{,}400/6{,}000 = 20$ and $n_2 = 30$.
+
+        **Proportional.** The weights are $W_1 = 0.6$ and $W_2 = 0.4$, and
+        $\sum_h W_hS_h^2 = 0.6(16) + 0.4(81) = 9.6 + 32.4 = 42$. With
+        $f = 0.05$,
+
+        $$V_{\text{prop}} = \frac{1 - 0.05}{50} \times 42 = 0.798$$
+
+        **Neyman.** $\bar S = \sum_h W_hS_h = 0.6(4) + 0.4(9) = 6$, so
+
+        $$V_{\text{opt}} = \frac{6^2}{50} - \frac{42}{1{,}000} = 0.720 - 0.042 = 0.678$$
+
+        **Check.** The identity
+        $V_{\text{prop}} - V_{\text{opt}} = \frac{1}{n}\sum_h W_h(S_h - \bar S)^2$
+        gives $[0.6(4) + 0.4(9)]/50 = 6/50 = 0.12$, and
+        $0.798 - 0.678 = 0.120$. Neyman allocation moves sample into the
+        hostel stratum, which is smaller but far more variable.
+    - title: "Ratio estimate of a village total from six sampled villages"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [ratio-estimator, auxiliary-information]
+      problem: |
+        A block has $N = 80$ villages. The census gives each village's
+        household count $x_i$, with mean $\mu_x = 110$. A survey draws an
+        SRSWOR of $n = 6$ villages and counts current households $y_i$:
+
+        | Village | 1 | 2 | 3 | 4 | 5 | 6 |
+        |---|---|---|---|---|---|---|
+        | $x_i$ | 120 | 85 | 150 | 60 | 200 | 95 |
+        | $y_i$ | 135 | 90 | 170 | 72 | 215 | 108 |
+
+        1. Compute the ratio estimate $\bar y_R$ of the mean and the
+           corresponding estimate of the total.
+        2. Estimate the standard error of $\bar y_R$ using the residuals
+           $d_i = y_i - \hat Rx_i$.
+        3. Compare with the standard error of the plain sample mean, and
+           explain the difference.
+      answer: |
+        $\hat R = 1.1127$, $\bar y_R = 122.39$, and $\hat T_R = 9{,}792$
+        households. The estimated standard error of $\bar y_R$ is about 1.94,
+        against 20.98 for $\bar y$.
+      solution: |
+        **Ratio estimate.** $\bar x = 710/6 = 118.33$ and
+        $\bar y = 790/6 = 131.67$, so $\hat R = 131.67/118.33 = 1.1127$. Then
+
+        $$\bar y_R = \hat R\mu_x = 1.1127 \times 110 = 122.39, \qquad \hat T_R = 80 \times 122.39 = 9{,}792$$
+
+        **Standard error.** The residuals $d_i = y_i - 1.1127x_i$ are 1.48,
+        $-4.58$, 3.10, 5.24, $-7.54$, and 2.30. They sum to zero, and their
+        sample variance is $s_d^2 = 24.45$. With $f = 6/80 = 0.075$,
+
+        $$\widehat{\operatorname{SE}}(\bar y_R) = \sqrt{0.925 \times \frac{24.45}{6}} = 1.94$$
+
+        **Comparison.** The $y_i$ themselves have sample standard deviation
+        53.4, so $\widehat{\operatorname{SE}}(\bar y) = \sqrt{0.925 \times 53.4^2/6} = 20.98$.
+        The correlation between $x$ and $y$ in the sample is 0.997, so
+        almost all the village-to-village spread in $y$ is explained by
+        village size, which the census already knows. The ratio estimator
+        keeps only the residual spread. Notice that $\bar y_R$ is well below
+        $\bar y$: the sample happened to include larger-than-average villages
+        ($\bar x = 118.3 > 110$), and the ratio estimator corrects for that.
+  homework:
+    - title: "Sample size for an opinion poll in a small town"
+      type: nat
+      difficulty: 1
+      style: jam
+      topics: [sample-size, proportion]
+      problem: |
+        A town has $N = 2{,}500$ adults. You want to estimate the share who
+        support a proposed bus route to within $\pm 0.04$ with 95% confidence,
+        using SRSWOR. You have no idea what the share is. Using
+        $z_{0.025} = 1.96$, find the smallest sample size, rounded up to a
+        whole number.
+      numeric:
+        value: 485
+        tolerance: 0
+      hint: "With no prior guess, $p(1-p)$ is largest at $p = 0.5$."
+      answer: "$n_0 = 600.25$, and the corrected size is $n = 484.03$, so you need 485 adults."
+      solution: |
+        **Uncorrected size.** The worst case is $p = 0.5$, giving
+        $p(1-p) = 0.25$:
+
+        $$n_0 = \frac{1.96^2 \times 0.25}{0.04^2} = \frac{0.9604}{0.0016} = 600.25$$
+
+        **Finite population correction.**
+
+        $$n = \frac{n_0}{1 + n_0/N} = \frac{600.25}{1 + 600.25/2{,}500} = \frac{600.25}{1.2401} = 484.03$$
+
+        Round up to 485. The correction matters here because $n_0$ is almost
+        a quarter of the town. In a city of a million, the answer would be
+        600.
+    - title: "Neyman allocation never loses to proportional allocation"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [stratified-sampling, neyman-allocation, proof]
+      problem: |
+        For stratified SRSWOR with weights $W_h$, stratum standard deviations
+        $S_h$, total sample $n$, and population size $N$, show that
+
+        $$V_{\text{prop}} - V_{\text{opt}} = \frac{1}{n}\sum_{h=1}^H W_h\,(S_h - \bar S)^2, \qquad \bar S = \sum_{h} W_hS_h$$
+
+        and conclude that $V_{\text{opt}} \le V_{\text{prop}}$, with equality
+        exactly when all $S_h$ are equal.
+      hint: "Write out both variances with the finite population corrections expanded."
+      answer: "The $1/N$ terms cancel, and the remaining difference is a weighted variance of the $S_h$, which is nonnegative."
+      solution: |
+        **Proportional allocation.** With $n_h = nW_h$, the correction is
+        $1 - f_h = 1 - n/N$ in every stratum, so
+
+        $$V_{\text{prop}} = \sum_h W_h^2\Bigl(\frac{1}{nW_h} - \frac{1}{N_h}\Bigr)S_h^2 = \frac{1}{n}\sum_h W_hS_h^2 - \frac{1}{N}\sum_h W_hS_h^2$$
+
+        using $W_h^2/N_h = W_h/N$.
+
+        **Neyman allocation.** With $n_h = nW_hS_h/\bar S$,
+
+        $$V_{\text{opt}} = \sum_h \frac{W_h^2S_h^2\bar S}{nW_hS_h} - \frac{1}{N}\sum_h W_hS_h^2 = \frac{\bar S^2}{n} - \frac{1}{N}\sum_h W_hS_h^2$$
+
+        **Difference.** The $1/N$ terms cancel:
+
+        $$V_{\text{prop}} - V_{\text{opt}} = \frac{1}{n}\Bigl(\sum_h W_hS_h^2 - \bar S^2\Bigr) = \frac{1}{n}\sum_h W_h(S_h - \bar S)^2$$
+
+        The last step is the familiar identity "mean of squares minus square
+        of mean equals variance", with weights $W_h$ summing to 1. A sum of
+        nonnegative terms is nonnegative, and it is zero only when every
+        $S_h = \bar S$. So Neyman allocation gains exactly as much as the
+        stratum standard deviations differ.
+    - title: "Effective sample size of a school survey"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [cluster-sampling, design-effect]
+      problem: |
+        A survey selects 60 schools and tests all 30 students in a sampled
+        class in each, so 1,800 students in all. The intraclass correlation
+        of test scores within a class is $\rho = 0.15$. Using the design
+        effect $1 + (M-1)\rho$, find the effective sample size to one decimal
+        place.
+      numeric:
+        value: 336.449
+        tolerance: 0.05
+      hint: "Divide the number of students by the design effect."
+      answer: "The design effect is 5.35, so the effective sample size is $1{,}800/5.35 \\approx 336.4$ students."
+      solution: |
+        **Design effect.** With $M = 30$ students per cluster,
+
+        $$\text{deff} = 1 + (30 - 1) \times 0.15 = 1 + 4.35 = 5.35$$
+
+        **Effective sample size.**
+
+        $$n_{\text{eff}} = \frac{1{,}800}{5.35} = 336.4$$
+
+        The 1,800 tests carry the information of about 336 students drawn
+        independently. Classmates share a teacher and a school, so their
+        scores move together. A report that used the SRS formula would
+        quote a standard error $\sqrt{5.35} \approx 2.3$ times too small.
+    - title: "A systematic sample that sees only one day of the week"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [systematic-sampling, periodicity]
+      problem: |
+        A shop's list of 12 consecutive daily sales follows a four-day cycle:
+        $10, 20, 30, 40, 10, 20, 30, 40, 10, 20, 30, 40$.
+
+        1. With $k = 4$ and $n = 3$, list the four possible systematic
+           samples, their means, and the variance of $\bar y_{sy}$.
+        2. Compare with the variance of $\bar y$ under SRSWOR of size 3.
+        3. Repeat part 1 with $k = 3$ and $n = 4$, and explain the
+           difference.
+      hint: "Each start $r$ takes units $r, r + k, r + 2k, \\dots$."
+      answer: |
+        With $k = 4$ the sample means are 10, 20, 30, and 40, with variance
+        125, against 34.09 for SRSWOR of size 3. With $k = 3$ every sample
+        has mean 25, so the variance is 0.
+      solution: |
+        **$k = 4$.** Start 1 takes positions 1, 5, 9, all equal to 10. The
+        four samples have means 10, 20, 30, and 40, each with probability
+        $1/4$. The population mean is 25, so
+
+        $$\operatorname{Var}(\bar y_{sy}) = \frac{15^2 + 5^2 + 5^2 + 15^2}{4} = \frac{500}{4} = 125$$
+
+        **SRSWOR.** The 12 values have $S_U^2 = 1{,}500/11 = 136.36$, and
+        with $f = 3/12 = 0.25$,
+
+        $$\operatorname{Var}(\bar y) = 0.75 \times \frac{136.36}{3} = 34.09$$
+
+        The systematic sample is almost four times worse than SRS. Its
+        interval $k$ equals the period of the list, so every sampled day sits
+        at the same phase of the cycle and $\rho_w = 1$.
+
+        **$k = 3$.** Start 1 takes positions 1, 4, 7, 10, with values 10, 40,
+        30, 20. Each of the three samples contains one value from every
+        phase, so each mean is 25 and the variance is 0. Breaking the match
+        between $k$ and the period turns the worst design into a perfect one.
+        Before you sample systematically, check the list for cycles.
+    - title: "Choosing among the mean, ratio, and regression estimators"
+      type: short
+      difficulty: 2
+      style: gate
+      topics: [ratio-estimator, regression-estimator]
+      problem: |
+        An SRSWOR of $n = 40$ shops is drawn from $N = 500$. Last year's
+        turnover $x$ is known for every shop, with $\mu_x = 50$. From past
+        surveys, $\mu_y \approx 80$, $S_y = 20$, $S_x = 15$, and the
+        correlation is $\rho = 0.7$.
+
+        1. Compute the approximate variances of $\bar y$, $\bar y_R$, and
+           $\bar y_{lr}$.
+        2. Check the result against the condition $\rho > \tfrac{1}{2}C_x/C_y$.
+      hint: "Take $R = \\mu_y/\\mu_x$ and $S_{xy} = \\rho S_xS_y$."
+      answer: |
+        $\operatorname{Var}(\bar y) = 9.20$,
+        $\operatorname{Var}(\bar y_R) \approx 6.99$, and
+        $\operatorname{Var}(\bar y_{lr}) \approx 4.69$. The ratio estimator
+        beats the mean because $\rho = 0.7 > 0.6$.
+      solution: |
+        **Ingredients.** $f = 40/500 = 0.08$, $R = 80/50 = 1.6$, and
+        $S_{xy} = 0.7 \times 15 \times 20 = 210$.
+
+        **Plain mean.** $(1-f)S_y^2/n = 0.92 \times 400/40 = 9.20$.
+
+        **Ratio.**
+
+        $$\operatorname{Var}(\bar y_R) \approx \frac{0.92}{40}\bigl(400 - 2(1.6)(210) + 1.6^2(225)\bigr) = 0.023 \times 304 = 6.99$$
+
+        **Regression.** $(1-f)S_y^2(1-\rho^2)/n = 9.20 \times 0.51 = 4.69$.
+
+        **Condition.** $C_x = 15/50 = 0.3$ and $C_y = 20/80 = 0.25$, so
+        $\tfrac{1}{2}C_x/C_y = 0.6$. Since $\rho = 0.7 > 0.6$, the ratio
+        estimator wins, as the numbers confirm. The regression estimator
+        wins by more, because it fits the slope rather than forcing the line
+        through the origin.
+  practice:
+    - title: "How much the finite population correction shrinks a standard error"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [finite-population-correction]
+      problem: |
+        An SRSWOR of $n = 200$ is drawn from $N = 2{,}000$ records. By what
+        factor does the finite population correction multiply the standard
+        error of $\bar y$, compared with $S_U/\sqrt n$?
+      choices:
+        - "$0.900$"
+        - "$0.949$"
+        - "$0.990$"
+        - "$1.054$"
+      correct: [B]
+      hint: "The correction multiplies the variance by $1 - f$."
+      answer: "B. The factor is $\\sqrt{1 - 0.1} = 0.949$."
+      solution: |
+        The variance is $(1-f)S_U^2/n$ with $f = 200/2{,}000 = 0.1$, so the
+        standard error is multiplied by $\sqrt{0.9} = 0.949$.
+
+        The value 0.900 applies the correction to the standard error rather
+        than to the variance. The value 1.054 is its reciprocal, and 0.990
+        is not tied to this $f$.
+    - title: "Standard error of a mean from a sample of invoices"
+      type: nat
+      difficulty: 1
+      style: gate
+      topics: [srswor, standard-error]
+      problem: |
+        An auditor draws an SRSWOR of $n = 50$ invoices from $N = 800$ and
+        finds a sample standard deviation of $s = 12$ days between invoice and
+        payment. Estimate the standard error of the sample mean, to three
+        decimal places.
+      numeric:
+        value: 1.6432
+        tolerance: 0.0005
+      hint: "Use $(1 - f)s^2/n$ and take the square root."
+      answer: "$\\widehat{\\operatorname{SE}}(\\bar y) = \\sqrt{0.9375 \\times 144/50} \\approx 1.643$ days."
+      solution: |
+        With $f = 50/800 = 0.0625$,
+
+        $$\widehat{\operatorname{Var}}(\bar y) = (1 - 0.0625)\frac{144}{50} = 0.9375 \times 2.88 = 2.70$$
+
+        so $\widehat{\operatorname{SE}}(\bar y) = \sqrt{2.70} = 1.643$ days.
+        Without the correction you would report $12/\sqrt{50} = 1.697$,
+        about 3% too large.
+    - title: "Estimating a district's total stock with its standard error"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [population-total, standard-error]
+      problem: |
+        A district has $N = 1{,}200$ ration shops. An SRSWOR of $n = 60$ gives
+        mean stock $\bar y = 45$ quintals and $s = 20$ quintals. Estimate the
+        district's total stock and the standard error of that estimate. Enter
+        the standard error to the nearest whole quintal.
+      numeric:
+        value: 3019.93
+        tolerance: 0.5
+      hint: "The total estimator is $N\\bar y$, so its standard error is $N$ times that of $\\bar y$."
+      answer: "$\\hat T = 54{,}000$ quintals, with standard error about 3,020 quintals."
+      solution: |
+        **Total.** $\hat T = N\bar y = 1{,}200 \times 45 = 54{,}000$.
+
+        **Standard error.** With $f = 0.05$,
+
+        $$\widehat{\operatorname{SE}}(\hat T) = N\sqrt{(1-f)\frac{s^2}{n}} = 1{,}200\sqrt{0.95 \times \frac{400}{60}} = 1{,}200 \times 2.517 = 3{,}020$$
+
+        A rough 95% interval is $54{,}000 \pm 5{,}919$ quintals. The common
+        slip is to multiply the standard error by $\sqrt N$ instead of $N$.
+    - title: "Which statements about simple random sampling hold"
+      type: msq
+      difficulty: 1
+      style: gate
+      topics: [srswor, srswr]
+      problem: |
+        For a population of $N$ fixed values and samples of size $n$ with
+        $1 < n < N$, which of the following statements are true?
+      choices:
+        - "Under SRSWOR, $\\mathbb{E}[s^2] = S_U^2$, where $S_U^2$ has divisor $N - 1$."
+        - "For the same $n$, $\\operatorname{Var}(\\bar y)$ under SRSWOR is never larger than under SRSWR."
+        - "The finite population correction makes the variance of $\\bar y$ zero when $n = N/2$."
+        - "Under SRSWOR the $n$ draws are independent random variables."
+      correct: [A, B]
+      hint: "Compare $(1-f)S_U^2/n$ with $\\sigma^2/n$, where $\\sigma^2 = (N-1)S_U^2/N$."
+      answer: "A and B."
+      solution: |
+        **A is true.** Unbiasedness of $s^2$ for $S_U^2$ is the reason the
+        estimator $(1-f)s^2/n$ is unbiased under SRSWOR.
+
+        **B is true.** SRSWOR gives $(N-n)S_U^2/(Nn)$ and SRSWR gives
+        $(N-1)S_U^2/(Nn)$. Since $N - n \le N - 1$ for $n \ge 1$, SRSWOR is
+        never worse.
+
+        **C is false.** The factor $1 - f$ is $0.5$ at $n = N/2$. It reaches
+        zero only at a census, $n = N$.
+
+        **D is false.** The draws are negatively dependent: once a large
+        value is drawn it can't be drawn again. That dependence is what
+        produces the correction.
+    - title: "Sample size for a mean in a small population"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [sample-size, finite-population-correction]
+      problem: |
+        A hospital wants the mean waiting time of its $N = 400$ registered
+        dialysis patients to within $\pm 5$ minutes with 95% confidence. A
+        pilot suggests $S_U = 30$ minutes. Using $z_{0.025} = 1.96$, find the
+        smallest SRSWOR sample size, rounded up to a whole number.
+      numeric:
+        value: 103
+        tolerance: 0
+      hint: "Find $n_0$ first, then apply $n = n_0/(1 + n_0/N)$."
+      answer: "$n_0 = 138.3$ and $n = 102.77$, so 103 patients."
+      solution: |
+        **Uncorrected.** $n_0 = 1.96^2 \times 30^2/5^2 = 3.8416 \times 36 = 138.30$.
+
+        **Corrected.**
+
+        $$n = \frac{138.30}{1 + 138.30/400} = \frac{138.30}{1.3457} = 102.77$$
+
+        Round up to 103. Here the correction saves 36 patients, because the
+        uncorrected size is a third of the population.
+    - title: "Which stratum gets the largest Neyman share"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [neyman-allocation, stratified-sampling]
+      problem: |
+        A firm survey has three strata: small firms ($N_1 = 2{,}000$,
+        $S_1 = 5$), medium firms ($N_2 = 1{,}000$, $S_2 = 12$), and large firms
+        ($N_3 = 500$, $S_3 = 30$). Under Neyman allocation with $n = 74$,
+        which stratum receives the most sample?
+      choices:
+        - "Small firms, because they are the most numerous"
+        - "Medium firms, because they sit in the middle"
+        - "Large firms, because $N_3S_3$ is the largest"
+        - "All three strata receive the same sample"
+      correct: [C]
+      hint: "Compute $N_hS_h$ for each stratum."
+      answer: "C. The allocation is 20, 24, and 30."
+      solution: |
+        $N_hS_h$ is 10,000, 12,000, and 15,000, which sum to 37,000. So
+
+        $$n_h = 74 \times \frac{N_hS_h}{37{,}000} = 20, \; 24, \; 30$$
+
+        The large-firm stratum holds only one-seventh of the firms but
+        receives over 40% of the sample, because its values are six times as
+        spread out as the small firms'. Choice A describes proportional
+        allocation.
+    - title: "Proving the stratification gain over simple random sampling"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [stratified-sampling, variance-decomposition, proof]
+      problem: |
+        For a population split into strata with sizes $N_h$, means $\mu_h$,
+        and variances $S_h^2$ (divisor $N_h - 1$):
+
+        1. Prove that
+           $(N-1)S_U^2 = \sum_h (N_h - 1)S_h^2 + \sum_h N_h(\mu_h - \mu)^2$.
+        2. Deduce that when every $N_h$ is large enough that $N_h - 1 \approx N_h$
+           and $N - 1 \approx N$,
+           $V_{\text{srs}} - V_{\text{prop}} \approx \frac{1-f}{n}\sum_h W_h(\mu_h - \mu)^2$.
+      hint: "Inside stratum $h$, write $y_{hj} - \\mu = (y_{hj} - \\mu_h) + (\\mu_h - \\mu)$ and square."
+      answer: "Squaring the split deviation gives within- and between-strata sums, with a cross term that vanishes. Dividing by $N$ and comparing with $V_{\\text{prop}}$ gives the gain."
+      solution: |
+        **Part 1.** Index units as $y_{hj}$. Then
+
+        $$\sum_h\sum_j (y_{hj} - \mu)^2 = \sum_h\sum_j (y_{hj} - \mu_h)^2 + \sum_h N_h(\mu_h - \mu)^2 + 2\sum_h(\mu_h - \mu)\sum_j (y_{hj} - \mu_h)$$
+
+        The inner sum in the cross term is zero for every $h$, because
+        deviations from a stratum mean sum to zero. The first term is
+        $\sum_h (N_h-1)S_h^2$ and the left side is $(N-1)S_U^2$.
+
+        **Part 2.** Divide by $N$ and use the approximations:
+        $S_U^2 \approx \sum_h W_hS_h^2 + \sum_h W_h(\mu_h - \mu)^2$. Then
+
+        $$V_{\text{srs}} - V_{\text{prop}} = \frac{1-f}{n}\Bigl(S_U^2 - \sum_h W_hS_h^2\Bigr) \approx \frac{1-f}{n}\sum_h W_h(\mu_h - \mu)^2$$
+
+        The gain is the between-strata variance. Proportional allocation
+        removes every bit of variation explained by stratum membership. For
+        small strata the exact difference has a correction term,
+        $-\frac{1-f}{n(N-1)}\sum_h(1 - W_h)S_h^2$, which can make
+        proportional allocation very slightly worse than SRS when the strata
+        means are almost equal.
+    - title: "Variance under proportional allocation for a crop survey"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [proportional-allocation, stratified-sampling]
+      problem: |
+        A crop survey has two strata of farms: 3,000 irrigated farms with
+        $S_1 = 6$ quintals per hectare and 2,000 rain-fed farms with
+        $S_2 = 15$. A sample of $n = 100$ is allocated proportionally. Find
+        the variance of $\bar y_{st}$ to three decimal places.
+      numeric:
+        value: 1.09368
+        tolerance: 0.0005
+      hint: "Proportional allocation gives $V = \\frac{1-f}{n}\\sum_h W_hS_h^2$."
+      answer: "$V_{\\text{prop}} = 0.0098 \\times 111.6 = 1.094$."
+      solution: |
+        $W_1 = 0.6$, $W_2 = 0.4$, and $f = 100/5{,}000 = 0.02$. Then
+        $\sum_h W_hS_h^2 = 0.6(36) + 0.4(225) = 21.6 + 90 = 111.6$, and
+
+        $$V_{\text{prop}} = \frac{0.98}{100} \times 111.6 = 1.094$$
+
+        The standard error is 1.046 quintals per hectare. Rain-fed farms
+        contribute 81% of the variance, which hints that Neyman allocation
+        would shift sample towards them.
+    - title: "A ratio estimate from summary statistics"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [ratio-estimator, standard-error]
+      problem: |
+        An SRSWOR of $n = 10$ farms is drawn from $N = 400$. For the
+        auxiliary variable $x$ (area, hectares) and the study variable $y$
+        (yield, quintals), the sample gives $\bar x = 52$, $\bar y = 78$,
+        $s_x = 12$, $s_y = 20$, and $r = 0.9$. The population mean area is
+        $\mu_x = 50$.
+
+        1. Compute the ratio estimate of mean yield.
+        2. Estimate its standard error using
+           $s_d^2 = s_y^2 - 2\hat Rrs_xs_y + \hat R^2s_x^2$.
+        3. Compare with the standard error of $\bar y$.
+      hint: "$\\hat R = \\bar y/\\bar x$."
+      answer: |
+        $\hat R = 1.5$, so $\bar y_R = 75$ quintals. Then $s_d^2 = 76$ and
+        $\widehat{\operatorname{SE}}(\bar y_R) \approx 2.72$, against 6.24
+        for $\bar y$.
+      solution: |
+        **Estimate.** $\hat R = 78/52 = 1.5$ and $\bar y_R = 1.5 \times 50 = 75$.
+        The sample's farms were slightly larger than average, so the
+        estimate comes down from 78.
+
+        **Variance.**
+
+        $$s_d^2 = 400 - 2(1.5)(0.9)(12)(20) + 1.5^2(144) = 400 - 648 + 324 = 76$$
+
+        With $f = 10/400 = 0.025$,
+        $\widehat{\operatorname{SE}}(\bar y_R) = \sqrt{0.975 \times 76/10} = 2.72$.
+
+        **Comparison.** $\widehat{\operatorname{SE}}(\bar y) = \sqrt{0.975 \times 400/10} = 6.24$.
+        The ratio estimator more than halves the standard error. With only
+        ten farms, the $O(1/n)$ bias and the approximation in the variance
+        formula are worth a caveat in the report.
+    - title: "Correlation needed for the ratio estimator to win"
+      type: mcq
+      difficulty: 2
+      style: gate
+      topics: [ratio-estimator, efficiency]
+      problem: |
+        For a population, the coefficients of variation are $C_x = 0.4$ and
+        $C_y = 0.5$. To first order in $1/n$, for which correlation $\rho$
+        between $x$ and $y$ does the ratio estimator have smaller variance
+        than $\bar y$?
+      choices:
+        - "$\\rho = 0.20$"
+        - "$\\rho = 0.30$"
+        - "$\\rho = 0.35$"
+        - "$\\rho = 0.45$"
+      correct: [D]
+      hint: "The ratio estimator wins when $\\rho > \\tfrac{1}{2}C_x/C_y$."
+      answer: "D. The threshold is $0.4/(2 \\times 0.5) = 0.4$, and only 0.45 exceeds it."
+      solution: |
+        Comparing $S_y^2 - 2RS_{xy} + R^2S_x^2$ with $S_y^2$ and dividing by
+        $\mu_y^2$, the ratio estimator wins when
+        $C_x^2 - 2\rho C_xC_y < 0$, that is, $\rho > C_x/(2C_y)$. Here the
+        threshold is $0.4/1.0 = 0.4$.
+
+        Only $\rho = 0.45$ clears it. At $\rho = 0.35$ the ratio estimator
+        is slightly worse than the plain mean, even though $x$ and $y$ are
+        positively correlated.
+    - title: "Regression estimator and the equivalent simple random sample"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [regression-estimator, efficiency]
+      problem: |
+        A regression estimator is used with an auxiliary variable whose
+        correlation with $y$ is $\rho = 0.8$, in a sample of $n = 100$ from a
+        very large population. To first order, how large an SRS would the
+        plain mean $\bar y$ need to reach the same variance? Give your answer
+        to one decimal place.
+      numeric:
+        value: 277.778
+        tolerance: 0.05
+      hint: "The regression estimator's variance is $(1-\\rho^2)$ times that of $\\bar y$ at the same $n$."
+      answer: "$1 - \\rho^2 = 0.36$, so the plain mean needs $100/0.36 \\approx 277.8$ units."
+      solution: |
+        Ignoring the correction, $\operatorname{Var}(\bar y_{lr}) \approx S_y^2(1-\rho^2)/n = 0.36\,S_y^2/100$.
+        Setting $S_y^2/n' = 0.36\,S_y^2/100$ gives $n' = 100/0.36 = 277.8$.
+
+        A correlation of 0.8 is worth almost tripling the sample. That is
+        why surveys spend effort on getting a good auxiliary frame before
+        they spend it on more interviews.
+    - title: "Bias of the ratio estimator to first order"
+      type: proof
+      difficulty: 3
+      style: isi
+      topics: [ratio-estimator, bias, taylor-expansion]
+      problem: |
+        Under SRSWOR, show that the ratio estimator $\bar y_R = (\bar y/\bar x)\mu_x$
+        has bias
+
+        $$\mathbb{E}[\bar y_R] - \mu \approx \frac{1-f}{n\,\mu_x}\bigl(RS_x^2 - S_{xy}\bigr)$$
+
+        to order $1/n$, where $R = \mu/\mu_x$. State when the bias is zero.
+      hint: "Write $\\bar x = \\mu_x(1 + \\delta)$ and expand $1/(1+\\delta)$ to second order."
+      answer: "Expanding $1/\\bar x$ around $\\mu_x$ leaves a leading bias term $-\\operatorname{Cov}(\\bar y - R\\bar x, \\bar x)/\\mu_x$, which equals the stated expression. It vanishes when $S_{xy} = RS_x^2$, such as when every $y_i = Rx_i$."
+      solution: |
+        **Set up.** $\bar y_R - \mu = \mu_x(\bar y - R\bar x)/\bar x$. Let
+        $\delta = (\bar x - \mu_x)/\mu_x$, so $\mu_x/\bar x = 1/(1+\delta)$.
+
+        **Expand.** $1/(1+\delta) = 1 - \delta + \delta^2 - \dots$, and
+        $\bar y - R\bar x$ has mean zero. So
+
+        $$\mathbb{E}[\bar y_R - \mu] \approx \mathbb{E}[\bar y - R\bar x] - \mathbb{E}[(\bar y - R\bar x)\delta] = -\frac{\operatorname{Cov}(\bar y - R\bar x, \bar x)}{\mu_x}$$
+
+        The dropped terms involve third moments of the sample means and are
+        $O(1/n^2)$.
+
+        **Covariances.** Under SRSWOR, $\operatorname{Cov}(\bar y, \bar x) = (1-f)S_{xy}/n$
+        and $\operatorname{Var}(\bar x) = (1-f)S_x^2/n$. So
+
+        $$\mathbb{E}[\bar y_R] - \mu \approx -\frac{1-f}{n\mu_x}(S_{xy} - RS_x^2) = \frac{1-f}{n\mu_x}(RS_x^2 - S_{xy})$$
+
+        **When it vanishes.** The bias is zero when the population
+        regression of $y$ on $x$ passes through the origin, so
+        $S_{xy}/S_x^2 = R$. Because the bias is $O(1/n)$ and the standard
+        error is $O(1/\sqrt n)$, their ratio goes to zero as $n$ grows.
+    - title: "Design effect of a household survey with large clusters"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [design-effect, cluster-sampling]
+      problem: |
+        A health survey interviews 3,000 people in clusters of $M = 50$
+        neighbours. The intraclass correlation of the outcome is
+        $\rho = 0.02$. Find the effective sample size, to the nearest whole
+        person.
+      numeric:
+        value: 1515.15
+        tolerance: 0.5
+      hint: "The design effect is $1 + (M-1)\\rho$."
+      answer: "deff $= 1.98$, so $n_{\\text{eff}} = 3{,}000/1.98 \\approx 1{,}515$."
+      solution: |
+        $\text{deff} = 1 + 49 \times 0.02 = 1.98$, and
+        $3{,}000/1.98 = 1{,}515.2$.
+
+        A correlation of only 0.02 halves the information, because 49
+        neighbours share it with each respondent. Small $\rho$ does not mean
+        a small design effect when clusters are large.
+    - title: "More villages or more households per village"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [two-stage-sampling, allocation]
+      problem: |
+        A district has $K = 200$ villages of $M = 50$ households each. Village
+        means have variance $S_1^2 = 40$, and the average within-village
+        variance is $S_2^2 = 150$. Budget allows 200 interviews. Compare:
+
+        - Design A: 20 villages, 10 households in each.
+        - Design B: 40 villages, 5 households in each.
+
+        Compute $\operatorname{Var}(\bar y)$ for each design and say which
+        you would choose if visiting a village costs nothing extra.
+      hint: "Use $\\operatorname{Var}(\\bar y) = (1-f_1)S_1^2/k + (1-f_2)S_2^2/(km)$."
+      answer: "Design A gives 2.40 and design B gives 1.475, so design B is more precise for the same number of interviews."
+      solution: |
+        **Design A.** $f_1 = 20/200 = 0.1$ and $f_2 = 10/50 = 0.2$:
+
+        $$0.9 \times \frac{40}{20} + 0.8 \times \frac{150}{200} = 1.80 + 0.60 = 2.40$$
+
+        **Design B.** $f_1 = 0.2$ and $f_2 = 0.1$:
+
+        $$0.8 \times \frac{40}{40} + 0.9 \times \frac{150}{200} = 0.80 + 0.675 = 1.475$$
+
+        Design B wins by about 39%. The between-village term dominates, and
+        only more villages shrink it. In practice each extra village costs
+        travel, so the real choice balances $S_1^2$ and $S_2^2$ against the
+        cost of a village and the cost of a household.
+    - title: "When systematic sampling goes wrong"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [systematic-sampling, periodicity]
+      problem: |
+        You take a systematic sample with interval $k$ from an ordered list.
+        For which ordering is the systematic sample likely to be much worse
+        than an SRS of the same size?
+      choices:
+        - "The values repeat in a cycle whose length equals $k$."
+        - "The list is in random order."
+        - "The list is sorted by a variable that rises steadily with $y$."
+        - "The list is sorted alphabetically by surname, unrelated to $y$."
+      correct: [A]
+      hint: "Think about which positions a systematic sample can reach."
+      answer: "A. A cycle of length $k$ puts every sampled unit at the same phase."
+      solution: |
+        A systematic sample with interval $k$ takes one position from each
+        run of $k$. If the list repeats with period $k$, every sampled unit
+        has the same value up to noise, so $\rho_w$ is near 1 and the
+        variance approaches $\sigma^2$, as if $n = 1$.
+
+        A random or alphabetical ordering makes it behave like SRS. A steady
+        trend makes it behave like stratification with one unit per stratum,
+        which is better than SRS.
+    - title: "Enumerating systematic samples under a trend"
+      type: short
+      difficulty: 3
+      style: textbook
+      topics: [systematic-sampling, linear-trend]
+      problem: |
+        Monthly output for a year, in order, is
+        $3, 5, 4, 8, 9, 7, 12, 11, 13, 15, 14, 18$.
+
+        1. List the three systematic samples with $k = 3$ and $n = 4$, their
+           means, and the variance of $\bar y_{sy}$.
+        2. Compute the variance of $\bar y$ for SRSWOR of size 4.
+        3. Explain why the systematic design does so well here.
+      hint: "Start $r$ takes months $r$, $r+3$, $r+6$, $r+9$."
+      answer: |
+        The samples have means 9.5, 9.75, and 10.5, giving
+        $\operatorname{Var}(\bar y_{sy}) = 0.181$. SRSWOR gives 3.681, about
+        20 times larger.
+      solution: |
+        **Samples.** Start 1: $3, 8, 12, 15$ with mean 9.5. Start 2:
+        $5, 9, 11, 14$ with mean 9.75. Start 3: $4, 7, 13, 18$ with mean
+        10.5. The population mean is $119/12 = 9.917$. So
+
+        $$\operatorname{Var}(\bar y_{sy}) = \frac{(0.417)^2 + (0.167)^2 + (0.583)^2}{3} = 0.181$$
+
+        **SRSWOR.** The 12 values have $S_U^2 = 22.08$, and with
+        $f = 4/12$,
+
+        $$\operatorname{Var}(\bar y) = \frac{2}{3} \times \frac{22.08}{4} = 3.681$$
+
+        **Why.** The list rises through the year. Each systematic sample
+        takes one month from every quarter, so it spreads across the trend
+        like a stratified sample with one unit per stratum. The cost is that
+        one systematic sample can't estimate this variance from itself.
+    - title: "Which statements about cluster sampling hold"
+      type: msq
+      difficulty: 2
+      style: gate
+      topics: [cluster-sampling, design-effect]
+      problem: |
+        Clusters have $M$ units each, and the intraclass correlation is
+        $\rho > 0$. Which of the following statements are true?
+      choices:
+        - "Single-stage cluster sampling has larger variance than SRS of the same number of units."
+        - "For fixed $\\rho > 0$, the design effect $1 + (M-1)\\rho$ grows with the cluster size."
+        - "In two-stage sampling with a fixed total of interviews, fewer clusters with more units each usually reduces the variance."
+        - "Analysing a cluster sample as if it were SRS gives standard errors that are too large."
+      correct: [A, B]
+      hint: "Positive $\\rho$ means units in one cluster repeat each other's information."
+      answer: "A and B."
+      solution: |
+        **A is true.** With $\rho > 0$ the design effect exceeds 1.
+
+        **B is true.** The design effect is linear in $M$ with slope $\rho$.
+
+        **C is false.** The between-cluster term $(1-f_1)S_1^2/k$ usually
+        dominates, and only more clusters shrink it.
+
+        **D is false.** Ignoring clustering gives standard errors that are
+        too small, by a factor of about $\sqrt{\text{deff}}$, which is what
+        makes it dangerous.
+    - title: "Optimum allocation when interviews cost different amounts"
+      type: short
+      difficulty: 3
+      style: isi
+      topics: [optimum-allocation, cost]
+      problem: |
+        A survey has two strata: 4,000 urban households with $S_1 = 10$ and
+        interview cost $c_1 = 4$, and 1,000 rural households with $S_2 = 40$
+        and $c_2 = 25$. The variable budget is 2,800.
+
+        1. Find the allocation that minimises $\operatorname{Var}(\bar y_{st})$
+           subject to $\sum_h c_hn_h = 2{,}800$.
+        2. Compute the resulting variance.
+        3. Compare with Neyman allocation that ignores cost but spends the
+           same budget.
+      hint: "The cost-optimal allocation is $n_h \\propto N_hS_h/\\sqrt{c_h}$."
+      answer: |
+        $n_1 = 200$ and $n_2 = 80$, with variance 1.04. Neyman allocation
+        ignoring cost gives about 96.6 in each stratum, with variance 1.246.
+      solution: |
+        **Allocation.** $N_hS_h/\sqrt{c_h}$ is $40{,}000/2 = 20{,}000$ and
+        $40{,}000/5 = 8{,}000$. Set $n_h = \lambda \times$ these. The budget
+        gives $\lambda(4 \times 20{,}000 + 25 \times 8{,}000) = 280{,}000\lambda = 2{,}800$,
+        so $\lambda = 0.01$, $n_1 = 200$, and $n_2 = 80$.
+
+        **Variance.** $W_1 = 0.8$ and $W_2 = 0.2$:
+
+        $$0.64 \times 0.95 \times \frac{100}{200} + 0.04 \times 0.92 \times \frac{1{,}600}{80} = 0.304 + 0.736 = 1.04$$
+
+        **Ignoring cost.** $N_hS_h$ is 40,000 in both strata, so Neyman
+        splits equally. Each pair costs $4 + 25 = 29$, giving
+        $n_h = 2{,}800/29 = 96.6$ and variance
+        $0.64(1 - 0.0241)(100/96.6) + 0.04(1 - 0.0966)(1{,}600/96.6) = 0.646 + 0.599 = 1.246$.
+        Accounting for cost cuts the variance by 17%, by buying cheap urban
+        interviews.
+    - title: "Estimated variance of a sample proportion"
+      type: mcq
+      difficulty: 1
+      style: jam
+      topics: [proportion, srswor]
+      problem: |
+        Under SRSWOR of size $n$ from $N$, with $f = n/N$, which expression is
+        an unbiased estimator of $\operatorname{Var}(\hat p)$?
+      choices:
+        - "$\\hat p(1-\\hat p)/n$"
+        - "$(1-f)\\,\\hat p(1-\\hat p)/n$"
+        - "$(1-f)\\,\\hat p(1-\\hat p)/(n-1)$"
+        - "$\\hat p(1-\\hat p)/(N-1)$"
+      correct: [C]
+      hint: "For 0-1 data, $s^2 = n\\hat p(1-\\hat p)/(n-1)$."
+      answer: "C. Substituting $s^2 = n\\hat p(1-\\hat p)/(n-1)$ into $(1-f)s^2/n$ gives it."
+      solution: |
+        For $y_i \in \{0, 1\}$, $\sum_{i \in s}(y_i - \hat p)^2 = n\hat p(1-\hat p)$,
+        so $s^2 = n\hat p(1-\hat p)/(n-1)$. The unbiased estimator
+        $(1-f)s^2/n$ becomes $(1-f)\hat p(1-\hat p)/(n-1)$.
+
+        Choice B uses $n$ in place of $n - 1$ and is slightly biased
+        downwards. Choice A also drops the correction. Choice D is not a
+        variance of $\hat p$ at all.
+    - title: "Bounds on a proportion when a third do not respond"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [nonresponse, bias]
+      problem: |
+        A survey of a large population selects households by SRS. Of those
+        selected, 70% respond, and 40% of the respondents report owning a
+        two-wheeler.
+
+        1. Without any assumption about nonrespondents, give the range of
+           possible values for the population share.
+        2. Explain why doubling the sample size would not narrow this range.
+        3. State the assumption under which 0.40 is unbiased.
+      hint: "Nonrespondents could all own one, or none might."
+      answer: |
+        The share lies between $0.7 \times 0.4 = 0.28$ and
+        $0.28 + 0.3 = 0.58$. A larger sample shrinks sampling error around
+        these bounds, not the bounds. The estimate 0.40 is unbiased if
+        nonrespondents own two-wheelers at the same rate as respondents.
+      solution: |
+        **Bounds.** Owners among respondents make up $0.7 \times 0.4 = 0.28$
+        of the population. If no nonrespondent owns one, the share is 0.28.
+        If every nonrespondent does, it is $0.28 + 0.30 = 0.58$.
+
+        **Sample size.** The width, 0.30, equals the nonresponse rate. A
+        larger sample estimates 0.7 and 0.4 more precisely but tells you
+        nothing about the 30% you never heard from.
+
+        **Assumption.** If response is unrelated to ownership, respondents
+        are a random subsample and 0.40 is unbiased. Weighting by known
+        characteristics, such as region or household size, weakens this to
+        "unrelated within groups". It never removes the need for an
+        assumption.
+postgrad:
+  classwork:
+    - title: "Unbiasedness and the Sen–Yates–Grundy form of the HT variance"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [horvitz-thompson, sen-yates-grundy, proof]
+      problem: |
+        Let $p$ be a sampling design on $U = \{1, \dots, N\}$ with inclusion
+        probabilities $\pi_i > 0$ and $\pi_{ij}$, and let
+        $\hat T_{HT} = \sum_{i \in s} y_i/\pi_i$.
+
+        1. Prove that $\hat T_{HT}$ is unbiased for $T = \sum_i y_i$.
+        2. Show $\operatorname{Var}_p(\hat T_{HT}) = \sum_i\sum_j \Delta_{ij}\check y_i\check y_j$,
+           with $\Delta_{ij} = \pi_{ij} - \pi_i\pi_j$ and $\check y_i = y_i/\pi_i$.
+        3. If every sample has size $n$, show that this equals
+           $-\tfrac{1}{2}\sum_{i \ne j}\Delta_{ij}(\check y_i - \check y_j)^2$.
+      answer: "Linearity gives unbiasedness, the covariance expansion of $\\sum_i I_i\\check y_i$ gives the variance, and $\\sum_j \\Delta_{ij} = 0$ under fixed size turns it into the SYG form."
+      solution: |
+        **Unbiasedness.** Write $\hat T_{HT} = \sum_{i \in U} I_i\check y_i$
+        with $I_i = \mathbf{1}\{i \in s\}$. The $\check y_i$ are constants and
+        $\mathbb{E}_p[I_i] = \pi_i$, so
+        $\mathbb{E}_p[\hat T_{HT}] = \sum_i \pi_i\check y_i = \sum_i y_i = T$.
+
+        **Variance.** $\operatorname{Cov}_p(I_i, I_j) = \mathbb{E}_p[I_iI_j] - \pi_i\pi_j = \Delta_{ij}$,
+        including $i = j$ where $\Delta_{ii} = \pi_i(1 - \pi_i)$. The variance
+        of a linear combination gives
+        $\operatorname{Var}_p(\hat T_{HT}) = \sum_i\sum_j \Delta_{ij}\check y_i\check y_j$.
+
+        **Fixed size.** $\sum_j I_iI_j = nI_i$ when $|s| = n$, so
+        $\sum_j \pi_{ij} = n\pi_i$, and with $\sum_j \pi_j = n$,
+        $\sum_j \Delta_{ij} = n\pi_i - \pi_in = 0$. Expand
+
+        $$-\frac{1}{2}\sum_{i}\sum_{j}\Delta_{ij}(\check y_i - \check y_j)^2 = -\frac{1}{2}\sum_i\check y_i^2\sum_j\Delta_{ij} - \frac{1}{2}\sum_j\check y_j^2\sum_i\Delta_{ij} + \sum_i\sum_j\Delta_{ij}\check y_i\check y_j$$
+
+        The first two terms vanish, leaving the HT form. The $i = j$ terms on
+        the left are zero, so the sum can run over $i \ne j$. The proof shows
+        why the form needs fixed size: with random size, $\sum_j \Delta_{ij} = \operatorname{Cov}_p(I_i, n(s))$,
+        which need not vanish.
+    - title: "Poisson sampling and its Horvitz–Thompson variance"
+      type: short
+      difficulty: 2
+      style: textbook
+      topics: [poisson-sampling, horvitz-thompson]
+      problem: |
+        Under Poisson sampling, each unit enters the sample independently
+        with probability $\pi_i$. Take $N = 4$ with $y = (5, 8, 12, 20)$ and
+        $\pi = (0.2, 0.4, 0.5, 0.8)$.
+
+        1. Find $\pi_{ij}$ for $i \ne j$ and derive a closed form for
+           $\operatorname{Var}_p(\hat T_{HT})$.
+        2. Evaluate it, together with the expected sample size and the
+           probability that the sample is empty.
+        3. Explain why the Sen–Yates–Grundy form does not apply.
+      answer: |
+        $\pi_{ij} = \pi_i\pi_j$, so $\operatorname{Var}_p(\hat T_{HT}) = \sum_i (1-\pi_i)y_i^2/\pi_i = 440$.
+        The expected sample size is 1.9, and the sample is empty with
+        probability 0.048. The sample size is random, so $\sum_j\Delta_{ij} \ne 0$.
+      solution: |
+        **Joint probabilities.** Independence gives $\pi_{ij} = \pi_i\pi_j$,
+        so $\Delta_{ij} = 0$ for $i \ne j$ and only the diagonal survives:
+
+        $$\operatorname{Var}_p(\hat T_{HT}) = \sum_i \pi_i(1-\pi_i)\frac{y_i^2}{\pi_i^2} = \sum_i \frac{(1-\pi_i)y_i^2}{\pi_i}$$
+
+        **Numbers.** The terms are $0.8(25)/0.2 = 100$, $0.6(64)/0.4 = 96$,
+        $0.5(144)/0.5 = 144$, and $0.2(400)/0.8 = 100$, so the variance is
+        440 and the standard deviation is 21.0, against $T = 45$. The
+        expected sample size is $\sum_i \pi_i = 1.9$. The sample is empty
+        with probability $0.8 \times 0.6 \times 0.5 \times 0.2 = 0.048$, in
+        which case $\hat T_{HT} = 0$.
+
+        **No SYG form.** Here $\sum_j \Delta_{ij} = \Delta_{ii} = \pi_i(1-\pi_i) \ne 0$.
+        Much of the variance comes from the random sample size itself, which
+        is why the Hájek estimator $N\sum_s (y_i/\pi_i)/\sum_s (1/\pi_i)$ is
+        usually preferred under Poisson sampling when $N$ is known.
+    - title: "Calibrating weights to a known auxiliary total"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [calibration, greg, ratio-estimator]
+      problem: |
+        An SRSWOR of $n = 4$ shops is drawn from $N = 100$. Last year's
+        turnover $x$ has known total $T_x = 4{,}800$. The sample gives:
+
+        | Shop | 1 | 2 | 3 | 4 |
+        |---|---|---|---|---|
+        | $x_i$ | 40 | 55 | 60 | 45 |
+        | $y_i$ | 80 | 100 | 130 | 90 |
+
+        1. Compute $\hat T_{HT}$ and $\hat T_{x,HT}$.
+        2. Using the working model $y_i = \beta x_i + \varepsilon_i$ with
+           $c_i = x_i$, compute the GREG weights and $\hat T_{GREG}$. Check
+           the calibration equation.
+        3. Estimate the standard errors of both estimators, using the
+           residuals $e_i = y_i - \hat Bx_i$ for GREG.
+      answer: |
+        $\hat T_{HT} = 10{,}000$ and $\hat T_{x,HT} = 5{,}000$. Every GREG
+        weight is $25 \times 0.96 = 24$, so $\hat T_{GREG} = 9{,}600$. The
+        standard errors are about 1,058 for HT and 400 for GREG.
+      solution: |
+        **HT.** Design weights are $d_i = N/n = 25$. So
+        $\hat T_{HT} = 25 \times 400 = 10{,}000$ and
+        $\hat T_{x,HT} = 25 \times 200 = 5{,}000$.
+
+        **GREG.** With scalar $x$ and $c_i = x_i$,
+        $\hat B = \sum_s d_iy_i / \sum_s d_ix_i = 400/200 = 2$, and
+
+        $$\hat T_{GREG} = 10{,}000 + (4{,}800 - 5{,}000) \times 2 = 9{,}600$$
+
+        The g-weight is $1 + (T_x - \hat T_{x,HT})x_i/(c_i\sum_s d_ix_i^2/c_i) = T_x/\hat T_{x,HT} = 0.96$
+        for every unit, so $w_i = 24$. Calibration holds:
+        $24 \times 200 = 4{,}800$. This is the ratio estimator.
+
+        **Standard errors.** For HT, the $y_i$ have $s_y^2 = 1{,}400/3 = 466.7$,
+        so $\widehat{\operatorname{Var}} = 100^2 \times 0.96 \times 466.7/4 = 1{,}120{,}000$
+        and the standard error is 1,058. For GREG, the residuals are
+        $0, -10, 10, 0$ with $s_e^2 = 66.7$, giving
+        $100^2 \times 0.96 \times 66.7/4 = 160{,}000$ and a standard error of
+        400. The sample overrepresented big shops, and calibration both
+        corrects the estimate and removes the variation that $x$ explains.
+  homework:
+    - title: "Neyman allocation as an optimisation over designs"
+      type: proof
+      difficulty: 2
+      style: isi
+      topics: [neyman-allocation, cauchy-schwarz, proof]
+      problem: |
+        In stratified SRSWOR the HT estimator of the mean has variance
+        $\sum_h W_h^2S_h^2/n_h - \sum_h W_hS_h^2/N$. Using the Cauchy–Schwarz
+        inequality, prove that over all allocations with $\sum_h n_h = n$
+        the variance is minimised by $n_h = nW_hS_h/\sum_k W_kS_k$, and find
+        the minimum.
+      hint: "Apply Cauchy–Schwarz to $\\sum_h (W_hS_h/\\sqrt{n_h})\\sqrt{n_h}$."
+      answer: "$(\\sum_h W_hS_h)^2 \\le (\\sum_h W_h^2S_h^2/n_h)(\\sum_h n_h)$, with equality when $n_h \\propto W_hS_h$. The minimum is $(\\sum_h W_hS_h)^2/n - \\sum_h W_hS_h^2/N$."
+      solution: |
+        Only the first term depends on the allocation. By Cauchy–Schwarz,
+
+        $$\Bigl(\sum_h W_hS_h\Bigr)^2 = \Bigl(\sum_h \frac{W_hS_h}{\sqrt{n_h}}\sqrt{n_h}\Bigr)^2 \le \Bigl(\sum_h \frac{W_h^2S_h^2}{n_h}\Bigr)\Bigl(\sum_h n_h\Bigr)$$
+
+        So $\sum_h W_h^2S_h^2/n_h \ge (\sum_h W_hS_h)^2/n$, with equality
+        exactly when $W_hS_h/\sqrt{n_h} \propto \sqrt{n_h}$, that is,
+        $n_h \propto W_hS_h$. Normalising gives $n_h = nW_hS_h/\sum_k W_kS_k$,
+        and the minimum variance is
+        $(\sum_h W_hS_h)^2/n - \sum_h W_hS_h^2/N$.
+
+        Two caveats. The optimum may give $n_h > N_h$, in which case you take
+        the stratum completely and reallocate the rest. And it needs the
+        $S_h$, which you know only from a pilot or a previous round. An
+        allocation from wrong $S_h$ is still unbiased, only less efficient.
+    - title: "Hansen–Hurwitz estimate from three draws"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [hansen-hurwitz, pps]
+      problem: |
+        A state's total hospital beds are estimated by drawing $n = 3$
+        hospitals with replacement, with selection probability proportional
+        to last year's staff count. The draws give $(y, p)$ pairs
+        $(120, 0.10)$, $(45, 0.03)$, and $(300, 0.25)$.
+
+        Compute $\hat T_{HH}$ and its estimated standard error. Enter the
+        standard error to the nearest whole bed.
+      numeric:
+        value: 100
+        tolerance: 0.5
+      hint: "Each draw gives an unbiased estimate $z_k = y_k/p_k$ of the total."
+      answer: "$z = (1{,}200, 1{,}500, 1{,}200)$, so $\\hat T_{HH} = 1{,}300$ beds with estimated standard error 100."
+      solution: |
+        **Estimate.** $z_k = y_k/p_k$ is $1{,}200$, $1{,}500$, and $1{,}200$.
+        Their mean is $\hat T_{HH} = 1{,}300$.
+
+        **Variance.** The $z_k$ are i.i.d. with mean $T$, so
+
+        $$\widehat{\operatorname{Var}}(\hat T_{HH}) = \frac{1}{n(n-1)}\sum_k (z_k - \hat T_{HH})^2 = \frac{100^2 + 200^2 + 100^2}{6} = 10{,}000$$
+
+        and the standard error is 100. The $z_k$ agree closely because beds
+        are nearly proportional to staff. With equal-probability draws from,
+        say, 200 hospitals, the three expansions $200y_k$ would range from
+        9,000 to 60,000.
+    - title: "Recovering the SRSWOR variance from the general theorem"
+      type: proof
+      difficulty: 2
+      style: qual
+      topics: [srswor, horvitz-thompson, proof]
+      problem: |
+        For SRSWOR of size $n$ from $N$:
+
+        1. Compute $\pi_i$ and $\pi_{ij}$.
+        2. Use the Sen–Yates–Grundy form to show
+           $\operatorname{Var}_p(\hat T_{HT}) = N^2(1 - f)S_U^2/n$.
+      hint: "Use $\\sum_{i \\ne j}(y_i - y_j)^2 = 2N(N-1)S_U^2$."
+      answer: "$\\pi_i = n/N$, $\\pi_{ij} = n(n-1)/[N(N-1)]$, and $-\\Delta_{ij} = n(N-n)/[N^2(N-1)]$; substituting gives $N^2(1-f)S_U^2/n$."
+      solution: |
+        **Inclusion probabilities.** A given unit is in
+        $\binom{N-1}{n-1}/\binom{N}{n} = n/N$ of the samples, and a given pair
+        in $\binom{N-2}{n-2}/\binom{N}{n} = n(n-1)/[N(N-1)]$.
+
+        **The $\Delta$.**
+
+        $$-\Delta_{ij} = \frac{n^2}{N^2} - \frac{n(n-1)}{N(N-1)} = \frac{n(N-n)}{N^2(N-1)}$$
+
+        **Variance.** $\check y_i = Ny_i/n$, so
+        $(\check y_i - \check y_j)^2 = N^2(y_i - y_j)^2/n^2$. Then
+
+        $$\operatorname{Var}_p(\hat T_{HT}) = \frac{1}{2}\cdot\frac{n(N-n)}{N^2(N-1)}\cdot\frac{N^2}{n^2}\sum_{i \ne j}(y_i - y_j)^2 = \frac{N-n}{2n(N-1)}\cdot 2N(N-1)S_U^2 = N^2(1-f)\frac{S_U^2}{n}$$
+
+        The identity in the hint follows by expanding the square:
+        $\sum_{i,j}(y_i - y_j)^2 = 2N\sum_i (y_i - \mu)^2$. The undergraduate
+        formula is a special case of one theorem.
+    - title: "Design effect from unequal weights"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [design-effect, weighting]
+      problem: |
+        A survey of $n = 1{,}000$ respondents has four weight classes: 400
+        respondents with weight 1, 300 with weight 2, 200 with weight 4, and
+        100 with weight 8. Assume the weights are unrelated to $y$.
+
+        1. Compute Kish's weighting design effect
+           $1 + \text{CV}_w^2 = n\sum_i w_i^2/(\sum_i w_i)^2$.
+        2. Compute the effective sample size.
+        3. Name a situation in which this formula overstates the loss.
+      hint: "Compute $\\sum w_i$ and $\\sum w_i^2$ class by class."
+      answer: |
+        $\sum w_i = 2{,}600$ and $\sum w_i^2 = 11{,}200$, so the design effect
+        is 1.657 and the effective sample size is about 604. The formula
+        overstates the loss when the weights come from $\pi_i \propto y_i$,
+        as in $\pi$ps sampling.
+      solution: |
+        **Sums.** $\sum w_i = 400 + 600 + 800 + 800 = 2{,}600$, and
+        $\sum w_i^2 = 400 + 1{,}200 + 3{,}200 + 6{,}400 = 11{,}200$.
+
+        **Design effect.**
+        $1{,}000 \times 11{,}200/2{,}600^2 = 11{,}200{,}000/6{,}760{,}000 = 1.657$.
+
+        **Effective sample size.** $1{,}000/1.657 = 603.6$.
+
+        **When it misleads.** The formula assumes $y$ is unrelated to the
+        weights. Under $\pi$ps sampling, unequal weights are there because
+        $y$ is roughly proportional to size, and the HT estimator can be far
+        more precise than SRS, as the four-unit example in the chapter
+        showed. Kish's formula describes weights imposed for nonresponse or
+        oversampling, not weights that track $y$.
+    - title: "The Hájek estimator is a GREG estimator"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [hajek-estimator, greg, linearisation]
+      problem: |
+        With $N$ known, the Hájek estimator of the mean is
+        $\tilde y = \sum_s y_i/\pi_i \big/ \sum_s 1/\pi_i$.
+
+        1. Show that $N\tilde y$ is the GREG estimator of $T$ with the single
+           auxiliary $x_i = 1$ and $c_i = 1$.
+        2. Show by linearisation that $\tilde y$ is approximately unbiased
+           for $\mu$, with approximate variance equal to the HT variance of
+           the residuals $(y_i - \mu)/N$.
+      hint: "Write $\\hat N = \\sum_s 1/\\pi_i$, and expand $\\hat T/\\hat N$ around $(T, N)$."
+      answer: "With $x_i = 1$, $\\hat B = \\hat T_{HT}/\\hat N$ and GREG gives $\\hat T_{HT} + (N - \\hat N)\\hat B = N\\hat T_{HT}/\\hat N$. Linearising $\\hat T/\\hat N$ gives $\\mu + \\frac{1}{N}\\sum_s (y_i - \\mu)/\\pi_i$, whose mean is $\\mu$."
+      solution: |
+        **GREG form.** With $x_i = 1$ and $c_i = 1$,
+        $\hat B = \sum_s y_i/\pi_i \big/ \sum_s 1/\pi_i = \hat T_{HT}/\hat N$,
+        and
+
+        $$\hat T_{GREG} = \hat T_{HT} + (N - \hat N)\frac{\hat T_{HT}}{\hat N} = N\frac{\hat T_{HT}}{\hat N} = N\tilde y$$
+
+        The calibration equation is $\sum_s w_i = N$: the weights reproduce
+        the known population size.
+
+        **Linearisation.** Let $g(a, b) = a/b$. Around $(T, N)$,
+
+        $$\tilde y \approx \mu + \frac{1}{N}(\hat T_{HT} - T) - \frac{\mu}{N}(\hat N - N) = \mu + \frac{1}{N}\sum_{i \in s}\frac{y_i - \mu}{\pi_i} - \frac{1}{N}\sum_{i \in U}(y_i - \mu)$$
+
+        The last sum is zero, and the middle term has design mean
+        $\frac{1}{N}\sum_U (y_i - \mu) = 0$. So $\tilde y$ is unbiased to
+        first order, and its approximate variance is the HT variance with
+        $y_i$ replaced by $E_i/N = (y_i - \mu)/N$. The residuals are
+        centred, which is why the Hájek estimator beats HT when the $\pi_i$
+        are unrelated to $y_i$ or the sample size is random.
+  practice:
+    - title: "The HT variance under Poisson sampling"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [poisson-sampling, horvitz-thompson]
+      problem: |
+        Under Poisson sampling with inclusion probabilities $\pi_i$, which
+        expression equals $\operatorname{Var}_p(\hat T_{HT})$?
+      choices:
+        - "$\\sum_i (1-\\pi_i)y_i^2/\\pi_i$"
+        - "$\\sum_i \\pi_i(1-\\pi_i)y_i^2$"
+        - "$-\\tfrac{1}{2}\\sum_{i \\ne j}(\\pi_{ij} - \\pi_i\\pi_j)(y_i/\\pi_i - y_j/\\pi_j)^2$"
+        - "$\\sum_i y_i^2/\\pi_i - T^2$"
+      correct: [A]
+      hint: "Independent inclusions make every off-diagonal $\\Delta_{ij}$ zero."
+      answer: "A. Only the diagonal terms $\\pi_i(1-\\pi_i)\\check y_i^2$ survive."
+      solution: |
+        With $\Delta_{ij} = 0$ off the diagonal and $\Delta_{ii} = \pi_i(1-\pi_i)$,
+        the variance is $\sum_i \pi_i(1-\pi_i)y_i^2/\pi_i^2 = \sum_i (1-\pi_i)y_i^2/\pi_i$.
+
+        Choice B forgets to divide by $\pi_i^2$. Choice C is the SYG form,
+        which is zero here and needs a fixed size. Choice D is the variance
+        for a single draw with a fixed sample size of one, a different
+        design.
+    - title: "Inclusion probability of the largest unit under πps"
+      type: nat
+      difficulty: 1
+      style: textbook
+      topics: [pps, inclusion-probability]
+      problem: |
+        Eight branches have staff counts $x = (10, 20, 30, 40, 50, 60, 70, 80)$.
+        A $\pi$ps design without replacement draws $n = 3$ branches with
+        $\pi_i = nx_i/T_x$. Find the inclusion probability of the largest
+        branch, to three decimal places.
+      numeric:
+        value: 0.666667
+        tolerance: 0.0005
+      hint: "Sum the staff counts first."
+      answer: "$T_x = 360$, so $\\pi_8 = 3 \\times 80/360 = 0.667$."
+      solution: |
+        $T_x = 10 + 20 + \dots + 80 = 360$. Then
+        $\pi_8 = 3 \times 80/360 = 240/360 = 0.667$.
+
+        Every $\pi_i = 3x_i/360$ is below 1, since $3x_i \le 240 < 360$, so
+        no take-all stratum is needed. The probabilities sum to $3$, the
+        fixed sample size.
+    - title: "Which statements about the Sen–Yates–Grundy estimator hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [sen-yates-grundy, variance-estimation]
+      problem: |
+        Consider the SYG variance estimator
+        $\hat V_{SYG} = \tfrac{1}{2}\sum_{i \ne j \in s}\frac{\pi_i\pi_j - \pi_{ij}}{\pi_{ij}}(\check y_i - \check y_j)^2$.
+        Which of the following statements are true?
+      choices:
+        - "It is nonnegative for every design and every sample."
+        - "It is unbiased for $\\operatorname{Var}_p(\\hat T_{HT})$ under a fixed-size design with every $\\pi_{ij} > 0$."
+        - "It applies unchanged to Poisson sampling."
+        - "It is zero for every sample when $y_i \\propto \\pi_i$."
+      correct: [B, D]
+      hint: "Look at the sign of $\\pi_i\\pi_j - \\pi_{ij}$ and at the derivation of the SYG form."
+      answer: "B and D."
+      solution: |
+        **A is false.** A term is negative when $\pi_{ij} > \pi_i\pi_j$, which
+        some designs allow.
+
+        **B is true.** Each pair term divided by $\pi_{ij}$ has the right
+        expectation, and the fixed size makes the population sum equal the
+        variance.
+
+        **C is false.** Poisson sampling has random size, so the SYG form of
+        the variance is wrong; it would give zero.
+
+        **D is true.** If $y_i = c\pi_i$, then $\check y_i = c$ for all $i$
+        and every squared difference vanishes, matching a true variance of
+        zero.
+    - title: "Two identities for inclusion probabilities"
+      type: proof
+      difficulty: 1
+      style: textbook
+      topics: [inclusion-probability, proof]
+      problem: |
+        For any design on $U$ with sample size $n(s)$, show that
+        $\sum_i \pi_i = \mathbb{E}_p[n(s)]$. For a fixed-size design, show
+        that $\sum_{j \ne i}\pi_{ij} = (n-1)\pi_i$ for every $i$.
+      hint: "Take expectations of $\\sum_i I_i$ and of $I_i\\sum_{j \\ne i} I_j$."
+      answer: "$\\sum_i I_i = n(s)$, and under fixed size $I_i\\sum_{j \\ne i} I_j = (n-1)I_i$; taking expectations gives both identities."
+      solution: |
+        **First identity.** $\sum_{i \in U} I_i = n(s)$ for every sample.
+        Taking $\mathbb{E}_p$ and using $\mathbb{E}_p[I_i] = \pi_i$ gives
+        $\sum_i \pi_i = \mathbb{E}_p[n(s)]$.
+
+        **Second identity.** If $i \in s$, the other $n - 1$ sampled units
+        are the $j \ne i$ with $I_j = 1$. So
+        $I_i\sum_{j \ne i} I_j = (n-1)I_i$ for every sample. Taking
+        expectations gives $\sum_{j \ne i}\pi_{ij} = (n-1)\pi_i$.
+
+        The second identity is what makes $\sum_j \Delta_{ij} = 0$, the step
+        behind the SYG form. It also gives a check on any table of
+        $\pi_{ij}$.
+    - title: "A Horvitz–Thompson estimate from three units"
+      type: nat
+      difficulty: 2
+      style: applied
+      topics: [horvitz-thompson]
+      problem: |
+        A design selects three schools, with values $y = (12, 30, 7)$ laptops
+        and inclusion probabilities $\pi = (0.10, 0.30, 0.05)$. Compute
+        $\hat T_{HT}$.
+      numeric:
+        value: 360
+        tolerance: 0.5
+      hint: "Divide each value by its inclusion probability and add."
+      answer: "$\\hat T_{HT} = 120 + 100 + 140 = 360$ laptops."
+      solution: |
+        $12/0.10 = 120$, $30/0.30 = 100$, and $7/0.05 = 140$, so
+        $\hat T_{HT} = 360$.
+
+        The third school has the smallest value but contributes the most,
+        because it had a low chance of selection and so stands for about 20
+        schools. When small $\pi_i$ meet large $y_i$, a single unit can
+        dominate the estimate.
+    - title: "No uniformly minimum variance unbiased estimator"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [godambe, admissibility, proof]
+      problem: |
+        Fix a design with all $\pi_i > 0$ that is not a census, so some
+        sample with $p(s) > 0$ leaves out at least one unit. Fix any vector
+        $y^\ast \in \mathbb{R}^N$ with total $T^\ast$.
+
+        1. Show that $\hat T^\ast = T^\ast + \sum_{i \in s}(y_i - y_i^\ast)/\pi_i$
+           is unbiased for $T$ for every $y \in \mathbb{R}^N$.
+        2. Show that its variance is zero at $y = y^\ast$.
+        3. Deduce that no estimator has minimum variance among all
+           design-unbiased estimators simultaneously for every $y$.
+      hint: "A uniformly best estimator would need zero variance at every $y$."
+      answer: |
+        $\hat T^\ast$ is a constant plus the HT estimator of $T - T^\ast$, so it is unbiased, and at $y = y^\ast$ it equals $T^\ast$ on every sample. A uniformly best estimator would then have zero variance at every $y$, so it would equal $T$ on every sample, which is impossible when some sample misses a unit.
+      solution: |
+        **Unbiased.** $\hat T^\ast$ is the constant $T^\ast$ plus the HT
+        estimator of $\sum_i (y_i - y_i^\ast) = T - T^\ast$. So
+        $\mathbb{E}_p[\hat T^\ast] = T^\ast + T - T^\ast = T$ for every $y$.
+
+        **Zero variance at $y^\ast$.** Every term $y_i - y_i^\ast$ is zero,
+        so $\hat T^\ast = T^\ast$ for every sample.
+
+        **No uniformly best estimator.** Suppose $e$ is unbiased with
+        $\operatorname{Var}_p(e) \le \operatorname{Var}_p(\hat T^\ast)$ at
+        every $y$, for every choice of $y^\ast$. Taking $y^\ast = y$ shows
+        $\operatorname{Var}_p(e) = 0$ at every $y$, so $e(s, y) = T$ for
+        every $s$ with $p(s) > 0$. Pick such an $s$ that misses unit $j$.
+        Changing $y_j$ changes $T$ but not the data $e$ sees, a
+        contradiction.
+
+        This is Basu's (1971) form of the result. Godambe (1955) proved it
+        within the linear class $\sum_{i \in s} w_{si}y_i$, where it fails
+        only for unicluster designs such as systematic sampling, whose HT
+        estimator is best in that class. Either way, the design alone can't
+        choose an estimator. Auxiliary data or a model must say which
+        $y^\ast$ to aim at.
+    - title: "Basu's circus and the Hájek alternative"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [basu-elephant, horvitz-thompson, hajek-estimator]
+      problem: |
+        A circus has 50 elephants. Sambo, typical of the herd, weighs 4,000 kg.
+        The owner draws one elephant with $\pi_{\text{Sambo}} = 99/100$ and
+        $\pi_i = 1/4{,}900$ for each of the other 49.
+
+        1. Compute the HT estimate of total weight if Sambo is drawn, and if
+           Jumbo, weighing 6,000 kg, is drawn.
+        2. Compute the Hájek estimate $N\sum_s (y_i/\pi_i)/\sum_s(1/\pi_i)$
+           in both cases.
+        3. Explain what the example shows about unbiasedness.
+      hint: "With one unit in the sample, the Hájek estimate is $N$ times that unit's value."
+      answer: |
+        HT gives about 4,040 kg if Sambo is drawn and 29,400,000 kg if Jumbo
+        is. Hájek gives 200,000 kg and 300,000 kg. HT is unbiased and absurd
+        because its $\pi_i$ have nothing to do with the $y_i$.
+      solution: |
+        **HT.** Sambo: $4{,}000 \times 100/99 = 4{,}040$ kg. Jumbo:
+        $6{,}000 \times 4{,}900 = 29{,}400{,}000$ kg. A herd of roughly
+        200,000 kg is estimated either at the weight of one elephant or at
+        150 times the truth. Averaged over the design the estimator is
+        exactly unbiased, because the huge value occurs with probability
+        $1/100$.
+
+        **Hájek.** With one sampled unit, $\sum_s y_i/\pi_i \big/ \sum_s 1/\pi_i = y$,
+        so the estimate is $50y$: 200,000 kg or 300,000 kg. Both are
+        sensible.
+
+        **Lesson.** Unbiasedness averages over samples you didn't draw. The
+        HT variance is small only when $\pi_i$ is roughly proportional to
+        $y_i$. Here $\pi_i$ was chosen for convenience, the sample size is
+        effectively one, and the Hájek ratio's centring rescues it. Basu
+        used the example to argue that inference should condition on the
+        sample you saw.
+    - title: "Which design gives the HT estimator zero variance"
+      type: mcq
+      difficulty: 2
+      style: isi
+      topics: [pps, horvitz-thompson]
+      problem: |
+        For a fixed-size design with $n \ge 2$ and all $\pi_{ij} > 0$, when is
+        $\operatorname{Var}_p(\hat T_{HT}) = 0$ for the study variable $y$?
+      choices:
+        - "When the design is SRSWOR and the $y_i$ are all different"
+        - "When $\\pi_i$ is proportional to $y_i$ for every unit"
+        - "When $\\pi_{ij} = \\pi_i\\pi_j$ for every pair"
+        - "When $\\pi_i$ is inversely proportional to $y_i$"
+      correct: [B]
+      hint: "Look at the SYG form, which is a sum of squared differences of $y_i/\\pi_i$."
+      answer: "B. Then $y_i/\\pi_i$ is constant and every SYG term is zero."
+      solution: |
+        In the SYG form every term contains $(\check y_i - \check y_j)^2$. If
+        $\pi_i = cy_i$, every $\check y_i = 1/c$ and the variance is zero,
+        since every sample gives $\hat T_{HT} = n/c = T$.
+
+        Choice A gives positive variance. Choice C describes Poisson-like
+        independence, impossible under a fixed size. Choice D makes the
+        $\check y_i$ spread as $y_i^2$, the worst case.
+    - title: "Variance of the Hansen–Hurwitz estimator in a tiny population"
+      type: nat
+      difficulty: 2
+      style: textbook
+      topics: [hansen-hurwitz, pps]
+      problem: |
+        A population has three units with $y = (10, 30, 60)$ and selection
+        probabilities $p = (0.2, 0.3, 0.5)$. Two units are drawn with
+        replacement. Compute $\operatorname{Var}(\hat T_{HH})$ exactly.
+      numeric:
+        value: 350
+        tolerance: 0.5
+      hint: "Use $\\operatorname{Var}(\\hat T_{HH}) = n^{-1}\\sum_i p_i(y_i/p_i - T)^2$."
+      answer: "$z = (50, 100, 120)$, $T = 100$, and the variance is $(500 + 0 + 200)/2 = 350$."
+      solution: |
+        $T = 100$, and $z_i = y_i/p_i$ is 50, 100, and 120. One draw has
+        variance $0.2(50)^2 + 0.3(0)^2 + 0.5(20)^2 = 500 + 0 + 200 = 700$.
+        With two independent draws, $\operatorname{Var}(\hat T_{HH}) = 700/2 = 350$.
+
+        The first unit is undersampled relative to its value, which produces
+        most of the variance. Choosing $p_i \propto y_i$, that is
+        $(0.1, 0.3, 0.6)$, would give zero variance.
+    - title: "Unbiasedness of the Sen–Yates–Grundy variance estimator"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [sen-yates-grundy, variance-estimation, proof]
+      problem: |
+        For a fixed-size design with every $\pi_{ij} > 0$, prove that
+        $\hat V_{SYG}$ is unbiased for $\operatorname{Var}_p(\hat T_{HT})$.
+        State the general principle that the proof uses.
+      hint: "Write the double sum over $s$ as a double sum over $U$ with the indicator $I_iI_j$."
+      answer: "$\\hat V_{SYG} = \\tfrac{1}{2}\\sum_{i \\ne j \\in U} I_iI_j\\,g_{ij}/\\pi_{ij}$ with $g_{ij} = (\\pi_i\\pi_j - \\pi_{ij})(\\check y_i - \\check y_j)^2$; taking expectations replaces $I_iI_j$ by $\\pi_{ij}$, giving the SYG variance."
+      solution: |
+        **Rewrite.** Let $g_{ij} = (\pi_i\pi_j - \pi_{ij})(\check y_i - \check y_j)^2$,
+        a constant. Then
+
+        $$\hat V_{SYG} = \frac{1}{2}\sum_{i \ne j \in U}\frac{I_iI_j}{\pi_{ij}}\,g_{ij}$$
+
+        **Expectation.** $\mathbb{E}_p[I_iI_j] = \pi_{ij}$, so
+        $\mathbb{E}_p[\hat V_{SYG}] = \frac{1}{2}\sum_{i \ne j}g_{ij} = -\frac{1}{2}\sum_{i \ne j}\Delta_{ij}(\check y_i - \check y_j)^2$,
+        which is the SYG form of the variance under a fixed size.
+
+        **Principle.** Any population double sum $\sum_{i,j} g_{ij}$ has the
+        unbiased estimator $\sum_{i,j \in s} g_{ij}/\pi_{ij}$, the HT idea
+        applied to pairs. It needs $\pi_{ij} > 0$ wherever $g_{ij} \ne 0$.
+        Systematic sampling fails exactly here.
+    - title: "Why one systematic sample can't estimate its own variance"
+      type: short
+      difficulty: 2
+      style: isi
+      topics: [systematic-sampling, joint-inclusion]
+      problem: |
+        A list of $N = nk$ units is sampled systematically with a random
+        start in $\{1, \dots, k\}$.
+
+        1. Find $\pi_i$ and $\pi_{ij}$.
+        2. Explain why no design-unbiased estimator of
+           $\operatorname{Var}_p(\hat T_{HT})$ exists in general.
+        3. Say what practitioners do instead.
+      hint: "Two units are in the same sample only if their positions differ by a multiple of $k$."
+      answer: |
+        $\pi_i = 1/k$. $\pi_{ij} = 1/k$ when $j - i$ is a multiple of $k$, and
+        0 otherwise. Pairs from different samples are never observed
+        together, so the cross terms of the variance can't be estimated.
+        Practitioners treat the sample as SRS, or as stratified with pairs of
+        adjacent units, and accept a model assumption about the ordering.
+      solution: |
+        **Probabilities.** Each unit lies in exactly one of the $k$ possible
+        samples, so $\pi_i = 1/k$. Two units share a sample exactly when
+        their positions agree mod $k$, so $\pi_{ij}$ is $1/k$ or 0.
+
+        **Non-estimability.** The variance involves $\Delta_{ij}\check y_i\check y_j$
+        for pairs in different samples, where $\pi_{ij} = 0$. No function of
+        one sample has expectation involving $y_iy_j$ for such a pair,
+        because the two values are never seen together. So no unbiased
+        variance estimator exists for all $y$.
+
+        **Practice.** Treat the list as randomly ordered and use the SRS
+        formula, which overstates the variance under a monotone trend.
+        Alternatively, pair successive units as if each pair were a
+        stratum with two draws, and use the successive-differences
+        estimator. Both rest on an assumption about the list, not on the
+        design.
+    - title: "A regression estimate of a total"
+      type: nat
+      difficulty: 2
+      style: jam
+      topics: [regression-estimator, greg]
+      problem: |
+        An SRSWOR of $n = 5$ plots is drawn from $N = 200$. The known mean
+        of the auxiliary $x$ is $\mu_x = 32$. The sample gives
+        $x = (20, 25, 30, 35, 40)$ and $y = (52, 60, 71, 77, 90)$. Compute
+        the regression estimate of the total,
+        $\hat T = N[\bar y + b(\mu_x - \bar x)]$, where $b$ is the
+        least-squares slope. Enter it to the nearest whole number.
+      numeric:
+        value: 14744
+        tolerance: 0.5
+      hint: "Here $\\bar x = 30$, so you need $b$ and $\\bar y$."
+      answer: "$b = 1.86$ and $\\bar y = 70$, so $\\hat T = 200(70 + 1.86 \\times 2) = 14{,}744$."
+      solution: |
+        $\bar x = 30$ and $\bar y = 350/5 = 70$. The deviations of $x$ are
+        $-10, -5, 0, 5, 10$, with $\sum (x_i - \bar x)^2 = 250$, and
+        $\sum (x_i - \bar x)(y_i - \bar y) = 180 + 50 + 0 + 35 + 200 = 465$. So
+        $b = 465/250 = 1.86$, and
+
+        $$\hat T = 200\,[70 + 1.86(32 - 30)] = 200 \times 73.72 = 14{,}744$$
+
+        This is the GREG estimator with $\mathbf{x}_i = (1, x_i)$ and
+        $c_i = 1$ under SRS. Its weights reproduce both $N$ and $T_x$.
+    - title: "Calibration with the chi-square distance gives GREG"
+      type: proof
+      difficulty: 3
+      style: qual
+      topics: [calibration, greg, lagrange-multiplier]
+      problem: |
+        Minimise $\sum_{i \in s} c_i(w_i - d_i)^2/d_i$ over $w$ subject to
+        $\sum_{i \in s} w_i\mathbf{x}_i = \mathbf{T}_x$, where $d_i = 1/\pi_i$
+        and $c_i > 0$. Show the solution is
+        $w_i = d_i\bigl(1 + \mathbf{x}_i^\top\boldsymbol\lambda/c_i\bigr)$ for a
+        vector $\boldsymbol\lambda$ you should find, and that
+        $\sum_s w_iy_i = \hat T_{GREG}$.
+      hint: "Set up the Lagrangian with multiplier $2\\boldsymbol\\lambda$."
+      answer: |
+        Stationarity gives $w_i = d_i(1 + \mathbf{x}_i^\top\boldsymbol\lambda/c_i)$, the constraint gives $\boldsymbol\lambda = \mathbf{M}^{-1}(\mathbf{T}_x - \hat{\mathbf{T}}_{x,HT})$ with $\mathbf{M} = \sum_s d_i\mathbf{x}_i\mathbf{x}_i^\top/c_i$, and then $\sum_s w_iy_i = \hat T_{HT} + (\mathbf{T}_x - \hat{\mathbf{T}}_{x,HT})^\top\hat{\mathbf{B}}$.
+      solution: |
+        **Stationarity.** The Lagrangian is
+        $\sum_s c_i(w_i - d_i)^2/d_i - 2\boldsymbol\lambda^\top(\sum_s w_i\mathbf{x}_i - \mathbf{T}_x)$.
+        Differentiating in $w_i$ gives $2c_i(w_i - d_i)/d_i = 2\mathbf{x}_i^\top\boldsymbol\lambda$,
+        so $w_i = d_i(1 + \mathbf{x}_i^\top\boldsymbol\lambda/c_i)$. The
+        objective is strictly convex, so this is the minimum.
+
+        **Multiplier.** Substituting in the constraint,
+        $\hat{\mathbf{T}}_{x,HT} + \mathbf{M}\boldsymbol\lambda = \mathbf{T}_x$
+        with $\mathbf{M} = \sum_s d_i\mathbf{x}_i\mathbf{x}_i^\top/c_i$, so
+        $\boldsymbol\lambda = \mathbf{M}^{-1}(\mathbf{T}_x - \hat{\mathbf{T}}_{x,HT})$.
+
+        **Estimator.**
+
+        $$\sum_s w_iy_i = \hat T_{HT} + (\mathbf{T}_x - \hat{\mathbf{T}}_{x,HT})^\top\mathbf{M}^{-1}\sum_s \frac{d_i\mathbf{x}_iy_i}{c_i}$$
+
+        The last two factors are exactly $\hat{\mathbf{B}}$, the
+        design-weighted least-squares coefficient with weights
+        $1/(c_i\pi_i)$. So the calibrated estimator is $\hat T_{GREG}$. The
+        weights can be negative when $\mathbf{T}_x$ is far from
+        $\hat{\mathbf{T}}_{x,HT}$, which other distance functions, such as
+        raking, avoid.
+    - title: "Design effect for clustering with mean cluster size eleven"
+      type: mcq
+      difficulty: 1
+      style: textbook
+      topics: [design-effect, cluster-sampling]
+      problem: |
+        A survey has clusters of average size $\bar M = 11$ and intraclass
+        correlation $\rho = 0.3$. Using Kish's approximation, what is the
+        design effect due to clustering?
+      choices:
+        - "1.3"
+        - "2.2"
+        - "3.3"
+        - "4.0"
+      correct: [D]
+      hint: "Use $1 + (\\bar M - 1)\\rho$."
+      answer: "D. $1 + 10 \\times 0.3 = 4.0$."
+      solution: |
+        $1 + (11 - 1) \times 0.3 = 4.0$. The variance is four times that of
+        an SRS of the same size, and the standard error twice.
+
+        Choice C multiplies $\bar M$ by $\rho$ without subtracting 1 and
+        forgets the leading 1. Choice A is $1 + \rho$.
+    - title: "Effective sample size with two weight classes"
+      type: nat
+      difficulty: 1
+      style: applied
+      topics: [design-effect, weighting]
+      problem: |
+        A survey of 1,000 respondents oversampled one region: 600 respondents
+        have weight 1 and 400 have weight 3. Assuming the weights are
+        unrelated to $y$, find the effective sample size to one decimal
+        place.
+      numeric:
+        value: 771.429
+        tolerance: 0.05
+      hint: "Kish's factor is $n\\sum w_i^2/(\\sum w_i)^2$."
+      answer: "The design effect is $1{,}000 \\times 4{,}200/1{,}800^2 = 1.296$, so the effective size is 771.4."
+      solution: |
+        $\sum w_i = 600 + 1{,}200 = 1{,}800$ and
+        $\sum w_i^2 = 600 + 3{,}600 = 4{,}200$. The design effect is
+        $4{,}200{,}000/3{,}240{,}000 = 1.296$, and
+        $1{,}000/1.296 = 771.4$.
+
+        Oversampling buys precision for the oversampled region at the cost
+        of about 23% of the national sample's information.
+    - title: "Weighting-class adjustment for nonresponse"
+      type: short
+      difficulty: 2
+      style: applied
+      topics: [nonresponse, weighting-class]
+      problem: |
+        An SRS gives every sampled unit design weight 50. In class A, 200
+        units are sampled and 160 respond, with respondent mean 30. In class
+        B, 100 are sampled and 50 respond, with respondent mean 50.
+
+        1. Compute the unadjusted respondent mean.
+        2. Compute the weighting-class adjusted estimate of the population
+           mean.
+        3. State the assumption the adjustment needs.
+      hint: "Within each class, divide the design weight by the class response rate."
+      answer: |
+        The unadjusted mean is 34.76. The adjusted estimate is 36.67. It is
+        unbiased if, within each class, response is unrelated to $y$.
+      solution: |
+        **Unadjusted.** $(160 \times 30 + 50 \times 50)/210 = 7{,}300/210 = 34.76$.
+
+        **Adjusted.** Response rates are 0.8 and 0.5, so respondent weights
+        are $50/0.8 = 62.5$ and $50/0.5 = 100$. The weight totals are
+        $160 \times 62.5 = 10{,}000$ and $50 \times 100 = 5{,}000$, which
+        reproduce the class sizes estimated from the full sample. The
+        estimate is
+
+        $$\frac{10{,}000 \times 30 + 5{,}000 \times 50}{15{,}000} = \frac{550{,}000}{15{,}000} = 36.67$$
+
+        **Assumption.** Within a class, respondents and nonrespondents have
+        the same distribution of $y$, so response is missing at random given
+        class. The adjustment fixes the mix of classes, which the unadjusted
+        mean gets wrong because class B responds less and has higher values.
+    - title: "Which statements about GREG estimation hold"
+      type: msq
+      difficulty: 2
+      style: qual
+      topics: [greg, calibration]
+      problem: |
+        Which of the following statements about the generalised regression
+        estimator are true?
+      choices:
+        - "Its design consistency requires the working regression model to be correctly specified."
+        - "Its weights reproduce the known auxiliary totals exactly."
+        - "The post-stratified estimator is a GREG estimator with stratum indicators as auxiliaries."
+        - "Its approximate variance is the HT variance of the $y_i$ themselves."
+      correct: [B, C]
+      hint: "Model-assisted means the model chooses the weights but does not carry the validity."
+      answer: "B and C."
+      solution: |
+        **A is false.** GREG is design-consistent under any population. A
+        wrong model only enlarges the residuals and the variance.
+
+        **B is true.** This is the calibration property,
+        $\sum_s w_i\mathbf{x}_i = \mathbf{T}_x$.
+
+        **C is true.** With $\mathbf{x}_i$ the vector of post-stratum
+        indicators, the weights scale each post-stratum to its known size.
+
+        **D is false.** The approximate variance uses the residuals
+        $E_i = y_i - \mathbf{x}_i^\top\mathbf{B}$, which is where the gain
+        comes from.
+    - title: "Bias of a respondent mean from unequal response propensities"
+      type: short
+      difficulty: 3
+      style: qual
+      topics: [nonresponse, bias, response-propensity]
+      problem: |
+        A large population has two equal halves. In the first, everyone
+        responds with probability 0.8 and $y$ has mean 10. In the second,
+        everyone responds with probability 0.4 and $y$ has mean 20. A census
+        is attempted, and the respondent mean is reported.
+
+        1. Find the expected respondent mean and its bias.
+        2. Compute $\operatorname{Cov}_U(\phi_i, y_i)/\bar\phi$ and compare.
+        3. Explain why weighting by the half each unit belongs to removes
+           the bias.
+      hint: "The expected respondent mean is $\\sum_i\\phi_iy_i/\\sum_i\\phi_i$."
+      answer: |
+        The expected respondent mean is 13.33 against a true mean of 15, a
+        bias of $-1.67$. The covariance formula gives $-1/0.6 = -1.67$, the
+        same value. Within each half $\phi$ is constant, so weighting by
+        $1/\phi$ removes the bias.
+      solution: |
+        **Respondent mean.** For large $N$, the respondent mean is close to
+        $\sum_i\phi_iy_i/\sum_i\phi_i = (0.8 \times 10 + 0.4 \times 20)/(0.8 + 0.4) = 16/1.2 = 13.33$.
+        The true mean is 15, so the bias is $-1.67$.
+
+        **Covariance.** $\bar\phi = 0.6$. The population mean of $\phi_iy_i$
+        is $(8 + 8)/2 = 8$, so
+        $\operatorname{Cov}_U(\phi_i, y_i) = 8 - 0.6 \times 15 = -1$, and
+        $-1/0.6 = -1.67$. In general,
+        $\sum_i\phi_iy_i/\sum_i\phi_i - \mu = \operatorname{Cov}_U(\phi_i, y_i)/\bar\phi$
+        exactly, and the approximation comes only from replacing realised
+        response by its expectation.
+
+        **Weighting.** Weight respondents in the first half by $1/0.8$ and
+        in the second by $1/0.4$. Each half's weighted total then estimates
+        its population total, and the bias vanishes. It works because
+        $\phi_i$ is constant within the halves, so $y$ and response are
+        independent inside each. If response also depended on $y$ inside a
+        half, a residual covariance would remain.
+    - title: "Post-stratification as calibration"
+      type: proof
+      difficulty: 2
+      style: textbook
+      topics: [post-stratification, calibration, greg]
+      problem: |
+        The population is divided into $G$ groups of known sizes $N_g$. A
+        sample is drawn with design weights $d_i$, and group membership is
+        observed only after sampling. Let $\mathbf{x}_i$ be the vector of
+        group indicators and $c_i = 1$. Show that the GREG weights are
+        $w_i = d_iN_g/\hat N_g$ for $i$ in group $g$, where
+        $\hat N_g = \sum_{s_g} d_i$, and write the resulting estimator.
+      hint: "With indicator auxiliaries the matrix $\\sum_s d_i\\mathbf{x}_i\\mathbf{x}_i^\\top$ is diagonal."
+      answer: "$\\sum_s d_i\\mathbf{x}_i\\mathbf{x}_i^\\top = \\operatorname{diag}(\\hat N_g)$, so the g-weight for group $g$ is $1 + (N_g - \\hat N_g)/\\hat N_g = N_g/\\hat N_g$. The estimator is $\\sum_g N_g\\tilde y_g$, with $\\tilde y_g$ the Hájek mean in group $g$."
+      solution: |
+        **Matrix.** Each $\mathbf{x}_i$ has a single 1, in position $g(i)$.
+        So $\sum_s d_i\mathbf{x}_i\mathbf{x}_i^\top = \operatorname{diag}(\hat N_1, \dots, \hat N_G)$
+        and $\hat{\mathbf{T}}_{x,HT} = (\hat N_1, \dots, \hat N_G)$.
+
+        **Weights.** The g-weight is
+        $1 + (\mathbf{T}_x - \hat{\mathbf{T}}_{x,HT})^\top\operatorname{diag}(\hat N_g)^{-1}\mathbf{x}_i = 1 + (N_g - \hat N_g)/\hat N_g = N_g/\hat N_g$.
+        So $w_i = d_iN_g/\hat N_g$, and
+        $\sum_{s_g} w_i = N_g$ for each group.
+
+        **Estimator.**
+        $\hat T_{PS} = \sum_g N_g\sum_{s_g} d_iy_i/\hat N_g = \sum_g N_g\tilde y_g$.
+        Post-stratification is a Hájek estimator in each group, scaled to
+        the known group size. It needs every group to have at least one
+        sampled unit, and with sparse groups it is safer to collapse them.
+    - title: "Choosing between HT and Hájek under random sample size"
+      type: mcq
+      difficulty: 1
+      style: qual
+      topics: [hajek-estimator, poisson-sampling]
+      problem: |
+        Under Poisson sampling, with $\pi_i$ unrelated to $y_i$ and $N$ known,
+        why is the Hájek mean $\sum_s(y_i/\pi_i)/\sum_s(1/\pi_i)$ usually
+        preferred to $\hat T_{HT}/N$?
+      choices:
+        - "The Hájek mean is exactly unbiased, and $\\hat T_{HT}/N$ is not."
+        - "The Hájek mean needs no inclusion probabilities."
+        - "The Hájek mean removes the variance caused by the random sample size, at the cost of an $O(1/n)$ bias."
+        - "The Hájek mean has a smaller variance for every population."
+      correct: [C]
+      hint: "Ask what happens to $\\hat T_{HT}$ when the sample comes out larger than expected."
+      answer: "C. Dividing by $\\hat N$ cancels the random size, and the bias is negligible against the standard error."
+      solution: |
+        When the realised sample is larger than expected, $\hat T_{HT}$ rises
+        with it, whatever the $y_i$. Dividing by $\hat N = \sum_s 1/\pi_i$,
+        which rises with it too, cancels that source of variation. The ratio
+        is only approximately unbiased, with bias of order $1/n$.
+
+        Choice A reverses the truth: HT is exactly unbiased. Choice B is
+        false because $\pi_i$ appears in both sums. Choice D overclaims: if
+        $y_i \propto \pi_i$, HT has smaller variance.

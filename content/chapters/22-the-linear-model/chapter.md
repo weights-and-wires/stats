@@ -4,8 +4,8 @@ slug: 22-the-linear-model
 part: "Part 6 — Models"
 question: "How do you fit and test a relationship with many inputs at once?"
 summary: Least squares as a projection, Gauss-Markov, the distribution of the estimates, and analysis of variance as the same F test in disguise.
-builds_on: "Comparing groups two at a time throws away structure that one model could use all at once."
-leads_to: "The linear model wants a response that is continuous and roughly normal, and plenty of responses are neither."
+builds_on: "Testing one comparison at a time, whether in a batch or as the data arrive, throws away structure that one model could use all at once."
+leads_to: "One F test says that groups differ but not which ones or how the data should have been collected, and the model wants a continuous, roughly normal response, which plenty of responses are not."
 minutes:
   school: 15
   undergrad: 21
