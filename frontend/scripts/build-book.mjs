@@ -235,6 +235,9 @@ async function main() {
   const browser = await puppeteer.launch({
     executablePath: findChrome(),
     headless: true,
+    // The complete edition runs to over a thousand pages, and printing it takes
+    // longer than the default three minutes.
+    protocolTimeout: 1_200_000,
     args: ["--no-sandbox", "--font-render-hinting=none"],
   });
 
