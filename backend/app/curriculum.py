@@ -1,8 +1,10 @@
 """Loads chapters from `content/chapters/`.
 
 A chapter is one directory holding `chapter.md`, which carries the front matter
-for the whole chapter and the shared opening, and four tier files named after
-the tiers. It may also hold `problems.yaml`, the classwork, homework, and
+for the whole chapter and the shared opening, and one file per tier, named
+after the tier. Most chapters are written at all four tiers. A chapter whose
+front matter has a `levels` list is written only at those tiers, and the
+loader reads no other tier file for it. It may also hold `problems.yaml`, the classwork, homework, and
 practice pool for the school, undergraduate, and postgraduate tiers, and a
 `deep/` directory with one "Going deeper" file per tier. The format is
 specified in `docs/CONTENT_CONTRACT.md`.
@@ -30,6 +32,45 @@ import yaml
 from .config import get_settings
 
 TIERS = ("school", "undergrad", "postgrad", "research")
+
+# A chapter directory's name: a two-digit order prefix, an optional letter
+# that slots a chapter between two others without renumbering them, and the
+# rest of the slug. `22a-analysis-of-variance` sorts after `22-the-linear-model`
+# and before `23-generalised-linear-models`.
+CHAPTER_DIR = re.compile(r"(\d{2})([a-z]?)-[a-z0-9-]+")
+
+
+def chapter_sort_key(name: str) -> tuple[int, str, str]:
+    """Book order for a chapter directory or slug: the number, then the letter."""
+    match = CHAPTER_DIR.fullmatch(name)
+    if match is None:
+        return (10**6, "", name)
+    return (int(match.group(1)), match.group(2), name)
+
+
+def chapter_number(slug: str) -> str:
+    """A slug's printed number: `22` for `22-...`, `22a` for `22a-...`."""
+    match = CHAPTER_DIR.fullmatch(slug)
+    return f"{int(match.group(1))}{match.group(2)}" if match else ""
+
+
+def parse_levels(value: Any) -> list[str] | None:
+    """The tiers a chapter's `levels` names, in tier order, or None when it is invalid.
+
+    A missing `levels` means all four tiers. `scripts/check_content.py`
+    rejects an invalid one at authoring time, and the loader then falls
+    back to all four, so a slip can't hide a chapter.
+    """
+    if value is None:
+        return list(TIERS)
+    if not isinstance(value, list) or not value:
+        return None
+    if any(not isinstance(item, str) or item not in TIERS for item in value):
+        return None
+    if len(set(value)) != len(value):
+        return None
+    return [tier for tier in TIERS if tier in value]
+
 
 TIER_LABELS = {
     "school": "School",
@@ -376,13 +417,18 @@ def _load_tier(
 
 @lru_cache
 def load_chapters() -> list[dict[str, Any]]:
-    """Every chapter, ordered by the numeric prefix of its directory."""
+    """Every chapter, in book order: by the number of its directory, then the letter.
+
+    `levels` and `available` both list the tiers the chapter is written at
+    and has a file for. `dedicated` is true for a chapter written at fewer
+    than all four.
+    """
     chapters: list[dict[str, Any]] = []
     root = _chapters_dir()
     if not root.is_dir():
         return chapters
 
-    for directory in sorted(p for p in root.iterdir() if p.is_dir()):
+    for directory in sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: chapter_sort_key(p.name)):
         head = directory / "chapter.md"
         if not head.is_file():
             continue
@@ -391,12 +437,14 @@ def load_chapters() -> list[dict[str, Any]]:
         slug = str(meta.get("slug") or directory.name)
 
         problems = _load_problems(directory)
+        declared = parse_levels(meta.get("levels")) or list(TIERS)
         tiers = {}
-        for tier in TIERS:
+        for tier in declared:
             loaded = _load_tier(directory, tier, problems)
             if loaded is not None:
                 tiers[tier] = loaded
 
+        available = [t for t in TIERS if t in tiers]
         chapters.append(
             {
                 "slug": slug,
@@ -409,7 +457,9 @@ def load_chapters() -> list[dict[str, Any]]:
                 "minutes": _minutes(meta.get("minutes")),
                 "opening": post.content,
                 "tiers": tiers,
-                "available": [t for t in TIERS if t in tiers],
+                "available": available,
+                "levels": available,
+                "dedicated": len(available) < len(TIERS),
             }
         )
     return chapters
@@ -436,8 +486,55 @@ def parts() -> list[dict[str, Any]]:
     return grouped
 
 
+def nearest_tier(chapter: dict[str, Any], tier: str | None) -> str:
+    """The tier to open a chapter at for a reader who prefers `tier`.
+
+    The preferred tier when the chapter has it, otherwise the nearest tier
+    above it, otherwise the nearest below. The reader's frontend makes the
+    same choice, in `nearestTier` in `frontend/src/lib/api.ts`.
+    """
+    available = chapter["available"]
+    if tier in available or not available:
+        return tier or (available[0] if available else "undergrad")
+    if tier not in TIERS:
+        return available[0]
+    at = TIERS.index(tier)
+    above = [t for t in TIERS[at + 1 :] if t in available]
+    below = [t for t in reversed(TIERS[:at]) if t in available]
+    return (above or below)[0]
+
+
+def _neighbour(chapter: dict[str, Any] | None) -> dict[str, str] | None:
+    return {"slug": chapter["slug"], "title": chapter["title"]} if chapter else None
+
+
+def tier_nav(slug: str, tier: str) -> dict[str, Any] | None:
+    """Where a chapter sits among the chapters written at one tier.
+
+    `prev` and `next` are the neighbours a reader who stays on that tier
+    meets, `index` counts from 1, and `count` is how many chapters the tier
+    has. It is None when the chapter isn't written at that tier.
+    """
+    shelf = [chapter for chapter in load_chapters() if tier in chapter["tiers"]]
+    slugs = [chapter["slug"] for chapter in shelf]
+    if slug not in slugs:
+        return None
+    i = slugs.index(slug)
+    return {
+        "prev": _neighbour(shelf[i - 1] if i > 0 else None),
+        "next": _neighbour(shelf[i + 1] if i + 1 < len(shelf) else None),
+        "index": i + 1,
+        "count": len(shelf),
+    }
+
+
 def get_chapter(slug: str) -> dict[str, Any] | None:
-    """One chapter with every tier, and the slugs on either side of it."""
+    """One chapter with every tier, and the slugs on either side of it.
+
+    `prev`, `next`, `index`, and `count` place the chapter in the whole
+    book. `nav` places it per tier, among the chapters written at that tier,
+    for each tier the chapter has.
+    """
     chapters = load_chapters()
     order = {chapter["slug"]: i for i, chapter in enumerate(chapters)}
     if slug not in order:
@@ -456,6 +553,7 @@ def get_chapter(slug: str) -> dict[str, Any] | None:
     )
     chapter["index"] = i + 1
     chapter["count"] = len(chapters)
+    chapter["nav"] = {tier: tier_nav(slug, tier) for tier in chapter["available"]}
     return chapter
 
 

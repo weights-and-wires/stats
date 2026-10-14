@@ -1,15 +1,18 @@
 # Statistics
 
-Statistics from a table of numbers to the research frontier, in twenty-eight
-chapters. Each chapter is written four times: once for a class 12 student, once
-for an undergraduate, once for a postgraduate, and once for someone choosing a
-research problem.
+Statistics from a table of numbers to the research frontier. Most chapters are
+written at four levels: once for a class 12 student, once for an
+undergraduate, once for a postgraduate, and once for someone choosing a
+research problem. Some topics are dedicated to particular levels, such as
+index numbers at school or conformal prediction at research, and are written
+only for those.
 
-Read one level straight through and you have read a whole book at that level.
-Stay on one chapter and climb, and you meet the same idea four times, each time
-with the scaffolding the level below had to leave out. Nothing on the way up
-tells you the level below was wrong: a lower tier omits conditions, it never
-states a different result.
+Read one level straight through and you have read a whole book at that level,
+with the dedicated topics that belong to it. Stay on one chapter and climb,
+and you meet the same idea up to four times, each time with the scaffolding
+the level below had to leave out. Nothing on the way up tells you the level
+below was wrong: a lower tier omits conditions, it never states a different
+result.
 
 ## The four tiers
 
@@ -44,7 +47,7 @@ slides, an authored deck with speaker notes, which only teachers see.
 
 | Path | Contents |
 |---|---|
-| `content/chapters/` | Twenty-eight directories, each holding a shared opening and four tier files, and most holding a `problems.yaml` of classwork, homework, and practice problems and a `deep/` directory of "Going deeper" files. |
+| `content/chapters/` | One directory per chapter, each holding a shared opening and a tier file for each level it is written at, and most holding a `problems.yaml` of classwork, homework, and practice problems and a `deep/` directory of "Going deeper" files. |
 | `content/lectures/` | One manifest per lecture, `SLUG/TIER.json`, naming the video, captions, and slides in the media bucket. |
 | `content/slides/` | One authored slide deck per chapter and level, `SLUG/TIER.md`, in the format `docs/SLIDES.md` describes. These are the teacher slides. |
 | `lectures/` | The manim pipeline that renders, captions, and uploads the lectures. |
@@ -83,8 +86,8 @@ questions, data in time, statistics inside language models.
 
 ## The thread
 
-Twenty-eight chapters only read as one book if each one inherits the question
-the chapter before it left open. Every chapter carries a `builds_on` line and a
+The chapters only read as one book if each one inherits the question the
+chapter before it left open. Every chapter carries a `builds_on` line and a
 `leads_to` line, which render above and below the body on every tier, and the
 two sides of each handover are written together in
 [docs/THREAD.md](docs/THREAD.md). `scripts/check_content.py` refuses a chapter
@@ -149,7 +152,14 @@ The lectures have the following read-only routes:
 
 `GET /api/chapters/SLUG` also carries the chapter's lectures and student
 slides by tier, and each tier's `deep` part and practice pool. It never
-carries the teacher slides.
+carries the teacher slides. A tier without a lecture is absent from both.
+
+Every chapter in `GET /api/chapters` and `GET /api/chapters/SLUG` carries
+`levels`, the tiers it is written at, and `dedicated`, which is true when that
+is fewer than four. `GET /api/chapters/SLUG` adds `nav`, which places the
+chapter among the chapters at each of its levels with `prev`, `next`, `index`,
+and `count`. The top-level `prev`, `next`, `index`, and `count` count the whole
+book.
 
 The lecture videos, captions, posters, and slide images are served from an R2
 bucket whose CORS rule allows only `http://localhost:5173`,
@@ -163,9 +173,12 @@ didn't load.
 [docs/CONTENT_CONTRACT.md](docs/CONTENT_CONTRACT.md) is the binding
 specification: the directory layout, the front matter, the required sections
 per tier, the notation every chapter shares, the prose style, and the demo ids.
-[docs/BRIEFS.md](docs/BRIEFS.md) says what each chapter's four tiers owe the
-reader, so twenty-eight authors do not overlap or leave a hole between two
-chapters.
+[docs/BRIEFS.md](docs/BRIEFS.md) says what each chapter's tiers owe the
+reader, so the chapters' authors do not overlap or leave a hole between two
+chapters. A topic for some levels only lists them in its front matter's
+`levels`, and its directory can take a letter after the number, such as
+`22a-analysis-of-variance`, to sit between two chapters without renaming
+them.
 
 Validate what you write:
 
@@ -212,8 +225,9 @@ scripts loses a figure, not an explanation.
 ## The PDF book
 
 The **PDF** button in the header downloads the book in one of five editions:
-the complete edition, which gives every chapter at all four levels, or one
-level read straight through. Each edition has a cover, a contents page with
+the complete edition, which gives every chapter at every level it is written
+at, or one level read straight through, which holds only the chapters written
+at that level. Each edition has a cover, a contents page with
 page numbers, a bookmark outline, and running heads. Each level ends with its
 self-check questions and their answers, and each demo prints as a numbered
 still figure that names the page where you can use it.

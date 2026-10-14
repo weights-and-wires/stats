@@ -4,9 +4,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { minutes } from "../components/LecturePlayer";
 import { SlidesIcon, slidesUrl } from "../components/learn/kit";
 import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
-import { TIER_LABEL, TierDot } from "../components/TierSwitch";
+import { LevelTag, TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
-import { api, type ChapterMeta, type LectureListing, type Part, type SlidesListing, type Tier } from "../lib/api";
+import { api, atLevel, type ChapterMeta, type LectureListing, type Part, type SlidesListing, type Tier } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
 
@@ -23,6 +23,9 @@ const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
  * so a shared link opens the same view. A signed-in student also sees the
  * slides of their own lessons first, which are the ones their teacher
  * changed for them.
+ *
+ * A topic written for some levels only lists the lecture levels it has, and
+ * one written for the research level alone, which has no lecture, is left out.
  */
 export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const { user } = useAuth();
@@ -48,20 +51,28 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
 
   const chapters = parts.flatMap((part) => part.chapters);
   const words = query.trim().toLowerCase();
+  const tiers = only ? [only] : LECTURE_TIERS;
+  // The lecture levels each chapter is written at, among the ones on show.
+  const levelsOf = (chapter: ChapterMeta) => tiers.filter((tier) => atLevel(chapter, tier));
   const shown = useMemo(
     () =>
       parts
         .map((part) => ({
           part,
           chapters: part.chapters.filter(
-            (chapter) => !words || `${chapter.title} ${chapter.question}`.toLowerCase().includes(words),
+            (chapter) =>
+              tiers.some((tier) => atLevel(chapter, tier)) &&
+              (!words || `${chapter.title} ${chapter.question}`.toLowerCase().includes(words)),
           ),
         }))
         .filter((entry) => entry.chapters.length > 0),
-    [parts, words],
+    // `tiers` follows `only`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [parts, words, only],
   );
-  const tiers = only ? [only] : LECTURE_TIERS;
   const ready = (listing.data?.lectures ?? []).filter((lecture) => tiers.includes(lecture.tier)).length;
+  // One lecture for each lecture level each chapter is written at.
+  const slots = (levels: Tier[]) => chapters.reduce((sum, chapter) => sum + levels.filter((tier) => atLevel(chapter, tier)).length, 0);
 
   function pickTier(next: Tier | null) {
     const copy = new URLSearchParams(params);
@@ -76,7 +87,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
         <header>
           <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-[-0.015em] text-ink">Lectures</h1>
           <p className="mt-1.5 max-w-2xl text-[14.5px] leading-snug text-ink-3">
-            {listing.data && listing.data.lectures.length >= chapters.length * LECTURE_TIERS.length
+            {listing.data && chapters.length > 0 && listing.data.lectures.length >= slots(LECTURE_TIERS)
               ? "Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels."
               : "Lectures are narrated, with captions, at the school, undergraduate, and postgraduate levels. Not every chapter has one yet."}{" "}
             Watch one beside the text, or present a level's slides to a class.
@@ -133,7 +144,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
           </div>
           {listing.data && (
             <p className="mt-3 text-[12.5px] text-ink-4">
-              {ready} of {chapters.length * tiers.length} lectures ready.
+              {ready} of {slots(tiers)} lectures ready.
             </p>
           )}
 
@@ -159,7 +170,7 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                           key={chapter.slug}
                           chapter={chapter}
                           n={chapters.indexOf(chapter) + 1}
-                          tiers={tiers}
+                          tiers={levelsOf(chapter)}
                           find={(tier) => byKey.get(`${chapter.slug}|${tier}`) ?? null}
                           slides={(tier) => slidesByKey.get(`${chapter.slug}|${tier}`)?.count ?? 0}
                           teacherSlides={(tier) => teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0}
@@ -200,6 +211,7 @@ function ChapterLectures({
         <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
         <Link to={`/book/${chapter.slug}`} className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-ink hover:text-accent">
           {chapter.title}
+          {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-2 align-[2px]" />}
         </Link>
       </p>
       <div className={`mt-3 grid items-start gap-3 sm:pl-9 ${tiers.length > 1 ? "sm:grid-cols-3" : "sm:max-w-sm"}`}>

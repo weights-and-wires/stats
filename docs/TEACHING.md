@@ -54,7 +54,7 @@ A teacher who signs in gets their dashboard at `/`, which shows the following:
   copies a class's invite link.
 - Totals: students, live lessons, requests for help, and average progress.
 - **Your classes in the book**: for each class, and for standalone lessons,
-  a strip of all 28 chapters grouped by part. A chapter with a live lesson is
+  a strip of every chapter grouped by part. A chapter with a live lesson is
   filled, and a chapter with only drafts is outlined. Each class links to the
   teaching book at `/teach/book?class=ID` and to its planner.
 - **Needs attention**: students who asked for help come first, then students

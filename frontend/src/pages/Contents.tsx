@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import ReadMark from "../components/ReadMark";
-import { TierDot } from "../components/TierSwitch";
-import { TIERS, type Part, type Tier, type TierInfo } from "../lib/api";
+import { LEVEL_NAME, LevelTag, TierDot } from "../components/TierSwitch";
+import { atLevel, TIERS, type Part, type Tier, type TierInfo } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { splitPart } from "../lib/parts";
+import { levelNumbers, partsAtLevel, splitPart } from "../lib/parts";
 import { SharedDot } from "../components/Sidebar";
 import { useCourse } from "./course/useCourse";
 import type { ReadMap } from "../lib/progress";
@@ -22,10 +22,24 @@ export default function Contents({
   tierInfo: TierInfo[];
   read: ReadMap;
 }) {
-  const chapters = parts.flatMap((part) => part.chapters);
+  // The contents list the chapters at the reader's level. `?levels=all` lists
+  // every chapter, with the topics written for other levels marked.
+  const [params, setParams] = useSearchParams();
+  const everyLevel = params.get("levels") === "all";
+  const every = parts.flatMap((part) => part.chapters);
+  const chapters = every.filter((chapter) => atLevel(chapter, tier));
+  const elsewhere = every.length - chapters.length;
+  const listed = everyLevel ? parts : partsAtLevel(parts, tier);
+  const numbers = levelNumbers(parts, tier);
   const next = chapters.find((chapter) => !read[chapter.slug]) ?? chapters[0];
   const done = chapters.filter((chapter) => read[chapter.slug]).length;
-  const nextNumber = next ? chapters.indexOf(next) + 1 : 0;
+  const nextNumber = next ? (numbers.get(next.slug) ?? 0) : 0;
+  function showEveryLevel(on: boolean) {
+    const copy = new URLSearchParams(params);
+    if (on) copy.set("levels", "all");
+    else copy.delete("levels");
+    setParams(copy, { replace: true });
+  }
   const tierLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? tier;
   const { user } = useAuth();
   const { course } = useCourse();
@@ -81,10 +95,11 @@ export default function Contents({
             Statistics, four times over
           </h1>
           <p className="mt-3 max-w-[38rem] font-serif text-[1.08rem] leading-relaxed text-ink-3">
-            Twenty-eight chapters that run from a table of numbers to the
-            research frontier. Every chapter is written four times: for a
-            school student, an undergraduate, a postgraduate, and someone
-            choosing a research problem.
+            Chapters that run from a table of numbers to the research
+            frontier. Most are written four times: for a school student, an
+            undergraduate, a postgraduate, and someone choosing a research
+            problem. Some topics are written only for the levels they belong
+            to.
           </p>
           <p className="mt-3 max-w-[38rem] font-serif text-[1.08rem] leading-relaxed text-ink-3">
             Read one level straight through and you have read a whole book at
@@ -97,7 +112,7 @@ export default function Contents({
               <div className="flex items-baseline justify-between gap-3 text-[13px]">
                 <span className="text-ink-2">
                   <span className="font-semibold tabular-nums text-ink">{done}</span> of{" "}
-                  {chapters.length} chapters read
+                  {chapters.length} chapters read at the {LEVEL_NAME[tier]} level
                 </span>
               </div>
               <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule">
@@ -170,10 +185,26 @@ export default function Contents({
           </Link>
         )}
 
-        <div className="mt-12 space-y-11">
-          {parts.map((part) => {
+        {elsewhere > 0 && (
+          <p className="mt-10 flex flex-wrap items-baseline gap-x-2 text-[13px] text-ink-3">
+            {everyLevel
+              ? `Every chapter, at every level. The ${elsewhere === 1 ? "topic" : `${elsewhere} topics`} not written at the ${LEVEL_NAME[tier]} level ${elsewhere === 1 ? "is" : "are"} dimmed.`
+              : `The ${chapters.length} chapters at the ${LEVEL_NAME[tier]} level. ${elsewhere === 1 ? "1 topic is" : `${elsewhere} topics are`} written for other levels.`}
+            <button
+              type="button"
+              onClick={() => showEveryLevel(!everyLevel)}
+              className="text-accent underline decoration-1 underline-offset-[3px]"
+            >
+              {everyLevel ? `Show the ${LEVEL_NAME[tier]} level only` : "Show every chapter"}
+            </button>
+          </p>
+        )}
+
+        <div className={`${elsewhere > 0 ? "mt-6" : "mt-12"} space-y-11`}>
+          {listed.map((part) => {
             const { number, name } = splitPart(part.part);
-            const partDone = part.chapters.filter((c) => read[c.slug]).length;
+            const counted = part.chapters.filter((c) => atLevel(c, tier));
+            const partDone = counted.filter((c) => read[c.slug]).length;
             return (
               <section key={part.part} aria-labelledby={`part-${number || name}`}>
                 <div className="flex items-baseline gap-3 border-b border-rule-strong pb-2">
@@ -185,24 +216,26 @@ export default function Contents({
                     {name}
                   </h2>
                   <span className="text-[12.5px] tabular-nums text-ink-4">
-                    {partDone} of {part.chapters.length}
+                    {partDone} of {counted.length}
                   </span>
                 </div>
                 <ol>
                   {part.chapters.map((chapter) => {
                     const minutes = chapter.minutes[tier];
+                    const here = atLevel(chapter, tier);
                     return (
                       <li key={chapter.slug} className="border-b border-rule">
                         <Link
                           to={`/book/${chapter.slug}`}
-                          className="group -mx-3 flex items-start gap-3 rounded-md px-3 py-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
+                          className={`group -mx-3 flex items-start gap-3 rounded-md px-3 py-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)] ${here ? "" : "opacity-60 hover:opacity-100"}`}
                         >
                           <span className="w-6 shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-4">
-                            {chapters.indexOf(chapter) + 1}
+                            {numbers.get(chapter.slug) ?? ""}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[15px] font-medium leading-snug text-ink group-hover:text-accent">
                               {chapter.title}
+                              {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-2 align-[2px]" />}
                             </span>
                             <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-3">
                               {chapter.question}

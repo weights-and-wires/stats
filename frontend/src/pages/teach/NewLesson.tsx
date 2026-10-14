@@ -20,7 +20,7 @@ import PaneTabs, { type Pane } from "../../components/teach/editor/PaneTabs";
 import SlidesPanel from "../../components/teach/editor/SlidesPanel";
 import StudentPreview from "../../components/teach/editor/StudentPreview";
 import { freshDraft, type Draft } from "../../components/teach/editor/draft";
-import { TIER_LABEL, TierDot } from "../../components/TierSwitch";
+import { LevelTag, TIER_LABEL, TierDot } from "../../components/TierSwitch";
 import { ErrorLine, Failure, Field, Loading, RequireRole, loadTeachChapter, plural, useLoad } from "../../components/teach/kit";
 import { audienceText } from "../../components/teach/share";
 import {
@@ -55,7 +55,7 @@ function defaultTier(chapter: ChapterOverview, ...wanted: (Tier | null | undefin
 
 function tierFacts(chapter: ChapterOverview, tier: Tier): string {
   const info = chapter.tiers[tier];
-  if (!info) return "Not written";
+  if (!info) return chapter.dedicated ? "Not at this level" : "Not written";
   return [
     info.minutes ? `${info.minutes} min` : null,
     plural(info.sections.length, "section"),
@@ -568,7 +568,10 @@ function ChapterPicker({
             >
               <span className="w-6 shrink-0 pt-0.5 text-[12.5px] tabular-nums text-ink-4">{chapter.index}</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-medium leading-snug text-ink">{chapter.title}</span>
+                <span className="block text-[14px] font-medium leading-snug text-ink">
+                  {chapter.title}
+                  {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-2 align-[1px]" />}
+                </span>
                 <span className="block truncate text-[12.5px] text-ink-3">{chapter.question || splitPart(chapter.part).name}</span>
               </span>
             </button>

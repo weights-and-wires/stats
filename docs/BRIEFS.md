@@ -1,6 +1,6 @@
 # Chapter briefs
 
-What each tier of each chapter covers, so twenty-eight authors do not overlap,
+What each tier of each chapter covers, so the authors of the original twenty-eight chapters do not overlap,
 contradict each other, or leave a hole between two chapters.
 
 A brief is a floor, not a ceiling. It names the material the tier owes the

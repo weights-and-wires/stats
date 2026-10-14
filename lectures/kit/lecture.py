@@ -330,7 +330,7 @@ class Lecture(Scene):
         The next chapter's title and hook come from the content directory.
         """
         self.slide(id, title, book_section=book_section)
-        nxt = next_chapter(self.slug)
+        nxt = next_chapter(self.slug, self.tier)
         card = blocks.where_next(
             self.tier,
             recap,
@@ -562,16 +562,31 @@ def read_chapter(slug: str) -> dict:
     if not path.exists():
         raise LectureError(f"No chapter at {path}; the scene directory must be named after a chapter slug.")
     fm = _front_matter(path)
-    fm["number"] = int(slug.split("-", 1)[0])
+    # `22` for `22-...`, and `22a` for a chapter slotted in after it.
+    prefix = re.match(r"(\d+)([a-z]?)-", slug)
+    fm["number"] = f"{int(prefix.group(1))}{prefix.group(2)}" if prefix else slug
     part = str(fm.get("part", ""))
     fm["part_short"] = part.split("—")[-1].strip() if "—" in part else part or None
     return fm
 
 
-def next_chapter(slug: str) -> dict | None:
-    """The chapter after `slug` in book order, or None for the last one."""
+def written_at(slug: str, tier: str) -> bool:
+    """Whether a chapter is written at `tier`. No `levels` means every tier."""
+    levels = _front_matter(CHAPTERS / slug / "chapter.md").get("levels")
+    return not isinstance(levels, list) or tier in levels
+
+
+def next_chapter(slug: str, tier: str | None = None) -> dict | None:
+    """The chapter after `slug` in book order, or None for the last one.
+
+    With `tier`, it skips chapters that aren't written at that tier, so the
+    closing card names the chapter a reader on that tier meets next. A
+    directory name sorts in book order as it is: `22-...` before `22a-...`
+    before `23-...`.
+    """
     slugs = sorted(p.name for p in CHAPTERS.iterdir() if (p / "chapter.md").exists())
     i = slugs.index(slug)
-    if i + 1 >= len(slugs):
-        return None
-    return read_chapter(slugs[i + 1])
+    for later in slugs[i + 1 :]:
+        if tier is None or written_at(later, tier):
+            return read_chapter(later)
+    return None

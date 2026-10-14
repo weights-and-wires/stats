@@ -12,6 +12,10 @@ structure (an Introduction first and a Summary last), the slide count, how
 much each slide holds, the speaker notes, the anticipated questions, the
 diagrams, the `book` and `video` links, the banned words, and the
 mathematics. It exits non-zero when anything fails.
+
+A chapter has a deck for each deck tier it is written at: the deck tiers that
+its `levels` names, or all of them when it has no `levels`. A deck for a tier
+the chapter isn't written at is an error, and a missing deck is a warning.
 """
 
 from __future__ import annotations
@@ -26,12 +30,15 @@ sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from app.decks import DECK_TIERS, parse  # noqa: E402
+import frontmatter  # noqa: E402
 from check_content import (  # noqa: E402
     DISPLAY_MATH,
     FENCE,
     Report,
+    chapter_order,
     check_banned,
     check_katex,
+    levels_of,
     prose_words,
     registry_ids,
     sections_of,
@@ -185,17 +192,29 @@ def check_deck(report: Report, slug: str, tier: str, path: Path, demo_ids: set[s
         report.error(where, "no slide names a book= section")
 
 
+def chapter_levels(chapter: Path) -> list[str]:
+    """The tiers a chapter is written at, from its `levels`."""
+    head = chapter / "chapter.md"
+    return levels_of(dict(frontmatter.load(head).metadata)) if head.is_file() else []
+
+
 def main() -> int:
     wanted = sys.argv[1:]
+    report = Report()
     targets: list[tuple[str, str, Path]] = []
-    for chapter in sorted(p for p in CHAPTERS.iterdir() if p.is_dir()):
+    for chapter in sorted((p for p in CHAPTERS.iterdir() if p.is_dir()), key=chapter_order):
+        levels = chapter_levels(chapter)
         for tier in DECK_TIERS:
             name = f"{chapter.name}/{tier}"
             if wanted and chapter.name not in wanted and name not in wanted:
                 continue
-            targets.append((chapter.name, tier, SLIDES / chapter.name / f"{tier}.md"))
+            path = SLIDES / chapter.name / f"{tier}.md"
+            if tier not in levels:
+                if path.exists():
+                    report.error(name, f"there is a deck for {tier}, but the chapter's levels leave {tier} out")
+                continue
+            targets.append((chapter.name, tier, path))
 
-    report = Report()
     demo_ids = registry_ids()
     checked = 0
     for slug, tier, path in targets:

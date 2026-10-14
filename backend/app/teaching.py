@@ -193,6 +193,8 @@ def overview(
                 "index": index,
                 "question": chapter["question"],
                 "summary": chapter["summary"],
+                "levels": chapter["levels"],
+                "dedicated": chapter["dedicated"],
                 "tiers": tiers,
                 "used_in": used.get(chapter["slug"], []),
             }
@@ -250,6 +252,8 @@ def teaching_book(
                 "title": chapter["title"],
                 "part": chapter["part"],
                 "index": index,
+                "levels": chapter["levels"],
+                "dedicated": chapter["dedicated"],
                 "lessons": mine,
                 "coverage": {"share": round(share, 4), "published": live},
             }

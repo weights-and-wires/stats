@@ -1,7 +1,10 @@
 # Content contract
 
-Every chapter on this site is one directory holding five Markdown files: a
-shared opening, and the same idea written four times for four readers. This
+Every chapter on this site is one directory holding a shared opening and one
+Markdown file per tier. Most chapters hold five files: the opening, and the
+same idea written four times for four readers. A topic that belongs to some
+levels only, such as design of experiments or index numbers, is a dedicated
+chapter: it names its levels in `levels` and holds one file for each. This
 document is the exact contract those files satisfy. The loader in
 `backend/app/curriculum.py` and the validator in `scripts/check_content.py`
 both depend on it.
@@ -12,7 +15,7 @@ it came from somewhere else, which is worse.
 
 ## What the site is
 
-One argument, told twenty-eight times, at four altitudes.
+One argument, told chapter by chapter, at four altitudes.
 
 A reader arrives knowing some statistics and wanting more. They pick a tier and
 read straight through, and what they get is a complete book at their level. Or
@@ -28,6 +31,8 @@ conditions. Write so that climbing a tier never feels like being told you were
 misled.
 
 ## Directory layout
+
+A chapter written at all four tiers has the following layout:
 
 ```
 content/chapters/NN-slug/
@@ -45,13 +50,46 @@ content/chapters/NN-slug/
 ```
 
 `NN` is the two-digit order prefix from `docs/CURRICULUM.md`, and `slug`
-matches the `slug` field in the front matter. The five Markdown files at the
-top are required. `problems.yaml` and `deep/` are optional, and the validator
-warns when they are missing so that a chapter still being written passes CI.
+matches the `slug` field in the front matter. The directory name, and so the
+slug, matches `NN-slug` or `NNa-slug`: two digits, an optional lowercase
+letter, a hyphen, and lowercase letters, digits, and hyphens. The letter slots
+a chapter between two numbered ones without renaming either, because lessons,
+reading progress, lecture manifests, and the media bucket all store slugs.
+`22a-analysis-of-variance` sorts after `22-the-linear-model` and before
+`23-generalised-linear-models`, and `22b-...` would follow `22a-...`. Never
+rename a slug once a chapter has shipped.
+
+`chapter.md` and a tier file for each of the chapter's levels are required.
+A chapter without `levels` is written at all four, so it needs all four tier
+files. A dedicated chapter has exactly the tier files its `levels` names, and
+no others. `problems.yaml` and `deep/` are optional, and the validator warns
+when they are missing so that a chapter still being written passes CI.
+
+The following table shows what each level of a chapter carries, whether the
+chapter is written at all four levels or dedicated to some of them:
+
+| Level | Tier file | Problems | Going deeper | Teacher deck | Lecture |
+|---|---|---|---|---|---|
+| School | Required | Optional | Optional | Optional | Optional |
+| Undergraduate | Required | Classwork and homework | Optional | Optional | Optional |
+| Postgraduate | Required | Classwork and homework | Optional | Optional | Optional |
+| Research | Required | None | Optional | None | None |
+
+A row applies only when the chapter is written at that level. "Required"
+fails the validator when it is missing, and "Optional" warns at most. Once a
+chapter has a `problems.yaml`, it must hold undergraduate and postgraduate
+classwork and homework for those of its levels; every practice pool is
+optional. "None" means the level has no such part: the validator refuses
+research problems, and research has no decks or lectures. A teacher
+deck lives at `content/slides/<slug>/<tier>.md`, and
+[SLIDES.md](SLIDES.md) gives its format. A chapter with no lecture shows no
+video and no student slides at that level, and the page says the lecture
+isn't ready.
 
 ## `chapter.md`
 
-The front matter describes the whole chapter. Every field is required.
+The front matter describes the whole chapter. Every field in the following
+example is required, and `levels` is optional.
 
 ```yaml
 ---
@@ -62,6 +100,7 @@ question: "If a statistic is computed from random data, what is the statistic's 
 summary: One sentence, under 140 characters, saying what the chapter delivers.
 builds_on: "One sentence: the question the previous chapter left open."
 leads_to: "One sentence: the question this chapter hands to the next one."
+levels: [school, undergrad, postgrad, research]
 minutes:
   school: 12
   undergrad: 18
@@ -81,7 +120,23 @@ question mark. Do not write "This chapter covers sampling distributions".
 `builds_on` and `leads_to` are the narrative thread. They render above and
 below the body on every tier. `builds_on` restates the previous chapter's
 `leads_to` from the far side, so read the neighbouring chapters before you
-write yours.
+write yours. The thread runs through the whole book in directory order,
+dedicated chapters included, so every chapter except the first and the last
+needs both lines, whatever its levels.
+
+`levels` lists the tiers the chapter is written at, drawn from `school`,
+`undergrad`, `postgrad`, and `research`, in that order, each at most once.
+Leave it out, or list all four, for a chapter written at all four. A dedicated chapter lists its
+own, such as `[undergrad, postgrad]` for design of experiments, `[school]`
+for index numbers, or `[research]` for conformal prediction. `minutes` then
+has an entry for exactly those tiers.
+
+The site lists a dedicated chapter only to readers at one of its levels, and
+tags it with those levels. A reader at another level who opens it reads it
+at the nearest level it has, the level above first. Each level numbers its
+own chapters, so "Chapter N of M" and the links to the previous and next
+chapter count only the chapters at the level being read. A one-level PDF
+edition leaves out the chapters not written at its level.
 
 The body of `chapter.md` is the shared opening: two or three paragraphs, no
 headings, 200 to 400 words. It is the only text every reader sees regardless of
@@ -92,7 +147,7 @@ mathematics beyond a symbol or two.
 
 ## Tier files
 
-Each tier file starts with its own front matter:
+Each tier file the chapter's levels name starts with its own front matter:
 
 ```yaml
 ---
@@ -226,7 +281,8 @@ arXiv number. If you cannot verify a paper, leave it out.
 ## Problems
 
 The school, undergraduate, and postgraduate tiers carry problems for a reader
-to work. They live in one optional file per chapter,
+to work. A dedicated chapter carries problems for the tiers among these that
+its `levels` names, and no others. They live in one optional file per chapter,
 `content/chapters/NN-slug/problems.yaml`, and render after "Check yourself"
 on those tiers. The research tier carries none. Each tier has three kinds of
 problem:
@@ -387,7 +443,8 @@ solution carries the same accuracy burden as the chapter itself.
 
 ## Going deeper
 
-Each tier can have a "Going deeper" file, `deep/<tier>.md`, which holds what
+Each tier the chapter is written at can have a "Going deeper" file,
+`deep/<tier>.md`, and no other tier can. The file holds what
 the core tier had no room for: full derivations and proofs, a second and a
 third worked example with every step, counterexamples, where the assumptions
 break with a concrete case, computational notes, history where it explains
@@ -466,7 +523,7 @@ prose.
 
 ## Notation
 
-Twenty-eight chapters share these symbols. Use them, and define anything else
+Every chapter shares these symbols. Use them, and define anything else
 you introduce.
 
 | Symbol | Meaning |
@@ -561,7 +618,9 @@ python3 scripts/check_content.py 11-sampling-distributions
 Omit the slug to check every chapter. The script checks the front matter, the
 required sections in order, the word counts, the demo ids, the notation, the
 banned words, and that `builds_on` and `leads_to` exist on every chapter. It
-checks `problems.yaml` for the counts and the fields each type needs, and each
+checks `levels`, that the tier files match it exactly, and that `minutes`,
+`problems.yaml`, and `deep/` name no tier outside it. It checks
+`problems.yaml` for the counts and the fields each type needs, and each
 `deep/` file for its front matter, sections, length, and further reading. A
 tier or kind that isn't written yet is a warning rather than a failure. The
 script runs in CI on every push.

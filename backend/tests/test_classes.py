@@ -95,15 +95,15 @@ def test_role_gating(client_for: Callable[..., TestClient]) -> None:
     assert tom.get(f"/api/lessons/{lesson['id']}").status_code == 404
     assert tom.get(f"/api/lessons/{lesson['id']}/slides").status_code == 404
     assert tom.get("/api/classes").json() == []
-    assert tom.get("/api/teach/overview").json()["chapters"][2]["used_in"] == []
+    assert next(c for c in tom.get("/api/teach/overview").json()["chapters"] if c["slug"] == CHAPTER)["used_in"] == []
 
     # An admin sees and edits every class.
     assert ada.get(f"/api/classes/{owned['id']}").status_code == 200
     assert [c["id"] for c in ada.get("/api/classes").json()] == [owned["id"]]
     assert ada.patch(f"/api/classes/{owned['id']}", json={"name": "Renamed"}).json()["name"] == "Renamed"
 
-    used = tara.get("/api/teach/overview").json()["chapters"][2]
-    assert used["slug"] == CHAPTER
+    # Found by slug: a chapter slotted in with a lettered slug moves the index.
+    used = next(c for c in tara.get("/api/teach/overview").json()["chapters"] if c["slug"] == CHAPTER)
     assert used["used_in"][0]["lesson_id"] == lesson["id"]
 
 

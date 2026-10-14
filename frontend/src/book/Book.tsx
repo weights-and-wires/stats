@@ -9,7 +9,10 @@
  * figures.
  *
  * An edition is either one tier, which reads as a whole book at that level, or
- * the complete edition, which gives each chapter's four levels in order.
+ * the complete edition, which gives each chapter's levels in order. A one-tier
+ * edition holds only the chapters written at that tier, so a topic dedicated
+ * to other levels is left out of it, and its chapter numbers count the
+ * chapters it holds.
  */
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
@@ -35,7 +38,16 @@ export type BookChapter = {
   leads_to: string;
   opening: string;
   tiers: Partial<Record<Tier, TierBody>>;
+  /** The levels the chapter is written at. Most chapters have all four. */
+  levels?: Tier[];
+  /** True for a topic written at fewer than all four levels. */
+  dedicated?: boolean;
 };
+
+/** Whether a chapter is written at a level, from `levels`, or from the texts it has. */
+function hasLevel(chapter: BookChapter, tier: Tier): boolean {
+  return (chapter.levels ?? (Object.keys(chapter.tiers) as Tier[])).includes(tier) && !!chapter.tiers[tier];
+}
 
 export type BookData = { commit: string; tiers: TierInfo[]; chapters: BookChapter[] };
 
@@ -136,10 +148,14 @@ function fitToMeasure(): string[] {
 export default function Book({ data, edition }: { data: BookData; edition: Edition }) {
   const label = (tier: Tier) => data.tiers.find((entry) => entry.tier === tier)?.label ?? tier;
   const tiers: Tier[] = edition === "complete" ? [...TIERS] : [edition];
-  const parts = groupParts(data.chapters);
   const complete = edition === "complete";
+  // The complete edition prints every chapter. A one-level edition prints the
+  // chapters written at its level.
+  const chapters = complete ? data.chapters : data.chapters.filter((chapter) => hasLevel(chapter, edition));
+  const parts = groupParts(chapters);
   const title = `Statistics — ${editionName(edition, label)}`;
-  const tierCount = data.chapters.length;
+  const tierCount = chapters.length;
+  const dedicated = chapters.some((chapter) => chapter.dedicated);
 
   useEffect(() => {
     document.title = title;
@@ -192,7 +208,7 @@ export default function Book({ data, edition }: { data: BookData; edition: Editi
         ready: true,
         title,
         subject: complete
-          ? "Statistics from class 12 to the research frontier, every chapter at all four levels."
+          ? "Statistics from class 12 to the research frontier, every chapter at every level it is written at."
           : `Statistics from a table of numbers to the research frontier, at the ${label(edition).toLowerCase()} level.`,
         outline,
         katexErrors: Array.from(document.querySelectorAll<HTMLElement>(".katex-error")).map(
@@ -212,7 +228,7 @@ export default function Book({ data, edition }: { data: BookData; edition: Editi
   // The running heads: the edition on the left-hand page, the chapter (and in
   // the complete edition, the level) on the right. Each level is its own named
   // page so its right-hand head can say which chapter it belongs to.
-  const pageRules = data.chapters
+  const pageRules = chapters
     .flatMap((chapter, index) =>
       tiers
         .filter((tier) => chapter.tiers[tier])
@@ -237,9 +253,9 @@ export default function Book({ data, edition }: { data: BookData; edition: Editi
     <div className={`book ${complete ? "book-complete" : "book-tier"}`}>
       <style>{`${editionHead}\n${pageRules}`}</style>
 
-      <Cover edition={edition} label={label} tierInfo={data.tiers} chapters={tierCount} />
+      <Cover edition={edition} label={label} tierInfo={data.tiers} chapters={tierCount} dedicated={dedicated} />
       <Contents parts={parts} tiers={tiers} label={label} complete={complete} />
-      <About edition={edition} label={label} tierInfo={data.tiers} />
+      <About edition={edition} label={label} tierInfo={data.tiers} chapters={tierCount} dedicated={dedicated} />
 
       {parts.map((part) => (
         <div key={part.part}>
@@ -267,7 +283,7 @@ export default function Book({ data, edition }: { data: BookData; edition: Editi
               tiers={tiers}
               label={label}
               complete={complete}
-              next={data.chapters[n]}
+              next={chapters[n]}
             />
           ))}
         </div>
@@ -286,17 +302,26 @@ function Cover({
   label,
   tierInfo,
   chapters,
+  dedicated,
 }: {
   edition: Edition;
   label: (tier: Tier) => string;
   tierInfo: TierInfo[];
   chapters: number;
+  /** Whether any chapter is a topic written for some levels only. */
+  dedicated: boolean;
 }) {
   const built = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const blurb =
     edition === "complete"
-      ? `Every chapter at all four levels, from class 12 to the research frontier.`
+      ? `Every chapter at every level it is written at, from class 12 to the research frontier.`
       : tierInfo.find((entry) => entry.tier === edition)?.blurb;
+  const kicker =
+    edition !== "complete"
+      ? `${chapters} chapters at the ${label(edition).toLowerCase()} level`
+      : dedicated
+        ? `${chapters} chapters, most written four times`
+        : `${chapters} chapters, each written four times`;
   return (
     <section className="cover">
       <div className="cover-top">
@@ -304,7 +329,7 @@ function Cover({
         <span className="cover-site">{SITE}</span>
       </div>
       <div className="cover-main">
-        <p className="cover-kicker">{chapters} chapters, each written four times</p>
+        <p className="cover-kicker">{kicker}</p>
         <h1 className="cover-title">Statistics</h1>
         <p className="cover-subtitle">From a table of numbers to the research frontier</p>
         <div className="cover-edition" data-tier={edition === "complete" ? undefined : edition}>
@@ -389,18 +414,26 @@ function About({
   edition,
   label,
   tierInfo,
+  chapters,
+  dedicated,
 }: {
   edition: Edition;
   label: (tier: Tier) => string;
   tierInfo: TierInfo[];
+  /** How many chapters this edition prints. */
+  chapters: number;
+  /** Whether any chapter is a topic written for some levels only. */
+  dedicated: boolean;
 }) {
   return (
     <section id="about" className="front about">
       <h1 className="front-title">How this book works</h1>
       <div className="lesson">
         <p>
-          Twenty-eight chapters run from a table of numbers to the research frontier. Every chapter is written four
-          times: for a school student, an undergraduate, a postgraduate, and someone choosing a research problem.
+          {chapters} chapters run from a table of numbers to the research frontier.{" "}
+          {dedicated
+            ? "Most chapters are written four times: for a school student, an undergraduate, a postgraduate, and someone choosing a research problem. Some topics are written only for the levels they belong to."
+            : "Every chapter is written four times: for a school student, an undergraduate, a postgraduate, and someone choosing a research problem."}
         </p>
         <p>
           Read one level straight through and you have read a whole book at that level. Stay on one chapter and climb,
@@ -410,14 +443,14 @@ function About({
         {edition === "complete" ? (
           <p>
             This is the complete edition. Each chapter opens once, with the question it answers and the question it
-            inherits, and then gives its four levels in order, each on a new page. The running head on a right-hand page
+            inherits, and then gives its levels in order, each on a new page. The running head on a right-hand page
             names the chapter and the level you are in.
           </p>
         ) : (
           <p>
-            This is the {label(edition).toLowerCase()} edition: the {label(edition).toLowerCase()} level of every
-            chapter, in order. The other three levels have editions of their own, and every level of every chapter is
-            online at <a href={`https://${SITE}`}>{SITE}</a>.
+            This is the {label(edition).toLowerCase()} edition: every chapter written at the{" "}
+            {label(edition).toLowerCase()} level, in order. The other three levels have editions of their own, and
+            every level of every chapter is online at <a href={`https://${SITE}`}>{SITE}</a>.
           </p>
         )}
       </div>
@@ -492,7 +525,7 @@ function Chapter({
           )}
           {complete && present.length > 0 && (
             <div className="opener-levels">
-              <p className="mini-toc-label">The four levels</p>
+              <p className="mini-toc-label">{present.length === 4 ? "The four levels" : "The levels"}</p>
               <ol className="mini-toc">
                 {present.map((tier) => (
                   <li key={tier} data-tier={tier}>

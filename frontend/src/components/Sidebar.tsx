@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
-import type { Part, Tier } from "../lib/api";
-import { splitPart } from "../lib/parts";
+import { atLevel, chapterNumber, type Part, type Tier } from "../lib/api";
+import { levelNumbers, splitPart } from "../lib/parts";
 import type { ReadMap } from "../lib/progress";
 import ReadMark from "./ReadMark";
+import { LEVEL_NAME, LevelTag } from "./TierSwitch";
 
 type Props = {
   parts: Part[];
@@ -53,9 +54,22 @@ export default function Sidebar({
   }, [shutParts]);
 
   const query = filter.trim().toLowerCase();
+  // The list holds the chapters written at the reader's level, and the
+  // chapter open on the page even when it isn't one of them.
+  const atTier = useMemo(
+    () =>
+      parts
+        .map((part) => ({
+          ...part,
+          chapters: part.chapters.filter((chapter) => atLevel(chapter, tier) || chapter.slug === slug),
+        }))
+        .filter((part) => part.chapters.length > 0),
+    [parts, tier, slug],
+  );
+  const numbers = useMemo(() => levelNumbers(parts, tier), [parts, tier]);
   const shown = useMemo(() => {
-    if (!query) return parts;
-    return parts
+    if (!query) return atTier;
+    return atTier
       .map((part) => ({
         ...part,
         chapters: part.chapters.filter(
@@ -67,12 +81,14 @@ export default function Sidebar({
         ),
       }))
       .filter((part) => part.chapters.length > 0);
-  }, [parts, query]);
+  }, [atTier, query]);
 
+  // Progress counts the chapters at the reader's level, read at any level.
   const totals = useMemo(() => {
     const all = parts.flatMap((part) => part.chapters);
-    return { all: all.length, done: all.filter((c) => read[c.slug]).length };
-  }, [parts, read]);
+    const here = all.filter((c) => atLevel(c, tier));
+    return { all: here.length, done: here.filter((c) => read[c.slug]).length, elsewhere: all.length - here.length };
+  }, [parts, read, tier]);
 
   function toggle(part: string) {
     setShutParts((current) => {
@@ -141,8 +157,9 @@ export default function Sidebar({
         {shown.map((part) => {
           const shut = shutParts.has(part.part) && !query;
           const { number, name } = splitPart(part.part);
-          const done = part.chapters.filter((c) => read[c.slug]).length;
-          const complete = part.chapters.length > 0 && done === part.chapters.length;
+          const counted = part.chapters.filter((c) => atLevel(c, tier));
+          const done = counted.filter((c) => read[c.slug]).length;
+          const complete = counted.length > 0 && done === counted.length;
           return (
             <section key={part.part} className="mt-2">
               <button
@@ -158,7 +175,7 @@ export default function Sidebar({
                   {name}
                 </span>
                 <span className={`text-[11.5px] tabular-nums ${complete ? "text-good" : "text-ink-4"}`}>
-                  {done}/{part.chapters.length}
+                  {done}/{counted.length}
                 </span>
                 <svg
                   width="10"
@@ -176,13 +193,20 @@ export default function Sidebar({
                   {part.chapters.map((chapter) => {
                     const current = slug === chapter.slug;
                     const minutes = chapter.minutes[tier];
+                    const here = atLevel(chapter, tier);
                     return (
                       <li key={chapter.slug}>
                         <NavLink
                           to={`/book/${chapter.slug}`}
                           onClick={onClose}
                           aria-current={current ? "page" : undefined}
-                          title={minutes ? `${minutes} min at this level` : undefined}
+                          title={
+                            minutes
+                              ? `${minutes} min at this level`
+                              : here
+                                ? undefined
+                                : `Not written at the ${LEVEL_NAME[tier]} level`
+                          }
                           className={`flex items-start gap-2 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors lg:py-[5px] ${
                             current
                               ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule)]"
@@ -190,9 +214,12 @@ export default function Sidebar({
                           }`}
                         >
                           <span className="w-5 shrink-0 pt-px text-[11.5px] tabular-nums text-ink-4">
-                            {Number(chapter.slug.slice(0, 2))}
+                            {numbers.get(chapter.slug) ?? chapterNumber(chapter.slug)}
                           </span>
-                          <span className="min-w-0 flex-1">{chapter.title}</span>
+                          <span className="min-w-0 flex-1">
+                            {chapter.title}
+                            {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-1.5 align-[1px]" />}
+                          </span>
                           {shared?.has(chapter.slug) && <SharedDot />}
                           <ReadMark readAt={read[chapter.slug]} className="mt-[3px]" />
                         </NavLink>
@@ -209,6 +236,17 @@ export default function Sidebar({
           <p className="px-3 py-8 text-center text-[13px] text-ink-3">
             No chapter matches “{filter.trim()}”.
           </p>
+        )}
+
+        {totals.elsewhere > 0 && (
+          <Link
+            to="/book?levels=all"
+            onClick={onClose}
+            className="mx-2 mt-4 block rounded-md px-2 py-2 text-[12.5px] leading-snug text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
+          >
+            {totals.elsewhere === 1 ? "1 topic is" : `${totals.elsewhere} topics are`} written for other levels.{" "}
+            <span className="text-accent">See every chapter</span>
+          </Link>
         )}
       </div>
     </SidebarFrame>

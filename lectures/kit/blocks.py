@@ -365,7 +365,7 @@ def title_card(
     title: str,
     question: str,
     tier: str,
-    chapter_number: int,
+    chapter_number: int | str,
     part: str | None = None,
 ) -> VGroup:
     """The opening card: chapter number, title, the chapter's question, tier.

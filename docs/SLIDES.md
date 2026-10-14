@@ -1,8 +1,14 @@
 # Slide decks
 
 Each chapter has one authored slide deck per teaching tier (school, undergrad,
-postgrad). A deck is the tier's set of *teacher slides*: what a teacher
-presents, with speaker notes. Only a teacher or an admin can see it.
+postgrad) that it is written at. A deck is the tier's set of *teacher
+slides*: what a teacher presents, with speaker notes. Only a teacher or an
+admin can see it.
+
+A chapter whose `levels` front matter leaves out a teaching tier has no deck
+for that tier, and `scripts/check_slides.py` refuses one. For more
+information about `levels`, see
+[CONTENT_CONTRACT.md](CONTENT_CONTRACT.md#chaptermd).
 
 Each tier also has a set of *student slides*, the lecture video's frames, one
 per section, with the narration as notes. The site shows the student slides
@@ -15,8 +21,11 @@ about who gets which set, see the "Lectures and slides" section of
 A deck is separate from the lecture video: the video plays on the chapter
 page, and a slide can name the stretch of video that matches it.
 
-A deck lives at `content/slides/<slug>/<tier>.md`. To check one while you
-write it, run the following command:
+A deck lives at `content/slides/<slug>/<tier>.md`. A missing deck for a level
+the chapter is written at is a warning. A chapter that has no lecture at a
+level, which is usual for a dedicated chapter, has teacher slides from its
+deck and no student slides, and its slides can't use `video=`. To check a
+deck while you write it, run the following command:
 
 ```bash
 .venv/bin/python scripts/check_slides.py 09-the-standard-families/undergrad

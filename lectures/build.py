@@ -188,6 +188,18 @@ def _chapter_fields(slug: str) -> dict:
     return out
 
 
+def _levels(slug: str) -> tuple[str, ...]:
+    """The tiers a chapter is written at: its `levels`, or every tier without one."""
+    text = _front_matter(CHAPTERS / slug / "chapter.md")
+    inline = re.search(r"^levels:\s*\[(.*?)\]\s*$", text, re.M)
+    if inline:
+        return tuple(item.strip().strip("'\"") for item in inline.group(1).split(",") if item.strip())
+    block = re.search(r"^levels:\s*\n((?:\s+-\s*.+\n?)+)", text, re.M)
+    if block:
+        return tuple(re.findall(r"-\s*['\"]?([a-z]+)", block.group(1)))
+    return ("school", "undergrad", "postgrad", "research")
+
+
 def version_of(target: Target, quality: str) -> str:
     """A 12-hex-digit hash of everything that decides what the video shows."""
     h = hashlib.sha256()
@@ -197,11 +209,14 @@ def version_of(target: Target, quality: str) -> str:
         h.update(path.read_bytes())
     # The title card and closing card show chapter front matter, including
     # the next chapter's title.
+    # That is the next chapter written at this tier, as `kit.next_chapter`
+    # picks it. A directory name sorts in book order as it is.
     slugs = sorted(p.name for p in CHAPTERS.iterdir() if (p / "chapter.md").exists())
     shown = [target.slug]
     i = slugs.index(target.slug)
-    if i + 1 < len(slugs):
-        shown.append(slugs[i + 1])
+    later = [slug for slug in slugs[i + 1 :] if target.tier in _levels(slug)]
+    if later:
+        shown.append(later[0])
     for slug in shown:
         h.update(json.dumps(_chapter_fields(slug), sort_keys=True).encode())
     return h.hexdigest()[:12]

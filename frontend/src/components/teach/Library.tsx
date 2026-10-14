@@ -1,9 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import TierSwitch, { TIER_LABEL } from "../TierSwitch";
+import TierSwitch, { LevelTag, TIER_LABEL, writtenFor } from "../TierSwitch";
 import Markdown from "../Markdown";
-import { api, type ChapterOverview, type Tier, type TierOverview } from "../../lib/api";
+import { api, nearestTier, type ChapterOverview, type Tier, type TierOverview } from "../../lib/api";
 import { splitPart } from "../../lib/parts";
 import { Chevron, Failure, Loading, formatDate, loadChapter, plural, useLoad } from "./kit";
 
@@ -91,7 +91,7 @@ export default function Library() {
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-[12px] text-ink-4">Totals across all four levels.</p>
+      <p className="mt-2 text-[12px] text-ink-4">Totals across every level.</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
@@ -217,11 +217,14 @@ function Row({
             <span className="min-w-0 flex-1">
               <span className={`block text-[14px] font-medium leading-snug group-hover:text-accent ${info ? "text-ink" : ""}`}>
                 {chapter.title}
+                {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-2 align-[1px]" />}
               </span>
               <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3 md:hidden">
                 {info
                   ? `${info.minutes ?? "?"} min · ${plural(info.sections.length, "section")} · ${plural(info.slides, "slide")} · ${plural(info.classwork + info.homework, "problem")}`
-                  : `Not written at the ${TIER_LABEL[tier].toLowerCase()} level`}
+                  : chapter.dedicated
+                    ? "Not at this level"
+                    : `Not written at the ${TIER_LABEL[tier].toLowerCase()} level`}
                 {planned > 0 && ` · planned ${planned}×`}
               </span>
             </span>
@@ -272,8 +275,11 @@ function Details({ chapter, tier }: { chapter: ChapterOverview; tier: Tier }) {
 
       {!info && (
         <p className="mt-3 text-ink-3">
-          This chapter has no text at the {TIER_LABEL[tier].toLowerCase()} level. It's written at{" "}
-          {available.map((t) => TIER_LABEL[t].toLowerCase()).join(", ")}.
+          {chapter.dedicated
+            ? writtenFor(chapter.levels)
+            : `This chapter has no text at the ${TIER_LABEL[tier].toLowerCase()} level. It's written at ${available
+                .map((t) => TIER_LABEL[t].toLowerCase())
+                .join(", ")}.`}
         </p>
       )}
 
@@ -363,7 +369,7 @@ function Details({ chapter, tier }: { chapter: ChapterOverview; tier: Tier }) {
           Open in the teaching book
         </Link>
         <Link
-          to={`/teach/lessons/new?chapter=${encodeURIComponent(chapter.slug)}&tier=${info ? tier : available[0]}`}
+          to={`/teach/lessons/new?chapter=${encodeURIComponent(chapter.slug)}&tier=${info ? tier : nearestTier(available, tier)}`}
           className="btn btn-primary"
         >
           Create lesson from this

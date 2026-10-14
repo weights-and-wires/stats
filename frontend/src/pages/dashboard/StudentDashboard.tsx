@@ -14,7 +14,7 @@ import {
 } from "../../components/learn/kit";
 import { TIER_LABEL, TierDot } from "../../components/TierSwitch";
 import { ProgressBar, TierTag, plural } from "../../components/teach/kit";
-import type { DueItem, Part, StudentDashboard as Data, StudentLesson, Tier } from "../../lib/api";
+import { atLevel, type DueItem, type Part, type StudentDashboard as Data, type StudentLesson, type Tier } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import type { ReadMap } from "../../lib/progress";
 import { LectureTile } from "../home/Landing";
@@ -398,8 +398,10 @@ function studentTier(data: Data, fallback: Tier): Tier {
 function BookCard({ parts, read, tier }: { parts: Part[]; read: ReadMap; tier: Tier }) {
   const next = useMemo(() => {
     const all = parts.flatMap((part) => part.chapters);
-    const found = all.find((chapter) => !read[chapter.slug] && chapter.available.includes(tier));
-    return found ? { chapter: found, number: all.indexOf(found) + 1, started: Object.keys(read).length > 0 } : null;
+    // The number counts the chapters at this level, as the chapter page does.
+    const shelf = all.filter((chapter) => atLevel(chapter, tier));
+    const found = shelf.find((chapter) => !read[chapter.slug]);
+    return found ? { chapter: found, number: shelf.indexOf(found) + 1, started: Object.keys(read).length > 0 } : null;
   }, [parts, read, tier]);
 
   return (
@@ -417,7 +419,7 @@ function BookCard({ parts, read, tier }: { parts: Part[]; read: ReadMap; tier: T
           level.
         </p>
       ) : (
-        <p className="mt-1 text-[13.5px] leading-snug text-ink-3">Every chapter is open to read at four levels.</p>
+        <p className="mt-1 text-[13.5px] leading-snug text-ink-3">Every chapter is open to read, most of them at four levels.</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {next && (

@@ -52,7 +52,7 @@ def test_course_groups_lessons_by_class_in_teaching_order(client_for: Callable[.
     # Each chapter once, at its first lesson, with every lesson that covers it.
     assert course["chapters"] == [
         {"slug": OTHER, "title": curriculum.get_chapter(OTHER)["title"], "index": 1, "lessons": [first["id"], solo["id"]]},
-        {"slug": CHAPTER, "title": curriculum.get_chapter(CHAPTER)["title"], "index": 3, "lessons": [second["id"], in_beta["id"]]},
+        {"slug": CHAPTER, "title": curriculum.get_chapter(CHAPTER)["title"], "index": curriculum.get_chapter(CHAPTER)["index"], "lessons": [second["id"], in_beta["id"]]},
     ]
 
     assert tara.get("/api/me/course").status_code == 403

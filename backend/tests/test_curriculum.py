@@ -52,9 +52,12 @@ def test_sections_ignore_fenced_headings() -> None:
     assert [s["id"] for s in curriculum.sections(markdown, deep=True)] == ["d-first-one", "d-second-x", "d-third"]
 
 
-def test_every_chapter_has_every_tier() -> None:
+def test_every_chapter_has_every_tier_it_is_written_at() -> None:
     chapters = curriculum.load_chapters()
-    assert sum(len(c["available"]) for c in chapters) == 28 * 4
+    assert len(chapters) >= 28
+    for chapter in chapters:
+        assert chapter["available"] == chapter["levels"]
+        assert chapter["dedicated"] == (len(chapter["levels"]) < 4)
     for chapter in chapters:
         for tier in chapter["available"]:
             loaded = chapter["tiers"][tier]

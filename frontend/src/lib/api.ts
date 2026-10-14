@@ -20,8 +20,57 @@ export type ChapterMeta = {
   builds_on: string;
   leads_to: string;
   minutes: Partial<Record<Tier, number>>;
+  /** The tiers the chapter has a text for. */
   available: Tier[];
+  /**
+   * The levels the chapter is written at, which is the same list as
+   * `available`. Most chapters are written at all four. A topic dedicated to
+   * some levels, such as design of experiments at undergraduate and
+   * postgraduate, lists only those.
+   */
+  levels: Tier[];
+  /** True for a topic written at fewer than all four levels. */
+  dedicated: boolean;
 };
+
+/** Where a chapter sits among the chapters written at one level. */
+export type TierNav = {
+  prev: { slug: string; title: string } | null;
+  next: { slug: string; title: string } | null;
+  /** Counts from 1, among the chapters at that level. */
+  index: number;
+  /** How many chapters that level has. */
+  count: number;
+};
+
+/**
+ * The tier to open a chapter at for a reader whose level is `preferred`: that
+ * level if the chapter has it, otherwise the nearest level above, otherwise
+ * the nearest below. The backend's `curriculum.nearest_tier` makes the same
+ * choice for a lesson's default tier.
+ */
+export function nearestTier(available: readonly Tier[], preferred: Tier): Tier {
+  if (available.includes(preferred) || available.length === 0) return preferred;
+  const at = TIERS.indexOf(preferred);
+  const above = TIERS.slice(at + 1).find((tier) => available.includes(tier));
+  if (above) return above;
+  const below = TIERS.slice(0, at).reverse().find((tier) => available.includes(tier));
+  return below ?? available[0];
+}
+
+/** Whether a chapter is written at a level. A chapter from an older server without `levels` has every level. */
+export function atLevel(chapter: Pick<ChapterMeta, "levels" | "available">, tier: Tier): boolean {
+  return (chapter.levels ?? chapter.available ?? TIERS).includes(tier);
+}
+
+/**
+ * A chapter's printed number from its slug: `22` for `22-the-linear-model`,
+ * and `22a` for a chapter slotted in after it.
+ */
+export function chapterNumber(slug: string): string {
+  const match = /^(\d+)([a-z]?)-/.exec(slug);
+  return match ? `${Number(match[1])}${match[2]}` : "";
+}
 
 export type Question = { q: string; a: string };
 
@@ -145,10 +194,13 @@ export type Chapter = ChapterMeta & {
    * `loadTeachChapter` fills this in, for a teacher. See `tierSlides`.
    */
   teacher_slides?: Partial<Record<Tier, Slide[]>>;
+  /** The neighbours and the position in the whole book, every level counted. */
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
   index: number;
   count: number;
+  /** The neighbours and the position among the chapters at each level the chapter has. */
+  nav?: Partial<Record<Tier, TierNav>>;
 };
 
 export type Part = { part: string; chapters: ChapterMeta[] };
@@ -289,6 +341,10 @@ export type ChapterOverview = {
   index: number;
   question: string;
   summary: string;
+  /** The levels the chapter is written at. `tiers` holds exactly these. */
+  levels: Tier[];
+  /** True for a topic written at fewer than all four levels. */
+  dedicated: boolean;
   tiers: Partial<Record<Tier, TierOverview>>;
   /** Where the signed-in teacher has already planned this chapter. */
   used_in: { class_id: number; class_name: string; lesson_id: number; tier: Tier; scheduled_on: string | null }[];
@@ -914,6 +970,10 @@ export type TeachingBookChapter = {
   title: string;
   part: string;
   index: number;
+  /** The levels the chapter is written at. */
+  levels: Tier[];
+  /** True for a topic written at fewer than all four levels. */
+  dedicated: boolean;
   lessons: TeachLesson[];
   /**
    * `share` is the part of the chapter's core sections that its

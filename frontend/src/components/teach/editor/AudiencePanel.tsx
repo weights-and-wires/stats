@@ -367,6 +367,7 @@ function TailoringRow({
           {TIERS.map((tier) => (
             <option key={tier} value={tier} disabled={!available.includes(tier)}>
               {TIER_LABEL[tier]}
+              {!available.includes(tier) && chapter?.dedicated ? " (not at this level)" : ""}
             </option>
           ))}
         </select>

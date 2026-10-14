@@ -5,8 +5,8 @@ import Mark from "../../components/Mark";
 import { minutes } from "../../components/LecturePlayer";
 import { TIER_COLOUR, TIER_LABEL, TierDot } from "../../components/TierSwitch";
 import { useLoad } from "../../components/teach/kit";
-import { api, TIERS, type LectureListing, type LectureSummary, type Part, type Tier, type TierInfo } from "../../lib/api";
-import { splitPart } from "../../lib/parts";
+import { api, atLevel, TIERS, type LectureListing, type LectureSummary, type Part, type Tier, type TierInfo } from "../../lib/api";
+import { levelNumbers, partsAtLevel, splitPart } from "../../lib/parts";
 import type { ReadMap } from "../../lib/progress";
 
 /** How many lectures the landing page features. */
@@ -33,15 +33,25 @@ export default function Landing({
   const navigate = useNavigate();
   const lectures = useLoad(() => api.lectures(), []);
   const chapters = useMemo(() => parts.flatMap((part) => part.chapters), [parts]);
+  // The parts and the next chapter follow the reader's level, which leaves
+  // out the topics written only for other levels.
+  const shelf = useMemo(() => partsAtLevel(parts, tier), [parts, tier]);
+  const numbers = useMemo(() => levelNumbers(parts, tier), [parts, tier]);
+  const atTier = chapters.filter((chapter) => atLevel(chapter, tier));
   const started = chapters.some((chapter) => read[chapter.slug]);
-  const next = chapters.find((chapter) => !read[chapter.slug]) ?? chapters[0];
+  const next = atTier.find((chapter) => !read[chapter.slug]) ?? atTier[0];
   const start = next ? `/book/${next.slug}` : "/book";
   const featured = useMemo(() => pickFeatured(lectures.data?.lectures ?? []), [lectures.data]);
   const lectureCount = lectures.data?.lectures.length ?? 0;
   // The copy claims a lecture for every chapter only once every chapter has
   // one at the school, undergraduate, and postgraduate levels.
   const lectureChapters = new Set(lectures.data?.lectures.map((lecture) => lecture.slug)).size;
-  const everyLecture = chapters.length > 0 && lectureCount >= chapters.length * 3;
+  // A lecture for each school, undergraduate, and postgraduate level a chapter is written at.
+  const lectureSlots = chapters.reduce(
+    (sum, chapter) => sum + (chapter.levels ?? chapter.available).filter((value) => value !== "research").length,
+    0,
+  );
+  const everyLecture = lectureSlots > 0 && lectureCount >= lectureSlots;
   // One chapter at every level, to show what "four times over" means.
   const sample = chapters.find((chapter) => TIERS.every((value) => chapter.minutes[value])) ?? chapters[0];
 
@@ -63,12 +73,13 @@ export default function Landing({
               Statistics, four times over
             </h1>
             <p className="mt-5 max-w-[36rem] font-serif text-[1.15rem] leading-relaxed text-ink-2">
-              Twenty-eight chapters, from a table of numbers to the research frontier. Each one is written four times:
-              for a school student, an undergraduate, a postgraduate, and someone choosing a research problem.
+              From a table of numbers to the research frontier. Most chapters are written four times: for a school
+              student, an undergraduate, a postgraduate, and someone choosing a research problem. Some topics are written
+              only for the levels they belong to.
             </p>
             <p className="mt-3 max-w-[36rem] text-[14.5px] leading-relaxed text-ink-3">
-              Read one level straight through for a whole book at that level, or stay on one chapter and climb. Every
-              chapter has worked problems{everyLecture ? ", a practice pool that checks your answers, and a narrated lecture" : " and a practice pool that checks your answers"}.
+              Read one level straight through for a whole book at that level, or stay on one chapter and climb. Below the
+              research level, the chapters have worked problems{everyLecture ? ", a practice pool that checks your answers, and a narrated lecture" : " and a practice pool that checks your answers"}.
               {!everyLecture && lectureChapters > 0 && ` Narrated lectures are ready for ${lectureChapters} of ${chapters.length} chapters.`}
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5">
@@ -84,7 +95,7 @@ export default function Landing({
               </Link>
             </div>
             <dl className="mt-9 grid max-w-lg grid-cols-4 gap-4 border-t border-rule pt-5">
-              <Fact value={String(chapters.length || 28)} label="chapters" />
+              <Fact value={chapters.length ? String(chapters.length) : "—"} label="chapters" />
               <Fact value="4" label="levels" />
               <Fact value={String(parts.length || 7)} label="parts" />
               <Fact value={lectureCount ? String(lectureCount) : "—"} label="lectures" />
@@ -160,7 +171,7 @@ export default function Landing({
             names the question it inherits and the one it hands on.
           </SectionHead>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {parts.map((part) => {
+            {shelf.map((part) => {
               const { number, name } = splitPart(part.part);
               const first = part.chapters[0];
               return (
@@ -176,7 +187,7 @@ export default function Landing({
                           to={`/book/${chapter.slug}`}
                           className="flex items-baseline gap-2 text-[13.5px] leading-snug text-ink-2 hover:text-accent"
                         >
-                          <span className="w-5 shrink-0 text-[12px] tabular-nums text-ink-4">{chapters.indexOf(chapter) + 1}</span>
+                          <span className="w-5 shrink-0 text-[12px] tabular-nums text-ink-4">{numbers.get(chapter.slug)}</span>
                           {chapter.title}
                         </Link>
                       </li>
@@ -205,9 +216,9 @@ export default function Landing({
             }
           >
             {everyLecture
-              ? "Every chapter has a lecture at the school, undergraduate, and postgraduate levels, with captions."
+              ? "Every chapter has a lecture at each school, undergraduate, and postgraduate level it's written at, with captions."
               : `Each lecture is narrated at the school, undergraduate, or postgraduate level, with captions.${
-                  lectureCount > 0 ? ` ${lectureCount} of ${chapters.length * 3} are ready.` : ""
+                  lectureCount > 0 ? ` ${lectureCount} of ${lectureSlots} are ready.` : ""
                 }`}{" "}
             Watch one beside the text, or present its slides to a class.
           </SectionHead>

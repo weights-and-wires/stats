@@ -11,6 +11,11 @@ counts, the demo ids against the registry the app actually loads, the banned
 words, the mathematics for commands KaTeX cannot render, and the thread that
 runs from each chapter to the next. It exits non-zero when anything fails.
 
+A chapter is written at all four tiers unless its front matter has a
+`levels` list, such as `[undergrad, postgrad]`. Then exactly those tier files
+must exist, `minutes` names exactly those tiers, and problems and deep files
+belong to those tiers only.
+
 A chapter may also carry `problems.yaml`, the classwork, homework, and
 practice pool for the school, undergraduate, and postgraduate tiers. When it
 is there, the script checks the counts, the fields each problem type needs,
@@ -49,6 +54,30 @@ CHAPTERS = REPO / "content" / "chapters"
 REGISTRY = REPO / "frontend" / "src" / "demos" / "index.ts"
 
 TIERS = ("school", "undergrad", "postgrad", "research")
+
+# A chapter directory: a two-digit order prefix, an optional letter that slots
+# a chapter between two numbered ones, and the slug. `22a-analysis-of-variance`
+# sits between `22-the-linear-model` and `23-generalised-linear-models`.
+CHAPTER_DIR = re.compile(r"(\d{2})([a-z]?)-[a-z0-9-]+")
+
+
+def chapter_order(path: Path) -> tuple[int, str, str]:
+    """Book order: the number, then the letter, then the name."""
+    match = CHAPTER_DIR.fullmatch(path.name)
+    if match is None:
+        return (10**6, "", path.name)
+    return (int(match.group(1)), match.group(2), path.name)
+
+
+def levels_of(meta: dict) -> list[str]:
+    """The tiers a chapter is written at, in tier order. No `levels` means all four.
+
+    An invalid `levels` falls back to all four here; `check_head` reports it.
+    """
+    value = meta.get("levels")
+    if isinstance(value, list) and value and all(isinstance(v, str) and v in TIERS for v in value):
+        return [tier for tier in TIERS if tier in value]
+    return list(TIERS)
 
 REQUIRED_HEAD_FIELDS = (
     "title",
@@ -284,11 +313,28 @@ def check_head(report: Report, directory: Path, demo_ids: set[str]) -> dict:
     if len(summary) > 140:
         report.error(where, f"summary is {len(summary)} characters, over the 140 limit")
 
+    if "levels" in meta:
+        value = meta["levels"]
+        if not isinstance(value, list) or not value:
+            report.error(where, f"levels must be a list of tiers drawn from {', '.join(TIERS)}")
+        else:
+            for item in value:
+                if item not in TIERS:
+                    report.error(where, f"levels names {item!r}, which is not one of {', '.join(TIERS)}")
+            if len(set(map(str, value))) != len(value):
+                report.error(where, "levels names a tier twice")
+            elif all(item in TIERS for item in value) and list(value) != [t for t in TIERS if t in value]:
+                report.error(where, f"levels must list its tiers in the order {', '.join(TIERS)}")
+    levels = levels_of(meta)
+
     minutes = meta.get("minutes")
     if isinstance(minutes, dict):
-        for tier in TIERS:
+        for tier in levels:
             if tier not in minutes:
                 report.error(where, f"minutes has no entry for {tier}")
+        for tier in minutes:
+            if tier not in levels:
+                report.error(where, f"minutes has an entry for {tier}, which levels leaves out")
     elif minutes is not None:
         report.error(where, "minutes must be a mapping of tier to whole minutes")
 
@@ -679,8 +725,11 @@ def check_parsed_escapes(report: Report, where: str, value: object, at: str = ""
         )
 
 
-def check_problems(report: Report, directory: Path) -> None:
-    """Checks `problems.yaml`, which is optional."""
+def check_problems(report: Report, directory: Path, levels: list[str] | tuple[str, ...] = TIERS) -> None:
+    """Checks `problems.yaml`, which is optional.
+
+    Only the tiers in `levels` that carry problems may have an entry.
+    """
     where = f"{directory.name}/problems.yaml"
     path = directory / "problems.yaml"
     if not path.is_file():
@@ -699,8 +748,10 @@ def check_problems(report: Report, directory: Path) -> None:
     for tier in data:
         if tier not in PROBLEM_TIERS:
             report.error(where, f"{tier!r} is not a tier that carries problems")
+        elif tier not in levels:
+            report.error(where, f"{tier!r} has problems, but the chapter's levels leave it out")
 
-    for tier in PROBLEM_TIERS:
+    for tier in (t for t in PROBLEM_TIERS if t in levels):
         sets = data.get(tier)
         if sets is None:
             if tier == "school":
@@ -798,8 +849,17 @@ def _slug(text: str) -> str:
     return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", text))
 
 
-def check_deep(report: Report, directory: Path, demo_ids: set[str], chapter_slugs: set[str]) -> None:
-    """Checks `deep/<tier>.md`, the "Going deeper" sections, which are optional."""
+def check_deep(
+    report: Report,
+    directory: Path,
+    demo_ids: set[str],
+    chapter_slugs: set[str],
+    levels: list[str] | tuple[str, ...] = TIERS,
+) -> None:
+    """Checks `deep/<tier>.md`, the "Going deeper" sections, which are optional.
+
+    Only the tiers in `levels` may have a deep file.
+    """
     folder = directory / "deep"
     if not folder.is_dir():
         report.warn(directory.name, "there is no deep/ directory yet")
@@ -807,11 +867,13 @@ def check_deep(report: Report, directory: Path, demo_ids: set[str], chapter_slug
     for path in sorted(folder.iterdir()):
         if path.suffix != ".md" or path.stem not in TIERS:
             report.error(f"{directory.name}/deep/{path.name}", "is not a tier's deep file")
-    missing = [tier for tier in TIERS if not (folder / f"{tier}.md").is_file()]
+        elif path.stem not in levels:
+            report.error(f"{directory.name}/deep/{path.name}", "is a deep file for a tier the chapter's levels leave out")
+    missing = [tier for tier in levels if not (folder / f"{tier}.md").is_file()]
     if missing:
         report.warn(f"{directory.name}/deep", f"has no file yet for {', '.join(missing)}")
 
-    for tier in TIERS:
+    for tier in levels:
         path = folder / f"{tier}.md"
         if not path.is_file():
             continue
@@ -892,7 +954,12 @@ def check_demos(report: Report, where: str, body: str, demo_ids: set[str]) -> No
 
 
 def check_thread(report: Report, heads: list[tuple[str, dict]]) -> None:
-    """The first chapter inherits nothing and the last hands on nothing."""
+    """The first chapter inherits nothing and the last hands on nothing.
+
+    The thread runs through the whole book in order, whatever levels each
+    chapter is written at, so every chapter between the first and the last
+    needs both lines.
+    """
     for index, (name, meta) in enumerate(heads):
         where = f"{name}/chapter.md"
         if index > 0 and not str(meta.get("builds_on", "")).strip():
@@ -921,13 +988,36 @@ def check_control_characters(report: Report, directory: Path) -> None:
                 )
 
 
+def check_chapter(
+    report: Report,
+    directory: Path,
+    demo_ids: set[str],
+    chapter_slugs: set[str],
+    heads: list[tuple[str, dict]],
+) -> None:
+    """Checks one chapter directory, everything but the thread across chapters."""
+    if not CHAPTER_DIR.fullmatch(directory.name):
+        report.error(directory.name, "the directory name is not NN-slug or NNa-slug")
+    head = check_head(report, directory, demo_ids)
+    heads.append((directory.name, head))
+    levels = levels_of(head)
+    for tier in levels:
+        check_tier(report, directory, tier, head, demo_ids)
+    for tier in TIERS:
+        if tier not in levels and (directory / f"{tier}.md").is_file():
+            report.error(directory.name, f"there is a {tier}.md, but the chapter's levels leave {tier} out")
+    check_problems(report, directory, levels)
+    check_deep(report, directory, demo_ids, chapter_slugs, levels)
+    check_control_characters(report, directory)
+
+
 def main() -> int:
     if not CHAPTERS.is_dir():
         print("There is no content/chapters directory yet.")
         return 1
 
     wanted = sys.argv[1] if len(sys.argv) > 1 else None
-    directories = sorted(p for p in CHAPTERS.iterdir() if p.is_dir())
+    directories = sorted((p for p in CHAPTERS.iterdir() if p.is_dir()), key=chapter_order)
     if wanted:
         directories = [p for p in directories if p.name == wanted]
         if not directories:
@@ -943,15 +1033,7 @@ def main() -> int:
     chapter_slugs = {p.name for p in CHAPTERS.iterdir() if p.is_dir()}
 
     for directory in directories:
-        if not re.fullmatch(r"\d{2}-[a-z0-9-]+", directory.name):
-            report.error(directory.name, "the directory name is not NN-slug")
-        head = check_head(report, directory, demo_ids)
-        heads.append((directory.name, head))
-        for tier in TIERS:
-            check_tier(report, directory, tier, head, demo_ids)
-        check_problems(report, directory)
-        check_deep(report, directory, demo_ids, chapter_slugs)
-        check_control_characters(report, directory)
+        check_chapter(report, directory, demo_ids, chapter_slugs, heads)
 
     if not wanted:
         check_thread(report, heads)

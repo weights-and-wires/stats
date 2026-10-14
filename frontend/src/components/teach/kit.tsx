@@ -251,6 +251,7 @@ export function TierSelect({
   value,
   onChange,
   available,
+  dedicated = false,
   none,
   id,
   className = "",
@@ -260,6 +261,8 @@ export function TierSelect({
   value: Tier | null;
   onChange: (tier: Tier | null) => void;
   available?: Tier[];
+  /** True for a topic written at some levels only, whose other levels read "not at this level" rather than "not written". */
+  dedicated?: boolean;
   /** The label for choosing no tier, such as "Class default". Omit to require one. */
   none?: string;
   id?: string;
@@ -280,7 +283,7 @@ export function TierSelect({
       {TIERS.map((tier) => (
         <option key={tier} value={tier} disabled={available ? !available.includes(tier) : false}>
           {TIER_LABEL[tier]}
-          {available && !available.includes(tier) ? " (not written)" : ""}
+          {available && !available.includes(tier) ? (dedicated ? " (not at this level)" : " (not written)") : ""}
         </option>
       ))}
     </select>

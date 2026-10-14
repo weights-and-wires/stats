@@ -6,8 +6,18 @@ import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
 import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
-import TierSwitch, { TIER_LABEL, TierDot } from "../components/TierSwitch";
-import { api, tierSlides, TIERS, type Chapter, type Lecture, type StudentLesson, type Tier, type TierInfo } from "../lib/api";
+import TierSwitch, { LEVEL_NAME, LevelTag, TIER_LABEL, TierDot, writtenFor } from "../components/TierSwitch";
+import {
+  api,
+  nearestTier,
+  tierSlides,
+  TIERS,
+  type Chapter,
+  type Lecture,
+  type StudentLesson,
+  type Tier,
+  type TierInfo,
+} from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
@@ -48,7 +58,7 @@ function typing(target: EventTarget | null): boolean {
 /** The tiers that have lectures. The research tier has none. */
 const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
 
-export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: Props) {
+export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead, onRead }: Props) {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -64,13 +74,13 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   const askedTier = params.get("tier");
   useEffect(() => {
     if (!askedTier) return;
-    if ((TIERS as readonly string[]).includes(askedTier) && askedTier !== tier) onTier(askedTier as Tier);
+    if ((TIERS as readonly string[]).includes(askedTier) && askedTier !== preferred) onTier(askedTier as Tier);
     const copy = new URLSearchParams(params);
     copy.delete("tier");
     const search = copy.toString();
     // Keep the hash, which may ask for the lecture.
     navigate({ search: search ? `?${search}` : "", hash: window.location.hash }, { replace: true });
-  }, [askedTier, navigate, onTier, params, tier]);
+  }, [askedTier, navigate, onTier, params, preferred]);
   useEffect(() => setWatching(window.location.hash === "#lecture"), [slug]);
   const scroller = useRef<HTMLElement>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
@@ -93,6 +103,21 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
       live = false;
     };
   }, [slug]);
+
+  // The level the page shows. A topic written for some levels only opens at
+  // the nearest level it has when the reader's own level isn't one of them,
+  // and the reader's saved level stays as it was. A chapter written at every
+  // level that is missing a text is still being written, and says so instead.
+  const tier: Tier = chapter?.dedicated ? nearestTier(chapter.available, preferred) : preferred;
+  const fallback = chapter !== null && tier !== preferred;
+  // The demos and the level markers draw in the level shown, so the page
+  // takes it over from the reader's saved level while it falls back.
+  useEffect(() => {
+    if (!fallback) return;
+    const root = document.documentElement;
+    root.setAttribute("data-tier", tier);
+    return () => root.setAttribute("data-tier", preferred);
+  }, [fallback, tier, preferred]);
 
   const body = chapter?.tiers[tier];
   // The core sections, then the deep ones, in the order they appear on the page.
@@ -190,12 +215,13 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
       if (event.key === "f" || event.key === "F") setFocus((v) => !v);
       if (event.key === "Escape") setMenuOpen(false);
-      if (event.key === "[" && chapter?.prev) navigate(`/book/${chapter.prev.slug}`);
-      if (event.key === "]" && chapter?.next) navigate(`/book/${chapter.next.slug}`);
+      const nav = chapter?.nav?.[tier] ?? chapter;
+      if (event.key === "[" && nav?.prev) navigate(`/book/${nav.prev.slug}`);
+      if (event.key === "]" && nav?.next) navigate(`/book/${nav.next.slug}`);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [chapter, navigate]);
+  }, [chapter, navigate, tier]);
 
   function jump(id: string) {
     setMenuOpen(false);
@@ -226,6 +252,10 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
   }
 
   const readAt = isRead(chapter.slug);
+  // Prev, next, and "Chapter N of M" count the chapters at the level shown,
+  // so a reader who stays on one level never lands on a topic it doesn't have.
+  const nav = chapter.nav?.[tier] ?? chapter;
+  const levels = chapter.levels ?? chapter.available;
   const part = splitPart(chapter.part);
   const here = current >= 0 ? outline[current] : null;
   const number = (index: number) => (index < core.length ? `§${index + 1}` : `D${index - core.length + 1}`);
@@ -332,9 +362,9 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
           </div>
 
           <div className="hidden md:block">
-            <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} />
+            <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} dedicated={chapter.dedicated} />
           </div>
-          <TierMenu tier={tier} onChange={onTier} available={chapter.available} />
+          <TierMenu tier={tier} onChange={onTier} available={chapter.available} dedicated={chapter.dedicated} />
 
           {body && (slideCount > 0 || teacherCount > 0) && (
             <Link
@@ -368,8 +398,8 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
       </div>
 
       <div className="mx-auto max-w-[44rem] px-5 pb-16 pt-9 sm:px-8 lg:pt-12">
-        <p className="text-[13px] text-ink-3">
-          Chapter {chapter.index} of {chapter.count}
+        <p className="flex flex-wrap items-center gap-y-1 text-[13px] text-ink-3">
+          Chapter {nav.index} of {nav.count}
           <span className="mx-1.5 text-ink-4">·</span>
           {part.number ? `Part ${part.number}, ${part.name}` : part.name}
           {body?.minutes ? (
@@ -378,6 +408,7 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
               {body.minutes} min
             </>
           ) : null}
+          {chapter.dedicated && <LevelTag levels={levels} className="ml-2" />}
         </p>
 
         <h1 className="mt-2 font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink text-balance sm:text-[2.45rem]">
@@ -386,6 +417,21 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
 
         {chapter.question && (
           <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
+        )}
+
+        {fallback && (
+          <p
+            role="note"
+            className="mt-5 flex items-start gap-2 rounded-lg bg-chrome px-4 py-3 text-[13.5px] leading-snug text-ink-2 shadow-[inset_0_0_0_1px_var(--rule)]"
+          >
+            <span className="mt-[5px]">
+              <TierDot tier={tier} />
+            </span>
+            <span>
+              {writtenFor(levels)} It opens at the {LEVEL_NAME[tier]} level, and your reading level stays{" "}
+              {LEVEL_NAME[preferred]}.
+            </span>
+          </p>
         )}
 
         {lessons.length > 0 && (
@@ -551,27 +597,27 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
         )}
 
         <nav aria-label="Other chapters" className="mt-12 grid grid-cols-2 gap-3 border-t border-rule pt-6">
-          {chapter.prev ? (
+          {nav.prev ? (
             <Link
-              to={`/book/${chapter.prev.slug}`}
+              to={`/book/${nav.prev.slug}`}
               className="group rounded-lg px-3 py-2.5 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
             >
               <span className="block text-[12px] text-ink-4">← Previous</span>
               <span className="mt-0.5 block text-[14px] font-medium leading-snug text-ink-2 group-hover:text-accent">
-                {chapter.prev.title}
+                {nav.prev.title}
               </span>
             </Link>
           ) : (
             <span />
           )}
-          {chapter.next ? (
+          {nav.next ? (
             <Link
-              to={`/book/${chapter.next.slug}`}
+              to={`/book/${nav.next.slug}`}
               className="group rounded-lg px-3 py-2.5 text-right transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
             >
               <span className="block text-[12px] text-ink-4">Next →</span>
               <span className="mt-0.5 block text-[14px] font-medium leading-snug text-ink-2 group-hover:text-accent">
-                {chapter.next.title}
+                {nav.next.title}
               </span>
             </Link>
           ) : (
@@ -582,14 +628,6 @@ export default function ChapterPage({ tier, onTier, tierInfo, isRead, onRead }: 
     </article>
   );
 }
-
-/** A level's name inside a sentence. */
-const LEVEL_NAME: Record<Tier, string> = {
-  school: "school",
-  undergrad: "undergraduate",
-  postgrad: "postgraduate",
-  research: "research",
-};
 
 /**
  * What a student's teachers shared from this chapter, with the way back to
@@ -648,7 +686,9 @@ function SharedBanner({
  *
  * Every chapter names the question it inherited and the question it hands on.
  * Showing both, in the same place on every chapter and at every tier, is what
- * keeps twenty-eight chapters reading as one argument.
+ * keeps the chapters reading as one argument. The thread runs through the
+ * whole book in order, so its links name the chapters on either side at any
+ * level, where the links at the foot of the page stay on the reader's level.
  */
 function Thread({
   direction,
@@ -686,10 +726,13 @@ function TierMenu({
   tier,
   onChange,
   available,
+  dedicated = false,
 }: {
   tier: Tier;
   onChange: (tier: Tier) => void;
   available: Tier[];
+  /** True for a topic written at some levels only. */
+  dedicated?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -737,6 +780,7 @@ function TierMenu({
               >
                 <TierDot tier={value} dim={value !== tier} />
                 <span className="flex-1">{TIER_LABEL[value]}</span>
+                {missing && dedicated && <span className="text-[11.5px] text-ink-4">Not at this level</span>}
                 {value === tier && <span className="text-accent" aria-hidden>✓</span>}
               </button>
             );

@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Markdown from "../../../components/Markdown";
-import { TIER_LABEL, TierDot } from "../../../components/TierSwitch";
+import { LevelTag, TIER_LABEL, TierDot } from "../../../components/TierSwitch";
 import TeachNav from "../../../components/teach/TeachNav";
 import { NO_FILTER, ProblemChips, ProblemFilterBar, filterActive, matches, type ProblemFilter } from "../../../components/teach/ProblemChips";
 import SlideSetSwitch, { useSlideSet } from "../../../components/SlideSetSwitch";
@@ -57,6 +57,7 @@ import {
 } from "../../../components/teach/kit";
 import {
   TIERS,
+  nearestTier,
   api,
   teachApi,
   tierSlides,
@@ -412,7 +413,10 @@ function BookIndex({
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-3">
                       <span className="w-6 shrink-0 text-right text-[13px] tabular-nums text-ink-4">{chapter.index}</span>
                       <Link to={`/teach/book/${chapter.slug}${lensQuery(lens)}`} className="group min-w-0 flex-[1_1_14rem]">
-                        <span className="block text-[14.5px] font-medium leading-snug text-ink group-hover:text-accent">{chapter.title}</span>
+                        <span className="block text-[14.5px] font-medium leading-snug text-ink group-hover:text-accent">
+                          {chapter.title}
+                          {chapter.dedicated && <LevelTag levels={chapter.levels} className="ml-2 align-[1px]" />}
+                        </span>
                         <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-3">
                           {lesson ? (
                             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -554,7 +558,8 @@ function ChapterBody({
   const lesson = lessons.find((l) => l.id === wanted) ?? lessons[0] ?? null;
 
   const classTier = book.class?.default_tier ?? null;
-  const firstTier = (TIERS.find((t) => t === classTier && chapter.tiers[t]) ?? (chapter.tiers.undergrad ? "undergrad" : chapter.available[0])) as Tier;
+  // The class's level, or undergraduate, or the nearest level a dedicated topic has.
+  const firstTier = nearestTier(chapter.available, classTier ?? "undergrad");
   // Picks as the teacher last made them, ahead of the server while a save is on its way.
   const [picks, setPicks] = useState<Picks | null>(() => (lesson ? picksOf(lesson) : null));
   const [viewTier, setViewTier] = useState<Tier>(lesson?.tier ?? firstTier);
@@ -961,8 +966,8 @@ function TierPicker({ chapter, tier, onPick }: { chapter: Chapter; tier: Tier; o
           aria-checked={t === tier}
           disabled={!chapter.tiers[t]}
           onClick={() => onPick(t)}
-          title={TIER_LABEL[t]}
-          aria-label={TIER_LABEL[t]}
+          title={!chapter.tiers[t] && chapter.dedicated ? `${TIER_LABEL[t]}: not at this level` : TIER_LABEL[t]}
+          aria-label={!chapter.tiers[t] && chapter.dedicated ? `${TIER_LABEL[t]}, not at this level` : TIER_LABEL[t]}
           className={`flex min-h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium transition-colors disabled:opacity-35 ${
             t === tier ? "bg-raise text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)]" : "text-ink-3 hover:text-ink"
           }`}

@@ -2,7 +2,7 @@
 
 The front matter of every `chapter.md`, written out in full.
 
-Twenty-eight chapters only read as one book if each one inherits the question
+The chapters only read as one book if each one inherits the question
 the chapter before it left open. That handover cannot be decided chapter by
 chapter, so it is decided here, once, and an author copies their chapter's
 block verbatim into `content/chapters/NN-slug/chapter.md`.

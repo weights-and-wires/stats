@@ -186,10 +186,8 @@ def _check_tier(chapter: dict[str, Any], tier: str) -> str:
 
 
 def _default_tier(chapter: dict[str, Any], preferred: str | None) -> str:
-    for tier in (preferred, "undergrad"):
-        if tier and tier in chapter["tiers"]:
-            return tier
-    return chapter["available"][0]
+    """The class's tier, or undergraduate, or the nearest tier the chapter is written at."""
+    return curriculum.nearest_tier(chapter, preferred or "undergrad")
 
 
 def _check_sections(chapter: dict[str, Any], tier: str, ids: list[str]) -> list[str]:

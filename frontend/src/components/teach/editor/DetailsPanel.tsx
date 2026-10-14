@@ -50,7 +50,8 @@ export default function DetailsPanel({
           {TIERS.map((tier) => {
             const info = chapter.tiers[tier];
             const on = tier === draft.tier;
-            const detail = info ? (info.minutes ? `${info.minutes} min` : "Written") : "Not written";
+            // A topic written for some levels only isn't missing the others: they aren't its levels.
+            const detail = info ? (info.minutes ? `${info.minutes} min` : "Written") : chapter.dedicated ? "Not at this level" : "Not written";
             return (
               <button
                 key={tier}

@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import { SidebarFrame } from "../../components/Sidebar";
 import { TIER_LABEL, TierDot } from "../../components/TierSwitch";
-import type { StudentLesson } from "../../lib/api";
+import { chapterNumber, type StudentLesson } from "../../lib/api";
 import { courseLessons, isDone, useCourse } from "./useCourse";
 
 /**
@@ -111,7 +111,7 @@ function Entry({ lesson, current, onPick }: { lesson: StudentLesson; current: bo
           : "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
       }`}
     >
-      <span className="w-5 shrink-0 pt-px text-[11.5px] tabular-nums text-ink-4">{Number(lesson.chapter_slug.slice(0, 2))}</span>
+      <span className="w-5 shrink-0 pt-px text-[11.5px] tabular-nums text-ink-4">{chapterNumber(lesson.chapter_slug)}</span>
       <span className="min-w-0 flex-1">
         <span className="block">{lesson.chapter_title}</span>
         {lesson.title !== lesson.chapter_title && (

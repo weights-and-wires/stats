@@ -5,6 +5,11 @@
 The book renderer in `frontend/src/book/` reads this file instead of the API,
 so the PDFs come from the same loader the site serves, with no server running.
 
+Each chapter carries `levels`, the tiers it is written at, and `tiers` holds
+only those. The book layout prints a chapter in a one-level edition only when
+the chapter is written at that level, and the complete edition prints every
+chapter at every level it has.
+
 The PDF is the core book. Each tier's "Going deeper" sections and its practice
 pool belong to the web book alone, so the dump leaves them out.
 """
