@@ -1,0 +1,412 @@
+{
+  "slug": "17-the-bayesian-account",
+  "tier": "advanced",
+  "title": "The Bayesian account",
+  "version": "9d126ee74c39",
+  "base_url": "https://stats-media.ifkash.dev/lectures/17-the-bayesian-account/advanced/9d126ee74c39/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1775.433,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "The Bayesian account",
+      "start": 0.0,
+      "end": 11.9,
+      "slide": "slides/01-title.webp",
+      "notes": "The Bayesian account, advanced undergraduate lecture. What changes when the parameter itself has a distribution? This time the question is what you can do with a posterior once you have one."
+    },
+    {
+      "id": "recap",
+      "title": "What the other two lectures cover",
+      "start": 11.9,
+      "end": 51.033,
+      "slide": "slides/02-recap.webp",
+      "notes": "Before anything else, here is where this lecture sits. The undergraduate lecture covers posterior densities, the three standard conjugate pairs, the posterior mean, median, and mode, credible against confidence intervals, how the prior fades as n grows, and improper priors. The postgraduate lecture covers Bayes risk and admissibility, the Stein phenomenon and empirical Bayes, the Bernstein-von Mises theorem, and Jeffreys' prior. Everything after this slide is material that neither lecture covers. You don't need to have seen either one: the next two slides build what you need from scratch.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "foundations",
+      "title": "Prior times likelihood, in one picture",
+      "start": 51.033,
+      "end": 94.033,
+      "slide": "slides/03-foundations.webp",
+      "notes": "Here is the whole Bayesian method in one picture. A basketball player's free-throw success rate θ is unknown. Before watching, you describe your belief about θ with a prior density: a beta 7, 3, centred on 0.7. Then you watch 30 shots and see 23 go in. The likelihood says how probable those 23 makes are at each value of θ. Multiply the prior by the likelihood, rescale so the area is 1, and you have the posterior. Because the beta prior is conjugate to binomial data, the posterior is beta again: add the makes to the first parameter and the misses to the second, giving beta 30, 10.",
+      "book_section": "s-bayes-theorem-for-a-continuous-parameter"
+    },
+    {
+      "id": "marginal-likelihood",
+      "title": "The constant that does two more jobs",
+      "start": 94.033,
+      "end": 128.433,
+      "slide": "slides/04-marginal-likelihood.webp",
+      "notes": "Written out in full, Bayes' theorem divides by a constant, m of x. It is the integral of likelihood times prior over every value of θ. Read it as the probability of the data you saw, with θ averaged over the prior. Its first job is bookkeeping: it makes the posterior integrate to 1. But the same averaging, done over the posterior instead of the prior, forecasts the next observation. And a ratio of two such constants, one per model, is a Bayes factor. Both of those jobs come later in this lecture.",
+      "book_section": "s-bayes-theorem-for-a-continuous-parameter"
+    },
+    {
+      "id": "roadmap",
+      "title": "Five things to do with a posterior",
+      "start": 128.433,
+      "end": 157.467,
+      "slide": "slides/05-roadmap.webp",
+      "notes": "This lecture follows five threads, each starting from the posterior you have seen. First, updating in stages, and why conjugate priors behave like imaginary data. Second, prediction, and using predictions to check a model. Third, the normal model when the variance is unknown as well as the mean. Fourth, Laplace's approximation, for posteriors with no closed form. And fifth, comparing two models with a Bayes factor.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "sequential-rule",
+      "title": "Yesterday's posterior is today's prior",
+      "start": 157.467,
+      "end": 189.9,
+      "slide": "slides/06-sequential-rule.webp",
+      "notes": "Suppose the data arrive in two batches, x one and then x two. Updating on both at once uses their joint likelihood times the prior. If the batches are independent given θ, that joint likelihood factorises. Group the first likelihood with the prior, and you recognise the posterior after batch one. So the posterior after batch one plays the part of the prior for batch two. The step needs one condition: both batches share the same θ, and are independent once you know it.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "thirty-shots",
+      "title": "Thirty shots, one at a time",
+      "start": 189.9,
+      "end": 225.033,
+      "slide": "slides/07-thirty-shots.webp",
+      "notes": "Watch it shot by shot. The faint curve is the beta 7, 3 prior. Each make adds 1 to the first parameter, and each miss adds 1 to the second. After the first session of ten, with six makes, the posterior is beta 13, 7, with mean 0.65. The second session goes nine for ten, and the posterior moves to beta 22, 8. After the third, it is beta 30, 10, exactly what the single update on all 30 shots gave. Each step is small, and the curve narrows as the evidence piles up.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "order-free",
+      "title": "The order of the shots does not matter",
+      "start": 225.033,
+      "end": 257.633,
+      "slide": "slides/08-order-free.webp",
+      "notes": "Here is the posterior mean after each shot, in the order the shots happened. Reverse the order and the path is different, because the early shots are different. But both paths end at exactly 0.75. The posterior depends on the data only through the number of shots and the number of makes, so any order gives the same answer. That is a consequence of the model, not of the data. If the player warms up during a session, θ is not one fixed number, and a model that ignores the order is wrong.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "exponential-family",
+      "title": "One shape behind the conjugate pairs",
+      "start": 257.633,
+      "end": 298.5,
+      "slide": "slides/09-exponential-family.webp",
+      "notes": "Why do the beta, gamma, and normal priors work so neatly? Their likelihoods share one shape, the exponential family. The density is a function of x alone, times the exponential of a parameter eta times a statistic T of x, minus a normalising function A of eta. Eta is called the natural parameter, and T is the sufficient statistic. A single free throw fits the pattern. Rewrite θ to the x times one minus θ to the one minus x as an exponential, and you can read off eta as the log-odds, T of x as x itself, and A as the log of one plus e to the eta.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "pseudo-data",
+      "title": "A conjugate prior is imaginary data",
+      "start": 298.5,
+      "end": 338.467,
+      "slide": "slides/10-pseudo-data.webp",
+      "notes": "With n observations, the likelihood keeps the same shape. The statistic is summed, and A of eta is multiplied by n. Choose a prior with the same shape, with two numbers in place of the data: a total χ, and a count ν. That prior is exactly the likelihood of ν imaginary observations whose statistics add to χ. Multiply prior and likelihood, and the exponents add. The posterior has the same shape with total χ plus the sum of T, and count ν plus n. So updating is adding totals and adding counts, which is why the parameters of a conjugate prior read as pseudo-data.",
+      "book_section": "s-completing-the-square-the-normal-normal-posterior-derived"
+    },
+    {
+      "id": "three-pairs",
+      "title": "Three familiar pairs, one recipe",
+      "start": 338.467,
+      "end": 375.567,
+      "slide": "slides/11-three-pairs.webp",
+      "notes": "Run the recipe on three data models. For Bernoulli data the conjugate prior, written as a density in θ, is a beta with parameters χ and ν minus χ. For Poisson counts it is a gamma with shape χ and rate ν. For a normal mean with known variance, it is a normal centred at χ over ν, with variance σ² over ν. So the free-throw prior beta 7, 3 is seven makes in ten imaginary shots. A gamma a, b prior is a events in b imaginary days. And a normal prior is ν imaginary readings with mean μ nought.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "linear-mean",
+      "title": "The posterior mean is linear in the data",
+      "start": 375.567,
+      "end": 427.367,
+      "slide": "slides/12-linear-mean.webp",
+      "notes": "The pseudo-data reading has a striking consequence. The posterior mean of the expected statistic is the total over the count: χ plus the sum of T, over ν plus n. Split that fraction and it is a weighted average of the prior's mean and the data's mean, with weights proportional to the imaginary and real sample sizes. For the free throws, ten imaginary shots at 0.7 and thirty real ones at about 0.77 average to 0.75. This linearity is exact for a conjugate prior of this form, a result due to Diaconis and Ylvisaker. Beyond exponential families, a conjugate prior with a fixed number of parameters is rare, which is why most real posteriors need the approximations later in this lecture.",
+      "book_section": "s-conjugate-families"
+    },
+    {
+      "id": "predictive",
+      "title": "Predicting means averaging over θ",
+      "start": 427.367,
+      "end": 462.4,
+      "slide": "slides/13-predictive.webp",
+      "notes": "Often the goal is not θ at all, but the next observation, call it y tilde. Given θ, the model says how y tilde behaves. You don't know θ, but you have a posterior for it. So weight each possible θ by its posterior density and average: that is the posterior predictive distribution. The tempting shortcut is to plug in a single estimate and use the model at that value. The plug-in forgets that θ is uncertain, so its predictions are too confident. The predictive distribution keeps that uncertainty.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "next-shot",
+      "title": "The next shot",
+      "start": 462.4,
+      "end": 493.067,
+      "slide": "slides/14-next-shot.webp",
+      "notes": "Start with one shot. Given θ, the next shot goes in with probability θ. Averaging θ over the posterior gives the posterior mean. For a beta prior and binomial data, that is a plus x over a plus b plus n. For the free throws it is 30 over 40, so 0.75. With a uniform prior this is Laplace's rule of succession. After ten makes in ten shots, it predicts eleven twelfths for the next one, not certainty.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "next-ten",
+      "title": "The next ten shots: wider than binomial",
+      "start": 493.067,
+      "end": 538.9,
+      "slide": "slides/15-next-ten.webp",
+      "notes": "For ten future shots the difference shows. The plug-in answer is binomial with ten trials and probability 0.75. The predictive answer averages that binomial over the beta 30, 10 posterior, which gives the beta-binomial distribution. Both have mean 7.5, but the predictive is more spread out. Its variance is 2.29 against 1.88. A perfect ten has predictive probability 0.077, not 0.056, and five or fewer has 0.10, not 0.08. Both tails are heavier, because the player might be better or worse than 0.75.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "extra-spread",
+      "title": "Where the extra spread comes from",
+      "start": 538.9,
+      "end": 574.0,
+      "slide": "slides/16-extra-spread.webp",
+      "notes": "The law of total variance explains the gap. The predictive variance is the average variance given θ, plus the variance of the conditional mean. The first part is the shot-to-shot noise, about 1.83. The second is your uncertainty about θ itself, about 0.46. The plug-in keeps something like the first part and drops the second entirely. As n grows, the posterior narrows and the second part shrinks like one over n. The first part never shrinks: ten shots stay random even if you knew θ exactly.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "gamma-poisson-mixture",
+      "title": "Mixing Poissons gives a negative binomial",
+      "start": 574.0,
+      "end": 615.467,
+      "slide": "slides/17-gamma-poisson-mixture.webp",
+      "notes": "The same averaging works for counts. A help desk logs support tickets each day, and you model a day's count as Poisson with rate θ. Each grey curve is the Poisson distribution for one possible rate. Put a gamma a, b distribution on the rate, and average the Poissons with gamma weights. The integral has a closed form: the negative binomial distribution. Its mean is a over b, the same as the Poisson's average rate. Its variance has an extra term, a over b squared, which comes from not knowing the rate. For a gamma 4, 1 prior, the mean is 4 and the variance is 8, twice what a Poisson with rate 4 allows.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "ticket-predictive",
+      "title": "Before and after twelve days of tickets",
+      "start": 615.467,
+      "end": 658.733,
+      "slide": "slides/18-ticket-predictive.webp",
+      "notes": "Here are twelve days of tickets, 48 in total, an average of 4 a day. Before any data, the gamma 4, 1 prior gives a wide prior predictive, a negative binomial with variance 8. The gamma-Poisson update adds the count to the shape and the days to the rate, giving gamma 52, 13. The posterior predictive is negative binomial again, much tighter, with variance 4.31. That is barely more than the plug-in Poisson's 4, because twelve days pin the rate down well. So the model expects tomorrow's count to look Poisson with a rate near 4. Is that believable, given the data? Look again at the counts: a zero, a nine, a twelve.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "ppc-recipe",
+      "title": "Check a model against its own predictions",
+      "start": 658.733,
+      "end": 700.767,
+      "slide": "slides/19-ppc-recipe.webp",
+      "notes": "A posterior predictive check makes that question precise. First, draw a value of θ from the posterior. Second, simulate a replicate data set of the same size from the model at that θ. Third, compute a statistic that targets a feature of the model you doubt. Repeat many times, and see where the observed statistic falls among the replicates. If the model is adequate, data like yours should look typical among its own predictions. For the tickets, the natural statistic is the dispersion index, the sample variance over the mean. A Poisson model expects it near 1. The observed value is 14 over 4, which is 3.5.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "ppc-dispersion",
+      "title": "The Poisson model cannot produce this spread",
+      "start": 700.767,
+      "end": 737.5,
+      "slide": "slides/20-ppc-dispersion.webp",
+      "notes": "Here is the check, run four thousand times. Each replicate draws a rate from the gamma 52, 13 posterior, then twelve Poisson days at that rate, and records the dispersion index. The replicates pile up around 1, as a Poisson model must. About ninety-nine percent of them fall below about 2.2. The observed value, 3.5, sits far out in the right tail. Only one replicate in four thousand reached it. The days vary far more than any single Poisson rate allows, so the model is wrong, however good its posterior for θ looks.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "ppc-statistics",
+      "title": "A check sees only what its statistic measures",
+      "start": 737.5,
+      "end": 786.967,
+      "slide": "slides/21-ppc-statistics.webp",
+      "notes": "The verdict depends on the statistic you choose. The dispersion index flags the model decisively. The largest count, 12, is also unusual, with a posterior predictive p-value of about 0.02. But the number of zero days looks entirely typical, at 0.22. A check sees only the feature its statistic measures, so choose statistics that target an assumption. Also, because the data are used twice, once to fit and once to check, these p-values tend to sit nearer a half than a uniform would. A small one is a strong signal, and a middling one proves little. The natural repair gives each day its own rate, which makes the counts negative binomial. That is a hierarchical model, the subject of chapter 23a.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "both-unknown",
+      "title": "When σ² is unknown too",
+      "start": 786.967,
+      "end": 821.633,
+      "slide": "slides/22-both-unknown.webp",
+      "notes": "The third thread is the normal model with both parameters unknown. A lab checks a balance against a reference mass, and records ten errors in milligrams. The sample mean is 1.5 and the sample standard deviation is 1.37. The normal prior for a mean that you may have met assumed σ² was known. Here it is not, so the parameter is the pair, μ and σ², and the prior must be a joint distribution for both. You want a posterior for μ that accounts honestly for not knowing σ².",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "nig-prior",
+      "title": "The normal-inverse-gamma prior",
+      "start": 821.633,
+      "end": 860.0,
+      "slide": "slides/23-nig-prior.webp",
+      "notes": "The conjugate choice is built in two layers. First, σ² gets an inverse gamma prior, with shape a nought and scale b nought. Then, given σ², the mean is normal around μ nought, with variance σ² over kappa nought. Each parameter has a pseudo-data reading. Kappa nought is the number of earlier readings behind μ nought. And a nought and b nought describe the spread as if from about two a nought earlier readings. The prior for μ is scaled by σ², so a noisier instrument makes you less sure of its offset too. That coupling is what keeps the update conjugate.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "nig-update",
+      "title": "Updating four numbers",
+      "start": 860.0,
+      "end": 894.367,
+      "slide": "slides/24-nig-update.webp",
+      "notes": "Multiplying the normal likelihood by this prior and collecting terms gives the same two-layer form, with four updated numbers. Kappa n is kappa nought plus n: the counts add. μ n is the pseudo-data average of μ nought and x̄. The shape a n gains a half for every reading. And the scale b n gains two pieces. The first is half the sum of squares within the sample. The second grows when x̄ is far from μ nought, so a conflict between prior and data widens the posterior for σ².",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "integrate-sigma",
+      "title": "Integrating σ² out gives a t",
+      "start": 894.367,
+      "end": 938.8,
+      "slide": "slides/25-integrate-sigma.webp",
+      "notes": "You usually care about μ, and σ² is a nuisance. So integrate it out: average the conditional normal for μ over the posterior for σ². Watch that averaging happen by simulation, under the reference prior from the next slide. Each draw takes a σ² from its posterior, then a μ from the normal given that σ². Some draws of σ² are large, and those throw μ further out. The histogram settles onto a Student t distribution, with 2 a n degrees of freedom. Compare the grey normal with the same scale: the t has heavier tails, because σ² was estimated, not known. That is the Bayesian version of replacing z by t.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "reference-t",
+      "title": "The reference prior gives back the t-interval",
+      "start": 938.8,
+      "end": 987.767,
+      "slide": "slides/26-reference-t.webp",
+      "notes": "Take the improper prior proportional to one over σ, which is the limit of this family as kappa nought and b nought go to zero and a nought goes to minus a half. Then the degrees of freedom become n minus 1, and the squared scale becomes S² over n. So the posterior for μ is a t with n minus 1 degrees of freedom, centred on x̄, with scale S over root n. Its central 95 percent interval is x̄ plus or minus the t critical value times S over root n. For the balance that is 0.52 to 2.48: exactly the t confidence interval from chapter 16. The numbers agree, but one is a probability statement about μ, and the other a statement about the procedure.",
+      "book_section": "s-improper-priors"
+    },
+    {
+      "id": "informative-nig",
+      "title": "An informative prior pulls and tightens",
+      "start": 987.767,
+      "end": 1032.4,
+      "slide": "slides/27-informative-nig.webp",
+      "notes": "Suppose instead the balance was calibrated to zero error last month, and you trust that like five readings. Set μ nought to 0 and kappa nought to 5, with a nought 3 and b nought 4, a prior mean of 2 for σ². The update gives kappa n of 15, and μ n of 1.0: ten readings at 1.5 and five imaginary ones at 0. The degrees of freedom rise to 16, because the prior contributes information about σ² too. The 95 percent interval runs from 0.22 to 1.78. It is pulled towards zero, and narrower than the reference interval from 0.52 to 2.48.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "next-reading",
+      "title": "Predicting the next reading",
+      "start": 1032.4,
+      "end": 1070.933,
+      "slide": "slides/28-next-reading.webp",
+      "notes": "Prediction works the same way here. Under the reference prior, the next reading has a t distribution with n minus 1 degrees of freedom, centred on x̄. Its squared scale is S² times one plus one over n. The S² is the noise in a single reading, and the S² over n is the remaining uncertainty about μ. The 95 percent predictive interval runs from minus 1.75 to 4.75, far wider than the interval for μ. This is the frequentist prediction interval for a normal sample, recovered as a predictive distribution.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "laplace-idea",
+      "title": "Near its peak, a log posterior is a parabola",
+      "start": 1070.933,
+      "end": 1115.267,
+      "slide": "slides/29-laplace-idea.webp",
+      "notes": "The fourth thread is for posteriors with no closed form. Write ell for the log of likelihood times prior, and let θ hat be its maximum, the posterior mode. Expand ell in a Taylor series around θ hat. The first derivative is zero at a maximum, so near the peak ell is a downward parabola. The exponential of a parabola is a normal density. So the posterior is approximately normal, centred at the mode, with variance minus one over the second derivative. This is Laplace's approximation: curvature becomes precision. The plot shows it for the beta 30, 10 posterior: the parabola hugs the log density near the peak, and drifts away in the tails.",
+      "book_section": "s-computing-a-posterior-on-a-grid-and-checking-its-coverage"
+    },
+    {
+      "id": "laplace-beta",
+      "title": "Laplace against the exact beta posterior",
+      "start": 1115.267,
+      "end": 1156.667,
+      "slide": "slides/30-laplace-beta.webp",
+      "notes": "Test it where you know the answer. For the beta 30, 10 posterior, the mode is 29 over 38, about 0.763. The second derivative of the log density there is about minus 210, so the approximate standard deviation is 0.069. The normal sits a little to the right of the exact curve, because the beta is skewed to the left while the normal is symmetric about the mode. The Laplace interval runs from 0.63 to 0.90, against the exact 0.61 to 0.87. Close, but shifted by about two hundredths.",
+      "book_section": "s-computing-a-posterior-on-a-grid-and-checking-its-coverage"
+    },
+    {
+      "id": "laplace-logit",
+      "title": "Choose the scale before you approximate",
+      "start": 1156.667,
+      "end": 1208.733,
+      "slide": "slides/31-laplace-logit.webp",
+      "notes": "The approximation depends on the scale you apply it on. Change variables to the log-odds, phi, which runs over the whole real line. On that scale the posterior is far more symmetric, and the normal fits it closely. Its mode is log 3, and its variance is one over 30 plus one over 10, so its standard deviation is 0.365. The 95 percent interval on that scale is log 3 plus or minus 1.96 times 0.365. Map that interval back to θ, and you get 0.595 to 0.860. That is much closer to the exact interval than the θ-scale version, and it can never stray outside zero and one. The rule of thumb: approximate on a scale where the parameter is unbounded.",
+      "book_section": "s-computing-a-posterior-on-a-grid-and-checking-its-coverage"
+    },
+    {
+      "id": "laplace-nonconjugate",
+      "title": "Where Laplace earns its keep: no conjugate prior",
+      "start": 1208.733,
+      "end": 1259.033,
+      "slide": "slides/32-laplace-nonconjugate.webp",
+      "notes": "Here is a case with no conjugate prior. A coach states belief about the player on the log-odds scale: normal, centred at the log-odds of 0.7, with standard deviation 0.5. Times the binomial likelihood, that has no named form. But ell is easy to write down, its maximum takes one line of numerical optimisation, and its second derivative has a formula. The mode is 1.047, which is θ of 0.740, and the standard deviation is 0.32. Against a brute-force grid, the Laplace curve is almost indistinguishable. Its 95 percent interval for θ, 0.603 to 0.842, is within a hundredth of the grid's.",
+      "book_section": "s-computing-a-posterior-on-a-grid-and-checking-its-coverage"
+    },
+    {
+      "id": "laplace-limits",
+      "title": "When the parabola misleads",
+      "start": 1259.033,
+      "end": 1303.667,
+      "slide": "slides/33-laplace-limits.webp",
+      "notes": "The parabola can mislead in three ways. If the peak sits on the boundary, the first derivative is not zero, and there is no parabola to fit. Two makes in two shots with a uniform prior gives a beta 3, 1, which peaks at θ equal to 1. If the posterior has two peaks, a parabola at one of them ignores the other. And with little data and strong skew, the normal puts probability where θ cannot be, here below zero. With more data, the posterior does become normal under regularity conditions: that is the Bernstein-von Mises theorem in the postgraduate lecture. When the data are too few for that, chapter 17a samples from the posterior instead.",
+      "book_section": "s-bernstein-von-mises"
+    },
+    {
+      "id": "laplace-evidence",
+      "title": "Laplace also approximates m(x)",
+      "start": 1303.667,
+      "end": 1350.333,
+      "slide": "slides/34-laplace-evidence.webp",
+      "notes": "The same expansion handles the constant m of x. It is the integral of e to the ell. Replace ell by its parabola, and the integral becomes a Gaussian one you can do exactly. The answer is the peak height, likelihood times prior at the mode, times a width, root two pi times σ hat. For the free throws, the exact marginal likelihood is 0.0807 and Laplace gives 0.0820, under 2 percent high. In several dimensions the width becomes a determinant, and keeping only the terms that grow with n gives the Bayesian information criterion, which chapter 25 develops. The marginal likelihood is the bridge to the last thread.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "bayes-factor",
+      "title": "Two models, one ratio",
+      "start": 1350.333,
+      "end": 1387.633,
+      "slide": "slides/35-bayes-factor.webp",
+      "notes": "The last thread compares two models. Give each hypothesis a prior probability, and give the parameter a prior within each one. Bayes' theorem, applied to the hypotheses themselves, says the posterior odds equal a ratio of marginal likelihoods times the prior odds. That ratio is the Bayes factor, B zero one. Each marginal likelihood averages the likelihood over that model's own prior. So the Bayes factor measures how much better one model predicted the data you actually saw. It does not depend on the prior odds, which is why people report it.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "random-bits",
+      "title": "A point null against a spread-out alternative",
+      "start": 1387.633,
+      "end": 1436.333,
+      "slide": "slides/36-random-bits.webp",
+      "notes": "Here is a setting where a point null is believable. A hardware random-bit generator is designed to be exactly fair, and a test run gives 60 ones in 100 bits. Under H nought, θ is exactly a half, and the marginal likelihood is the binomial probability of 60 ones, about 0.0108. Under H one, θ could be anything, with a uniform prior. Averaging the binomial over a uniform θ gives one over 101 for every possible count, about 0.0099. The Bayes factor is 1.10, barely favouring fairness. With even prior odds, the posterior probability that the generator is fair is 0.52.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "average-likelihood",
+      "title": "The marginal likelihood is an average height",
+      "start": 1436.333,
+      "end": 1479.333,
+      "slide": "slides/37-average-likelihood.webp",
+      "notes": "A picture makes the marginal likelihood concrete. The curve is the likelihood for 60 ones in 100. H nought puts all its prior weight at a half, so its marginal likelihood is the height of the curve there. H one spreads its weight uniformly, so its marginal likelihood is the average height of the curve over the prior's range. Over the whole interval from 0 to 1, that average is low, because most of the range predicts the data badly. Concentrate the prior near the middle, and the average rises above H nought's height. Concentrate it too much, and it falls back, because the alternative becomes almost the null. The best width here is about 0.28.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "occam",
+      "title": "Too vague and too sharp both lose",
+      "start": 1479.333,
+      "end": 1525.567,
+      "slide": "slides/38-occam.webp",
+      "notes": "Plot the Bayes factor against the width of the alternative's prior. With the full uniform, B zero one is 1.10. At a width of about 0.28 it bottoms out near 0.38, about 2.6 to 1 in favour of a biased generator. At a width of 0.04 it climbs back to 0.93. This is an automatic Occam's razor: a model that spreads its predictions too thinly pays for every outcome it predicted and did not see. There is also a ceiling. Even a point alternative at 0.6, chosen after seeing the data, gives 7.5 to 1 against the null, and no prior under H one can do better.",
+      "book_section": "s-the-marginal-likelihood-and-the-predictive-distribution"
+    },
+    {
+      "id": "p-against-b",
+      "title": "A p-value near 0.05, a Bayes factor near 1",
+      "start": 1525.567,
+      "end": 1570.033,
+      "slide": "slides/39-p-against-b.webp",
+      "notes": "Set the two summaries side by side. Sixty ones in a hundred is two standard errors above fifty, so the two-sided p-value is about 0.05, the conventional edge of significance. The Bayes factor with a uniform alternative is 1.10, and the posterior probability of fairness is 0.52, essentially unchanged from a half. They answer different questions. The p-value asks how surprising the data are if the null holds, and never mentions an alternative. The Bayes factor asks which of two stated models predicted the data better. A result that surprises the null can still be predicted no better by a vague alternative.",
+      "book_section": "s-credible-intervals-against-confidence-intervals"
+    },
+    {
+      "id": "lindley-table",
+      "title": "Hold z at 2 and let n grow",
+      "start": 1570.033,
+      "end": 1610.9,
+      "slide": "slides/40-lindley-table.webp",
+      "notes": "Run the bit test at three sizes, each time with a count exactly two standard errors above half. At a hundred bits, that is sixty ones, and the Bayes factor is 1.1. At ten thousand bits, it is 5,100 ones, and the Bayes factor is 10.8 in favour of fairness. At a million bits, it is 501,000 ones, and the Bayes factor is 108. In every row z equals 2, the edge of significance at the 5 percent level, so a z test rejects fairness each time. The Bayes factor says the opposite, more and more firmly. This is Lindley's paradox.",
+      "book_section": "s-credible-intervals-against-confidence-intervals"
+    },
+    {
+      "id": "lindley-curve",
+      "title": "Lindley's paradox",
+      "start": 1610.9,
+      "end": 1639.667,
+      "slide": "slides/41-lindley-curve.webp",
+      "notes": "Here is the whole curve, on log scales. Keep the evidence against the null fixed at z equal to 2, and let n grow. The Bayes factor for the null climbs steadily. For large n it is close to root of two n over pi, times e to the minus z squared over 2. So at any fixed z, it grows like the square root of n. For a large enough sample, a result that is significant at any level you choose can still be strong evidence for the null.",
+      "book_section": "s-credible-intervals-against-confidence-intervals"
+    },
+    {
+      "id": "lindley-why",
+      "title": "Why the two answers part company",
+      "start": 1639.667,
+      "end": 1687.933,
+      "slide": "slides/42-lindley-why.webp",
+      "notes": "Laplace's approximation from the previous thread explains it. The null's marginal likelihood is the likelihood at a half, which is e to the minus z squared over 2 below the peak. The alternative's is the peak height times its prior density, times a width proportional to the standard error. Divide, and the standard error lands in the denominator, so the Bayes factor grows like root n. In words: as n grows, the likelihood narrows, but the uniform prior keeps its density fixed, so the alternative puts ever less prior mass where the data are. At a million bits the estimate is 0.501. The null predicted a value that close to a half almost exactly, while most of the alternative's range predicted it badly.",
+      "book_section": "s-credible-intervals-against-confidence-intervals"
+    },
+    {
+      "id": "bf-cautions",
+      "title": "Using Bayes factors with care",
+      "start": 1687.933,
+      "end": 1731.133,
+      "slide": "slides/43-bf-cautions.webp",
+      "notes": "Four cautions. First, the Bayes factor depends on the prior under the alternative, and unlike a posterior it does not forget that prior as n grows. Report it under a few reasonable choices. Second, an improper prior is not allowed under the alternative: its arbitrary constant passes straight into the Bayes factor. Third, a point null should be believable. A fair bit generator is designed to be exact, but a treatment effect of exactly zero rarely is. And fourth, neither a p-value nor a Bayes factor measures the size of an effect. An estimate of 0.501 may matter to a cryptographer and to nobody else.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1731.133,
+      "end": 1775.433,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. A predictive distribution averages the model over the posterior, and a posterior predictive check asks whether data like yours are plausible under it. With both normal parameters unknown, integrating σ² out gives a t distribution, and the reference prior reproduces the t-interval. In an exponential family a conjugate prior is pseudo-data, and updating adds sufficient statistics. Laplace's method replaces a posterior by a normal at its mode, and Bayes factors compare models by their marginal likelihoods, which can disagree sharply with a p-value when n is large. The next chapter asks whether there is anything there at all.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

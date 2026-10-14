@@ -1,0 +1,412 @@
+{
+  "slug": "14-likelihood",
+  "tier": "advanced",
+  "title": "Likelihood",
+  "version": "464e1243f3bb",
+  "base_url": "https://stats-media.ifkash.dev/lectures/14-likelihood/advanced/464e1243f3bb/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1787.167,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Likelihood",
+      "start": 0.0,
+      "end": 6.633,
+      "slide": "slides/01-title.webp",
+      "notes": "Likelihood, in practice. Which parameter value makes the data you actually saw least surprising?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.633,
+      "end": 66.067,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers the likelihood function and the score equation, the closed-form estimates for the normal, exponential, and uniform models, invariance, and Fisher information as the curvature behind a standard error. The postgraduate lecture covers the theory: it proves the score identity, consistency, and asymptotic normality, and shows how they fail at a boundary, without identifiability, with too many parameters, and under a wrong model. This lecture is new material. Where it touches ideas you have met, such as invariance or a two-parameter contour, it goes further. It is about using likelihood when the algebra runs out: computing the estimate, choosing which information to trust, handling several parameters at once, and building intervals that respect the shape of the likelihood. You do not need either lecture first. The next two slides build what you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "hill",
+      "title": "A log-likelihood is a hill",
+      "start": 66.067,
+      "end": 102.833,
+      "slide": "slides/03-hill.webp",
+      "notes": "Start from scratch with a small example. An inbox receives 2, 4, 3, and 3 emails in four hours, and you model each hour's count as Poisson with rate λ. Multiply the four probabilities, take logarithms, and you get the log-likelihood: a function of λ, with the data held fixed. Here it is 12 log λ minus 4 λ, plus a constant. Its slope is called the score. Climb the hill and the slope shrinks, until at the top it is zero. The maximum likelihood estimate is the top of the hill, here λ hat equal to 3.",
+      "book_section": "s-the-likelihood-function"
+    },
+    {
+      "id": "curvature",
+      "title": "Curvature becomes a standard error",
+      "start": 102.833,
+      "end": 144.533,
+      "slide": "slides/04-curvature.webp",
+      "notes": "The height of the peak tells you little. Its sharpness tells you a lot. Fit a parabola that matches the curve at the top: its curvature is minus the second derivative of the log-likelihood, called the observed information, J. A sharp peak means a large J, and the data pin λ down tightly. One over the square root of J is the standard error. For the inbox, J is 12 over 9, so the standard error is about 0.87. Behind this sits a large-sample result: under regularity conditions, the estimate is approximately normal, with variance one over the expected information, n times I of θ.",
+      "book_section": "s-fisher-information-and-the-spread-of-the-estimate"
+    },
+    {
+      "id": "plan",
+      "title": "Five practical questions",
+      "start": 144.533,
+      "end": 177.333,
+      "slide": "slides/05-plan.webp",
+      "notes": "Five practical questions organise the rest of the lecture. First, how do you find the estimate when the score equation cannot be solved by algebra? Second, which curvature should you trust for a standard error? Third, what changes when the model has several parameters, and you care about only one? Fourth, how do you build an interval that follows the shape of the likelihood, rather than a parabola? Fifth, what is the standard error of a function of the parameters? A worked example at the end ties all five together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "cauchy-data",
+      "title": "Six readings and one wild value",
+      "start": 177.333,
+      "end": 218.2,
+      "slide": "slides/06-cauchy-data.webp",
+      "notes": "Here is the first running example. Six readings come from a Cauchy distribution with scale 1, centred at an unknown location θ. Near the middle a Cauchy looks like a normal curve, but its tails are so heavy that it has no mean at all. The readings are −1.9, 0.4, 1.1, 1.6, 2.3, and 9.8. The last one is the kind of wild value heavy tails produce. The sample mean, 2.22, is dragged towards it. The median, 1.35, is not. Where does maximum likelihood put θ? This time there is no formula to tell you.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "no-formula",
+      "title": "A score equation with no formula",
+      "start": 218.2,
+      "end": 249.4,
+      "slide": "slides/07-no-formula.webp",
+      "notes": "Each reading contributes minus the log of one plus its squared distance from θ. Differentiate, and the score is a sum of six fractions. Set it to zero and clear the denominators, and you face a polynomial of degree eleven. No formula solves that. The picture shows what you are looking for: a single peak, near 1.25, and a shoulder out by the wild reading, where the curve flattens without turning over. You need a method that climbs to the peak by steps.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "newton-step",
+      "title": "Newton's method follows the tangent",
+      "start": 249.4,
+      "end": 292.333,
+      "slide": "slides/08-newton-step.webp",
+      "notes": "Newton's method looks for the zero of the score. Here is the score near the peak, crossing zero once. Start somewhere, say at the sample mean, 2.22. Replace the score by its tangent line there, and see where the tangent crosses zero. That crossing, about 0.92, is the next guess. The slope of the score is minus the curvature J, so the step is the score divided by J. Seen on the log-likelihood itself, Newton fits the matching parabola and jumps to its top. From 0.92 the next steps are 1.28, then 1.24884, then 1.24878, where the score vanishes.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "newton-converges",
+      "title": "From the median, the digits double",
+      "start": 292.333,
+      "end": 325.633,
+      "slide": "slides/09-newton-converges.webp",
+      "notes": "A better start makes Newton look magical. Begin at the median, 1.35, which is 0.1 away from the peak. Near the peak the score is almost a straight line, so its tangent lands almost exactly on the zero. After one step the error is about four in ten thousand. After two, it is about one in a hundred million. The number of correct digits roughly doubles at each step. This is quadratic convergence, and it holds once you are close to a peak where the curvature is smooth and negative.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "newton-fails",
+      "title": "From a poor start, Newton runs away",
+      "start": 325.633,
+      "end": 368.7,
+      "slide": "slides/10-newton-fails.webp",
+      "notes": "Start Newton in the wrong place and it can fail badly. Begin at −0.5. There the log-likelihood curves upwards: its second derivative is positive, about 0.78. The parabola Newton fits opens upwards, and its stationary point is a minimum, at −3.79. Newton goes there anyway, downhill. The next steps are −8.4, −17.7, −36.7, off towards minus infinity. Start at 4 instead, and Newton bounces between 7 and 10 without settling. Newton finds a stationary point of a parabola, and it cannot tell a peak from a trough.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "fisher-scoring",
+      "title": "Fisher scoring uses the expected curvature",
+      "start": 368.7,
+      "end": 412.633,
+      "slide": "slides/11-fisher-scoring.webp",
+      "notes": "Fisher scoring makes one change. It replaces the observed curvature J, which depends on where you stand, by its expected value, n times the Fisher information. For the Cauchy location model the information per reading is one half, whatever θ is, so for six readings it is 3. Each scoring step adds one third of the score. Because the expected information is always positive, the step always moves in the direction the score points, which is uphill. From −0.5, where Newton ran away, scoring goes to 0.35, then 1.12, then 1.256, and settles at 1.249.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "scoring-run",
+      "title": "Scoring climbs from every start",
+      "start": 412.633,
+      "end": 438.2,
+      "slide": "slides/12-scoring-run.webp",
+      "notes": "Here are four starting points: −0.5, the sample mean, 4, and 5. Newton fails from three of them. Watch what Fisher scoring does with each. Every path climbs. Far from the peak the Cauchy score is small, so the paths that start far out move slowly at first. But every step goes uphill, and all four arrive at the same peak, 1.249.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "fast-or-safe",
+      "title": "Newton is fast; scoring is steady",
+      "start": 438.2,
+      "end": 483.133,
+      "slide": "slides/13-fast-or-safe.webp",
+      "notes": "Put the two side by side, both starting from the median. Newton's error collapses: one tenth, then four in ten thousand, then one in a hundred million. Scoring's error shrinks by a steady factor, here about 0.076 per step, and it alternates in sign. That factor is one minus the ratio of observed to expected information, which is small when the two agree. So software usually combines them. It takes scoring steps, or Newton steps checked for ascent, until it is close, then finishes with Newton, and it tries several starting points. For logistic and Poisson regression the two methods coincide, as the chapter on generalised linear models shows.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "two-curvatures",
+      "title": "Observed or expected information?",
+      "start": 483.133,
+      "end": 525.6,
+      "slide": "slides/14-two-curvatures.webp",
+      "notes": "At the peak you have two curvatures to choose from. The observed information is minus the second derivative of this sample's log-likelihood. It depends on where each reading sits relative to the estimate, and here it is 3.23. The expected information is the average curvature over all the samples the model could have produced, n over 2, which is 3. They give standard errors of 0.557 and 0.577. In the exponential model the two always agree at the estimate. In the Cauchy model they differ, because the curvature depends on how this sample happens to be spread. Which one describes the uncertainty in your estimate?",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "j-varies",
+      "title": "Observed information varies from sample to sample",
+      "start": 525.6,
+      "end": 558.4,
+      "slide": "slides/15-j-varies.webp",
+      "notes": "To find out, simulate. Draw twenty thousand samples of 20 from a Cauchy centred at zero, fit each one, and record its observed information. The expected information is 10 for every sample. The observed information is not: it runs from below 1 to above 26. Some samples happen to bunch tightly around their centre, and their log-likelihood is sharply peaked. Others are scattered, and their peak is flat. The question is whether the flat-peaked samples really give less precise estimates.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "conditional-spread",
+      "title": "The observed information predicts your precision",
+      "start": 558.4,
+      "end": 603.033,
+      "slide": "slides/16-conditional-spread.webp",
+      "notes": "Sort the twenty thousand samples into five groups by their observed information. For each group, compare two numbers: the standard error that one over root J promises, and the actual spread of the estimates in that group. If the expected information told the whole story, every group would have the same spread, 0.316. Instead the spread runs from 0.45 in the flattest group down to 0.27 in the sharpest, close to what one over root J predicts. Efron and Hinkley made this argument in 1978. The observed information describes the precision of the sample you actually have, so it is usually the one to report.",
+      "book_section": "s-four-ways-maximum-likelihood-misbehaves-with-numbers"
+    },
+    {
+      "id": "rainfall",
+      "title": "Six rainfall totals, two unknowns",
+      "start": 603.033,
+      "end": 637.467,
+      "slide": "slides/17-rainfall.webp",
+      "notes": "The second running example has two parameters. Six rainfall totals, in millimetres: 3.2, 5.1, 2.8, 6.4, 4.0, and 3.9. Rainfall is positive and skewed, so a gamma distribution is a natural model. It has a shape α and a scale β. In this example, α and β are the gamma's parameters, not error rates. The mean is α times β, and the variance is α times β squared. Here is the gamma you are about to find.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "one-equation",
+      "title": "Two score equations become one",
+      "start": 637.467,
+      "end": 702.933,
+      "slide": "slides/18-one-equation.webp",
+      "notes": "Differentiate the log-likelihood with respect to β and set it to zero: for any shape, the best scale is x̄ over α. Substitute that into the α equation, and you are left with one equation in one unknown. The digamma function, psi, is the derivative of the log of the gamma function, and trigamma, psi prime, is its derivative. The log of α minus the digamma function of α equals s, the gap between the log of the mean and the mean of the logs. Here s is 0.0387. No formula solves this either, but you have a tool. Because the log of α minus psi of α is close to one over 2 α, a starting value is one over 2 s, about 12.91. Newton's method gives 13.0735 after one step and 13.07555 after two, and then the digits stop changing. So α hat is 13.08, and β hat is 0.324.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "information-matrix",
+      "title": "The curvature becomes a matrix",
+      "start": 702.933,
+      "end": 748.1,
+      "slide": "slides/19-information-matrix.webp",
+      "notes": "With several parameters every object grows by one dimension. The score becomes a vector of partial derivatives, and the estimate is where the whole vector is zero. The curvature becomes a matrix: minus the matrix of second derivatives, the observed information matrix. Newton's step becomes a matrix equation: multiply the score by the inverse of that matrix. For the gamma the expected information matrix is n times this: trigamma of α, one over β, and α over β squared. At the estimates it is 0.477, 18.5, and 748. For the gamma, the observed and expected matrices are exactly equal at the peak.",
+      "book_section": "s-the-normal-model-in-full-two-score-equations-and-a-global-maximum"
+    },
+    {
+      "id": "inverse-matrix",
+      "title": "Standard errors come from the inverse",
+      "start": 748.1,
+      "end": 787.133,
+      "slide": "slides/20-inverse-matrix.webp",
+      "notes": "Invert the information matrix, and the result is the approximate covariance matrix of the two estimates. The square roots of its diagonal are the standard errors: 7.45 for α hat, and 0.188 for β hat. The off-diagonal entry, scaled by both standard errors, is the correlation between the estimates: minus 0.98. A shape estimate of 13 with a standard error of 7 says that six rainfall totals tell you very little about the shape. And a correlation that close to minus one says the two estimates are tangled together.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "ridge",
+      "title": "A long, thin ridge",
+      "start": 787.133,
+      "end": 819.767,
+      "slide": "slides/21-ridge.webp",
+      "notes": "Here is why. These are contours of the log-likelihood over shape and scale, drawn at 0.5, 1, and 1.92 below the peak. They are not ellipses around a point. They are a long, thin, curved ridge. Along the orange curve, β equals x̄ over α, so every point on it gives the same mean, α times β, equal to the sample mean. The data pin down the mean firmly. They say very little about how that mean splits into a shape and a scale.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "nuisance-price",
+      "title": "The price of a nuisance parameter",
+      "start": 819.767,
+      "end": 860.867,
+      "slide": "slides/22-nuisance-price.webp",
+      "notes": "In this model the scale β is a nuisance parameter. You need it to write down the model, but suppose your question is about the shape alone. If β were known, you would read α off a horizontal slice through the contours, and the slice is short. The standard error would be one over the root of the α α entry of the information, 1.45. With β unknown, α can slide along the ridge, and the range it covers is far longer. The standard error comes from the inverse matrix: 7.45, five times larger. Estimating a nuisance parameter costs you information about the parameter you care about.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "schur",
+      "title": "Why the inverse, not the reciprocal",
+      "start": 860.867,
+      "end": 907.4,
+      "slide": "slides/23-schur.webp",
+      "notes": "The formula for the inverse of a two by two matrix shows exactly what is lost. One over the α α entry of the inverse equals the α α information, minus the squared cross term divided by the β β information. For the rainfall, that is 0.4769 minus 0.4589. Almost all of the information about the shape is cancelled, leaving 0.018. Read it as the information about α that remains once β has been estimated from the same data. The subtraction is never negative, so a nuisance parameter never helps. There is no loss at all exactly when the cross term is zero, and then the parameters are called orthogonal.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "orthogonal",
+      "title": "Orthogonal parameters stop the tangle",
+      "start": 907.4,
+      "end": 950.033,
+      "slide": "slides/24-orthogonal.webp",
+      "notes": "Reparameterise by the mean μ, which is α times β, and the shape α. The information matrix becomes diagonal, so the mean and the shape are orthogonal parameters. The standard error of the mean estimate is μ hat over the root of n α hat, 0.478 millimetres, whether or not α is known. Compare 0.540 from the sample standard deviation alone, with no model. The shape's standard error is still 7.45. Changing coordinates cannot create information about the shape. What it does is untangle the estimates, so that an error in one says nothing about the error in the other.",
+      "book_section": "s-when-the-score-equation-has-no-closed-form-gamma-rainfall-by-newton-s-method"
+    },
+    {
+      "id": "profile-def",
+      "title": "Profiling: maximise the nuisance away",
+      "start": 950.033,
+      "end": 979.633,
+      "slide": "slides/25-profile-def.webp",
+      "notes": "To make an interval for the shape alone, you need a likelihood for the shape alone. The profile log-likelihood gets one by brute force. Fix a value of α, and find the β that fits best for that α. For the gamma that best β is x̄ over α, a point on the ridge. Record the height of the log-likelihood there. Slide α along, and the recorded heights trace a curve: the profile log-likelihood. It is the view of the ridge from the side.",
+      "book_section": "s-the-normal-model-in-full-two-score-equations-and-a-global-maximum"
+    },
+    {
+      "id": "profile-curvature",
+      "title": "The profile's curvature is the information left",
+      "start": 979.633,
+      "end": 1023.433,
+      "slide": "slides/26-profile-curvature.webp",
+      "notes": "Here is the profile for the shape, measured as a drop below the peak. Its curvature at the peak is 0.018. That is exactly the leftover information from the previous slide: one over 55.6. This is no coincidence. At the maximum, the curvature of a profile always equals one over the matching diagonal entry of the inverse observed information matrix, which for the gamma equals the expected one at the peak. So the profile has already paid for not knowing β, and the parabola fitted at its top gives the same standard error, 7.45. But look at how poorly that parabola follows the curve away from the peak.",
+      "book_section": "s-the-normal-model-in-full-two-score-equations-and-a-global-maximum"
+    },
+    {
+      "id": "relative-likelihood",
+      "title": "Relative likelihood and a cut-off",
+      "start": 1023.433,
+      "end": 1066.633,
+      "slide": "slides/27-relative-likelihood.webp",
+      "notes": "Exponentiate the drop and you get the relative likelihood: how plausible each shape is compared with the best one. It is 1 at the peak and falls towards zero. A likelihood interval keeps every value whose relative likelihood is above a cut-off. Which cut-off? Wilks' theorem says that, at the true value, twice the drop in the profile is approximately chi-square with one degree of freedom, even with the nuisance parameter profiled out. The chapter on optimal tests proves it. So keep the values where twice the drop is at most 3.84, the drop itself at most 1.92, and the relative likelihood at least 0.147.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "lr-interval",
+      "title": "The likelihood-ratio interval for the shape",
+      "start": 1066.633,
+      "end": 1099.633,
+      "slide": "slides/28-lr-interval.webp",
+      "notes": "Draw the cut-off on the profile, 1.92 below the peak. The curve crosses it twice. Those crossings are the ends of the likelihood-ratio interval: from 3.37 to 33.6. Every shape inside is supported by the data at least 14.7 percent as well as the best one. The interval is lopsided. It reaches 9.7 below the estimate and 20.6 above it, because the curve falls steeply on the left and slowly on the right.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "wald-parabola",
+      "title": "Wald's parabola misses the shape",
+      "start": 1099.633,
+      "end": 1135.133,
+      "slide": "slides/29-wald-parabola.webp",
+      "notes": "The Wald interval is the estimate plus or minus 1.96 standard errors. In picture form, it applies the same 1.92 cut-off to the parabola instead of the curve. That gives 13.1 plus or minus 14.6, from −1.5 to 27.7. The lower end is a negative shape, which no gamma distribution has. The likelihood-ratio interval, from 3.4 to 33.6, stays inside the parameter space and follows the skew of the curve.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "skewed-sampling",
+      "title": "A skewed curve means a skewed estimator",
+      "start": 1135.133,
+      "end": 1170.633,
+      "slide": "slides/30-skewed-sampling.webp",
+      "notes": "The skew in the curve reflects a skew in the estimator itself. Simulate ten thousand samples of six rainfall totals from a gamma with shape 13, and estimate the shape each time. The estimates pile up on the left and trail far to the right. Their median is 17.9, their mean 25.6, and three percent are beyond 80. With six observations, the estimator is nowhere near its normal limit. An interval of the form estimate plus or minus a multiple of the standard error cannot describe a distribution like this.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "log-scale",
+      "title": "On a log scale the curve is closer to a parabola",
+      "start": 1170.633,
+      "end": 1217.933,
+      "slide": "slides/31-log-scale.webp",
+      "notes": "Redraw the same profile against the log of α. The heights do not change; the horizontal axis is stretched unevenly, and on this scale the curve is closer to a parabola, though still lopsided. The delta method, coming up shortly, gives the standard error of log α hat as 7.45 over 13.08, about 0.57. A Wald interval on this scale, transformed back, runs from 4.3 to 40. Its lower end is much nearer the likelihood-ratio interval than the raw Wald interval was, but its upper end overshoots. The likelihood-ratio interval needs no such choice. It reads its endpoints off the curve, and relabelling the axis cannot move them.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "coverage",
+      "title": "Both are approximations",
+      "start": 1217.933,
+      "end": 1272.6,
+      "slide": "slides/32-coverage.webp",
+      "notes": "How often does each interval catch the true shape? Simulate with shape 13 and count. With six observations the Wald interval catches it 97 percent of the time, but only because it is absurdly wide: in every one of ten thousand samples it reached below zero. The log-scale Wald interval catches it 86 percent of the time, and the likelihood-ratio interval 91 percent. With thirty observations all three move towards 95. So none of these intervals is exact with six observations. The log scale helps, but at six observations the curve is still not a parabola on it, which is why the log-scale Wald interval falls short. The case for the likelihood-ratio interval is not perfect coverage. It is that the interval respects the parameter space and gives the same answer in any parameterisation.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "profile-caveat",
+      "title": "When profiling misleads",
+      "start": 1272.6,
+      "end": 1304.467,
+      "slide": "slides/33-profile-caveat.webp",
+      "notes": "One caution before moving on. A profile plugs in the best-fitting nuisance value at each α as though it were known. With one nuisance parameter and a moderate sample, that is a small error. When the number of nuisance parameters grows with the sample, as in Neyman and Scott's example of pairs with their own means, the profile peaks in the wrong place, and its intervals are too narrow. The postgraduate pages show conditional, marginal, and modified profile likelihoods that repair this.",
+      "book_section": "s-neyman-scott-repaired-marginal-and-conditional-likelihood"
+    },
+    {
+      "id": "plug-in",
+      "title": "Any function of the parameters: plug in",
+      "start": 1304.467,
+      "end": 1345.967,
+      "slide": "slides/34-plug-in.webp",
+      "notes": "Often the parameters are not what you want to report. A hydrologist may care about the mean rainfall, α times β, or about how variable rainfall is relative to its mean. That is the coefficient of variation, the standard deviation over the mean, which for a gamma is one over the square root of α. Invariance says the maximum likelihood estimate of any function is the function of the estimates. So the mean is estimated by x̄, 4.23 millimetres, and the coefficient of variation by 0.277. The estimate comes for free. Its standard error needs one more step.",
+      "book_section": "s-invariance-of-the-maximum-likelihood-estimate"
+    },
+    {
+      "id": "delta-tangent",
+      "title": "The delta method: replace g by its tangent",
+      "start": 1345.967,
+      "end": 1386.4,
+      "slide": "slides/35-delta-tangent.webp",
+      "notes": "The delta method gets a standard error by replacing the function with its tangent line at the estimate. Here the function is one over root α. Take a band one standard error either side of α hat, from 5.6 to 20.5. Pass it through the tangent line, and you get a symmetric band whose half-width is the slope times the standard error. That is the delta method's answer. Pass the same band through the curve itself, and the image is lopsided, from 0.22 to 0.42. The tangent is a good stand-in only when the band is narrow enough for the curve to look straight across it.",
+      "book_section": "s-why-the-variance-is-one-over-the-total-information"
+    },
+    {
+      "id": "delta-cv",
+      "title": "A standard error for the coefficient of variation",
+      "start": 1386.4,
+      "end": 1433.467,
+      "slide": "slides/36-delta-cv.webp",
+      "notes": "Apply it to the coefficient of variation. The function is α to the minus one half, and its derivative is minus one half times α to the minus three halves. At α hat, 13.08, the size of that derivative is 0.0106. Multiply by the standard error of α hat, 7.45, and the coefficient of variation has a standard error of about 0.079. The Wald interval built from it is 0.277 plus or minus 0.155: from 0.12 to 0.43. Keep that interval in mind; the worked example compares it with the likelihood-ratio one.",
+      "book_section": "s-why-the-variance-is-one-over-the-total-information"
+    },
+    {
+      "id": "delta-gradient",
+      "title": "Several parameters: use the gradient",
+      "start": 1433.467,
+      "end": 1481.567,
+      "slide": "slides/37-delta-gradient.webp",
+      "notes": "With several parameters, the derivative becomes a gradient, and the variance is the gradient sandwiched around the inverse information matrix. For the mean, α times β, the gradient is β and α. Expanding gives three terms: two variances and a covariance. The two variance terms are 5.83 and 6.05. The covariance term is minus 11.65, and it cancels almost all of them, leaving 0.228. The standard error is 0.478, the same answer the orthogonal parameterisation gave. Forget the covariance and you would report 3.45, seven times too large. The off-diagonal entries of the inverse are not optional.",
+      "book_section": "s-why-the-variance-is-one-over-the-total-information"
+    },
+    {
+      "id": "endpoints",
+      "title": "Likelihood intervals carry over; Wald intervals do not",
+      "start": 1481.567,
+      "end": 1525.033,
+      "slide": "slides/38-endpoints.webp",
+      "notes": "The likelihood-ratio interval needs no delta method at all. The coefficient of variation is a decreasing function of α, so a value of the coefficient has exactly the relative likelihood of the α it came from. The curve is the same; only the axis labels change. So the interval for the coefficient is the interval for α, transformed: one over root 33.6 to one over root 3.37, which is 0.172 to 0.545. This works for any monotone function. A Wald interval has no such property: its answer depends on which scale you applied the delta method on.",
+      "book_section": "s-invariance-of-the-maximum-likelihood-estimate"
+    },
+    {
+      "id": "worked-question",
+      "title": "Worked example: how variable is the rainfall?",
+      "start": 1525.033,
+      "end": 1555.467,
+      "slide": "slides/39-worked-question.webp",
+      "notes": "Here is a worked example that uses every thread. A hydrologist has the six rainfall totals and a gamma model. She wants to know how variable the rainfall is relative to its level: the coefficient of variation, one over root α, with a 95 percent interval. There are four steps. Fit the model and check the fit. Get a standard error that accounts for the unknown scale. Build two intervals and compare them. Then decide what to report.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-fit",
+      "title": "Steps 1 and 2: fit, check, and invert",
+      "start": 1555.467,
+      "end": 1602.4,
+      "slide": "slides/40-worked-fit.webp",
+      "notes": "Step one. The statistic s is 0.0387, which is positive, so the shape equation has exactly one root, and there is no risk of finding the wrong peak. Newton's method from 12.91 gives α hat equal to 13.08 and β hat equal to 0.324. To confirm a maximum, check the observed information matrix: positive diagonal, positive determinant, 13.5, so the log-likelihood curves downward in every direction. Step two. The standard error of α hat comes from the inverse matrix: 7.45, not the 1.45 you would get by pretending the scale were known.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-intervals",
+      "title": "Step 3: two intervals for the coefficient",
+      "start": 1602.4,
+      "end": 1647.667,
+      "slide": "slides/41-worked-intervals.webp",
+      "notes": "Step three: two intervals for the coefficient of variation. The delta-method Wald interval is symmetric about 0.277, from 0.12 to 0.43. The likelihood-ratio interval comes from transforming the shape interval: from 0.17 to 0.54. They disagree at both ends. It reaches 0.104 below the estimate and 0.268 above it. On this scale the likelihood is skewed the other way: one over root α squeezes the long tail at large α into a short stretch near 0.17, and stretches the steep side at small α out to 0.54.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-report",
+      "title": "Step 4: what to report",
+      "start": 1647.667,
+      "end": 1692.567,
+      "slide": "slides/42-worked-report.webp",
+      "notes": "Step four. Report the coefficient of variation as 0.28, with a likelihood-ratio interval from 0.17 to 0.54. The likelihood-ratio interval is the better choice here: the shape's likelihood is skewed, and this interval does not depend on the scale you happened to work on. In words, the daily standard deviation is somewhere between about a sixth and a half of the mean. Compare the mean itself, which is orthogonal to the shape and close to normal: 4.23 millimetres, with an interval from about 3.3 to 5.2. Six days of data say a lot about the level of rainfall and little about its variability.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for fitting by likelihood",
+      "start": 1692.567,
+      "end": 1737.033,
+      "slide": "slides/43-checklist.webp",
+      "notes": "Here is the practice in six lines. Try several starting values, and use scoring or ascent-checked steps far from the peak, with Newton to finish. Confirm the score is zero and the observed information matrix is positive definite. Report standard errors from the observed information. With nuisance parameters, invert the whole matrix, never the diagonal entries one at a time. When the likelihood is skewed, prefer a profile-likelihood interval. For a function of the parameters, plug in the estimates, and either use the delta method on a scale where the likelihood is closer to a parabola, or transform the likelihood interval, and prefer the likelihood interval when the two disagree.",
+      "book_section": "s-how-likelihood-connects-the-chapters-around-it"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1737.033,
+      "end": 1787.167,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. When the score equation has no formula, Newton's method is fast near a peak, and Fisher scoring is the safer way to get there. For a standard error, the observed information describes the sample you have. With several parameters, invert the whole information matrix, and expect a nuisance parameter to cost you precision. Profile-likelihood intervals follow the shape of the curve and carry over to any function of the parameter. And the delta method gives a standard error for that function, best used on a scale where the likelihood is closer to a parabola; when it and the likelihood-ratio interval disagree, prefer the likelihood-ratio interval. The next chapter notices that the likelihood depends on the data through only a few numbers, and asks what that means.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

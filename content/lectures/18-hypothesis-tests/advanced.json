@@ -1,0 +1,412 @@
+{
+  "slug": "18-hypothesis-tests",
+  "tier": "advanced",
+  "title": "Hypothesis tests",
+  "version": "79646098d69a",
+  "base_url": "https://stats-media.ifkash.dev/lectures/18-hypothesis-tests/advanced/79646098d69a/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1844.5,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Hypothesis tests",
+      "start": 0.0,
+      "end": 7.733,
+      "slide": "slides/01-title.webp",
+      "notes": "Hypothesis tests, an advanced lecture. When is a difference big enough to believe, and does your test keep the promise it makes?"
+    },
+    {
+      "id": "recap",
+      "title": "What the other two lectures cover",
+      "start": 7.733,
+      "end": 53.9,
+      "slide": "slides/02-recap.webp",
+      "notes": "Before the new material, here is where it sits. The undergraduate lecture covers a test as a rejection region, its size and power function, the z and t tests for one mean, two means, and pairs, sample size, the duality with confidence intervals, the uniform p-value, and practical significance. The postgraduate lecture covers tests as functions that can randomise, unbiased and invariant tests, p-values as random variables, and the danger of peeking. This lecture is new material. It asks one practical question in five settings: does the test you run keep the size it promises? If you are meeting tests for the first time, the next two slides give you everything you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "three-choices",
+      "title": "A test is three choices",
+      "start": 53.9,
+      "end": 105.3,
+      "slide": "slides/03-three-choices.webp",
+      "notes": "Here is the minimum you need. A test is three choices. First, a statistic, T, that tends to grow when the data move away from the null hypothesis. Second, the distribution of T when the null is true, which is either exact or an approximation. Third, a cut-off c, chosen so that T exceeds c with probability α when the null is true. You reject the null when T lands beyond c. The probability of rejecting when the null is true is the size of the test. The probability of rejecting when the alternative is true is its power, and the p-value is the chance, under the null, of a statistic at least as extreme as the one you observed. Every number in this lecture is a size or a power, computed for a real test under a real data-generating process.",
+      "book_section": "s-a-test-as-a-decision-rule"
+    },
+    {
+      "id": "promise-audit",
+      "title": "Nominal size is a promise; actual size is a fact",
+      "start": 105.3,
+      "end": 149.0,
+      "slide": "slides/04-promise-audit.webp",
+      "notes": "The α you write down is a promise. It is computed from a model: normal data, equal variances, a large sample, or whatever the derivation assumed. The actual size is the rejection rate under the process that really generates your data. When the model is right, the two agree. Here are four hundred datasets with the null true and every assumption met, and about 5 percent of them are rejected. To audit a test, compute its actual size exactly when you can, and simulate it when you cannot. A simulated rate carries its own error, about the square root of α times one minus α over N. With two hundred thousand runs, that is half a thousandth.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "roadmap",
+      "title": "Five audits",
+      "start": 149.0,
+      "end": 181.633,
+      "slide": "slides/05-roadmap.webp",
+      "notes": "The lecture runs five audits. First, one-sided against two-sided tests, and what happens when you pick the side after looking. Second, a proportion, where the exact test and the normal approximation disagree. Third, two means with unequal variances, where the pooled t-test can fail badly. Fourth, skewed and heavy-tailed data, and the question of when n is large enough. Fifth, equivalence testing, which answers a question an ordinary test cannot: is the effect negligible?",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "one-two-regions",
+      "title": "One tail or two: same α, different regions",
+      "start": 181.633,
+      "end": 215.667,
+      "slide": "slides/06-one-two-regions.webp",
+      "notes": "Take the z-test for a mean with σ known. The one-sided version puts the whole 5 percent in the upper tail, so its cut-off is 1.645. The two-sided version splits it, 2.5 percent in each tail, so its cut-offs sit at plus and minus 1.96. Both tests have size exactly 5 percent at the null. The one-sided cut-off is closer to the centre, so it is easier to reach on its side. The price is that it never rejects on the other side, however large the effect there.",
+      "book_section": "s-a-test-as-a-decision-rule"
+    },
+    {
+      "id": "one-two-power",
+      "title": "What one side buys, and what it gives up",
+      "start": 215.667,
+      "end": 256.567,
+      "slide": "slides/07-one-two-power.webp",
+      "notes": "You saw power curves like these in the other two lectures, so here is only the comparison they skip. With 25 observations, at half a standard deviation above the null, splitting α across two tails costs power: 0.705 instead of 0.804. Put another way, power 0.8 needs 32 observations two-sided instead of 25. The cost of one side is on the left. At half a standard deviation below the null, the one-sided test almost never rejects. That trade is sound only if an effect on the far side truly does not matter to you.",
+      "book_section": "s-power-as-a-function-of-the-alternative"
+    },
+    {
+      "id": "side-after-looking",
+      "title": "Choosing the side after looking doubles α",
+      "start": 256.567,
+      "end": 302.4,
+      "slide": "slides/08-side-after-looking.webp",
+      "notes": "Here is the tempting shortcut. Look at the sample mean first, then run a one-sided test in whichever direction it points, each at 5 percent. Simulate it with the null true. Every dataset whose z lands beyond 1.645 on either side is rejected. That is the two-sided test with a cut-off of 1.645, and its size is exactly 10 percent. Of four thousand null datasets, about 10 percent are rejected. The same arithmetic applies to the softer version: a two-sided p-value of 0.08 quietly becomes a one-sided 0.04. The promise of 5 percent was made for a side fixed in advance.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "side-legitimate",
+      "title": "When a one-sided test is legitimate",
+      "start": 302.4,
+      "end": 340.0,
+      "slide": "slides/09-side-legitimate.webp",
+      "notes": "So when is a one-sided test honest? Three conditions. The direction is fixed in the written protocol before any data exist. An effect in the other direction would lead you to do exactly what you would do with no effect, so you lose nothing by being blind to it. And you accept, in advance, that a large effect on the wrong side will be reported as not significant. A screening test for whether a new process lowers a defect rate can meet all three. A drug trial usually cannot, because harm matters. Switching sides after seeing the data is the doubled-α rule you just saw.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "defect-scenario",
+      "title": "A defect rate: the exact null distribution",
+      "start": 340.0,
+      "end": 379.833,
+      "slide": "slides/10-defect-scenario.webp",
+      "notes": "The second audit uses one running example. A supplier promises that at most 10 percent of parts are defective. You inspect 50 parts and find 9 defective, a sample proportion of 0.18. Test the null that p is 0.1 against the alternative that it is larger. Here the null distribution is known exactly: the number of defectives is binomial with 50 trials and probability 0.1. Its mean is 5 and its standard deviation about 2.12. It is discrete, and it is skewed to the right, with a longer upper tail. Both facts will matter.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "exact-binomial",
+      "title": "The exact binomial test",
+      "start": 379.833,
+      "end": 431.867,
+      "slide": "slides/11-exact-binomial.webp",
+      "notes": "The exact test uses this binomial distribution directly. The p-value is the probability of 9 or more defectives when p is 0.1. Add up the red bars, and you get 0.058. That is above 0.05, so the exact test does not reject. Now look at the test as a rule fixed in advance. Rejecting at 8 or more has size 0.122, at 9 or more 0.058, and at 10 or more 0.0245. No region has size exactly 0.05. The largest region that keeps the promise rejects at 10 or more, so the exact 5 percent test has actual size about 2.5 percent. It keeps its promise by delivering less than it promised.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "normal-approx",
+      "title": "The normal approximation disagrees",
+      "start": 431.867,
+      "end": 474.167,
+      "slide": "slides/12-normal-approx.webp",
+      "notes": "The textbook shortcut replaces the binomial with a normal curve of the same mean and standard deviation. Standardise the count: 9 minus 5, over 2.121, gives z of about 1.89. The upper tail of the normal beyond that point is 0.030. So the normal test rejects, while the exact test did not. Past 9, the red bars hold more probability than the teal area under the curve. Two things cause that. The bars for 9 and above start at 8.5, half a unit before the shaded area does. And the binomial is skewed, so its upper tail is longer than the symmetric normal's.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "continuity",
+      "title": "The continuity correction",
+      "start": 474.167,
+      "end": 519.033,
+      "slide": "slides/13-continuity.webp",
+      "notes": "A partial repair is the continuity correction. Draw each binomial probability as a bar one unit wide, centred on its count. The event of 9 or more then covers everything from 8.5 upwards, so take the normal tail from 8.5, not from 9. That gives z of 1.650 and a p-value of 0.0495. It is much closer to the exact 0.058, but it still sits on the other side of 0.05. So three methods give three p-values and two verdicts on the same data. Which one is right is the wrong question. The useful question is which test keeps its promised size.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "actual-size-n50",
+      "title": "Audit each rule at n = 50",
+      "start": 519.033,
+      "end": 565.0,
+      "slide": "slides/14-actual-size-n50.webp",
+      "notes": "Each method is a rule that rejects for counts above some cut-off. Its actual size is the binomial probability of that set of counts, which you can compute exactly. The exact test rejects at 10 or more, and its size is 0.0245. The normal test rejects at 9 or more, so its size is 0.058, above the 5 percent it promises. The corrected test also rejects at 9 or more here, so it has the same size. With discrete data no rule hits 0.05 exactly. The postgraduate lecture shows how randomising at the boundary fixes that. Among non-randomised rules, only the exact test errs on the safe side.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "sawtooth",
+      "title": "Actual size as n grows",
+      "start": 565.0,
+      "end": 619.033,
+      "slide": "slides/15-sawtooth.webp",
+      "notes": "Repeat the audit for every sample size from 20 to 200. The exact test's size is a sawtooth. As n grows, the size of a fixed rejection region creeps up, until it would pass 0.05. Then the cut-off moves up by one count, and the size drops: from 0.047 at n of 27 to 0.018 at n of 28. It always stays at or below 0.05, and it dips as low as 0.014. The normal test's size is a sawtooth too, but it sits mostly above the line. It exceeds 0.05 for about 70 percent of these sample sizes, and reaches almost 0.10 at n of 25. Neither test delivers exactly 5 percent. One fails safe, the other fails loud.",
+      "book_section": "s-randomised-tests-and-exact-size"
+    },
+    {
+      "id": "why-liberal",
+      "title": "Why the normal test runs hot: two causes",
+      "start": 619.033,
+      "end": 687.833,
+      "slide": "slides/16-why-liberal.webp",
+      "notes": "Two things push the normal test's size above 5 percent. The first is discreteness. The event of 9 or more defectives really begins at 8.5, so a normal tail measured from 9 is too small. At n of 50 that accounts for most of the gap: the uncorrected p-value is 0.030, the corrected one 0.0495, and the exact one 0.058. The second is skewness. With p nought of 0.1 the binomial's upper tail is longer than a normal tail, and the continuity correction does not fix that. The table separates the two. With a symmetric null proportion of a half, only discreteness acts, and the uncorrected test's worst size is still about 0.06. With p nought of 0.1 and no correction, both act, and the worst size reaches 0.081. Correct for discreteness, and skewness alone still leaves it near 0.055. Both errors fade only like one over root n.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "null-or-estimated",
+      "title": "Null or estimated standard error?",
+      "start": 687.833,
+      "end": 737.333,
+      "slide": "slides/17-null-or-estimated.webp",
+      "notes": "The normal test you have used so far divides by the standard error computed at the null value, p nought. That is called the score test. The Wald test divides by the standard error at the estimate, p̂, which is 0.18 here. Its z falls to 1.47 and its p-value rises to 0.070. A third option, the likelihood ratio test, lands in between at 0.043. All three agree as n grows, and all three are approximations to the exact 0.058. These three tests are the large-sample trio. Chapter 19 builds them from the likelihood and explains why they share a chi-square limit, and chapter 16 turns the score test into the Wilson interval.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "proportion-advice",
+      "title": "Choosing a test for a proportion",
+      "start": 737.333,
+      "end": 783.167,
+      "slide": "slides/18-proportion-advice.webp",
+      "notes": "Here is the practical summary for a single proportion. With a small sample, or a null proportion near zero or one, use the exact binomial test. Its size never exceeds α, and the price is some lost power, because the actual size can be well below α. With a large sample, the score z-test is usually adequate, and the continuity correction moves it towards the exact answer. Either way, report which test you ran, because near 0.05 two honest analysts can reach different verdicts, as you saw. A test of size exactly α needs randomisation, which the postgraduate lecture covers, and comparisons of two proportions belong to chapter 20.",
+      "book_section": "s-how-p-values-behave-when-the-null-is-false-and-when-data-are-discrete"
+    },
+    {
+      "id": "pooled-assumes",
+      "title": "What pooling assumes",
+      "start": 783.167,
+      "end": 823.0,
+      "slide": "slides/19-pooled-assumes.webp",
+      "notes": "The third audit compares two means. For independent samples, the variance of the difference in sample means is always σ₁² over n₁ plus σ₂² over n₂. The pooled t-test estimates it with one combined variance, s_p², times one over n₁ plus one over n₂. That estimate is right on average only if the two population variances are equal. Welch's test estimates each variance separately and adds them, which matches the true formula whatever the variances are. The question is how much the pooled test suffers when its assumption fails.",
+      "book_section": "s-the-t-test-one-mean-and-two"
+    },
+    {
+      "id": "pooled-se-wrong",
+      "title": "A small noisy group, a large quiet one",
+      "start": 823.0,
+      "end": 865.5,
+      "slide": "slides/20-pooled-se-wrong.webp",
+      "notes": "Take a design where it fails badly. Group one has 10 observations with standard deviation 4, and group two has 40 with standard deviation 1. The pooled variance weights each sample variance by its degrees of freedom, so the large quiet group dominates: on average it is 3.81. That makes the pooled standard error about 0.69. The true standard error is the square root of 1.6 plus 0.025, about 1.27. The pooled test divides by roughly half the right amount, so every t statistic it computes is inflated by a factor of about 1.85.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "pooled-sim",
+      "title": "Simulate it: the pooled test cries wolf",
+      "start": 865.5,
+      "end": 902.567,
+      "slide": "slides/21-pooled-sim.webp",
+      "notes": "Simulate it with the means equal, so the null is true. The pooled test assumes its statistic follows t with 48 degrees of freedom, the dark curve. The simulated statistics spread about twice as wide. The red lines mark the 5 percent cut-offs, and far more than 5 percent of the statistics land beyond them. In four thousand runs it is about 29 percent. With two hundred thousand runs, the pooled test rejects a true null 29.4 percent of the time. Welch's test, on the same data, rejects 5.0 percent of the time.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "pooled-swap",
+      "title": "Swap the variances: the test goes quiet",
+      "start": 902.567,
+      "end": 937.067,
+      "slide": "slides/22-pooled-swap.webp",
+      "notes": "Now swap the spreads, so the large group is the noisy one. The pooled variance is dominated by the noisy group, and the pooled standard error, about 1.28, is far larger than the true 0.71. The statistics bunch tightly around zero, and almost none reach the cut-offs. The actual size is about seven in ten thousand. That may sound safe, but it is not. A test that divides by too large a standard error also misses real differences, so its power collapses along with its size.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "equal-n",
+      "title": "Equal group sizes rescue the pooled test",
+      "start": 937.067,
+      "end": 978.667,
+      "slide": "slides/23-equal-n.webp",
+      "notes": "There is one design where the pooled test is nearly safe: equal group sizes. With n in each group, the pooled variance is the plain average of the two sample variances. Multiply by two over n, and you get exactly Welch's variance estimate. So the two statistics are identical, and only the reference distribution differs. With 10 per group and one standard deviation four times the other, the pooled test's size is about 6 percent. With 25 per group it stays between 4.9 and 5.5 percent across standard-deviation ratios from a quarter to four. Balanced designs buy robustness for free.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "size-map",
+      "title": "Actual size against the variance ratio",
+      "start": 978.667,
+      "end": 1014.167,
+      "slide": "slides/24-size-map.webp",
+      "notes": "Here is the whole picture, as the ratio of standard deviations runs from a quarter to four. With balanced groups of 25, the size hugs 5 percent. With the small group noisier, the size climbs towards 30 percent. With the large group noisier, it sinks towards zero, and the test goes deaf. The danger lies in unequal sample sizes combined with unequal variances, which is common in observational data. Welch's test stays between 4.8 and 5.2 percent at every point on this plot.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "welch-df",
+      "title": "Welch's statistic and its degrees of freedom",
+      "start": 1014.167,
+      "end": 1056.633,
+      "slide": "slides/25-welch-df.webp",
+      "notes": "Welch's statistic divides by the unpooled standard error. Under the null it is not exactly t, because its denominator mixes two variance estimates. Satterthwaite's idea is to treat that denominator as if it were a scaled chi-square, and choose the degrees of freedom ν to match its mean and variance. That gives this formula. In the example, the noisy group of 10 dominates, and ν comes out at about 9.3, close to that group's 9 degrees of freedom. In general ν lies between the smaller group size minus one and the pooled degrees of freedom. The approximation is excellent in practice, as the size plot showed.",
+      "book_section": "s-the-t-test-one-mean-and-two"
+    },
+    {
+      "id": "welch-cost",
+      "title": "Welch costs almost nothing",
+      "start": 1056.633,
+      "end": 1095.933,
+      "slide": "slides/26-welch-cost.webp",
+      "notes": "What does Welch's test cost when the variances really are equal? Almost nothing. With 10 per group and a true difference of one standard deviation, the pooled test has power 0.562 and Welch's test 0.558. Compare that with the downside of pooling when the variances differ: a size of up to 29 percent. This is cheap insurance against an expensive failure. So use Welch's test by default. And do not choose between them with a preliminary test of equal variances, because that two-stage procedure has its own, unpromised size.",
+      "book_section": "s-the-t-test-one-mean-and-two"
+    },
+    {
+      "id": "shapes",
+      "title": "Three populations, one t-test",
+      "start": 1095.933,
+      "end": 1129.667,
+      "slide": "slides/27-shapes.webp",
+      "notes": "The fourth audit is the one-sample t-test on data that are not normal. The t distribution is exact only for normal data. Here are three populations, each scaled to mean zero and variance one. The normal. The exponential, which is strongly skewed to the right. And a t distribution with 3 degrees of freedom, which is symmetric but has heavy tails. The central limit theorem promises that the t-test works for all three when n is large. The audit asks how large, and what goes wrong before then.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "skew-hist",
+      "title": "Skewed data bend the t statistic",
+      "start": 1129.667,
+      "end": 1170.833,
+      "slide": "slides/28-skew-hist.webp",
+      "notes": "Draw samples of 10 from the exponential with the null true, and compute the t statistic each time. The dark curve is the t distribution the test assumes. The simulated statistics are lopsided: a long tail to the left, and a short one to the right. Each tail should hold 2.5 percent. In these four thousand samples the lower tail holds about 9.2 percent, almost four times too many. The upper tail holds less than half a percent. A hundred thousand samples give 9.5 and 0.43 percent. The two-sided size, about 10 percent, hides how wrong each one-sided test is.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "why-skew",
+      "title": "Why: the mean and the spread move together",
+      "start": 1170.833,
+      "end": 1207.933,
+      "slide": "slides/29-why-skew.webp",
+      "notes": "Why lopsided? Plot each sample's standard deviation against its mean. For normal data these two are independent. For exponential data they are strongly correlated: here the correlation is about 0.76. A sample that happens to miss the long right tail has a low mean and also a small standard deviation. Dividing a negative deviation by a small s drives T far below zero, into the red region. A sample that catches a large value has a high mean, but its standard deviation grows too, so T stays modest.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "tails-vs-n",
+      "title": "How fast the tails recover",
+      "start": 1207.933,
+      "end": 1248.233,
+      "slide": "slides/30-tails-vs-n.webp",
+      "notes": "Track each tail as n grows, on a logarithmic scale. For the exponential, the lower tail falls from 9.5 percent at n of 10 to 5.6 at 50 and 3.9 at 200. The upper tail climbs slowly from below half a percent. Even at a thousand observations the two tails are 3.1 and 2.0 percent. The lognormal is more skewed still. At n of 200 its lower tail is still above 6 percent. The pattern is the same in both: each tail's error shrinks roughly like the skewness over root n, so quadrupling the sample only halves the error.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "heavy-tails",
+      "title": "Heavy tails: conservative, not liberal",
+      "start": 1248.233,
+      "end": 1289.933,
+      "slide": "slides/31-heavy-tails.webp",
+      "notes": "Heavy tails behave differently. With samples of 10 from the t distribution with 3 degrees of freedom, the statistic is symmetric and, if anything, a little too concentrated. Each tail holds about 2.1 percent, so the two-sided size is about 4.1 percent, below the promise. The reason is that one wild observation inflates the mean and the standard deviation together, and their ratio stays moderate. So heavy tails do not break the size. They break the power, because the mean is a poor summary of heavy-tailed data. Rank tests, in chapter 24a, keep their size and lose much less power here.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "large-enough",
+      "title": "When is n large enough?",
+      "start": 1289.933,
+      "end": 1329.367,
+      "slide": "slides/32-large-enough.webp",
+      "notes": "Here are the numbers side by side. Normal data give 2.5 percent in each tail at any n. Heavy, symmetric tails give slightly less. The exponential, with skewness 2, needs hundreds of observations before both tails are within a percentage point of 2.5. The lognormal, with skewness about 6, is still far off at a thousand. So the familiar advice that n of 30 is enough is not a theorem. How large is large enough depends on the skewness, and on whether you run a one-sided test, where the error shows in full, or a two-sided test, where the tails partly cancel.",
+      "book_section": "s-breaking-each-assumption-on-purpose"
+    },
+    {
+      "id": "shape-advice",
+      "title": "What to do with non-normal data",
+      "start": 1329.367,
+      "end": 1370.267,
+      "slide": "slides/33-shape-advice.webp",
+      "notes": "What should you do about it? First, look at the shape of your data, not only at the sample size. Strong skew combined with a one-sided test is where the t-test misleads most. Second, transform when the scientific question allows it, but notice that a t-test on the logarithms tests the geometric mean, which is a different hypothesis. Third, resampling methods, in chapter 24, correct much of the skewness error. Fourth, for heavy tails, rank tests in chapter 24a recover the lost power. And fifth, audit your own design: simulating a plausible population takes a few lines of code.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "absence",
+      "title": "Not significant is not evidence of no effect",
+      "start": 1370.267,
+      "end": 1416.933,
+      "slide": "slides/34-absence.webp",
+      "notes": "The fifth audit is about what a test does not say. A company wants to show that its home blood-pressure monitor agrees with a clinic device. Eight people are measured on both, and the mean difference is 0.8 millimetres of mercury, with standard deviation 4. The t-test of no difference gives a p-value of 0.59, nowhere near significant. It is tempting to announce that the devices agree. But look at the 95 percent interval: minus 2.54 to 4.14. Clinicians say differences within 2.5 do not matter. The interval contains zero, and it also contains differences of 4, which do matter. Failing to reject is not evidence of no effect.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "flip",
+      "title": "Flip the hypotheses",
+      "start": 1416.933,
+      "end": 1454.067,
+      "slide": "slides/35-flip.webp",
+      "notes": "The fix is to make the claim you want to support the alternative hypothesis. Choose a margin, capital delta, inside which differences do not matter. The null becomes: the true difference is at least Δ in size. The alternative becomes: it is smaller than Δ. Now rejecting the null is positive evidence that the devices agree within the margin, with the error rate controlled at α. The margin is a scientific decision, fixed in the protocol before any data, never tuned afterwards. Here it is 2.5 millimetres of mercury.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "tost-def",
+      "title": "Two one-sided tests",
+      "start": 1454.067,
+      "end": 1493.933,
+      "slide": "slides/36-tost-def.webp",
+      "notes": "The composite null has two pieces, so test each with an ordinary one-sided t-test. The lower test asks whether the difference is above minus Δ. Shift the mean by plus Δ and reject if the t statistic exceeds the one-sided critical value. The upper test asks whether the difference is below Δ, and rejects if its statistic falls below minus the same critical value. You declare equivalence only when both tests reject. This is the two one-sided tests procedure, or TOST. Its p-value is the larger of the two one-sided p-values.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "tost-ci",
+      "title": "The same rule as a 90% interval",
+      "start": 1493.933,
+      "end": 1536.967,
+      "slide": "slides/37-tost-ci.webp",
+      "notes": "Rearrange each test. The lower test rejects exactly when the mean minus t times the standard error is above minus Δ. The upper test rejects exactly when the mean plus t times the standard error is below Δ. Together, they say that the interval, mean plus or minus t α times the standard error, sits entirely inside the margin. Because each test uses α in one tail, that interval has coverage one minus two α. At α of 5 percent it is the 90 percent interval, not the 95. So the picture is simple: draw the 90 percent interval, and check that it fits between the margins.",
+      "book_section": "s-the-duality-with-confidence-intervals"
+    },
+    {
+      "id": "tost-size",
+      "title": "Why two tests need no correction",
+      "start": 1536.967,
+      "end": 1578.333,
+      "slide": "slides/38-tost-size.webp",
+      "notes": "Two tests at 5 percent each might sound like a multiple-testing problem. It is not, and the reason runs the opposite way from chapter 21. Suppose the true difference is Δ or more, so the null is true. To declare equivalence, both tests must reject, and that is no more likely than the upper test rejecting alone. The upper test has size α, so TOST has size at most α. Requiring every test to reject can only lower the error rate. Here is the probability of declaring equivalence with 40 pairs. It is high near zero, falls to 5 percent at the margins, and stays below it outside.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "four-outcomes",
+      "title": "Four ways an interval can fall",
+      "start": 1578.333,
+      "end": 1620.367,
+      "slide": "slides/39-four-outcomes.webp",
+      "notes": "Put the two questions together, and an interval can fall four ways. The thick bar is the 90 percent interval for equivalence; the thin bar is the 95 percent interval for an ordinary test of zero. First, a large effect: different from zero and not equivalent. Second, a small effect measured very precisely: significantly different from zero, yet inside the margin, so practically equivalent. Third, the eight-person study: neither, because the interval is too wide to say anything. Fourth, the same mean from forty people: not significantly different, and equivalent. Only the fourth supports the claim the company wanted to make.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "tost-worked",
+      "title": "Worked example: 40 pairs",
+      "start": 1620.367,
+      "end": 1681.433,
+      "slide": "slides/40-tost-worked.webp",
+      "notes": "Now the company runs a proper study with 40 people. The mean difference is again 0.8, with standard deviation 4, so the standard error is 0.632. The upper test's statistic is 0.8 minus 2.5, over 0.632, about minus 2.69, beyond the critical value of minus 1.685. The lower test's statistic is about 5.22, far beyond plus 1.685. Both reject, so the devices are equivalent within the margin. The TOST p-value is the larger of the two, about 0.005. Equivalently, the 90 percent interval, minus 0.27 to 1.87, sits inside minus 2.5 to 2.5. The ordinary test of zero still gives p of 0.21, and that is fine: it answers a different question.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "tost-small",
+      "title": "The same estimate from 8 pairs",
+      "start": 1681.433,
+      "end": 1717.8,
+      "slide": "slides/41-tost-small.webp",
+      "notes": "Set the two studies side by side. They have the same mean difference and the same standard deviation. Neither ordinary test rejects zero. But with 8 people, the 90 percent interval runs from minus 1.9 to 3.5, past the upper margin. The upper one-sided test gives p of 0.134, so the TOST cannot claim equivalence. The small study is inconclusive. The large one supports agreement. An ordinary p-value cannot tell these two situations apart; an equivalence test can.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "tost-power",
+      "title": "Equivalence needs a larger sample",
+      "start": 1717.8,
+      "end": 1756.167,
+      "slide": "slides/42-tost-power.webp",
+      "notes": "Equivalence is harder to show than a difference, because the whole interval must fit inside the margin. Here is the probability of declaring equivalence for 10, 20, 40, and 80 pairs, with σ of 4. Even when the devices agree perfectly, 10 pairs succeed only about 21 percent of the time, and 20 pairs about 71 percent. Forty pairs reach 98 percent, and eighty pairs make it almost certain. So plan an equivalence study with its own power calculation at the start. An underpowered study that ends in an inconclusive interval has told you very little.",
+      "book_section": "s-sample-size-for-a-required-power"
+    },
+    {
+      "id": "non-inferiority",
+      "title": "Non-inferiority: one side, chosen in advance",
+      "start": 1756.167,
+      "end": 1801.233,
+      "slide": "slides/43-non-inferiority.webp",
+      "notes": "Sometimes only one side matters. A cheaper or safer treatment does not need to match the standard one exactly. It only needs to be not worse by more than a margin. That is a non-inferiority test: one half of TOST, with the null that the new treatment is worse by at least Δ. You conclude non-inferiority when the one-sided lower confidence bound clears minus Δ. This is the legitimate one-sided test from the first audit: its direction and margin are fixed in the protocol before any data. Regulators often run it at 2.5 percent, matching the lower end of a two-sided 95 percent interval.",
+      "book_section": "s-statistical-against-practical-significance"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1801.233,
+      "end": 1844.5,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. A nominal α is a promise, and you can audit the actual size exactly or by simulation. Fix the side of a test before you see the data, because a side chosen after looking doubles α. For a proportion, the exact binomial test never exceeds α, while the normal approximation can run hot. Use Welch's test by default, and remember that the t-test's tails recover from skewness slowly. And to claim that an effect is negligible, test that claim directly, with two one-sided tests or a 90 percent interval inside the margin. The next chapter asks which of the many valid tests is the most powerful.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}

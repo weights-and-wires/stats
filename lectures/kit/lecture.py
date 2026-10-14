@@ -171,7 +171,8 @@ class Lecture(Scene):
     file path `lectures/scenes/<slug>/<tier>.py`:
 
     - `slug`: the chapter slug, such as `11-sampling-distributions`.
-    - `tier`: `school`, `undergrad`, or `postgrad`.
+    - `tier`: `school`, `undergrad`, `postgrad`, or `advanced` (a longer
+      advanced undergraduate lecture that follows the undergraduate pages).
     """
 
     slug: str | None = None
@@ -185,7 +186,7 @@ class Lecture(Scene):
         self.slug = self.slug or path.parent.name
         self.tier = self.tier or path.stem
         if self.tier not in th.TIER_COLORS:
-            raise LectureError(f"Unknown tier {self.tier!r}; name the file school.py, undergrad.py, or postgrad.py.")
+            raise LectureError(f"Unknown tier {self.tier!r}; name the file school.py, undergrad.py, postgrad.py, or advanced.py.")
         self.color = th.tier_color(self.tier)
         self.colors = th.series(self.tier)
         self.chapter = read_chapter(self.slug)
@@ -571,7 +572,11 @@ def read_chapter(slug: str) -> dict:
 
 
 def written_at(slug: str, tier: str) -> bool:
-    """Whether a chapter is written at `tier`. No `levels` means every tier."""
+    """Whether a chapter is written at `tier`. No `levels` means every tier.
+
+    An extra tier, such as `advanced`, counts as the tier it follows.
+    """
+    tier = th.EXTRA_TIERS.get(tier, tier)
     levels = _front_matter(CHAPTERS / slug / "chapter.md").get("levels")
     return not isinstance(levels, list) or tier in levels
 

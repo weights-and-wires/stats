@@ -55,7 +55,11 @@ BUILD = HERE / ".build"
 MANIFESTS = REPO / "content" / "lectures"
 CHAPTERS = REPO / "content" / "chapters"
 
-TIERS = ("school", "undergrad", "postgrad")
+TIERS = ("school", "undergrad", "postgrad", "advanced")
+# An extra lecture's tier and the tiers whose pages its `book_section` ids may
+# name. An `advanced` lecture follows the undergraduate pages and reaches into
+# the postgraduate ones.
+EXTRA_TIERS = {"advanced": ("undergrad", "postgrad")}
 BUCKET = "stats"
 PUBLIC_BASE = "https://stats-media.ifkash.dev"
 KEY_PREFIX = "lectures"
@@ -120,7 +124,9 @@ def section_ids(markdown: str) -> list[str]:
 def reader_sections(slug: str, tier: str) -> set[str]:
     """Every `##` section id on the tier's core and deep pages."""
     ids: set[str] = set()
-    for path in (CHAPTERS / slug / f"{tier}.md", CHAPTERS / slug / "deep" / f"{tier}.md"):
+    tiers = EXTRA_TIERS.get(tier, (tier,))
+    paths = [p for t in tiers for p in (CHAPTERS / slug / f"{t}.md", CHAPTERS / slug / "deep" / f"{t}.md")]
+    for path in paths:
         if path.exists():
             ids.update(section_ids(path.read_text(encoding="utf-8")))
     return ids
@@ -214,7 +220,8 @@ def version_of(target: Target, quality: str) -> str:
     slugs = sorted(p.name for p in CHAPTERS.iterdir() if (p / "chapter.md").exists())
     shown = [target.slug]
     i = slugs.index(target.slug)
-    later = [slug for slug in slugs[i + 1 :] if target.tier in _levels(slug)]
+    tier = EXTRA_TIERS.get(target.tier, (target.tier,))[0]
+    later = [slug for slug in slugs[i + 1 :] if tier in _levels(slug)]
     if later:
         shown.append(later[0])
     for slug in shown:

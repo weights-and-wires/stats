@@ -68,6 +68,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
   const teacherCounts = useTeacherSlideCounts(user?.role === "teacher");
   // A link that ends `#lecture` opens the page with the lecture playing.
   const [watching, setWatching] = useState(() => window.location.hash === "#lecture");
+  // And one that ends `#advanced-lecture` opens it with the advanced lecture playing.
+  const [watchingAdvanced, setWatchingAdvanced] = useState(() => window.location.hash === "#advanced-lecture");
 
   // A link such as the lectures index's can name the level to open at, with
   // `?tier=`. It becomes the reader's level, and the address drops it.
@@ -81,7 +83,10 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
     // Keep the hash, which may ask for the lecture.
     navigate({ search: search ? `?${search}` : "", hash: window.location.hash }, { replace: true });
   }, [askedTier, navigate, onTier, params, preferred]);
-  useEffect(() => setWatching(window.location.hash === "#lecture"), [slug]);
+  useEffect(() => {
+    setWatching(window.location.hash === "#lecture");
+    setWatchingAdvanced(window.location.hash === "#advanced-lecture");
+  }, [slug]);
   const scroller = useRef<HTMLElement>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -270,6 +275,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
     : [];
   const levelLabel = tierInfo.find((entry) => entry.tier === tier)?.label ?? TIER_LABEL[tier];
   const lecture = chapter.lectures?.[tier] ?? null;
+  // The advanced undergraduate lecture, offered to undergraduate and postgraduate readers.
+  const advanced = tier === "undergrad" || tier === "postgrad" ? (chapter.extra_lectures?.advanced ?? null) : null;
   // The level's student slides, the lecture's frames, which everyone gets.
   const slideCount = tierSlides(chapter, tier).length;
   const teacherCount = teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0;
@@ -457,6 +464,9 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
             slides={slideCount}
             teacher={teacherCount > 0 ? { to: presentTeacher, count: teacherCount } : null}
           />
+        )}
+        {body && advanced && (
+          <AdvancedLectureCard lecture={advanced} watching={watchingAdvanced} onWatch={() => setWatchingAdvanced(true)} />
         )}
         {body && !lecture && LECTURE_TIERS.includes(tier) && (
           <p className="mt-5 flex items-center gap-2 text-[13px] text-ink-4">
@@ -904,6 +914,61 @@ function LectureCard({
               Teacher slides
             </Link>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The chapter's advanced undergraduate lecture: a longer video that picks up
+ * where the undergraduate lecture stops and stops short of the postgraduate
+ * one. It sits under the level's own lecture, as a poster until the reader
+ * asks to watch.
+ */
+function AdvancedLectureCard({ lecture, watching, onWatch }: { lecture: Lecture; watching: boolean; onWatch: () => void }) {
+  if (watching) {
+    return (
+      <div id="advanced-lecture" className="mt-6 scroll-mt-16">
+        <LecturePlayer lecture={lecture} autoPlay />
+        <p className="mt-2 text-[12.5px] text-ink-3">
+          The advanced undergraduate lecture, with captions. It opens with a recap of the other lectures, then covers new
+          ground.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div
+      id="advanced-lecture"
+      className="mt-3 flex scroll-mt-16 items-center gap-4 rounded-xl bg-raise p-3 shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+    >
+      <button
+        type="button"
+        onClick={onWatch}
+        className="group relative aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-black sm:w-44"
+        aria-label="Watch the advanced undergraduate lecture"
+      >
+        {lecture.video.poster && (
+          <img src={lecture.video.poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
+        )}
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex size-9 items-center justify-center rounded-full bg-white/90 text-black shadow-md">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M4 2.5v9l7.5-4.5z" fill="currentColor" />
+            </svg>
+          </span>
+        </span>
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-ink">Go further: the advanced lecture</p>
+        <p className="mt-0.5 text-[12.5px] text-ink-3">
+          Advanced undergraduate · {minutes(lecture.video.duration)} · captions · new material beyond the other lectures
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={onWatch} className="btn btn-primary min-h-8!">
+            Watch
+          </button>
         </div>
       </div>
     </div>

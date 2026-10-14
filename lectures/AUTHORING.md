@@ -36,6 +36,16 @@ Target lengths:
 | School | 4 to 6 minutes | 9 to 12 |
 | Undergrad | 6 to 9 minutes | 11 to 15 |
 | Postgrad | 7 to 10 minutes | 11 to 15 |
+| Advanced | 28 to 32 minutes | 40 to 55 |
+
+An `advanced.py` scene is an extra, longer lecture at advanced undergraduate
+level: past the undergraduate lecture, short of the postgraduate one. It
+follows the undergraduate tier file and may draw on the postgraduate tier and
+deep files. Its `book_section` ids may name a `##` heading in any of
+`undergrad.md`, `postgrad.md`, or their deep files. It opens with a recap slide
+that says what the chapter's undergraduate and postgraduate lectures already
+cover, then teaches material neither lecture covers, building from first
+principles so a first-time viewer can follow it.
 
 ## The shape of a scene
 

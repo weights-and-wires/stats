@@ -45,6 +45,12 @@ router = APIRouter(prefix="/api")
 
 LECTURE_TIERS = ("school", "undergrad", "postgrad")
 
+# Extra lectures: a chapter may have a longer lecture beside its tier
+# lectures, at `content/lectures/<slug>/<kind>.json`. Each kind names the
+# tiers whose readers are offered it. An extra lecture has no slides in
+# either set and plays no part in lessons.
+EXTRA_LECTURES = {"advanced": ("undergrad", "postgrad")}
+
 # A lesson's slide ids for lecture sections carry this prefix, so they can't
 # collide with a teacher's `custom-` slides or a deck's `deck:` slides.
 SLIDE_PREFIX = "lecture:"
@@ -163,8 +169,38 @@ def load_lectures() -> dict[tuple[str, str], dict[str, Any]]:
     return found
 
 
+@lru_cache
+def load_extras() -> dict[tuple[str, str], dict[str, Any]]:
+    """Every extra lecture on disk, keyed by `(slug, kind)`."""
+    found: dict[tuple[str, str], dict[str, Any]] = {}
+    root = _lectures_dir()
+    if not root.is_dir():
+        return found
+    for directory in sorted(p for p in root.iterdir() if p.is_dir()):
+        for kind in EXTRA_LECTURES:
+            path = directory / f"{kind}.json"
+            if not path.is_file():
+                continue
+            try:
+                lecture = parse_manifest(json.loads(path.read_text(encoding="utf-8")), directory.name, kind)
+            except (OSError, ValueError) as exc:
+                log.warning("Skipping the lecture manifest %s: %s", path, exc)
+                continue
+            if lecture is None:
+                log.warning("Skipping the lecture manifest %s: it has no base_url or video", path)
+                continue
+            found[(directory.name, kind)] = lecture
+    return found
+
+
+def chapter_extras(slug: str) -> dict[str, dict[str, Any]]:
+    """A chapter's extra lectures, keyed by kind."""
+    return {kind: lecture for (s, kind), lecture in load_extras().items() if s == slug}
+
+
 def reload_lectures() -> None:
     load_lectures.cache_clear()
+    load_extras.cache_clear()
     decks.reload_decks()
 
 
@@ -449,7 +485,7 @@ def list_lectures() -> dict[str, Any]:
 
 @router.get("/lectures/{slug}/{tier}")
 def one_lecture(slug: str, tier: str) -> dict[str, Any]:
-    lecture = get_lecture(slug, tier)
+    lecture = get_lecture(slug, tier) or load_extras().get((slug, tier))
     if lecture is None or curriculum.get_chapter(slug) is None:
         raise HTTPException(status_code=404, detail="No such lecture")
     return lecture

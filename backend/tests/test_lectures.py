@@ -399,3 +399,17 @@ def test_reload_lectures_reloads_the_decks(monkeypatch, tmp_path) -> None:  # ty
     assert "deck:rho" in lectures.slide_ids(CHAPTER, "postgrad")
     lectures.reload_lectures()
     assert lectures.slide_ids(CHAPTER, "postgrad") == {"deck:title"}
+
+
+def test_an_extra_lecture_rides_beside_the_tier_lectures(client_for: Callable[..., TestClient]) -> None:
+    extras = lectures.chapter_extras(CHAPTER)
+    assert list(extras) == ["advanced"]
+    assert extras["advanced"]["video"]["duration"] == 1800.0
+    # It isn't a tier lecture, so it has no slides and stays out of the tier lists.
+    assert lectures.get_lecture(CHAPTER, "advanced") is None
+    assert "advanced" not in lectures.chapter_slides(CHAPTER)
+    client = client_for()
+    assert "advanced" not in {entry["tier"] for entry in client.get("/api/lectures").json()["lectures"]}
+    chapter = client.get(f"/api/chapters/{CHAPTER}").json()
+    assert chapter["extra_lectures"]["advanced"]["sections"][1]["id"] == "recap"
+    assert client.get(f"/api/lectures/{CHAPTER}/advanced").json()["tier"] == "advanced"

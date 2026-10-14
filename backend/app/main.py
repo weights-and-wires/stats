@@ -125,6 +125,7 @@ def chapter(slug: str) -> dict[str, Any]:
     return {
         **found,
         "lectures": lectures.chapter_lectures(found["slug"]),
+        "extra_lectures": lectures.chapter_extras(found["slug"]),
         "slides": lectures.chapter_slides(found["slug"], lectures.STUDENT),
     }
 

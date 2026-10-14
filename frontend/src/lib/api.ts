@@ -184,6 +184,12 @@ export type Chapter = ChapterMeta & {
   /** The chapter's lectures, by tier. Research never has one, and a tier not rendered yet has none. */
   lectures: Partial<Record<Tier, Lecture>>;
   /**
+   * Longer lectures beside the tier lectures, by kind. `advanced` is an
+   * advanced undergraduate lecture, offered at the undergraduate and
+   * postgraduate levels. Its `tier` field holds the kind.
+   */
+  extra_lectures?: { advanced?: Lecture };
+  /**
    * Each tier's student slides: its lecture's frames. A tier without a
    * lecture is absent. The server sends the same payload to everyone, so it
    * never holds the teacher slides. See `tierSlides`.

@@ -42,6 +42,7 @@ TIER_COLORS = {
     "undergrad": ManimColor("#2b59c3"),
     "postgrad": ManimColor("#7b3fa0"),
     "research": ManimColor("#975a00"),
+    "advanced": ManimColor("#0d6b78"),
 }
 
 TIER_LABELS = {
@@ -49,7 +50,14 @@ TIER_LABELS = {
     "undergrad": "Undergraduate",
     "postgrad": "Postgraduate",
     "research": "Research",
+    "advanced": "Advanced undergraduate",
 }
+
+
+# The extra lectures that sit between two tiers, and the tier whose chapter
+# text each one follows. An `advanced.py` scene is a longer advanced
+# undergraduate lecture, read alongside the undergraduate and postgraduate pages.
+EXTRA_TIERS = {"advanced": "undergrad"}
 
 
 def tier_color(tier: str) -> ManimColor:
