@@ -1,0 +1,421 @@
+{
+  "slug": "06-conditioning-and-bayes",
+  "tier": "advanced",
+  "title": "Conditioning and Bayes",
+  "version": "850a79aadc1a",
+  "base_url": "https://stats-media.ifkash.dev/lectures/06-conditioning-and-bayes/advanced/850a79aadc1a/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1775.0,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Conditioning and Bayes",
+      "start": 0.0,
+      "end": 5.467,
+      "slide": "slides/01-title.webp",
+      "notes": "Conditioning and Bayes, as a working method. How should evidence change what you believe?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 5.467,
+      "end": 64.733,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers conditioning as a change of probability measure, pairwise and mutual independence, Bayes' rule in odds form, the prosecutor's fallacy, Simpson's paradox in the kidney stone data, and two independent positive tests. The postgraduate lecture covers the theory: conditional expectation defined by an integral identity, the tower property, the law of total variance, and the Borel-Kolmogorov paradox. Everything in this lecture goes beyond both. It treats conditioning as a working method: for long chains of events, for processes that restart, for evidence with a history, and for evidence that arrives in pieces. If odds and likelihood ratios are unfamiliar, watch the undergraduate slide called Bayes in odds form, and its slide on Simpson's paradox, first. The next two slides rebuild the minimum you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "tree",
+      "title": "Conditioning in one tree",
+      "start": 64.733,
+      "end": 111.733,
+      "slide": "slides/03-tree.webp",
+      "notes": "Start with a fresh example. In a town it rains on 30 percent of days. The forecast says rain on 80 percent of rainy days, and on 20 percent of dry days. Multiply along each path of the tree: rain and a rain forecast has probability 0.24, and dry with a rain forecast has probability 0.14. Tomorrow's forecast says rain. You can't tell which of those two paths you are on, so add them: a rain forecast has probability 0.38. That is the law of total probability. The chance of rain given the forecast is the rain path's share: 0.24 over 0.38, about 0.63. That is Bayes' rule.",
+      "book_section": "s-the-law-of-total-probability-for-a-countable-partition"
+    },
+    {
+      "id": "odds-bars",
+      "title": "Odds turn Bayes into multiplication",
+      "start": 111.733,
+      "end": 152.467,
+      "slide": "slides/04-odds-bars.webp",
+      "notes": "The same calculation is shorter in odds. Before the forecast, rain and dry stand at 3 to 7. The evidence keeps 80 percent of the rain bar and 20 percent of the dry bar. Their ratio, 4, is the likelihood ratio of a rain forecast. What is left stands at 12 to 7, and rescaled to a whole bar that is 0.63 again. Posterior odds are the likelihood ratio times the prior odds. When several pieces of evidence are conditionally independent given the hypothesis, you multiply in one likelihood ratio per piece. Much of this lecture is about when that multiplication is safe.",
+      "book_section": "s-bayes-rule-odds-and-the-likelihood-ratio"
+    },
+    {
+      "id": "plan",
+      "title": "Six working questions",
+      "start": 152.467,
+      "end": 188.467,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the rest of the lecture. First, how do you compute the chance of a long sequence of events, when each depends on the ones before? Second, how do you solve a problem by conditioning on its first step? Third, why does the way the evidence was produced change what it tells you? Fourth, how can a treatment win in every group and still lose overall? Fifth, what goes wrong when two pieces of evidence share an error? Sixth, what does updating one piece at a time guarantee? A worked example at the end, a best-of-seven series, puts several of these together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "chain-rule",
+      "title": "The chain rule multiplies conditionals",
+      "start": 188.467,
+      "end": 232.867,
+      "slide": "slides/06-chain-rule.webp",
+      "notes": "The multiplication rule extends to any number of events. The chance that three events all happen is the chance of the first, times the chance of the second given the first, times the chance of the third given both. Each factor is a fresh conditional probability, computed in a world where the earlier events have happened. Deal three cards from a shuffled pack. The chance they are all hearts is 13 over 52, then 12 over 51, then 11 over 50. The product is about 0.0129, roughly one deal in 77. Counting hands gives the same number, as it must. The proof applies the two-event rule to the first two events as a block, and repeats.",
+      "book_section": "s-the-chain-rule-and-a-surprise-from-p-lya-s-urn"
+    },
+    {
+      "id": "polya-urn",
+      "title": "Pólya's urn: each draw changes the next",
+      "start": 232.867,
+      "end": 267.4,
+      "slide": "slides/07-polya-urn.webp",
+      "notes": "The first running example is Pólya's urn. An urn holds two red balls and one black. Draw a ball, note its colour, and put it back together with one more ball of the same colour. If the first draw is red, which happens two thirds of the time, the urn holds three red and one black. If it is black, the urn holds two of each. So the draws are dependent: after a red, the next draw is red with probability three quarters; after a black, only one half. Success breeds success. What is the chance that the second draw is red?",
+      "book_section": "s-the-chain-rule-and-a-surprise-from-p-lya-s-urn"
+    },
+    {
+      "id": "polya-second",
+      "title": "The second draw is red as often as the first",
+      "start": 267.4,
+      "end": 299.967,
+      "slide": "slides/08-polya-second.webp",
+      "notes": "Condition on the first draw, with the law of total probability. Red then red contributes three quarters times two thirds. Black then red contributes one half times one third. That is one half plus one sixth: two thirds. The second draw is red exactly as often as the first, even though each draw pushes the next one around. This is no accident of these numbers. With r red, b black, and c balls added each time, the same calculation always returns r over r plus b.",
+      "book_section": "s-the-chain-rule-and-a-surprise-from-p-lya-s-urn"
+    },
+    {
+      "id": "polya-order",
+      "title": "Only the counts matter, not the order",
+      "start": 299.967,
+      "end": 340.6,
+      "slide": "slides/09-polya-order.webp",
+      "notes": "Use the chain rule on three draws with two reds and one black. Red, red, black has probability two thirds, times three quarters, times one fifth. Red, black, red multiplies different factors, two thirds, one quarter, three fifths. Black, red, red uses a third set. Every product is 6 over 60, one tenth. The numerators are the same numbers in a different order, and so are the denominators. A sequence like this, where only the counts of each colour matter, is called exchangeable. The draws are exchangeable but not independent, because a red first draw still raises the chance of a red second draw.",
+      "book_section": "s-the-chain-rule-and-a-surprise-from-p-lya-s-urn"
+    },
+    {
+      "id": "polya-limit",
+      "title": "The share of red settles, at a random level",
+      "start": 340.6,
+      "end": 380.7,
+      "slide": "slides/10-polya-limit.webp",
+      "notes": "Keep drawing, and watch the share of red among the draws. Here are 25 urns, each run for 500 draws. In every urn the share wanders at first and then settles. But each urn settles at its own level. Early luck is never washed out, because the urn remembers it. Run two thousand urns and collect the final shares. They spread across the whole interval, piling up towards 1 with density 2 x, a Beta distribution with parameters 2 and 1. This is exactly how coin tosses behave when the coin's bias is unknown and has that distribution, a link the chapter on the Bayesian account makes precise.",
+      "book_section": "s-the-chain-rule-and-a-surprise-from-p-lya-s-urn"
+    },
+    {
+      "id": "ruin-setup",
+      "title": "A gambler's walk between two walls",
+      "start": 380.7,
+      "end": 408.867,
+      "slide": "slides/11-ruin-setup.webp",
+      "notes": "The second theme is conditioning on the first step. A gambler holds 10 rupees and bets 1 rupee at a time on red at roulette. Each bet wins with probability 18 over 37, a little under one half. The gambler stops on reaching 20 rupees, or on going broke. Here are six simulated evenings. In one of them the gambler reaches 20; in the rest the money runs out. What is the exact chance of reaching 20 first?",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "ruin-first-step",
+      "title": "Condition on the first bet",
+      "start": 408.867,
+      "end": 448.033,
+      "slide": "slides/12-ruin-first-step.webp",
+      "notes": "The trick is to condition on what happens first. From k rupees, the first bet is won with probability p, and the gambler then holds k plus 1. It is lost with probability q, and the gambler holds k minus 1. Because later bets are independent of the first, the game then starts afresh from the amount it reached. So the chance of success from k is p times the chance from k plus 1, plus q times the chance from k minus 1. The walls give two boundary values: no chance from zero, certainty from N. The whole problem is one equation, repeated at every starting point.",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "ruin-solve",
+      "title": "The differences grow geometrically",
+      "start": 448.033,
+      "end": 490.5,
+      "slide": "slides/13-ruin-solve.webp",
+      "notes": "Solve it in four lines. Since p plus q is 1, write p sub k as p times p sub k plus q times p sub k, and rearrange: p times the next step up equals q times the step before. So each difference is rho times the one before, where rho is q over p. The differences form a geometric sequence. Add them up from zero, and p sub k is the first difference times a geometric sum. The condition at the top wall fixes that first difference. The answer is one minus rho to the k, over one minus rho to the N. In a fair game rho is 1, every difference is the same, and the chance is k over N.",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "ruin-curve",
+      "title": "A small edge, a visible effect",
+      "start": 490.5,
+      "end": 520.467,
+      "slide": "slides/14-ruin-curve.webp",
+      "notes": "Plot the answer against the starting amount, with the target at 20. In a fair game the chance rises in a straight line, and from 10 it is one half. At roulette, rho is about 1.056, and the curve sags below the line. From 10 rupees the chance of reaching 20 is about 0.368. Each bet gives the house an edge of under 3 percent. Over a whole evening that edge costs the gambler 13 points of probability.",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "ruin-longer",
+      "title": "Longer games compound the edge",
+      "start": 520.467,
+      "end": 559.333,
+      "slide": "slides/15-ruin-longer.webp",
+      "notes": "Next, ask a gambler to try to double the money, starting from half the target. In a fair game the answer is always one half, whatever the stakes. At roulette, it falls as the game gets longer. Doubling 10 rupees succeeds about 37 percent of the time. Doubling 50 succeeds about 6 percent of the time, and doubling 100 less than half a percent. The ratio rho, raised to the power N, grows exponentially with the target. A simulation of twenty thousand evenings from 10 to 20 lands on 0.366, close to the formula's 0.368.",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "ruin-duration",
+      "title": "The same trick gives the length of the game",
+      "start": 559.333,
+      "end": 601.767,
+      "slide": "slides/16-ruin-duration.webp",
+      "notes": "The same idea answers a second question: how long does a fair game last? Let E sub k be the expected number of bets from k. One bet is always played, and then the game restarts from k plus 1 or k minus 1, each with probability one half. The solution with zero at both walls is k times N minus k. You can check it by substituting: the one and the averaged terms cancel exactly. Starting at 50 and aiming at 100, a fair game lasts two thousand five hundred bets on average. Every step of this used one fact: after the first bet, the future is the same game. Change the stake after a loss, and that fact fails.",
+      "book_section": "s-first-step-analysis-the-gambler-s-ruin"
+    },
+    {
+      "id": "monty-rule",
+      "title": "Monty Hall, with the host's rule written down",
+      "start": 601.767,
+      "end": 637.9,
+      "slide": "slides/17-monty-rule.webp",
+      "notes": "The third theme is that evidence has a history. You pick door 1 of three; one hides a car and two hide goats. The host, who knows where the car is, opens door 3 and shows a goat. To use Bayes' rule you need the likelihood of that event under each hypothesis, and that depends on the host's rule. If the car is behind door 2, he must open door 3. If it is behind door 3, he never would. If it is behind your door, he has a free choice, and opens door 3 with some probability h. The usual story quietly sets h to one half.",
+      "book_section": "s-monty-hall-and-the-assumption-that-decides-it"
+    },
+    {
+      "id": "monty-bayes",
+      "title": "Switching wins with probability 1/(1 + h)",
+      "start": 637.9,
+      "end": 680.0,
+      "slide": "slides/18-monty-bayes.webp",
+      "notes": "Bayes' rule, with prior one third on each door, gives the chance that the car is behind door 2. It is one over one plus h. If the host always opens door 3 when he can, h is 1, and door 3 opening favours neither of the two closed doors: switching wins half the time. With the usual random choice, h is one half, and switching wins two thirds of the time. If he never opens door 3 unless forced, h is zero, and the open door proves the car is behind door 2. Whatever h is, the answer is at least one half, so switching never hurts. How much it helps depends on a fact about the host that the story often leaves out.",
+      "book_section": "s-monty-hall-and-the-assumption-that-decides-it"
+    },
+    {
+      "id": "monty-ignorant",
+      "title": "An ignorant host: same goat, different likelihood",
+      "start": 680.0,
+      "end": 721.433,
+      "slide": "slides/19-monty-ignorant.webp",
+      "notes": "Change the story once more. This host does not know where the car is. He opens door 2 or door 3 at random, and this time door 3 happens to show a goat. Under each hypothesis, the event you observed has a different likelihood from before. If the car is behind your door, the chance is one half, as before. If it is behind door 2, the chance is also one half, because he might have opened door 2 and revealed the car. The two remaining hypotheses are equally likely, and switching wins exactly half the time. You saw the same goat behind the same door. The process that produced the sight was different, and so the evidence was different.",
+      "book_section": "s-monty-hall-and-the-assumption-that-decides-it"
+    },
+    {
+      "id": "monty-sim",
+      "title": "Simulation agrees with both hosts",
+      "start": 721.433,
+      "end": 749.3,
+      "slide": "slides/20-monty-sim.webp",
+      "notes": "Simulation settles any doubt. Play two hundred thousand games, always picking door 1. With a host who knows, switching wins 0.668 of the time. With a host who guesses, keep only the games where a goat appeared, about two thirds of them, and switching wins 0.502 of the time. Throwing away the games where the car was revealed is conditioning on the evidence, done by brute force.",
+      "book_section": "s-monty-hall-and-the-assumption-that-decides-it"
+    },
+    {
+      "id": "two-children",
+      "title": "The same sentence, two processes",
+      "start": 749.3,
+      "end": 792.833,
+      "slide": "slides/21-two-children.webp",
+      "notes": "One more example of the same lesson. A family has two children, each equally likely to be a boy or a girl. In the first version you ask whether at least one is a girl, and the answer is yes. That rules out boy-boy and leaves three equally likely families, so the chance of two girls is one third. In the second version you meet one of the children, chosen at random, and she is a girl. This time the likelihoods differ: a girl-girl family shows you a girl for certain, a mixed family only half the time. Bayes' rule gives one half. Both versions can be summed up as at least one child is a girl, yet the answers differ, because the processes that produced the information differ.",
+      "book_section": "s-monty-hall-and-the-assumption-that-decides-it"
+    },
+    {
+      "id": "simpson-hospitals",
+      "title": "Better in every group, worse overall",
+      "start": 792.833,
+      "end": 834.433,
+      "slide": "slides/22-simpson-hospitals.webp",
+      "notes": "The fourth theme is Simpson's paradox, seen as arithmetic rather than as a surprise. Take two hospitals, with hypothetical numbers. Among mild cases, hospital P's recovery rate is 95 percent, against 90 percent at Q. Among severe cases, P manages 67 percent, against 60 percent at Q. P is better for both kinds of patient. Yet overall P's rate is 70 percent and Q's is 84 percent. P is a specialist centre, and nine in ten of its patients arrive in a severe state. The undergraduate lecture showed the same reversal in kidney stone data; here is the mechanism.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "simpson-weights",
+      "title": "Each overall rate is a weighted average",
+      "start": 834.433,
+      "end": 881.1,
+      "slide": "slides/23-simpson-weights.webp",
+      "notes": "Apply the law of total probability inside each hospital. P's overall recovery rate is its mild-case rate times its share of mild cases, plus its severe-case rate times its share of severe cases. For P that is 0.95 times 0.1, plus 0.667 times 0.9, which is 0.695. For Q it is 0.9 times 0.8, plus 0.6 times 0.2, which is 0.84. Each overall rate is a weighted average of two group rates. But the weights belong to the hospital: P puts nine tenths of its weight on the hard group, and Q puts four fifths on the easy one.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "simpson-picture",
+      "title": "The picture behind the paradox",
+      "start": 881.1,
+      "end": 924.5,
+      "slide": "slides/24-simpson-picture.webp",
+      "notes": "Here is the whole paradox in one picture. The horizontal axis is the share of severe cases a hospital treats. For each hospital, draw the line from its mild-case rate on the left to its severe-case rate on the right. Every possible overall rate for that hospital lies on its line, at its own case mix. P's line lies above Q's everywhere: better for every patient. But P sits far to the right, at nine tenths severe, and slides down to 0.695. Q sits at one fifth severe, near the top of its line, at 0.84. Compare them at the same case mix, along any vertical line, and P wins every time.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "simpson-no-reversal",
+      "title": "With the same case mix, no reversal",
+      "start": 924.5,
+      "end": 963.9,
+      "slide": "slides/25-simpson-no-reversal.webp",
+      "notes": "The picture contains a one-line proof of when reversal cannot happen. With a share w of severe cases, a hospital's overall rate is one minus w times its mild rate, plus w times its severe rate. If P beats Q in both groups, then at any common w, P's weighted average beats Q's. A weighted average with fixed non-negative weights goes up when any of its terms goes up. So reversal needs different case mixes. This is why randomised trials are protected: random assignment makes the case mix equal in expectation, for every variable, measured or not.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "simpson-standardise",
+      "title": "Standardise to a common case mix",
+      "start": 963.9,
+      "end": 1007.033,
+      "slide": "slides/26-simpson-standardise.webp",
+      "notes": "The practical fix is called standardisation. Pick one case mix, often the two hospitals pooled, and recompute both overall rates with those same weights. Pooled, 45 percent of the patients are mild. At that mix, P recovers 0.794 of its patients and Q 0.735: P is better, as every group said. The same calculation repairs the kidney stone table from the undergraduate lecture. At the pooled mix of 357 small stones out of 700, treatment A succeeds 0.833 of the time and B 0.779, and the reversal disappears.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "simpson-which",
+      "title": "Stratify on causes, not on consequences",
+      "start": 1007.033,
+      "end": 1049.067,
+      "slide": "slides/27-simpson-which.webp",
+      "notes": "Should you always stratify, then? No, and probability alone cannot tell you when. In the hospitals, severity affects both which hospital treats a patient and whether the patient recovers. It is a confounder, and the group-by-group comparison is the fair one. Suppose instead a drug lowers blood pressure, and lower blood pressure is how it helps. Stratifying on blood pressure measured after treatment compares patients the drug has already changed, and hides part of the drug's effect. The arithmetic is identical in both cases. Which comparison answers your question depends on what causes what, the subject of the chapter on causal questions.",
+      "book_section": "s-simpson-s-paradox-as-a-weighted-average"
+    },
+    {
+      "id": "shared-test",
+      "title": "A test, and one positive result",
+      "start": 1049.067,
+      "end": 1090.833,
+      "slide": "slides/28-shared-test.webp",
+      "notes": "The fifth theme is evidence that shares an error. Take a test for a condition D that 2 percent of people have. It is positive for 95 percent of people with the condition, and for 4 percent of people without it. The likelihood ratio of a positive result is 0.95 over 0.04, which is 23.75. The prior odds are 2 to 98, about 0.02. After one positive the odds are about 0.485, and the probability of the condition is about 0.33. One positive result leaves the patient more likely healthy than not.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "shared-two",
+      "title": "Two positives, if the errors are independent",
+      "start": 1090.833,
+      "end": 1131.633,
+      "slide": "slides/29-shared-two.webp",
+      "notes": "The patient is retested and is positive again. If the two results are conditionally independent given the patient's true state, the likelihood ratios multiply. The combined ratio is 23.75 squared, about 564. The odds become about 11.5, and the probability of the condition about 0.92. The undergraduate lecture's slide on two independent positives made the same move with its 99 percent test. That multiplication rests on one assumption: given whether the person has the condition, the second test's error has nothing to do with the first's.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "shared-error",
+      "title": "When the two tests share a failure",
+      "start": 1131.633,
+      "end": 1187.833,
+      "slide": "slides/30-shared-error.webp",
+      "notes": "Suppose instead that a substance in some healthy people's blood fools both tests. A healthy person who gets one false positive then gets a second one half the time. The chance of two positives in a healthy person is 0.04 times 0.5, which is 0.02, not 0.04 squared. Suppose a person with the condition who tests positive once tests positive again 98 percent of the time, so two positives have probability 0.931. The combined likelihood ratio is about 46.6, not 564. The posterior odds are about 0.95, and the probability is about 0.49. The naive calculation said 0.92. That is the difference between almost certainly ill and a coin toss.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "shared-counts",
+      "title": "Count it out in ten thousand people",
+      "start": 1187.833,
+      "end": 1233.433,
+      "slide": "slides/31-shared-counts.webp",
+      "notes": "Counting people makes the difference visible. In ten thousand people, 200 have the condition, and 186 of them test positive twice. Of the nine thousand eight hundred healthy people, about 16 would test positive twice if the errors were independent. With the shared failure, 196 do. Among everyone who tests positive twice, the share with the condition is 186 out of about 202 in the first case, and 186 out of 382 in the second. A simulation of two million people, where 8 percent of healthy people carry the substance, gives 0.484, against an exact 0.487.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "naive-bayes",
+      "title": "Naive Bayes: the odds form, once per word",
+      "start": 1233.433,
+      "end": 1265.033,
+      "slide": "slides/32-naive-bayes.webp",
+      "notes": "The same assumption sits inside one of the oldest spam filters, the naive Bayes classifier. Take logs of the odds form, and each word in a message adds its own log likelihood ratio to a running score. Words common in spam push the score up; words common in genuine mail push it down. This is valid when the words are conditionally independent given the class. They are not. Words like free and offer travel together in spam, so they carry overlapping evidence.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "double-count",
+      "title": "Shared evidence, counted twice",
+      "start": 1265.033,
+      "end": 1312.067,
+      "slide": "slides/33-double-count.webp",
+      "notes": "Here is the damage in its simplest form. Suppose one message in five is spam, so the prior odds are one quarter. Suppose free and offer each have a likelihood ratio of 6, and they always appear together. The naive filter multiplies both ratios: odds of 9, a spam probability of 0.9. But the two words are one piece of evidence, so the correct odds are 1.5, a probability of 0.6. Correlated evidence pushes the stated probabilities towards zero and one. The ranking of messages often survives, which is why the filter still sorts mail well. Its stated probabilities do not: a reported 0.999 is not a one in a thousand error rate.",
+      "book_section": "s-when-pieces-of-evidence-share-an-error"
+    },
+    {
+      "id": "sequential",
+      "title": "Yesterday's posterior is today's prior",
+      "start": 1312.067,
+      "end": 1353.267,
+      "slide": "slides/34-sequential.webp",
+      "notes": "The sixth theme is updating one piece at a time. The posterior given two pieces of evidence can be computed in two steps. First update on E one. Then treat that posterior as the prior, and update on E two. The proof is Bayes' rule applied to the probability measure P given E one, which the undergraduate lecture showed is a probability measure in its own right. Look carefully at the likelihood in the second step. It is the chance of E two given both H and E one. It equals the chance of E two given H alone only when the evidence is conditionally independent, which is exactly what failed for the two tests.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "coin-order",
+      "title": "The order of the evidence does not matter",
+      "start": 1353.267,
+      "end": 1389.533,
+      "slide": "slides/35-coin-order.webp",
+      "notes": "Here is a small example to see both facts at work. A coin is either biased, landing heads three quarters of the time, or fair. Your prior probability that it is biased is 0.3. A head has likelihood ratio 1.5 in favour of biased, and a tail has likelihood ratio one half. Toss it three times and see two heads and a tail. Whatever the order, the prior odds of 3 to 7 are multiplied by the same three factors. The paths differ along the way, but all three end at the same posterior, 0.325.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "expected-posterior",
+      "title": "You cannot expect to change your mind",
+      "start": 1389.533,
+      "end": 1427.467,
+      "slide": "slides/36-expected-posterior.webp",
+      "notes": "Before the first toss, ask what your posterior will be. Heads comes up with probability 0.575, and then your belief rises to 0.391. Tails comes up with probability 0.425, and then it falls to 0.176. Average the two possible posteriors, weighted by how likely each is. The answer is exactly 0.3, your prior. This is the law of total probability read backwards, and it holds for any evidence. You can expect your belief to move, but you cannot expect it to move in a known direction.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "martingale-paths",
+      "title": "Many paths, one flat average",
+      "start": 1427.467,
+      "end": 1460.367,
+      "slide": "slides/37-martingale-paths.webp",
+      "notes": "Simulate to see what that means over many tosses. Draw four thousand coins, each biased with probability 0.3, and toss each one forty times, updating after every toss. Here are thirty of the belief paths. They fan out: most head towards zero or one as the evidence piles up. Then average all four thousand paths at each toss. The average stays flat at about 0.3, from the first toss to the fortieth. A sequence of beliefs with this property is called a martingale.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "truth-wins",
+      "title": "Given the truth, the posterior heads towards it",
+      "start": 1460.367,
+      "end": 1493.7,
+      "slide": "slides/38-truth-wins.webp",
+      "notes": "The flat average hides two movements. Split the coins by what they really are. For the biased coins, the average belief climbs from 0.3 to about 0.91 after forty tosses. For the fair coins it falls to about 0.05. Weighted by how common each kind is, three tenths and seven tenths, the two movements cancel. So updating is honest in two senses. It cannot be expected to drift before you look, and it does drift towards the truth once the evidence arrives.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "no-free-evidence",
+      "title": "A test that can only confirm tells you nothing",
+      "start": 1493.7,
+      "end": 1533.7,
+      "slide": "slides/39-no-free-evidence.webp",
+      "notes": "This balance has a sharp consequence. If every possible outcome of an experiment would raise your probability of H, then the average posterior would be above the prior, which the law of total probability forbids. So an experiment that could only confirm H tells you nothing about H. Planning to keep looking until the evidence agrees with you does not change what you should expect to believe. The same check works in reverse: a stream of stated probabilities that drifts one way on average is not coming from Bayes' rule, an idea the research pages use to test whether a language model predicts like a Bayesian.",
+      "book_section": "s-yesterday-s-posterior-is-today-s-prior"
+    },
+    {
+      "id": "worked-question",
+      "title": "Worked example: a best-of-seven series",
+      "start": 1533.7,
+      "end": 1565.767,
+      "slide": "slides/40-worked-question.webp",
+      "notes": "Here is a worked example that uses several threads. A team wins each game against a rival with probability 0.55, independently of the other games. They play a best-of-seven series: the first side to win four games takes it. What is the chance the team wins the series? And given that it did win, how likely is it that it won the first game? The plan is to condition on the next game, fill in a table of chances backwards from the end, and then turn the question around with Bayes' rule.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-grid",
+      "title": "Step 1: fill the table from the end",
+      "start": 1565.767,
+      "end": 1610.367,
+      "slide": "slides/41-worked-grid.webp",
+      "notes": "Step one. Let f of a, b be the chance of winning the series from a wins and b losses. Condition on the next game: with probability 0.55 the score moves to a plus 1 wins, and otherwise to b plus 1 losses. The series is over once either count reaches four, so the bottom row is all ones and the right column all zeros. Fill the table in backwards. At three games each, the series is one game, so the chance is 0.55. Each cell is 0.55 times the cell below plus 0.45 times the cell to the right, and the table fills diagonal by diagonal until it reaches the start.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-answer",
+      "title": "Step 2: a small edge per game, a larger one per series",
+      "start": 1610.367,
+      "end": 1657.733,
+      "slide": "slides/42-worked-answer.webp",
+      "notes": "Step two: read off the start of the table. The chance of winning the series is 0.55 times the chance after a first-game win, plus 0.45 times the chance after a first-game loss. That is 0.55 times 0.745, plus 0.45 times 0.442, which is 0.608. Winning the first game raises the team's chance to about 0.74; losing it drops the chance to about 0.44. A 55 percent chance in each game becomes a 61 percent chance in the series. This is the gambler's ruin in another form: the longer the contest, the more a small edge compounds.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-bayes",
+      "title": "Step 3: turn the question around",
+      "start": 1657.733,
+      "end": 1703.567,
+      "slide": "slides/43-worked-bayes.webp",
+      "notes": "Step three turns the question around. You hear only that the team won the series. How likely is it that it won the first game? Bayes' rule says: the chance of winning the series after a first-game win, times 0.55, divided by the chance of winning the series. That is 0.745 times 0.55, over 0.608, which is about 0.67. In odds, the series result has a likelihood ratio of about 1.69 for a first-game win. A simulation of a hundred thousand series agrees: the team wins 0.608 of them, and won the first game in 0.674 of those.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "checklist",
+      "title": "Six habits for conditioning",
+      "start": 1703.567,
+      "end": 1741.667,
+      "slide": "slides/44-checklist.webp",
+      "notes": "Here is the practice in six lines. Write a long sequence as a chain of conditional probabilities, each computed in the world the earlier events leave behind. When a process starts afresh, condition on its first step and solve the recurrence. Before you compute a likelihood, ask how the evidence came to be seen. Compare rates at a common case mix, after asking which variable causes which. Multiply likelihood ratios only when the errors are independent given the hypothesis. And update in any order you like, but distrust a stream of beliefs that drifts one way on average.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1741.667,
+      "end": 1775.0,
+      "slide": "slides/45-where-next.webp",
+      "notes": "Here is what to keep. The chain rule computes sequences, and first-step analysis solves processes that start afresh. A likelihood needs a model of how the evidence came to be seen. Compare rates at a common case mix, and multiply likelihood ratios only for evidence that is conditionally independent given the hypothesis. And you can update in any order, with an expected posterior equal to the prior. The next chapter attaches numbers to outcomes, and turns events into random variables.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
