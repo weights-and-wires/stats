@@ -1,0 +1,394 @@
+{
+  "slug": "03-correlation",
+  "tier": "advanced",
+  "title": "Correlation",
+  "version": "1c0fc83b94f2",
+  "base_url": "https://stats-media.ifkash.dev/lectures/03-correlation/advanced/1c0fc83b94f2/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1761.833,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Correlation",
+      "start": 0.0,
+      "end": 4.867,
+      "slide": "slides/01-title.webp",
+      "notes": "Correlation, in practice. How do you measure whether two things move together?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 4.867,
+      "end": 62.533,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers covariance and its units, proves that ρ lies between minus 1 and 1, shows that Y equal to X squared can have zero correlation, and builds Fisher's z interval and the attenuation formula. The postgraduate lecture covers the geometry: covariance as an inner product, the bivariate normal, measures of dependence beyond correlation, copulas, and partial correlation. This lecture is new material. It is about using r on real data: deciding whether it could be chance, comparing two of them, choosing a rank coefficient, and spotting when a correct number misleads. If Fisher's z or attenuation is new to you, watch the undergraduate slides called Fisher's z steadies the spread, and Measurement error shrinks correlation, first. The next two slides rebuild the rest.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "z-products",
+      "title": "r is an average product of z-scores",
+      "start": 62.533,
+      "end": 111.033,
+      "slide": "slides/03-z-products.webp",
+      "notes": "Start with a fresh example. A running club records, for 12 members, the distance each runs in a typical week and their time for a 10 kilometre race. Draw a line through the mean of each variable. Now standardise: subtract each variable's mean and divide by its standard deviation, so every runner has two z-scores. Multiply them. A runner above average on both, or below average on both, gives a positive product. Here runners who train more tend to run faster, so most products are negative: 9 of the 12. Add the 12 products and divide by n minus 1, which is 11. The result is the sample correlation, about −0.74. So r is an average product of standardised values.",
+      "book_section": "s-the-sample-coefficient-as-a-cosine"
+    },
+    {
+      "id": "cosine",
+      "title": "r is a cosine, so two points always give ±1",
+      "start": 111.033,
+      "end": 165.333,
+      "slide": "slides/04-cosine.webp",
+      "notes": "The same number has a geometric reading. Stack the 12 centred distances into one vector, u, and the 12 centred times into another, v. Then r is their dot product divided by both lengths, which is the cosine of the angle between them. For the runners the angle is about 137 degrees, wider than a right angle, so r is negative. Two facts follow at once. With only two points, the centred vectors are a, minus a, and b, minus b, which always lie along one line, so r is plus or minus 1 for any two distinct points. A perfect correlation from two observations tells you nothing. And centring forces the entries of each vector to sum to zero, which leaves n minus 1 free directions. That lost direction returns as degrees of freedom in the test that comes next.",
+      "book_section": "s-the-sample-coefficient-as-a-cosine"
+    },
+    {
+      "id": "plan",
+      "title": "Five practical questions",
+      "start": 165.333,
+      "end": 193.533,
+      "slide": "slides/05-plan.webp",
+      "notes": "Five practical questions organise the rest of the lecture. First, is a correlation real, or could chance alone produce it? Second, where does Fisher's z come from, and how do you compare two correlations? Third, what exactly do the rank coefficients of Spearman and Kendall measure? Fourth, when does the standard test lie? Fifth, when does a correctly computed r still mislead you? The runners return at the end as a worked example.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "chance-alone",
+      "title": "Could chance alone give r = −0.74?",
+      "start": 193.533,
+      "end": 238.367,
+      "slide": "slides/06-chance-alone.webp",
+      "notes": "Is the runners' correlation real? Suppose distance and race time were unrelated in the population. Simulate twenty thousand clubs of 12 runners whose two measurements are independent and normal, and compute r for each. The values spread widely, with a standard deviation of about 0.30, which is one over root 11. Only about 0.56 percent of these clubs give an r at least as far from zero as −0.74. So chance alone rarely produces a correlation this strong with 12 runners. But an r of 0.5 or more in size turns up in about 1 club in 10, with no relationship at all.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "t-statistic",
+      "title": "A t statistic for ρ = 0",
+      "start": 238.367,
+      "end": 281.333,
+      "slide": "slides/07-t-statistic.webp",
+      "notes": "You do not need a simulation each time. Under the null hypothesis that ρ is zero, for a random sample from a bivariate normal, the statistic r times root n minus 2, over root of 1 minus r squared, has a t distribution with n minus 2 degrees of freedom. For the runners, n minus 2 is 10, and T is about −3.43. The two tails beyond 3.43 in size hold a probability of about 0.0064. That is close to the simulation's 0.56 percent. The two lost degrees of freedom belong to the fitted line on the next slide: its intercept and its slope.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "why-t",
+      "title": "Why it is a t: test the slope of a line",
+      "start": 281.333,
+      "end": 329.767,
+      "slide": "slides/08-why-t.webp",
+      "notes": "Why a t distribution? The argument goes through a fitted line, which is why the next chapter sits beside this one. Step one: for a bivariate normal pair, Y given X is normal, with a mean that is linear in x and a variance that does not depend on x. The slope of that line is ρ times σ Y over σ X, so testing ρ equal to zero is testing a zero slope. Step two: write the fitted slope and the residual sum of squares in terms of r. Step three: the slope's usual t statistic then simplifies to exactly T. Given the x values, it has a t distribution on n minus 2 degrees of freedom. That distribution is the same whatever the x values were, so it holds without the conditioning too.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "null-shape",
+      "title": "Under the null, small samples spread r widely",
+      "start": 329.767,
+      "end": 370.567,
+      "slide": "slides/09-null-shape.webp",
+      "notes": "Change variables from T back to r, and you get the exact null density of r itself. It is proportional to 1 minus r squared, raised to the power n minus 4 over 2. At n equal to 4 the power is zero, so the density is flat. With four pairs and no relationship at all, every value of r between minus 1 and 1 is equally likely. At n equal to 6 the curve is a dome. At 12 it starts to gather around zero. Only by 30 is it reasonably tight. Correlation settles slowly, so small samples produce large values of r by chance far more often than intuition suggests.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "critical-r",
+      "title": "The smallest significant r falls slowly with n",
+      "start": 370.567,
+      "end": 406.867,
+      "slide": "slides/10-critical-r.webp",
+      "notes": "Invert the test, and you get the smallest r in size that is significant at the 5 percent level. It depends on n alone. With 5 pairs you need 0.878. With 12, like the runners, you need 0.576, and the runners' 0.74 clears it. With 30 you need 0.361, and with a hundred, 0.197. The curve falls roughly like 2 over root n once n is moderate. So before you call a correlation from a small study impressive, check it against this curve.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "strength-significance",
+      "title": "Significance and strength are different questions",
+      "start": 406.867,
+      "end": 449.0,
+      "slide": "slides/11-strength-significance.webp",
+      "notes": "Here is the trap the critical values set. On the left, five pairs with r equal to 0.85: a steep, tight-looking pattern. Its p-value is about 0.068, so at the 5 percent level it is not significant. On the right, a hundred pairs with r equal to 0.2: a cloud with barely any tilt. Its p-value is about 0.046, so it is significant. Significance asks whether ρ could be zero. Strength asks how large ρ is. A large sample can detect a weak relationship, and a small one can miss a strong one, so report r with an interval, not a p-value alone.",
+      "book_section": "s-testing-whether-the-population-correlation-is-zero"
+    },
+    {
+      "id": "spread-depends",
+      "title": "The spread of r depends on ρ",
+      "start": 449.0,
+      "end": 497.567,
+      "slide": "slides/12-spread-depends.webp",
+      "notes": "Fisher's z exists because the spread of r depends on the thing you are estimating. For bivariate normal data, root n times r minus ρ tends to a normal distribution with variance 1 minus ρ squared, all squared. The postgraduate deep dive proves it. So the standard deviation of r is about 1 minus ρ squared, over root n. It is largest at ρ equal to zero and collapses to nothing near plus or minus 1. Simulations at n equal to 20 sit close to the curve, a little above it: 0.177 at ρ equal to 0.5, and 0.049 at 0.9. An interval built from r directly would need the very ρ you do not know.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "delta-method",
+      "title": "A smooth function rescales a small spread",
+      "start": 497.567,
+      "end": 532.333,
+      "slide": "slides/13-delta-method.webp",
+      "notes": "The tool is the delta method, which the chapter on large samples develops. Near ρ, a smooth function g is close to its tangent line. So a small spread of r around ρ becomes a spread of g of r around g of ρ, stretched by the slope of the tangent. The standard deviation of g of r is about the size of g prime of ρ, times the standard deviation of r. Where g is steep, it widens the spread; where g is flat, it narrows it. That suggests a plan: choose g steep exactly where r is crowded.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "solve-for-g",
+      "title": "Choose g to make the variance constant",
+      "start": 532.333,
+      "end": 573.433,
+      "slide": "slides/14-solve-for-g.webp",
+      "notes": "Now run the plan. Put the spread of r into the delta method. To make the result free of ρ, choose g prime of ρ to be 1 over 1 minus ρ squared. Partial fractions split that into a half of 1 over 1 minus ρ, plus 1 over 1 plus ρ. Integrate, and g is a half the log of 1 plus ρ over 1 minus ρ: the inverse hyperbolic tangent. That is Fisher's z, and its variance is about 1 over n whatever ρ is. Fisher expanded the exact distribution of r to get the finer value, 1 over n minus 3. A transformation chosen this way is called variance stabilising.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "stretch",
+      "title": "z stretches the crowded ends",
+      "start": 573.433,
+      "end": 607.5,
+      "slide": "slides/15-stretch.webp",
+      "notes": "Here is what the transformation does to the scale. The curve is z equal to arctanh of r. Take equal steps of 0.5 on the z scale. Follow them across to the curve and down to the r axis. Near zero the steps in r are wide. Near plus or minus 1 they crowd together. That is exactly where r itself is crowded, so on the z scale every value of ρ gets the same spread. When you map an interval back with the hyperbolic tangent, it comes out lopsided near the ends, which is the honest shape.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "check-sim",
+      "title": "A simulation checks the claims",
+      "start": 607.5,
+      "end": 660.933,
+      "slide": "slides/16-check-sim.webp",
+      "notes": "A simulation checks every claim. Take a hundred thousand samples of 20 pairs with ρ equal to 0.5. The histogram of r leans to the left, with skewness about −0.64. Transform each value to z, and the histogram becomes symmetric, matching a normal curve. Its mean, 0.565, sits a little above arctanh of 0.5, as Fisher's bias term, ρ over 2 times n minus 1, predicts. And n minus 3 times its variance is 0.99, close to 1. Repeat at ρ equal to 0.9. Now r is badly skewed, about −1.47, yet z stays symmetric, and the scaled variance is still 0.97. That stability is the reason to work on the z scale.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "stabilising",
+      "title": "The same trick for other statistics",
+      "start": 660.933,
+      "end": 694.9,
+      "slide": "slides/17-stabilising.webp",
+      "notes": "The recipe is general. When a statistic's standard deviation depends on its own parameter, choose g with a slope proportional to one over that standard deviation. For the correlation, that gives arctanh. For a sample proportion, whose variance is p times 1 minus p over n, it gives the arcsine of the square root. For a Poisson count, whose variance equals its mean, it gives the square root. Each one puts the statistic on a scale where a plus or minus 1.96 interval makes sense.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "two-groups",
+      "title": "Comparing two correlations on the z scale",
+      "start": 694.9,
+      "end": 748.033,
+      "slide": "slides/18-two-groups.webp",
+      "notes": "The stable variance pays off most when you compare two correlations. Study time and marks correlate at 0.62 in a sample of 40 boys, and at 0.41 in an independent sample of 45 girls. On the r scale you cannot compare them directly, because their variances differ and depend on the unknown ρ. On the z scale they are 0.725 and 0.436, each with a known variance. The samples are independent, so the variance of the difference is the sum. The difference, 0.289, over its standard error, 0.225, is about 1.28. The two-sided p-value is about 0.20. A gap of 0.21 in r looks large, but samples this size cannot tell it from chance.",
+      "book_section": "s-where-fisher-s-transformation-comes-from"
+    },
+    {
+      "id": "spearman-derived",
+      "title": "Spearman's formula is Pearson's on ranks",
+      "start": 748.033,
+      "end": 797.367,
+      "slide": "slides/19-spearman-derived.webp",
+      "notes": "Spearman's coefficient has a shortcut formula, and here is where it comes from. Replace each x by its rank R, and each y by its rank Q. With no ties, each set of ranks is a rearrangement of 1 to n, so its sum and its sum of squares are fixed. That fixes the sum of squared deviations of the ranks: n times n squared minus 1, over 12, the same for both. Write d for the difference of the two ranks. Because both rank sets share a mean, the sum of d squared splits into the two sums of squares minus twice the cross term. Solve for the cross term and put it into Pearson's formula. Out comes 1 minus 6 times the sum of d squared, over n times n squared minus 1. So Spearman's coefficient is exactly Pearson's r computed on the ranks.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "ties",
+      "title": "Ties break the shortcut",
+      "start": 797.367,
+      "end": 834.133,
+      "slide": "slides/20-ties.webp",
+      "notes": "The derivation needed one assumption: no ties. Here six judges' scores for y include two 3s and three 5s. Tied values share the average of the ranks they occupy, so the two 3s each get 2.5, and the three 5s each get 5. The shortcut formula gives about 0.757. Pearson's r on the same ranks gives 0.741. They disagree because averaged ranks have less spread: the sum of squares is 15, not 17.5. With ties, compute Pearson's r on the ranks directly.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "monotone",
+      "title": "Ranks ignore any increasing transformation",
+      "start": 834.133,
+      "end": 877.233,
+      "slide": "slides/21-monotone.webp",
+      "notes": "Ranking does more than resist outliers. Let X be standard normal, and let Y be e^X. The relationship is perfectly increasing, but it curves. Pearson's ρ works out to 1 over the root of e minus 1, about 0.76: it reports that the points are not on a straight line. Now rank both variables. Every increasing function keeps the order, so the ranks fall on a perfect line. In the population, Spearman's ρ is the correlation of F of X with F of Y, the two variables after each is made uniform. Here it is exactly 1. Spearman's coefficient measures how monotone a relationship is, not how straight.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "kendall-pairs",
+      "title": "Kendall's τ counts pairs that agree",
+      "start": 877.233,
+      "end": 930.9,
+      "slide": "slides/22-kendall-pairs.webp",
+      "notes": "Kendall's coefficient looks at pairs of individuals. Take two points. If the one with the larger x also has the larger y, the pair is concordant. If it has the smaller y, the pair is discordant. Five points make 10 pairs. Here 7 are concordant, drawn rising, and 3 are discordant. Kendall's τ is the number concordant minus the number discordant, over the number of pairs: 0.4. In the population, τ is the probability that a random pair is concordant, minus the probability that it is discordant. So τ equal to 0.4 means a random pair is 40 percentage points more likely to be ordered the same way on both variables than the opposite way. Spearman's coefficient on the same points is 0.6, so the two coefficients live on different scales.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "normal-links",
+      "title": "Under normality, all three are tied to ρ",
+      "start": 930.9,
+      "end": 981.533,
+      "slide": "slides/23-normal-links.webp",
+      "notes": "For bivariate normal data the three coefficients are tied together. Spearman's ρ is 6 over pi times the arcsine of ρ over 2, which hugs ρ closely. Kendall's τ is 2 over pi times the arcsine of ρ, which sits well below it. At ρ equal to 0.5, Spearman's is about 0.48 and Kendall's about 0.33. The postgraduate deep dive proves both formulas. These formulas belong to the bivariate normal. For other distributions the links change, so do not convert one coefficient into another unless the data look close to normal. The practical lesson: for normal data, a τ of 0.33 is not weaker than a Pearson r of 0.5. Compare a τ only with another τ.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "which-coefficient",
+      "title": "Which coefficient answers your question",
+      "start": 981.533,
+      "end": 1015.933,
+      "slide": "slides/24-which-coefficient.webp",
+      "notes": "So which should you report? Pearson's r measures how close the points are to a straight line, and it is the one that turns into the slope of a fitted line in the next chapter. Spearman's measures how close the relationship is to monotone, which suits curved but ordered data, and data with a few extreme values. Kendall's τ is a difference of two probabilities, which you can state in plain words. Each is zero when the variables are independent. But a coefficient of zero, of any of the three kinds, does not establish independence.",
+      "book_section": "s-spearman-and-kendall-from-first-principles"
+    },
+    {
+      "id": "funnel",
+      "title": "Uncorrelated, but not independent",
+      "start": 1015.933,
+      "end": 1059.233,
+      "slide": "slides/25-funnel.webp",
+      "notes": "The t test of ρ equal to zero is derived under bivariate normality, where zero correlation means independence. Here is data where the two come apart. Take X standard normal, an independent standard normal e, and let Y be X times e. The covariance is the mean of X squared times the mean of e, which is zero. So ρ is zero, and the null hypothesis is true. Yet the picture is a funnel: given X equal to x, the variance of Y is x squared. The two variables are uncorrelated, and still strongly dependent. Shapes like this are common in real data, wherever the spread grows with the level, such as spending against income.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "three-times",
+      "title": "The numerator varies three times as much",
+      "start": 1059.233,
+      "end": 1096.733,
+      "slide": "slides/26-three-times.webp",
+      "notes": "How much damage does that do? With means near zero and standard deviations near 1, r behaves like the average of X times Y. Under independence that average has variance 1 over n. Here its variance is the mean of X squared Y squared, over n. That is the fourth moment of X, which is 3, times the mean of e squared, which is 1: so 3 over n. So root n times r is roughly normal with variance 3, not 1. The test compares it with the wrong yardstick, and a nominal 5 percent test rejects about 26 percent of the time.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "false-alarms",
+      "title": "One false alarm in four",
+      "start": 1096.733,
+      "end": 1142.567,
+      "slide": "slides/27-false-alarms.webp",
+      "notes": "A simulation confirms it. Take forty thousand samples of 50 pairs from the funnel, where ρ really is zero, and compute T for each. Compare the histogram with the t curve the test assumes. The histogram is lower in the middle and much wider. About 25 percent of the samples land beyond the critical values. A test that claims a 5 percent false alarm rate raises one about one time in four. Fisher's z interval fails in the same way: it covers the true value of zero only about 75 percent of the time. More data does not help. The ratio of 3 to 1 holds at every n, so a larger sample only settles the false alarm rate near 26 percent.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "robust-fix",
+      "title": "Estimate the numerator's variance from the data",
+      "start": 1142.567,
+      "end": 1195.1,
+      "slide": "slides/28-robust-fix.webp",
+      "notes": "The fix is to stop assuming the variance of the numerator and estimate it from the data. Centre both variables, and divide the sum of their products by the square root of the sum of the squared products. When ρ is zero and the pairs are independent draws with finite fourth moments, this statistic is approximately standard normal for large n, with or without a funnel. Here are the rejection rates at the 5 percent level. For independent pairs, the usual t test rejects 4.9 percent of the time. On the funnel it rejects 25 percent. The robust statistic rejects 4.8 percent for independent pairs, and 4.3 percent on the funnel. Both are close to the 5 percent it promises. Notice what it tests: whether ρ is zero, not whether the variables are independent.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "two-wards",
+      "title": "Pooling two groups can flip the sign",
+      "start": 1195.1,
+      "end": 1244.467,
+      "slide": "slides/29-two-wards.webp",
+      "notes": "Now a correct r that answers the wrong question. In each of two hospital wards, five patients report how many nurse visits they get a day, and their pain score. Within ward A, patients who are visited more report less pain: r is −0.8. Ward B shows the same pattern, also −0.8. But ward B's patients are sicker, so they get more visits and report more pain overall. Pool all ten patients, and the correlation is +0.4. Both numbers are correct. The pooled one compares patients across wards; the within-ward one compares patients in the same ward. Which one you want depends on the question: whether more visits go with less pain for a patient, or whether busier wards hold sicker patients.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "total-covariance",
+      "title": "The law of total covariance explains the flip",
+      "start": 1244.467,
+      "end": 1293.3,
+      "slide": "slides/30-total-covariance.webp",
+      "notes": "The law of total covariance shows where the sign came from. With G the group label, the covariance splits into two parts. The first is the average covariance within the groups. The second is the covariance between the group means. For the wards, dividing by the group size, the within part is −1.6. The ward means are 4 and 4 for ward A, and 8 and 8 for ward B, so the between part is +4. The total is 2.4. The variances split the same way, into 2 within plus 4 between, so 6 for each variable. And 2.4 over 6 is 0.4. The large, positive between-group term swamps the negative within-group one. This is the arithmetic behind Simpson's paradox for correlations.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "restricted-range",
+      "title": "Cutting the range weakens r",
+      "start": 1293.3,
+      "end": 1340.5,
+      "slide": "slides/31-restricted-range.webp",
+      "notes": "A second way a correct r misleads is a restricted range. Here are 500 pairs from a population with ρ equal to 0.6, and the sample r is 0.64. Now suppose you only ever see the cases with X above its mean, like a college that only sees the students it admitted. Among the 245 kept, r falls to 0.42. Nothing about the relationship changed. Selection on X removed much of the variation that X was good at explaining. A weak correlation inside a selected group says little about the whole population. The same happens in hiring, where you only see how the people you hired perform, and in trials that enrol only severe cases.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "range-why",
+      "title": "Selection shrinks the signal, not the noise",
+      "start": 1340.5,
+      "end": 1381.467,
+      "slide": "slides/32-range-why.webp",
+      "notes": "Here is why. For a bivariate normal pair with standard margins, write Y as ρ times X plus independent noise. Then the squared correlation is the share of Y's variance that comes from X. Over the whole range, that share is 0.36. Keeping only X above its mean cuts the variance of X from 1 to about 0.36. The noise is untouched, so the share falls to about 0.17. Its square root, about 0.41, is the population correlation inside the selected group. The 500-point sample gave 0.42, close to it.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "two-noisy",
+      "title": "Noise in both variables multiplies the shrinkage",
+      "start": 1381.467,
+      "end": 1424.4,
+      "slide": "slides/33-two-noisy.webp",
+      "notes": "The undergraduate lecture showed that noise in one variable shrinks the correlation. Real studies usually measure both variables with error. Suppose the errors are independent of each other and of the true values. Define the reliability of a measurement as the share of its variance that is signal: lambda X for one variable, lambda Y for the other. The same covariance calculation gives the observed correlation as the true one times the square root of the product of the two reliabilities. Two tests with reliabilities of 0.7 and 0.8 shrink any true correlation by a factor of about 0.75.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "correct-attenuation",
+      "title": "Correcting for attenuation, and its limits",
+      "start": 1424.4,
+      "end": 1471.367,
+      "slide": "slides/34-correct-attenuation.webp",
+      "notes": "Spearman proposed reversing the shrinkage in 1904: divide the observed correlation by the square root of the product of the reliabilities. If two tests with reliabilities 0.7 and 0.8 correlate at 0.42, the corrected estimate is about 0.56. The correction is only as good as the reliability estimates. Suppose two measures correlate at 0.62, and you believe each has a reliability of 0.6. The corrected value is 1.03, which no correlation can be. A corrected value above 1 is a sign that an input is wrong, often an underestimated reliability, not a discovery.",
+      "book_section": "s-three-failures-worked-through"
+    },
+    {
+      "id": "worked-question",
+      "title": "Worked example: does training go with speed?",
+      "start": 1471.367,
+      "end": 1501.5,
+      "slide": "slides/35-worked-question.webp",
+      "notes": "Return to the running club for a worked example. The coach wants to know whether runners who train more are faster, and how strongly. First, look at the plot, with this lecture's failures in mind. The pattern is roughly linear, with no curve. The spread looks even across the range, so there is no funnel. No single runner sits far from the rest. And the runners come from one club, with no obvious groups pooled together. So Pearson's r and its t test are reasonable here.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-test",
+      "title": "Step 1: could it be chance?",
+      "start": 1501.5,
+      "end": 1534.7,
+      "slide": "slides/36-worked-test.webp",
+      "notes": "Step one asks whether the correlation could be chance. The sample correlation is about −0.74, from 12 runners. The t statistic is about −3.43, on 10 degrees of freedom. The two-sided p-value is about 0.0064. Equivalently, 0.74 in size clears the critical value of 0.576 for 12 pairs. So a population correlation of zero is hard to square with these data.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-interval",
+      "title": "Step 2: how strong could it be?",
+      "start": 1534.7,
+      "end": 1578.867,
+      "slide": "slides/37-worked-interval.webp",
+      "notes": "Step two asks how strong the relationship could be. On the z scale, arctanh of −0.74 is about −0.94, and the standard error is 1 over root 9, a third. Plus or minus 1.96 standard errors gives −1.59 to −0.29. Map both ends back with the hyperbolic tangent: −0.92 to −0.28. The interval is lopsided around −0.74, longer towards zero, because the z scale stretches the end near minus 1. The data fix the direction firmly, and the strength only loosely.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-ranks",
+      "title": "Step 3: do the rank coefficients agree?",
+      "start": 1578.867,
+      "end": 1616.733,
+      "slide": "slides/38-worked-ranks.webp",
+      "notes": "Step three checks the rank coefficients. Spearman's coefficient is also about −0.74, so the relationship is about as monotone as it is straight. Kendall's τ is about −0.58. Pick two runners at random, and they are 58 percentage points more likely to be ordered opposite ways, more distance with less time, than the same way. Under normality, a Pearson correlation of −0.74 would predict a τ of about −0.53, so the three coefficients tell one consistent story.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-report",
+      "title": "Step 4: report it",
+      "start": 1616.733,
+      "end": 1644.1,
+      "slide": "slides/39-worked-report.webp",
+      "notes": "Step four puts it into words. Give the coefficient, the interval, and the test, in that order of importance. Say which coefficient you used, and that a rank coefficient agrees. And say what the number cannot carry. These are observational data from one club. Keen runners may both train more and race harder, so a third factor could drive both. The correlation does not tell you that training more would make any one runner faster.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "to-a-line",
+      "title": "From correlation to a slope",
+      "start": 1644.1,
+      "end": 1680.667,
+      "slide": "slides/40-to-a-line.webp",
+      "notes": "One connection points forward. Multiply r by the ratio of the two standard deviations, and you get the slope of the least-squares line. For the runners that is −0.74 times 3.55 over 16.2, about −0.16. On average, each extra kilometre a week goes with a time about 0.16 minutes faster. And r squared, about 0.54, is the share of the variation in race times that the line accounts for. The next chapter builds that line properly.",
+      "book_section": "s-how-this-chapter-connects"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for a correlation",
+      "start": 1680.667,
+      "end": 1718.733,
+      "slide": "slides/41-checklist.webp",
+      "notes": "Here is the practice in six lines. Plot the data first, and look for curves, funnels, outliers, hidden groups, and a cut range. Test ρ equal to zero with the t distribution on n minus 2 degrees of freedom, and if the spread changes with x, use the robust statistic instead. Report an interval from Fisher's z, and compare correlations on the z scale. For monotone or outlier-prone data, add a rank coefficient. Remember that noisy measurements shrink r, and correct for that only with reliabilities you trust. And a correlation on its own never shows cause.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1718.733,
+      "end": 1761.833,
+      "slide": "slides/42-where-next.webp",
+      "notes": "Here is what to keep. To ask whether a correlation could be chance, use the t statistic on n minus 2 degrees of freedom, and remember that significance and strength are different questions. Fisher's z is the transformation that makes the variance of r constant, and that scale is where you build intervals and compare two correlations. Spearman's coefficient is Pearson's on ranks, and Kendall's counts concordant pairs. Data that are uncorrelated but dependent break the standard test. And a correct r can still mislead when groups are pooled, when the range is cut, or when the measurements are noisy. The next chapter turns a correlation into a line for prediction.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
