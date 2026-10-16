@@ -1,0 +1,448 @@
+{
+  "slug": "02-summarising-one-variable",
+  "tier": "advanced",
+  "title": "Summarising one variable",
+  "version": "175c195070ad",
+  "base_url": "https://stats-media.ifkash.dev/lectures/02-summarising-one-variable/advanced/175c195070ad/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1893.833,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Summarising one variable",
+      "start": 0.0,
+      "end": 7.233,
+      "slide": "slides/01-title.webp",
+      "notes": "Summarising one variable, in practice. Which few numbers can stand in for a thousand, and when can you trust them?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 7.233,
+      "end": 66.7,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture treats summaries as estimators: sample moments, why the sample variance divides by n − 1, the empirical distribution function, z-scores and Chebyshev's bound, breakdown points, and skewness and kurtosis. The postgraduate lecture turns them into theory: functionals of the empirical measure, the Glivenko–Cantelli theorem, influence functions, Huber's loss, and how precisely a sample quantile is estimated. This lecture is new material. It is about using summaries well: where the mean and the median come from, how far one point can sit, how much a variance can be trusted, which scale to summarise on, and why two programs give two different quartiles. If the basics are new to you, watch the undergraduate slides on why the variance divides by n − 1, and on z-scores and Chebyshev's bound, then come back.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "orders",
+      "title": "Ten deliveries, two centres",
+      "start": 66.7,
+      "end": 97.433,
+      "slide": "slides/03-orders.webp",
+      "notes": "Here is a fresh example to carry through the lecture. A restaurant times ten deliveries on a Friday evening, in minutes. Most take between 17 and 29 minutes. One takes 41, and one takes 74, perhaps a driver who got lost. The mean is 30 minutes, pulled to the right by the slow orders. The median, the average of the two middle values, is 25. Two honest centres, five minutes apart, and the gap is the first sign of a long right tail.",
+      "book_section": "s-sample-moments-as-estimators"
+    },
+    {
+      "id": "orders-spread",
+      "title": "Spread, quartiles, and a fence",
+      "start": 97.433,
+      "end": 142.033,
+      "slide": "slides/04-orders-spread.webp",
+      "notes": "Spread comes in two kinds as well. The sample standard deviation, dividing by n − 1, is about 16.8 minutes. The quartiles, using the rule most software uses by default, are 21.25 and 28.5, so the interquartile range is 7.25. The usual fence sits one and a half interquartile ranges above the upper quartile, at about 39.4. Both slow orders lie beyond it. Yet the 74 has a z-score of only 2.61, so a rule that flags values beyond three standard deviations stays silent. Later you will see that, with ten observations, it could never fire.",
+      "book_section": "s-standardisation-z-scores-and-chebyshev-s-inequality"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 142.033,
+      "end": 176.8,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, where do the mean, the median, and the midrange come from? Second, why is Chebyshev's bound so loose, and how far from the mean can one point sit? Third, how precise is the sample variance, and what do heavy tails and correlation do to it? Fourth, when should you summarise on a log scale? Fifth, why do two programs report two different quartiles for the same data? Sixth, when does the median beat the mean? A checklist and a short report on the deliveries close the lecture.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "loss-recipe",
+      "title": "Every centre minimises a loss",
+      "start": 176.8,
+      "end": 214.0,
+      "slide": "slides/06-loss-recipe.webp",
+      "notes": "Start with a question that sounds too simple. If one number c must stand in for all ten deliveries, how wrong is it? Each delivery misses c by some amount, drawn here as an orange bar. Slide c along, and the misses grow on one side and shrink on the other. To choose c, you need a rule for adding up the misses, called a loss. Three rules give three familiar centres. Add the squared misses and the best c is the mean. Add the absolute misses and it is the median. Look only at the worst single miss and it is the midrange, halfway between the smallest and largest values.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "squared-loss",
+      "title": "Squared loss is a parabola, lowest at x̄",
+      "start": 214.0,
+      "end": 256.8,
+      "slide": "slides/07-squared-loss.webp",
+      "notes": "Take squared loss first. As a function of c, the total squared miss is a parabola. Expand each miss around x̄, and the cross term disappears, because the deviations from the mean add to zero. What is left is a fixed part, the sum of squares around x̄, plus n times the squared distance from c to x̄. For the deliveries that is 2554, plus ten times 30 minus c, squared. The second term is zero only at c equal to x̄, so the mean is the unique minimiser. This is the same identity the undergraduate lecture used for the n − 1 result, with c in place of μ.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "absolute-loss",
+      "title": "Absolute loss bends at every data point",
+      "start": 256.8,
+      "end": 295.7,
+      "slide": "slides/08-absolute-loss.webp",
+      "notes": "Next, absolute loss. The total absolute miss is made of straight pieces, with a bend at every data point. Its slope has a simple meaning. Move c a little to the right, and it gets further from every point on its left and closer to every point on its right. So the slope is the number of points to the left, minus the number to the right. Far to the left, all ten points are on the right, and the slope is minus 10. As c crosses each data point, the slope goes up by 2. It reaches zero in the middle of the data, and that is where the curve is lowest. Half the points on each side: that is the median.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "flat-bottom",
+      "title": "With ten points, the bottom is flat",
+      "start": 295.7,
+      "end": 339.467,
+      "slide": "slides/09-flat-bottom.webp",
+      "notes": "Zoom in on the bottom, and something new appears. Ten is an even number, so there is no single middle point. To the left of 24, four points are on the left and six on the right, so the slope is minus 2. Between 24 and 26, five points sit on each side, and the slope is exactly zero. To the right of 26, the slope is plus 2. So every c from 24 to 26 is equally good: absolute loss has a whole interval of minimisers. Averaging the two middle values, which gives 25, is a convention that picks the midpoint of that interval. With an odd number of points, the flat piece shrinks to a single point, and the median is unique.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "worst-miss",
+      "title": "The worst-miss loss picks the midrange",
+      "start": 339.467,
+      "end": 381.667,
+      "slide": "slides/10-worst-miss.webp",
+      "notes": "The third loss looks only at the worst single miss. For any c, the worst miss is to one of the two extremes, 17 or 74. So the loss is the larger of c minus 17 and 74 minus c, a V shape. Its lowest point is halfway between the extremes, at 45.5 minutes, where the worst miss is 28.5. That centre is the midrange. It depends on two values only, and ignores the eight in between. Line up the three losses and a pattern appears. Absolute loss, squared loss, and the worst miss give more and more weight to the far points, and robustness falls in the same order.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "drag-outlier",
+      "title": "Drag the slow order, watch three centres",
+      "start": 381.667,
+      "end": 413.033,
+      "slide": "slides/11-drag-outlier.webp",
+      "notes": "Watch the three centres react to one bad value. Start with the deliveries as they are: median 25, mean 30, midrange 45.5. Drag the slowest order out from 74 minutes to 150. The median does not move at all, because the slow order stays above the middle. The mean moves by a tenth of the shift, to 37.6, because each point carries a weight of one tenth. The midrange moves by half the shift, to 83.5.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "recipe-elsewhere",
+      "title": "The same recipe, in other places",
+      "start": 413.033,
+      "end": 446.5,
+      "slide": "slides/12-recipe-elsewhere.webp",
+      "notes": "This recipe, choose a loss and then minimise it, runs through the rest of statistics. In chapter 4, least squares is squared loss with a line in place of the constant c. In the postgraduate lecture, Huber's loss is squared near zero and absolute in the tails, so it sits between the mean and the median. If that is new, its slide on M-estimators shows how the tuning constant trades one for the other. The point to keep is that a centre is a choice. You decide how much a far point should count, and the loss does the rest.",
+      "book_section": "s-centres-as-the-minimisers-of-a-loss"
+    },
+    {
+      "id": "markov",
+      "title": "Markov's inequality in one picture",
+      "start": 446.5,
+      "end": 475.7,
+      "slide": "slides/13-markov.webp",
+      "notes": "Chebyshev's bound rests on a simpler one, Markov's inequality. Take a quantity Y that is never negative, and a threshold a. The blue line is y itself. The orange step is zero below a, and jumps to a at a. The line is never below the step, anywhere. Take expectations of both sides: the expected value of Y is at least a times the probability that Y reaches a. Divide by a, and you have Markov's inequality.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "chebyshev-proof",
+      "title": "Chebyshev is Markov applied to a square",
+      "start": 475.7,
+      "end": 511.5,
+      "slide": "slides/14-chebyshev-proof.webp",
+      "notes": "With Markov in hand, Chebyshev's inequality takes two lines. Being at least k standard deviations from the mean is the same event as the squared deviation reaching k squared σ squared. The squared deviation is never negative, so Markov applies with a equal to k squared σ squared. The expected squared deviation is σ squared, so it cancels, and the bound is 1 over k squared. The proof never asks what shape the distribution has. It needs only a finite variance, which is its strength, and also the reason it is loose.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "sharp-case",
+      "title": "No better bound covers every distribution",
+      "start": 511.5,
+      "end": 552.367,
+      "slide": "slides/15-sharp-case.webp",
+      "notes": "Can the bound be tightened without extra assumptions? No, and one small distribution shows it. Put probability one eighth at minus 2 and at plus 2, and the remaining three quarters at zero. Its mean is zero, and its variance is 2 times 4 times one eighth, which is exactly 1. So two standard deviations is a distance of 2, and the chance of being that far out is one quarter. That is 1 over k squared with k equal to 2: Chebyshev's bound, achieved exactly. The same construction works for any k above 1, so the looseness you see with bell-shaped data is the price of covering this distribution too.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "how-loose",
+      "title": "How loose the bound is in practice",
+      "start": 552.367,
+      "end": 591.033,
+      "slide": "slides/16-how-loose.webp",
+      "notes": "Here is how loose the bound is for some familiar shapes. At two standard deviations, Chebyshev allows a quarter of the distribution. A normal puts only about 4.6 per cent there. An exponential, which is strongly skewed, puts about 5 per cent there. A uniform puts nothing at all there, because it never gets more than about 1.73 standard deviations from its centre. At three standard deviations, Chebyshev allows 11 per cent, and the normal has under 0.3 per cent. So use Chebyshev when you know nothing about the shape, and expect it to be pessimistic when you do.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "any-dataset",
+      "title": "No list of numbers escapes it either",
+      "start": 591.033,
+      "end": 629.867,
+      "slide": "slides/17-any-dataset.webp",
+      "notes": "The same argument works on a plain list of numbers, with no randomness at all. Use the standard deviation that divides by n, and count the points that sit at least k of them from the mean. Each such point contributes at least k squared s n squared to the sum of squares, and the whole sum is n s n squared. So the fraction of such points is at most 1 over k squared. No dataset has more than a quarter of its values two standard deviations from its mean. For the deliveries, the band runs from about minus 2 to 62 minutes, and only the 74 lies outside: one point in ten.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "samuelson",
+      "title": "Samuelson: how far one point can sit",
+      "start": 629.867,
+      "end": 673.433,
+      "slide": "slides/18-samuelson.webp",
+      "notes": "Chebyshev limits how many points can be far out. A neat result called Samuelson's inequality limits how far any single point can be. Write d for the deviations from the mean. They sum to zero, so any one deviation is minus the sum of the other n − 1. The Cauchy–Schwarz inequality says the square of a sum of n − 1 terms is at most n − 1 times the sum of their squares. The sum of all the squared deviations is n s n squared, so the other squares add up to that, minus this one. Rearrange, and no point can sit more than root n − 1 standard deviations from the mean. Equality holds when all the other points are equal to each other.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "samuelson-orders",
+      "title": "The slow order is near the limit",
+      "start": 673.433,
+      "end": 704.367,
+      "slide": "slides/19-samuelson-orders.webp",
+      "notes": "Apply it to the deliveries. Here n is 10 and the standard deviation dividing by n is about 16, so no order can sit more than 3 times that, about 47.9 minutes, from the mean. The slow order sits 44 minutes from the mean of 30. That is 92 per cent of the furthest any one of ten values could possibly be. In other words, the 74 is about as extreme as a sample of ten allows, even though its z-score looked modest.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "three-sigma",
+      "title": "A three-sigma rule cannot fire at n = 10",
+      "start": 704.367,
+      "end": 749.2,
+      "slide": "slides/20-three-sigma.webp",
+      "notes": "Samuelson's bound has a practical sting. Rewrite it with S, the standard deviation that divides by n − 1, and it caps every z-score at n − 1 over root n. Plot that cap against the sample size. At n equal to 10, no z-score can exceed 2.85, however extreme the value. The cap first passes 3 at n equal to 11. So a rule that flags values beyond three standard deviations can never fire on ten deliveries. The slow order's z-score of 2.61 is close to the cap, which is the most it could have been. In a small sample, the outlier inflates the very standard deviation that is supposed to detect it.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "masking",
+      "title": "The slow order hides itself",
+      "start": 749.2,
+      "end": 788.2,
+      "slide": "slides/21-masking.webp",
+      "notes": "Here is the masking effect in a picture. With all ten values, the mean is 30 and S is about 16.8, so three standard deviations reach past 80 minutes, and the 74 sits comfortably inside. Measure the 74 against the other nine instead. Their mean is about 25 and their standard deviation is about 7.1. Against them, the 74 has a z-score near 6.9, far outside the band. The slow order was hiding behind the spread it created. The quartile fence does better, because the quartiles hardly move when one value becomes extreme.",
+      "book_section": "s-chebyshev-s-inequality-proved-and-made-sharp"
+    },
+    {
+      "id": "pairs",
+      "title": "S² is an average over pairs",
+      "start": 788.2,
+      "end": 821.1,
+      "slide": "slides/22-pairs.webp",
+      "notes": "Theme three asks how precise the sample variance is. A rewriting makes the question manageable. Take three numbers, 3, 5, and 10. For each pair, take half the squared difference: 2 for the first pair, 12.5 for the next, and 24.5 for the widest. Their average is 13, which is exactly the sample variance of the three numbers. This holds for any data: the sample variance is the average, over all pairs, of half the squared difference. It needs no mean at all.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "pairs-unbiased",
+      "title": "Unbiased in one line",
+      "start": 821.1,
+      "end": 852.367,
+      "slide": "slides/23-pairs-unbiased.webp",
+      "notes": "The pair form makes unbiasedness a one-line fact. For two different observations, the difference has mean zero, so its expected square is its variance. For independent observations, that variance is σ squared plus σ squared. Halve it, and every pair has expected value σ squared. The sample variance is an average of such pairs, so its expectation is σ squared too. And the n − 1 has a new meaning: it is the number of partners each point is paired with.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "var-of-s2",
+      "title": "How much S² wobbles",
+      "start": 852.367,
+      "end": 891.9,
+      "slide": "slides/24-var-of-s2.webp",
+      "notes": "Unbiased does not mean precise. Working through the pairs that share an observation gives the variance of the sample variance. It is σ to the fourth, times 2 over n − 1, plus kappa over n. Kappa is the excess kurtosis, which the undergraduate lecture introduced as a measure of tail weight; it is zero for a normal population. With twelve normal observations, the standard deviation of the sample variance is about 43 per cent of σ squared. For a t distribution with 5 degrees of freedom, kappa is 6, and the figure nearly doubles, to 83 per cent.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "s2-simulation",
+      "title": "Twelve observations, two populations",
+      "start": 891.9,
+      "end": 935.4,
+      "slide": "slides/25-s2-simulation.webp",
+      "notes": "A simulation shows what those percentages look like. Draw twenty thousand samples of size 12 from a normal population with variance 1, and compute the sample variance of each. The blue histogram centres on 1, with a standard deviation of about 0.43. Do the same with a t distribution with 5 degrees of freedom, rescaled to have variance 1. The orange histogram also averages 1, but it is lopsided: most samples come in too low, and a few come in far too high. Its standard deviation is about 0.83, matching the formula. Twelve observations tell you very little about spread, and heavy tails make it worse.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "constant-factor",
+      "title": "Heavy tails cost a constant factor",
+      "start": 935.4,
+      "end": 979.867,
+      "slide": "slides/26-constant-factor.webp",
+      "notes": "How many observations do you need for a variance you can trust? Plot the relative standard deviation of the sample variance against n. Both curves fall, but the orange one, for the t distribution, stays about twice as high. To get the relative error down to 20 per cent, a normal sample needs 51 observations. A t sample with 5 degrees of freedom needs about 200. The kurtosis term shrinks like 1 over n and no faster, so heavy tails cost the same factor at every sample size. That is why, in the chapter on confidence intervals, intervals for a variance built on normal theory fail on heavy-tailed data even when n is large.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "correlated",
+      "title": "Correlated data shrinks S²",
+      "start": 979.867,
+      "end": 1031.167,
+      "slide": "slides/27-correlated.webp",
+      "notes": "The undergraduate lecture listed uncorrelated observations as an assumption, because dependence inflates the variance of x̄. Here is what it does to the sample variance itself. The same algebra that gave n − 1, done without independence, says the expected sample variance is n over n − 1, times σ squared minus the variance of the mean. Suppose every pair of observations has the same correlation, rho. Then the variance of the mean is σ squared times 1 plus n − 1 times rho, all over n. Substitute, and almost everything cancels: the expected sample variance is σ squared times 1 minus rho. Positive correlation, such as repeated measurements on one person, makes the sample variance too small.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "correlated-sim",
+      "title": "Both errors point to false confidence",
+      "start": 1031.167,
+      "end": 1066.8,
+      "slide": "slides/28-correlated-sim.webp",
+      "notes": "A simulation shows both errors at once. Take twelve observations with variance 1 and correlation 0.3 between every pair. The true variance is 1, but the sample variance averages about 0.7, as the formula predicts. Next, the mean. Its true variance is about 0.36. The usual estimate, the sample variance over n, averages under 0.06, about six times too small. Both mistakes point the same way, towards more confidence than the data support.",
+      "book_section": "s-how-precise-is-the-sample-variance"
+    },
+    {
+      "id": "growth",
+      "title": "Up 60 per cent, then down 40",
+      "start": 1066.8,
+      "end": 1111.533,
+      "slide": "slides/29-growth.webp",
+      "notes": "Theme four is about scale. Every summary so far treats the data as points on a line, where values combine by adding. Some quantities combine by multiplying. You invest 100 rupees. It gains 60 per cent in the first year and loses 40 per cent in the second. The average of the two returns is plus 10 per cent, which sounds like a good investment. But 1.6 times 0.6 is 0.96: you end with 96 rupees, a loss. The steady yearly factor that gives the same result is the square root of 0.96, about 0.98. That is a loss of about 2 per cent a year, and it is the honest average.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "geometric-mean",
+      "title": "Average where the quantity adds",
+      "start": 1111.533,
+      "end": 1156.7,
+      "slide": "slides/30-geometric-mean.webp",
+      "notes": "That honest average is the geometric mean. Take logarithms, average on the scale where the quantity adds, and transform back. Here is why it never exceeds the ordinary mean. Mark the two growth factors, 0.6 and 1.6, on the log curve, and join them with a chord. The average of the logs is the midpoint of the chord. The log of the ordinary mean, 1.1, is on the curve above it, because the log curve bends downward. Run across from the chord's midpoint to the curve, and you land on the geometric mean, 0.98, to the left of 1.1. This is Jensen's inequality, and the two means agree only when every value is the same.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "median-commutes",
+      "title": "Medians survive a change of scale",
+      "start": 1156.7,
+      "end": 1203.3,
+      "slide": "slides/31-median-commutes.webp",
+      "notes": "Logs also expose a difference between the mean and the median. Here are nine file sizes in megabytes, from 0.4 to 60. On the ordinary scale they bunch near zero with one far out. Take logarithms, and each point moves, but the order of the points does not change. So the middle point stays the middle point: the median of the logs is the log of the median. With an odd number of values, that holds for any increasing transformation. The mean has no such property. The mean size is about 10.6 megabytes, whose log is about 1.03, but the mean of the logs is 0.56. Transform a mean and you get a different answer from the mean of the transformed values.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "lognormal",
+      "title": "In a lognormal, the mean sits right of the median",
+      "start": 1203.3,
+      "end": 1238.533,
+      "slide": "slides/32-lognormal.webp",
+      "notes": "A clean example is the lognormal distribution: a variable whose logarithm is normal. Its median is e to the μ, because the median moves cleanly through the exponential. Its mean is e to the μ plus τ squared over 2, which is larger. With μ zero and τ equal to 1, the median is 1, and the mean is about 1.65. The long right tail pulls the mean well past the middle. Incomes, reaction times, and file sizes often look like this, which is why analysts summarise them on the log scale.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "log-sample",
+      "title": "On the log scale, mean and median agree",
+      "start": 1238.533,
+      "end": 1269.0,
+      "slide": "slides/33-log-sample.webp",
+      "notes": "Here are two hundred draws from that lognormal. On the original scale the histogram piles up near zero with a long right tail. The sample skewness is about 2.8, and the mean, 1.6, sits well to the right of the median, about 1. Take logs of the same two hundred numbers. This time the histogram is close to symmetric, the skewness is near zero, and the mean and median almost coincide. On the log scale, the choice between them stops mattering.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "back-transform",
+      "title": "Back-transforming gives a median, not a mean",
+      "start": 1269.0,
+      "end": 1301.1,
+      "slide": "slides/34-back-transform.webp",
+      "notes": "There is a trap in going back. Suppose you average on the log scale, where things are tidy, and then exponentiate to report in the original units. What you get is the geometric mean, here about 0.95. For lognormal data, that estimates the median, which is 1, not the mean, which is 1.65. The sample mean and the sample median estimate what their names say. So back-transformed averages are perfectly good summaries, as long as you call them what they are.",
+      "book_section": "s-the-right-centre-depends-on-the-scale"
+    },
+    {
+      "id": "quartile-position",
+      "title": "A quartile is a position in the sorted list",
+      "start": 1301.1,
+      "end": 1344.133,
+      "slide": "slides/35-quartile-position.webp",
+      "notes": "Theme five starts from a small embarrassment. Compute the quartiles of the deliveries in two programs and you can get two different answers. Most programs treat a quartile as a position in the sorted list. Plot the sorted values against their rank, and join neighbours with straight lines. A rule chooses a position h, usually not a whole number. The quartile is read off the line at h: start from the value at the rank below, and move the fractional part of the way towards the next one. With h equal to 7.75, that is 27 plus three quarters of the gap to 29, which gives 28.5. The rules differ only in the formula for h.",
+      "book_section": "s-why-software-reports-different-quartiles"
+    },
+    {
+      "id": "three-rules",
+      "title": "Three rules for the position",
+      "start": 1344.133,
+      "end": 1390.467,
+      "slide": "slides/36-three-rules.webp",
+      "notes": "Here are three of the nine rules that Hyndman and Fan catalogued. Type 7 puts the upper quartile at n − 1 times p, plus 1. It is the default in NumPy and R, and behind Excel's inclusive quartile function. For ten values that is 7.75, and the upper quartile is 28.5. Type 6 uses n + 1 times p, which is 8.25. That lands between 29 and 41, where the line is steep, and gives 32. Type 8, which Hyndman and Fan recommend because it is close to median-unbiased whatever the distribution, gives 8.08 and an upper quartile of 30. Three rules, three answers spread over three and a half minutes.",
+      "book_section": "s-why-software-reports-different-quartiles"
+    },
+    {
+      "id": "quartile-table",
+      "title": "Four rules, four fences",
+      "start": 1390.467,
+      "end": 1431.567,
+      "slide": "slides/37-quartile-table.webp",
+      "notes": "Put the rules side by side on the deliveries, together with the halves method many textbooks teach: the median of the lower five values and of the upper five. The lower quartile ranges from 20.5 to 21.25. The upper quartile ranges from 28.5 to 32. The interquartile range runs from 7.25 to 11.5, so one rule's spread is more than half as large again as another's. The upper fences run from about 39 to 49 minutes. The 74 is past every one of them. But the 41 is flagged by type 7 only.",
+      "book_section": "s-why-software-reports-different-quartiles"
+    },
+    {
+      "id": "fence-flip",
+      "title": "Whether 41 is an outlier depends on the rule",
+      "start": 1431.567,
+      "end": 1476.4,
+      "slide": "slides/38-fence-flip.webp",
+      "notes": "Here are the four box plots, with each rule's fence drawn as a dashed tick. The boxes differ in width, and the fences differ by ten minutes. Drop a line at 41 minutes. It falls past the type 7 fence, exactly on the halves fence, and inside the other two. Sitting on a fence is not lying beyond it, so only type 7 flags it. So whether the 41-minute order counts as an outlier depends on which program you used. For continuous data the rules converge as n grows, so the disagreement matters most in small samples, which is exactly when people compute quartiles by hand and then check them in software. When a conclusion depends on a fence, say which rule you used.",
+      "book_section": "s-why-software-reports-different-quartiles"
+    },
+    {
+      "id": "gap-shrinks",
+      "title": "The disagreement shrinks like 1/n",
+      "start": 1476.4,
+      "end": 1515.367,
+      "slide": "slides/39-gap-shrinks.webp",
+      "notes": "How fast do the rules agree? Draw normal samples of size 10, 20, 40, and so on up to 320, and record how far apart the type 6 and type 7 upper quartiles land. At n equal to 10 they differ by about 0.16 standard deviations on average. Each doubling of the sample roughly halves the gap. Multiply the gap by n and you get about 1.5 every time, so the gap shrinks like 1 over n. With hundreds of observations the choice of rule hardly matters; with ten it can decide what you call an outlier.",
+      "book_section": "s-why-software-reports-different-quartiles"
+    },
+    {
+      "id": "normal-race",
+      "title": "Mean or median, for a normal sample?",
+      "start": 1515.367,
+      "end": 1553.467,
+      "slide": "slides/40-normal-race.webp",
+      "notes": "The last theme asks when the median is the better estimate of a centre. For a symmetric population, the mean and the median estimate the same number, so the question is which one lands closer. Draw twenty thousand samples of 51 from a standard normal. The blue histogram holds the twenty thousand sample means, and its variance is about 0.019. The orange one holds the medians, which spread wider, with variance about 0.030. The ratio is about 0.64. For normal data, the mean is the more precise of the two.",
+      "book_section": "s-mean-against-median-by-simulation"
+    },
+    {
+      "id": "four-populations",
+      "title": "Heavier tails flip the verdict",
+      "start": 1553.467,
+      "end": 1595.667,
+      "slide": "slides/41-four-populations.webp",
+      "notes": "Repeat the race with three heavier-tailed populations, all symmetric. The Laplace, or double exponential, has a sharp peak and exponential tails. There the ratio is about 1.6, so the median wins. The t distribution with 3 degrees of freedom gives about 1.6 as well. The last row is a normal population where one draw in twenty comes from a spread ten times wider. There the mean is three and a half times worse than the median. The final column gives the large-sample value of each ratio. The simulation at 51 is already close, except for the Laplace, whose sharp peak makes it converge slowly.",
+      "book_section": "s-mean-against-median-by-simulation"
+    },
+    {
+      "id": "contaminated",
+      "title": "Five per cent contamination looks normal",
+      "start": 1595.667,
+      "end": 1627.7,
+      "slide": "slides/42-contaminated.webp",
+      "notes": "That contaminated population deserves a closer look, because it is the realistic one. Most measurements are fine, and a few come from a broken sensor or a typing slip. In the centre, its density is almost indistinguishable from a normal curve. The difference is in the tail. Magnify it, and the normal curve has died away by 4, while the contaminated one keeps a thin layer of probability out past 15. That thin layer is enough to make the mean three and a half times worse.",
+      "book_section": "s-mean-against-median-by-simulation"
+    },
+    {
+      "id": "ratio-meaning",
+      "title": "What a ratio of 0.64 means",
+      "start": 1627.7,
+      "end": 1668.867,
+      "slide": "slides/43-ratio-meaning.webp",
+      "notes": "What does a ratio of 0.64 mean in practice? Picture a hundred observations, and their median. The mean of only 64 of them is equally precise. So for normal data, using the median throws away about a third of your sample. The large-sample ratio is 4 times the squared density at the centre, times the variance. For the normal that is 2 over π. The formula comes from how precisely a sample median is pinned down, which depends on the density at the centre: a tall peak pins it tightly. If that is new, the postgraduate lecture's slide on why a flat density makes a quantile hard derives it.",
+      "book_section": "s-mean-against-median-by-simulation"
+    },
+    {
+      "id": "trimmed",
+      "title": "A trimmed mean splits the difference",
+      "start": 1668.867,
+      "end": 1705.5,
+      "slide": "slides/44-trimmed.webp",
+      "notes": "Neither the mean nor the median wins everywhere. A middle road is the trimmed mean: drop the lowest and highest 10 per cent of the sample, and average the rest. The orange bars repeat the median's ratios from the table. The blue bars show the trimmed mean. For normal data it keeps 95 per cent of the mean's precision, far better than the median's 64. With heavy tails it beats the mean comfortably, and under contamination it beats even the median. Trimming has a cost the bars do not show: its breakdown point is only about the fraction trimmed.",
+      "book_section": "s-mean-against-median-by-simulation"
+    },
+    {
+      "id": "mean-median-gap",
+      "title": "The mean and median are within one σ",
+      "start": 1705.5,
+      "end": 1756.067,
+      "slide": "slides/45-mean-median-gap.webp",
+      "notes": "One last result tells you how far apart the mean and median can drift. The gap is the absolute value of the expected deviation from the median. Moving the absolute value inside the expectation can only make it larger. The median minimises the expected absolute distance, so swapping it for the mean can only make it larger again. And Cauchy–Schwarz bounds that by the standard deviation. So the mean and median are never more than one standard deviation apart. The lemma is about a population, so treat the ten deliveries as one. Then μ is 30, m is 25, and σ is the standard deviation dividing by n, about 16. The gap of 5 minutes is well inside it. A gap that is large compared with the spread is a sign of strong skew.",
+      "book_section": "s-lemmas-for-practice-with-proofs"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for one variable",
+      "start": 1756.067,
+      "end": 1795.567,
+      "slide": "slides/46-checklist.webp",
+      "notes": "Here is the lecture as a checklist for summarising one variable. Plot it first, because skew, gaps, and clusters decide which summaries make sense. Report two centres when they differ, and compare their gap with the spread. Name the quartile rule you used, and give the interquartile range beside the standard deviation. In small samples, flag unusual values with quartile fences rather than a three-sigma rule. For data that multiply, summarise on the log scale, and call the back-transformed value a median. And trust the sample variance less when the tails are heavy or the observations are correlated.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "orders-report",
+      "title": "Ten deliveries, summarised",
+      "start": 1795.567,
+      "end": 1842.7,
+      "slide": "slides/47-orders-report.webp",
+      "notes": "Finally, back to the ten deliveries, summarised the way this lecture suggests. The median is 25 minutes, with quartiles of 21.25 and 28.5 under NumPy's default rule. The mean is 30, pulled up by one 74-minute order that lies past every fence. Its z-score of 2.61 looks modest, but it is close to the largest possible in a sample of ten. The 41-minute order is borderline: one rule flags it and three do not. And with only ten orders, the sample variance has a relative standard deviation of about 47 per cent even for normal data, and more with heavy tails, so the standard deviation of 16.8 is a rough figure.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1842.7,
+      "end": 1893.833,
+      "slide": "slides/48-where-next.webp",
+      "notes": "Here is what to keep. Every centre minimises a loss, and the loss decides how much the far points count: squared loss gives the mean, absolute loss the median, and the worst miss the midrange. Chebyshev's bound cannot be improved, it holds for any list of numbers, and Samuelson's inequality caps how large a z-score can be in a small sample. The sample variance is unbiased, but it is imprecise, and heavy tails or correlated data make it worse. For quantities that multiply, summarise on the log scale, and remember that medians move cleanly between scales while means do not. Say which quartile rule you used, and when the tails are heavy, prefer the median or a trimmed mean. The next chapter puts two variables side by side and asks how they move together.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
