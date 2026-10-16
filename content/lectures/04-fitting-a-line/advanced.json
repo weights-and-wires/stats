@@ -1,0 +1,403 @@
+{
+  "slug": "04-fitting-a-line",
+  "tier": "advanced",
+  "title": "Fitting a line",
+  "version": "d56d11042111",
+  "base_url": "https://stats-media.ifkash.dev/lectures/04-fitting-a-line/advanced/d56d11042111/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1736.467,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Fitting a line",
+      "start": 0.0,
+      "end": 7.0,
+      "slide": "slides/01-title.webp",
+      "notes": "Fitting a line, in practice. Given one measurement, what is your best guess at the other, and how far should you trust it?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 7.0,
+      "end": 69.6,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers the model for a line, the normal equations, why the slope estimate is unbiased, its variance of σ² over S x x, the n − 2 divisor, the split of the total sum of squares, and regression to the mean as a formula. The postgraduate lecture covers the geometry: least squares as a projection, the hat matrix, Pythagoras, the Gauss-Markov theorem, conditional expectation, R squared as a squared cosine, leverage, and measurement error in x. This lecture is new material. It is about using a fitted line well: how sure it is along its length, how to read it backwards, how to check it, and how it can mislead. If least squares is unfamiliar, watch three undergraduate slides first: least squares from the normal equations, precision comes from spreading the x's, and estimating σ². The next two slides rebuild the minimum with a fresh example.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "calibration-data",
+      "title": "Ten baths, one line",
+      "start": 69.6,
+      "end": 108.9,
+      "slide": "slides/03-calibration-data.webp",
+      "notes": "Start with a fresh example. A temperature sensor turns heat into a voltage. To calibrate it, you hold it in ten water baths at known temperatures, from 0 to 90 degrees, and record its output in millivolts. You set the temperatures, so they are fixed and known, and the noise sits in the voltage. Least squares gives an intercept of 12.05 millivolts. The slope is 4.092 millivolts per degree. On this scale the points sit on the line. Magnify the residuals, and they scatter between about minus 1.5 and plus 1.4 millivolts, with no pattern.",
+      "book_section": "s-an-extended-example-calibrating-a-sensor"
+    },
+    {
+      "id": "noise-and-slope",
+      "title": "The noise sets every standard error",
+      "start": 108.9,
+      "end": 156.633,
+      "slide": "slides/04-noise-and-slope.webp",
+      "notes": "Two facts from the undergraduate lecture carry everything that follows. The first is the size of the noise. Square the ten residuals and add them: the residual sum of squares is 7.11. Divide by n − 2, which is 8, and take the square root: σ hat is 0.94 millivolts. The second is the standard error of the slope, σ hat over the root of S x x. The temperatures are spread widely, so S x x is 8250. That makes the standard error of the slope 0.0104 millivolts per degree. If either formula is unfamiliar, the undergraduate slides on spreading the x's and on the n − 2 divisor derive them.",
+      "book_section": "s-estimating-sigma-2"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 156.633,
+      "end": 195.533,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, how sure is the fitted line at each value of x, and what happens beyond the data? Second, how do you read a fitted line backwards, which is how every calibrated instrument is used? Third, what do the residuals reveal, and what breaks when the errors are dependent or unequal? Fourth, how can one point move the whole line without showing a large residual? Fifth, what does regression to the mean look like in real data, and is there a line that treats x and y alike? Sixth, what does the word best in the Gauss-Markov theorem not promise?",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "intercept-far",
+      "title": "The intercept is a long reach",
+      "start": 195.533,
+      "end": 240.4,
+      "slide": "slides/06-intercept-far.webp",
+      "notes": "Start with the intercept, the fitted voltage at zero degrees. The undergraduate lecture gave the variance of the slope, but not of the intercept. Write the intercept as y bar minus the slope times x̄. The sample mean and the slope are uncorrelated, so their variances add, giving σ² times one over n plus x̄ squared over S x x. At the centre of the data, 45 degrees, a fitted value has standard error 0.30 millivolts. The intercept sits 45 degrees away, at the edge of the data. Its standard error almost doubles, to 0.55. The further a fitted value is from x̄, the less the data pin it down.",
+      "book_section": "s-the-rest-of-the-sampling-theory"
+    },
+    {
+      "id": "pivot",
+      "title": "Refitted lines pivot about the centre",
+      "start": 240.4,
+      "end": 286.333,
+      "slide": "slides/07-pivot.webp",
+      "notes": "To see why, repeat the calibration in a simulation. Keep the same ten temperatures, draw fresh noise with σ equal to 0.94, and refit, four thousand times. Each line here is one refit, drawn as its gap from the fitted line. The lines cross in a narrow waist near 45 degrees, the mean temperature, and fan out towards both ends. A line that comes out too steep must come out too low at zero, to still pass near the centre. So the intercept and the slope are negatively correlated, with covariance minus x̄ σ² over S x x. For these baths the correlation is minus 0.84. The simulation gives minus 0.83.",
+      "book_section": "s-the-rest-of-the-sampling-theory"
+    },
+    {
+      "id": "mean-band",
+      "title": "A band for the fitted mean",
+      "start": 286.333,
+      "end": 325.567,
+      "slide": "slides/08-mean-band.webp",
+      "notes": "The waist has a formula. The fitted mean at a temperature x₀ is y bar plus the slope times the distance of x₀ from x̄. Those two pieces are uncorrelated, so its variance is σ² times one over n, plus the squared distance from x̄ over S x x. The first term is the uncertainty in the height of the line. The second is the uncertainty in its tilt, and it grows with the square of the distance from the centre. Draw two standard errors either side, and the band hugs the simulated lines: narrow at 45 degrees, and widening towards both ends.",
+      "book_section": "s-the-rest-of-the-sampling-theory"
+    },
+    {
+      "id": "prediction-band",
+      "title": "One reading adds its own noise",
+      "start": 325.567,
+      "end": 372.067,
+      "slide": "slides/09-prediction-band.webp",
+      "notes": "A calibration is used one reading at a time, so the useful question is about a single fresh reading, not the mean. A fresh reading carries its own error, independent of the fit, which adds a one inside the bracket. The plot shows the half-widths of the two 95 percent intervals, using the t multiplier for 8 degrees of freedom. At 45 degrees, the band for the mean is plus or minus 0.69 millivolts. The band for one reading is plus or minus 2.28. Inside the range of the baths, the reading's own noise dominates. Both grow away from the centre. At 200 degrees, the band for the mean reaches 3.77. For one reading it reaches 4.35.",
+      "book_section": "s-the-rest-of-the-sampling-theory"
+    },
+    {
+      "id": "extrapolation",
+      "title": "The band measures noise, not the model",
+      "start": 372.067,
+      "end": 410.733,
+      "slide": "slides/10-extrapolation.webp",
+      "notes": "Push the line to 200 degrees, more than twice the hottest bath. The formula still gives an answer: 830 millivolts, plus or minus 4.4. That interval is right if the sensor stays linear out there. But every number inside it came from baths between 0 and 90 degrees. Suppose the response bends beyond the hottest bath, as this invented orange curve does. Then the true reading could sit far outside the band, and nothing in the data would warn you. A prediction interval measures the noise around the model. It cannot measure whether the model holds where you have no data.",
+      "book_section": "s-the-rest-of-the-sampling-theory"
+    },
+    {
+      "id": "crowded-design",
+      "title": "More data does not always help",
+      "start": 410.733,
+      "end": 454.367,
+      "slide": "slides/11-crowded-design.webp",
+      "notes": "The variance of the slope is σ² over S x x, so what matters is whether S x x keeps growing. Spread n points evenly between 0 and 1, and S x x grows in proportion to n. The slope's standard deviation then falls like one over root n. Crowd the design instead: put the i-th point at one over i. The points pile up near zero, and each adds almost nothing to S x x. S x x stops growing at pi squared over 6, about 1.64. The slope's standard deviation levels off at 0.78 σ, and a million observations would not take it lower. More data helps only if it adds spread in x.",
+      "book_section": "s-when-is-the-slope-consistent"
+    },
+    {
+      "id": "slope-interval",
+      "title": "An interval for the sensitivity",
+      "start": 454.367,
+      "end": 503.6,
+      "slide": "slides/12-slope-interval.webp",
+      "notes": "The first number a calibration reports is the sensitivity: the slope, in millivolts per degree. Its 95 percent interval is the slope, plus or minus a t multiplier times its standard error. With ten baths and two fitted parameters, the t distribution has 8 degrees of freedom, and the multiplier is 2.306. The half-width is 0.024. So the sensitivity lies between 4.068 and 4.116 millivolts per degree. That half-width is about 0.6 percent of the slope. The multiplier is exact when the errors are normal, and the chapter on confidence intervals builds it. What made the interval this narrow is the design: baths spread across the whole working range.",
+      "book_section": "s-an-extended-example-calibrating-a-sensor"
+    },
+    {
+      "id": "inverse-prediction",
+      "title": "Reading the line backwards",
+      "start": 503.6,
+      "end": 560.4,
+      "slide": "slides/13-inverse-prediction.webp",
+      "notes": "In service, the sensor reads 200 millivolts, and you want the temperature. Solve the fitted line for x: 200 minus the intercept, divided by the slope, gives 45.9 degrees. Its uncertainty comes mostly from the fresh reading's own noise. The prediction standard error at that temperature is 0.99 millivolts. Divide by the slope to convert it into degrees: 0.24. Multiply by the t multiplier, and a rough 95 percent band is 45.9 plus or minus 0.56 degrees. In the picture, a band around the reading meets the line, and its shadow on the temperature axis is the interval. The approximation is first order: it ignores the extra error from dividing by an estimated slope. That is safe here, because the slope's standard error is a quarter of a percent of the slope.",
+      "book_section": "s-an-extended-example-calibrating-a-sensor"
+    },
+    {
+      "id": "which-way",
+      "title": "Fit the direction the noise runs",
+      "start": 560.4,
+      "end": 602.467,
+      "slide": "slides/14-which-way.webp",
+      "notes": "Notice what you did not do. You did not regress temperature on voltage, even though temperature is what you want to know. The physics runs from temperature to voltage, you set the temperatures exactly, and the noise sits in the voltage. The model that matches those facts is voltage on temperature, fitted and then inverted. Regressing the other way gives a different line, whose slope differs by a factor of r squared. For this sensor r squared is 0.99995, so both routes give 45.93 degrees for a reading of 200. With a noisier instrument the two lines part company, and part five shows how far.",
+      "book_section": "s-an-extended-example-calibrating-a-sensor"
+    },
+    {
+      "id": "calibration-report",
+      "title": "What the calibration certificate says",
+      "start": 602.467,
+      "end": 648.933,
+      "slide": "slides/15-calibration-report.webp",
+      "notes": "Put together, here is what the calibration certificate should say. The sensitivity is 4.092 millivolts per degree, with a 95 percent interval from 4.068 to 4.116. The offset is 12.05 millivolts, with a standard error of 0.55. The reading noise is 0.94 millivolts, estimated with 8 degrees of freedom. A reading of 200 millivolts means 45.9 degrees, give or take 0.56. And the line is valid from 0 to 90 degrees, the range of the baths. That last row matters as much as the others, because no interval on the certificate knows about it.",
+      "book_section": "s-an-extended-example-calibrating-a-sensor"
+    },
+    {
+      "id": "high-r2-curve",
+      "title": "A high R² does not certify a line",
+      "start": 648.933,
+      "end": 685.633,
+      "slide": "slides/16-high-r2-curve.webp",
+      "notes": "Part three is about checking a fit, and it starts with a warning. Fit a straight line to five points that lie exactly on y equals x squared. R squared is 0.96, which looks excellent. Plot the residuals against x: 2, −1, −2, −1, and 2. They satisfy both normal equations, so they add to zero and are uncorrelated with x. And yet they trace a perfect parabola. R squared measures how much of the spread a line captures. It says nothing about whether a line is the right shape, and the residual plot does.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "residual-patterns",
+      "title": "Three residual pictures worth knowing",
+      "start": 685.633,
+      "end": 719.167,
+      "slide": "slides/17-residual-patterns.webp",
+      "notes": "In practice, plot the residuals against x, or against the fitted values, and against the order in which the data were collected. Three patterns are worth learning to see. A curve means the mean is not a straight line. A funnel, with residuals spreading as x grows, means the variance is not constant. And long runs above and below zero, in time order, mean that neighbouring errors are related. Each picture comes from a simulation with one assumption broken. The next slides measure what each one costs you.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "dependent-errors",
+      "title": "Dependent errors: the standard error is wrong",
+      "start": 719.167,
+      "end": 756.6,
+      "slide": "slides/18-dependent-errors.webp",
+      "notes": "Take the third picture first. Thirty points are collected in time order with true slope 2, and each error carries over 80 percent of the previous one, plus fresh noise. Repeat the experiment twenty thousand times, and fit each one. The slope estimates centre on 2, so the slope is still unbiased. But they spread with a standard deviation of 0.24. The standard error that the usual formula reports averages only 0.077, about a third of the truth. The formula assumed independent errors, and here it is wrong by a factor of three.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "why-dependence",
+      "title": "Why dependence hides as slope",
+      "start": 756.6,
+      "end": 791.167,
+      "slide": "slides/19-why-dependence.webp",
+      "notes": "Here is the reason. On the left are thirty independent errors: each is a fresh draw, and they cancel quickly in any average. On the right are errors that carry over from one reading to the next. They wander in long swings. A swing that happens to rise across the series looks exactly like extra slope, and the fit cannot tell the two apart. Neighbouring readings nearly repeat each other, so thirty of them carry the information of far fewer. The formula counts thirty independent pieces of evidence, and so it is overconfident.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "unequal-variance",
+      "title": "Unequal variance: a milder failure",
+      "start": 791.167,
+      "end": 827.533,
+      "slide": "slides/20-unequal-variance.webp",
+      "notes": "Next, the funnel. Keep the errors independent, but let their standard deviation grow from 0.2 at the left to 4.2 at the right. Again the slope is unbiased, centring on 2. Its actual standard deviation is 0.166. The formula reports 0.150 on average. The formula pools all the noise into one σ, so it understates the uncertainty a little. The damage is real but modest. Weighted least squares, which gives the noisy points less say, would also make the slope more precise.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "coverage-three",
+      "title": "How often does a 95% interval cover?",
+      "start": 827.533,
+      "end": 864.067,
+      "slide": "slides/21-coverage-three.webp",
+      "notes": "Put the three cases side by side, and ask the question that matters: how often does the nominal 95 percent interval for the slope contain the true slope? With independent errors of equal variance, it covers 95.3 percent of the time, as promised. With unequal variance, 93.0 percent, a little short. With errors that carry over in time, only 49.2 percent. Unequal variance bends the promise. Dependence breaks it. That is why you should always know the order in which your data were collected.",
+      "book_section": "s-assumptions-broken-one-at-a-time"
+    },
+    {
+      "id": "remedies",
+      "title": "What to do about each pattern",
+      "start": 864.067,
+      "end": 905.033,
+      "slide": "slides/22-remedies.webp",
+      "notes": "Each pattern has a standard response. A curve calls for a transformation or a curved term, which the chapter on the linear model fits with the same least squares machinery. A funnel calls for weighted least squares, or for standard errors that do not assume equal variance, called robust or sandwich standard errors. Runs in time call for methods that model the dependence, in the chapter on data in time. And if x itself is measured with error, the postgraduate lecture shows that the slope shrinks towards zero, which no residual plot can reveal. Plotting the residuals takes a minute, and it is one of the cheapest checks you can make.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "deliveries",
+      "title": "Nine deliveries, one far away",
+      "start": 905.033,
+      "end": 938.233,
+      "slide": "slides/23-deliveries.webp",
+      "notes": "Part four is about a single point. A kitchen logs nine deliveries: the distance in kilometres, and the time in minutes. Eight are in town, between 1 and 4.5 kilometres, and take about 12 to 21 minutes. The ninth goes 12 kilometres out along a fast ring road, and takes 26 minutes. Fit the eight town deliveries, and the slope is 2.89 minutes per kilometre. Add the ninth, and the slope falls to 1.27. One delivery out of nine more than halved the slope.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "residuals-hide",
+      "title": "Its residual looks ordinary",
+      "start": 938.233,
+      "end": 965.733,
+      "slide": "slides/24-residuals-hide.webp",
+      "notes": "Look for trouble in the residuals of the nine-point fit, and you will not find it. The far delivery's residual is minus 1.84 minutes. Four town deliveries have larger residuals, up to 2.88. The point is invisible in a list of residuals, because it has dragged the line towards itself. Residuals measure how far a point sits from the line. A point that controls the line can always sit close to it.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "leverage-bars",
+      "title": "Leverage measures the pull",
+      "start": 965.733,
+      "end": 1004.567,
+      "slide": "slides/25-leverage-bars.webp",
+      "notes": "The quantity that exposes it is the leverage, which the postgraduate lecture introduces on its slide about how hard a point pulls. Leverage is one over n, plus the squared distance of x from x̄ over S x x. It depends only on the x values. The far delivery has leverage 0.89. No town delivery exceeds 0.20. The leverages always add up to 2, the number of fitted parameters, so this one point holds almost half of the total. A point with leverage near 1 decides the fitted value at its own x almost single-handed.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "deleted-residual",
+      "title": "Leave it out, then ask",
+      "start": 1004.567,
+      "end": 1050.633,
+      "slide": "slides/26-deleted-residual.webp",
+      "notes": "A better question is how well the line predicts each point when that point is left out. Fit the eight town deliveries, and their line predicts 43.1 minutes at 12 kilometres. The real delivery took 26. The deleted residual is minus 17.1 minutes, nine times the ordinary residual. You do not need to refit to find it. The deleted residual always equals the ordinary residual divided by one minus the leverage. Here that is minus 1.84 divided by 0.108. That gives minus 17.1 again. A leverage near 1 makes the divisor tiny, and that is how a modest residual hides a large surprise.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "cooks-distance",
+      "title": "Cook's distance: leverage times surprise",
+      "start": 1050.633,
+      "end": 1089.467,
+      "slide": "slides/27-cooks-distance.webp",
+      "notes": "Cook's distance combines the two ingredients into one number. It is the squared residual, scaled by the noise, times a factor h over one minus h, squared, which explodes as the leverage approaches 1. Here p is 2, the number of fitted parameters. It measures how far all the fitted values move when the point is deleted. For the town deliveries, it never exceeds 0.17. For the far delivery, it is 26, far off the top of this scale. The leverage factor alone is about 77, and that is what turns an ordinary residual into the dominant influence.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "loo-shortcut",
+      "title": "Leave-one-out error, without refitting",
+      "start": 1089.467,
+      "end": 1128.2,
+      "slide": "slides/28-loo-shortcut.webp",
+      "notes": "The same identity gives a cheap check of how well the line predicts data it has not seen. Leave each point out in turn, predict it from the rest, and average the squared errors. For least squares you never refit: you average the squared deleted residuals. Here the average squared residual on the training data is 3.86. The leave-one-out average is 37.1, nearly ten times as large. Most of that, 32.3, comes from the far delivery alone. When the two numbers differ this much, the fit leans on a few points. The chapter on model selection builds on this idea.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "influence-response",
+      "title": "An influential point is a question",
+      "start": 1128.2,
+      "end": 1160.267,
+      "slide": "slides/29-influence-response.webp",
+      "notes": "An influential point is a question, not a verdict. First, check it: is it a recording error, or does it come from a different process? Here the ring road is a different process, so one line for town and ring road may be the wrong model. Second, report the fit with and without it, and say which answer you trust and why. Third, never delete a point quietly because it spoils the fit. And if your question needs predictions far out, collect more data out there, so that no single point carries the slope.",
+      "book_section": "s-leverage-deletion-and-influence"
+    },
+    {
+      "id": "retest",
+      "title": "Top scorers fall back",
+      "start": 1160.267,
+      "end": 1201.667,
+      "slide": "slides/30-retest.webp",
+      "notes": "Part five returns to regression to the mean, this time in data. A thousand students sit two equally hard tests a week apart, with no teaching in between. Each score is the student's ability plus luck on the day, and the two scores correlate at about 0.49. Pick out the top tenth on the first test. They averaged 77.8. On the retest the same students average 67.8, ten marks lower. Nobody was taught anything, and nobody got worse. This group was selected partly for good luck on the first day, and luck does not repeat. The fitted line predicted 68.2 from the first scores alone.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "both-ends",
+      "title": "The bottom rises, and the spread stays",
+      "start": 1201.667,
+      "end": 1239.6,
+      "slide": "slides/31-both-ends.webp",
+      "notes": "The same happens at the other end. The bottom tenth averaged 42.2 on the first test. On the retest they averaged 51.5, nine marks higher, again with no teaching. Does that mean everyone is converging on the average? No. The spread of the whole class is the same on both tests. The standard deviation is 10.1 the first time. The second time it is 9.8. Individual students moved in both directions. Regression to the mean is a statement about groups selected on one noisy measurement, not a force pulling the class together.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "fitted-spread",
+      "title": "Predictions are less spread than data",
+      "start": 1239.6,
+      "end": 1278.2,
+      "slide": "slides/32-fitted-spread.webp",
+      "notes": "Here is the same fact as a variance identity. The fitted values from the line are r times s y over s x, times the distance of x from x̄, plus a constant. So their standard deviation is r times the standard deviation of y. For the retest that is 0.49 times 9.8, about 4.8 marks. That is half the spread of the real retest scores. The missing variance is the residual variance. A fitted line always predicts a narrower world than the one it describes, and only the spread of the predictions shrinks, never the spread of the population.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "fallacy",
+      "title": "The regression fallacy",
+      "start": 1278.2,
+      "end": 1318.867,
+      "slide": "slides/33-fallacy.webp",
+      "notes": "Mistaking this for a causal effect is called the regression fallacy. Daniel Kahneman tells of flight instructors who noticed that praise after an excellent landing was followed by a worse one, and criticism after a poor landing by a better one. They concluded that praise hurts and criticism helps. Regression to the mean predicts exactly that pattern, with no effect at all. The same trap catches remedial classes given to the weakest students, and treatments given to the sickest patients. The defence is a comparison group, selected the same way and left untreated. Only the difference between the two groups measures the effect.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "two-lines",
+      "title": "Two regression lines, both regressing",
+      "start": 1318.867,
+      "end": 1363.0,
+      "slide": "slides/34-two-lines.webp",
+      "notes": "Which way you regress matters. The line predicting the retest from the first test has slope 0.48, and it pulls predictions towards the mean of the retest. The line predicting the first test from the retest pulls the other way, towards the mean of the first test. Drawn on the same axes, it has slope 1.97, steeper than the diagonal. Neither line is wrong. Each answers a different question, and each regresses towards the mean of the variable it predicts. With two equally noisy tests, the question decides which line you want. In the calibration, the noise decided instead: it sat in the voltage, so you fitted voltage on temperature and inverted.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "orthogonal",
+      "title": "A line that treats x and y alike",
+      "start": 1363.0,
+      "end": 1409.767,
+      "slide": "slides/35-orthogonal.webp",
+      "notes": "Sometimes neither variable is the one being predicted, and you want the trend itself. Then you can minimise the perpendicular distances from the points to the line, instead of the vertical or the horizontal ones. This is orthogonal regression, and its direction is the first principal component of the centred data. Here S y y and S x y are the sum of squares of y and the sum of cross-products, built like S x x. Setting the derivative to zero gives a quadratic in the slope, and this is its root. For the two tests the orthogonal slope is 0.94, between the two regression slopes. The two tests have almost the same spread, so it lies close to the diagonal and shows no regression at all.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "orthogonal-units",
+      "title": "The symmetric line depends on units",
+      "start": 1409.767,
+      "end": 1453.167,
+      "slide": "slides/36-orthogonal-units.webp",
+      "notes": "The symmetric line has a price. Mark the retest out of 200 instead of 100, which doubles every retest score. The regression slope doubles too, and converted back to the original scale it is unchanged, at 0.48. The orthogonal slope does not behave so well. Converted back, it becomes 1.60 instead of 0.94. Changing units changes the fitted line itself, not only its scale. Orthogonal regression is the right tool only when the two variables are on comparable scales with equal error variances. With a known ratio of error variances, its generalisation is called Deming regression.",
+      "book_section": "s-the-regression-fallacy-and-the-symmetric-line"
+    },
+    {
+      "id": "gm-conditions",
+      "title": "Best, within a class",
+      "start": 1453.167,
+      "end": 1486.667,
+      "slide": "slides/37-gm-conditions.webp",
+      "notes": "Part six asks what the word best means. The postgraduate lecture proves the Gauss-Markov theorem: under mean-zero errors with equal variance and no correlation, least squares has the smallest variance among estimators that are linear in y and unbiased. If that slide is unfamiliar, watch it first. The theorem has three conditions: linear, unbiased, and spherical errors. Each one is essential. Drop any of them, and something beats least squares. The next three slides drop them one at a time.",
+      "book_section": "s-gauss-markov-proved-and-three-ways-to-beat-it"
+    },
+    {
+      "id": "shrinkage",
+      "title": "Drop unbiased: a shrunk slope wins",
+      "start": 1486.667,
+      "end": 1536.767,
+      "slide": "slides/38-shrinkage.webp",
+      "notes": "First, give up unbiasedness. Shrink the slope towards zero by adding a constant, lambda, to the denominator. The estimate is biased, but its variance falls. Here σ is 1, S x x is 10, and the true slope is 0.5. At lambda equal to zero, which is least squares, the mean squared error is 0.100. It falls as lambda grows, to a minimum of 0.071. The minimum sits at lambda equal to 4, and beyond it the error rises again. A simulation agrees with both values to within a thousandth. The best lambda depends on the unknown slope, so this shows only that a better estimator exists. Turning it into a method is the business of the chapter on model selection and regularisation.",
+      "book_section": "s-gauss-markov-proved-and-three-ways-to-beat-it"
+    },
+    {
+      "id": "midrange",
+      "title": "Drop linear: the midrange wins",
+      "start": 1536.767,
+      "end": 1580.267,
+      "slide": "slides/39-midrange.webp",
+      "notes": "Second, give up linearity. Take the simplest model, a constant plus error, with errors uniform between minus 1 and plus 1, and twenty observations. Least squares gives the sample mean, with variance 0.0167. The midrange sits halfway between the smallest and the largest observation. It is unbiased by symmetry, but it is not linear in the data. Its variance is 0.0043, about a quarter. With uniform errors, the extremes carry most of the information about the centre. With normal errors this cannot happen: then least squares is best among all unbiased estimators, linear or not.",
+      "book_section": "s-gauss-markov-proved-and-three-ways-to-beat-it"
+    },
+    {
+      "id": "weighting",
+      "title": "Drop equal variances: weights win",
+      "start": 1580.267,
+      "end": 1618.467,
+      "slide": "slides/40-weighting.webp",
+      "notes": "Third, give up equal variances. Two instruments measure the same quantity, one with variance 1 and one with variance 4. Least squares averages them equally, and the average has variance 1.25. Weight them four to one instead, in proportion to one over each variance, and the variance falls to 0.80. That is weighted, or generalised, least squares. When the variances are unknown, a common alternative keeps ordinary least squares and repairs its standard errors with the sandwich estimator. It gives up some precision, but it keeps the inference honest.",
+      "book_section": "s-gauss-markov-proved-and-three-ways-to-beat-it"
+    },
+    {
+      "id": "best-summary",
+      "title": "Which condition a rival drops",
+      "start": 1618.467,
+      "end": 1649.9,
+      "slide": "slides/41-best-summary.webp",
+      "notes": "So best has a precise and limited meaning. Least squares is best among linear unbiased estimators when the errors are spherical. Drop unbiasedness, and shrinkage cuts the error by about 30 percent in the example. Drop linearity, and the midrange cuts the variance by three quarters under uniform errors. Drop equal variances, and weights cut it by more than a third. None of this makes least squares a poor choice. When a rival beats it, the rival tells you which assumption to question.",
+      "book_section": "s-gauss-markov-proved-and-three-ways-to-beat-it"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for fitting a line",
+      "start": 1649.9,
+      "end": 1682.267,
+      "slide": "slides/42-checklist.webp",
+      "notes": "Here is the practice in six lines. Plot the residuals against x, and in the order the data were collected. Say whether an interval is for the mean or for one reading, and name the range of x it covers. Fit in the direction the noise runs, and invert the fit to read an instrument. Check leverage and Cook's distance, not only the residuals. Before reading a change in selected extremes as an effect, ask what regression to the mean predicts. And when a rival beats least squares, find the condition it drops.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1682.267,
+      "end": 1736.467,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. The uncertainty of a fitted line is smallest at the centre of the data and grows away from it, and a single fresh reading adds its own noise on top. Every interval measures noise around the model, and none of them can tell you whether the model holds where you have no data. Dependent errors break the usual standard error, while unequal variance only bends it, so plot the residuals and know the order of your data. Leverage and deleted residuals expose the points that ordinary residuals hide. And when you select extremes on one noisy measurement, expect them to regress, and use an untreated comparison group before you claim an effect. The next chapter starts on the language this one kept needing: a fitted line is a guess, and calling a guess good means saying how it would behave on data you have not seen.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
