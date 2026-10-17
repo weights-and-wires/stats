@@ -1,0 +1,394 @@
+{
+  "slug": "07-random-variables",
+  "tier": "advanced",
+  "title": "Random variables",
+  "version": "ebb5bc313129",
+  "base_url": "https://stats-media.ifkash.dev/lectures/07-random-variables/advanced/ebb5bc313129/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1754.3,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Random variables",
+      "start": 0.0,
+      "end": 8.733,
+      "slide": "slides/01-title.webp",
+      "notes": "Random variables, in practice. How do you turn an uncertain outcome into a number you can calculate with, and then calculate with it correctly?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 8.733,
+      "end": 76.133,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers the random variable as a function, the three properties every distribution function has, how jumps give the mass and slopes give the density, rainfall as a mixed distribution, the fact that F of X is uniform, the density of X squared, and sampling an exponential from uniform draws. The postgraduate lecture covers the theory: measurable maps and their laws, why F determines the law, densities as Radon-Nikodym derivatives, the three-part decomposition with the Cantor distribution, and the generalised inverse behind Skorokhod's coupling. This lecture is new material, and it is about using these objects without slipping. It covers endpoints, sampling and model checks, transformations in full, censored data, and maxima and minima. If distribution functions are unfamiliar, watch two slides of the undergraduate lecture first: Three properties every F has, and How a density reshapes. Otherwise, the next two slides rebuild what you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "running-total",
+      "title": "F is a running total of probability",
+      "start": 76.133,
+      "end": 120.333,
+      "slide": "slides/03-running-total.webp",
+      "notes": "Start from scratch with a fresh example. Toss a fair coin three times, and let X be the number of heads. The eight equally likely sequences give X the values 0, 1, 2, and 3, with probabilities one eighth, three eighths, three eighths, and one eighth. That is the mass function. The distribution function F of x is the probability that X is at most x: a running total. It is zero below 0, then climbs one step at each value X can take. Each step is as tall as the mass at that point. Between the values it stays flat, because no probability lives there. At each jump the closed dot sits on top: F at 1 is one half, which includes the mass at 1.",
+      "book_section": "s-the-random-variable-as-a-function"
+    },
+    {
+      "id": "inverse-foundation",
+      "title": "Inverting F turns uniforms into draws",
+      "start": 120.333,
+      "end": 164.1,
+      "slide": "slides/04-inverse-foundation.webp",
+      "notes": "The second foundation runs the other way. Here is a continuous distribution function, F of x equals x squared on zero to one. It is the distribution of the larger of two uniform numbers, and you will meet it again. Its inverse is the square root. Pick a probability u on the vertical axis, go across to the curve, and drop down. The value 0.36 lands at 0.6. The value 0.81 lands at 0.9. Feed in uniform random values of u, and the values you land on are draws of X. The inverse also gives quantiles: the median is the square root of one half, about 0.71.",
+      "book_section": "s-the-probability-integral-transform"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 164.1,
+      "end": 201.333,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, how do you read any interval probability off F, endpoints included? Second, how do you sample from any distribution function, and use it to check a fitted model? Third, how does a density change under the maps you meet most: decreasing ones, rescalings, exponentials, and squares? Fourth, what goes wrong when a measurement stops before the thing it measures has finished? Fifth, what is the distribution of a maximum or a minimum, and when does the formula fail? And sixth, where do F and its inverse turn up later in the book?",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "interval-rules",
+      "title": "Four intervals, four formulas",
+      "start": 201.333,
+      "end": 242.867,
+      "slide": "slides/06-interval-rules.webp",
+      "notes": "Every interval probability comes from F, but the endpoints need care. Take the coins, with a equal to 1 and b equal to 2. The chance that X is above 1 and at most 2 is F of 2 minus F of 1: three eighths. Include the left endpoint, and you must subtract the value of F immediately before 1, its left limit. That adds the jump at 1, and the answer doubles to six eighths. Exclude both endpoints, and the answer is zero, because no value lies strictly between 1 and 2. And the chance that X is above 1 is one minus F of 1, four eighths. The four answers differ only because of the jumps at the endpoints.",
+      "book_section": "s-every-property-of-a-distribution-function-proved"
+    },
+    {
+      "id": "left-limits",
+      "title": "Approaching from the left loses the point",
+      "start": 242.867,
+      "end": 282.467,
+      "slide": "slides/07-left-limits.webp",
+      "notes": "Why does the left limit leave the point out? Walk towards 2 from the left. At every point before 2, F is one half, and it stays one half however close you get. The events X at most 2 minus 1 over n grow, and their union is the event X is less than 2. The point 2 itself never joins. So the left limit F of 2 minus is the chance that X is strictly less than 2, one half. Arrive at 2 itself, and F jumps to seven eighths. The gap between the two is the mass at 2, three eighths. This asymmetry comes from defining F with at most: from the right you keep the point, from the left you lose it.",
+      "book_section": "s-every-property-of-a-distribution-function-proved"
+    },
+    {
+      "id": "at-least-trap",
+      "title": "At least is not more than",
+      "start": 282.467,
+      "end": 322.667,
+      "slide": "slides/08-at-least-trap.webp",
+      "notes": "The most common slip with a discrete distribution function is at least against more than. Say a help desk receives a Poisson number of calls each minute, with mean 2. What is the chance of at least three calls? At least three means three or more, so you subtract the chance of two or fewer: one minus F of 2, about 0.32. The slip is to write one minus F of 3. That is the chance of more than three, about 0.14, less than half the right answer. The rule is that at least x needs one minus the left limit of F at x. For a continuous variable the two agree, which is why the habit forms.",
+      "book_section": "s-every-property-of-a-distribution-function-proved"
+    },
+    {
+      "id": "continuous-agree",
+      "title": "For continuous F, endpoints stop mattering",
+      "start": 322.667,
+      "end": 358.4,
+      "slide": "slides/09-continuous-agree.webp",
+      "notes": "Contrast a continuous case. A bus arrives at a uniformly random time in the next ten minutes, so F of x is x over 10. The chance it arrives between minute 2 and minute 5 is F of 5 minus F of 2, which is 0.3. Include or exclude either endpoint, and nothing changes, because F has no jumps and every left limit equals the value. In general, the four interval formulas differ only by the masses at the two endpoints. So check for atoms first, and only then decide whether endpoints matter.",
+      "book_section": "s-every-property-of-a-distribution-function-proved"
+    },
+    {
+      "id": "countable-jumps",
+      "title": "There are at most countably many jumps",
+      "start": 358.4,
+      "end": 402.4,
+      "slide": "slides/10-countable-jumps.webp",
+      "notes": "A distribution function can have infinitely many jumps, but not too many. Count the tosses of a fair coin until the first head. The jumps are one half, one quarter, one eighth, and so on, forever. Here is the counting argument. Each jump bigger than 1 over n holds more than 1 over n of the probability, and the total is 1, so there are fewer than n such jumps. Here, three jumps exceed one tenth, and six exceed one hundredth. Every jump exceeds some 1 over n, so the set of jumps is a countable union of finite sets: countable. This is why, in the chapter on large samples, the points where F is continuous are everything except a countable set.",
+      "book_section": "s-every-property-of-a-distribution-function-proved"
+    },
+    {
+      "id": "discrete-inversion",
+      "title": "Inverting a staircase",
+      "start": 402.4,
+      "end": 447.433,
+      "slide": "slides/11-discrete-inversion.webp",
+      "notes": "Inversion works for a staircase too, once you define the inverse with care. Let F inverse of u be the smallest x at which F reaches u. On the coins, a draw of 0.05 is below the first step, so it gives 0 heads. A draw of 0.30 goes across until it meets the step at 1. A draw of 0.93 goes all the way to 3. A draw of exactly one half gives 1, because F reaches one half at 1, and the inverse takes the smallest such x. The vertical axis splits into four pieces, with lengths one eighth, three eighths, three eighths, and one eighth. A uniform draw lands in each piece with exactly the probability of that value.",
+      "book_section": "s-building-a-random-variable-from-any-distribution-function"
+    },
+    {
+      "id": "inverse-lemma",
+      "title": "Why inversion works for every F",
+      "start": 447.433,
+      "end": 497.833,
+      "slide": "slides/12-inverse-lemma.webp",
+      "notes": "Here is why this recipe works for every distribution function, with no conditions at all. The key fact is a switch: F inverse of u is at most x exactly when u is at most F of x. One direction is immediate: if u is at most F of x, then x is in the set, so the smallest point of the set is at most x. The other direction uses right-continuity, the closed dot on each step, to show that F at F inverse of u is at least u, and then F never decreases. With the switch, the chance that F inverse of U is at most x equals the chance that U is at most F of x. For a uniform U, that is F of x. The postgraduate lecture draws this inverse on its slide about the generalised inverse, if you want the picture with a flat stretch.",
+      "book_section": "s-building-a-random-variable-from-any-distribution-function"
+    },
+    {
+      "id": "inversion-check",
+      "title": "One hundred thousand draws, three lines",
+      "start": 497.833,
+      "end": 538.7,
+      "slide": "slides/13-inversion-check.webp",
+      "notes": "In code, discrete inversion takes three lines. Build the cumulative sums of the mass function. Draw a hundred thousand uniform numbers. Then search sorted finds, for each u, the first position where the cumulative sum reaches u. That is exactly the smallest x with F of x at least u. The frequencies come out at 0.1244, 0.3749, 0.3768, and 0.1239, against one eighth, three eighths, three eighths, and one eighth. The same three lines sample any discrete distribution, from a loaded die to the sum of two dice.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "pit-jumps",
+      "title": "A jump in F breaks the uniform",
+      "start": 538.7,
+      "end": 589.533,
+      "slide": "slides/14-pit-jumps.webp",
+      "notes": "The undergraduate lecture showed that F of X is uniform when F is continuous. Here is what happens when it is not. On the left, five thousand gamma draws, each fed through its own F. The histogram is flat, and a Kolmogorov-Smirnov test of uniformity gives a p-value of 0.79. On the right, five thousand Poisson draws with mean 3, fed through their own F. Every value lands on one of a few points: 0.05, 0.20, 0.42, 0.65, and so on. Those are F of 0, F of 1, F of 2, and F of 3. The test rejects uniformity with a p-value below ten to the minus two hundred. A jump in F means F of X skips every value inside the jump.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "pit-check",
+      "title": "F(X) as a check on a fitted model",
+      "start": 589.533,
+      "end": 629.867,
+      "slide": "slides/15-pit-check.webp",
+      "notes": "This failure has a useful flip side. If a continuous model is right, the values of its F at your data should look uniform. Here are two hundred repair times, with a mean of 1.97 hours. Suppose you fit an exponential distribution with that mean, and compute its F at each repair time. If the model were right, each tenth of the unit interval would hold about twenty values. It does not. The two end tenths hold only 3 and 10, and the middle tenths hold up to 32. The model puts too much probability in its tails: real repair times are rarely as short or as long as the exponential expects.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "pit-shapes",
+      "title": "Reading the shape of F(X)",
+      "start": 629.867,
+      "end": 668.0,
+      "slide": "slides/16-pit-shapes.webp",
+      "notes": "The shape of this histogram tells you how the model is wrong. A hump means the model is too spread out, as you saw. A U shape means the model is too narrow, so the data reach its tails too often. A slope means the model is centred in the wrong place. Refit the repair times with a gamma distribution, which has a shape parameter as well as a scale. The estimated shape is about 2.1, and the histogram flattens out, with no clear pattern. Flat is what a good model looks like. Forecasters use this picture, often called a PIT histogram, to check probability forecasts.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "scipy-map",
+      "title": "The chapter's objects in scipy.stats",
+      "start": 668.0,
+      "end": 709.4,
+      "slide": "slides/17-scipy-map.webp",
+      "notes": "Software names these objects differently, so here is the translation for scipy stats. The methods pmf and pdf are the mass function and the density. The method cdf is F. The method sf, the survival function, is one minus F. The method ppf, the percent point function, is the generalised inverse, so it returns quantiles. And rvs draws samples, often by applying ppf to uniform draws, the inversion you have seen. One warning carries over from earlier: for a discrete variable, sf of 2 is the chance of more than 2, so the chance of at least three calls is sf of 2.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "sf-precision",
+      "title": "Far tails need sf, not one minus cdf",
+      "start": 709.4,
+      "end": 743.133,
+      "slide": "slides/18-sf-precision.webp",
+      "notes": "Why have a separate survival function at all? Because computers store about sixteen significant digits. The normal F at 10 is so close to 1 that it rounds to exactly 1, so one minus it gives zero. The survival function computes the tail directly, and returns about seven point six times ten to the minus 24. Even at 8 the subtraction is off by seven per cent. Tail probabilities this small turn up in p-values and in multiple testing, so compute them with the survival function.",
+      "book_section": "s-computing-with-distribution-functions"
+    },
+    {
+      "id": "decreasing-map",
+      "title": "A decreasing map flips the inequality",
+      "start": 743.133,
+      "end": 785.267,
+      "slide": "slides/19-decreasing-map.webp",
+      "notes": "The undergraduate lecture treated an increasing map. Here is a decreasing one. Let X be uniform between 1 and 2, and let Y be one over X. Y is at most y exactly when X is at least one over y: the inequality flips. So F of Y is one minus F of X at one over y, which works out to 2 minus one over y. Differentiate, and the density of Y is one over y squared, between one half and 1. It integrates to 1, as it must. The flip produces a minus sign, and the minus sign meets a negative slope of the inverse map. Together they give the general rule, with an absolute value on the stretch.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "location-scale",
+      "title": "One formula makes every normal",
+      "start": 785.267,
+      "end": 836.0,
+      "slide": "slides/20-location-scale.webp",
+      "notes": "The most used transformation is a shift and a rescale, Y equals a plus b X. Its inverse is y minus a, over b, with slope one over b. So the density of Y is the density of X, evaluated at the standardised point, divided by the absolute value of b. Take afternoon temperatures in Celsius, normal with mean 20 and standard deviation 3. In Fahrenheit, Y is 32 plus 1.8 times X. The curve keeps its shape, centred at 68, and every width grows by a factor of 1.8. To keep the area at 1, every height shrinks by the same factor: the peak falls from 0.133 to 0.074. This one formula builds every normal density from the standard one.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "lognormal",
+      "title": "Exponentiating a symmetric variable skews it",
+      "start": 836.0,
+      "end": 883.067,
+      "slide": "slides/21-lognormal.webp",
+      "notes": "Exponentiate a normal variable, and you get the lognormal, a model for incomes, file sizes, and particle sizes. Take X normal with mean 0 and standard deviation one half, and Y equals e to the X. The inverse map is the log, with slope one over y. So the density of Y is the normal density at log y, times one over sigma y. That factor one over y is the stretch of the exponential map, and it is what makes the curve skewed. The median is 1, because e to the zero is 1, and the map keeps order. The mode sits lower, at about 0.78, and the mean sits higher, at about 1.13. A symmetric variable, pushed through a curved map, comes out lopsided.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "missing-stretch",
+      "title": "Forget the stretch, and the area is wrong",
+      "start": 883.067,
+      "end": 919.667,
+      "slide": "slides/22-missing-stretch.webp",
+      "notes": "The most common error in this calculation is to substitute the inverse and stop. Leave out the factor one over y, and you get the red curve. It looks like a density, but its area is not 1. Substitute y equals e to the x, and the area becomes the mean of e to the X, which is e to the sigma squared over 2. For sigma one half that is about 1.13. So a derived density comes with a two-part check: is it non-negative, and does it integrate to 1? Either check takes a line of code, and it catches a missing stretch every time.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "chi-square-one",
+      "title": "Squaring a normal: two branches",
+      "start": 919.667,
+      "end": 968.933,
+      "slide": "slides/23-chi-square-one.webp",
+      "notes": "The undergraduate lecture squared a uniform. Square a standard normal Z instead, the case statistics needs most. Y is at most y exactly when Z lies between minus root y and root y. Differentiate, and each branch contributes a term: the normal density at root y and at minus root y, each divided by two root y. The result is e to the minus y over 2, over root two pi y. This is the chi-square distribution with one degree of freedom. It shoots up near zero because the square map is flat there: its slope is zero at the origin, so a wide band of z values is squeezed into a tiny range of y. In general, sum over every x that maps to y, each divided by the slope of g there.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "chi-square-sim",
+      "title": "Twenty thousand squared normals",
+      "start": 968.933,
+      "end": 1013.233,
+      "slide": "slides/24-chi-square-sim.webp",
+      "notes": "Check it by simulation. Draw twenty thousand standard normals and square each one. The histogram climbs onto the chi-square curve, steepest in the first bin. The fraction of squares at most 1 is 0.681, against the exact 0.683, the chance that Z lies within one standard deviation. The fraction above 3.84 is 0.049, against 0.05. That cut-off is 1.96 squared: a squared normal lands above 1.96 squared exactly when the normal lands beyond plus or minus 1.96. You will meet both numbers again as critical values.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "discrete-map",
+      "title": "A discrete map adds masses",
+      "start": 1013.233,
+      "end": 1049.267,
+      "slide": "slides/25-discrete-map.webp",
+      "notes": "Discrete transformations need no calculus at all. Back to three coin tosses. Let Y be the gap between heads and tails, the absolute value of 2 X minus 3. One head or two heads both give a gap of 1. No heads or three heads both give a gap of 3. So the mass of Y at each value is the sum of the masses of every X that maps there: six eighths at 1, and two eighths at 3. This is the many-to-one rule again, with sums in place of densities and no stretch factor, because masses sit on points, not on intervals.",
+      "book_section": "s-transformations-in-full-including-many-to-one-maps"
+    },
+    {
+      "id": "censored-test",
+      "title": "A test rig that stops at 1500 hours",
+      "start": 1049.267,
+      "end": 1085.167,
+      "slide": "slides/26-censored-test.webp",
+      "notes": "The undergraduate lecture met one mixed distribution, rainfall, with an atom at zero. Censoring is a second, and far more common, source. A factory tests light bulbs, and each lifetime T is exponential with a mean of 1000 hours. Here are twelve bulbs, each line running until its bulb fails. But the test rig switches off after 1500 hours. Two of these bulbs were still burning. Their true lifetimes, the grey dashes, are never seen. The recorded value is Y, the smaller of T and 1500.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "censored-f",
+      "title": "The recorded value has a jump at the cut-off",
+      "start": 1085.167,
+      "end": 1131.167,
+      "slide": "slides/27-censored-f.webp",
+      "notes": "Work out the distribution function of the recorded value from its definition. Below 1500 hours, Y is at most y exactly when the bulb failed by then, so F rises smoothly, like an exponential distribution function. Close to 1500 it has reached about 0.78. At 1500 it jumps to 1, because every bulb still burning is recorded as exactly 1500. The jump is the chance of outliving the test, e to the minus 1.5, about 0.22. So more than a fifth of the recorded values sit on a single point. This F has a slope and a jump, the signature of a mixed distribution.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "censored-spike",
+      "title": "A spike that is not in the lifetimes",
+      "start": 1131.167,
+      "end": 1166.367,
+      "slide": "slides/28-censored-spike.webp",
+      "notes": "Simulate twenty thousand bulbs and look at the recorded values. Most of the histogram is the familiar exponential decay, each bar holding between 2 and 9 per cent of the bulbs. Then, at 1500, one bar holds 22 per cent of them. That spike is not a property of the bulbs. It is a property of the test. Fit a smooth density to these numbers as if they were lifetimes, and the fit grows a peak near 1500 that no real bulb produces. That is the first mistake censoring invites.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "censored-mean",
+      "title": "Averaging censored values underestimates",
+      "start": 1166.367,
+      "end": 1209.4,
+      "slide": "slides/29-censored-mean.webp",
+      "notes": "The second mistake is to average the recorded values and call it the mean lifetime. That average estimates the mean of the smaller of T and 1500, not the mean of T. A formula from the next chapter, the tail-sum formula, gives it as the area under the survival curve up to the cut-off. That area is 1000 times one minus e to the minus 1.5, about 777 hours. The true mean is the whole area, 1000 hours. The red area beyond the cut-off is what the average throws away. In the simulation, the average of the recorded values is 775, more than a fifth too low.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "censored-fix",
+      "title": "Count the failures, add up the time",
+      "start": 1209.4,
+      "end": 1256.6,
+      "slide": "slides/30-censored-fix.webp",
+      "notes": "What should you do instead? Write a likelihood that treats the two kinds of record differently. A bulb that failed at time y contributes the density there. A bulb still burning at the cut-off contributes the chance of surviving that long. Take logs, with d the number of failures. The log-likelihood is d log λ minus λ times the total recorded time. Its maximum gives a mean lifetime of total time divided by the number of failures. In a sample of fifty bulbs, 39 failed and 11 were censored. The naive average is 776 hours. Total time over failures gives 994, close to the true 1000. The likelihood chapter builds this kind of estimate in general.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "max-min",
+      "title": "The largest and the smallest, one line each",
+      "start": 1256.6,
+      "end": 1298.233,
+      "slide": "slides/31-max-min.webp",
+      "notes": "Many practical questions are about the largest or the smallest of several random quantities. A dam must survive the highest river level of the year. A machine stops at the first failure among its parts. Take n independent variables with the same F. The maximum is at most x exactly when every one of them is at most x. Independence turns that every into a product, so the distribution function of the maximum is F to the n. The minimum is above x exactly when every one is above x. So the chance that the minimum exceeds x is one minus F, to the n. Watch the product step: it is the only place independence is used.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "disk-array",
+      "title": "Twenty disks, one first failure",
+      "start": 1298.233,
+      "end": 1346.567,
+      "slide": "slides/32-disk-array.webp",
+      "notes": "Here is the minimum at work. A server holds twenty disks, and each disk's lifetime is exponential with a mean of five years. One disk survives a year with probability e to the minus one fifth, about 0.82. The array runs without any failure only while all twenty survive. So the survival curve of the first failure is e to the minus t over 5, to the twentieth power: e to the minus 4 t. The first failure is exponential with rate 4 a year, so on average it comes after a quarter of a year, about three months. The chance of a whole year with no failure is e to the minus 4, about 0.018. Disks that last five years on average make an array that almost certainly needs a repair in its first year.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "disk-sim",
+      "title": "Ten thousand simulated arrays",
+      "start": 1346.567,
+      "end": 1380.333,
+      "slide": "slides/33-disk-sim.webp",
+      "notes": "Check the formula by brute force. Simulate ten thousand arrays of twenty disks, and record when each array has its first failure. The histogram matches the density 4 e to the minus 4 t. Only 1.85 per cent of the simulated arrays get through the year, against the exact 1.83 per cent. And the average time to the first failure is 0.250 years. The simulation and the one-line formula agree, because the simulation draws the disks independently.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "uniform-max",
+      "title": "The maximum crowds against the top",
+      "start": 1380.333,
+      "end": 1424.2,
+      "slide": "slides/34-uniform-max.webp",
+      "notes": "Turn to the maximum, for uniform numbers between zero and one. One uniform has F of x equal to x. The larger of two has F of x squared, the distribution from the foundation slide. With five, it is x to the fifth, and with twenty, x to the twentieth. As n grows, the curve stays near zero longer and then shoots up near one. With twenty numbers, the chance that the largest exceeds 0.95 is one minus 0.95 to the twentieth, about 0.64. That is why the largest observation is a good estimator of the upper end of a uniform range, a fact the chapter on good estimators returns to.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "shared-shock",
+      "title": "Same disks, different dependence",
+      "start": 1424.2,
+      "end": 1473.167,
+      "slide": "slides/35-shared-shock.webp",
+      "notes": "Next, break independence and keep everything else. Suppose each disk can fail in two ways: from its own fault, at a rate of 0.1 a year, or when the power supply that all twenty share fails, also at 0.1 a year. Each disk is still exponential with a mean of five years, exactly as before. But the array survives the year only if none of the twenty own faults occurs and the supply holds. That chance is e to the minus 2.1, about 0.12, nearly seven times the independent answer. At the extreme, suppose all twenty lifetimes are equal. Then the first failure is one exponential with mean five, and the chance of a clean year is about 0.82, forty-five times the independent answer.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "marginals-not-enough",
+      "title": "One F per disk cannot settle the question",
+      "start": 1473.167,
+      "end": 1508.667,
+      "slide": "slides/36-marginals-not-enough.webp",
+      "notes": "Put the three answers side by side. Every row has twenty disks, and every disk has the same distribution function in every row. Yet the chance of a clean first year runs from 0.018 to 0.82. The distribution function of each disk, however carefully estimated, cannot tell these situations apart. What separates them is how the disks depend on one another, which the chapter on several variables at once describes with a joint distribution. So before you multiply, ask whether the parts can fail together.",
+      "book_section": "s-extended-examples-censored-lifetimes-and-the-weakest-link"
+    },
+    {
+      "id": "critical-values",
+      "title": "Critical values are quantiles",
+      "start": 1508.667,
+      "end": 1550.7,
+      "slide": "slides/37-critical-values.webp",
+      "notes": "From here on, F and its inverse turn up under other names. The upper-tail critical value z alpha is the point with alpha above it, so it is the inverse of Phi at one minus alpha. For alpha equal to 0.025 that is 1.96, the value that cuts off the red tail. In code, every critical value in the book is a ppf call: 1.645, 1.96, 2.262 for a t with nine degrees of freedom, and 3.841 for a chi-square with one. And 3.841 is 1.96 squared, as the squared normals showed.",
+      "book_section": "s-how-this-chapter-feeds-the-rest-of-the-book"
+    },
+    {
+      "id": "ecdf",
+      "title": "The empirical F, and sampling from it",
+      "start": 1550.7,
+      "end": 1590.7,
+      "slide": "slides/38-ecdf.webp",
+      "notes": "The second reappearance is the empirical distribution function. Take eight delivery times, in days. Their empirical F is a staircase with a jump of one eighth at each observation: the fraction of the sample at or below x. It is a genuine distribution function, so the inversion recipe applies to it. A uniform draw of 0.20 lands on 2.1, and a draw of 0.55 lands on 3.4. Each draw picks one of the eight observations with equal chance. Repeating that eight times is a bootstrap resample, the tool of the chapter on resampling methods.",
+      "book_section": "s-how-this-chapter-feeds-the-rest-of-the-book"
+    },
+    {
+      "id": "continuity-points",
+      "title": "Why limits of F skip the jumps",
+      "start": 1590.7,
+      "end": 1638.633,
+      "slide": "slides/39-continuity-points.webp",
+      "notes": "The third reappearance explains a definition in the chapter on large samples. Let X n be the constant 1 over n. Its distribution function is a single step at 1 over n. As n grows, the step slides towards zero, and X n converges to zero in every reasonable sense. The limit, the constant zero, has its step at zero, with F of zero equal to 1. But F n of zero is 0 for every n, because the step is always to the right of zero. So F n fails to converge to F at exactly one point, the jump of the limit. That is why convergence in distribution only asks for agreement where F is continuous, and the countability of jumps guarantees those points are almost everywhere.",
+      "book_section": "s-how-this-chapter-feeds-the-rest-of-the-book"
+    },
+    {
+      "id": "jacobian-ahead",
+      "title": "The same ideas, one dimension up",
+      "start": 1638.633,
+      "end": 1669.567,
+      "slide": "slides/40-jacobian-ahead.webp",
+      "notes": "Four threads run forward from here. The stretch factor in the change-of-variables formula becomes the absolute determinant of a matrix of partial derivatives, when several variables are transformed at once. The square of one normal becomes sums of squared normals, the chi-square family of sampling distributions. The survival term for a censored value becomes part of a general likelihood. And the empirical distribution function, inverted, becomes the bootstrap.",
+      "book_section": "s-how-this-chapter-feeds-the-rest-of-the-book"
+    },
+    {
+      "id": "checklist",
+      "title": "Six habits with distribution functions",
+      "start": 1669.567,
+      "end": 1709.833,
+      "slide": "slides/41-checklist.webp",
+      "notes": "Here are six habits that carry the lecture. One: look for atoms before you worry about endpoints. Two: the chance that X is at least x is one minus the left limit of F, which for an integer variable is the survival function at the value below. Three: sample with the generalised inverse, which works for every distribution function. Four: check a fitted continuous model with the histogram of its F at the data. Five: integrate any density you derive, so that a missing stretch factor shows at once. Six: treat censored or capped values as an atom, and ask about independence before you multiply.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1709.833,
+      "end": 1754.3,
+      "slide": "slides/42-where-next.webp",
+      "notes": "Here is what to keep. Endpoints matter only where F jumps, and the chance that X is at least x is one minus the left limit of F. The generalised inverse samples any distribution, discrete or continuous. F of X is uniform only when F is continuous, and that fact gives you a check on a fitted model. A transformed density needs the stretch factor, and a quick integral tells you whether you remembered it. Censored values form an atom that you must not average away, and the formulas for maxima and minima hold only under independence. The next chapter, Expectation and moments, asks what a random variable is worth on average, and how far it strays.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
