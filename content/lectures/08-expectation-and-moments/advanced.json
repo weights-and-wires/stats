@@ -1,0 +1,394 @@
+{
+  "slug": "08-expectation-and-moments",
+  "tier": "advanced",
+  "title": "Expectation and moments",
+  "version": "a955eb7b4a05",
+  "base_url": "https://stats-media.ifkash.dev/lectures/08-expectation-and-moments/advanced/a955eb7b4a05/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1775.1,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Expectation and moments",
+      "start": 0.0,
+      "end": 6.9,
+      "slide": "slides/01-title.webp",
+      "notes": "Expectation and moments, put to work. What is a random quantity worth on average, and how far does it stray?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.9,
+      "end": 64.767,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers expectation as an integral, the law of the unconscious statistician, moments, the moment generating function and its product rule, the inequalities of Markov, Chebyshev, and Jensen, and the Cauchy distribution, which has no mean. The postgraduate lecture covers the theory: one Lebesgue integral, the convergence theorems, uniform integrability, characteristic functions, and moments that fail to pin down a distribution. Everything in this lecture is new material. It is about using expectation as a tool: for counting, for bounding tails, and for spotting when an average cannot be trusted. If the inequalities are unfamiliar, watch the undergraduate slides on the moment generating function, Markov's inequality, Chebyshev, and Jensen first. The next two slides rebuild the minimum you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "balance",
+      "title": "Three tosses: a balance point and a spread",
+      "start": 64.767,
+      "end": 104.333,
+      "slide": "slides/03-balance.webp",
+      "notes": "Start from scratch with a small example. Toss a fair coin three times and let X count the heads. X is 0 or 3 with probability one eighth each, and 1 or 2 with probability three eighths each. The expectation weights each value by its probability, and here it is 1.5. Picture the probabilities as weights on a rod: the expectation is where the rod balances. To average a function of X, weight that function the same way. The average of X squared is 3. The variance is that minus the squared mean: 0.75, so the standard deviation is about 0.87.",
+      "book_section": "s-moments-and-central-moments"
+    },
+    {
+      "id": "two-tools",
+      "title": "A generating function and two bounds",
+      "start": 104.333,
+      "end": 147.867,
+      "slide": "slides/04-two-tools.webp",
+      "notes": "Two more tools complete the foundation. The moment generating function is the expectation of e to the t X. For three tosses it is one plus e to the t, over 2, all cubed. Its slope at zero is the mean, 1.5. Markov's inequality bounds a tail using only the mean: the chance of three heads is at most 1.5 over 3, which is one half. The truth is one eighth. Chebyshev uses the variance too: the chance of landing 1.5 or more from the mean is at most a third, against a true value of a quarter. Both bounds hold for every distribution with these moments, which is why they are loose for any one of them.",
+      "book_section": "s-bounding-a-tail-without-knowing-the-distribution"
+    },
+    {
+      "id": "plan",
+      "title": "Six ways to put expectation to work",
+      "start": 147.867,
+      "end": 191.7,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six themes organise the rest of the lecture. First, linearity and indicators turn hard counting problems into sums, and the tail-sum formula reads a mean off a survival curve. Second, a generating function hands you every moment at once, and its logarithm explains why sums look normal. Third, you will see that Markov and Chebyshev cannot be improved without more information, and how Chernoff's method uses that information. Fourth, Jensen's inequality turns up in average speeds, investment growth, and divergences. Fifth, heavy tails, and how to notice them before an average misleads you. Sixth, a sticker album that uses every tool at once.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "linearity",
+      "title": "Linearity needs no independence",
+      "start": 191.7,
+      "end": 228.033,
+      "slide": "slides/06-linearity.webp",
+      "notes": "The first theme starts from a fact that sounds modest. Take any two random variables with a joint mass function, and average their sum over the joint table. Split the sum into two pieces. Summing the joint probabilities over one variable gives the other variable's own distribution. So the expectation of the sum is the sum of the expectations. Look at what the argument never used: independence. The variables can be tangled together in any way at all, as long as each mean is finite. That freedom is what makes linearity the most useful fact in the chapter.",
+      "book_section": "s-linearity-the-tail-sum-formula-and-the-unconscious-statistician"
+    },
+    {
+      "id": "distinct-digits",
+      "title": "Counting with indicators",
+      "start": 228.033,
+      "end": 277.8,
+      "slide": "slides/07-distinct-digits.webp",
+      "notes": "Here is linearity at work. A random generator produces ten digits, each equally likely to be any of 0 to 9. How many different digits do you expect to see? The distribution of that count is messy. Its mean is not. Write the count as a sum of ten indicators, one for each digit, equal to 1 if that digit appears. A given digit is missed by all ten draws with probability 0.9 to the tenth, so it appears with probability about 0.651. The indicators are dependent: if nine digits were missing, the tenth would have to appear. Linearity does not care. The expected count is ten times 0.651, about 6.51, and a simulation of twenty thousand draws agrees.",
+      "book_section": "s-linearity-the-tail-sum-formula-and-the-unconscious-statistician"
+    },
+    {
+      "id": "tail-sum",
+      "title": "The tail-sum formula",
+      "start": 277.8,
+      "end": 325.3,
+      "slide": "slides/08-tail-sum.webp",
+      "notes": "The same idea gives a second way to compute a mean. A count X equals the number of whole numbers k from 1 up to X, so it is a sum of indicators: X is at least 1, X is at least 2, and so on. Take expectations term by term. The mean is the sum of the tail probabilities. Try it on a salesperson whose calls each succeed with probability 0.2, independently, with X the number of calls up to the first success. Needing at least k calls means the first k minus 1 all failed, which has probability 0.8 to the k minus 1. Add those bars: a geometric series, summing to 5. You get the mean of a geometric variable without differentiating a series.",
+      "book_section": "s-linearity-the-tail-sum-formula-and-the-unconscious-statistician"
+    },
+    {
+      "id": "survival-area",
+      "title": "A mean is the area under the survival curve",
+      "start": 325.3,
+      "end": 376.467,
+      "slide": "slides/09-survival-area.webp",
+      "notes": "For a non-negative continuous variable the sum becomes an integral. The mean is the area under the survival curve, the probability of lasting beyond x. Take a bulb whose lifetime T is exponential with mean 1000 hours. Its survival curve is e to the minus x over 1000, and the whole area under it is 1000. Suppose instead a test stops at 1500 hours, so you record the smaller of T and 1500. The survival curve of the recorded time stops at 1500. So its mean is the area up to 1500: one thousand times one minus e to the minus 1.5, about 777 hours. Censoring cuts the area off, exactly as it cuts the data off.",
+      "book_section": "s-linearity-the-tail-sum-formula-and-the-unconscious-statistician"
+    },
+    {
+      "id": "second-moment",
+      "title": "A second moment from the same trick",
+      "start": 376.467,
+      "end": 422.233,
+      "slide": "slides/10-second-moment.webp",
+      "notes": "A variance needs the second moment, and the same counting trick supplies it. A square of side X is built from L-shaped layers of 1, 3, 5, and so on, up to 2 X minus 1. So X squared is a sum of odd numbers, one for each k up to X. Take expectations again, and the second moment is a weighted sum of tail probabilities. For the salesperson, with success probability 0.2, the sum works out to 2 over p squared minus 1 over p, which is 45. Subtract the squared mean, 25, and the variance is 20. That is the general geometric formula, 1 minus p over p squared, and the sticker album at the end of the lecture needs it.",
+      "book_section": "s-linearity-the-tail-sum-formula-and-the-unconscious-statistician"
+    },
+    {
+      "id": "series-moments",
+      "title": "Read every moment off one series",
+      "start": 422.233,
+      "end": 468.233,
+      "slide": "slides/11-series-moments.webp",
+      "notes": "The second theme is generating functions, used in earnest. When the moment generating function is finite near zero, it equals a power series whose k-th coefficient is the k-th moment divided by k factorial. So if you can expand the function, you can read every moment off at once. For an exponential with rate λ, the generating function is λ over λ minus t. It is finite only for t below λ, but an interval around zero is all you need. It is a geometric series in t over λ. Match coefficients, and the k-th moment is k factorial over λ to the k. With rate 1 the moments are 1, 2, 6, and 24, with no integration by parts.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "normal-moments",
+      "title": "Why the normal's kurtosis is 3",
+      "start": 468.233,
+      "end": 516.267,
+      "slide": "slides/12-normal-moments.webp",
+      "notes": "The same move works for the standard normal, Z. To find its generating function, complete the square in the exponent: t z minus z squared over 2 equals t squared over 2, minus z minus t all squared over 2. What is left inside the integral is a normal density shifted by t, which integrates to 1. So the generating function is e to the t squared over 2. Expand that exponential. Only even powers of t appear, so every odd moment is zero, and the even moments have a closed form. The fourth moment is 24 over 8, which is 3. Since Z has variance 1, that 3 is the kurtosis of every normal distribution: the benchmark the undergraduate lecture quoted, here derived.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "cumulants",
+      "title": "Take the log: cumulants",
+      "start": 516.267,
+      "end": 561.133,
+      "slide": "slides/13-cumulants.webp",
+      "notes": "Next, take the logarithm of the generating function. The result is the cumulant generating function, K. Its first derivative at zero is the mean, and its second is the variance, with no subtraction needed. Its higher derivatives at zero are the cumulants, kappa 3, kappa 4, and on. Scaled by powers of σ, the third cumulant is the skewness, and the fourth is the excess kurtosis, kurtosis minus 3. For an exponential with rate 1, K is minus the log of 1 minus t. Its series gives cumulants 1, 1, 2, and 6. So the skewness is 2 and the kurtosis is 6 plus 3, which is 9, the values the undergraduate lecture quoted.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "cumulants-add",
+      "title": "Cumulants add over independent sums",
+      "start": 561.133,
+      "end": 598.633,
+      "slide": "slides/14-cumulants-add.webp",
+      "notes": "Why bother with the logarithm? For independent variables the generating functions multiply, so their logarithms add. Every cumulant of an independent sum is the sum of the cumulants. Means and variances adding is the first two cases of a rule that holds all the way up. For a Poisson with mean λ, K is λ times e to the t minus 1, and every cumulant equals λ. For a normal, K is a quadratic, so every cumulant past the second is zero. The normal is the only distribution with that property. That fact is the key to the next slide.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "gamma-sum",
+      "title": "Five exponential waits make a gamma",
+      "start": 598.633,
+      "end": 639.033,
+      "slide": "slides/15-gamma-sum.webp",
+      "notes": "Generating functions also identify distributions. Add five independent exponential waiting times with rate λ. The generating function of the sum is λ over λ minus t, to the fifth power. That is exactly the generating function of a gamma distribution with shape 5. A generating function that exists near zero determines the distribution, so the sum is gamma. Simulate twenty thousand such sums with rate 1, and the histogram sits on the gamma curve, with mean and variance both close to 5. This is why the waiting time for the fifth event of a Poisson process is gamma.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "skew-shrinks",
+      "title": "Why standardised sums look normal",
+      "start": 639.033,
+      "end": 689.733,
+      "slide": "slides/16-skew-shrinks.webp",
+      "notes": "Standardise a sum of n independent copies: subtract its mean and divide by its standard deviation. The k-th cumulant of the result is the k-th standardised cumulant of one copy, times n to the power 1 minus k over 2. The first two are fixed at 0 and 1. Every later one shrinks: the skewness like one over root n, the excess kurtosis like one over n. For exponential pieces, the skewness falls from 2 to 1 to a half as n goes from 1 to 4 to 16. Watch the standardised gamma curves close in on the normal. With every cumulant past the second going to zero, the limit is the one distribution whose higher cumulants are all zero. That is the central limit theorem in outline, and the chapter on large samples proves it.",
+      "book_section": "s-moment-generating-functions-worked-in-full"
+    },
+    {
+      "id": "markov-tight",
+      "title": "Markov's bound cannot be improved",
+      "start": 689.733,
+      "end": 728.033,
+      "slide": "slides/17-markov-tight.webp",
+      "notes": "The third theme is tail bounds, and it starts with a surprise: the bounds you know are already the best possible for what they use. Suppose all you know is that Y is non-negative with mean 2, and you want the chance that Y is at least 10. Markov says at most 2 over 10, a fifth. Let Y be 10 with probability 0.2, and 0 otherwise. Its mean is 2, and the chance it reaches 10 is exactly a fifth. The bound holds with equality. So no inequality that knows only the mean can promise anything smaller, because this law is consistent with everything it knows.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "chebyshev-tight",
+      "title": "Nor can Chebyshev's",
+      "start": 728.033,
+      "end": 765.1,
+      "slide": "slides/18-chebyshev-tight.webp",
+      "notes": "Chebyshev is tight in the same way. Take k equal to 2. Let X be plus or minus 2 with probability one eighth each, and 0 the rest of the time. Its mean is 0, and its variance is 4 times a quarter, which is 1. The chance of landing 2 or more standard deviations away is a quarter: exactly 1 over k squared. The same construction works for every k above 1. So a bound that knows only a mean and a variance cannot beat Chebyshev. To do better you must know more about the distribution, and the next slides show what extra knowledge buys.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "cantelli",
+      "title": "One tail at a time: Cantelli",
+      "start": 765.1,
+      "end": 808.533,
+      "slide": "slides/19-cantelli.webp",
+      "notes": "Here is a small gain you get for free. Chebyshev bounds both tails at once, but often you care about only one. For any shift u at least zero, the event that X exceeds its mean by t implies that X minus μ plus u squared is at least t plus u squared. Markov on that squared variable gives a bound for every u. Pick the best u, which is σ squared over t, and you get Cantelli's inequality: σ squared over σ squared plus t squared. For three tosses, the chance of three heads is at most a quarter by Cantelli, against a third by Chebyshev. The curve shows the bound as u varies, lowest at u equal to 0.5.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "chernoff-idea",
+      "title": "Chernoff: apply Markov to an exponential",
+      "start": 808.533,
+      "end": 854.667,
+      "slide": "slides/20-chernoff-idea.webp",
+      "notes": "Chernoff's method uses the whole generating function instead of two moments. For any positive s, X is at least a exactly when e to the s X is at least e to the s a. Markov on that exponential gives e to the minus s a, times the generating function at s. The bound holds for every positive s, so take the best one. For a sum of independent pieces the generating function is a product, which makes the bound easy to compute. For a binomial with n trials and success probability p, minimising over s gives e to the minus n times D, where D is the Kullback-Leibler divergence between the two coin biases q and p. The bound falls exponentially in n.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "chernoff-curve",
+      "title": "Choosing the best s",
+      "start": 854.667,
+      "end": 897.4,
+      "slide": "slides/21-chernoff-curve.webp",
+      "notes": "Here is the choice of s, made visible. Toss a fair coin 100 times and ask for the chance of at least 70 heads. The curve is the Chernoff bound for each s, on a logarithmic scale. At s equal to zero it is 1, which says nothing. As s grows the bound falls, reaches a minimum, and then rises again. The minimum sits at s equal to the log of 0.7 over 0.3, about 0.85, where the bound is about 2.7 in ten thousand. The exact probability, the red line, is about 3.9 in a hundred thousand. So the best Chernoff bound is within a factor of about 7 of the truth.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "seventy-heads",
+      "title": "Four bounds on seventy heads",
+      "start": 897.4,
+      "end": 935.3,
+      "slide": "slides/22-seventy-heads.webp",
+      "notes": "Put all four side by side for the seventy heads. Markov, knowing only the mean of 50, gives 0.71: about eighteen thousand times too large. Chebyshev adds the variance and gives one sixteenth, about sixteen hundred times too large. Cantelli, using one tail, shaves that to 0.059. Chernoff, using the whole generating function, gives 2.7 in ten thousand, about 7 times the truth. Every step up in what you know buys a tighter bound. The jump from two moments to the generating function buys the most by far.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "decay-rates",
+      "title": "Polynomial against exponential decay",
+      "start": 935.3,
+      "end": 966.9,
+      "slide": "slides/23-decay-rates.webp",
+      "notes": "Move the threshold from 55 heads to 80. Chebyshev's bound falls like one over the squared distance from 50, a slow polynomial decay. By 80 heads it still says about 3 percent. The Chernoff bound falls exponentially, and so does the truth. At 80 heads the truth is about six in ten billion, and Chernoff is within a factor of 8 of it. This gap between polynomial and exponential decay is what the concentration inequalities of the research tier are built on.",
+      "book_section": "s-sharper-tails-from-chebyshev-to-chernoff"
+    },
+    {
+      "id": "speed",
+      "title": "The average speed trap",
+      "start": 966.9,
+      "end": 1011.8,
+      "slide": "slides/24-speed.webp",
+      "notes": "The fourth theme is Jensen's inequality, which hides inside everyday calculations. You drive one kilometre at 30 kilometres an hour and the next at 60. What was your average speed? Not 45. The first kilometre takes 2 minutes and the second takes 1, so the trip takes 3 minutes for 2 kilometres: 40 kilometres an hour. Time per kilometre is 60 over v, a convex function. Its average over the two kilometres is 1.5 minutes, the midpoint of the chord. Sixty over the average speed is only 1.33, a point on the curve below the chord. Jensen says the chord always lies above, so the overall speed never exceeds the average of the speeds.",
+      "book_section": "s-jensen-at-work"
+    },
+    {
+      "id": "growth-trap",
+      "title": "A gain on average, a loss for most",
+      "start": 1011.8,
+      "end": 1063.467,
+      "slide": "slides/25-growth-trap.webp",
+      "notes": "Jensen also explains a trap in investing. Each year your wealth is multiplied by a factor F: 1.5 or 0.6, each with probability one half. The expected factor is 1.05, a five percent gain a year on average. But wealth compounds, so what matters for a typical path is the average of the log of F. That is minus 0.053, a loss. The log is concave, so Jensen runs the other way: the average log is at most the log of the average. Equivalently, the geometric mean of the factors, the square root of 1.5 times 0.6, is 0.949, below the arithmetic mean. This is the inequality between the arithmetic and geometric means, as a case of Jensen.",
+      "book_section": "s-jensen-at-work"
+    },
+    {
+      "id": "growth-sim",
+      "title": "Ten thousand investors, fifty years",
+      "start": 1063.467,
+      "end": 1104.1,
+      "slide": "slides/26-growth-sim.webp",
+      "notes": "Simulate it. Ten thousand investors each face fifty years of these factors, independently. The histogram shows final wealth on a logarithmic scale, starting from 1. The typical investor ends with about 7 percent of their starting wealth: the median is 0.9 to the 25. About three quarters end below where they started, shown in red. Yet the expected wealth is 1.05 to the fiftieth, about 11.5 times the start. The mean is carried by a few lucky investors far out in the right tail. A positive expected return is not the same as a good bet for you.",
+      "book_section": "s-jensen-at-work"
+    },
+    {
+      "id": "gibbs",
+      "title": "Divergence is never negative",
+      "start": 1104.1,
+      "end": 1157.4,
+      "slide": "slides/27-gibbs.webp",
+      "notes": "The divergence in the Chernoff exponent is itself an expectation, and Jensen tells you its sign. Take two mass functions, p and q. Minus the divergence is the average, under p, of the log of q over p. The log is concave, so that average is at most the log of the average of q over p. Under p, the average of q over p is the total of q, which is at most 1. So the divergence is never negative, and it is zero only when the two distributions agree. That is Gibbs' inequality. For the coin, 100 times the divergence between 0.7 and 0.5 is about 8.23, and e to the minus 8.23 is the Chernoff bound you saw. The same inequality is why maximum likelihood finds the truth, as the chapter on likelihood shows.",
+      "book_section": "s-jensen-at-work"
+    },
+    {
+      "id": "jensen-fails",
+      "title": "When convexity covers only part of the range",
+      "start": 1157.4,
+      "end": 1195.1,
+      "slide": "slides/28-jensen-fails.webp",
+      "notes": "Jensen's inequality comes with a condition that is easy to forget. Take g of x equal to x cubed, which is concave for negative x and convex for positive x. Let X be minus 2 with probability one third and 1 with probability two thirds, so its mean is 0. The average of X cubed is minus 8 thirds plus 2 thirds, which is minus 2. That is below g of the mean, which is 0. The weighted average sits on the chord, and here the chord passes below the curve at zero. Jensen's direction failed because X spends time where g is concave.",
+      "book_section": "s-jensen-at-work"
+    },
+    {
+      "id": "limits-matter",
+      "title": "The Cauchy integral depends on its limits",
+      "start": 1195.1,
+      "end": 1237.967,
+      "slide": "slides/29-limits-matter.webp",
+      "notes": "The fifth theme is heavy tails. The undergraduate lecture showed that the Cauchy distribution has no mean. Here is what that means in a calculation. Integrate x times the Cauchy density from minus R to R: by symmetry you get zero for every R. Stretch only the right limit, to 2 R. As R grows the integral settles at log 2 over pi, about 0.22. Stretch it to 3 R and you get about 0.35. By choosing the stretch you can reach any number you like. A value that depends on how you take the limit is not a property of the distribution, and that is exactly what the condition E of absolute X finite rules out.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "running-means",
+      "title": "One running mean settles; the other never does",
+      "start": 1237.967,
+      "end": 1278.6,
+      "slide": "slides/30-running-means.webp",
+      "notes": "The same failure shows up in data. Draw a hundred thousand values from a standard normal and a hundred thousand from a standard Cauchy, and track the running mean of each. The horizontal axis is logarithmic. The normal running mean closes in on zero: by a hundred thousand draws it is within a few thousandths. The Cauchy running mean lurches each time an enormous value arrives, and it never settles. It never will. The postgraduate pages prove that the mean of n independent standard Cauchy values is again standard Cauchy, whatever n is. Averaging a thousand Cauchy readings tells you no more than one.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "pareto",
+      "title": "A mean but no variance",
+      "start": 1278.6,
+      "end": 1328.0,
+      "slide": "slides/31-pareto.webp",
+      "notes": "Between the normal and the Cauchy sit distributions with a mean but no variance. Take the Pareto law whose chance of exceeding x is x to the minus 1.5, for x at least 1. The tail-sum formula gives its mean: 1 plus the integral of the survival curve beyond 1, which is 3. Its second moment is infinite, so it has no variance. The law of large numbers needs only a finite mean, so the running mean does head for 3. But Chebyshev is silent, and the approach is slow and jumpy: after ten thousand draws this run is at 2.91, after a hundred thousand at 3.06. City sizes, file sizes, and insurance losses often have tails like this, which is why their averages need care.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "max-share",
+      "title": "A diagnostic: what does the largest value carry?",
+      "start": 1328.0,
+      "end": 1363.3,
+      "slide": "slides/32-max-share.webp",
+      "notes": "How do you notice a heavy tail in your own data? One quick check is the share of the total carried by the single largest value. Draw ten thousand values from an exponential with mean 3, and the largest is about a tenth of a percent of the sum. Draw ten thousand from the Pareto law, also with mean 3, and the largest alone carries about 2.3 percent, more than twenty times as much. When one observation can move the total that much, the sample mean is fragile, and its usual standard error, which needs a variance, may not mean anything.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "st-petersburg",
+      "title": "An infinite mean from a fair coin",
+      "start": 1363.3,
+      "end": 1410.933,
+      "slide": "slides/33-st-petersburg.webp",
+      "notes": "A mean can also be infinite. Toss a fair coin until the first head, and receive 2 to the k rupees if that takes k tosses. Each outcome contributes its payoff times its probability, 2 to the k times 2 to the minus k, which is 1. The partial sums climb by 1 forever, so the expectation is infinite. This is the St Petersburg game, and nobody would pay a large fee to play it. That mismatch is how expected utility entered economics. Value the payoff by its logarithm instead: the expected log, base 2, is the expected number of tosses, 2. So under log utility the game is worth 2 squared, 4 rupees. A concave utility pulls the value down, which is Jensen's inequality again.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "heavy-practice",
+      "title": "Working with heavy tails",
+      "start": 1410.933,
+      "end": 1442.7,
+      "slide": "slides/34-heavy-practice.webp",
+      "notes": "Here is the practice in five lines. Before you average, ask whether the quantity has a mean at all; a model can lack one. Plot the running mean: a curve that still lurches after thousands of points is a warning. Check how much of the total the largest few values carry. Report a median or a trimmed mean beside the mean, since neither is moved much by one wild value. And remember that the familiar interval, the mean plus or minus two standard errors, rests on a finite variance.",
+      "book_section": "s-heavy-tails-when-the-mean-is-fragile-or-missing"
+    },
+    {
+      "id": "album",
+      "title": "Worked example: fifty stickers, one per packet",
+      "start": 1442.7,
+      "end": 1484.667,
+      "slide": "slides/35-album.webp",
+      "notes": "The sixth theme puts everything together on one example. An album has 50 stickers. Each packet holds one sticker, equally likely to be any of the 50, independently of other packets. Let T be the number of packets needed to fill the album. Split the wait into stages. Once you hold i minus 1 different stickers, each packet brings one you lack with probability 50 minus i plus 1, over 50. The number of packets that stage takes is geometric with that success probability, and T is the sum of the fifty stages. Early stages are quick, because almost every packet brings a sticker you lack. Late stages drag.",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "album-mean",
+      "title": "The mean by linearity",
+      "start": 1484.667,
+      "end": 1522.7,
+      "slide": "slides/36-album-mean.webp",
+      "notes": "A geometric stage with success probability p takes 1 over p packets on average. Each bar is one stage's mean, 50 over the number of stickers still missing. By linearity the expected total is the sum of the bars: 50 times the harmonic number H 50, the sum of one over k up to 50. That comes to about 225 packets. Look at where the packets go. The first thirty stickers, in orange, take about 45 packets together. The very last sticker alone takes 50 on average. Most of the cost of an album is the last few stickers.",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "album-variance",
+      "title": "Independent stages: the variances add",
+      "start": 1522.7,
+      "end": 1562.667,
+      "slide": "slides/37-album-variance.webp",
+      "notes": "The spread needs one more ingredient. Each stage's variance is the geometric formula from the tail-sum slide: 1 minus p over p squared. Each stage starts afresh on packets that are independent of everything before it, so the stages are independent and their variances add. The sum simplifies to 50 squared times the sum of one over k squared, minus 50 times H 50. That is about 3838, so the standard deviation is about 62 packets. Notice the different demands: the mean needed only linearity, but adding variances needed independence.",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "album-sim",
+      "title": "Twenty thousand albums",
+      "start": 1562.667,
+      "end": 1595.833,
+      "slide": "slides/38-album-sim.webp",
+      "notes": "Check the algebra by simulation. Fill twenty thousand albums and record how many packets each one took. The average is about 226 and the standard deviation about 62, matching the formulas. The histogram is skewed to the right: the median, 215, sits below the mean, and a few unlucky collectors need more than 600 packets. Only about 6 albums in a thousand need 450 packets or more, twice the mean. What can the inequalities say about that tail?",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "album-tail",
+      "title": "How likely is a wait of 450 packets?",
+      "start": 1595.833,
+      "end": 1634.867,
+      "slide": "slides/39-album-tail.webp",
+      "notes": "Ask for the chance of needing at least 450 packets. Markov, from the mean alone, says at most one half. Chebyshev, with a deviation of 225 packets, says at most 0.076. Cantelli, for the upper tail only, says 0.070. The exact answer, from inclusion and exclusion over the stickers still missing, is about 0.0057, and the simulation agrees. Every bound is valid, and the best is more than ten times too large. Two moments cannot see that the tail of T decays exponentially.",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "album-union",
+      "title": "Structure beats moments",
+      "start": 1634.867,
+      "end": 1686.333,
+      "slide": "slides/40-album-union.webp",
+      "notes": "You can do far better by using how T arises. The album is still incomplete after t packets exactly when at least one sticker is missing. The chance that one particular sticker is missing is 0.98 to the t. The chance of a union of events is at most the sum of their chances, so the chance of an incomplete album is at most 50 times 0.98 to the t. At 449 packets that gives 0.00575, against an exact value of 0.00573. It is the first term of the inclusion-exclusion sum, and here it is almost the whole answer. The lesson of the album is the lesson of the lecture: expectation and two moments give quick, safe answers, and knowing the structure gives sharp ones.",
+      "book_section": "s-an-extended-example-completing-a-sticker-album"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for expectation in practice",
+      "start": 1686.333,
+      "end": 1729.133,
+      "slide": "slides/41-checklist.webp",
+      "notes": "Here is the lecture as a checklist. For a mean, look for a way to write the quantity as a sum of indicators, and remember that linearity needs no independence. For a non-negative variable, try the tail-sum formula. For a variance, check independence before you add, and include the covariances when it fails. For the moments of a sum, take the log of the generating function and add cumulants. For a tail probability, use the most you know: Markov with a mean, Chebyshev with a variance, Chernoff with the generating function, or the structure of the problem itself. And before you average anything, check that the mean exists and that the tail is not too heavy to trust.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1729.133,
+      "end": 1775.1,
+      "slide": "slides/42-where-next.webp",
+      "notes": "Here is what to keep. Linearity of expectation needs no independence, so you can count almost anything by adding indicators. The tail-sum formula turns a survival curve into a mean, and a censored mean into an area. Taking the log of a moment generating function gives cumulants, which add over independent sums and explain why sums look normal. Markov and Chebyshev cannot be improved with what they know, and Chernoff improves on them by using the whole generating function. Jensen's inequality hides inside average speeds, growth rates, and divergences. And before you trust an average, check the tail. The next chapter meets the standard families, and moments are how you tell them apart.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
