@@ -1,0 +1,412 @@
+{
+  "slug": "16-confidence-intervals",
+  "tier": "advanced",
+  "title": "Confidence intervals",
+  "version": "2b7c3acc8819",
+  "base_url": "https://stats-media.ifkash.dev/lectures/16-confidence-intervals/advanced/2b7c3acc8819/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1842.867,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Confidence intervals",
+      "start": 0.0,
+      "end": 8.5,
+      "slide": "slides/01-title.webp",
+      "notes": "Confidence intervals, in practice. How do you report a guess together with how wrong it might be, when the textbook recipe does not quite fit?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 8.5,
+      "end": 63.1,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture builds intervals from pivots, shows what coverage means, and covers the t, Wald, Wilson, and variance intervals, and the link between an interval and a test. The postgraduate lecture proves that inverting tests gives valid sets, asks which set is best, and compares confidence with credible sets. This lecture covers material neither of them does. It is about the intervals you reach for when the textbook case does not fit: a better interval for a proportion, two samples and paired data, an interval for the next observation, counts, and what really happens to coverage when an assumption fails. If the pivot recipe is unfamiliar, watch the undergraduate slide, Three steps that never change, first. And if the Wald interval is unfamiliar, watch the slide on where it breaks.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "rebuild-t",
+      "title": "A t interval, rebuilt in one line",
+      "start": 63.1,
+      "end": 107.5,
+      "slide": "slides/03-rebuild-t.webp",
+      "notes": "You need one thing from the undergraduate lecture before you start, so here it is on a fresh example. Eight phones run a battery test, and last between 9.8 and 12.1 hours. The mean is 10.93 hours, and the standard deviation is 0.78. Divide by root 8 and the standard error is 0.28. With 7 degrees of freedom the cut-off is 2.36. So the 95 percent interval runs from 10.27 to 11.58 hours. Every interval in this lecture is the same move: an estimate, a standard error, and a cut-off. What changes is where the standard error and the cut-off come from.",
+      "book_section": "s-pivotal-quantities-the-general-recipe"
+    },
+    {
+      "id": "coverage-sum",
+      "title": "Coverage is a sum you can compute",
+      "start": 107.5,
+      "end": 150.033,
+      "slide": "slides/04-coverage-sum.webp",
+      "notes": "The second tool is a way to measure coverage exactly, with no simulation. Suppose 25 phone screens are tested, and the true cracking rate is 0.2. The count of cracked screens follows a binomial distribution, drawn here as bars. For each count, build the Wald interval around that count over 25. The green bars are the counts whose interval contains 0.2, which are 3 to 9. The grey bars are the counts that miss. Add up the green probabilities and the coverage of the Wald interval is 88 percent, not 95. That sum is the formula on the slide, and we will use it for every proportion interval in the next section.",
+      "book_section": "s-computing-coverage-exactly"
+    },
+    {
+      "id": "plan",
+      "title": "Six questions the textbook skips",
+      "start": 150.033,
+      "end": 186.367,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the rest of the lecture. First, what do the other two intervals for a proportion do, and when do you want them? Second, how do you build an interval for the difference of two means, and why pair the data? Third, what if you want to cover the next observation instead of the mean? Fourth, how should you build an interval for a count? Fifth, how badly does coverage fail when an assumption fails? Sixth, what happens when you report ten intervals at once? Each answer comes with a simulation or an exact calculation, so you see the property instead of taking it on trust.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "prop-four",
+      "title": "Four intervals, one count",
+      "start": 186.367,
+      "end": 229.267,
+      "slide": "slides/06-prop-four.webp",
+      "notes": "Take 25 phone screens, of which 4 cracked in a drop test. The sample proportion is 0.16. The Wald interval runs from 0.02 to 0.30, and it is the only one centred on 0.16. Wilson gives 0.06 to 0.35. Agresti and Coull give 0.06 to 0.35. And Clopper and Pearson give 0.05 to 0.36. The last three all lean to the right of 0.16, and each is wider at the top. The rest of this section explains where the last two come from, and which to choose.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "cp-tails",
+      "title": "Clopper-Pearson: two exact tails",
+      "start": 229.267,
+      "end": 276.033,
+      "slide": "slides/07-cp-tails.webp",
+      "notes": "Clopper and Pearson drop the approximation and use the binomial itself. Ask which values of p would make 4 cracked screens out of 25 a surprise. Take a small p, such as 0.045. At that rate, seeing 4 or more cracked screens has probability 2.5 percent, which is the red area on the left. A smaller p would make our data even more surprising, so it is out. Next, take a large p, such as 0.361. At that rate, seeing 4 or fewer has probability 2.5 percent, the red area on the right. The interval is every p between those two values. It is built from two exact one-sided tests, so it needs no normal approximation at all.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "beta-link",
+      "title": "Why beta quantiles appear",
+      "start": 276.033,
+      "end": 319.0,
+      "slide": "slides/08-beta-link.webp",
+      "notes": "Why do beta distributions show up? Here is a neat way to generate a binomial count. Draw 25 uniform numbers between 0 and 1, and count how many fall below p. For this draw, that count is 4. That count has exactly the binomial distribution, because each number falls below p with probability p. Next, sort the numbers, and look at the fourth smallest. The count reaches 4 exactly when the fourth smallest number is at most p. And the fourth smallest of 25 uniform numbers follows a beta distribution with parameters 4 and 22. So a binomial tail probability is the same thing as a beta probability.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "cp-endpoints",
+      "title": "Read the endpoints off two beta curves",
+      "start": 319.0,
+      "end": 357.767,
+      "slide": "slides/09-cp-endpoints.webp",
+      "notes": "So the endpoints are quantiles of beta distributions. The lower endpoint is the point with 2.5 percent of the Beta 4, 22 curve to its left. For our data it is 0.045. The upper endpoint is the point with 2.5 percent of the Beta 5, 21 curve to its right. It is 0.361. In general, the lower endpoint uses x and n minus x plus 1, and the upper uses x plus 1 and n minus x. Any statistics package has a beta quantile function, so the exact interval is one line of code.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "wilson-centre",
+      "title": "Wilson pulls the centre towards one half",
+      "start": 357.767,
+      "end": 391.7,
+      "slide": "slides/10-wilson-centre.webp",
+      "notes": "The undergraduate lecture stated the Wilson interval. Here is the part worth seeing: where its centre sits. It is not the sample proportion. It is a weighted average of the sample proportion and one half. The weight on one half is z squared over n plus z squared, which is 0.13 here. So the centre moves from 0.16 to 0.21. With a small sample you have little evidence, so the interval leans a little towards the middle. The more data you have, the smaller the weight, and the less it leans.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "ac-rule",
+      "title": "Agresti-Coull: add two and two",
+      "start": 391.7,
+      "end": 440.367,
+      "slide": "slides/11-ac-rule.webp",
+      "notes": "Agresti and Coull noticed that Wilson's centre is close to something simpler. At 95 percent, z squared is about 4. So the centre is about x plus 2, over n plus 4. That is the rule: add two successes and two failures, then use the ordinary Wald formula around the adjusted proportion, with n plus z squared in place of n. For our screens the centre is 6 over 29, or 0.207. The interval is 0.058 to 0.353, a touch wider than Wilson's. It is easy to do by hand, which is its appeal. Its weakness is the edge: with no successes at all, its lower limit is minus 0.024, which is below zero.",
+      "book_section": "s-deriving-the-wilson-interval-and-two-relatives"
+    },
+    {
+      "id": "coverage-four",
+      "title": "Coverage of all four, exactly",
+      "start": 440.367,
+      "end": 480.567,
+      "slide": "slides/12-coverage-four.webp",
+      "notes": "Next, measure all four with the sum from earlier. Each curve is the exact coverage at a true p between 0 and 1, for samples of 25. The dashed line is the 95 percent target. The Wald interval, in red, averages only 87 percent, and it leaves the picture near 0 and 1. Wilson averages 95 percent, and dips below the line in places. Agresti and Coull average 96 percent, which is a little above the target. Clopper and Pearson average 98 percent, and the curve never goes below the dashed line. All four are jagged, because the count is a whole number.",
+      "book_section": "s-computing-coverage-exactly"
+    },
+    {
+      "id": "cp-slack",
+      "title": "Why exact means conservative",
+      "start": 480.567,
+      "end": 522.133,
+      "slide": "slides/13-cp-slack.webp",
+      "notes": "Here is the same picture, zoomed in to the top. The Clopper-Pearson curve, in the darker colour, never drops below 95 percent. Its lowest point is 95 percent. That is the guarantee you are buying. But look at the average. It is 97.5 percent, well above the 95 you asked for. The reason is that the binomial moves in whole steps. The bound is met exactly only at the endpoints themselves, and everywhere else there is slack. So an exact interval with discrete data is wider than it needs to be on average. Wilson stays closer to 95 on average, at the price of dipping below it in places.",
+      "book_section": "s-computing-coverage-exactly"
+    },
+    {
+      "id": "zero-events",
+      "title": "When nothing happens",
+      "start": 522.133,
+      "end": 568.367,
+      "slide": "slides/14-zero-events.webp",
+      "notes": "What if none of the 25 screens cracks? The sample proportion is 0, and the Wald interval collapses to a single point at 0. It claims you know the rate exactly, from 25 observations. Wilson gives an upper limit of 0.13. Clopper and Pearson give 0.14. Both are honest: zero in 25 does not rule out a rate above 10 percent. There is a shortcut for the one-sided case. If the true rate were p, the chance of 25 clean screens in a row is 1 minus p, to the power 25. Set that to 5 percent, and p comes out near 3 over n. That is 0.11 exactly, and 0.12 by the rule of three.",
+      "book_section": "s-computing-coverage-exactly"
+    },
+    {
+      "id": "choose-prop",
+      "title": "Which interval for a proportion?",
+      "start": 568.367,
+      "end": 606.033,
+      "slide": "slides/15-choose-prop.webp",
+      "notes": "So which one should you use? Use Wald only when the sample is large and the proportion is far from 0 and 1. Use Wilson as your default. Its average coverage is close to 95 percent, and it never leaves the range from 0 to 1. Use Agresti and Coull when you want the same result by hand, with nothing but addition. Use Clopper and Pearson when you have to promise at least 95 percent, for example in a safety claim, and you accept a wider interval in return. Whatever you choose, say which one you used, because the four can differ a lot for small counts.",
+      "book_section": "s-computing-coverage-exactly"
+    },
+    {
+      "id": "two-data",
+      "title": "Two groups, one difference",
+      "start": 606.033,
+      "end": 637.7,
+      "slide": "slides/16-two-data.webp",
+      "notes": "Next, two samples. A teacher tries two revision methods. Twelve students use method A, and eight use method B. Method A has a mean of 71.25 and a standard deviation of 7.94. Method B has a mean of 81.25, and a standard deviation of 15.60. Notice that method B is almost twice as spread out. The difference in means is 10.00 points. How wrong could that difference be?",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "diff-variance",
+      "title": "Variances add, even for a difference",
+      "start": 637.7,
+      "end": 677.0,
+      "slide": "slides/17-diff-variance.webp",
+      "notes": "The standard error of a difference comes from adding variances. The two sample means are independent, so the variance of their difference is the sum of their variances, even though you subtract. Each one is the sample variance over the sample size. Method A contributes 5.26, and method B contributes 30.42. The total is 35.68, and its square root, the standard error, is 5.97. Look at the bar below: method B supplies 85 percent of the uncertainty, though it has only eight students. A small, noisy group dominates the standard error.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pooled",
+      "title": "Pooling assumes equal variances",
+      "start": 677.0,
+      "end": 720.7,
+      "slide": "slides/18-pooled.webp",
+      "notes": "If you believe the two groups share one variance, you can pool them. The pooled variance is a weighted average of the two sample variances, weighted by their degrees of freedom. Here it is 133.2. The standard error is 5.27, a little smaller than before. The pivot is then exactly a t with n A plus n B minus 2 degrees of freedom. With 18 degrees of freedom the cut-off is 2.10. The interval for the difference is -1.07 to 21.07. It is exact, but only if the variances really are equal. Here, one sample standard deviation is nearly double the other, which is a warning sign.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "welch-nu",
+      "title": "Welch: match the variance to a chi-square",
+      "start": 720.7,
+      "end": 762.4,
+      "slide": "slides/19-welch-nu.webp",
+      "notes": "When the variances may differ, there is no exact pivot. Welch's idea is to keep the standard error, and fix the distribution. The estimated variance V is a sum of two scaled chi-squares, and the sum is not a chi-square. So pretend it is one: a constant c times a chi-square over its degrees of freedom. That has mean c, and variance 2 c squared over the degrees of freedom. Next, compute the true variance of V, which is the sum on the last line. Set the two variances equal, replace each unknown variance by its sample value, and solve. What comes out is the formula for the degrees of freedom, as you see on the slide.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "welch-result",
+      "title": "Welch's interval is honest about spread",
+      "start": 762.4,
+      "end": 806.767,
+      "slide": "slides/20-welch-result.webp",
+      "notes": "Next, apply Welch to the exam scores. The degrees of freedom come out at 9.45, which is not a whole number, and that is fine. The cut-off is 2.25, and the standard error is 5.97. The interval runs from -3.41 to 23.41. The pooled interval is shorter, so it looks more confident. But its confidence is borrowed from an assumption the data do not support. The Welch degrees of freedom always sit between the smaller sample size minus 1, and the pooled value, whatever the two variances. Here that is between 7 and 18. When the smaller group is the noisier one, the answer sits towards the low end.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pooled-fails",
+      "title": "When pooling goes wrong",
+      "start": 806.767,
+      "end": 854.3,
+      "slide": "slides/21-pooled-fails.webp",
+      "notes": "Does pooling really matter? Simulate it, 100,000 times in each case, and count how often each interval covers the true difference. In the first case, the small group is the noisy one: 5 values with spread 4, against 20 values with spread 1. The pooled interval, which claims 95 percent, covers only 69 percent. Welch covers 95 percent. Swap the roles, so the big group is the noisy one, and pooling errs the other way. It covers 99.9 percent, which is far too cautious. Welch still covers 95 percent. Only with equal sample sizes do the two agree. Welch costs almost nothing when the variances are equal, so make it your default.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "paired",
+      "title": "Pairing removes the person from the noise",
+      "start": 854.3,
+      "end": 899.367,
+      "slide": "slides/22-paired.webp",
+      "notes": "Sometimes the two samples are really one group, measured twice. Eight people take a test before a training course and again after it. Each grey line joins one person's two scores. People differ enormously from one another, but each person's score barely moves relative to their own. The mean gain is 2.81 points. The right interval takes the eight differences and treats them as one sample. The standard error is 0.30, and the margin is 0.71 points. Treat the same numbers as two independent samples, and the margin balloons to 8.23. The reason is the correlation. Pairing cancels the person-to-person variation, which was most of the noise.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pi-question",
+      "title": "An interval for the next value",
+      "start": 899.367,
+      "end": 944.367,
+      "slide": "slides/23-pi-question.webp",
+      "notes": "A confidence interval is about a parameter. Often the question is about the next observation instead. A factory weighs ten sachets, and gets a mean of 49.89 grams, with a standard deviation of 2.16. The confidence interval for the mean runs from 48.35 to 51.43 grams. That is where the long-run average probably sits. It says very little about where the next sachet will land. A prediction interval answers that, and it runs from 44.77 to 55.01 grams. It is far wider, because a single sachet carries its own variation as well as our uncertainty about the mean.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pi-derive",
+      "title": "The variance of the next value adds on",
+      "start": 944.367,
+      "end": 977.7,
+      "slide": "slides/24-pi-derive.webp",
+      "notes": "The derivation takes one line. The next value X n plus 1 is independent of the sample. So the variance of the gap between it and the sample mean is sigma squared, plus sigma squared over n. That is sigma squared times 1 plus 1 over n. Divide by the estimated version of that standard deviation, and you again have an exact t pivot, with n minus 1 degrees of freedom. For the sachets, the margin is 5.12 grams. The margin for the mean was only 1.54.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pi-shrink",
+      "title": "More data shrinks one, not the other",
+      "start": 977.7,
+      "end": 1017.267,
+      "slide": "slides/25-pi-shrink.webp",
+      "notes": "What happens as the sample grows? Measure each half-width in units of the sample standard deviation. The confidence interval's half-width is t over root n. It shrinks towards zero. With 100 values it is already only 0.2. The prediction interval's half-width is t times the square root of 1 plus 1 over n. It falls, but it levels off at 1.96. No amount of data removes the variation in a single future observation. With a thousand values the confidence interval is tiny, and the prediction interval is still about two standard deviations either side.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "pi-sim",
+      "title": "Check by simulation: who covers the next value",
+      "start": 1017.267,
+      "end": 1064.7,
+      "slide": "slides/26-pi-sim.webp",
+      "notes": "Let us check this by simulation. Take ten sachets from a population with mean 50 and standard deviation 3, and build both intervals. The wide band is the prediction interval, and the narrow band is the confidence interval for the mean. Next, draw 40 further sachets from the same population. 17 of them land in the narrow band. 34 land in the wide one. Repeat the whole experiment 20,000 times. The next value lands in the confidence interval only 48.7 percent of the time, and in the prediction interval 95.0 percent. So a confidence interval for the mean is not a range for individual values, and reading it as one is a common mistake.",
+      "book_section": "s-two-samples-paired-data-and-the-next-observation"
+    },
+    {
+      "id": "count-data",
+      "title": "A count and its first interval",
+      "start": 1064.7,
+      "end": 1099.633,
+      "slide": "slides/27-count-data.webp",
+      "notes": "Next, counts. A server logs 11 faults in 4 weeks, and we want the rate per week. Model the count as Poisson, with mean 4 times the rate. The estimate is 2.75 faults a week. A Poisson count has variance equal to its mean, so the standard error is the root of the count over 4. The usual Wald recipe gives 1.12 to 4.38. It works, but notice what it did. The standard error depends on the very rate we are estimating. That is a hint that this scale is not the best one.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "raw-fails",
+      "title": "On the raw scale a small count goes negative",
+      "start": 1099.633,
+      "end": 1134.3,
+      "slide": "slides/28-raw-fails.webp",
+      "notes": "The raw interval can misbehave with small counts. Suppose the server logged only 2 faults in 4 weeks. The estimate is 0.5 a week. The Wald interval runs from minus 0.19 to 1.19. A negative rate is impossible, so the lower endpoint is nonsense. The cure is not to clip it at zero. The cure is to build the interval on a scale where the estimator behaves better, and transform back. The exact interval, for comparison, is 0.06 to 1.81.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "sqrt-scale",
+      "title": "The square root steadies the variance",
+      "start": 1134.3,
+      "end": 1174.167,
+      "slide": "slides/29-sqrt-scale.webp",
+      "notes": "The delta method suggests a better scale. Take the square root of the count. The derivative of the square root at the mean is 1 over 2 root mu. Square it, multiply by the variance mu, and the mu cancels. The variance of the square root is about one quarter, whatever the rate. The dots show the exact variance of the square root of a Poisson count. It starts higher for tiny means, then settles on 0.25. So build the interval for root x with plus or minus 1.96 times a half, and square the endpoints. For our 11 faults that gives 1.36 to 4.62 faults a week.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "log-scale",
+      "title": "The log scale cannot go below zero",
+      "start": 1174.167,
+      "end": 1215.233,
+      "slide": "slides/30-log-scale.webp",
+      "notes": "The log is the other popular scale. The derivative of the log is 1 over mu. So the variance of the log of a count is about 1 over mu. That depends on the rate, but its standard error, 1 over root x, is easy to estimate. Build the interval for the log of the count, and exponentiate. For our faults the result is 1.52 to 4.97. Because the exponential is always positive, the endpoints can never be negative. The interval is also asymmetric, with more room above the estimate than below it, which suits a right-skewed count. Its one weakness is a count of zero, where the log does not exist.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "exact-gamma",
+      "title": "The exact interval comes from a gamma",
+      "start": 1215.233,
+      "end": 1254.0,
+      "slide": "slides/31-exact-gamma.webp",
+      "notes": "And the exact interval? It uses the same idea as Clopper and Pearson: invert two exact one-sided tests. For the Poisson, there is a neat identity. The chance that a Poisson count is at least x equals the chance that a gamma variable with shape x is at most the mean. A gamma with an integer shape is a chi-square in disguise, so the endpoints are chi-square quantiles, divided by 2. With x equal to 11, the interval for the weekly rate is 1.37 to 4.92. No normal approximation is involved, so it is the benchmark for the others.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "five-bars",
+      "title": "Five intervals for the same eleven faults",
+      "start": 1254.0,
+      "end": 1303.767,
+      "slide": "slides/32-five-bars.webp",
+      "notes": "Here are all the intervals for 11 faults in 4 weeks, on one axis. The raw interval sits furthest to the left, from 1.12 to 4.38. The square-root interval moves right, to 1.36 to 4.62. The log interval goes further right, 1.52 to 4.97. The exact interval, 1.37 to 4.92, is the reference. The last bar is the likelihood-ratio interval from chapter 14: it keeps every rate whose log-likelihood is within 1.92 of the peak. It gives 1.43 to 4.71. Scales matter, but notice that the likelihood-ratio interval needs no choice of scale: it is the same whichever way you write the parameter.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "count-coverage",
+      "title": "Coverage across all rates",
+      "start": 1303.767,
+      "end": 1341.833,
+      "slide": "slides/33-count-coverage.webp",
+      "notes": "Which is best on average? Compute the exact coverage of each interval for every mean from 2 to 40, the way we did for proportions. The raw interval, in red, averages 93.2 percent, and is worst when the mean is small. The square-root interval does better, at 94.5 percent. The log interval is better still on average, at 95.2 percent, but it dips for the smallest means. The exact interval never falls below 95 percent, and averages 96.3. Like Clopper and Pearson, it is safe and a little conservative.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "scale-rule",
+      "title": "A rule for choosing the scale",
+      "start": 1341.833,
+      "end": 1374.533,
+      "slide": "slides/34-scale-rule.webp",
+      "notes": "So there is a general rule. Look for a function of the estimate that is close to normal, and whose variance does not depend on the parameter. Build the ordinary interval on that scale. Then transform both endpoints back. For a count, that function is the square root. For a proportion, it is the arcsine of the square root, and for a correlation it is Fisher's z transform. The delta method tells you which function works, and the transform-back step guarantees that the interval respects the range of the parameter.",
+      "book_section": "s-large-sample-intervals-from-the-delta-method"
+    },
+    {
+      "id": "skew-t",
+      "title": "A skewed population and the t interval",
+      "start": 1374.533,
+      "end": 1423.567,
+      "slide": "slides/35-skew-t.webp",
+      "notes": "The undergraduate lecture listed the assumptions. Next, break them, and measure the damage. The chapter 12 advanced lecture measures skew for a claims population, so here the exponential shows the mechanism. First, a skewed population. Draw samples from an exponential distribution, which has a long right tail, and build the nominal 95 percent t interval for the mean. With 10 observations, it covers only 89.9 percent. Of the 10.1 percent it misses, almost all of it, 9.7 percent, is intervals that lie wholly below the mean. Only 0.4 percent lie wholly above. With 40 observations, coverage improves to 93.2 percent, but it is still short.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "skew-why",
+      "title": "Why: a low mean comes with a low s",
+      "start": 1423.567,
+      "end": 1469.5,
+      "slide": "slides/36-skew-why.webp",
+      "notes": "Why does skew hurt? Each dot is one sample of 10, plotted by its mean and its standard deviation. Red dots are samples whose interval missed the true mean of 1. On the right, for a normal population, the mean and the standard deviation are unrelated. Their correlation is -0.00. On the left, for the exponential, they move together. The correlation is 0.76. A sample that misses the long tail has a low mean and a low standard deviation, together. So its interval is both too low and too short, and it misses. The t pivot needs the mean and the standard deviation to be independent, and that is a property of the normal distribution.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "kurt-variance",
+      "title": "The variance interval does not heal",
+      "start": 1469.5,
+      "end": 1515.067,
+      "slide": "slides/37-kurt-variance.webp",
+      "notes": "Second, heavy tails and the interval for a variance. The postgraduate lecture showed this for a Laplace population, so here is a more skewed one. The central limit theorem rescues the interval for the mean as n grows. Does it rescue the chi-square interval for the variance? Simulate it. For a normal population, the interval covers about 95 percent at every sample size. For an exponential population, it covers 73 percent when n is 20. At n equal to 100 it covers 69 percent. At n equal to 1000 it covers 67 percent. More data does not fix it. The coverage is heading to a limit, and that limit is well below 95 percent.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "kurt-why",
+      "title": "The limit is 67 percent",
+      "start": 1515.067,
+      "end": 1567.7,
+      "slide": "slides/38-kurt-why.webp",
+      "notes": "The reason is the fourth moment. The postgraduate lecture gave the formula, so here we use it to compute the limit. The chi-square interval assumes the variance of S squared is 2 sigma to the fourth over n. That holds for a normal population only. In general it is mu 4 minus sigma to the fourth, over n, where mu 4 is the fourth central moment. For the exponential, mu 4 is 9 sigma to the fourth. So the true standard deviation of S squared is twice what the interval assumes. The interval still cuts at plus or minus 1.96, but the real spread is twice as wide. So it covers the area between those lines under the wider curve, and that is 0.67. No sample size escapes this, because the problem is in the shape of the population, not in n.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "cluster-draw",
+      "title": "Clustered data are less informative",
+      "start": 1567.7,
+      "end": 1618.333,
+      "slide": "slides/39-cluster-draw.webp",
+      "notes": "Third, clustering. The undergraduate lecture lists independence as an assumption, and here we measure what it costs. Imagine pupils in classrooms. Each row is one classroom of 5 pupils, and the short bars are classroom means. The classrooms differ from one another more than random noise would predict, so the pupils in one room resemble each other. Statisticians measure this with the intra-class correlation, here 0.2. Forty such pupils do not carry the information of 40 independent ones. The variance of the mean is inflated by 1 plus m minus 1, times rho, which is a factor of 1.8 for classes of 5. An interval that ignores this uses a standard error that is too small. Its coverage is about 86 percent, not 95.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "cluster-fix",
+      "title": "Treat the clusters as the sample",
+      "start": 1618.333,
+      "end": 1661.8,
+      "slide": "slides/40-cluster-fix.webp",
+      "notes": "What is the fix? The simplest one is to treat the clusters, not the pupils, as the observations. Simulate 20 classrooms of 5 pupils, with intra-class correlation 0.2, 50,000 times. The naive interval, which treats 100 pupils as independent, covers 85.6 percent. Next, take the 20 classroom means, and build a t interval with 19 degrees of freedom from those. It covers 94.9 percent. You lose some sample size, but the interval is honest. The same logic applies to repeated measurements on the same person, and to any data where observations come in groups.",
+      "book_section": "s-breaking-the-assumptions-on-purpose"
+    },
+    {
+      "id": "many-intervals",
+      "title": "Ten intervals, one claim",
+      "start": 1661.8,
+      "end": 1718.2,
+      "slide": "slides/41-many-intervals.webp",
+      "notes": "Last theme: reporting many intervals. A study reports ten 95 percent intervals, one for each of ten independent quantities. The chance that all ten cover is 0.95 to the power 10, which is about 60 percent. On the left is one sample of ten intervals. One of them, in red, has missed. Over 100,000 repeats, all ten cover in only 59.9 percent of studies. To restore 95 percent for the whole set, give each interval a miss rate of 0.05 over 10, which is half a percent. That is a cut-off of 2.81 instead of 1.96, and it is Bonferroni's correction, which also works when the quantities are dependent. The intervals on the right are wider, and the same sample has no misses. All ten cover in 95.0 percent of studies.",
+      "book_section": "s-where-intervals-go-next-in-this-book"
+    },
+    {
+      "id": "which-interval",
+      "title": "Which interval for which data",
+      "start": 1718.2,
+      "end": 1755.067,
+      "slide": "slides/42-which-interval.webp",
+      "notes": "Here is a summary of the choices. For one mean from roughly normal data, use the t interval. For a proportion, use Wilson, or Clopper and Pearson if you need a guarantee. For two independent means, use Welch. For before and after data on the same subjects, take the differences and use a t interval. For the next observation, use a prediction interval. For a count, use the exact interval, or build one on the square-root scale. For a variance, the chi-square interval is fine only when the data are close to normal. And for grouped data, treat the groups as the sample.",
+      "book_section": "s-where-intervals-go-next-in-this-book"
+    },
+    {
+      "id": "reporting",
+      "title": "What a good report states",
+      "start": 1755.067,
+      "end": 1798.7,
+      "slide": "slides/43-reporting.webp",
+      "notes": "To finish, here is how to write an interval down so that it can be trusted. State the estimate, the interval, and the level: 2.75 faults a week, with a 95 percent interval from 1.37 to 4.92. Name the method, here the exact Poisson interval. Give the sample size or the count, here 11 faults in 4 weeks. Say which assumption you are leaning on, here a steady rate and independent arrivals, because that is what the coverage depends on. And remember what the interval is not. It is not a probability that this rate lies in the range, and it is not a range for next week's count. That last job belongs to a prediction interval.",
+      "book_section": "s-where-intervals-go-next-in-this-book"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1798.7,
+      "end": 1842.867,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. For a proportion, use Wilson by default, and Clopper-Pearson when you need a guarantee. For two samples, use Welch's interval, and pair the data when they are paired. If you want to cover the next observation, build a prediction interval, because a confidence interval for the mean misses it about half the time, or more. For counts, build the interval on a scale where the variance does not depend on the rate. And test your assumptions before you trust the label: skew, heavy tails, and clustering each lower the real coverage, and ten intervals at once need a wider cut-off. The next chapter holds the parameter as uncertain instead of the interval, and asks what changes.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
