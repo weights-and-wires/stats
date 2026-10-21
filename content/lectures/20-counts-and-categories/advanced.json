@@ -1,0 +1,385 @@
+{
+  "slug": "20-counts-and-categories",
+  "tier": "advanced",
+  "title": "Counts and categories",
+  "version": "36780a314cd9",
+  "base_url": "https://stats-media.ifkash.dev/lectures/20-counts-and-categories/advanced/36780a314cd9/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1720.967,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Counts and categories",
+      "start": 0.0,
+      "end": 6.067,
+      "slide": "slides/01-title.webp",
+      "notes": "Counts and categories, in practice. How do you test a claim when the data are counts in boxes?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.067,
+      "end": 67.933,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture explains why Pearson's statistic follows a chi-square distribution: counts as a multinomial vector, a projection, one degree of freedom lost for each estimated parameter, the two sampling designs, Fisher's exact test, and residuals. The postgraduate lecture covers the theory: the score test, the likelihood-ratio statistic, conditioning on margins, log-linear models, and sparse tables. This lecture adds material neither of those covers. It is about using these tests well: what a test that passes can hide, how much data you need, what to do with small tables, paired counts, a third variable, and data that break the assumptions. If the basics are unfamiliar, watch the school lecture first, then the undergraduate slides on a table of counts as a random vector, and on two designs, one table. The next two slides rebuild only what you need to follow along.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "cafe",
+      "title": "Observed against expected",
+      "start": 67.933,
+      "end": 118.7,
+      "slide": "slides/03-cafe.webp",
+      "notes": "Start with the smallest working example. A café plans its stock as if its four hot drinks sell equally. Over 200 sales, it counts 38 espressos, 52 lattes, 61 mochas, and 49 teas, against 50 expected of each. Pearson's statistic squares each gap, divides by the expected count, and adds the results. Here it comes to 5.4. If the plan were right, that statistic would follow a chi-square distribution with 3 degrees of freedom, four categories minus one. The probability of a value at least this large is 0.14, and the 5 percent cutoff is 7.81. So these sales do not contradict the plan. Every later slide asks one question about this machinery: how to use it well.",
+      "book_section": "s-why-pearson-s-statistic-is-asymptotically-chi-square"
+    },
+    {
+      "id": "reminders",
+      "title": "A two-by-two table, read properly",
+      "start": 118.7,
+      "end": 161.167,
+      "slide": "slides/04-reminders.webp",
+      "notes": "The second example is a table with two rows. A clinic texts a reminder to 120 patients and none to another 120. Of those reminded, 90 attend, which is 75 percent. Of the others, 72 attend, which is 60 percent. Pearson's statistic is 6.15 on one degree of freedom, and the p-value is 0.013. The odds of attending are twice as large with a reminder. The last number, φ, is 0.16, and it will matter in a few minutes: it measures how strong the association is, whereas the p-value measures only how hard it is to blame chance.",
+      "book_section": "s-tests-of-independence-and-homogeneity"
+    },
+    {
+      "id": "plan",
+      "title": "Six questions about using the tests",
+      "start": 161.167,
+      "end": 199.367,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the rest of the lecture. First, a goodness-of-fit test passed. What did it miss? Second, a p-value is small, or it is not. How big is the effect, and how much data did you need? Third, the table is small. Which p-value can you trust? Fourth, the same people are counted twice. What changes? Fifth, a third variable sits behind the table. Which table is the answer? Sixth, the units are clustered, or a cell is impossible. What breaks? Each question gets its own worked example, and the last slide gathers the answers.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "breakdown-data",
+      "title": "Breakdowns per day: does a Poisson fit?",
+      "start": 199.367,
+      "end": 235.067,
+      "slide": "slides/06-breakdown-data.webp",
+      "notes": "Here is a second example, taken from a plant that logs machine breakdowns. Over 200 days, no day had more than 5. On 58 days nothing broke, on 62 days one machine did, and on 42 days two did. The total is 282 breakdowns, so the mean is 1.41 per day. Fit a Poisson distribution with that rate, and multiply each probability by 200 to get the number of days you would expect for each count. The outlines show those expectations. Do the bars and the outlines agree?",
+      "book_section": "s-goodness-of-fit-with-an-estimated-rate-in-full"
+    },
+    {
+      "id": "merge-cells",
+      "title": "Merge the thin cells, then test",
+      "start": 235.067,
+      "end": 270.3,
+      "slide": "slides/07-merge-cells.webp",
+      "notes": "Check the expected counts first. For five or more breakdowns, the expected count is only 2.93, below the usual floor of 5. So merge that cell with the four-breakdown cell: 16 days observed, against 10.97 expected. That leaves five cells. The rate was estimated from the data, so the degrees of freedom are five, minus one, minus one, which is 3. Pearson's statistic is 5.62, and the p-value is 0.13. The Poisson model is not rejected.",
+      "book_section": "s-goodness-of-fit-with-an-estimated-rate-in-full"
+    },
+    {
+      "id": "residual-pattern",
+      "title": "A pass can hide a pattern",
+      "start": 270.3,
+      "end": 306.567,
+      "slide": "slides/08-residual-pattern.webp",
+      "notes": "Now look at the residuals, the gaps before they are squared and added. The two ends are high: 1.31 for days with none, and 1.52 for days with four or more. The middle is low. That shape is the signature of overdispersion. A model with the same mean but more spread puts extra days at both extremes. The variance of the daily counts is 1.71 against a mean of 1.41, and a Poisson distribution has the two equal. No single cell looked alarming, and the test spread its power across all five.",
+      "book_section": "s-residuals-from-a-chi-square-test"
+    },
+    {
+      "id": "dispersion-index",
+      "title": "Aim a test at the failure itself",
+      "start": 306.567,
+      "end": 343.833,
+      "slide": "slides/09-dispersion-index.webp",
+      "notes": "A test aimed at the failure itself is sharper. A Poisson count has a variance equal to its mean. So add up the squared distances of the 200 daily counts from their average, and divide by the average. If the model is right, this dispersion index follows a chi-square distribution with 199 degrees of freedom, and sits near 199. Here it is 241.4, well out in the right tail. The probability of a value that large is 0.021. The same data that passed the goodness-of-fit test fail this one.",
+      "book_section": "s-goodness-of-fit-with-an-estimated-rate-in-full"
+    },
+    {
+      "id": "which-test-notices",
+      "title": "Which test notices?",
+      "start": 343.833,
+      "end": 380.3,
+      "slide": "slides/10-which-test-notices.webp",
+      "notes": "To check that this was not luck, simulate. Draw 4000 datasets of 200 days, and apply both tests at the 5 percent level. When the counts really are Poisson, both tests reject about 5 percent of the time, as they should. Now draw counts with the same mean, 1.41, but a variance of 1.71. The goodness-of-fit test rejects 26 percent of the time. The dispersion test rejects 61 percent. The general test is a good first look. When you fear one particular failure, test for that failure directly.",
+      "book_section": "s-goodness-of-fit-with-an-estimated-rate-in-full"
+    },
+    {
+      "id": "significant-not-large",
+      "title": "Significant is not the same as large",
+      "start": 380.3,
+      "end": 423.3,
+      "slide": "slides/11-significant-not-large.webp",
+      "notes": "A p-value answers one question: could chance alone produce a table like this? It does not say how big the departure is. On the left are 10,000 people in each group, with a response rate of 50 percent in one and 52 percent in the other. Pearson's statistic is 8.0, and the p-value is 0.005, yet the groups differ by two percentage points. On the right are ten people in each group: 9 of 10 against 5 of 10. The statistic is 3.8, and the p-value is 0.051, yet the gap is 40 points. Significance and size are different questions.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "cramers-v",
+      "title": "An effect size for any table",
+      "start": 423.3,
+      "end": 471.7,
+      "slide": "slides/12-cramers-v.webp",
+      "notes": "An effect size answers the missing question. Cramér's V divides Pearson's statistic by the sample size times the smaller of rows minus one and columns minus one, and takes the square root. It runs from 0, for no association, to 1, for a perfect one. For a two-by-two table it is the correlation between the two yes-or-no variables, called φ. Place the three tables on the line. The huge study sits at 0.02, the reminder study at 0.16, and the tiny study at 0.44. Now double every count in the reminder table. Pearson's statistic doubles to 12.3, but V stays at 0.16. The statistic grows with the data. V does not.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "shifted-statistic",
+      "title": "When the null is false, the statistic shifts right",
+      "start": 471.7,
+      "end": 526.167,
+      "slide": "slides/13-shifted-statistic.webp",
+      "notes": "Power asks a different question. If the truth is one particular alternative, how often does the statistic cross the cutoff? Take a spinner with four sectors. In theory each comes up a quarter of the time, but in truth sector A comes up 35 percent of the time, and the others share the remaining 65. Under that alternative, Pearson's statistic is no longer chi-square. It is approximately a noncentral chi-square, with the same 3 degrees of freedom, shifted to the right by lambda. Lambda is n times the sum of the squared gaps in probability, each divided by the null probability. For this spinner the sum is 0.053 per spin. With 205 spins, lambda is 10.9, and the green area beyond the cutoff, 7.81, is the power, about 0.80.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "how-many-spins",
+      "title": "How many spins do you need?",
+      "start": 526.167,
+      "end": 562.633,
+      "slide": "slides/14-how-many-spins.webp",
+      "notes": "Now turn the question round. How many spins do you need for 80 percent power? Find the noncentrality that gives that power on 3 degrees of freedom at the 5 percent level. It is 10.9. Divide by 0.0533 per spin, and you need 204.4, so round up to 205 spins. The curve shows the whole trade. At 100 spins the power is 47 percent. At 200 it is 79 percent. At 300 it is 93 percent. Doubling the data buys less and less.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "check-by-simulation",
+      "title": "Check the plan by simulation",
+      "start": 562.633,
+      "end": 608.1,
+      "slide": "slides/15-check-by-simulation.webp",
+      "notes": "A formula that plans a study deserves a check. Simulate 100,000 experiments of 205 spins each, with sector A really at 35 percent. The histogram shows Pearson's statistic in each experiment, with the noncentral curve laid over it. They agree closely, and the mean is 13.9, as predicted. But 77 percent of the experiments cross the cutoff, not 80. The noncentral curve is a large-sample approximation, and an alternative this far from the null strains it a little. So plan with the formula, round up, and then check by simulation. As a sanity check, when the null is true, 4.9 percent cross the cutoff.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "price-of-generality",
+      "title": "A general test pays for its generality",
+      "start": 608.1,
+      "end": 649.067,
+      "slide": "slides/16-price-of-generality.webp",
+      "notes": "Suppose you care about only one thing: whether sector A comes up too often. A two-sided test for one proportion, 0.25 against 0.35, needs about 156 spins for the same power. The omnibus test needs 205, a third more. Its three degrees of freedom guard against departures in directions you were not worried about, and that guard costs data. This is the lesson of the dispersion index again: a test aimed at one alternative is sharper than one aimed at all of them. The price is that it sees nothing else. So decide the question before you collect the data.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "two-by-two-plan",
+      "title": "The same recipe plans a two-by-two study",
+      "start": 649.067,
+      "end": 690.533,
+      "slide": "slides/17-two-by-two-plan.webp",
+      "notes": "The same recipe plans the clinic study. You hope to detect 75 percent attendance with a reminder, against 60 percent without. That gap corresponds to φ squared equal to 0.0256. With one degree of freedom, 80 percent power needs a noncentrality of 7.85. Divide, and you need 306 patients in all, 153 per group. A simulation of 40,000 studies of that size finds a power of 81 percent. A study of 240 patients, like the clinic's, would detect a gap of this size about 7 times in 10.",
+      "book_section": "s-the-power-divergence-family-and-local-power"
+    },
+    {
+      "id": "small-table",
+      "title": "A small table, and two verdicts",
+      "start": 690.533,
+      "end": 735.567,
+      "slide": "slides/18-small-table.webp",
+      "notes": "Now a small table. Twenty patients are split between two physiotherapy plans. On plan A, 8 of 10 improve. On plan B, 3 of 10 do. Every expected count is between 4.5 and 5.5, close to the usual floor of 5. Pearson's statistic is 5.05, and the p-value is 0.025, which crosses the 5 percent line. A corrected version, which the next slide explains, gives 0.072. Fisher's exact test gives 0.070. Neither of those crosses the line, so something in the plain approximation is generous. The next slides find out what.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "yates",
+      "title": "Yates's correction pulls each gap in by one half",
+      "start": 735.567,
+      "end": 780.2,
+      "slide": "slides/19-yates.webp",
+      "notes": "Yates's continuity correction is the standard repair. Counts jump in whole numbers, but the chi-square curve is smooth, so the correction pulls each gap towards zero by one half before squaring. In this table every cell is 2.5 away from its expected count. Take off 0.5 and square, and each gap contributes 4 to the numerator. Divide by each expected count and add, and the statistic falls from 5.05 to 3.23. The p-value rises to 0.072, much closer to Fisher's 0.070. So the correction helps here. To see how much, look at how exact p-values behave.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "p-value-steps",
+      "title": "Exact p-values come in steps",
+      "start": 780.2,
+      "end": 836.867,
+      "slide": "slides/20-p-value-steps.webp",
+      "notes": "Fisher's p-value can take only a few values. With these margins, the number of improvers on plan A can be anything from 1 to 10, and the possible two-sided p-values are 0.0001, 0.0055, 0.070, 0.37, and 1. Our table has 8 improvers, so its p-value is 0.070. No outcome gives a p-value between 0.0055 and 0.070. So the test cannot reject at exactly 5 percent. It rejects only for outcomes with p-value 0.0055 or less, and under the null those have a total probability of 0.0055. The test promised a 5 percent false-alarm rate, and delivers about half of one percent.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "exact-is-conservative",
+      "title": "Exact means safe, not sharp",
+      "start": 836.867,
+      "end": 888.067,
+      "slide": "slides/21-exact-is-conservative.webp",
+      "notes": "Is this particular to our table? Take two groups of ten and let the true rate be the same in both, so the null is true. Then compute exactly, by adding the probabilities of every table that rejects, how often each test raises a false alarm at the nominal 5 percent. When the common rate is 0.3, Pearson's test rejects 3.7 percent of the time, and Fisher's test rejects 1.2 percent. At 0.5, the two are 4.2 and 1.3 percent. Yates's corrected test gives exactly the same figures as Fisher's here. Neither exceeds 5 percent, but both often sit far below it. A test that rarely rejects when the null is true also rejects less often when the null is false. That lost power is the price of being safe.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "mid-p",
+      "title": "The mid-p value counts half the observed table",
+      "start": 888.067,
+      "end": 938.567,
+      "slide": "slides/22-mid-p.webp",
+      "notes": "One remedy is the mid-p value. Instead of counting the whole probability of the observed table as extreme, count half of it. For the one-sided question, whether plan A is better, our table gives a Fisher p-value of 0.035 and a mid-p value of 0.019. The false-alarm rate tests the remedy. With a common rate of 0.3, the one-sided Fisher test rejects 1.9 percent of the time, and the mid-p test 4.0 percent. At 0.5, the figures are 2.1 and 4.4 percent. The mid-p test stays under 5 percent in every case here, and sits much closer to it. It is not guaranteed to stay under in every table, so it trades a little safety for a lot of power.",
+      "book_section": "s-conditioning-on-margins-why-it-is-optimal-and-what-it-costs"
+    },
+    {
+      "id": "shuffle-labels",
+      "title": "Larger tables: shuffle the labels",
+      "start": 938.567,
+      "end": 991.467,
+      "slide": "slides/23-shuffle-labels.webp",
+      "notes": "For larger tables, shuffle. Here are 15 faults classified by shift and by type, with every expected count below 5. Pearson's statistic is 8.4, and the chi-square curve with 4 degrees of freedom gives a p-value of 0.078. To avoid the curve, keep the row labels fixed and shuffle the column labels at random. That keeps both sets of margins, and breaks any link between rows and columns. Compute the statistic for each of 20,000 shuffles. The histogram is the reference distribution, up to simulation error. It is lumpy, and it puts more mass beyond 8.4 than the chi-square curve does. The fraction of shuffles at least as large as 8.4 is 0.153, twice the chi-square answer, and the one to trust here.",
+      "book_section": "s-fisher-s-exact-test-for-small-tables"
+    },
+    {
+      "id": "paired-table",
+      "title": "The same students, counted twice",
+      "start": 991.467,
+      "end": 1014.6,
+      "slide": "slides/24-paired-table.webp",
+      "notes": "Now count the same people twice. 120 students take a test before and after a workshop. Of them, 52 pass both times, and 40 fail both times. Six passed before and failed after. Twenty-two failed before and passed after. In all, 58 passed before, and 74 passed after. Is that rise real?",
+      "book_section": "s-two-sampling-designs-one-likelihood"
+    },
+    {
+      "id": "who-tells-you",
+      "title": "Only the students who changed tell you anything",
+      "start": 1014.6,
+      "end": 1037.6,
+      "slide": "slides/25-who-tells-you.webp",
+      "notes": "Look at who tells you something. The 92 students on the diagonal gave the same result twice, so they say nothing about change. Only the 28 who changed matter. If the workshop did nothing, each of them is equally likely to have moved up or down, like a fair coin. In fact 22 of the 28 moved up, which is 79 percent.",
+      "book_section": "s-two-sampling-designs-one-likelihood"
+    },
+    {
+      "id": "mcnemar",
+      "title": "McNemar's test is a coin-flip test",
+      "start": 1037.6,
+      "end": 1081.9,
+      "slide": "slides/26-mcnemar.webp",
+      "notes": "Put numbers on it. The count of upward movers, among 28 changers, is binomial, with 28 trials and probability one half. Its mean is 14, and its standard deviation is root 7, or 2.65. We saw 22, which is 3.02 standard deviations above the mean. Square that z score and you get McNemar's statistic: the difference between the two off-diagonal counts, squared, over their sum. It is 9.14 on one degree of freedom, with a p-value of 0.0025. The exact binomial p-value is 0.0037. Either way, the rise is real.",
+      "book_section": "s-two-sampling-designs-one-likelihood"
+    },
+    {
+      "id": "wrong-test",
+      "title": "Ignoring the pairing throws information away",
+      "start": 1081.9,
+      "end": 1132.167,
+      "slide": "slides/27-wrong-test.webp",
+      "notes": "What if you ignore the pairing, and compare 58 passes out of 120 with 74 passes out of 120, as two independent groups? Pearson's statistic is 4.31, with a p-value of 0.038. The evidence looks weaker, and the intervals for the rise in pass rate show why. The rise is 13 percentage points. Treated as paired, its standard error is 0.042, and the interval runs from 5 to 22 points. Treated as independent, the standard error is 0.064, and the interval runs from 1 to 26 points. The independent analysis adds the differences between students to the noise. Pairing removes them, so the correct test is also the more powerful one.",
+      "book_section": "s-two-sampling-designs-one-likelihood"
+    },
+    {
+      "id": "paired-simulation",
+      "title": "Pairing is information",
+      "start": 1132.167,
+      "end": 1176.233,
+      "slide": "slides/28-paired-simulation.webp",
+      "notes": "A simulation shows the cost. Draw 20,000 groups of 120 students in which the workshop does nothing, so that a student who changes is equally likely to move up or down. McNemar's test rejects 5.5 percent of the time, close to its promise. The independent analysis rejects 0.2 percent of the time. That is not caution. It is blindness. Now give the workshop a real effect, like the one in our data. McNemar's test detects it 88 percent of the time. The independent analysis detects it 52 percent of the time. Pairing is information, and ignoring it throws information away.",
+      "book_section": "s-two-sampling-designs-one-likelihood"
+    },
+    {
+      "id": "collapsed",
+      "title": "Pool the patients, and the treatment looks harmful",
+      "start": 1176.233,
+      "end": 1213.933,
+      "slide": "slides/29-collapsed.webp",
+      "notes": "A hospital gives a treatment to some of 800 patients and records who recovers. Pool everyone, and the treatment looks harmful. Of 350 treated patients, 195 recover, which is 0.56. Of 450 controls, 360 recover, which is 0.80. Pearson's statistic is 54.7, an enormous value, and the odds ratio is 0.31. The treated patients have less than a third of the odds of recovery. If the table ended here, you would stop using the treatment.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "split",
+      "title": "Split by severity, and it reverses",
+      "start": 1213.933,
+      "end": 1246.467,
+      "slide": "slides/30-split.webp",
+      "notes": "Now split the patients by severity. Among mild cases, 90 percent of treated patients recover, against 85 percent of controls. Among severe cases, 50 percent recover with treatment, against 40 percent without. In both groups, the treatment does better. Pooled, the treatment loses. Split, it wins in every group. This reversal is Simpson's paradox. It is not a trick of arithmetic. Something in how the patients were assigned made the pooled comparison unfair.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "why-reversal",
+      "title": "Severity decided who got the treatment",
+      "start": 1246.467,
+      "end": 1282.333,
+      "slide": "slides/31-why-reversal.webp",
+      "notes": "Here is the cause. Among treated patients, 86 percent were severe cases. Among controls, only 11 percent were. Doctors gave the treatment mostly to the sickest patients. And severe cases recover far less often, whatever they receive: 49 percent, against 86 percent for mild cases. So the treated group carries a heavy handicap, which the pooled comparison blames on the treatment. Severity is tied both to who gets treated and to who recovers. That is exactly the condition under which pooling misleads.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "odds-ratios",
+      "title": "One odds ratio for every stratum",
+      "start": 1282.333,
+      "end": 1324.967,
+      "slide": "slides/32-odds-ratios.webp",
+      "notes": "Odds ratios summarise the reversal. Within mild cases the odds ratio is 1.59. Within severe cases it is 1.50. They are close, so it makes sense to combine them. The Mantel-Haenszel estimate does this by adding up a times d over n across the strata, and dividing by the sum of b times c over n. It gives 1.53. Pooled over severity, the odds ratio is 0.31. The pooled number is not an average of the stratum numbers. It answers a different question, about a population in which severe patients are mixed into the two arms in very different proportions.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "stratum-tests",
+      "title": "Each stratum alone says not sure",
+      "start": 1324.967,
+      "end": 1363.667,
+      "slide": "slides/33-stratum-tests.webp",
+      "notes": "Test each stratum on its own, and neither is significant. Mild cases alone give a statistic of 0.90, with a p-value of 0.34. Severe cases alone give 1.72, with a p-value of 0.19. Each stratum has few patients on one arm: only 50 treated mild patients, and only 50 severe controls. Pooled, the statistic is 54.7, and it points the wrong way. Two small, honest tests say not sure, and one large, misleading test says certain. The question is how to combine the strata correctly.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "conditional-test",
+      "title": "Test within strata, then combine",
+      "start": 1363.667,
+      "end": 1419.633,
+      "slide": "slides/34-conditional-test.webp",
+      "notes": "The Cochran-Mantel-Haenszel test combines the strata correctly. In each stratum, it asks how many treated patients would recover if treatment made no difference, given that stratum's margins, and it adds up the differences. We observed 195 treated recoveries, and expect 188.5. The statistic is 2.61 on one degree of freedom, with a p-value of 0.11. The likelihood-ratio test of conditional independence uses two degrees of freedom, and gives 2.71, with a p-value of 0.26. Neither is significant. The estimate, an odds ratio of about 1.5, favours the treatment, but this assignment of 800 patients cannot yet rule out chance. The one-degree-of-freedom test, aimed at a common odds ratio, is the sharper of the two.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "which-table",
+      "title": "Which table answers your question?",
+      "start": 1419.633,
+      "end": 1455.6,
+      "slide": "slides/35-which-table.webp",
+      "notes": "So which table is the answer, the pooled one or the split one? The numbers cannot say. If severity was there before treatment, and shaped both who was treated and who recovered, it is a confounder, and the split table answers the question. If instead the treatment itself changed the severity, then splitting on it would hide part of the effect, and the pooled table would be the right one. Deciding between them is a causal question, not a statistical one. A later chapter takes it up. For now, remember that the chi-square test is silent on which table to feed it.",
+      "book_section": "s-three-way-tables-collapsibility-and-simpson-s-paradox"
+    },
+    {
+      "id": "structural-zero",
+      "title": "A cell that cannot be filled",
+      "start": 1455.6,
+      "end": 1505.333,
+      "slide": "slides/36-structural-zero.webp",
+      "notes": "Now some quiet failures. A clinic records visits by sex and by type: antenatal, blood pressure, and dental. No man attends an antenatal visit, so that cell is empty by design. Run the usual test anyway. The expected count for men at antenatal visits is 15, and the observed count is 0, which adds 15 to the statistic. The total is 35.6, with a p-value of about two in a hundred million. Yet nothing is wrong with the data. The test is measuring a cell that could never be anything but empty. Remove the impossible cell, and test what is left: blood pressure against dental, by sex. The statistic is 0.32, with a p-value of 0.57. There is no association.",
+      "book_section": "s-sparse-tables-and-other-failures-of-the-limit"
+    },
+    {
+      "id": "sampling-zero",
+      "title": "A sampling zero stays; a structural zero goes",
+      "start": 1505.333,
+      "end": 1537.667,
+      "slide": "slides/37-sampling-zero.webp",
+      "notes": "The distinction is worth its own slide. A sampling zero is a cell that could have been filled, but happened not to be. It is real information, and it stays. If the expected count is small, merge categories or use an exact test. A structural zero is a cell that cannot be filled. It leaves the table, and it leaves the degrees of freedom: the clinic test has one degree of freedom, not two. Which kind of zero you have is a fact about the world, not about the data. Nothing in the counts will tell you.",
+      "book_section": "s-sparse-tables-and-other-failures-of-the-limit"
+    },
+    {
+      "id": "households",
+      "title": "People in a household answer alike",
+      "start": 1537.667,
+      "end": 1591.733,
+      "slide": "slides/38-households.webp",
+      "notes": "A third quiet failure is counting units that are not independent. A survey asks 400 people, in 100 households of 4, which of four brands they prefer. People in the same household often agree. Suppose that in 30 percent of households everyone gives the same answer, and in the rest everyone answers independently. The picture shows eight households, with colour for brand, and the boxed ones are the agreeing households. Overall each brand still has a quarter of the answers, but the counts now vary more, because answers arrive in blocks. The variance of each count is multiplied by the design effect: 1 plus the household size minus 1, times the correlation. Here that is 1.9, and a simulation agrees: the variance comes out 1.91 times the multinomial value.",
+      "book_section": "s-sparse-tables-and-other-failures-of-the-limit"
+    },
+    {
+      "id": "design-effect",
+      "title": "Clustering inflates Pearson's statistic",
+      "start": 1591.733,
+      "end": 1640.9,
+      "slide": "slides/39-design-effect.webp",
+      "notes": "What does that do to Pearson's statistic? Simulate 20,000 surveys of 100 households, with every brand equally likely, so the null is true. The histogram shows the statistic, and the orange outline is the chi-square curve it was supposed to follow. The statistic spreads out to the right: its mean is 5.7 instead of 3, which is 3 times 1.9. With the usual cutoff, 7.81, 25 percent of surveys reject a true null. Divide the statistic by the design effect, 1.9, and the false-alarm rate returns to 4.9 percent. That is the idea behind the Rao-Scott correction. It needs an estimate of the design effect, and the chi-square test does not supply one.",
+      "book_section": "s-sparse-tables-and-other-failures-of-the-limit"
+    },
+    {
+      "id": "which-tool",
+      "title": "A table has landed on your desk",
+      "start": 1640.9,
+      "end": 1678.133,
+      "slide": "slides/40-which-tool.webp",
+      "notes": "Here is the lecture on one slide. If a model for the counts passed, add a test aimed at the failure you fear. If you are planning a study, use the noncentral curve, and report an effect size beside the p-value. If expected counts are small, use Fisher's test, its mid-p version, or shuffled labels. If the same units are counted twice, use McNemar's test. If a third variable sits behind the table, stratify, and combine with Mantel-Haenszel and the CMH test. And if the units are clustered, or a cell is impossible, correct the design before you test.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1678.133,
+      "end": 1720.967,
+      "slide": "slides/41-where-next.webp",
+      "notes": "Here is what to keep. A goodness-of-fit test spreads its power thinly, so when you fear one particular failure, test for that failure as well. A p-value is not a size: report an effect size, and plan the sample with the noncentral chi-square curve. For small tables, use an exact test, its mid-p version, or a shuffle of the labels. When the same units are counted twice, use McNemar's test, and when a third variable lurks, stratify before you pool. And before any of it, check the design: clusters inflate the statistic, and impossible cells must leave the table. The next chapter asks what happens when you run not one of these tests but hundreds.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
