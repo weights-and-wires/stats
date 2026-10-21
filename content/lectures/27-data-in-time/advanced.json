@@ -1,0 +1,385 @@
+{
+  "slug": "27-data-in-time",
+  "tier": "advanced",
+  "title": "Data in time",
+  "version": "d6a6188782cb",
+  "base_url": "https://stats-media.ifkash.dev/lectures/27-data-in-time/advanced/d6a6188782cb/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1787.067,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Data in time",
+      "start": 0.0,
+      "end": 7.633,
+      "slide": "slides/01-title.webp",
+      "notes": "Data in time, going further. What changes when the observations arrive in order, and how do you work with them in practice?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 7.633,
+      "end": 65.233,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers why dependence inflates the variance of a mean, stationarity, the correlogram, the AR(1) and MA(1) models, differencing, spurious regression, and exponential smoothing. The postgraduate lecture covers the theory: stationary processes in L two, the Wold and spectral representations, ergodic theorems, the long-run variance, unit roots, cointegration, and the sequential tests. This lecture goes beyond both. It is about working with a series in practice: reading a correlogram, differencing too much, seasons, honest forecasts, intervals for a mean, and control charts on dependent data. If the basics are unfamiliar, watch the undergraduate slides on the correlogram and on AR(1) first, and then come back. The next two slides rebuild what you need, with a fresh example.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "lag-plot",
+      "title": "An autocorrelation is the tilt of a cloud",
+      "start": 65.233,
+      "end": 105.967,
+      "slide": "slides/03-lag-plot.webp",
+      "notes": "A thermostat logs a room's temperature, in degrees from the set point, once a minute. Plot each reading against the one before it. The points form a tilted cloud, because a warm minute is usually followed by another warm minute. The slope of the line through the cloud is the lag 1 autocorrelation, 0.81 here. Next, plot each reading against the one five minutes earlier. The cloud loosens, and the slope falls to 0.19. That is all a correlogram records: the tilt of this cloud, at every lag. Keep the picture in mind, because every autocorrelation in this lecture is the tilt of a cloud like these.",
+      "book_section": "s-the-autocorrelation-function-and-the-correlogram"
+    },
+    {
+      "id": "memory",
+      "title": "A shock fades at the rate φ",
+      "start": 105.967,
+      "end": 149.067,
+      "slide": "slides/04-memory.webp",
+      "notes": "The model behind that cloud is the first-order autoregression. Each reading keeps a share φ of the last one, and adds a fresh shock. Hit the room with a single unit shock at minute zero. Minute by minute, what remains is φ to the power k. With φ equal to 0.8, half the shock is still there after 3.1 minutes. With φ equal to 0.4, it is gone in under a minute. That rate is the memory of the series, and it is also the correlogram, rho k equals φ to the k. The undergraduate lecture builds this on its slide, AR(1): each value built from the last. If it is unfamiliar, watch that slide first, and then come back.",
+      "book_section": "s-autoregressive-and-moving-average-models"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 149.067,
+      "end": 181.167,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, how do you read a correlogram, and choose a model from it? Second, how do you tell too little differencing from too much? Third, what does a season do to a series, and how do you remove it? Fourth, how do you judge a forecast, and its interval, honestly? Fifth, how do you get a valid interval for a mean from dependent data? Sixth, why do control charts raise false alarms on dependent data? A worked workflow at the end ties them together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "white-noise-band",
+      "title": "A correlogram of pure noise",
+      "start": 181.167,
+      "end": 224.267,
+      "slide": "slides/06-white-noise-band.webp",
+      "notes": "Here is a correlogram of 100 values of pure noise, drawn independently. Every true autocorrelation is zero. The dashed lines mark plus or minus 1.96 over root n, here 0.196. If the values really are independent, each bar has about a 5 percent chance of crossing. Lag 10 crosses, at 0.21. That is not a discovery. Look at 20 lags at once, and some bar crosses in 51 percent of noise series, as 4000 simulations show. So treat one lone crossing at an odd lag with suspicion. Look for crossings at lags that make sense, or for many bars on the same side.",
+      "book_section": "s-the-autocorrelation-function-and-the-correlogram"
+    },
+    {
+      "id": "band-too-narrow",
+      "title": "The band assumes independence",
+      "start": 224.267,
+      "end": 274.633,
+      "slide": "slides/07-band-too-narrow.webp",
+      "notes": "Where does that band come from? For independent data, each sample autocorrelation has a standard deviation near one over root n. Dependent data break this. Take an AR(1) with φ equal to 0.7 and 200 values. At lag 10, Bartlett's formula gives a standard deviation of 0.12, not 0.07. A simulation of 3000 series agrees, with 0.11. The histogram shows the sample autocorrelation at lag 10 across those series. 23 percent of them fall outside the naive band, though the true autocorrelation there is 0.03. So the band tests independence. It does not tell you which lags of a dependent series carry real information.",
+      "book_section": "s-the-autocorrelation-function-and-the-correlogram"
+    },
+    {
+      "id": "pacf-ar2",
+      "title": "The PACF stops where an AR model stops",
+      "start": 274.633,
+      "end": 323.6,
+      "slide": "slides/08-pacf-ar2.webp",
+      "notes": "Here is a second tool. The partial autocorrelation at lag k is the correlation between a value and the one k steps earlier, after removing the effect of the values in between. Take an AR(2) with φ₁ equal to 0.5 and φ₂ equal to 0.3. The ordinary correlogram, the ACF, on the left decays slowly and never cuts off. The partial correlogram, the PACF, on the right has two bars outside the band, at lags 1 and 2, and then nothing. The lag 2 value estimates the last coefficient, φ₂: theory gives 0.30, and the sample gives 0.26. So an AR model of order p leaves a partial autocorrelation that stops after lag p.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "pacf-ma1",
+      "title": "The mirror image for a moving average",
+      "start": 323.6,
+      "end": 372.933,
+      "slide": "slides/09-pacf-ma1.webp",
+      "notes": "The mirror image holds for a moving average. This is an MA(1) with θ equal to 0.7. Its ordinary correlogram cuts off after lag 1, at 0.50, close to the theoretical 0.47. Its partial correlogram does not cut off. It decays, alternating in sign, from 0.50 to −0.27 and 0.24. So the rule has two halves. For an AR model of order p, the ordinary correlogram decays and the partial one stops at lag p. For a moving average of order q, the ordinary one stops at lag q and the partial one decays. Real data rarely look this clean, but the pattern points you to a first model to try.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "ma-limit",
+      "title": "Two models, one autocorrelation",
+      "start": 372.933,
+      "end": 415.0,
+      "slide": "slides/10-ma-limit.webp",
+      "notes": "A moving average has a limit that the correlogram will show you. For an MA(1), the lag 1 autocorrelation is θ over one plus θ squared. This curve never rises above one half. So a sharp cut-off after lag 1, with an estimate of 0.7, is not an MA(1) at all. The curve also gives one output for two inputs. θ equal to 0.5 and θ equal to 2 both give 0.4. Second moments cannot tell those two models apart. By convention you take the one with θ below 1 in size. It is called invertible, because only then can you recover the shocks from the data.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "ar2-triangle",
+      "title": "When is an AR(2) stationary?",
+      "start": 415.0,
+      "end": 462.2,
+      "slide": "slides/11-ar2-triangle.webp",
+      "notes": "The AR(2) model has a stationarity region that you can draw. Each point is a pair, φ₁ and φ₂. The process is stationary exactly inside this triangle, where three inequalities hold. The pair 0.5 and 0.3 sits inside. Its roots are 1.17 and 2.84 from zero, both outside the unit circle. The pair 0.6 and 0.5 sits outside, because the coefficients add to 1.1. Each coefficient is below 1, yet one root is 0.94 from zero, inside the unit circle. So checking the coefficients one at a time is not enough. Below the curve, the roots turn complex, and that is the next slide.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "pseudo-cycle",
+      "title": "Complex roots make a pseudo-cycle",
+      "start": 462.2,
+      "end": 496.833,
+      "slide": "slides/12-pseudo-cycle.webp",
+      "notes": "Below that curve, the roots are complex, and the process shows a pseudo-cycle. Take φ₁ equal to 1 and φ₂ equal to minus 0.5. The series rises and falls, but not on a schedule. Its autocorrelation is a damped cosine: positive at lag 1, negative from lag 3 to lag 6, then fading out. The period of the cosine is 8 steps. Do not read that as a fixed cycle. Each swing lasts about 8 steps, with random timing, and the pattern forgets its phase within a couple of cycles.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "ljung-box",
+      "title": "One test for the whole residual correlogram",
+      "start": 496.833,
+      "end": 545.067,
+      "slide": "slides/13-ljung-box.webp",
+      "notes": "How do you decide that a fitted model has taken out all the dependence? Looking at each lag tests twenty hypotheses at once. The Ljung-Box statistic pools the first h lags into one test. For the raw AR(1) series of 200 values, Q is 288.5, far above the cut-off of 18.3. Fit an AR(1), and the residuals give Q equal to 4.8, against a cut-off of 16.9. The p-value is 0.85. Fit an AR(1) to the AR(2) series instead, and Q is 42.4, which is far too big. That model left dependence behind. Each fitted coefficient costs one degree of freedom, so the test uses h minus p minus q.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "slow-decay",
+      "title": "A trend hides in a slow correlogram",
+      "start": 545.067,
+      "end": 589.933,
+      "slide": "slides/14-slow-decay.webp",
+      "notes": "A trend leaves a signature in the correlogram before you ever difference. Here is a straight-line trend with noise, 100 values. The correlogram decays slowly: 0.86 at lag 1, and still 0.62 at lag 10. A stationary series forgets quickly. This one does not forget, because the trend keeps the early values below the average and the late values above it. The pure line, with no noise at all, gives 0.97, 0.85, and 0.70 at lags 1, 5, and 10. So a slowly decaying correlogram says the series is not stationary yet. Remove the trend first, and then read the correlogram.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "over-difference",
+      "title": "Differencing white noise makes a pattern",
+      "start": 589.933,
+      "end": 631.633,
+      "slide": "slides/15-over-difference.webp",
+      "notes": "Differencing is not free. Suppose the series is already stationary, here white noise with 500 values. Its correlogram is flat. Difference it once. The differenced series is each shock minus the previous shock, an MA(1) with θ equal to minus 1. Its lag 1 autocorrelation is exactly minus one half, and the sample gives −0.49. The variance also grows, by a factor of 2.07. Over-differencing manufactures dependence that was not there. So after you difference, look at lag 1. A value near minus 0.5 says you went too far.",
+      "book_section": "s-identifying-the-order-of-a-model"
+    },
+    {
+      "id": "two-trends",
+      "title": "Stochastic or deterministic trend?",
+      "start": 631.633,
+      "end": 687.3,
+      "slide": "slides/16-two-trends.webp",
+      "notes": "Two series can look alike and need different treatment. The undergraduate lecture showed, on its differencing slide, that differencing makes both stationary. Here is how the differenced series tells them apart. On the left is a random walk with drift, built by adding 0.3 and a fresh shock at every step. On the right is a straight line with slope 0.3, plus independent noise. Both climb. Difference each one. For the random walk, what remains is a constant plus white noise, so the lag 1 autocorrelation is about zero, averaged over 1000 series. For the line plus noise, differencing creates the over-differenced MA(1) again, and the average is −0.50. So the differenced series tells you which trend you had. Near zero points to a random walk. Near minus one half says you should have fitted the line instead.",
+      "book_section": "s-differencing-to-remove-a-trend"
+    },
+    {
+      "id": "forecast-fan",
+      "title": "The two trends forecast differently",
+      "start": 687.3,
+      "end": 727.1,
+      "slide": "slides/17-forecast-fan.webp",
+      "notes": "The two trends forecast differently. Here are 30-step forecasts for each, with shocks of standard deviation one. Both centre on the same line, rising 0.3 a step. For the random walk with drift, every shock moves the whole future path, so the interval widens like the square root of h. At 30 steps the half-width is 10.7. For the straight line, the future noise is the only uncertainty, so the interval stays near plus or minus 2 at every horizon, leaving out the error in the fitted slope. Choosing the wrong trend makes the intervals wrong by a factor of five at long horizons.",
+      "book_section": "s-differencing-to-remove-a-trend"
+    },
+    {
+      "id": "seasonal-acf",
+      "title": "A season shows up at lags 12, 24, 36",
+      "start": 727.1,
+      "end": 766.933,
+      "slide": "slides/18-seasonal-acf.webp",
+      "notes": "Add a season. This is ten years of monthly sales, with a trend and a yearly pattern. The correlogram does two things at once. It decays slowly, because of the trend. And it rises again at lags 12, 24, and 36, to 0.74, 0.52, and 0.32, because every January resembles the last January. The dip at lag 6, to 0.20, is the half-year, where a peak meets a trough. Those repeated bumps at multiples of the period are the signature of a season. A model that ignores them leaves the pattern in its residuals.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "log-first",
+      "title": "Take logs when the swing grows",
+      "start": 766.933,
+      "end": 802.8,
+      "slide": "slides/19-log-first.webp",
+      "notes": "Look at the seasonal swing in the raw series. In the first year, the peak is 58 above the trough. In the tenth year, it is 124. The season is a percentage of the level, so it grows as the level grows. A seasonal difference assumes the pattern repeats at the same size. So take logs first, which turns a constant percentage into a constant amount. On the log scale, the swing is 0.56 in the first year and 0.55 in the tenth. Here the season has the same size throughout, and differencing can remove it cleanly.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "seasonal-difference",
+      "title": "Subtract the same month last year",
+      "start": 802.8,
+      "end": 849.533,
+      "slide": "slides/20-seasonal-difference.webp",
+      "notes": "Take the seasonal difference of the logs: each month minus the same month a year earlier. The season is gone, and what remains is the growth over twelve months. Its average is 0.087, about 9 percent a year. The standard deviation fell from 0.30 to 0.067. But the correlogram of this series still decays, from 0.46 at lag 1. A trend is left in the growth, so difference once more. After that, lag 1 is −0.30, and lag 12 is −0.37. Two negative spikes, at lags 1 and 12, are the signature of moving-average terms at those lags. Fitting them is a job for software.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "benchmarks",
+      "title": "Beat four simple forecasts first",
+      "start": 849.533,
+      "end": 889.567,
+      "slide": "slides/21-benchmarks.webp",
+      "notes": "Before you fit any model, run the benchmarks. Hold back the last 24 months. The naive forecast repeats the last value. The mean forecasts the average of the past. The drift forecast extends the line from the first value to the last. And the seasonal naive forecast repeats the value from the same month last year. The mean absolute errors are 71.8, 69.2, 61.4, and 20.8. The seasonal naive forecast, which fits nothing, cuts the error to about a third of the best of the others. Any model you build must beat it, or it is not earning its complexity.",
+      "book_section": "s-exponential-smoothing-and-forecasting-with-intervals-that-widen"
+    },
+    {
+      "id": "random-folds",
+      "title": "Random folds peek at the future",
+      "start": 889.567,
+      "end": 930.9,
+      "slide": "slides/22-random-folds.webp",
+      "notes": "Random cross-validation breaks for time series. Take an AR(1) with φ equal to 0.9, and hold out a random fifth of the points, shown in red. To predict a held-out point, average the neighbours on either side. The root mean squared error is 0.75. That looks good, but it is interpolation: the method saw the future on both sides. In practice you forecast 12 steps ahead, from the past alone. The same series gives an error of 1.92 for that. Random folds measure the wrong task, and report an error 2.6 times too small. So split by time, and train only on the past.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "rolling-origin",
+      "title": "Roll the forecast origin forward",
+      "start": 930.9,
+      "end": 968.1,
+      "slide": "slides/23-rolling-origin.webp",
+      "notes": "The honest alternative is rolling-origin evaluation. Choose an origin, say month 72. Fit on everything up to it, forecast the next 12 months, and record the errors. Then move the origin forward, and repeat. Each forecast uses only the past, as a real forecast would. Here the origins run from month 72 to month 108, 37 in all, and the picture shows every sixth. Averaging over them gives a far steadier estimate than a single holdout. It also shows how the error grows with the horizon, which is the next slide.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "error-by-horizon",
+      "title": "The error depends on the horizon",
+      "start": 968.1,
+      "end": 1000.6,
+      "slide": "slides/24-error-by-horizon.webp",
+      "notes": "Here are the average errors by horizon, over the 37 origins. At one month ahead, naive and seasonal naive are about equal, near 17. Then they part. Six months ahead, the naive forecast is off by 61.7 on average, while the seasonal naive stays at 16.4. At 12 months ahead the two forecasts are the same number, so the lines meet again. A single average error hides all of this. Report the error at the horizon you care about.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "smoothing-is-arima",
+      "title": "Exponential smoothing is a model",
+      "start": 1000.6,
+      "end": 1049.933,
+      "slide": "slides/25-smoothing-is-arima.webp",
+      "notes": "The undergraduate lecture introduced exponential smoothing as a sensible weighting scheme. Here is the model it is the best forecast for. Suppose the differences follow an MA(1), with θ between minus 1 and 0. That is the ARIMA(0,1,1) model. The next shock cannot be predicted, so the best forecast adds θ times the last shock. That shock is the last forecast error: the value, minus its forecast. Substitute it, and you get 1 plus θ times the value, minus θ times the last forecast. This is the smoothing recursion, with α equal to 1 plus θ. θ equal to −0.6 gives α equal to 0.4. So fitting α by least squares is estimating θ.",
+      "book_section": "s-exponential-smoothing-as-the-forecast-of-a-model"
+    },
+    {
+      "id": "interval-growth",
+      "title": "Intervals that grow, and intervals that level off",
+      "start": 1049.933,
+      "end": 1103.933,
+      "slide": "slides/26-interval-growth.webp",
+      "notes": "The model also decides how the forecast interval grows. For the smoothing model with α equal to 0.4, the error's standard deviation at horizon h is the shock's, times the root of 1 plus h minus 1 times α squared. It never stops growing: 1.56 at ten steps ahead, and 2.69 at forty. The undergraduate lecture drew this levelling off for φ equal to 0.6. A stationary AR(1) with φ equal to 0.9 behaves differently. It grows to 2.15 at ten steps, then flattens towards the series' own standard deviation, 2.29. The difference is the unit root. A stationary series is pulled back to its mean, so the uncertainty saturates. A series with a unit root has no mean to return to.",
+      "book_section": "s-exponential-smoothing-and-forecasting-with-intervals-that-widen"
+    },
+    {
+      "id": "wrong-interval",
+      "title": "The wrong interval undercovers",
+      "start": 1103.933,
+      "end": 1148.533,
+      "slide": "slides/27-wrong-interval.webp",
+      "notes": "What if you use the wrong interval? I simulated 2000 random walks of 100 values, and gave each an interval from a fitted stationary AR(1), which levels off. One step ahead, it covers 93 percent of the time, close to the nominal 95. Five steps ahead, it covers 84 percent. Twenty steps ahead, 61 percent. The fitted φ lands near 1 but not on it, and that small gap makes the interval level off and the forecast drift back to the sample mean. The random-walk interval, growing like root h, covers about 95 percent at every horizon. Undercoverage far ahead is the price of treating a unit root as stationary.",
+      "book_section": "s-exponential-smoothing-and-forecasting-with-intervals-that-widen"
+    },
+    {
+      "id": "intervals-miss",
+      "title": "Forty intervals, fifteen misses",
+      "start": 1148.533,
+      "end": 1196.867,
+      "slide": "slides/28-intervals-miss.webp",
+      "notes": "Next, a practical problem: a confidence interval for the mean of dependent data. I drew 40 series of 200 values from an AR(1) with φ equal to 0.7, whose true mean is zero. Each line is the usual 95 percent interval, the mean plus or minus 1.96 standard errors, computed as if the values were independent. 15 of the 40 miss zero. Over 2000 series, the intervals cover the mean 58 percent of the time, not 95. The true standard deviation of the mean is 0.23, and the formula you were taught gives 0.10, less than half. Every interval from the earlier chapters has this flaw when the data are positively dependent.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "corrected-interval",
+      "title": "Correct the standard error with the estimated φ",
+      "start": 1196.867,
+      "end": 1243.833,
+      "slide": "slides/29-corrected-interval.webp",
+      "notes": "The undergraduate lecture gave the inflation factor for the variance of the mean. In practice you do not know φ, so you plug in an estimate. Here is how that works over 2000 series at each length. At 200 values, the corrected interval covers 92 percent, against 58 for the naive one. With only 50 values, it covers 88 percent. The reason is that the estimate of φ runs low in short series. Its average is 0.62 at 50 values, 0.68 at 200, and 0.70 at 800, where the truth is 0.7. A smaller φ gives a smaller correction. So the correction needs a few hundred values to reach its promised level.",
+      "book_section": "s-two-computations-to-run"
+    },
+    {
+      "id": "block-idea",
+      "title": "The block bootstrap keeps the dependence inside blocks",
+      "start": 1243.833,
+      "end": 1277.9,
+      "slide": "slides/30-block-idea.webp",
+      "notes": "The block bootstrap tackles the problem without a model. Ordinary bootstrapping draws single values, which scrambles the order and destroys the dependence. Instead, take overlapping blocks of b consecutive values. Here b is 10, from a series of 60. Draw six blocks at random, with replacement, and glue them end to end. Inside each block the dependence is intact. Only the joins are false. Compute the mean of the glued series, repeat a few hundred times, and the spread of those means is your standard error.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "block-length",
+      "title": "How long should a block be?",
+      "start": 1277.9,
+      "end": 1324.5,
+      "slide": "slides/31-block-length.webp",
+      "notes": "How long should the blocks be? Too short, and the dependence between neighbouring values is lost. Here are the average bootstrap standard errors for the mean, over 150 series. Blocks of length 1, the ordinary bootstrap, give 0.096, no better than the naive formula. Length 5 gives 0.17, and length 10 gives 0.19. The curve levels near 0.20 for lengths 20 and 40, still short of the true 0.23. A block should be long compared with the memory of the series, and short compared with its length. Here the autocorrelation falls below 0.1 by lag 7, so blocks of 20 are about three times the memory.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "coverage-compared",
+      "title": "Four intervals for one mean, compared",
+      "start": 1324.5,
+      "end": 1365.5,
+      "slide": "slides/32-coverage-compared.webp",
+      "notes": "Here are four intervals side by side, for 200 values of the same AR(1). The naive interval covers 58 percent. The ordinary bootstrap, with blocks of length 1, covers 59 percent. It is a different way of making the same mistake. Blocks of length 10 reach 87 percent. The corrected formula, with φ estimated, reaches 92 percent. None reaches 95 at this length, because strong dependence makes every method need more data. The block bootstrap earns its place when no model for the dependence is believable. If an AR(1) fits, the corrected formula is cheaper and a little better.",
+      "book_section": "s-connections-across-the-book"
+    },
+    {
+      "id": "moving-range-limits",
+      "title": "Limits from moving ranges",
+      "start": 1365.5,
+      "end": 1405.3,
+      "slide": "slides/33-moving-range-limits.webp",
+      "notes": "Next, control charts. The school lecture built X-bar limits from subgroup ranges. For single readings, the usual chart estimates the spread from moving ranges: the average gap between neighbouring readings, divided by 1.128. Here are 100 readings from a process that is in control, but dependent: an AR(1) with φ equal to 0.7 and standard deviation 1. The moving-range estimate of sigma is 0.55. So the limits sit at plus or minus 1.64. 19 of the 100 points fall outside them, though nothing is wrong.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "why-too-narrow",
+      "title": "Dependence shrinks the moving range",
+      "start": 1405.3,
+      "end": 1455.0,
+      "slide": "slides/34-why-too-narrow.webp",
+      "notes": "Why are the limits too narrow? The moving range measures the gap between neighbours. The variance of that gap is twice the variance, times 1 minus the lag 1 autocorrelation. For an AR(1), that is twice the variance, times 1 minus φ. With positive dependence, neighbours are close together, so the gap is small. With φ equal to 0.7, the moving-range estimate lands near sigma times the root of 0.3, which is 0.55 sigma. Over 400 simulated samples, it averages 0.55. Three of those sigmas is 1.64, not 3. The chart judges each point against the wrong yardstick: how far a reading moves from its neighbour, rather than how far it strays from the centre.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "false-alarms",
+      "title": "One false alarm in every ten readings",
+      "start": 1455.0,
+      "end": 1495.367,
+      "slide": "slides/35-false-alarms.webp",
+      "notes": "Count the false alarms. With independent data and limits at three sigma, a point falls outside about 0.0027 of the time. So the average run length between false alarms is about 370 points. If the data are dependent but you somehow knew the true sigma, the rate is the same, and the average run is about 350 points. With moving-range limits on dependent data, the rate is 0.10, and the average run length is 10. That is one false alarm every ten readings, from a process that never changed. A crew would spend its day chasing alarms.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "residual-chart",
+      "title": "Chart the residuals instead",
+      "start": 1495.367,
+      "end": 1535.667,
+      "slide": "slides/36-residual-chart.webp",
+      "notes": "The fix is to chart something independent. If the process is an AR(1), each residual, the reading minus φ times the one before, is white noise. Chart the residuals with ordinary three-sigma limits. For the same in-control process, the limits sit at plus or minus 2.14, and none of the 99 points fall outside. Over 400 thousand points, the false alarm rate is 0.0027, and the average run length is 368, as it should be. In practice you estimate φ from a phase-one sample, and you check the residuals' correlogram first.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "shift-tradeoff",
+      "title": "A residual chart reacts slowly to a steady shift",
+      "start": 1535.667,
+      "end": 1579.2,
+      "slide": "slides/37-shift-tradeoff.webp",
+      "notes": "There is a price. Suppose the mean shifts by two standard deviations at the dashed line, and stays shifted. In this run, the chart of the data signals on shifted point 2. The residual chart stays silent until shifted point 37. The reason is that only the first shifted residual carries the full jump. After that the model absorbs the shift into its next prediction, and each residual is shifted by only 30 percent of it. Over 6000 simulated shifts, the chart of the data signals after 12.0 points on average. The residual chart takes 38.7, and 28 percent of the time it is still silent after 50 points.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "choose-chart",
+      "title": "Which chart for which fear",
+      "start": 1579.2,
+      "end": 1641.7,
+      "slide": "slides/38-choose-chart.webp",
+      "notes": "So which chart do you use? It depends on what you fear. For one-off spikes, chart the residuals, which react at once and keep their false alarm rate. For a sustained shift in the level, a chart of the data itself reacts sooner. Set its limits from the overall standard deviation of a long stretch of in-control data, never from moving ranges. For small shifts that you must catch early, use a CUSUM, run on the residuals if the data are dependent, as the postgraduate lecture describes. A simulation with a shift of one standard deviation shows why. The CUSUM on the residuals signals after 52 points on average, against 177 for the residual chart. A CUSUM on the raw readings is quicker, but it raises a false alarm every 73 points, which makes it useless. Whichever you pick, start by plotting the correlogram of the in-control data. If the lag 1 value is far from zero, the standard chart does not apply.",
+      "book_section": "s-why-independence-fails-and-what-it-costs"
+    },
+    {
+      "id": "workflow",
+      "title": "A workflow for a monthly series",
+      "start": 1641.7,
+      "end": 1697.267,
+      "slide": "slides/39-workflow.webp",
+      "notes": "Here is the workflow, on the monthly series. Step one, plot, and take logs when the seasonal swing grows with the level. The swing goes from 58 to 124 raw, and from 0.56 to 0.55 in logs. Step two, take the seasonal difference. The standard deviation falls from 0.30 to 0.067. Step three, if the correlogram still decays, difference again. Lag 1 moves from 0.46 to −0.30. Step four, read what is left. Negative spikes at lags 1 and 12 tell you which moving-average terms to fit. Step five, judge the fitted model by rolling origin against the seasonal naive forecast. Its average error over 12 months is 16.9. If the model cannot beat that, keep the benchmark.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "checklist",
+      "title": "Six checks before you trust a series result",
+      "start": 1697.267,
+      "end": 1734.967,
+      "slide": "slides/40-checklist.webp",
+      "notes": "Here is a checklist you can carry away. Plot the series first, and look for a trend, a season, and a swing that grows. A slow correlogram says difference. A lag 1 value near minus one half says you differenced too much. Read the ACF and the PACF together, and test the residuals with Ljung-Box. Forecast from the past only, and compare with a seasonal naive benchmark. Let the interval widen the way the model says, because a unit root never levels off. And for the mean of a dependent series, or for a control chart, correct for the dependence before you trust the answer.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1734.967,
+      "end": 1787.067,
+      "slide": "slides/41-where-next.webp",
+      "notes": "Here is what to keep. Read a correlogram against its band, and put the partial correlogram beside it. An AR model stops in the partial one, and a moving average stops in the ordinary one. Difference until the series is stationary, and stop as soon as it is. A growing seasonal swing wants logs, and a seasonal difference removes the season. Judge a forecast on the future only, against a simple benchmark, and let the interval widen the way the model says. For the mean of dependent data, correct the standard error or bootstrap in blocks. And on a control chart, estimate the spread from the whole series, not from neighbouring differences. The next chapter asks how a statistics office builds the numbers it publishes about a whole economy, and where these ideas went once machines took over the estimating.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
