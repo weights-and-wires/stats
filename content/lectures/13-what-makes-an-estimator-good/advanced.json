@@ -1,0 +1,403 @@
+{
+  "slug": "13-what-makes-an-estimator-good",
+  "tier": "advanced",
+  "title": "What makes an estimator good",
+  "version": "ff99e9ba2252",
+  "base_url": "https://stats-media.ifkash.dev/lectures/13-what-makes-an-estimator-good/advanced/ff99e9ba2252/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1735.5,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "What makes an estimator good",
+      "start": 0.0,
+      "end": 7.467,
+      "slide": "slides/01-title.webp",
+      "notes": "What makes an estimator good, going further. You have several recipes for guessing a parameter. Which do you use?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 7.467,
+      "end": 67.167,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers bias, variance, and mean squared error, compares the mean with the median for normal data, proves consistency through Chebyshev's inequality, and explains why S² divides by n minus 1. It also fits a gamma by the method of moments, and shows that for normal data a biased divisor beats the unbiased one. The postgraduate lecture covers the theory of choosing: loss and risk functions that cross, Bayes and minimax rules, admissibility, Stein's paradox, and Hodges' estimator. This lecture goes further. It asks what makes an estimator good when the data are not normal, and when the algebra runs out. If mean squared error is unfamiliar, watch the undergraduate slides called mean squared error, one number, and a biased estimator that wins, then come back. The next two slides rebuild the minimum you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "two-guesses",
+      "title": "Two rules for one proportion",
+      "start": 67.167,
+      "end": 120.7,
+      "slide": "slides/03-two-guesses.webp",
+      "notes": "Start with a fresh example. A clinic treats 10 patients, and X of them respond. You want the response probability, p. The obvious rule is X over n, the observed proportion. A second rule adds one success and one failure before dividing: X plus one, over n plus two. Suppose the true p is 0.3, and look at each rule's sampling distribution. The plain proportion is centred on the truth, so it is unbiased. The second rule is pulled towards one half, so it has a bias of about 0.033. But it scatters less, because it divides by a bigger number. Mean squared error is variance plus squared bias, and it settles the contest. The second rule scores 0.016. The plain proportion scores 0.021, so the biased rule wins at this p.",
+      "book_section": "s-bias-variance-and-mean-squared-error"
+    },
+    {
+      "id": "crossing-mse",
+      "title": "Which rule wins depends on p",
+      "start": 120.7,
+      "end": 158.267,
+      "slide": "slides/04-crossing-mse.webp",
+      "notes": "Let p vary across its whole range. The grey curve is the plain proportion. The blue curve is the shrunken rule. In the middle, the shrunken rule wins, and the clinic's p of 0.3 sits in that region. Near zero or one, its pull towards one half costs more than it saves. The curves cross at about 0.14. By symmetry they cross again at about 0.86. The ratio of two mean squared errors is called the relative efficiency, and here it changes with p. Much of this lecture is about rankings like this one: when they hold, and when they flip.",
+      "book_section": "s-relative-efficiency-and-the-mean-versus-the-median"
+    },
+    {
+      "id": "plan",
+      "title": "Five questions about judging estimators",
+      "start": 158.267,
+      "end": 188.033,
+      "slide": "slides/05-plan.webp",
+      "notes": "Five questions organise the rest of the lecture. First, where does the median's precision come from, and when does it beat the mean? Second, how do you score estimators when there is no formula for their error? Third, are unbiased and consistent the same thing? Fourth, what is the best divisor for a sample variance when the data are not normal? Fifth, when does the method of moments throw information away? A worked example at the end puts the first two to use.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "median-as-count",
+      "title": "The median is decided by a count",
+      "start": 188.033,
+      "end": 224.133,
+      "slide": "slides/06-median-as-count.webp",
+      "notes": "The first question starts with a trick that turns the median into a count. Here are 11 readings from a smooth, symmetric population. Their median is the sixth smallest, marked in blue. Pick any cut-off, a, and count how many readings fall at or below it. Slide the cut-off to the right, and the count climbs. The median sits at or below a exactly when the count reaches six, a majority. And the count is binomial: n readings, each below a with probability F of a. So a question about the median becomes a question about a binomial count.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "taylor-count",
+      "title": "A binomial count, nudged off one half",
+      "start": 224.133,
+      "end": 272.4,
+      "slide": "slides/07-taylor-count.webp",
+      "notes": "Apply the trick at a cut-off a little above the population median m: m plus t over root n. The median is below that point when the binomial count reaches half the sample. Each reading falls below the cut-off with probability F there. A first-order Taylor step gives one half, plus the density at the median times t over root n. Standardise the count. The required count sits about root n times f of m times t below its mean, and the count's standard deviation is about root n over two. So the standardised threshold tends to minus two f of m times t. By the central limit theorem the probability tends to Φ of two f of m times t. This needs a positive density at the median, continuous there.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "median-limit",
+      "title": "A tall centre means a precise median",
+      "start": 272.4,
+      "end": 321.4,
+      "slide": "slides/08-median-limit.webp",
+      "notes": "So the median, centred and scaled by root n, is approximately normal. Its variance is one over four times the squared density at the median. For a normal population that density is one over sigma root two pi, which gives π over two times σ². That is the undergraduate lecture's number, derived rather than quoted. The formula says the median's precision depends on one thing: how much probability is packed at the centre. Compare a normal and a Laplace population, both with variance one. The sample mean is equally precise for both. But the Laplace has a taller centre, so its median is more precise. Scaled by n, the median's variance is 1.57 for the normal. For the Laplace it is 0.5.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "median-check",
+      "title": "A simulation agrees with the formula",
+      "start": 321.4,
+      "end": 356.3,
+      "slide": "slides/09-median-check.webp",
+      "notes": "Check the formula against a simulation. Take a logistic population with scale one. Its density at the centre is one quarter, so the formula predicts a median variance of four over n. Draw twenty thousand samples of 51, and take each sample's median. The black curve is the normal law the formula predicts, with standard deviation 0.280. The simulated medians have standard deviation 0.280 as well. At this sample size the large-sample formula is already accurate.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "tails-decide",
+      "title": "Tails decide between the mean and the median",
+      "start": 356.3,
+      "end": 394.033,
+      "slide": "slides/10-tails-decide.webp",
+      "notes": "Put the two formulas side by side for six symmetric populations, where the mean and the median estimate the same centre. The last column divides the mean's variance by the median's, so a value above one favours the median. Light tails favour the mean. For the normal the ratio is 0.637. The uniform, with no tails at all, favours the mean by a factor of 3. Heavier tails favour the median. For the Laplace the median wins by a factor of 2. For the Cauchy the mean has no finite variance at all, while the median converges at the usual rate.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "t-family",
+      "title": "Within one family, the ranking flips",
+      "start": 394.033,
+      "end": 434.3,
+      "slide": "slides/11-t-family.webp",
+      "notes": "The Student t family shows the flip happening inside one model. The number of degrees of freedom controls the tails: few degrees of freedom means heavy tails. Here is the ratio of the mean's variance to the median's, as the degrees of freedom grow. With heavy tails the median wins comfortably. The curve crosses the dashed line at about 4.7 degrees of freedom. Beyond that the mean wins, and the ratio settles towards 0.637, the normal value. So if you are unsure whether your data have tails like a t with 3 degrees of freedom or like a normal, you are unsure which estimator is better.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "flat-centre",
+      "title": "An empty centre: the median never settles",
+      "start": 434.3,
+      "end": 479.7,
+      "slide": "slides/12-flat-centre.webp",
+      "notes": "The formula also says when the median fails. Take a population that is half uniform from minus two to minus one, and half uniform from one to two. The density is zero in the middle, so every point between minus one and one is a population median. Draw samples of 101 and take medians. Whether the sample median lands near minus one or near plus one depends on whether more than half the sample is negative, which is a fair coin. Half the medians land near plus one. That never improves with n, so the sample median is not consistent for anything. The formula refuses too: the squared density at the median is zero, and it sits in the denominator.",
+      "book_section": "s-the-median-s-variance-derived-from-a-binomial-count"
+    },
+    {
+      "id": "mse-by-simulation",
+      "title": "Mean squared error by brute force",
+      "start": 479.7,
+      "end": 526.067,
+      "slide": "slides/13-mse-by-simulation.webp",
+      "notes": "The second question: what if there is no formula for an estimator's error? Mean squared error is an expectation, and you can estimate any expectation by averaging. Simulate many samples from a known population, apply the estimator to each, and average the squared errors. Here is the running average for the median of 20 normal readings. After ten samples it is noticeably off. After twenty thousand it settles at 0.072. The average is itself an estimate, and its Monte Carlo error is the standard deviation of the squared errors over the root of the number of samples. Here that error is about 0.0007, small enough for the comparisons that follow.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "three-populations",
+      "title": "Three populations, one centre",
+      "start": 526.067,
+      "end": 562.667,
+      "slide": "slides/14-three-populations.webp",
+      "notes": "Here is a contest the algebra cannot settle at a finite sample size. Three populations, all centred at zero. A standard normal. A Student t with 3 degrees of freedom, whose tails are much heavier. And a contaminated normal: most readings are standard normal, but one in ten comes from a normal with five times the spread, like an instrument that sometimes slips. Three estimators compete: the mean, the median, and the trimmed mean, which drops the lowest and highest tenth of the sample before averaging. The trimmed mean sits between the other two.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "risk-table",
+      "title": "No estimator wins every row",
+      "start": 562.667,
+      "end": 595.533,
+      "slide": "slides/15-risk-table.webp",
+      "notes": "Twenty thousand samples of 20 from each population give this table of estimated mean squared errors. Read it row by row. For normal data the mean is best, at 0.050. For the t distribution the trimmed mean is best, and the mean is worst by a long way. For the contaminated normal the trimmed mean is best again. No estimator wins every row. Each row is one point of a risk function, and choosing an estimator means weighing whole rows, not single entries.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "check-theory",
+      "title": "Check a simulation where theory exists",
+      "start": 595.533,
+      "end": 648.733,
+      "slide": "slides/16-check-theory.webp",
+      "notes": "Before trusting a simulation, check it where theory gives the answer. The mean's mean squared error is σ² over n for any population with finite variance. For normal data that is one twentieth. The simulation gives 0.0501. The t distribution has variance 3. So theory gives 0.15 for it. The contaminated normal has variance 3.4. Theory gives 0.17 for that one. All three agree within a few Monte Carlo errors. One entry differs from the large-sample value. For normal data at this small sample size, the median's error is 1.44 times the mean's. The large-sample ratio is π over two, about 1.57, so at small n the median does a little better than the formula suggests.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "insurance",
+      "title": "The trimmed mean as insurance",
+      "start": 648.733,
+      "end": 687.6,
+      "slide": "slides/17-insurance.webp",
+      "notes": "Divide each entry by the best in its row, so a bar of height one means the winner. The mean wins for normal data, but it pays heavily otherwise. Its worst case is 2.25 times the best. The median is never terrible, but it gives up a lot for normal data. Its worst case is 1.44. The trimmed mean is never far from the winner. Its worst case is 1.05. It gives up about five percent when the data are normal, and saves a great deal when they are not. That insurance, cheap when you do not need it and valuable when you do, is why robust estimators exist.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "trim-curve",
+      "title": "How much to trim depends on the tails",
+      "start": 687.6,
+      "end": 723.533,
+      "slide": "slides/18-trim-curve.webp",
+      "notes": "Trimming is a dial, not a switch. Trim nothing and you have the mean. Trim almost half from each end and you have the median. Here is the estimated error at every setting in between, on the same simulated samples. For normal data the error rises steadily, so any trimming costs a little. For the contaminated normal it falls fast and bottoms out near 15 percent from each end. For the heavy-tailed t, the best setting is near 25 percent. Every curve is flat near its minimum, which is why a moderate amount of trimming does well across all three.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "paired-comparison",
+      "title": "Compare estimators on the same samples",
+      "start": 723.533,
+      "end": 774.333,
+      "slide": "slides/19-paired-comparison.webp",
+      "notes": "One practical habit makes these comparisons much sharper. Run every estimator on the same simulated samples, and study the difference in squared errors sample by sample. The variance of an average difference subtracts twice the covariance of the two errors. Estimators applied to the same data make similar errors, so that covariance is large and positive. For normal data, each estimated error has a Monte Carlo error of about 0.0005. On separate samples, the difference would carry about 0.0007. On the same samples it carries about 0.0002. The difference itself is about minus 0.0023, so the mean is better for normal data, beyond doubt.",
+      "book_section": "s-scoring-the-mean-median-and-trimmed-mean-by-simulation"
+    },
+    {
+      "id": "two-properties",
+      "title": "Two properties, four combinations",
+      "start": 774.333,
+      "end": 813.167,
+      "slide": "slides/20-two-properties.webp",
+      "notes": "The third question. Unbiasedness is a statement about one sample size: the estimator is centred on the truth. Consistency is a statement about the limit: as n grows, the estimator's distribution collapses onto the truth. The two properties are separate, and every combination occurs. The sample mean, with finite variance, is both. The maximum of a uniform sample is biased at every n, yet consistent. The first reading alone is unbiased, but never improves. And a constant guess is neither, unless the truth happens to equal it. The next slides look at three of these closely.",
+      "book_section": "s-consistency-and-unbiasedness-are-separate-properties"
+    },
+    {
+      "id": "first-observation",
+      "title": "Unbiased, but never improving",
+      "start": 813.167,
+      "end": 854.967,
+      "slide": "slides/21-first-observation.webp",
+      "notes": "Take an exponential population with mean 2, and estimate the mean from the first reading alone. That reading has expectation 2, so the estimator is unbiased at every sample size. But it ignores every other reading. The chance that it misses by more than one half is 0.81, whatever n is. The sample mean is also unbiased, and its chance of missing by that much falls fast. It is 0.58 with five readings. With fifty readings it is 0.07. With five hundred it is essentially zero. Unbiasedness says where the sampling distribution is centred. It says nothing about how wide it is.",
+      "book_section": "s-consistency-and-unbiasedness-are-separate-properties"
+    },
+    {
+      "id": "biased-max",
+      "title": "Biased at every n, consistent all the same",
+      "start": 854.967,
+      "end": 900.467,
+      "slide": "slides/22-biased-max.webp",
+      "notes": "The opposite case comes next. Readings are uniform from zero to an unknown θ, and you estimate θ by the largest reading. The largest reading can never exceed θ, so it falls short on average, by θ over n plus one. It is biased at every sample size. But the chance that it falls more than epsilon short is one minus epsilon over θ, to the power n, and that goes to zero. Take θ equal to 90. Ask how often it falls more than 5 seconds short. With eight readings, that chance is 0.63. With sixty-four readings it is 0.026. The bias shrinks, the spread shrinks, and the estimator is consistent.",
+      "book_section": "s-consistency-and-unbiasedness-are-separate-properties"
+    },
+    {
+      "id": "rare-disaster",
+      "title": "Consistent, with an error that explodes",
+      "start": 900.467,
+      "end": 947.867,
+      "slide": "slides/23-rare-disaster.webp",
+      "notes": "The undergraduate lecture showed that a mean squared error tending to zero gives consistency. The converse fails, and here is an estimator that shows it. Usually it reports the sample mean. But with probability one over n, decided by a separate coin, it reports the number n itself. Take standard normal data. The chance of missing by more than 0.1 goes to zero, because the rare event becomes rarer. So the estimator is consistent. Its mean squared error is about n, because a disaster of size n, squared, times one over n, is n. With ten thousand readings, the error is about as large as the sample size. A rare event can carry an enormous error and still vanish in probability.",
+      "book_section": "s-consistency-and-unbiasedness-are-separate-properties"
+    },
+    {
+      "id": "moments-consistent",
+      "title": "The method of moments is consistent almost for free",
+      "start": 947.867,
+      "end": 991.267,
+      "slide": "slides/24-moments-consistent.webp",
+      "notes": "Consistency is often easier to prove without the mean squared error at all. The method of moments is the standard example. If the population has k finite moments, the weak law of large numbers makes each sample moment converge to its population value. The method of moments estimate is a function h of those sample moments. If h is continuous at the true moments, the continuous mapping theorem carries the convergence through. So twice the sample mean is consistent for a uniform endpoint. And the gamma shape estimate is consistent wherever the variance is positive. The chapter on large samples proves the law of large numbers this rests on.",
+      "book_section": "s-consistency-and-unbiasedness-are-separate-properties"
+    },
+    {
+      "id": "kurtosis",
+      "title": "Same variance, different tails",
+      "start": 991.267,
+      "end": 1031.867,
+      "slide": "slides/25-kurtosis.webp",
+      "notes": "The fourth question returns to estimating a variance. Estimate σ² by c times W, where W is the sum of squared deviations from the sample mean. The undergraduate lecture showed that for normal data the best c is one over n plus one, which beats the unbiased S². That answer used a fact special to the normal. These three populations all have variance one, but their tails differ. The kurtosis, kappa, measures the tails: the fourth central moment divided by σ to the fourth. It is 1.8 for the uniform. It is 3 for the normal. It is 6 for the Laplace.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "var-w",
+      "title": "The variance of W needs the fourth moment",
+      "start": 1031.867,
+      "end": 1074.567,
+      "slide": "slides/26-var-w.webp",
+      "notes": "Everything turns on the variance of W, and that takes four lines. Write each deviation from the true mean as Y. W splits into a sum of squares and a sum of cross products. The two parts are uncorrelated, because every cross term has a factor with mean zero. Each squared Y has variance kappa minus one, times σ to the fourth. Each cross product has variance σ to the fourth. Collect the terms. Divide by n minus one squared, and the variance of S² is σ to the fourth, times two over n minus one, plus kappa minus three over n. For normal data the second term vanishes. For heavy tails it dominates.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "var-check",
+      "title": "Heavy tails make S² noisy",
+      "start": 1074.567,
+      "end": 1111.567,
+      "slide": "slides/27-var-check.webp",
+      "notes": "Check the formula by simulation, with samples of eight and a true variance of one. For normal data the formula gives 0.286. The simulation gives 0.288. For Laplace data the formula gives 0.661. Simulated, it is 0.677, close, given how heavy those tails are. The Laplace histogram is the more spread, with a long right tail. Both are centred on one, because S² is unbiased for any population with finite variance. But the heavier tails more than double its variance.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "best-divisor",
+      "title": "The best divisor grows with the kurtosis",
+      "start": 1111.567,
+      "end": 1153.7,
+      "slide": "slides/28-best-divisor.webp",
+      "notes": "Minimise the mean squared error of c times W, as the undergraduate lecture did, but keep kappa general. The best c has n on top, and underneath, a quadratic in n plus kappa times n minus one. At kappa equal to three the denominator collapses to n squared plus n, and you recover one over n plus one. Here is the best divisor, one over c, for samples of eight. It grows in a straight line with the kurtosis. For the uniform it is about 7.95, a little above n minus one. For the normal it is 9. For the Laplace it is about 11.6. Heavier tails call for more shrinkage.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "always-shrink",
+      "title": "Shrinking S² always helps",
+      "start": 1153.7,
+      "end": 1193.067,
+      "slide": "slides/29-always-shrink.webp",
+      "notes": "The picture suggests the best divisor always sits above n minus one. Here is why. The kurtosis minus one, times σ to the fourth, is the variance of a squared deviation, so it cannot be negative. So kappa is at least one for every population. Put that into the denominator, and it is at least n squared minus n plus two, which exceeds n times n minus one. So the best c is always smaller than one over n minus one. Whenever the fourth moment is finite, shrinking the unbiased S² lowers its mean squared error. The catch is that the right amount depends on kappa.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "divisor-table",
+      "title": "Exact errors for samples of eight",
+      "start": 1193.067,
+      "end": 1231.767,
+      "slide": "slides/30-divisor-table.webp",
+      "notes": "Here are exact mean squared errors for samples of eight, in units of σ to the fourth. The columns divide W by seven, which gives S², by eight, and by nine. For normal data, dividing by nine is best. For the Laplace, nine helps, and the best divisor, about 11.6, helps more. For the uniform, dividing by nine barely beats S², while dividing by eight is essentially optimal. For the heaviest tails in the table, a t distribution, the best divisor is above 14. In every row the unbiased S² is the worst of the four choices.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "tuned-loses",
+      "title": "A divisor tuned to one model",
+      "start": 1231.767,
+      "end": 1270.367,
+      "slide": "slides/31-tuned-loses.webp",
+      "notes": "Plot each population's error against the divisor, relative to S². Below one means better than S². Suppose you adopt the normal-theory divisor, nine, for every data set. For normal data it saves 22 percent. For Laplace data it saves 32 percent. The best divisor would save 40 percent. For uniform data it saves only 3 percent. Dividing by n instead would have saved 12 percent. The lesson that some bias beats none is robust. The specific winner is not, and an estimator tuned to one model can lose much of its advantage on another.",
+      "book_section": "s-the-best-multiple-of-the-sum-of-squares-for-any-population"
+    },
+    {
+      "id": "crossing-waits",
+      "title": "Eight waits at a pedestrian crossing",
+      "start": 1270.367,
+      "end": 1306.633,
+      "slide": "slides/32-crossing-waits.webp",
+      "notes": "The fifth question needs a model where the method of moments does badly. A pedestrian crossing turns green once every θ seconds, and you arrive at random. Your wait is uniform from zero to θ. Here are eight waits, in seconds. The population mean is θ over two, so the method of moments says: twice the sample mean. That is 99.25 seconds. Another natural estimate starts from the longest wait, 85 seconds. Scaled up to remove its bias, it gives about 95.6. Which deserves your trust?",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "max-law",
+      "title": "The law of the longest wait",
+      "start": 1306.633,
+      "end": 1342.767,
+      "slide": "slides/33-max-law.webp",
+      "notes": "First, the longest wait's own distribution. It is at most x exactly when all n waits are, so its distribution function is x over θ, to the power n. Differentiate for the density. Here it is for eight waits with θ equal to 90: piled up against the edge. Integrating gives its mean, n θ over n plus one. For these values the mean is 80, short of θ, as the previous section said. Its variance is n θ squared over n plus one squared times n plus two. That shrinks like one over n squared, not one over n.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "unbiased-max",
+      "title": "Two unbiased estimators, unequal precision",
+      "start": 1342.767,
+      "end": 1381.3,
+      "slide": "slides/34-unbiased-max.webp",
+      "notes": "Scaling the maximum by n plus one over n removes its bias. So both estimators are unbiased, and you compare them by variance. Twice the mean has variance θ squared over 3 n. The scaled maximum has variance θ squared over n times n plus two. The ratio is n plus two, over three. With eight waits, the method of moments has 3.33 times the variance. The simulation shows it: the orange histogram of twice the mean is wide and symmetric. The blue histogram of the scaled maximum is narrow, and it never goes beyond nine eighths of θ.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "two-rates",
+      "title": "Different rates, not different constants",
+      "start": 1381.3,
+      "end": 1425.0,
+      "slide": "slides/35-two-rates.webp",
+      "notes": "The ratio n plus two over three keeps growing, so the gap is not a fixed constant. On log scales, standard deviation against sample size shows why. Twice the mean shrinks like one over root n, the usual rate. The scaled maximum shrinks like one over n, a steeper line. With eight waits, twice the mean has a standard deviation of about 18 seconds. The scaled maximum's is about 10. With sixty-four waits, the method of moments is down to about 6.5 seconds. For the scaled maximum it is 1.4 seconds. The simulated dots sit on the lines. The average throws away the one statistic, the maximum, that knows where the support ends.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "impossible",
+      "title": "An estimate the data rule out",
+      "start": 1425.0,
+      "end": 1461.4,
+      "slide": "slides/36-impossible.webp",
+      "notes": "The method of moments has a second defect here. Here are another eight waits. Twice their mean is 77.75 seconds. But one wait lasted 84 seconds. A cycle shorter than a wait you sat through is impossible, yet that is the estimate. How often does this happen? With eight waits, about a quarter of the time. With more data it gets more common, not less: about 41 percent at sixty-four waits. The chance tends to one half, because the maximum hugs θ while twice the mean falls below θ about half the time.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "min-mse-max",
+      "title": "Trading bias for variance, once more",
+      "start": 1461.4,
+      "end": 1499.567,
+      "slide": "slides/37-min-mse-max.webp",
+      "notes": "As with the variance, unbiased is not the end of the story. Minimise the mean squared error of c times the maximum over c. The best c is n plus two over n plus one, a slightly bigger scale-up. Here are the four candidates for samples of eight, in units of θ squared. Twice the mean is worst, at 0.042. The raw maximum is biased but still nearly twice as good. The unbiased scaled maximum scores 0.0125. The best multiple scores a shade less. On the crossing data it gives about 94.4 seconds.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "gamma-waste",
+      "title": "How much the moments waste depends on the shape",
+      "start": 1499.567,
+      "end": 1546.967,
+      "slide": "slides/38-gamma-waste.webp",
+      "notes": "Waste is not limited to the uniform. For the gamma shape, the delta method gives the method of moments an asymptotic variance of two α times α plus one, over n. The next chapter's maximum likelihood estimate achieves a smaller one, involving the trigamma function, psi prime. Their ratio is the efficiency of the moments, here plotted against the shape. For a bell-shaped gamma it is close to one: 0.88 at shape ten. At shape two it is 0.57. At shape one half, a sharply skewed gamma, it is 0.23. The moments then use less than a quarter of the information. The method of moments is easy and consistent, but its efficiency depends on the model.",
+      "book_section": "s-when-the-method-of-moments-wastes-the-data-the-uniform-endpoint"
+    },
+    {
+      "id": "worked-data",
+      "title": "Worked example: twelve weighings",
+      "start": 1546.967,
+      "end": 1577.2,
+      "slide": "slides/39-worked-data.webp",
+      "notes": "Here is a worked example that uses the first two themes. A laboratory weighs a reference mass twelve times on one balance. Each reading is the balance's error, in milligrams. Eleven readings sit close together, within a milligram of zero. One reads 3.6, far from the rest. Perhaps a draught, perhaps a slip in recording, perhaps a genuinely heavy tail. The lab wants a single number for the balance's offset, the centre of the error distribution.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-estimates",
+      "title": "Three honest answers",
+      "start": 1577.2,
+      "end": 1604.367,
+      "slide": "slides/40-worked-estimates.webp",
+      "notes": "Compute the three estimators from the simulation study. The mean is 0.46 milligrams. The median is 0.25. The ten percent trimmed mean drops the lowest and the highest reading, and averages the other ten. It gives 0.23. The mean is the odd one out, and the reason is the single wild reading. Without it, the mean of the other eleven would be 0.17.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-choice",
+      "title": "Choosing which to report",
+      "start": 1604.367,
+      "end": 1638.833,
+      "slide": "slides/41-worked-choice.webp",
+      "notes": "Which should the lab report? Twelve readings cannot tell you which population produced them, so choose by the whole risk row, not a single entry. In the simulations, the trimmed mean's worst case was about five percent above the best. The mean's worst case was more than double the best. Those figures are for samples of 20. For twelve readings, treat them as a guide, not exact values. Report the trimmed mean, 0.23 milligrams. And find out what happened on the wild reading, rather than deleting it quietly.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for judging an estimator",
+      "start": 1638.833,
+      "end": 1686.467,
+      "slide": "slides/42-checklist.webp",
+      "notes": "Here is the practice in six lines. Ask what the tails look like: the mean needs light tails, and the median needs a positive density at the centre. When there is no formula, simulate the mean squared error, check the simulation where theory exists, and compare estimators on the same samples. Look at the whole row of risks, and prefer an estimator whose worst case is mild. Check unbiasedness and consistency separately, and remember that consistency says nothing about your sample size. For a variance, some shrinkage of S² helps for any population with finite kurtosis, but the right amount depends on the model. And when one statistic, such as the maximum, carries the information about the support, do not average it away.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1686.467,
+      "end": 1735.5,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. The median's precision is set by the density at the centre, and the mean's by the variance, so the tails decide between them. When the algebra runs out, estimate mean squared error by simulation, and compare estimators on the same samples. Unbiased and consistent are separate properties, and a mean squared error that goes to zero is enough for consistency but not needed. Shrinking the sample variance always lowers its error when the fourth moment is finite, and the right amount depends on the kurtosis. And the method of moments can waste data: for a uniform endpoint, the maximum converges far faster than twice the mean. The next chapter meets a single principle that produces an estimator for almost any model.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
