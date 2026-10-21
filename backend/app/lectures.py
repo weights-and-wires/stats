@@ -456,6 +456,10 @@ def list_lectures() -> dict[str, Any]:
     `slides` lists every chapter and tier that has student slides, in book
     order, with how many. It says nothing of the teacher slides, which the
     teaching overview counts for a teacher.
+
+    `extras` lists the extra lectures, such as the advanced ones, the same way,
+    with their kind in `tier`. They stay out of `lectures`, which holds only the
+    tier lectures.
     """
     order = {chapter["slug"]: (i, chapter) for i, chapter in enumerate(curriculum.load_chapters())}
     out: list[dict[str, Any]] = []
@@ -472,6 +476,20 @@ def list_lectures() -> dict[str, Any]:
             }
         )
     out.sort(key=lambda entry: (entry["chapter_index"], LECTURE_TIERS.index(entry["tier"])))
+    extras: list[dict[str, Any]] = []
+    for (slug, kind), lecture in load_extras().items():
+        if slug not in order:
+            continue
+        index, chapter = order[slug]
+        extras.append(
+            {
+                **summary(lecture),
+                "chapter_title": chapter["title"],
+                "chapter_index": index + 1,
+                "part": chapter["part"],
+            }
+        )
+    extras.sort(key=lambda entry: (entry["chapter_index"], list(EXTRA_LECTURES).index(entry["tier"])))
     slides: list[dict[str, Any]] = []
     for slug, (_, chapter) in order.items():
         for tier in LECTURE_TIERS:
@@ -480,7 +498,7 @@ def list_lectures() -> dict[str, Any]:
             count = len(set_slides(slug, tier, STUDENT))
             if count:
                 slides.append({"slug": slug, "tier": tier, "count": count})
-    return {"tiers": list(LECTURE_TIERS), "lectures": out, "slides": slides}
+    return {"tiers": list(LECTURE_TIERS), "lectures": out, "extras": extras, "slides": slides}
 
 
 @router.get("/lectures/{slug}/{tier}")

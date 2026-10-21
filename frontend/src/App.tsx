@@ -181,7 +181,7 @@ export default function App() {
           </span>
         </Link>
 
-        <PrimaryNav pathname={path} role={user?.role ?? null} />
+        <PrimaryNav pathname={path} search={location.search} role={user?.role ?? null} />
 
         <div className="flex-1" />
 
@@ -319,7 +319,7 @@ function ChapterRedirect() {
   return <Navigate to={`/book/${slug}${search}${hash}`} replace />;
 }
 
-type Section = { to: string; label: string; current: (path: string) => boolean };
+type Section = { to: string; label: string; current: (path: string, search: string) => boolean };
 
 const starts = (...prefixes: string[]) => (path: string) =>
   prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
@@ -328,14 +328,23 @@ const starts = (...prefixes: string[]) => (path: string) =>
 function sectionsFor(role: "teacher" | "student" | null): Section[] {
   const home: Section = { to: "/", label: "Home", current: (path) => path === "/" };
   const book: Section = { to: "/book", label: "Book", current: starts("/book") };
-  const lectures: Section = { to: "/lectures", label: "Lectures", current: starts("/lectures") };
+  // The advanced lectures are the lectures page filtered to them, so each of
+  // the two sections claims the page only with its own filter.
+  const advancedOnly = (path: string, search: string) =>
+    starts("/lectures")(path) && new URLSearchParams(search).get("tier") === "advanced";
+  const lectures: Section = {
+    to: "/lectures",
+    label: "Lectures",
+    current: (path, search) => starts("/lectures")(path) && !advancedOnly(path, search),
+  };
+  const advanced: Section = { to: "/lectures?tier=advanced", label: "Advanced lectures", current: advancedOnly };
   if (role === "student") {
-    return [home, book, { to: "/course", label: "My course", current: starts("/course", "/learn") }, lectures];
+    return [home, book, { to: "/course", label: "My course", current: starts("/course", "/learn") }, lectures, advanced];
   }
   if (role === "teacher") {
-    return [home, book, { to: "/teach", label: "Teach", current: starts("/teach") }, lectures];
+    return [home, book, { to: "/teach", label: "Teach", current: starts("/teach") }, lectures, advanced];
   }
-  return [home, book, lectures];
+  return [home, book, lectures, advanced];
 }
 
 /**
@@ -343,13 +352,13 @@ function sectionsFor(role: "teacher" | "student" | null): Section[] {
  * side; a narrow one shows the current section as a button that opens the
  * rest, so the header never wraps.
  */
-function PrimaryNav({ pathname, role }: { pathname: string; role: "teacher" | "student" | null }) {
+function PrimaryNav({ pathname, search, role }: { pathname: string; search: string; role: "teacher" | "student" | null }) {
   const sections = sectionsFor(role);
-  const here = sections.find((section) => section.current(pathname));
+  const here = sections.find((section) => section.current(pathname, search));
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => setOpen(false), [pathname, search]);
   useEffect(() => {
     if (!open) return;
     function onPointer(event: PointerEvent) {
@@ -370,7 +379,7 @@ function PrimaryNav({ pathname, role }: { pathname: string; role: "teacher" | "s
     <>
       <nav aria-label="Sections" className="ml-2 hidden items-center gap-0.5 md:flex">
         {sections.map((section) => {
-          const current = section.current(pathname);
+          const current = section.current(pathname, search);
           return (
             <Link
               key={section.to}
@@ -409,11 +418,11 @@ function PrimaryNav({ pathname, role }: { pathname: string; role: "teacher" | "s
                 key={section.to}
                 to={section.to}
                 role="menuitem"
-                aria-current={section.current(pathname) ? "page" : undefined}
+                aria-current={section.current(pathname, search) ? "page" : undefined}
                 className="menu-item"
               >
                 <span className="w-3 text-accent" aria-hidden>
-                  {section.current(pathname) ? "✓" : ""}
+                  {section.current(pathname, search) ? "✓" : ""}
                 </span>
                 {section.label}
               </Link>

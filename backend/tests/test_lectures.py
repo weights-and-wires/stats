@@ -409,7 +409,11 @@ def test_an_extra_lecture_rides_beside_the_tier_lectures(client_for: Callable[..
     assert lectures.get_lecture(CHAPTER, "advanced") is None
     assert "advanced" not in lectures.chapter_slides(CHAPTER)
     client = client_for()
-    assert "advanced" not in {entry["tier"] for entry in client.get("/api/lectures").json()["lectures"]}
+    listing = client.get("/api/lectures").json()
+    assert "advanced" not in {entry["tier"] for entry in listing["lectures"]}
+    assert [(entry["slug"], entry["tier"], entry["duration"]) for entry in listing["extras"]] == [
+        (CHAPTER, "advanced", 1800.0)
+    ]
     chapter = client.get(f"/api/chapters/{CHAPTER}").json()
     assert chapter["extra_lectures"]["advanced"]["sections"][1]["id"] == "recap"
     assert client.get(f"/api/lectures/{CHAPTER}/advanced").json()["tier"] == "advanced"

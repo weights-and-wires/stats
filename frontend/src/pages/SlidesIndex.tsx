@@ -6,7 +6,16 @@ import { SlidesIcon, slidesUrl } from "../components/learn/kit";
 import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
 import { LevelTag, TIER_LABEL, TierDot } from "../components/TierSwitch";
 import { Failure, Loading, ProgressBar, TierTag, useLoad } from "../components/teach/kit";
-import { api, atLevel, type ChapterMeta, type LectureListing, type Part, type SlidesListing, type Tier } from "../lib/api";
+import {
+  api,
+  atLevel,
+  type ChapterMeta,
+  type ExtraListing,
+  type LectureListing,
+  type Part,
+  type SlidesListing,
+  type Tier,
+} from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { splitPart } from "../lib/parts";
 
@@ -14,8 +23,19 @@ import { splitPart } from "../lib/parts";
 const LECTURE_TIERS: Tier[] = ["school", "undergrad", "postgrad"];
 
 /**
+ * The page's filters: one per lecture level, then the advanced lectures, the
+ * longer videos offered beside the undergraduate and postgraduate ones.
+ */
+type Filter = Tier | "advanced";
+const FILTERS: Filter[] = [...LECTURE_TIERS, "advanced"];
+
+/** Where the advanced lecture plays: its chapter, at the undergraduate level. */
+const advancedUrl = (slug: string) => `/book/${slug}?tier=undergrad#advanced-lecture`;
+
+/**
  * Every lecture in the book: each chapter at the school, undergraduate, and
- * postgraduate levels, with the lecture's poster and length, its student
+ * postgraduate levels, and its advanced lecture where it has one, with the
+ * lecture's poster and length, its student
  * slide count, and links to watch the lecture in the book or present its
  * slides. A lecture that isn't rendered yet shows as such rather than as a
  * broken link. A teacher also sees each level's teacher slides, with a link
@@ -31,7 +51,9 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get("tier");
-  const only: Tier | null = fromUrl && LECTURE_TIERS.includes(fromUrl as Tier) ? (fromUrl as Tier) : null;
+  const filter: Filter | null = fromUrl && FILTERS.includes(fromUrl as Filter) ? (fromUrl as Filter) : null;
+  const advancedOnly = filter === "advanced";
+  const only: Tier | null = filter && filter !== "advanced" ? filter : null;
   const [query, setQuery] = useState("");
   const listing = useLoad(() => api.lectures(), []);
   // The listing counts the student slides. A teacher also gets the teacher
@@ -41,6 +63,11 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
   const byKey = useMemo(() => {
     const map = new Map<string, LectureListing>();
     for (const lecture of listing.data?.lectures ?? []) map.set(`${lecture.slug}|${lecture.tier}`, lecture);
+    return map;
+  }, [listing.data]);
+  const extraBySlug = useMemo(() => {
+    const map = new Map<string, ExtraListing>();
+    for (const lecture of listing.data?.extras ?? []) if (lecture.tier === "advanced") map.set(lecture.slug, lecture);
     return map;
   }, [listing.data]);
   const slidesByKey = useMemo(() => {
@@ -61,20 +88,20 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
           part,
           chapters: part.chapters.filter(
             (chapter) =>
-              tiers.some((tier) => atLevel(chapter, tier)) &&
+              (advancedOnly ? extraBySlug.has(chapter.slug) : tiers.some((tier) => atLevel(chapter, tier))) &&
               (!words || `${chapter.title} ${chapter.question}`.toLowerCase().includes(words)),
           ),
         }))
         .filter((entry) => entry.chapters.length > 0),
     // `tiers` follows `only`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [parts, words, only],
+    [parts, words, only, advancedOnly, extraBySlug],
   );
   const ready = (listing.data?.lectures ?? []).filter((lecture) => tiers.includes(lecture.tier)).length;
   // One lecture for each lecture level each chapter is written at.
   const slots = (levels: Tier[]) => chapters.reduce((sum, chapter) => sum + levels.filter((tier) => atLevel(chapter, tier)).length, 0);
 
-  function pickTier(next: Tier | null) {
+  function pickTier(next: Filter | null) {
     const copy = new URLSearchParams(params);
     if (next) copy.set("tier", next);
     else copy.delete("tier");
@@ -90,7 +117,8 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
             {listing.data && chapters.length > 0 && listing.data.lectures.length >= slots(LECTURE_TIERS)
               ? "Every chapter has a narrated lecture, with captions, at the school, undergraduate, and postgraduate levels."
               : "Lectures are narrated, with captions, at the school, undergraduate, and postgraduate levels. Not every chapter has one yet."}{" "}
-            Watch one beside the text, or present a level's slides to a class.
+            Watch one beside the text, or present a level's slides to a class. Most chapters also have a longer
+            advanced lecture, about half an hour, that goes beyond the undergraduate and postgraduate ones.
           </p>
         </header>
 
@@ -113,8 +141,8 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
           </h2>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div role="group" aria-label="Level" className="flex flex-wrap gap-1.5">
-              {[null, ...LECTURE_TIERS].map((value) => {
-                const active = value === only;
+              {[null, ...FILTERS].map((value) => {
+                const active = value === filter;
                 return (
                   <button
                     key={value ?? "all"}
@@ -127,8 +155,8 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                         : "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:text-ink"
                     }`}
                   >
-                    {value && <TierDot tier={value} />}
-                    {value ? TIER_LABEL[value] : "All levels"}
+                    {value === "advanced" ? <AdvancedDot /> : value && <TierDot tier={value} />}
+                    {value === "advanced" ? "Advanced" : value ? TIER_LABEL[value] : "All levels"}
                   </button>
                 );
               })}
@@ -144,7 +172,9 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
           </div>
           {listing.data && (
             <p className="mt-3 text-[12.5px] text-ink-4">
-              {ready} of {slots(tiers)} lectures ready.
+              {advancedOnly
+                ? `${extraBySlug.size} advanced lectures, each about half an hour.`
+                : `${ready} of ${slots(tiers)} lectures ready.`}
             </p>
           )}
 
@@ -165,17 +195,27 @@ export default function SlidesIndex({ parts }: { parts: Part[] }) {
                       {name}
                     </h3>
                     <ol className="mt-2 space-y-6">
-                      {list.map((chapter) => (
-                        <ChapterLectures
+                      {list.map((chapter) =>
+                        advancedOnly ? (
+                          <AdvancedChapter
+                            key={chapter.slug}
+                            chapter={chapter}
+                            n={chapters.indexOf(chapter) + 1}
+                            lecture={extraBySlug.get(chapter.slug)!}
+                          />
+                        ) : (
+                          <ChapterLectures
                           key={chapter.slug}
                           chapter={chapter}
                           n={chapters.indexOf(chapter) + 1}
                           tiers={levelsOf(chapter)}
                           find={(tier) => byKey.get(`${chapter.slug}|${tier}`) ?? null}
                           slides={(tier) => slidesByKey.get(`${chapter.slug}|${tier}`)?.count ?? 0}
-                          teacherSlides={(tier) => teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0}
-                        />
-                      ))}
+                            teacherSlides={(tier) => teacherCounts.get(`${chapter.slug}|${tier}`) ?? 0}
+                            advanced={only === null ? (extraBySlug.get(chapter.slug) ?? null) : null}
+                          />
+                        ),
+                      )}
                     </ol>
                   </section>
                 );
@@ -195,6 +235,7 @@ function ChapterLectures({
   find,
   slides,
   teacherSlides,
+  advanced,
 }: {
   chapter: ChapterMeta;
   n: number;
@@ -204,6 +245,8 @@ function ChapterLectures({
   slides: (tier: Tier) => number;
   /** How many teacher slides the level has. Always 0 for anyone but a teacher. */
   teacherSlides: (tier: Tier) => number;
+  /** The chapter's advanced lecture, shown under the level cards, or null. */
+  advanced: ExtraListing | null;
 }) {
   return (
     <li className="border-b border-rule pb-6">
@@ -225,6 +268,61 @@ function ChapterLectures({
             teacherSlides={teacherSlides(tier)}
           />
         ))}
+      </div>
+      {advanced && (
+        <div className="mt-3 sm:pl-9">
+          <Link
+            to={advancedUrl(chapter.slug)}
+            className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-raise px-3 py-2 text-[12.5px] shadow-[inset_0_0_0_1px_var(--rule)] hover:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+          >
+            <AdvancedDot />
+            <span className="font-medium text-ink-2">Advanced lecture</span>
+            <span className="text-ink-4">· {minutes(advanced.duration)} · beyond the undergraduate and postgraduate lectures</span>
+            <span className="ml-auto font-medium text-accent">Watch</span>
+          </Link>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The marker of the advanced lectures, beside the level dots. */
+function AdvancedDot() {
+  return <span aria-hidden className="inline-block size-2 shrink-0 rounded-full bg-[var(--ink-3)]" />;
+}
+
+/** A chapter in the advanced filter: its advanced lecture, as one card. */
+function AdvancedChapter({ chapter, n, lecture }: { chapter: ChapterMeta; n: number; lecture: ExtraListing }) {
+  const watch = advancedUrl(chapter.slug);
+  return (
+    <li className="border-b border-rule pb-6">
+      <p className="flex items-baseline gap-3">
+        <span className="w-6 shrink-0 text-[13px] tabular-nums text-ink-4">{n}</span>
+        <Link to={`/book/${chapter.slug}`} className="min-w-0 flex-1 text-[15px] font-medium leading-snug text-ink hover:text-accent">
+          {chapter.title}
+        </Link>
+      </p>
+      <div className="mt-3 sm:max-w-sm sm:pl-9">
+        <div className="overflow-hidden rounded-lg bg-raise shadow-[inset_0_0_0_1px_var(--rule)]">
+          <Link to={watch} className="group relative block aspect-video bg-black" aria-label="Watch the advanced lecture">
+            {lecture.poster && (
+              <img src={lecture.poster} alt="" loading="lazy" className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100" />
+            )}
+            <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[11.5px] font-medium tabular-nums text-white">
+              {minutes(lecture.duration)}
+            </span>
+          </Link>
+          <div className="flex items-center gap-2 px-3 py-2">
+            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
+              <AdvancedDot />
+              Advanced
+              <span className="font-normal text-ink-4">· undergraduate and postgraduate</span>
+            </span>
+            <Link to={watch} className="text-[12.5px] font-medium text-accent hover:underline">
+              Watch
+            </Link>
+          </div>
+        </div>
       </div>
     </li>
   );

@@ -96,6 +96,7 @@ export default function Account() {
               </>
             )}
             <MenuLink to="/lectures" label="Lectures" onPick={() => setOpen(false)} />
+            <MenuLink to="/lectures?tier=advanced" label="Advanced lectures" onPick={() => setOpen(false)} />
             <MenuLink to="/account" label="Account" onPick={() => setOpen(false)} />
           </div>
           <div className="mt-1 border-t border-rule pt-1">

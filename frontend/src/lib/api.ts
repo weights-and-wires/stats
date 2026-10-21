@@ -175,6 +175,9 @@ export type LectureSummary = {
 
 export type LectureListing = LectureSummary & { chapter_title: string; chapter_index: number; part: string };
 
+/** An extra lecture, such as the advanced one, in the index: its kind is in `tier`. */
+export type ExtraListing = Omit<LectureListing, "tier"> & { tier: "advanced" };
+
 /** How many slides of one set one chapter has at one level. */
 export type SlidesListing = { slug: string; tier: Tier; count: number };
 
@@ -846,7 +849,8 @@ export const api = {
    */
   slides: (slug: string, tier: Tier, set: SlideSet = "student") =>
     request<Deck>(`/api/chapters/${slug}/slides?tier=${encodeURIComponent(tier)}${set === "teacher" ? "&set=teacher" : ""}`),
-  lectures: () => request<{ tiers: Tier[]; lectures: LectureListing[]; slides: SlidesListing[] }>("/api/lectures"),
+  lectures: () =>
+    request<{ tiers: Tier[]; lectures: LectureListing[]; extras?: ExtraListing[]; slides: SlidesListing[] }>("/api/lectures"),
   lecture: (slug: string, tier: Tier) => request<Lecture>(`/api/lectures/${slug}/${tier}`),
 
   me: () => request<AuthState>("/api/auth/me"),
