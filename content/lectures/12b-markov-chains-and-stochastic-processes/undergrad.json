@@ -1,0 +1,151 @@
+{
+  "slug": "12b-markov-chains-and-stochastic-processes",
+  "tier": "undergrad",
+  "title": "Markov chains and stochastic processes",
+  "version": "6bb5433b0fc6",
+  "base_url": "https://stats-media.ifkash.dev/lectures/12b-markov-chains-and-stochastic-processes/undergrad/6bb5433b0fc6/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 499.833,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Markov chains and stochastic processes",
+      "start": 0.0,
+      "end": 8.233,
+      "slide": "slides/01-title.webp",
+      "notes": "Markov chains and stochastic processes. If tomorrow depends only on today, where does the system end up in the long run?"
+    },
+    {
+      "id": "markov-matrix",
+      "title": "The Markov property and the transition matrix",
+      "start": 8.233,
+      "end": 37.667,
+      "slide": "slides/02-markov-matrix.webp",
+      "notes": "Weather depends on yesterday. A Markov chain keeps that dependence as simple as it can be. Tomorrow depends on the past only through today. Everything is then one table, the transition matrix. Row i is the distribution of tomorrow's weather given today's state i. A sunny day is followed by a sunny day with probability 0.7, and each row sums to 1. Here is one run of the chain, day by day.",
+      "book_section": "s-the-markov-property-and-the-transition-matrix"
+    },
+    {
+      "id": "n-step",
+      "title": "Two days ahead, by adding over the middle day",
+      "start": 37.667,
+      "end": 76.5,
+      "slide": "slides/03-n-step.webp",
+      "notes": "How likely is rain two days after a sunny day? The chain must be somewhere tomorrow, so add up over the three places it could be. Sunny then rainy: 0.7 times 0.1. Cloudy then rainy: 0.2 times 0.2. Rainy then rainy: 0.1 times 0.5. The total is 0.16. This sum is the Chapman–Kolmogorov equation. It is a matrix product, so the n-step matrix is P to the n. The whole sunny row of P squared is 0.57, 0.27, and 0.16.",
+      "book_section": "s-n-step-probabilities-and-chapman-kolmogorov"
+    },
+    {
+      "id": "classify",
+      "title": "Classifying states",
+      "start": 76.5,
+      "end": 115.2,
+      "slide": "slides/04-classify.webp",
+      "notes": "Some states can reach each other. These states communicate, and communication splits the chain into classes. A class is closed if the chain cannot leave it. Here the first class leaks into the second, so its states are transient: the chain leaves them for good. The second class is closed, so its states are recurrent. In a finite chain, a class is recurrent exactly when it is closed. The period of a state is the greatest common divisor of its possible return times. One self-loop makes the whole class aperiodic. Every weather state has one, so the weather chain is irreducible and aperiodic.",
+      "book_section": "s-classifying-states"
+    },
+    {
+      "id": "first-step",
+      "title": "Absorption by first-step analysis",
+      "start": 115.2,
+      "end": 146.7,
+      "slide": "slides/05-first-step.webp",
+      "notes": "Gambler's ruin is a question about absorption. A gambler with i chips bets one chip at a time, and stops at 0 or at N. Each path here is one gambler, who wins a bet with probability 0.4. Condition on the first bet, and the chance h i of reaching N satisfies a difference equation. Write r equal to q over p. For an unfair game the solution is 1 minus r to the i, over 1 minus r to the N. For a fair game it is i over N.",
+      "book_section": "s-absorption-and-hitting-times"
+    },
+    {
+      "id": "ruin-numbers",
+      "title": "A small edge compounds",
+      "start": 146.7,
+      "end": 168.733,
+      "slide": "slides/06-ruin-numbers.webp",
+      "notes": "Take 5 chips, a target of 10, and a win probability of 0.4. The gambler doubles the stake with probability 0.116, after 19.2 bets on average. A fair game gives 0.5, and 25 bets. A small edge against you compounds over many bets into a large one.",
+      "book_section": "s-absorption-and-hitting-times"
+    },
+    {
+      "id": "stationary",
+      "title": "Where the weather settles",
+      "start": 168.733,
+      "end": 203.733,
+      "slide": "slides/07-stationary.webp",
+      "notes": "Where does the weather settle? Start on a sunny day, so the distribution is 1, 0, 0. After one day it is the first row of P. After two days it is 0.57, 0.27, and 0.16, and the bars keep shifting. By 20 days they have stopped moving. A distribution pi with pi P equal to pi is stationary: a chain started from pi keeps that distribution forever. Here pi is 19/41, 13/41, and 9/41.",
+      "book_section": "s-stationary-distributions-and-the-long-run"
+    },
+    {
+      "id": "limit-theorem",
+      "title": "The limit theorem and the long-run fraction",
+      "start": 203.733,
+      "end": 238.433,
+      "slide": "slides/08-limit-theorem.webp",
+      "notes": "For a finite chain that is irreducible and aperiodic, the stationary distribution is unique, every entry is positive, and every row of P to the n tends to pi. The stationary probability is also one over the mean return time. For sunny days that is 41/19, about 2.16 days between sunny days. Irreducibility alone still gives a law of large numbers. Here is one long run of the weather chain. The fraction of sunny days settles close to 0.463.",
+      "book_section": "s-stationary-distributions-and-the-long-run"
+    },
+    {
+      "id": "detailed-balance",
+      "title": "Detailed balance, and a walk on a graph",
+      "start": 238.433,
+      "end": 287.167,
+      "slide": "slides/09-detailed-balance.webp",
+      "notes": "A shortcut sometimes finds pi faster. If a probability vector satisfies detailed balance, summing over i gives pi P equal to pi. Detailed balance says that the stationary chance of i, times the chance of moving from i to j, equals the stationary chance of j, times the chance of moving back. A random walk on a connected graph moves to a uniformly chosen neighbour. Its stationary probability at v is the degree of v over twice the number of edges. Here the degrees are 3, 2, 3, and 2, with 5 edges. Check one edge: 0.3 times a third equals 0.2 times a half. Google's PageRank ranks pages by the stationary distribution of a modified walk of this kind.",
+      "book_section": "s-stationary-distributions-and-the-long-run"
+    },
+    {
+      "id": "poisson-process",
+      "title": "The Poisson process",
+      "start": 287.167,
+      "end": 309.833,
+      "slide": "slides/10-poisson-process.webp",
+      "notes": "The Poisson process counts arrivals in continuous time. It starts at 0, and counts over disjoint intervals are independent. The count over a stretch of length t is Poisson, with mean λ t. Here buses arrive at rate 4 per hour. Equivalently, the gaps between arrivals are independent exponential variables with rate λ.",
+      "book_section": "s-the-poisson-process"
+    },
+    {
+      "id": "poisson-properties",
+      "title": "Four properties that do the work",
+      "start": 309.833,
+      "end": 346.4,
+      "slide": "slides/11-poisson-properties.webp",
+      "notes": "Four properties do most of the work. Given the count, the arrival times are sorted uniform points. So given 3 buses in 5 minutes, each lands in the first 2 minutes with probability 2 over 5, and exactly one does with probability 0.432. Thinning keeps each arrival with probability p, and the kept arrivals form a Poisson process with rate λ p. Merging independent processes adds their rates. And memorylessness says the wait for the next arrival is exponential with rate λ, whatever happened before.",
+      "book_section": "s-the-poisson-process"
+    },
+    {
+      "id": "waiting-paradox",
+      "title": "The waiting-time paradox",
+      "start": 346.4,
+      "end": 378.467,
+      "slide": "slides/12-waiting-paradox.webp",
+      "notes": "Buses at rate 4 per hour leave a 30-minute gap with probability e to the minus 2, which is 0.135. The mean gap is 15 minutes. A passenger who arrives at a random time also waits 15 minutes on average, by memorylessness. That sounds odd, because a random arrival is more likely to land in a long gap than a short one. Each red dot is a random arrival, and the gaps they land in tend to be the long ones. Those gaps have mean 30 minutes.",
+      "book_section": "s-the-poisson-process"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions and when they fail",
+      "start": 378.467,
+      "end": 413.2,
+      "slide": "slides/13-assumptions.webp",
+      "notes": "Every result rests on assumptions. If tomorrow depends on yesterday too, enlarge the state to the pair, at the cost of a bigger matrix. If the probabilities change with the season, the formulas apply only while they stay fixed. On a countable state space, an irreducible chain can be recurrent and still have no stationary distribution. With two closed classes, the long run depends on which class the chain enters. A periodic chain oscillates, though time averages still converge. And bunched arrivals break the Poisson model.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "Will an entering student graduate?",
+      "start": 413.2,
+      "end": 468.367,
+      "slide": "slides/14-worked-example.webp",
+      "notes": "A college programme takes two years. A first-year student moves up with probability 0.75, repeats with 0.10, and drops out with 0.15. A second-year student graduates with probability 0.80, repeats with 0.10, and drops out with 0.10. Graduating and dropping out are absorbing. Split the matrix into Q, among the transient states, and R, from transient to absorbing. The fundamental matrix M is I minus Q, inverted. Then M R holds the absorption probabilities. An entering student graduates with probability 20/27, about 0.741. Expected time enrolled is 55/27 years, about 2.04, against the two years the programme advertises.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 468.367,
+      "end": 499.833,
+      "slide": "slides/15-where-next.webp",
+      "notes": "Here is what to keep. A Markov chain is a transition matrix, and P to the n gives probabilities n steps ahead. First-step analysis solves absorption probabilities and expected times. A finite chain that is irreducible and aperiodic settles on one stationary distribution. The Poisson process counts arrivals, with Poisson counts and exponential gaps. The next chapter asks which statistic computed from data makes the best guess at a parameter.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
