@@ -1,0 +1,142 @@
+{
+  "slug": "24b-nonparametric-curve-estimation",
+  "tier": "postgrad",
+  "title": "Nonparametric curve estimation",
+  "version": "1b171a660a21",
+  "base_url": "https://stats-media.ifkash.dev/lectures/24b-nonparametric-curve-estimation/postgrad/1b171a660a21/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 583.933,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Nonparametric curve estimation",
+      "start": 0.0,
+      "end": 8.6,
+      "slide": "slides/01-title.webp",
+      "notes": "Nonparametric curve estimation. How do you estimate a whole curve from data, without assuming its shape, and how fast can anyone do it?"
+    },
+    {
+      "id": "histogram-risk",
+      "title": "Histograms and their risk",
+      "start": 8.6,
+      "end": 48.767,
+      "slide": "slides/02-histogram-risk.webp",
+      "notes": "A histogram divides the line into bins of width h and counts how many observations fall in each. Shift the bins by half a width and the picture changes. The count in a bin is binomial, so the variance of the estimate is about f over n h. The bias is of order h times f prime, because the histogram is flat across a bin while the density tilts. Integrating gives the mean integrated squared error: one over n h, plus h squared over 12 times the roughness of f prime. The best width shrinks like n to the minus one third, and the best error is of order n to the minus two thirds.",
+      "book_section": "s-histograms-and-their-risk"
+    },
+    {
+      "id": "kernel-estimate",
+      "title": "A bump on every observation",
+      "start": 48.767,
+      "end": 75.8,
+      "slide": "slides/03-kernel-estimate.webp",
+      "notes": "The kernel density estimator centres a small bump on each observation, instead of fixing bins in advance. Each bump is a copy of a symmetric density K, scaled by the bandwidth h, with weight one over n. Adding the bumps gives the estimate. Its formula is one over n h times the sum of K at x minus X i, over h. K needs a finite second moment and a finite roughness.",
+      "book_section": "s-kernel-density-estimation"
+    },
+    {
+      "id": "bias-and-variance",
+      "title": "Bias of order h², variance of order 1/(nh)",
+      "start": 75.8,
+      "end": 118.667,
+      "slide": "slides/04-bias-and-variance.webp",
+      "notes": "Suppose f double prime is continuous and square integrable, h tends to zero, and n h tends to infinity. Then at every x, the bias is one half h squared, times the second moment of K, times f double prime. And the variance is f of x times the roughness of K, over n h. The proof is one substitution: expand f to second order inside the integral. The zeroth term gives f of x, because K integrates to 1. The first order term vanishes, because K is symmetric. The second order term is the bias. For the variance, divide the variance of one term by n; its second moment is of order one over h.",
+      "book_section": "s-kernel-density-estimation"
+    },
+    {
+      "id": "amise",
+      "title": "Balancing the two terms",
+      "start": 118.667,
+      "end": 151.467,
+      "slide": "slides/05-amise.webp",
+      "notes": "Integrating the squared bias and the variance gives the asymptotic mean integrated squared error. Squared bias rises with the bandwidth, as h to the fourth. Variance falls with it, as one over n h. The sum has a single minimum. The best bandwidth is the roughness of K over mu 2 squared, times the roughness of f double prime, times n, all to the power one fifth. At that bandwidth the error is of order n to the minus four fifths, which beats the histogram's two thirds.",
+      "book_section": "s-kernel-density-estimation"
+    },
+    {
+      "id": "worked-example",
+      "title": "A thousand normal draws",
+      "start": 151.467,
+      "end": 198.0,
+      "slide": "slides/06-worked-example.webp",
+      "notes": "Take 1000 draws from a standard normal and a Gaussian kernel. Then mu 2 is 1, the roughness of K is 0.2821, and the roughness of f double prime is 0.2116. The formula gives a best bandwidth of 0.266 and an AMISE of 0.00133. The exact error at that bandwidth is 0.00103, so the formula is conservative here. The best histogram has width 0.349 and an AMISE of 0.0043. To match the kernel estimate, the histogram needs about 5,840 observations instead of 1,000.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "bandwidth-choice",
+      "title": "Choosing the bandwidth",
+      "start": 198.0,
+      "end": 253.2,
+      "slide": "slides/07-bandwidth-choice.webp",
+      "notes": "The best bandwidth depends on the roughness of f double prime, which you do not know. The normal reference rule substitutes a normal density with the same spread, giving 1.06 sigma hat times n to the minus one fifth. Silverman's rule of thumb uses a robust spread to guard against heavy tails. Both oversmooth a multimodal density, because two peaks have much larger roughness than a normal of the same spread. Least squares cross-validation drops the term of the integrated squared error that does not depend on h. The criterion is unbiased for the MISE up to a constant, but the selected bandwidth converges at only the slow relative rate n to the minus one tenth. Plug-in methods estimate the roughness from a pilot; the Sheather and Jones selector reaches relative rate n to the minus five fourteenths.",
+      "book_section": "s-choosing-the-bandwidth"
+    },
+    {
+      "id": "local-regression",
+      "title": "Two local fits, two biases",
+      "start": 253.2,
+      "end": 303.8,
+      "slide": "slides/08-local-regression.webp",
+      "notes": "Move to regression. You observe Y i equal to m of X i plus noise, with X drawn from a design density f X. The Nadaraya and Watson estimator is a locally weighted mean. Local linear regression instead fits a straight line by weighted least squares and keeps the intercept. In the interior both have the same variance, but their biases differ. Nadaraya and Watson has an extra term, m prime times f X prime over f X, which depends on the design. Local linear has only one half h squared mu 2 times m double prime. The reason is algebraic. Local linear is a linear smoother whose weights sum to one and have zero first moment about x. It reproduces straight lines exactly, so only the curvature contributes bias.",
+      "book_section": "s-local-regression-and-boundary-bias"
+    },
+    {
+      "id": "boundary-bias",
+      "title": "At the boundary the average fails",
+      "start": 303.8,
+      "end": 347.533,
+      "slide": "slides/09-boundary-bias.webp",
+      "notes": "At the edge of the design the Nadaraya and Watson weights lose their symmetry. Take the design on the interval from 0 to 1, at x equal to 0. Every observation in the window lies on one side, so the weighted average picks up m prime times a one sided average of X minus x. That is of order h, and it no longer cancels. For the Epanechnikov kernel the bias is 0.375 times h times m prime of 0. The plot shows the expected fit: the average pulls away from the curve, and local linear stays on it. Local linear still satisfies both weight identities, so its boundary bias stays of order h squared.",
+      "book_section": "s-local-regression-and-boundary-bias"
+    },
+    {
+      "id": "smoothing-splines",
+      "title": "Penalise the roughness",
+      "start": 347.533,
+      "end": 394.033,
+      "slide": "slides/10-smoothing-splines.webp",
+      "notes": "A different route to smoothness penalises roughness directly. Minimise the sum of squared residuals, plus lambda times the integrated squared second derivative of g. The minimiser is a natural cubic spline with knots at the distinct x values. The proof replaces any candidate by the spline through its values at the knots, which fits equally well and has no larger penalty. With distinct x values this is a finite problem with a ridge type solution, S lambda times Y. The trace of S lambda is the effective degrees of freedom. It falls from n as lambda tends to zero, to 2 when lambda is huge, because straight lines are unpenalised. Choose lambda by generalised cross-validation.",
+      "book_section": "s-smoothing-splines"
+    },
+    {
+      "id": "curse-of-dimensionality",
+      "title": "The curse of dimensionality",
+      "start": 394.033,
+      "end": 440.533,
+      "slide": "slides/11-curse-of-dimensionality.webp",
+      "notes": "In d dimensions, a window with side h in every coordinate holds only a fraction h to the d of the data. The bias stays of order h squared, but the variance grows to order one over n h to the d. Balancing gives a bandwidth of order n to the minus one over d plus four, and an error of order n to the minus four over d plus four. To bring the relative error at the origin below 0.1 for a normal density, you need 4 observations in one dimension. You need 768 in five dimensions, and about 842 thousand in ten. The only escape is structure: an additive model is estimated at the one dimensional rate, whatever the dimension.",
+      "book_section": "s-the-curse-of-dimensionality"
+    },
+    {
+      "id": "minimax-rate",
+      "title": "No estimator beats this rate",
+      "start": 440.533,
+      "end": 503.567,
+      "slide": "slides/12-minimax-rate.webp",
+      "notes": "Is n to the minus four fifths the best anyone can do? With Gaussian noise, or for densities, the minimax risk over a Hölder class of smoothness beta on the unit cube is of order n to the minus 2 beta over 2 beta plus d. A kernel of the right order attains it. For beta equal to 2 and d equal to 1, the rate is n to the minus four fifths. The lower bound reduces estimation to testing, by Le Cam's two point method. Compare the zero function with a bump of width h and height L h to the beta. The bump stays inside the class, and the two values at x zero differ by order h to the beta. The divergence between the two data distributions is of order n h to the 2 beta plus d. Any estimator defines a test, so the worst error is at least delta squared times a quarter times e to the minus K. Choose h as n to the minus one over 2 beta plus d, and K stays bounded while delta squared has the minimax order.",
+      "book_section": "s-minimax-lower-bounds-over-h-lder-classes"
+    },
+    {
+      "id": "conditions-bite",
+      "title": "Where the conditions bite",
+      "start": 503.567,
+      "end": 546.067,
+      "slide": "slides/13-conditions-bite.webp",
+      "notes": "A kink costs a power of h. For the Laplace density the bias at zero is of order h, not h squared, so the pointwise rate drops to n to the minus two thirds. Boundaries break the estimate: on the half line with positive density at zero, a symmetric kernel puts half its mass below zero, so the estimate converges to half the truth. Higher order kernels cut the bias to order h to the fourth, but take negative values, so the estimate itself can be negative. And the minimax rate describes a class, not your function: a bandwidth tuned for beta equal to 2 is suboptimal when the truth is smoother, and you rarely know beta.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 546.067,
+      "end": 583.933,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Every smoother has a bandwidth that trades squared bias of order h to the fourth against variance of order one over n h. The best choice gives a rate of n to the minus four fifths for a twice differentiable density, slower than the root n of a parametric problem. Local linear regression and smoothing splines repair the design and boundary bias of the simple average. Dimension destroys the rate, and over a smoothness class no estimator of any kind can do better than the minimax rate. The next chapter asks how to control averages of functions uniformly.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
