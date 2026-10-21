@@ -295,8 +295,11 @@ where each one returns:
 - [Confidence intervals](/book/16-confidence-intervals) builds intervals like
   the $z$-scale one in the core tier and explains what their coverage means.
 - [Resampling and rank methods](/book/24-resampling-and-rank-methods) gives a
-  test of $\rho = 0$ by permutation, which stays valid under exactly the kind of
-  dependence that broke the $t$ test earlier in this section.
+  permutation test that is exact for independence, not for $\rho = 0$. When the
+  variables may be dependent, as in the example above, test $\rho = 0$ with the
+  studentised statistic $\sum u_i v_i / \sqrt{\sum u_i^2 v_i^2}$, where $u_i$ and
+  $v_i$ are the centred data. It is approximately valid in large samples
+  (DiCiccio and Romano, 2017). A bootstrap also works.
 - [Causal questions](/book/26-causal-questions) says what extra structure you
   need before a correlation can support a causal claim.
 
