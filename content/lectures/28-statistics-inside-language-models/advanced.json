@@ -1,0 +1,403 @@
+{
+  "slug": "28-statistics-inside-language-models",
+  "tier": "advanced",
+  "title": "Statistics inside language models",
+  "version": "ce935ab7d97d",
+  "base_url": "https://stats-media.ifkash.dev/lectures/28-statistics-inside-language-models/advanced/ce935ab7d97d/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1810.133,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Statistics inside language models",
+      "start": 0.0,
+      "end": 12.533,
+      "slide": "slides/01-title.webp",
+      "notes": "Statistics inside language models, in depth. This long lecture takes the chapter's ideas apart, one at a time. It asks where all of this hides inside a model that predicts the next token."
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 12.533,
+      "end": 63.367,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture shows that training is maximum likelihood, that temperature and top-p reshape the draw, that a scaling law is a straight line on log axes, and that a benchmark score is an estimate. The postgraduate lecture names the exponential family behind the softmax, derives preference learning from Bradley-Terry, and proves that speculative decoding is exact. This lecture goes further. It goes into what the loss measures, how training follows its gradient, why a scaling fit needs a floor, how to measure calibration, and how to put an honest error bar on a benchmark. If the basics are unfamiliar, watch the undergraduate slides on cross-entropy, scaling laws, calibration, and paired scores first, then come back.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "softmax-recap",
+      "title": "A prediction is a list of probabilities",
+      "start": 63.367,
+      "end": 105.633,
+      "slide": "slides/03-softmax-recap.webp",
+      "notes": "Every model in this lecture does one thing. Given some text, it gives each word in its vocabulary a score, called a logit. Say the text is: she opened the. Four words get the logits 2.0, 1.2, 0.6, and minus 0.4. The softmax turns scores into probabilities: raise e to each score, then divide by the total. Door gets 0.56, window 0.25, letter 0.14, and bottle 0.05. These four numbers add to one, and they are the model's whole answer. The undergraduate lecture shows how temperature reshapes them.",
+      "book_section": "s-reshaping-the-distribution-before-drawing-from-it"
+    },
+    {
+      "id": "average-surprise",
+      "title": "Average surprise is the cross-entropy",
+      "start": 105.633,
+      "end": 140.867,
+      "slide": "slides/04-average-surprise.webp",
+      "notes": "Suppose real writers, in that same context, choose door half the time, window a quarter, letter 0.15, and bottle 0.10. Call that the true distribution, p. When the real word is door, the model pays minus the log of 0.56, which is 0.58 nats. Weight each cost by how often that word really occurs, and add. The total is 1.23 nats. That is the cross-entropy of the model against the truth. Training pushes it down, averaged over a whole corpus.",
+      "book_section": "s-training-as-maximum-likelihood"
+    },
+    {
+      "id": "plan",
+      "title": "Five themes",
+      "start": 140.867,
+      "end": 182.833,
+      "slide": "slides/05-plan.webp",
+      "notes": "Five themes organise the rest of the lecture. First, what the loss really measures: entropy, divergence, and what happens when a word gets zero probability. Second, training as gradient descent: the gradient of the softmax loss, and what temperature does to entropy. Third, scaling laws: why the straight-line fit needs a floor, and how a compute budget is best split. Fourth, calibration done properly: the noise in the usual measure, proper scoring rules, and a one-parameter repair. Fifth, benchmarks: how pairing, clusters, repeated sampling, and leaderboards change an error bar. A worked audit at the end ties them together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "split",
+      "title": "Cross-entropy is entropy plus divergence",
+      "start": 182.833,
+      "end": 222.5,
+      "slide": "slides/06-split.webp",
+      "notes": "Take the cross-entropy, and add and subtract the entropy of the truth. It splits into two parts. The first is the entropy of p, which is 1.21 nats here, and it does not depend on the model at all. The second is the Kullback-Leibler divergence: the extra cost of using q instead of p. Look at four models of the same context. The truth itself has divergence zero. A close model costs 0.007 extra. A model that over-favours door costs 0.12. A uniform guess costs 0.18. Training can only shrink the last column.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "floor",
+      "title": "Even a perfect model pays the entropy",
+      "start": 222.5,
+      "end": 261.1,
+      "slide": "slides/07-floor.webp",
+      "notes": "The entropy is a floor. Even a perfect model, one that knows the truth exactly, pays the entropy at every token. Where the next word is almost forced, say with 0.9 on one word, that floor is low: 0.43 nats. Where two words are equally likely, it is 0.69. Our door and window context sits at 1.21. Four equally likely words give the highest floor, 1.39. Language is uncertain, so no amount of data or model size takes the loss to zero. Remember this floor, because it comes back in scaling laws.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "gibbs",
+      "title": "Why the truth minimises the loss",
+      "start": 261.1,
+      "end": 296.433,
+      "slide": "slides/08-gibbs.webp",
+      "notes": "Why is the divergence never negative? Because the logarithm is concave. Pick two points on its curve and join them with a chord. The chord lies below the curve, so the average of the logs is at most the log of the average. That is Jensen's inequality. Apply it to minus the divergence. Weighted by p, the average of the log of q over p is at most the log of the average. The p cancels, the q's add to at most one, and the log of one is zero. So the divergence is at least zero, and it is zero only when q equals p.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "zero-cost",
+      "title": "A word with zero probability costs infinity",
+      "start": 296.433,
+      "end": 341.333,
+      "slide": "slides/09-zero-cost.webp",
+      "notes": "Here is what that means when a model is wrong. The truth gives 0.25 to window and 0.15 to letter. Model A is wrong but spreads its probability, and its divergence is only 0.037. Model B is more confident, and puts exactly zero on letter and bottle. Whenever a real writer chooses letter, model B pays minus the log of zero, which is infinity. So its cross-entropy is infinite, however good the rest of it is. Minimising this divergence pushes a model to leave some probability on everything the data contains. This mass-covering habit is one reason a model can put some probability on implausible words.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "zero-counts",
+      "title": "Counting words: the zero-count trap",
+      "start": 341.333,
+      "end": 385.967,
+      "slide": "slides/10-zero-counts.webp",
+      "notes": "Build a model by counting, with no network at all. A vocabulary has six words, with true probabilities running from 0.40 down to 0.03. You read 30 tokens and count: 13, 9, 3, 3, 2, and 0. The maximum likelihood estimate is each count divided by 30. It gives the last word probability zero, although its true probability is 0.03. The first time that word appears in unseen text, the loss is infinite. How often does this happen? A corpus of 30 tokens misses at least one of the six words with probability 50 per cent. In other words, about one corpus in two.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "smoothing",
+      "title": "Add a pseudo-count and the infinity goes away",
+      "start": 385.967,
+      "end": 435.7,
+      "slide": "slides/11-smoothing.webp",
+      "notes": "The repair is to add a small pseudo-count a to every word before dividing. This is add-a smoothing. It is also the posterior mean when you put a Dirichlet prior on the probabilities, the Bayesian account of chapter 17. The picture shows the expected loss on fresh text, averaged over 20,000 corpora, as a function of a. With a tiny a, the loss is high, 1.69 at a equal to 0.01, because a missing word still gets almost nothing. With a large a, the estimate flattens towards uniform, and the loss rises again. The best value lies between 1 and 2, giving 1.58 against a floor of 1.52. Smoothing is a bias you accept in order to remove the infinite loss.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "bits",
+      "title": "Compare tokenisers in bits per character",
+      "start": 435.7,
+      "end": 481.667,
+      "slide": "slides/12-bits.webp",
+      "notes": "Losses are quoted in nats when the logarithm is natural, and in bits when it is base 2. One nat is 1.44 bits. There is a bigger problem. Two models can cut the same sentence into different numbers of tokens. A 120-character sentence is 30 tokens for tokeniser A and 24 for tokeniser B. A pays 2.0 nats a token, and B pays 2.5. Their perplexities look very different: 7.4 against 12.2. But each pays 60 nats for the whole sentence. Per character, both pay 0.5 nats, or 0.72 bits. Compare across tokenisers on bits per character, never on perplexity per token.",
+      "book_section": "s-cross-entropy-entropy-and-kl-divergence"
+    },
+    {
+      "id": "gradient",
+      "title": "The gradient is predicted minus observed",
+      "start": 481.667,
+      "end": 514.933,
+      "slide": "slides/13-gradient.webp",
+      "notes": "Next, training. A model outputs logits, and its loss for one observed word y is minus the logit of y, plus the log of the sum of e to every logit. Differentiate with respect to the logit of word w. The first term gives minus one if w is the observed word, and zero otherwise. The second term gives the softmax probability of w. The result is short: the predicted probability, minus an indicator of what happened. Every step of training follows it.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "gradient-bars",
+      "title": "Push up what happened, push down the rest",
+      "start": 514.933,
+      "end": 561.967,
+      "slide": "slides/14-gradient-bars.webp",
+      "notes": "Here is one step with real numbers. The logits are 1.0, 0.5, 0, and minus 0.5, which give probabilities 0.46, 0.28, 0.17, and 0.10. The word that actually followed was window. So the target is a one for window and zeros elsewhere. Subtract, and the gradient is 0.46, minus 0.72, 0.17, and 0.10. Gradient descent moves each logit against its gradient. So the logit of window goes up, and every other logit goes down, in proportion to its probability. The gradient always adds to zero.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "training-run",
+      "title": "Many steps match the observed frequencies",
+      "start": 561.967,
+      "end": 600.333,
+      "slide": "slides/15-training-run.webp",
+      "notes": "Repeat that over a whole corpus. In this context the data shows door 50 per cent of the time, window 30, letter 15, and bottle 5. Start with equal logits. Each step moves the logits by half the average gradient, which is predicted minus observed frequency. Watch the bars: they move to the observed frequencies, shown by the tick marks. The loss on the right falls from 1.39 towards 1.14, which is the entropy of the observed frequencies. It stops falling when predicted equals observed, because that is where the gradient is zero.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "moment-match",
+      "title": "A language model is a logistic regression",
+      "start": 600.333,
+      "end": 643.8,
+      "slide": "slides/16-moment-match.webp",
+      "notes": "That stopping condition has a name. When the gradient is zero, the average predicted probability of each word equals its observed frequency. This is moment matching, the property of every canonical generalised linear model, from chapter 23. With two words, the probability of the first is one over one plus e to the minus eta, where eta is the difference of the logits. The gradient is q minus y, the score of logistic regression. The postgraduate lecture names this as the mean parameter of an exponential family. A language model is a multinomial logistic regression, with one difference. A network computes the features, instead of you.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "entropy-temperature",
+      "title": "Temperature controls the entropy",
+      "start": 643.8,
+      "end": 691.7,
+      "slide": "slides/17-entropy-temperature.webp",
+      "notes": "The undergraduate lecture reshapes the distribution with temperature. Here is what that does to uncertainty. Take logits 1.5, 1.0, 0.2, and minus 0.5. At temperature 0.25 the entropy is 0.40 nats. At 0.5 it is 0.81. At 1 it is 1.16, at 2 it is 1.32, and at 4 it is 1.37. It rises with temperature and flattens towards the ceiling, the log of 4, which is 1.39. As temperature falls towards zero, the entropy falls to zero: all the probability goes to the largest logit, as long as one logit is strictly the largest.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "entropy-derivation",
+      "title": "Why entropy always rises with temperature",
+      "start": 691.7,
+      "end": 740.6,
+      "slide": "slides/18-entropy-derivation.webp",
+      "notes": "Is this rise a coincidence of these logits? No. Write lambda for one over temperature. The entropy is the log of the normaliser Z, minus lambda times the average logit. Two facts do the work. The derivative of log Z is the average logit. The derivative of the average logit is its variance. Substitute, and the derivative of the entropy with respect to lambda is minus lambda times the variance of the logits under q. That is negative, so entropy falls as lambda rises. In temperature terms, entropy rises at a rate of variance over temperature cubed, unless all the logits are equal. For our logits at temperature 1, the variance is 0.36, and a numerical slope agrees.",
+      "book_section": "s-the-gradient-of-the-softmax-loss-and-what-temperature-does-to-entropy"
+    },
+    {
+      "id": "floor-curve",
+      "title": "A scaling law needs a floor",
+      "start": 740.6,
+      "end": 779.067,
+      "slide": "slides/19-floor-curve.webp",
+      "notes": "The undergraduate lecture fitted a straight line on log axes. The entropy floor says that cannot hold for ever, because the loss cannot fall below the entropy of the text. A form with an explicit floor writes the loss as E, plus A over N to the power alpha. Here E is the irreducible loss, N is the number of parameters, and alpha is the exponent. I will use E equal to 1.7, A equal to 400, and alpha equal to 0.34. The loss falls steeply at first, then flattens against the floor. Extra parameters help only with the part above the floor.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "six-runs",
+      "title": "Six training runs",
+      "start": 779.067,
+      "end": 810.2,
+      "slide": "slides/20-six-runs.webp",
+      "notes": "In practice you have only a few training runs. Take six model sizes, from ten million to a billion parameters, evenly spaced on a log scale. Each has a measured loss, which is the truth times a small random wobble of about 0.5 per cent. The smallest model reaches 3.37, and the largest 2.04. All six lie close to the smooth curve. Everything that follows is about what you can and cannot learn from these six points.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "naive-line",
+      "title": "A straight line gets the exponent wrong",
+      "start": 810.2,
+      "end": 834.767,
+      "slide": "slides/21-naive-line.webp",
+      "notes": "Fit the straight line of chapter 4 to the logs of these six points. It looks like a good fit. Its slope gives an exponent estimate of 0.11. The true exponent is 0.34. The line is not wrong about the data. But the floor bends the curve, and the line averages that bend into a shallow slope. The estimate is less than a third of the truth.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "floor-removed",
+      "title": "With the floor removed, the line returns",
+      "start": 834.767,
+      "end": 861.867,
+      "slide": "slides/22-floor-removed.webp",
+      "notes": "Suppose you knew the floor was 1.7. Subtract it from every loss before taking logs. The six points then fall on a straight line. Its slope gives 0.34, with a standard error of 0.002. That is close to the truth. The lesson is that a straight line is the right model for the part of the loss above the floor, and the wrong model for the whole loss. But who tells you the floor?",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "extrapolate",
+      "title": "The difference shows when you extrapolate",
+      "start": 861.867,
+      "end": 896.033,
+      "slide": "slides/23-extrapolate.webp",
+      "notes": "Extrapolation is the reason to fit a scaling law at all. The shaded band is the range of the six runs. Extend both fits to 100 billion parameters, a hundred times the largest run. The straight line predicts a loss of 1.20, which is below the floor of 1.7, so it is impossible. The fit with a floor predicts 1.77, against a true value of 1.77. Same data, same least squares, and a wrong functional form is out by more than half a nat.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "floor-unknown",
+      "title": "In practice the floor is estimated too",
+      "start": 896.033,
+      "end": 943.0,
+      "slide": "slides/24-floor-unknown.webp",
+      "notes": "In practice you estimate the floor along with the exponent. The model is then nonlinear in its parameters, and the estimates trade off against each other. I simulated the six runs a thousand times with fresh noise, and refitted all three parameters each time. Each dot is one refit. They form a narrow ridge: when the floor estimate is high, the exponent estimate is high too, with correlation 0.97. The middle 95 per cent of exponent estimates runs from 0.30 to 0.38, and of floor estimates from 1.60 to 1.78. Honest uncertainty about a scaling law lives in that ridge, not in a single standard error.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "compute-optimal",
+      "title": "Splitting a compute budget",
+      "start": 943.0,
+      "end": 989.567,
+      "slide": "slides/25-compute-optimal.webp",
+      "notes": "A second question: given a compute budget C, how big a model, and how much data? Training compute is about 6 times N times D. Substitute D equals C over 6N into the loss, and the two terms pull in opposite directions. Set the derivative with respect to N to zero. The optimal model size grows as C to the power beta over alpha plus beta. The optimal data size grows as C to the power alpha over alpha plus beta. With the values 0.34 and 0.28 that Hoffmann and colleagues published in 2022, those exponents are 0.45 and 0.55. Parameters and tokens should grow at similar rates.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "ratio-wobble",
+      "title": "Exponents are ratios of estimates",
+      "start": 989.567,
+      "end": 1032.8,
+      "slide": "slides/26-ratio-wobble.webp",
+      "notes": "These exponents are ratios of estimated quantities, so their errors compound. Here is the exponent for parameters, beta over alpha plus beta, with alpha and beta each moved by 0.03 either way. The central value is 0.45. Across the nine cells it runs from 0.40 to 0.50. Besiroglu and colleagues, in 2024, tried to replicate the Hoffmann fit, and found its reported intervals implausibly narrow for the number of training runs involved. When you read a compute-optimal recommendation, look for the interval, and be wary of one that is too tight.",
+      "book_section": "s-fitting-a-scaling-law-and-the-floor-the-straight-line-ignores"
+    },
+    {
+      "id": "ece-diagram",
+      "title": "A perfect model gets a positive error",
+      "start": 1032.8,
+      "end": 1080.833,
+      "slide": "slides/27-ece-diagram.webp",
+      "notes": "Chapter 16 asks whether a 95 per cent interval covers the truth 95 per cent of the time. Calibration asks the same of a model. The usual summary is the expected calibration error. Sort the predictions into ten equal bins over confidence 0.5 to 1, then average the gap between each bin's accuracy and its stated confidence, weighted by bin size. Here is a model that is perfectly calibrated by construction: it is right with exactly the probability it states. With 200 predictions in those ten bins, its error is still 0.05. The dots wobble off the diagonal by chance alone, and the absolute value turns every wobble into a positive gap.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "ece-noise",
+      "title": "How large is the noise floor?",
+      "start": 1080.833,
+      "end": 1124.367,
+      "slide": "slides/28-ece-noise.webp",
+      "notes": "How large is this noise? I simulated 3000 perfectly calibrated models, with 200 predictions each. The histogram shows their error. It averages 0.07, and 90 per cent of the values lie between 0.04 and 0.10. So a reported error of 0.07 on 200 predictions is what a perfect model would give. With 2000 predictions, the average drops to 0.02. The noise shrinks with the square root of the sample size, like every standard error in this book. Before you compare two models' calibration errors, ask how many predictions each one used.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "ece-bins",
+      "title": "More bins, more bias",
+      "start": 1124.367,
+      "end": 1160.433,
+      "slide": "slides/29-ece-bins.webp",
+      "notes": "The measure also depends on the number of bins. Keep the model perfectly calibrated, and the data at 500 predictions. With 5 bins the average error is 0.031. With 10 bins it is 0.044, with 20 it is 0.062, and with 50 bins it is 0.098. More bins leave fewer predictions in each one, so each bin's accuracy is noisier. The error grows even though nothing about the model changed. Two papers that quote different binnings are not comparable.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "proper-curves",
+      "title": "Scores that reward honesty",
+      "start": 1160.433,
+      "end": 1201.9,
+      "slide": "slides/30-proper-curves.webp",
+      "notes": "A scoring rule avoids binning. It gives each reported probability q a score against what happened. It is proper if a forecaster who truly believes 0.7 does best, on average, by reporting 0.7. Plot the expected score against the reported q, for a belief of 0.7. The Brier score, the squared error, is lowest at 0.7. So is the log score, which is the cross-entropy that trains the model. The absolute error is lowest at 1: it rewards a forecaster for pretending to be certain. Proper scores keep forecasters honest, and improper ones teach models to overstate.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "brier-derivation",
+      "title": "Why the Brier score is proper",
+      "start": 1201.9,
+      "end": 1248.333,
+      "slide": "slides/31-brier-derivation.webp",
+      "notes": "Here is the algebra. If the true chance of a yes is p, and you report q, the expected squared error is p times one minus q squared, plus one minus p times q squared. Expand and collect, and it equals q minus p, squared, plus p times one minus p. The second part does not depend on q. So the score is smallest when q equals p, and the smallest value, 0.21 for p equal to 0.7, is the part no forecaster can remove. For absolute error, the expected score is p plus q times one minus 2p, a straight line in q. When p exceeds one half, the slope is negative, and the minimum sits at q equal to 1.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "temperature-scaling",
+      "title": "One parameter repairs overconfidence",
+      "start": 1248.333,
+      "end": 1292.533,
+      "slide": "slides/32-temperature-scaling.webp",
+      "notes": "Suppose a classifier is overconfident. Temperature scaling fixes it with one parameter. Divide all the logits by a temperature tau, and choose tau by maximum likelihood on held-out data. I simulated a model whose stated logits are 2.5 times the true ones. On 2000 validation points, the fitted tau is 2.67. On 5000 fresh points, the log loss falls from 0.64 to 0.51. The calibration error falls from 0.13 to 0.01. Accuracy stays at 74 per cent, because dividing by a positive number never changes which logit is largest.",
+      "book_section": "s-measuring-calibration-properly"
+    },
+    {
+      "id": "paired-intervals",
+      "title": "Pairing shrinks the error bar",
+      "start": 1292.533,
+      "end": 1352.967,
+      "slide": "slides/33-paired-intervals.webp",
+      "notes": "Next, benchmarks. The undergraduate lecture compared two models with a paired standard error. Here is why pairing helps. Model A answers 55 per cent of 400 questions correctly, and B answers 60. Both are right on 50 per cent. Their covariance is 0.50 minus 0.55 times 0.60, which is 0.17, a correlation of 0.70. The variance of the difference is the two variances minus twice the covariance. That is 0.2475 plus 0.24 minus 0.34, which is 0.1475. Divide by 400 and take the root, and you get 0.019, against 0.035 if you ignore the covariance. Zero sits inside the unpaired interval for the gap, and outside the paired one.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "mcnemar",
+      "title": "Only the disagreements matter",
+      "start": 1352.967,
+      "end": 1397.567,
+      "slide": "slides/34-mcnemar.webp",
+      "notes": "Here is the same data as a two by two table. Both models get 200 questions right, and both get 140 wrong. Only A is right on 20, and only B is right on 40. The 340 questions where they agree say nothing about which model is better. Only the 60 where they disagree do. Under no difference, each disagreement is a coin flip. McNemar's statistic is the difference of the two counts, squared, over their sum: 20 squared over 60, which is 6.67. Its square root, 2.58, is a z-statistic, close to the paired value of 2.60. It is the test from chapter 20, reached from the standard error.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "clusters",
+      "title": "Questions that come in clusters",
+      "start": 1397.567,
+      "end": 1444.633,
+      "slide": "slides/35-clusters.webp",
+      "notes": "Many benchmarks ask several questions about one passage. Here are eight passages with five questions each, green for right and red for wrong. Questions from the same passage tend to share an outcome. Some passages are mostly right, and others are mostly wrong. So the questions are not independent. If the correlation within a passage is rho, the variance of the average is inflated by one plus m minus one, times rho, where m is the passage size. With five questions per passage and rho of 0.3, that factor is 2.2. The standard error is too small by a factor of the square root of 2.2, which is 1.48. Survey statisticians call it the design effect.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "cluster-sim",
+      "title": "The naive interval undercovers",
+      "start": 1444.633,
+      "end": 1487.267,
+      "slide": "slides/36-cluster-sim.webp",
+      "notes": "Does it matter? I simulated 10,000 benchmarks, each with 100 passages of 5 questions, a true accuracy of 60 per cent, and rho equal to 0.3. For each, I formed a z-score from the independence formula, and another from the spread of the passage means. The first z-scores are too wide, and their histogram spills outside the normal curve. Its 95 per cent interval covers the truth 82 per cent of the time. The passage-based interval covers 95 per cent. The average naive standard error is 0.022. The honest one is 0.032.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "repeated-formula",
+      "title": "Sampling each question many times",
+      "start": 1487.267,
+      "end": 1533.933,
+      "slide": "slides/37-repeated-formula.webp",
+      "notes": "Models answer at positive temperature, so asking a question again can give a different answer. Suppose you sample K times per question. Let p i be the model's chance of solving question i. The law of total variance splits the variance of the score into two parts. One comes from which questions you chose, and it does not shrink as K grows. The other comes from sampling noise within a question, and it shrinks as one over K. In this example, the first variance is 0.12, and the second is 0.09 per sample. The standard error is 0.023 at K equal to 1, 0.018 at K equal to 10, and 0.017 at best.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "repeated-sim",
+      "title": "Beyond ten samples, little is gained",
+      "start": 1533.933,
+      "end": 1578.767,
+      "slide": "slides/38-repeated-sim.webp",
+      "notes": "Does the formula hold? I simulated it: 400 questions, with the chance of solving each question drawn from a U-shaped distribution with mean 0.3, so most questions are almost always right or almost always wrong, and 3000 repetitions for each K. The curve is the formula. The dots are the simulated standard errors, and they agree. The standard error is 0.024 at K equal to 1, 0.018 at K equal to 10, and 0.017 at K equal to 100. Past about ten samples, extra sampling buys almost nothing. Only more questions can shrink the first term.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "leaderboard",
+      "title": "The best of many is biased upward",
+      "start": 1578.767,
+      "end": 1619.067,
+      "slide": "slides/39-leaderboard.webp",
+      "notes": "Leaderboards add a selection problem, the subject of chapter 21. Suppose 20 variants of a model are equally good, each with a true accuracy of 60 per cent. You score all 20 on 300 questions, and report the best. Here are 20,000 repetitions of that. The best variant averages 65 per cent, five points above the truth. In 68 per cent of repetitions, the best variant looks significantly better than 60 per cent, by a one-sided test at the 5 per cent level. The cure is to choose the winner on one set of questions, and to score it on a fresh set.",
+      "book_section": "s-benchmark-variance-pairing-clustering-and-repeated-sampling"
+    },
+    {
+      "id": "audit-claim",
+      "title": "Audit one claim",
+      "start": 1619.067,
+      "end": 1668.267,
+      "slide": "slides/40-audit-claim.webp",
+      "notes": "Let me audit one claim with all of this. A report says model B beats model A: 56.0 per cent against 50.4 per cent, on 500 questions. The questions come from 100 passages of five. I generated this benchmark by simulation, so that questions share difficulty, and passages shape which model does well. This is one illustrative audit, and I chose its random seed because the story is clear. Across 2000 other simulated audits, the average gap is only 2 points, so this gap is larger than usual. The gap is 5.6 points. There are three standard errors you could put on it: one that ignores everything, one that uses the pairing, and one that also respects the clusters.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "audit-errors",
+      "title": "Three standard errors for one gap",
+      "start": 1668.267,
+      "end": 1722.6,
+      "slide": "slides/41-audit-errors.webp",
+      "notes": "Ignoring everything, the standard error is 0.0315, and z is 1.78. The gap falls short of 1.96. Using the pairing, the standard error falls to 0.0222, and z rises to 2.53. The gap clears 1.96. But the questions are clustered. Compute the standard error from the 100 passage means of the difference, and it rises to 0.0254, with a z of 2.20. The gap still clears 1.96, but by less. Pairing took out shared difficulty. Clustering put back some uncertainty that the pairing had ignored. That ordering is typical: the passage-based error beat the paired one in 94 per cent of the other audits, but how the three compare in any one audit depends on the draw.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "audit-report",
+      "title": "What to report",
+      "start": 1722.6,
+      "end": 1758.867,
+      "slide": "slides/42-audit-report.webp",
+      "notes": "So what do you report? State the gap with the interval that respects the design: 5.6 points, with a 95 per cent interval from 0.6 to 10.6 points. Say how many questions and passages there were, and that the comparison is paired and clustered. If this was the best of many variants, say how many, and confirm it on fresh questions. And if you quote a calibration error, give the number of predictions and the number of bins. Each of these is one habit: ask what the randomness in a number really is, before you quote it.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1758.867,
+      "end": 1810.133,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. The loss is the entropy of the text plus a divergence, so it has a floor, and a model that gives a word zero probability pays an infinite price. The gradient of the softmax loss is predicted minus observed, and raising the temperature always raises the entropy. A scaling law needs a floor, and its honest uncertainty lives in the trade-off between the floor and the exponent. Calibration error has a noise floor of its own, proper scores keep a forecaster honest, and one temperature repairs overconfidence. A benchmark error bar should pair the models, respect the clusters, count the repeated samples, and never come from the best of many tries. The next chapter asks what a model that fits people's data this well reveals about any one person in it.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
