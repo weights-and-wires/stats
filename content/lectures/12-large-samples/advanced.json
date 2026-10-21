@@ -1,0 +1,403 @@
+{
+  "slug": "12-large-samples",
+  "tier": "advanced",
+  "title": "Large samples",
+  "version": "0de542373f25",
+  "base_url": "https://stats-media.ifkash.dev/lectures/12-large-samples/advanced/0de542373f25/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1717.733,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Large samples",
+      "start": 0.0,
+      "end": 7.433,
+      "slide": "slides/01-title.webp",
+      "notes": "Large samples, in practice. Why does nearly everything become normal when the sample is big enough, and when does it not?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 7.433,
+      "end": 57.867,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture defines the two kinds of convergence, proves the weak law with Chebyshev's inequality, and proves the central limit theorem with moment generating functions. It then adds Slutsky's theorem, the delta method, and the Cauchy distribution, where averaging fails. The postgraduate lecture covers the theory: four modes of convergence, the strong law, the Lindeberg-Feller theorem, and the Berry-Esseen rate. This lecture is all fresh material. It is about using those results on real data, and spotting when they let you down. If the central limit theorem, Slutsky's theorem, or the delta method are unfamiliar, watch those slides of the undergraduate lecture first, and come back. The next two slides rebuild the bare minimum.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "two-facts",
+      "title": "Averages settle, and turn normal",
+      "start": 57.867,
+      "end": 98.667,
+      "slide": "slides/03-two-facts.webp",
+      "notes": "Start with a fresh example. An online shop counts the items returned from each order. Six orders in ten return nothing. A few return several items, so the population is skewed to the right. Its mean is 0.6 items. Here is the distribution for a single order. Average four orders, and the distribution of the mean is narrower and less lopsided. Average thirty orders, and it gathers tightly around the mean and follows the normal curve. Those are the chapter's two facts. The mean settles on μ: that is the law of large numbers. Its remaining spread takes the normal shape: that is the central limit theorem.",
+      "book_section": "s-the-central-limit-theorem"
+    },
+    {
+      "id": "working-recipe",
+      "title": "Three results this lecture leans on",
+      "start": 98.667,
+      "end": 144.067,
+      "slide": "slides/04-working-recipe.webp",
+      "notes": "Three results carry the rest of the lecture. First, the standardised mean, with the sample standard deviation S in place of σ, is approximately standard normal. That is the central limit theorem combined with Slutsky's theorem. Second, a smooth function of the mean is approximately normal too, with its variance multiplied by the squared slope of the function. That is the delta method. Together they give the large-sample interval: an estimate, plus or minus 1.96 standard errors. If these are unfamiliar, the undergraduate lecture builds each one on its own slide. Every theme that follows asks the same question. When can you trust this recipe, and what do you do when you cannot?",
+      "book_section": "s-slutsky-s-theorem-and-replacing-sigma-by-s"
+    },
+    {
+      "id": "plan",
+      "title": "Five ways to stress the recipe",
+      "start": 144.067,
+      "end": 175.1,
+      "slide": "slides/05-plan.webp",
+      "notes": "Five themes organise the lecture. First, how large must n be, and why does the answer depend on the skewness of the population? Second, what happens when the observations are not independent? Third, the delta method with several means at once, and what it says about the sample variance. Fourth, transformations that stop the variance depending on the parameter you are estimating. Fifth, rare events, where the normal approximation fails and an interval can fail with it.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "claim-sizes",
+      "title": "A skewed population: insurance claims",
+      "start": 175.1,
+      "end": 211.1,
+      "slide": "slides/06-claim-sizes.webp",
+      "notes": "Here is the first running example. An insurer's claim amounts, in thousands of rupees, follow a gamma distribution with shape one half. Most claims are small, and a few are very large. The mean claim is 3 thousand rupees. The standard deviation is larger than the mean, about 4.2. The skewness, gamma, is the standardised third moment, and here it is about 2.8. An analyst takes a sample of 30 claims, and reports x̄ plus or minus a t multiple of s over root n. Is thirty claims a large sample?",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "skew-of-mean",
+      "title": "Skewness shrinks like one over root n",
+      "start": 211.1,
+      "end": 256.333,
+      "slide": "slides/07-skew-of-mean.webp",
+      "notes": "Skewness tells you how large is large. Centre each observation, writing Y for X minus μ. Expand the cube of the sum. Every cross term contains some Y to the first power, and independence with mean zero sends it to zero. Only the pure cubes survive, so the third moment of the sum is n times μ₃. Divide by the cube of the sum's standard deviation. The skewness of the mean is gamma over root n. It shrinks, but slowly. To push it below a target, s nought, you need n at least gamma over s nought, squared. For the claims, thirty observations still leave a skewness of about 0.52. To bring it down to 0.2, you need about 200 claims.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "how-large-table",
+      "title": "The rule of thirty hides a scale",
+      "start": 256.333,
+      "end": 296.3,
+      "slide": "slides/08-how-large-table.webp",
+      "notes": "Here is the same calculation for five populations. A symmetric population has no skewness, and its mean is close to normal almost at once. A Poisson count with mean 2 is mildly skewed, and 13 observations are enough. The claims need about 200. A yes or no outcome with a rare yes is worse. With a success probability of 0.05, you need over 400 trials. A Pareto population with shape 4 needs about twelve hundred and fifty. So the rule of thirty is not a law. It is roughly right for mild skewness, and far too small for heavy right tails.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "claims-at-30",
+      "title": "Thirty claims: lopsided tails",
+      "start": 296.3,
+      "end": 330.867,
+      "slide": "slides/09-claims-at-30.webp",
+      "notes": "Here is the exact distribution of the standardised mean of thirty claims, against the normal curve. The peak sits left of zero, and the right tail is long. Mark the usual cut-offs at plus and minus 1.96. The left tail beyond the lower cut-off holds only about 1 per cent. The right tail holds about 3.7 per cent. So even with σ known, the interval would miss unevenly, and too often on one side. With σ replaced by s, the imbalance gets worse, for a reason you will see in two slides.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "coverage-by-n",
+      "title": "The t-interval misses low, for a long time",
+      "start": 330.867,
+      "end": 365.267,
+      "slide": "slides/10-coverage-by-n.webp",
+      "notes": "Simulate it. For each sample size, draw twenty thousand samples of claims, and build the usual 95 per cent t-interval from each one. Red counts the intervals that lie wholly below the true mean. Orange counts those wholly above it. The first bar is for samples of ten. Their intervals cover the true mean only 86 per cent of the time. Samples of thirty reach about 91 per cent. It takes about 300 claims to come within a point of the target. And nearly every miss is red: the interval lies too low.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "lopsided-misses",
+      "title": "Small means come with small spreads",
+      "start": 365.267,
+      "end": 402.633,
+      "slide": "slides/11-lopsided-misses.webp",
+      "notes": "Why do the misses fall on one side? Each dot is one sample of thirty claims: its mean across, its standard deviation up. The two move together, with a correlation of about 0.8. A sample that happens to miss the rare large claims has a low mean, and a low standard deviation as well. So its interval is centred too low and is too narrow at the same time. The dashed line marks where an interval's upper end meets the true mean. Samples below it, in red, give intervals wholly below μ. For a right-skewed population, that is where almost every miss comes from.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "when-n-is-small",
+      "title": "When n is not large enough",
+      "start": 402.633,
+      "end": 475.0,
+      "slide": "slides/12-when-n-is-small.webp",
+      "notes": "So what do you do with thirty claims? First, estimate the skewness from the data, and divide by root n, before you trust plus or minus 1.96. Second, expect the error to be one-sided: with right skew, intervals tend to lie too low, so the truth is more likely above your interval than below it. Third, if the question allows it, work on a scale where the statistic is closer to normal, as the fourth theme shows. Fourth, resample. The chapter on resampling and rank methods replaces the normal shape with one built from the data themselves. None of these four steps is exotic. Each one starts from the same habit: ask how far from normal the average still is, before you quote an interval. For the claims, the estimate would be near 2.8, and 2.8 over root 30 is about 0.52. That is far above 0.2, so the check would flag the interval before you quote it. Treat a small estimate from a small sample with care, because the skewness estimate is itself noisy when the tails are heavy. A large sample is a promise about the limit, not a guarantee about the sample in front of you.",
+      "book_section": "s-how-fast-the-normal-approximation-arrives"
+    },
+    {
+      "id": "sensor-series",
+      "title": "Same spread, different memory",
+      "start": 475.0,
+      "end": 514.5,
+      "slide": "slides/13-sensor-series.webp",
+      "notes": "The second theme drops independence. A greenhouse sensor records the temperature every hour for ten days. Both series here have mean 20 degrees and the same spread. The top one is independent from hour to hour. The bottom one has memory: each reading is pulled towards the one before. Its lag-one correlation, rho, is 0.7. This is the autoregressive model from the chapter Data in time. The law of large numbers still holds for the bottom series. But it wanders in long swings, and its 240 readings carry far less information than 240 independent ones would.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "sum-of-covariances",
+      "title": "The variance of a sum counts every pair",
+      "start": 514.5,
+      "end": 556.833,
+      "slide": "slides/14-sum-of-covariances.webp",
+      "notes": "Where does the information go? The variance of a sum is the sum of every covariance in an n by n table. With independence only the diagonal survives, which gives n σ². In the autoregressive series, readings k hours apart have covariance σ² times rho to the power k. Each lag k appears n minus k times, above and below the diagonal. For a long series the bracket settles on a simple factor: one plus rho, over one minus rho. With rho at 0.7, the factor is about 5.7. So the true variance of x̄ is nearly six times what σ² over n claims.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "inflation-factor",
+      "title": "Memory shrinks the effective sample size",
+      "start": 556.833,
+      "end": 589.7,
+      "slide": "slides/15-inflation-factor.webp",
+      "notes": "Here is the factor against rho. It is one at zero, grows slowly at first, and explodes as rho approaches one. Dividing n by the factor gives an effective sample size. For the sensor, the factor is 5.67. So the 240 hourly readings are worth about 42 independent ones. Negative correlation works the other way. At rho equal to minus 0.5, the factor is one third. Then the mean is more precise than the independent formula suggests.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "naive-coverage",
+      "title": "Ignore the memory and the interval shrinks",
+      "start": 589.7,
+      "end": 625.9,
+      "slide": "slides/16-naive-coverage.webp",
+      "notes": "Suppose you ignore the memory, and report x̄ plus or minus 1.96 s over root n. The interval is too narrow by the square root of the factor. Its true coverage is the curve plotted here. At rho equal to zero, the interval is honest. At rho equal to 0.7, a nominal 95 per cent interval covers only about 59 per cent of the time. The orange dot is a simulation of twenty thousand sensor series, and it lands on the curve. The estimate x̄ is fine. Its standard error is wrong.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "batch-means-idea",
+      "title": "Batch means: let the batches absorb the memory",
+      "start": 625.9,
+      "end": 662.633,
+      "slide": "slides/17-batch-means-idea.webp",
+      "notes": "A practical fix is the method of batch means. Cut the series into consecutive batches. Here there are 12 batches. Each one covers 20 hours. Average each batch. If a batch is long compared with the series' memory, the batch means are nearly independent of one another. Treat them as a small independent sample, and use their standard deviation over root b as the standard error. For this series, the naive standard error is about 0.1 degrees. The batch-means standard error is about 0.22, more than twice as large.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "batch-means-result",
+      "title": "How long should a batch be?",
+      "start": 662.633,
+      "end": 696.933,
+      "slide": "slides/18-batch-means-result.webp",
+      "notes": "Here is how batch means perform over twenty thousand simulated series. The naive interval covers only 59 per cent of the time. With twelve batches, coverage rises to about 94 per cent. Six longer batches do slightly better on coverage. But with only five degrees of freedom, the t multiplier makes their interval wider. Twenty-four short batches are still correlated with one another. Their coverage slips to about 91 per cent. So choose batches long enough to forget, and numerous enough to estimate a spread.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "monte-carlo-error",
+      "title": "The same problem inside simulations",
+      "start": 696.933,
+      "end": 752.3,
+      "slide": "slides/19-monte-carlo-error.webp",
+      "notes": "The same issue appears whenever you average simulated draws. Many simulations carry a state forward from one step to the next: a queue, a stock of goods, or a Markov chain Monte Carlo sampler. Their output is a dependent series, and the standard error of its average needs the same repair, through batch means or an effective sample size. Negative correlation works in your favour. At rho equal to minus 0.5, the naive interval covers almost every time, because it is too wide. Some simulation designs pair their draws to create negative correlation on purpose. That trick is called antithetic sampling, and it shrinks the standard error without an extra draw. Positive correlation costs you far more. A chain with correlation 0.9 between steps is worth about one independent draw in nineteen.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "gradient-rule",
+      "title": "The delta method for two means",
+      "start": 752.3,
+      "end": 790.533,
+      "slide": "slides/20-gradient-rule.webp",
+      "notes": "The third theme takes the delta method to several means. Often the target is a function of two averages, such as a ratio. By the central limit theorem for random vectors, the pair of sample means is approximately bivariate normal. Replace g by its tangent plane at the means. A linear combination of a bivariate normal pair is normal, and its variance comes from the gradient and the covariance matrix. Written out, there is a term for each variance, and a cross term for the covariance. The cross term, in red, is the one people forget. The Going deeper section proves this version.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "fuel-ratio",
+      "title": "A ratio of two means: fuel economy",
+      "start": 790.533,
+      "end": 830.3,
+      "slide": "slides/21-fuel-ratio.webp",
+      "notes": "Here is the example. A delivery firm logs 150 trips by one van. For each trip it records the distance X in kilometres, and the fuel used Y in litres. Trips average 40 kilometres. Their standard deviation is 10. Fuel averages 3.2 litres. Its standard deviation is 1.1. Longer trips use more fuel, and the correlation is 0.8. The firm wants its fuel economy: the ratio of mean fuel to mean distance, estimated by ȳ over x̄. In the population it is 8 litres per hundred kilometres.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "ratio-variance",
+      "title": "The covariance cancels most of the variance",
+      "start": 830.3,
+      "end": 865.5,
+      "slide": "slides/22-ratio-variance.webp",
+      "notes": "The gradient of y over x at the means is minus R over μ X, and one over μ X. Put it into the formula. The numerator has three terms: the fuel variance, the covariance term, and the distance variance. The covariance term is about 1.41. It cancels most of the other two. What is left is 0.442. The standard error is about 0.136 litres per hundred kilometres. Leave the covariance out, and you would report about 0.28. That is twice the right value.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "ratio-ellipse",
+      "title": "The means move along the ratio lines",
+      "start": 865.5,
+      "end": 902.667,
+      "slide": "slides/23-ratio-ellipse.webp",
+      "notes": "Here is the picture behind that cancellation. The solid ellipse holds the likely values of the pair of sample means. It is tilted, because long trips and heavy fuel use go together. The orange lines are lines of constant ratio, at the estimate and at plus or minus 1.96 standard errors. The tilted ellipse lies along the ratio lines, so the ratio barely changes as the pair of means moves. The dashed ellipse has the same spreads with the correlation removed. It pokes far across the ratio lines, and the ratio would vary twice as much.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "ratio-check",
+      "title": "Simulation agrees with the delta method",
+      "start": 902.667,
+      "end": 932.2,
+      "slide": "slides/24-ratio-check.webp",
+      "notes": "Check it by simulation. Draw twenty thousand sets of 150 trips from a population with these moments, and compute the ratio each time. The grey histogram is the result. Its standard deviation is 0.136, matching the delta method to three decimals. The blue curve is the delta-method normal, and it fits. The red curve uses the standard error that ignores the covariance. It is twice as wide as the truth.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "variance-of-s2",
+      "title": "The large-sample variance of S²",
+      "start": 932.2,
+      "end": 976.733,
+      "slide": "slides/25-variance-of-s2.webp",
+      "notes": "The same tools give the large-sample behaviour of the sample variance. Shift the data so the mean is zero, which does not change S². Then S² is, up to a factor near one, the mean of the squares minus the square of the mean. The mean of the squares is an average of independent terms, so the central limit theorem applies, with variance μ₄ minus σ to the fourth. The square of the mean is negligible: root n times x̄ stays bounded, and x̄ itself goes to zero. Slutsky's theorem puts the pieces together. The limiting variance is σ to the fourth, times kappa plus 2, where kappa is the excess kurtosis. Normal theory assumes that kappa is zero.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "kurtosis-matters",
+      "title": "Heavy tails widen the spread of S²",
+      "start": 976.733,
+      "end": 1011.8,
+      "slide": "slides/26-kurtosis-matters.webp",
+      "notes": "Here is what kurtosis does, with samples of 50. The grey histogram is S² from a normal population with variance one. Its standard deviation is about 0.2, as the chi-square theory says. The blue histogram is S² from a t distribution with six degrees of freedom, rescaled to variance one. Its excess kurtosis is 3. Its spread is about 0.31, more than half as large again. Both are centred on one, so S² is still unbiased. What changed is how far it strays.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "sd-and-intervals",
+      "title": "The variance does not recover",
+      "start": 1011.8,
+      "end": 1053.567,
+      "slide": "slides/27-sd-and-intervals.webp",
+      "notes": "Apply the delta method once more, with the square root, and you get the standard error of S itself. For the t population it is about 0.16. For the normal, it is 0.1. The consequence for inference is serious. Take the usual 95 per cent chi-square interval for σ², which assumes kappa is zero. Under the t population, with samples of 50, its coverage is only 85 per cent. Ten times as much data makes it worse. Coverage falls to about 82 per cent. In the limit it is 78 per cent. The mean recovers from non-normality as n grows. The variance does not.",
+      "book_section": "s-the-delta-method-proved-and-extended"
+    },
+    {
+      "id": "same-three-steps",
+      "title": "The same steps, all through the book",
+      "start": 1053.567,
+      "end": 1095.1,
+      "slide": "slides/28-same-three-steps.webp",
+      "notes": "The steps you used for S² run through the rest of the book. The next chapter defines consistency, and each proof of it is a law of large numbers, often followed by continuous mapping. The likelihood chapter proves the maximum likelihood estimate is asymptotically normal, from a central limit theorem, a law of large numbers, and Slutsky's theorem. Wald confidence intervals plug in an estimated standard error, which is Slutsky's theorem again. Pearson's chi-square statistic comes from the multivariate central limit theorem for counts. And when g is awkward to differentiate, the bootstrap replaces the delta method.",
+      "book_section": "s-where-these-tools-are-used-next"
+    },
+    {
+      "id": "variance-depends",
+      "title": "When the spread depends on the parameter",
+      "start": 1095.1,
+      "end": 1125.1,
+      "slide": "slides/29-variance-depends.webp",
+      "notes": "The fourth theme starts from a nuisance. For Poisson counts, the variance equals the mean. So the standard error of x̄ depends on the very λ you are estimating. Here are the sampling distributions of the mean of thirty counts, for three values of λ. The larger λ is, the wider the curve. On the square-root scale, the same three distributions all have the same width. A transformation that removes this dependence is called variance-stabilising.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "stabilising-recipe",
+      "title": "The delta method finds the transformation",
+      "start": 1125.1,
+      "end": 1168.867,
+      "slide": "slides/30-stabilising-recipe.webp",
+      "notes": "The delta method finds the transformation. Suppose the estimate has large-sample variance v of θ over n. Then g of the estimate has variance g prime squared, times v over n. Choose g so that g prime squared times v is one. That means g prime is one over the root of v, and g is its integral. For the Poisson, v is λ, and the integral is twice the root of λ. For an exponential mean, v is θ², and g is the logarithm. For a correlation from normal pairs, g is the inverse hyperbolic tangent, called Fisher's z. The undergraduate pages treat the last row, a proportion, where g is an arcsine.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "flat-variance",
+      "title": "On the square-root scale the variance is flat",
+      "start": 1168.867,
+      "end": 1197.433,
+      "slide": "slides/31-flat-variance.webp",
+      "notes": "Simulation confirms it. For each λ, draw twenty thousand samples of thirty counts. The orange dots show n times the variance of x̄. They climb in a straight line, because that variance is λ over n. The blue dots show four n times the variance of root x̄. They stay at one, from λ as small as one half up to 12. On the square-root scale, the standard error is one over twice root n, whatever λ is.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "admissions-interval",
+      "title": "A count interval on the square-root scale",
+      "start": 1197.433,
+      "end": 1241.367,
+      "slide": "slides/32-admissions-interval.webp",
+      "notes": "Here is a use. A hospital records emergency admissions over thirty nights. The mean is 7.4 a night. The plain Wald interval is symmetric about 7.4. On the square-root scale, the interval is root x̄ plus or minus 1.96 over twice root n. Squaring its ends gives a lower limit of 6.46. Its upper limit is 8.41. The exact interval comes from the link between the Poisson and chi-square distributions. It has the same lower limit, to two decimals. Its upper limit is 8.44. So the transformed interval is lopsided in the right direction, longer above the mean than below.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "bulbs-log-scale",
+      "title": "Exponential lifetimes on the log scale",
+      "start": 1241.367,
+      "end": 1288.8,
+      "slide": "slides/33-bulbs-log-scale.webp",
+      "notes": "Exponential lifetimes behave the same way. A test of 25 bulbs gives a mean lifetime of 1840 hours. The standard deviation of an exponential equals its mean, so the Wald interval is x̄ plus or minus 1.96 x̄ over root n. On the log scale, the half-width is 1.96 over root n, with no unknown in it. Back on the original scale, the log interval sits higher, closer to the exact interval from the chi-square distribution. The table gives exact coverages, computed from the gamma law of x̄. For the smallest sample in the table, the Wald interval covers 90 per cent of the time. The log interval covers 94 per cent.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "fisher-z",
+      "title": "Fisher's z holds the spread of r steady",
+      "start": 1288.8,
+      "end": 1330.133,
+      "slide": "slides/34-fisher-z.webp",
+      "notes": "Correlations have the same problem, in a stronger form. For normal pairs, the standard deviation of r is about one minus rho squared, over root n. Here are simulations with 40 pairs, at four values of rho. The orange dots, for r, fall as rho grows. At the strongest correlation shown, the standard deviation of r is only 0.03. The distribution of r is skewed there too, with skewness about minus 1. The blue dots are Fisher's z, the inverse hyperbolic tangent of r. They sit on a flat line, at one over root n minus 3, whatever rho is, and z is close to symmetric.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "correlation-interval",
+      "title": "Build on the z scale, then map back",
+      "start": 1330.133,
+      "end": 1368.067,
+      "slide": "slides/35-correlation-interval.webp",
+      "notes": "A study of 40 pairs finds a correlation of 0.45. Its Fisher z is 0.485. The interval is z plus or minus 1.96 over root n minus 3, symmetric on this axis. The hyperbolic tangent maps it back to the correlation scale. Its lower limit is 0.16. Its upper limit is 0.67. The interval reaches further below r than above it, because a correlation cannot pass 1. The red bar is the Wald interval on r. It is symmetric, so it ignores the skewness of r.",
+      "book_section": "s-variance-stabilising-transformations-three-more"
+    },
+    {
+      "id": "rare-limit",
+      "title": "Rare events: the limit is Poisson, not normal",
+      "start": 1368.067,
+      "end": 1402.033,
+      "slide": "slides/36-rare-limit.webp",
+      "notes": "The fifth theme is rare events. The normal limit for a binomial count holds for a fixed p as n grows. But many real counts have a large n and a tiny p: defects, accidents, rare side effects. Let p shrink like λ over n, so the expected count λ stays fixed. Split the binomial probability into three factors. The first tends to one, and the last tends to e to the minus λ. The limit is the Poisson probability. In this regime the count never becomes normal, however large n is.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "rare-bars",
+      "title": "Two thousand prescriptions, three reactions expected",
+      "start": 1402.033,
+      "end": 1450.233,
+      "slide": "slides/37-rare-bars.webp",
+      "notes": "Here is a case. A pharmacy chain dispenses 2000 prescriptions of a drug. Each carries a small risk of a rare reaction, 0.0015. The expected count is 3. The bars are the exact binomial probabilities. The orange dots are Poisson, and you cannot tell them apart from the bars. The red curve is the normal approximation with the same mean and variance. It is symmetric where the counts are skewed, and it puts probability 0.022 on negative counts. Ask for the chance of at least 7 reactions. The exact answer is 0.033, and the Poisson agrees. The normal curve, even with a continuity correction, gives 0.022.",
+      "book_section": "s-three-ways-the-large-sample-story-breaks"
+    },
+    {
+      "id": "wald-coverage",
+      "title": "The Wald interval for a proportion",
+      "start": 1450.233,
+      "end": 1486.9,
+      "slide": "slides/38-wald-coverage.webp",
+      "notes": "The same failure hits one of the most common intervals in practice. For a proportion from 200 trials, the Wald interval is p hat plus or minus 1.96 standard errors. The red curve is its exact coverage, summed over every possible count, with p on a log scale. Near one half, it is close to 95 per cent. As p falls, the curve saws up and down and drifts lower. Move left to p equal to 0.01. There, coverage is about 87 per cent. Halve p again, and coverage falls to 63 per cent.",
+      "book_section": "s-uniformity-in-the-parameter"
+    },
+    {
+      "id": "why-small-p",
+      "title": "Why small p breaks the interval",
+      "start": 1486.9,
+      "end": 1528.533,
+      "slide": "slides/39-why-small-p.webp",
+      "notes": "The first theme explains why. A single yes or no outcome has skewness one minus 2 p, over the root of p times one minus p. At p equal to 0.01, that is about 9.8. By the rule from the first theme, bringing the skewness of p hat down to the target needs about 2400 trials. And something worse happens first. Take p equal to 0.005. The chance of seeing no successes at all is about 0.37. Then p hat is zero, and so is its estimated standard error. The interval collapses to the single point zero, which excludes the true p.",
+      "book_section": "s-uniformity-in-the-parameter"
+    },
+    {
+      "id": "wilson-fix",
+      "title": "An interval built another way",
+      "start": 1528.533,
+      "end": 1571.267,
+      "slide": "slides/40-wilson-fix.webp",
+      "notes": "The cure is an interval built a different way. The Wilson interval inverts the score test, instead of plugging p hat into the standard error. It never collapses to a point. Its coverage, in blue, stays near 95 per cent for most of the range. Its lowest value on this range is about 84 per cent. That is one narrow dip, at p equal to 0.0009, where 200 trials give an expected count of only 0.18. Beyond p equal to 0.002, coverage stays above 89 per cent. The chapter on confidence intervals derives it and compares the alternatives.",
+      "book_section": "s-uniformity-in-the-parameter"
+    },
+    {
+      "id": "pointwise-vs-uniform",
+      "title": "Pointwise limits, uniform failure",
+      "start": 1571.267,
+      "end": 1605.767,
+      "slide": "slides/41-pointwise-vs-uniform.webp",
+      "notes": "Here is the general lesson. For each fixed p, the Wald coverage tends to 95 per cent as n grows, by the central limit theorem and Slutsky's theorem. The curves for larger n show it: the region of good coverage spreads to the left. But every curve still dives towards zero as p approaches zero. For every n, the worst-case coverage is zero. The theorem is pointwise: the n it needs depends on p. A guarantee over a whole family needs uniform control, and a pointwise limit does not give it.",
+      "book_section": "s-uniformity-in-the-parameter"
+    },
+    {
+      "id": "checklist",
+      "title": "Before you write ± 1.96 standard errors",
+      "start": 1605.767,
+      "end": 1667.267,
+      "slide": "slides/42-checklist.webp",
+      "notes": "Here is the lecture as a checklist. Before you write plus or minus 1.96 standard errors, ask five questions. How skewed is the population? If gamma over root n is not small, transform or resample. Are the observations dependent? Then use batch means or an effective sample size. Is the target a function of several means? Then use the gradient with the full covariance matrix. Does the variance depend on the parameter? Then stabilise it first. And is the event rare? Then think Poisson, and use an interval that cannot collapse. Each question matches one theme of this lecture, in order. Two of them already broke coverage badly: thirty claims covered about 91 per cent, and the naive sensor interval covered about 59. Keep this list beside you the next time a report quotes a large sample as if size alone settled everything. Size helps, but only when you know what kind of size you have.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1667.267,
+      "end": 1717.733,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. The skewness of the mean is gamma over root n, so a heavy-tailed population needs a far larger sample than the rule of thirty suggests, and its intervals miss on one side. Dependence multiplies the variance of the mean by about one plus rho, over one minus rho, and batch means repair the standard error. With several means, the delta method needs the gradient and the full covariance matrix, and the variance of S² depends on the kurtosis, however large n is. When the variance depends on the parameter, stabilise it first, then build the interval. And rare counts are Poisson, not normal: a limit that holds at each fixed p can still fail uniformly. The next chapter uses these tools to ask which statistic to use as a guess at all.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
