@@ -1,0 +1,151 @@
+{
+  "slug": "22c-multivariate-analysis",
+  "tier": "postgrad",
+  "title": "Multivariate analysis",
+  "version": "449d17f796af",
+  "base_url": "https://stats-media.ifkash.dev/lectures/22c-multivariate-analysis/postgrad/449d17f796af/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 593.667,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Multivariate analysis",
+      "start": 0.0,
+      "end": 11.167,
+      "slide": "slides/01-title.webp",
+      "notes": "Multivariate analysis, as theorems. If every observation is a list of measurements, how do you test and summarise the data without throwing away how the measurements move together?"
+    },
+    {
+      "id": "blind-spot",
+      "title": "Two suppliers, one blind spot",
+      "start": 11.167,
+      "end": 49.333,
+      "slide": "slides/02-blind-spot.webp",
+      "notes": "A lab measures the thickness and the tensile strength of steel sheet from two suppliers. The two measurements move together, so each supplier's sheets form a tilted cloud. Test thickness alone, and the t statistic is 1.63, with p equal to 0.118. Test strength alone, and it is minus 1.65, with p equal to 0.114. Neither is significant. Yet the clouds sit in different places along the cross direction. Running one t test per response ignores the correlation, and it inflates the false alarm rate.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "wishart",
+      "title": "The Wishart law of the sample covariance",
+      "start": 49.333,
+      "end": 92.067,
+      "slide": "slides/03-wishart.webp",
+      "notes": "Take n independent multivariate normal vectors, with the same mean and a positive definite covariance matrix sigma. Sum the outer products of the centred observations, and call the result A. The sample covariance S is A over n minus 1. A sum of outer products of normal vectors has a name: the Wishart distribution. For one variable it is sigma squared times a chi-square. The same rotation that proved x bar independent of S squared shows that A is Wishart with n minus 1 degrees of freedom, and independent of the mean vector. When n exceeds p, the maximum likelihood estimates are the sample mean and A over n.",
+      "book_section": "s-the-sample-mean-the-sample-covariance-and-the-wishart-law"
+    },
+    {
+      "id": "hotelling",
+      "title": "Hotelling's T², and why it is F",
+      "start": 92.067,
+      "end": 137.367,
+      "slide": "slides/04-hotelling.webp",
+      "notes": "Replace the t statistic's variance with the matrix S, and you get Hotelling's T squared. Rescaled, it is F with p and n minus p degrees of freedom. Fix the mean difference d, which is independent of A. Then T squared over n minus 1 is n times d prime A inverse d. A Wishart fact says that d prime sigma inverse d, divided by d prime A inverse d, is chi-square with n minus p degrees of freedom, whatever d is. The numerator is chi-square with p degrees of freedom, and independent of it. So T squared is a ratio of independent chi-squares. That needs the data to be multivariate normal, and S to be invertible, so n must exceed p.",
+      "book_section": "s-hotelling-s-t-2"
+    },
+    {
+      "id": "every-direction",
+      "title": "T² tests every direction at once",
+      "start": 137.367,
+      "end": 174.433,
+      "slide": "slides/05-every-direction.webp",
+      "notes": "There is a second way to see T squared. For any direction a, project every sheet onto a and run an ordinary t test. Along the thickness axis it is 2.67, and along the strength axis it is 2.73. By the Cauchy-Schwarz inequality, the maximum over all directions is exactly T squared, reached when a is proportional to S inverse times d. For the suppliers it is 12.43. So T squared tests every linear combination at once, and the supplier difference hides in a combination that the coordinate axes miss.",
+      "book_section": "s-hotelling-s-t-2"
+    },
+    {
+      "id": "suppliers-t2",
+      "title": "The suppliers' test",
+      "start": 174.433,
+      "end": 226.967,
+      "slide": "slides/06-suppliers-t2.webp",
+      "notes": "The mean difference is 0.7 and minus 0.5, and the determinant of the pooled covariance is 0.34. The squared distance between the means, measured in the covariance metric, is 2.279, much larger than either squared coordinate difference. Multiply by 120 over 22, and T squared is 12.43. Rescaled, that is F equals 5.91, on 2 and 19 degrees of freedom. The five percent critical value is 3.52, so the test rejects, with p equal to 0.010. Supplier 1 is thicker but weaker, and the positive correlation makes that pairing rare. All of this assumes multivariate normal sheets, with the same covariance matrix for both suppliers.",
+      "book_section": "s-hotelling-s-t-2"
+    },
+    {
+      "id": "manova",
+      "title": "Many groups: Wilks' lambda",
+      "start": 226.967,
+      "end": 273.967,
+      "slide": "slides/07-manova.webp",
+      "notes": "With several groups, split the total cross-product matrix in two. W measures the variation within groups, and B the variation between group means. Under normality and a common covariance, W is Wishart with n minus g degrees of freedom, and under equal means B is Wishart too, independent of W. The likelihood ratio test gives Wilks' lambda: the determinant of W over the determinant of W plus B. It equals the product of one over one plus theta, over the eigenvalues of W inverse B. Three other traces summarise the same eigenvalues, and none is uniformly most powerful. With two groups, lambda is 0.617 for the suppliers.",
+      "book_section": "s-manova-and-wilks-lambda"
+    },
+    {
+      "id": "components",
+      "title": "Most spread is not most separation",
+      "start": 273.967,
+      "end": 320.2,
+      "slide": "slides/08-components.webp",
+      "notes": "The first principal component maximises variance over unit directions. It is the leading eigenvector of the covariance matrix, and its variance is the top eigenvalue. For the suppliers' pooled covariance, the eigenvalues are 1.222 and 0.278. The first component carries 81 percent of the variance. But the mean difference d lies mostly along the second component. Of the squared distance 2.279, the second component contributes 2.167. The direction with the most spread need not be the direction that separates groups. For distinct eigenvalues, Anderson's theorem makes each sample eigenvalue asymptotically normal.",
+      "book_section": "s-principal-components"
+    },
+    {
+      "id": "factors",
+      "title": "Factor loadings can be rotated freely",
+      "start": 320.2,
+      "end": 361.1,
+      "slide": "slides/09-factors.webp",
+      "notes": "The factor model writes each measurement as loadings times common factors, plus independent error. It implies that the covariance matrix is L L transpose plus the diagonal matrix psi. Next, rotate the factors by any orthogonal matrix T. The rotated loadings L T give exactly the same product, so the data cannot tell the two apart. A rotation, such as varimax, is chosen for interpretability, not fitted. After maximum likelihood fixes a rotation, s degrees of freedom remain, and s must be at least zero. One factor on three variables has s equal to zero.",
+      "book_section": "s-factor-analysis"
+    },
+    {
+      "id": "discriminant",
+      "title": "Testing is not classifying",
+      "start": 361.1,
+      "end": 403.667,
+      "slide": "slides/10-discriminant.webp",
+      "notes": "Discriminant analysis classifies one sheet at a time. With equal covariance matrices in every class, the quadratic terms cancel, and the Bayes rule for two classes is linear. Fisher reached the same direction without assuming normality. It is S inverse d, which here is 1.62 and minus 2.29. Treat the estimates as the truth, and the class means are 1.51 standard deviations apart. With equal priors, each misclassification probability is the normal tail beyond half that distance. That is 0.225. A test can reject strongly, while classifying a single sheet stays poor.",
+      "book_section": "s-discriminant-analysis"
+    },
+    {
+      "id": "canonical",
+      "title": "Canonical correlation",
+      "start": 403.667,
+      "end": 442.867,
+      "slide": "slides/11-canonical.webp",
+      "notes": "Canonical correlation compares two blocks of variables. Find the combination from each block that has the largest correlation. Whiten both blocks, and the problem becomes a singular value problem for one matrix. The squared canonical correlations are the eigenvalues of sigma 11 inverse, sigma 12, sigma 22 inverse, sigma 21. There are as many as the smaller block has variables. The likelihood ratio test of no association between the blocks uses the sample canonical correlations, and a chi-square with p 1 times p 2 degrees of freedom.",
+      "book_section": "s-canonical-correlation"
+    },
+    {
+      "id": "one-calculation",
+      "title": "Three tools, one eigenproblem",
+      "start": 442.867,
+      "end": 476.9,
+      "slide": "slides/12-one-calculation.webp",
+      "notes": "The three share the eigenvalues theta of W inverse B, a between variation measured against a within variation. MANOVA turns them into a test statistic, such as Wilks' lambda. Fisher's discriminant directions are the eigenvectors of the same matrix, and there are at most the smaller of p and g minus 1. And if the second block holds group indicator variables, the squared canonical correlations are theta over one plus theta, so the product of one minus r squared is Wilks' lambda again.",
+      "book_section": "s-canonical-correlation"
+    },
+    {
+      "id": "high-dimension",
+      "title": "When p is close to n",
+      "start": 476.9,
+      "end": 521.2,
+      "slide": "slides/13-high-dimension.webp",
+      "notes": "The first condition that bites is the size of p against n. Take twenty variables whose true covariance is the identity, so every true eigenvalue is 1. With 500 observations they stay between about 0.65 and 1.4. With 25 observations they scatter from nearly zero to about 2.6. T squared inverts S, so the small eigenvalues amplify noise, and the test is weak. When p reaches n, S has rank at most n minus 1 and T squared does not exist. Bai and Saranadasa showed that, as p over n approaches 1, a statistic that never inverts S keeps the power that T squared loses.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "conditions-bite",
+      "title": "Where else the conditions bite",
+      "start": 521.2,
+      "end": 563.0,
+      "slide": "slides/14-conditions-bite.webp",
+      "notes": "First, equal eigenvalues. If the top two are equal, any rotation of their eigenvectors is equally valid. Components are also not scale invariant. Second, Heywood cases. With correlations 0.9, 0.7, and 0.5, one factor needs a squared loading of 1.26, which leaves a uniqueness of minus 0.26. Third, MANOVA rests on a common covariance matrix. When group covariances and sizes differ, Wilks' lambda can have the wrong size, and Pillai's trace is usually the most robust. Box's M test is too fragile to act as a gatekeeper.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 563.0,
+      "end": 593.667,
+      "slide": "slides/15-where-next.webp",
+      "notes": "Here is what to keep. Hotelling's T squared is the t statistic with a matrix variance, and the Wishart law gives it an exact F distribution. Wilks' lambda carries the idea to many groups, through the eigenvalues of W inverse B. Components, factors, discriminants, and canonical pairs are eigenvalue problems. And each one stands on conditions: n larger than p, distinct eigenvalues, a common covariance matrix.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
