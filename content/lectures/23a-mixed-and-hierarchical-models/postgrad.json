@@ -1,0 +1,151 @@
+{
+  "slug": "23a-mixed-and-hierarchical-models",
+  "tier": "postgrad",
+  "title": "Mixed and hierarchical models",
+  "version": "86a681f9dfd4",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23a-mixed-and-hierarchical-models/postgrad/86a681f9dfd4/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 592.467,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Mixed and hierarchical models",
+      "start": 0.0,
+      "end": 6.8,
+      "slide": "slides/01-title.webp",
+      "notes": "Mixed and hierarchical models. What do you do when observations come in groups that share something you never measured?"
+    },
+    {
+      "id": "one-way-model",
+      "title": "Groups share something unmeasured",
+      "start": 6.8,
+      "end": 49.4,
+      "slide": "slides/02-one-way-model.webp",
+      "notes": "A factor's effects are fixed when the levels in the data are the ones you care about, such as three named drugs. They are random when the levels are a sample from a population you want to describe, such as five of a plant's batches. A random factor costs one parameter, the between-group variance, instead of m minus 1. The one-way model writes each response as a grand mean, plus a group effect u, plus noise. Every effect and every error is independent and normal. Two observations in one group share the same u, so they covary by sigma u squared. The intraclass correlation, rho, is both their correlation and the between-group share of the variance.",
+      "book_section": "s-the-one-way-random-effects-model"
+    },
+    {
+      "id": "mean-squares",
+      "title": "Expected mean squares",
+      "start": 49.4,
+      "end": 91.733,
+      "slide": "slides/03-mean-squares.webp",
+      "notes": "With the same n in every group, the error sum of squares over sigma squared is chi-square with m times n minus 1 degrees of freedom. The group sum of squares, scaled by sigma squared plus n sigma u squared, is chi-square with m minus 1. So the expected mean square for error is sigma squared, and for groups it is sigma squared plus n sigma u squared. The group means are independent normals, with variance sigma u squared plus sigma squared over n. Matching moments gives the ANOVA estimators, which need this balanced design. The estimator of the group variance is a difference, so it goes negative whenever F falls below 1.",
+      "book_section": "s-the-one-way-random-effects-model"
+    },
+    {
+      "id": "batches",
+      "title": "Five batches, four measurements each",
+      "start": 91.733,
+      "end": 130.5,
+      "slide": "slides/04-batches.webp",
+      "notes": "A plant measures purity four times in each of five batches. Between batches the means differ a lot: 68, 59, 71, 63, and 56, around a grand mean of 63.4. The mean square between batches is 153, on 4 degrees of freedom. The mean square within batches is 16.5, on 15. That gives a between-batch variance of about 34, and an intraclass correlation of 0.67. The F statistic is 9.3, with a p-value of about 0.0006.",
+      "book_section": "s-the-one-way-random-effects-model"
+    },
+    {
+      "id": "mixed-model",
+      "title": "The linear mixed model",
+      "start": 130.5,
+      "end": 168.433,
+      "slide": "slides/05-mixed-model.webp",
+      "notes": "The general model has fixed effects, X beta, random effects, Z u, and an error. The random effects have covariance G, and the errors have covariance R. Marginally, the response is normal with mean X beta and covariance V, equal to Z G Z transpose plus R. For fixed variance parameters, the fixed effects are the generalised least squares estimate with this V. In the one-way model, V is block diagonal. Inside a block, the diagonal is sigma squared plus sigma u squared, and everything else is sigma u squared. Between groups, it is zero.",
+      "book_section": "s-the-linear-mixed-model"
+    },
+    {
+      "id": "blup-henderson",
+      "title": "Predicting the group effects",
+      "start": 168.433,
+      "end": 204.2,
+      "slide": "slides/06-blup-henderson.webp",
+      "notes": "Suppose G and R are known, and the fixed-effect combination is estimable. Among linear predictors that are unbiased, the one with the smallest mean squared prediction error is G Z transpose V inverse, times the residual from the fitted fixed effects. Henderson's mixed model equations give both estimates at once, without inverting the full N by N matrix V. They are the normal equations of a penalised least squares problem, with penalty u transpose G inverse u. So BLUP is ridge regression on the random effects.",
+      "book_section": "s-the-linear-mixed-model"
+    },
+    {
+      "id": "shrinkage",
+      "title": "Group effects shrink towards the mean",
+      "start": 204.2,
+      "end": 240.333,
+      "slide": "slides/07-shrinkage.webp",
+      "notes": "In the balanced model, the predicted effect is the raw group deviation, multiplied by a factor below 1. The factor is n sigma u squared over n sigma u squared plus sigma squared. Plugging in the ANOVA estimates turns it into 1 minus 1 over F, which is 0.89 for the batches. Each batch mean moves towards the grand mean. Batch 3 moves from 71 to 70.18, and batch 5 from 56 to 56.80. With unequal sizes the factor depends on n i, so small groups shrink more.",
+      "book_section": "s-the-linear-mixed-model"
+    },
+    {
+      "id": "reml",
+      "title": "REML charges for the mean",
+      "start": 240.333,
+      "end": 281.9,
+      "slide": "slides/08-reml.webp",
+      "notes": "Maximum likelihood treats the fitted fixed effects as if they were the truth. So it ignores the degrees of freedom spent on them, and its variance estimates are biased downwards. Restricted maximum likelihood maximises the likelihood of error contrasts, which do not involve beta. The middle term charges for the degrees of freedom spent on beta. In the balanced one-way model, REML returns the ANOVA estimate when F is at least 1. Maximum likelihood divides the group sum of squares by m rather than m minus 1. For the batches, that is 26.5 against REML's 34.2.",
+      "book_section": "s-ml-and-reml"
+    },
+    {
+      "id": "boundary",
+      "title": "A test on the boundary",
+      "start": 281.9,
+      "end": 345.167,
+      "slide": "slides/09-boundary.webp",
+      "notes": "To test whether a variance component exists, the null is that sigma u squared is zero. That value sits on the edge of the parameter space, so Wilks' theorem does not apply. The standardised estimate is asymptotically a standard normal, Z, but the constrained estimate is Z or zero, whichever is larger. Square it, and the statistic behaves like the larger of Z and zero, squared. Simulating it, half the draws land exactly at zero. The rest follow a chi-square with one degree of freedom. So the limit is an even mixture of a point mass at zero and a chi-square with one degree of freedom. The 5 percent critical value is 2.71, not 3.84. For the batches, the statistic is 9.12. The mixture p-value is 0.0013, and the naive chi-square p-value, 0.0025, is twice as large. This holds for a single variance component, with many groups.",
+      "book_section": "s-testing-a-variance-component-on-the-boundary"
+    },
+    {
+      "id": "schools-model",
+      "title": "Eight schools",
+      "start": 345.167,
+      "end": 367.633,
+      "slide": "slides/10-schools-model.webp",
+      "notes": "The eight schools data give a coaching effect for each of eight schools, with a known standard error. The hierarchical model has two levels. Each observed effect is normal around that school's true effect theta. And the true effects are themselves drawn from a normal distribution with mean mu and variance tau squared. The prior on mu and tau is flat.",
+      "book_section": "s-hierarchical-bayes-and-partial-pooling"
+    },
+    {
+      "id": "partial-pooling",
+      "title": "Partial pooling",
+      "start": 367.633,
+      "end": 424.567,
+      "slide": "slides/11-partial-pooling.webp",
+      "notes": "Given mu and tau, each true effect has a normal posterior. Its mean sits between the observed effect and mu, and the weight B j depends on tau. Setting tau to zero is complete pooling: every school gets the precision-weighted mean, 7.69. Letting tau grow without bound is no pooling, so school A keeps its 28. The curve shows school A's posterior mean at each tau. The homogeneity statistic is 4.71 on 7 degrees of freedom, so a moment estimate of tau squared is truncated to zero. Full Bayes averages over the posterior of tau, whose median is 5.2 and whose 97.5th percentile is 20.7. School A ends at a posterior mean of 11.4, with standard deviation 8.3. That is partial pooling, between the raw 28 and the pooled 7.69.",
+      "book_section": "s-hierarchical-bayes-and-partial-pooling"
+    },
+    {
+      "id": "empirical-bayes",
+      "title": "Empirical Bayes and James-Stein",
+      "start": 424.567,
+      "end": 470.133,
+      "slide": "slides/12-empirical-bayes.webp",
+      "notes": "BLUP with estimated variance components is a parametric empirical Bayes rule. Take sigma squared as known. The group means are normal, and the expected value of 1 over a chi-square with m minus 1 degrees of freedom is 1 over m minus 3. So m minus 3, times sigma squared, over the group sum of squares, is unbiased for the shrinkage weight. Using it as the weight gives the Efron-Morris form of the James-Stein estimator. It dominates the group means, but only with 3 or more means to shrink. Estimating the grand mean costs one more, so you need m of 4 or more. For the batches, the two weights are 0.054 and 0.108.",
+      "book_section": "s-empirical-bayes-and-james-stein"
+    },
+    {
+      "id": "glmm",
+      "title": "Conditional and marginal coefficients",
+      "start": 470.133,
+      "end": 512.0,
+      "slide": "slides/13-glmm.webp",
+      "notes": "A generalised linear mixed model puts the random effects inside the link function. The likelihood integrates them out of every cluster, and outside the normal case that integral has no closed form. The coefficients are conditional: they compare units in the same cluster. Each thin curve is one cluster. Averaging over clusters gives the marginal curve, which is flatter. That is what generalised estimating equations estimate. For a logistic random intercept, the marginal coefficient is about beta over the square root of 1 plus c squared sigma u squared. With sigma u equal to 2, the factor is about 0.65.",
+      "book_section": "s-generalised-linear-mixed-models"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 512.0,
+      "end": 558.5,
+      "slide": "slides/14-conditions.webp",
+      "notes": "First, the random effects must be uncorrelated with the covariates. If better schools also enrol richer pupils, GLS is biased. The within-group estimator stays consistent, and the Hausman test compares the two. Second, plug-in standard errors ignore the uncertainty in the variance components, which matters with few groups. Kenward-Roger corrects for that. Third, the boundary mixture needs many groups. With 5 groups of 4, the ML estimate is zero with probability 0.668 under the null, not one half. Fourth, the hyperprior on tau must give a proper posterior. In the eight schools, a prior proportional to 1 over tau does not, but a flat prior on tau does.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 558.5,
+      "end": 592.467,
+      "slide": "slides/15-where-next.webp",
+      "notes": "A random effect is a group coefficient with a distribution, and its variance is what you estimate. The best linear unbiased predictor shrinks each group towards the grand mean, and REML estimates the variance components without the downward bias. A test of a zero variance component sits on a boundary, so its null distribution is a mixture. And hierarchical Bayes reaches the same shrinkage while carrying the uncertainty in tau. The next chapter asks what happens when a study ends before the event.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
