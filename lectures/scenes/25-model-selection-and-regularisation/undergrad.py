@@ -25,7 +25,10 @@ ones the slides call):
   [0, 12] (seed 2584), polynomial degree 1 to 6, k = degree + 1,
   n ln(RSS/n) + 2k = 176.6, 146.1, 140.2, 139.5, 140.8, 142.8 (minimum at
   degree 4) and n ln(RSS/n) + k ln n = 180.0, 151.1, 147.0, 148.0,
-  150.9, 154.6 (minimum at degree 3).
+  150.9, 154.6 (minimum at degree 3). This is not the quadratic example
+  in deep/undergrad.md and the teacher deck (y = 1 + 2x - 3x^2, seed 1),
+  where AIC, BIC, and LOO all pick degree 2; the truth here is not a
+  polynomial, so there is no true degree. Rechecked 2026-10-17.
 - Ridge on the tier's data (no intercept, as in the tier's code):
   lambda = 0: (1.971, -0.713, -0.286, -0.725, 0.596); lambda = 1:
   (1.891, -0.673, -0.281, -0.735, 0.563); lambda = 10: (1.415, -0.452,
@@ -480,7 +483,7 @@ class Lecture(kit.Lecture):
         key.next_to(ax.c2p(6.5, 185), DL, buff=0.1)
         plot = VGroup(ax, la, lb, ring_a, ring_b, key)
         side = VGroup(
-            kit.prose(r"40 noisy points from a curved truth; polynomials of degree 1 to 6, $k$ = degree $+ 1$.",
+            kit.prose(r"40 points from the earlier saturating curve, not a polynomial; degree 1 to 6, $k$ = degree $+ 1$.",
                       size=th.SIZE_SMALL, color=th.INK_3, width=4.6),
             kit.prose(rf"AIC is smallest at degree {rows[ia][0]}.", size=th.SIZE_SMALL, color=self.colors[1],
                       width=4.6),
@@ -491,7 +494,7 @@ class Lecture(kit.Lecture):
         self.place(row)
         with self.narrate(
             "Here the two criteria are applied to the same data. "
-            "Forty noisy points from a curved truth, and polynomials of degree 1 to 6. "
+            "Forty noisy points from the same saturating curve as before, which no polynomial matches exactly, and fits of degree 1 to 6. "
             "Both curves drop sharply after degree 1, as the residual sum of squares falls. "
             "AIC keeps falling a little longer, and is smallest at degree 4. "
             "BIC charges about 3.7 per parameter at this sample size, and stops at degree 3. "
