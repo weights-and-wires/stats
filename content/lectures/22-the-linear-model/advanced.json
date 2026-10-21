@@ -1,0 +1,403 @@
+{
+  "slug": "22-the-linear-model",
+  "tier": "advanced",
+  "title": "The linear model",
+  "version": "e0485423ed84",
+  "base_url": "https://stats-media.ifkash.dev/lectures/22-the-linear-model/advanced/e0485423ed84/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1765.8,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "The linear model",
+      "start": 0.0,
+      "end": 6.367,
+      "slide": "slides/01-title.webp",
+      "notes": "The linear model, in depth. How do you fit and test a relationship with many inputs at once?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.367,
+      "end": 65.133,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture writes the model in matrix form and derives the normal equations. It shows that least squares is unbiased and best among linear unbiased estimators, and it builds the t and F tests, including analysis of variance as regression. The postgraduate lecture reads least squares as a projection and gets the distribution theory from Cochran's theorem. It also handles rank deficiency, generalised least squares, and what the word linear costs. This lecture goes beyond both. It asks what a coefficient really means, what correlated inputs do to it, which single points can bend a fit, what R² can and cannot tell you, and what to do when the variance is not constant. If the basics are unfamiliar to you, watch the undergraduate slides on the matrix form, the normal equations, and testing first. Then come back.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "van-fit",
+      "title": "A fitted line, read properly",
+      "start": 65.133,
+      "end": 113.833,
+      "slide": "slides/03-van-fit.webp",
+      "notes": "Start with a fresh example. A coffee van records the cups it sells on eight days, against the temperature at midday. Each dot is one day. The cooler days sell more, and the hot days sell less. Least squares gives the line 77.2 minus 1.97 times the temperature. So every extra degree costs the van about two cups. The gaps between the dots and the line are the residuals, and they add up to zero. Their typical size, the residual spread, is 2.8 cups. The slope has a standard error of 0.144, so its t statistic is about minus 13.7. And R² is 0.969: the line accounts for 97 percent of the variation in sales.",
+      "book_section": "s-least-squares-and-the-normal-equations"
+    },
+    {
+      "id": "bowl-global",
+      "title": "Why the bottom of the bowl is the bottom",
+      "start": 113.833,
+      "end": 161.567,
+      "slide": "slides/04-bowl-global.webp",
+      "notes": "The undergraduate lecture found the line by setting a derivative to zero. That finds a flat spot. It does not say the flat spot is the lowest point, or the only one. Here is an argument with no calculus. Take any other choice of coefficients, and write its residuals as the best fit's residuals plus a correction. Expand the square. The cross term vanishes, because the best fit's residuals are orthogonal to every column of X. What is left is the minimum, plus a squared length that can never be negative. So the best fit wins, and it wins alone, because that length is zero only at the best fit itself. For the van, the sum of squares against the slope is exactly a parabola, with its bottom at minus 1.97.",
+      "book_section": "s-least-squares-by-completing-the-square"
+    },
+    {
+      "id": "two-inputs",
+      "title": "Ten flats, two inputs",
+      "start": 161.567,
+      "end": 206.767,
+      "slide": "slides/05-two-inputs.webp",
+      "notes": "The rest of the lecture leans on one small dataset. It has ten flats, with monthly rent in thousands of rupees, area in square metres, and distance to the metro in kilometres. The model says rent equals an intercept, plus a weight on area, plus a weight on distance. Least squares gives 3.56, 0.263, and minus 2.18. Each extra square metre adds about 263 rupees of rent. Each extra kilometre from the metro takes about two thousand, one hundred and eighty rupees off. Both weights come with a standard error, and both t statistics are large. Remember that second weight, and its sign. Soon it will look odd.",
+      "book_section": "s-the-model-in-matrix-form"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical themes",
+      "start": 206.767,
+      "end": 238.333,
+      "slide": "slides/06-plan.webp",
+      "notes": "Six themes organise the rest. First, what a coefficient means once the other inputs are in the model. Second, what correlated inputs do to a coefficient's precision. Third, how a single point can bend a fit, and how to catch it. Fourth, what R² and its adjusted version can and cannot tell you. Fifth, what to do when the error variance is not constant. And sixth, a complete analysis of the flats, with its intervals, and the trap of extrapolating inside the ranges.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "distance-flip",
+      "title": "One input, two opposite signs",
+      "start": 238.333,
+      "end": 273.167,
+      "slide": "slides/07-distance-flip.webp",
+      "notes": "Fit rent on distance alone, and you get a surprise. The line slopes upward: 0.40 thousand rupees more rent for each kilometre from the metro. Do farther flats cost more? Next, fit rent on area and distance together. The distance weight is minus 2.18. Same data, same input, opposite sign. Neither fit is wrong. They answer different questions. The short fit compares flats that differ in distance, and in everything that travels with distance. The long fit compares flats of the same area.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "why-flip",
+      "title": "Where the missing weight went",
+      "start": 273.167,
+      "end": 311.6,
+      "slide": "slides/08-why-flip.webp",
+      "notes": "Look at how the two inputs are related. Regress area on distance, and flats one kilometre farther out turn out to be about 9.8 square metres bigger. So distance carries area along with it. Leave area out of the model, and distance takes the credit for it. The bookkeeping is exact. The short slope equals the long slope on distance, plus the slope of area on distance, times the area weight. That is minus 2.18, plus 9.82 times 0.263. The second term is 2.58. The total is 0.40, the slope we saw.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "residualise",
+      "title": "Take out what area explains",
+      "start": 311.6,
+      "end": 348.433,
+      "slide": "slides/09-residualise.webp",
+      "notes": "To read the distance weight, first remove what area explains. Regress distance on area, and keep the residuals. They are the part of each flat's distance that its area cannot predict. Do the same for rent. Each flat has two leftovers. A negative distance leftover means the flat is closer to the metro than its size suggests. A negative rent leftover means it is cheaper than its size suggests. These leftovers no longer carry any area. That is the whole point of making them. Whatever relationship remains between them cannot be area in disguise.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "partial-slope",
+      "title": "The slope of the leftovers",
+      "start": 348.433,
+      "end": 383.6,
+      "slide": "slides/10-partial-slope.webp",
+      "notes": "Plot the rent leftovers against the distance leftovers. The points fall along a downward line. Fit a line through them, and its slope is minus 2.18. That is exactly the distance weight from the multiple regression, to every digit. The leftovers give the standard error too. Their squared lengths sum to 7.8, and dividing the residual spread by the square root of that gives 0.177. So a coefficient in a multiple regression is a simple slope, taken on whatever the other inputs leave unexplained.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "fwl-proof",
+      "title": "Why the leftover slope works",
+      "start": 383.6,
+      "end": 427.067,
+      "slide": "slides/11-fwl-proof.webp",
+      "notes": "Here is the short proof. Write the fit with two parts: the other inputs, called X one, and the input of interest, x two. Multiply every term by the matrix that removes whatever X one can explain. That wipes out the X one term, because nothing is left in it to explain. The residuals e are untouched, since they were already orthogonal to X one. What remains says the rent leftover equals the distance leftover times beta two, plus e. Multiply by the distance leftover, transposed. The residuals drop out, because they are orthogonal to x two as well. So beta two is the slope of the leftovers. This is the Frisch-Waugh-Lovell theorem.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "comparison",
+      "title": "A coefficient is a comparison, not an experiment",
+      "start": 427.067,
+      "end": 471.6,
+      "slide": "slides/12-comparison.webp",
+      "notes": "So what does a weight mean? It is a comparison made inside your data, between flats that look alike on every other input in the model. Nobody held anything fixed. Three consequences follow. Change the list of inputs and the weight can change, even flip, as it did here. A weight is only as honest as the inputs you adjusted for, and those you left out. And a weight describes association. Whether moving a flat closer to the metro would change its rent is a causal question, and the model alone cannot answer it. Keep that distinction in mind whenever you read a table of coefficients. The table tells you what the data say about comparisons, and nothing about what would happen if you intervened.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "variance-formula",
+      "title": "What a correlated input costs",
+      "start": 471.6,
+      "end": 521.067,
+      "slide": "slides/13-variance-formula.webp",
+      "notes": "The same leftovers give the variance. The coefficient is a weighted sum of the responses, with weights proportional to the distance leftover. So its variance is sigma squared over the squared length of that leftover. That squared length is the residual sum of squares from regressing distance on the other inputs. It equals the spread of distance on its own, times one minus R squared of that regression. Put together, the variance is the one-input variance, times one over one minus R squared. That second factor is the variance inflation factor. For the flats, R² between area and distance is 0.623, so the factor is 2.65. Standard errors are 1.63 times larger than uncorrelated inputs would give.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "vif-curve",
+      "title": "The price climbs steeply",
+      "start": 521.067,
+      "end": 578.533,
+      "slide": "slides/14-vif-curve.webp",
+      "notes": "Plot the factor against the correlation between two inputs. At zero correlation it is 1, so correlation costs nothing. At 0.9 it is 5.3. The standard error is the square root of that, about 2.3 times larger. At 0.99 the factor is 50, and the standard error is 7.1 times larger. The curve is gentle for a while and then turns sharply upward. A correlation of 0.7 is a nuisance. A correlation of 0.99 is a disaster. With more than two inputs, the R² of each input on all the others plays the same role. Statistical packages report this factor for every input, so you can check it in seconds. A common warning level is a factor above 10. A factor of 10 means an R² of 0.9, which for two inputs is a correlation of 0.949.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "two-clouds",
+      "title": "Two designs: spread out, and strung out",
+      "start": 578.533,
+      "end": 610.633,
+      "slide": "slides/15-two-clouds.webp",
+      "notes": "Here is what those correlations look like in the inputs. Both clouds hold 40 points. On the left the two inputs are unrelated, so the points fill the square. On the right the correlation is 0.99, and the points hug a line. Picture the fit as a plane that must tilt over these points. In the left cloud, the points pin the plane down in every direction. In the right cloud, they pin it along the line, but give almost no grip to tilt it across the line. Many different planes fit nearly as well.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "estimate-cloud",
+      "title": "Estimates that trade off against each other",
+      "start": 610.633,
+      "end": 652.4,
+      "slide": "slides/16-estimate-cloud.webp",
+      "notes": "To see the damage, simulate. The true weights are both 1, the noise has standard deviation 1, and each dot is the pair of estimates from one fresh sample of 40. With unrelated inputs, the dots form a tight ball. The standard deviation of the first estimate is 0.17. With correlation 0.99, the dots smear along a diagonal. The standard deviation of the first estimate is 1.17, seven times larger. The two estimates trade off: when one is too high, the other is too low. Their sum, however, stays steady, with a standard deviation of only 0.17.",
+      "book_section": "s-what-holding-the-others-fixed-means-exactly"
+    },
+    {
+      "id": "t-versus-f",
+      "title": "Each t test fails; the F test does not",
+      "start": 652.4,
+      "end": 695.067,
+      "slide": "slides/17-t-versus-f.webp",
+      "notes": "Here is what that does to testing. In the same simulation, both inputs matter, because both true weights are 1. With unrelated inputs, both t tests reject in 99.9 percent of samples. At correlation 0.9, they both reject in only 47.9 percent. At 0.99, they both reject in 0.5 percent of samples, about one in 200. Yet the overall F test, which asks whether the two weights are zero together, rejects in 100 percent of samples, whatever the correlation. The data say that the inputs matter jointly. They cannot say which one deserves the credit.",
+      "book_section": "s-testing-individual-coefficients-and-groups-of-them"
+    },
+    {
+      "id": "living-with",
+      "title": "Living with correlated inputs",
+      "start": 695.067,
+      "end": 733.833,
+      "slide": "slides/18-living-with.webp",
+      "notes": "So what do you do with correlated inputs? Do not drop an input only because its t statistic is small. Test the pair together with an F statistic, which stays powerful. Report the combination the data can pin down, such as the sum of the two weights. Predictions for points inside the cloud stay precise, because the plane is well pinned there. Predictions off the line are not. And more data of the same pattern helps only slowly. The variance shrinks in proportion to the sample size, but the inflation factor stays. Flats that break the pattern, such as large flats near the metro, help far more.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "line-five",
+      "title": "Five points on a line",
+      "start": 733.833,
+      "end": 757.367,
+      "slide": "slides/19-line-five.webp",
+      "notes": "Take five points close to the line y equals 2 x. The fitted slope is 1.99, and every residual is small, between minus 0.2 and plus 0.2. Nothing here is surprising. Look at where the points sit: x runs from 1 to 5, bunched at the left. Hold that thought, because the next slide adds one more point.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "sixth-point",
+      "title": "One more point, far to the right",
+      "start": 757.367,
+      "end": 786.1,
+      "slide": "slides/20-sixth-point.webp",
+      "notes": "Here are the same five points, with the old line dashed. Add one more observation at x equal to 15. The old line predicted about 30 there, and the extra point sits at 12. The refitted slope falls from 1.99 to 0.61. The line swings down to meet the lone point, and the first five no longer sit close to it. One observation out of six has rewritten the fit. Why does a single point have that much say?",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "leverage",
+      "title": "Leverage: pull that comes from the inputs",
+      "start": 786.1,
+      "end": 843.467,
+      "slide": "slides/21-leverage.webp",
+      "notes": "The answer is leverage. It depends only on the inputs, never on the response. For one input, it is one over n, plus the squared distance of x from its mean, over S x x, the spread of x. The first five points have leverage between 0.17 and 0.29. The sixth has 0.94. Leverages always add up to p, the number of columns, which is 2 here, so the average is one third. A common rule flags anything above twice the average, 0.67. A leverage of 0.94 means the fitted value at that point moves almost one for one with its own response. The line has little choice but to pass close to it. Leverage is a property of where the inputs sit. A point can have high leverage and still agree with the line, in which case it does no harm. The danger is high leverage together with a surprising response.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "hidden-residual",
+      "title": "The residual hides the point",
+      "start": 843.467,
+      "end": 876.267,
+      "slide": "slides/22-hidden-residual.webp",
+      "notes": "You might hope the residual plot would warn you. It does not. The sixth point's residual is minus 1.15. That is smaller than four of the other five, whose residuals run from minus 2.5 to plus 3.1. The line bent towards the point, and so hid its error. This is why a high-leverage point can look ordinary in a residual plot. Leverage says the point could be influential. The residual says how far it sits from the fit. Neither alone says what the point did.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "cooks-distance",
+      "title": "Cook's distance puts the two together",
+      "start": 876.267,
+      "end": 929.167,
+      "slide": "slides/23-cooks-distance.webp",
+      "notes": "Cook's distance multiplies the two ingredients. The first factor is the squared residual, in units of the variance. The second grows with leverage, and explodes as leverage approaches 1. For the first five points, Cook's distance is at most 0.34. For the sixth point, it is 29. A value above 1 deserves a look. Cook's distance measures how far all the fitted values move when that one point is deleted. It finds the point whose own residual tried to hide. A related quantity, the studentised residual, divides each residual by its estimated standard deviation, sigma hat times the square root of one minus the leverage. The sixth point scores minus 1.99, the largest of the six in size, but a far weaker alarm than a Cook's distance of 29.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "influential-actions",
+      "title": "What to do with an influential point",
+      "start": 929.167,
+      "end": 966.933,
+      "slide": "slides/24-influential-actions.webp",
+      "notes": "Cook's distance asks one question: how far do the results move if this point goes? Here the slope moves from 0.61 back to 1.99. So what do you do? First, check the point. Is it a typing error, a unit of a different kind, or a real observation? Second, report the fit with it and without it, and say how they differ. Third, if the point is real, and the line should not hinge on it, consider a method that limits the pull of any one point. Fourth, if you can still design the study, spread the inputs, so that no point has such a lopsided say.",
+      "book_section": "s-diagnostics"
+    },
+    {
+      "id": "r2-correlation",
+      "title": "R² is a squared correlation",
+      "start": 966.933,
+      "end": 1017.633,
+      "slide": "slides/25-r2-correlation.webp",
+      "notes": "Return to the flats. Plot the actual rents against the fitted rents. The points hug the 45 degree line. Their correlation is 0.990. Square it, and you get 0.981, which is the R² of the fit. That is what R² is: the squared correlation between the response and its fitted values. With an intercept in the model, it also equals one minus the residual sum of squares over the total sum of squares, because the residuals are orthogonal to the fitted values. It is a measure of fit, and nothing more. It does not say the model is right, that the weights are precise, or that predictions will hold up elsewhere. A high R² can sit beside a badly misspecified model, and a low one beside a perfectly good model with noisy data.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "r2-never-falls",
+      "title": "R² can only go up when you add a column",
+      "start": 1017.633,
+      "end": 1053.867,
+      "slide": "slides/26-r2-never-falls.webp",
+      "notes": "There is a catch. Add any input to the model, even a column of random numbers, and R² cannot go down. The reason is short. The old fit is still available inside the bigger model: give the added input a weight of zero. Least squares searches over all weights, that one included. So the minimum over the bigger set can only be as small, or smaller. In practice R² rises a little, because a random column always correlates a little with the noise. R² rewards every column you add. It cannot tell a useful column from a useless one.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "noise-columns",
+      "title": "Pure noise raises R²",
+      "start": 1053.867,
+      "end": 1107.1,
+      "slide": "slides/27-noise-columns.webp",
+      "notes": "Test it. Thirty observations, one real input that explains a fifth of the variance, and then columns of pure noise added one at a time. The average R² climbs steadily. With 20 noise columns, it reaches 0.78, and the model looks as if it explains most of the variation. It explains none of the added part. The adjusted version tells a different story. It stays between 0.18 and 0.19 however many noise columns you add. That is a little under the true fifth, because adjusted R² is only approximately unbiased, but it does not drift. Where does that adjustment come from? The answer starts with how the variance is estimated. It is worth a minute, because the same fact sits behind every F test and every standard error in this chapter.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "n-minus-p",
+      "title": "Why divide by n − p",
+      "start": 1107.1,
+      "end": 1158.3,
+      "slide": "slides/28-n-minus-p.webp",
+      "notes": "The residual sum of squares runs small, because the fit has bent to chase the data. A trace identity says by how much. The expected value of the quadratic form y transpose A y is sigma squared times the trace of A, plus a term from the mean. Take A equal to I minus H, and the mean term vanishes, because the fit reproduces X beta exactly. The trace of I minus H is n minus p. So the residual sum of squares has expected value n minus p, times sigma squared. The postgraduate lecture shows its whole distribution, and here only the mean matters. A simulation shows it: 15 points, 4 columns, and sigma squared equal to 4. Dividing by n gives 2.9 on average. Dividing by n minus p gives 4.0.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "adjusted-r2",
+      "title": "Adjusted R²: unbiased variances in the ratio",
+      "start": 1158.3,
+      "end": 1193.2,
+      "slide": "slides/29-adjusted-r2.webp",
+      "notes": "Adjusted R squared replaces both sums of squares by their unbiased variance estimates. The residual sum divides by n minus p. The total sum divides by n minus 1. The ratio can fall when a column does not earn its place. In the noise experiment with 20 noise columns, R² averages 0.78. Adjusted R² averages 0.19. The true value in this setup is 0.2. Adjusted R² sits a little under it, and far closer to it than R² does.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "adjusted-bar",
+      "title": "A weak bar for an added input",
+      "start": 1193.2,
+      "end": 1234.567,
+      "slide": "slides/30-adjusted-bar.webp",
+      "notes": "There is a clean rule. Adding one input raises adjusted R² exactly when that input's t statistic, in the bigger model, exceeds 1 in absolute value. The bar for significance at 5 percent is higher: about 2.05, for 30 observations and 3 columns, which leaves 27 degrees of freedom. So an input with a t of 1.5 raises adjusted R², and is not significant. Adjusted R² therefore welcomes more inputs than a test would. Use it to describe how well a model fits. Do not use it as the only tool for choosing which inputs to keep.",
+      "book_section": "s-why-the-variance-estimate-is-unbiased-and-what-the-mean-squares-estimate"
+    },
+    {
+      "id": "fan",
+      "title": "A fan of errors",
+      "start": 1234.567,
+      "end": 1265.767,
+      "slide": "slides/31-fan.webp",
+      "notes": "Here are 50 points whose scatter grows with x. The fitted line is fine on average. But the vertical spread is narrow on the left and wide on the right: a fan. The undergraduate lecture named this as a failed assumption. What it costs is easier to miss. The slope estimate stays unbiased. The trouble is the formula for its uncertainty, which assumes one common sigma. In this fan, the biggest errors sit at the largest x, exactly where points have the most pull on the slope.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "bread-meat",
+      "title": "The sandwich formula",
+      "start": 1265.767,
+      "end": 1301.767,
+      "slide": "slides/32-bread-meat.webp",
+      "notes": "Drop the equal-variance assumption, and let each error have its own variance, collected in a diagonal matrix omega. The estimator is still a linear function of y, so its variance follows the same rule as before. You get X transpose X inverse, then X transpose omega X, then X transpose X inverse again. Statisticians call the outer pieces the bread, and the middle the meat. If omega is sigma squared times the identity, the meat collapses and you recover the familiar formula. Otherwise the familiar formula is wrong.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "meat-estimates",
+      "title": "Estimate the meat from the residuals",
+      "start": 1301.767,
+      "end": 1339.9,
+      "slide": "slides/33-meat-estimates.webp",
+      "notes": "You cannot estimate n separate variances from n points. White's insight is that you do not need to. The meat only needs a weighted sum, and each squared residual is a rough one-point stand-in for its own variance. Put the squared residuals on the diagonal, and you have the sandwich estimator, called HC0. Residuals run small, though. Under equal variances, the expected squared residual is sigma squared times one minus the leverage. So HC2 divides by one minus the leverage. HC3 divides by its square, which errs towards caution.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "coverage",
+      "title": "How often the 95% interval covers the slope",
+      "start": 1339.9,
+      "end": 1388.4,
+      "slide": "slides/34-coverage.webp",
+      "notes": "Here is the test. Fit a line to 50 points whose error standard deviation is 0.3 times x squared. Do it twenty thousand times, and build a 95 percent interval for the slope four ways. The classical interval covers the true slope 88 percent of the time. HC0 covers 92 percent. HC2 covers 93 percent. HC3 covers 94 percent. None quite reaches 95, because 50 points is not many for a variance that is itself estimated. But the sandwich closes most of the gap, and the classical formula alone fails. The fan in this example is severe. With a milder fan, the classical interval would fall short by less, and the repair would matter less too.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "se-compare",
+      "title": "The classical standard error is too small",
+      "start": 1388.4,
+      "end": 1425.133,
+      "slide": "slides/35-se-compare.webp",
+      "notes": "The same simulation shows why. The true standard deviation of the slope estimate is 0.87. The classical formula reports 0.69 on average, about a fifth too small. HC0 reports 0.82, HC2 0.85, and HC3 0.87. The classical formula pools one variance across all x, so it averages away the large errors that matter most for the slope. The sandwich weights each residual by how much its point pulls on the slope, and so it keeps them.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "choose-repair",
+      "title": "Choosing between the repairs",
+      "start": 1425.133,
+      "end": 1458.4,
+      "slide": "slides/36-choose-repair.webp",
+      "notes": "So which repair? If you know how the variance changes, weight the points and use weighted least squares. The postgraduate lecture's slide on generalised least squares shows why it is more efficient. If you do not know the pattern, keep ordinary least squares and report HC3 standard errors. The sandwich fixes the interval, not the model. A curve in the residuals still needs a better mean function. And when the variances really are equal, the classical formula is fine, and the sandwich costs you little.",
+      "book_section": "s-breaking-two-assumptions-on-purpose"
+    },
+    {
+      "id": "analysis-table",
+      "title": "Estimates and standard errors",
+      "start": 1458.4,
+      "end": 1502.8,
+      "slide": "slides/37-analysis-table.webp",
+      "notes": "Put it all together on the flats. The fit has three weights. The intercept is 3.56, with a standard error of 0.69, and a t of 5.2. Area is 0.263, with a standard error of 0.014, and a t of 18.4. Distance is minus 2.18, with a standard error of 0.177, and a t of minus 12.3. All three p values are below 0.002, on 7 degrees of freedom. The residual spread is 0.495 thousand rupees. So a typical flat's rent is off from the fit by about five hundred rupees.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "overall-f",
+      "title": "The overall F test",
+      "start": 1502.8,
+      "end": 1545.7,
+      "slide": "slides/38-overall-f.webp",
+      "notes": "The overall test asks whether area and distance together explain anything. The total sum of squares is 88.1. The residual sum of squares is 1.71. Their difference, shared over 2 constraints, is 43.2, and the residual mean square is 0.245. The ratio, F, is 176.6. The 5 percent cutoff for 2 and 7 degrees of freedom is 4.74, so the verdict is not close. R² is 0.981, and adjusted R² is 0.975. The adjustment barely matters here, because the model uses its three columns well.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "two-intervals",
+      "title": "Two intervals for one flat",
+      "start": 1545.7,
+      "end": 1598.7,
+      "slide": "slides/39-two-intervals.webp",
+      "notes": "The undergraduate lecture derived both intervals, so here they are with numbers. Take a flat of 70 square metres, 1 kilometre from the metro. The fitted rent is 19.78 thousand rupees. The interval for the average rent of such flats is plus or minus 0.85, so 18.9 to 20.6. The interval for one such flat is wider, plus or minus 1.44, so 18.3 to 21.2. The difference is the flat's own error, which no sample size removes. With a million flats, the first interval would shrink to a point, and the second would stay about one thousand rupees either side. Both intervals scale with one more number: h zero, the quadratic form of this flat's inputs. For this flat it is 0.52.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "leverage-map",
+      "title": "Inside each range, outside the cloud",
+      "start": 1598.7,
+      "end": 1636.667,
+      "slide": "slides/40-leverage-map.webp",
+      "notes": "Why is h zero so large? Both 70 square metres and 1 kilometre lie inside the observed ranges. But in these data, flats near the metro are small. The ten flats lie along a diagonal, and a 70 square metre flat at 1 kilometre sits off it. The orange curve marks every combination with the same h zero. Our flat lies on it. Every flat in the data has leverage below 0.42, so none reaches that curve. Extrapolation in a multiple regression is a question about the joint pattern of the inputs, not about each one alone.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "centre-edge",
+      "title": "Same model, different precision",
+      "start": 1636.667,
+      "end": 1684.633,
+      "slide": "slides/41-centre-edge.webp",
+      "notes": "Compare a flat at the centre of the data, 69 square metres and 2.75 kilometres. There, h zero is 0.10, which is exactly one over n, the smallest it can be. The confidence half-width falls to 0.37, less than half of 0.85. Same model, same noise, same sample. The only change is where you ask. A prediction is only as good as its distance from the data, in this joint sense. So report the interval together with h zero, and say when a request falls outside the cloud. Software returns h zero for any set of inputs you give it. Checking it against the largest leverage in the data is a cheap guard against an interval that looks tight and means nothing.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "write-up",
+      "title": "Writing the result honestly",
+      "start": 1684.633,
+      "end": 1717.3,
+      "slide": "slides/42-write-up.webp",
+      "notes": "Here is how the result reads when you write it honestly. Rent rises 0.263 thousand rupees per square metre, and falls 2.18 per kilometre from the metro. Each statement is a comparison between flats that are alike on the other input. The fit is strong, and the standard errors say how precisely each weight is known. The intervals apply to flats whose area and distance resemble the joint pattern in the sample. Nothing in that sentence claims more than the data can carry.",
+      "book_section": "s-a-complete-two-predictor-analysis"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1717.3,
+      "end": 1765.8,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. A coefficient compares units that look alike on every other input, so change the inputs and it can change, even flip. Correlated inputs inflate the variance of their coefficients by one over one minus R², so test them together with F. Leverage and Cook's distance find the points that the residuals hide. R² never falls when you add a column, so adjust it, and use it to describe a fit, not to choose one. When the variance is not constant, sandwich standard errors repair the intervals. And an interval is only as good as the distance between your question and the cloud of inputs. The next chapter asks which groups differ, and how to cope with a response that is not continuous and roughly normal.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
