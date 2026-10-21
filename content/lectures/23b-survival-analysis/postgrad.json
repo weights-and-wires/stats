@@ -1,0 +1,142 @@
+{
+  "slug": "23b-survival-analysis",
+  "tier": "postgrad",
+  "title": "Survival analysis",
+  "version": "e5384b56f532",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23b-survival-analysis/postgrad/e5384b56f532/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 531.267,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Survival analysis",
+      "start": 0.0,
+      "end": 6.6,
+      "slide": "slides/01-title.webp",
+      "notes": "Survival analysis. How do you estimate how long things last, when most of them have not failed yet?"
+    },
+    {
+      "id": "censoring",
+      "title": "Most subjects have not failed yet",
+      "start": 6.6,
+      "end": 40.233,
+      "slide": "slides/02-censoring.webp",
+      "notes": "Twelve patients, followed from enrolment, with times in months. A red dot is a death, and for those patients you observe the lifetime itself. A hollow ring is a patient still alive at the end, or lost to follow-up. For these five, the arrow says it all: you know only that the lifetime is longer than this. Drop them and you throw away the longest survivors. Treat their follow-up time as a death time, and you bias the lifetimes downwards. What you need is a likelihood that says exactly how much a censored time tells you.",
+      "book_section": "s-censoring-truncation-and-the-likelihood"
+    },
+    {
+      "id": "hazard",
+      "title": "The hazard is the rate among those at risk",
+      "start": 40.233,
+      "end": 68.167,
+      "slide": "slides/03-hazard.webp",
+      "notes": "Waiting times have a natural language: the hazard. It is the event rate among those still at risk, which works out as the density over the survival function. Integrate it to get the cumulative hazard, and the three quantities determine each other. Survival is e to the minus cumulative hazard. The exponential has a constant hazard. The Weibull hazard rises when k exceeds one, and falls when k is below one.",
+      "book_section": "s-hazard-survival-and-cumulative-hazard"
+    },
+    {
+      "id": "likelihood",
+      "title": "A censored subject contributes S, not f",
+      "start": 68.167,
+      "end": 118.433,
+      "slide": "slides/04-likelihood.webp",
+      "notes": "Observe the smaller of the lifetime and the censoring time, and a flag for which one it was. Censoring is independent when, among those still observed, the event rate is the population hazard. It is non-informative when its distribution does not involve the parameter. Under both conditions, the censoring factor drops out of the likelihood. A death contributes its density. A censored subject contributes its survival probability, the chance of lasting at least that long. For the exponential, the estimate is the number of deaths divided by the total time at risk. Its standard error is lambda hat over root d, so precision is counted in deaths, not subjects. In the example, the control group has four deaths in 45 months, and the treatment group three in 87.",
+      "book_section": "s-censoring-truncation-and-the-likelihood"
+    },
+    {
+      "id": "kaplan-meier",
+      "title": "The Kaplan–Meier product",
+      "start": 118.433,
+      "end": 161.233,
+      "slide": "slides/05-kaplan-meier.webp",
+      "notes": "The Kaplan–Meier estimator is a product over the distinct death times. At each one, multiply by one minus the deaths over the number at risk. Take the control group. At month 3, one of six dies, and the curve drops to 0.833. At month 5, two of the five still at risk die, and the curve drops to 0.5. The patient censored at 8 counts as at risk until then, and leaves without a drop. At month 10, one of the two remaining dies, so the curve falls to 0.25. The estimated median is 5 months, where the curve first reaches one half. Beyond the censored time 14, it is undefined.",
+      "book_section": "s-the-kaplan-meier-estimator"
+    },
+    {
+      "id": "km-mle",
+      "title": "Why the product is a maximum likelihood estimator",
+      "start": 161.233,
+      "end": 196.4,
+      "slide": "slides/06-km-mle.webp",
+      "notes": "In what sense is this product a maximum likelihood estimator? Over all distributions, not over a parametric family. Mass placed between death times only lowers the censored likelihood. So restrict attention to discrete hazards, one at each death time. The likelihood then factorises into a product of binomial likelihoods. Each is maximised at deaths over the number at risk. Survival is the product of one minus the hazards, so invariance of the maximum likelihood estimator hands back the Kaplan–Meier product.",
+      "book_section": "s-the-kaplan-meier-estimator"
+    },
+    {
+      "id": "greenwood",
+      "title": "Greenwood's formula for the variance",
+      "start": 196.4,
+      "end": 224.767,
+      "slide": "slides/07-greenwood.webp",
+      "notes": "To put an error bar on the curve, write the log of the estimator as a sum of logs. Treat the terms as uncorrelated binomial proportions, and the delta method gives each a variance. Summing them gives Greenwood's formula. For the control group, the standard error is 0.152 at month 3. It is 0.204 at month 5, and again at month 10. The estimate gets less certain as the risk set shrinks.",
+      "book_section": "s-the-kaplan-meier-estimator"
+    },
+    {
+      "id": "nelson-aalen",
+      "title": "Nelson–Aalen: estimate the cumulative hazard",
+      "start": 224.767,
+      "end": 265.967,
+      "slide": "slides/08-nelson-aalen.webp",
+      "notes": "Estimate the cumulative hazard directly and you get the Nelson–Aalen estimator. It adds up deaths over the number at risk, with variance the sum of deaths over n squared. Kaplan–Meier multiplies one minus the same increments. Because one minus x is at most e to the minus x, the exponential of minus Nelson–Aalen always sits on or above Kaplan–Meier. At month 10 in the control group, the cumulative hazard is 1.067. Its exponential is 0.344, against 0.25 for Kaplan–Meier. The two agree when the risk sets are large and each increment is small.",
+      "book_section": "s-the-nelson-aalen-estimator"
+    },
+    {
+      "id": "log-rank",
+      "title": "The log-rank test",
+      "start": 265.967,
+      "end": 310.567,
+      "slide": "slides/09-log-rank.webp",
+      "notes": "To test whether the two survival curves are equal, build a two by two table at every death time. Given its margins, the deaths in group B are hypergeometric under the null hypothesis. The expected count is deaths times the share of the risk set in group B. Run down the six death times. Group B has 3 observed deaths, against 4.724 expected. Adding the hypergeometric variances gives 1.301. The statistic is 2.29, with a p-value of 0.13. That is weak evidence of a difference with only twelve patients. The test is most powerful against proportional hazards, and it loses power when hazards cross.",
+      "book_section": "s-the-log-rank-test"
+    },
+    {
+      "id": "cox-partial",
+      "title": "Partial likelihood: the baseline cancels",
+      "start": 310.567,
+      "end": 347.267,
+      "slide": "slides/10-cox-partial.webp",
+      "notes": "The Cox model multiplies an unspecified baseline hazard by an exponential of the covariates. Two subjects then have a constant hazard ratio at every time. That is the proportional hazards assumption. Look at one death time. Given that exactly one death occurs, the chance that it is subject i is a ratio of hazards over the risk set. The baseline appears in the top and in every term of the bottom. It cancels. Only the relative risks remain. Multiply these ratios over the death times and you have Cox's partial likelihood.",
+      "book_section": "s-the-cox-model-and-partial-likelihood"
+    },
+    {
+      "id": "cox-fit",
+      "title": "The log-rank test is the Cox score test",
+      "start": 347.267,
+      "end": 404.2,
+      "slide": "slides/11-cox-fit.webp",
+      "notes": "Fit the Cox model to the example, with a one for group B. The tied death at 5 needs a rule. With Efron's handling of the tie, the log partial likelihood peaks at beta hat equals minus 1.283. That is a hazard ratio of 0.277, with a standard error of 0.886. Breslow's handling of ties gives minus 1.248, shown as the second curve. Next, look at beta equals zero on the Breslow curve. The score there sums the group indicator minus the share of the risk set in group B. That is observed minus expected deaths, minus 1.724. With no ties this is exactly the log-rank test, and with the tie, Breslow's version gives 2.20 against 2.29, because its information omits one finite-sample factor.",
+      "book_section": "s-the-cox-model-and-partial-likelihood"
+    },
+    {
+      "id": "competing-risks",
+      "title": "Competing risks: censoring the other cause overstates",
+      "start": 404.2,
+      "end": 454.0,
+      "slide": "slides/12-competing-risks.webp",
+      "notes": "Sometimes the event has several causes. The cumulative incidence of cause one integrates the cause-one hazard against overall survival. Overall survival is smaller than survival from cause one alone, because someone who dies of cause two can never die of cause one. Suppose the two cause-specific hazards are 0.1 and 0.2. Treat cause two as censoring, and you estimate the chance of a cause-one death in a world with cause two removed. At time 5, that is 0.393, and it is not the cumulative incidence. The true cumulative incidence is only 0.259. Cox regression on each cause answers questions about mechanism. The Fine–Gray model targets the cumulative incidence directly.",
+      "book_section": "s-counting-processes-and-competing-risks"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 454.0,
+      "end": 499.8,
+      "slide": "slides/13-conditions.webp",
+      "notes": "Every estimator here leans on conditions, and each can fail. Dependent censoring is untestable: any joint law of lifetime and censoring time has an independent counterpart that gives the same data. If the largest time is censored, the curve never reaches zero, so report a restricted mean instead. Ignore delayed entry, and you credit subjects with time in which they could not have been seen to die. With crossing hazards, the Cox estimate is a weighted average that depends on the censoring pattern. Hazard ratios are not collapsible: leave out a prognostic covariate and proportionality breaks. Check it, by plotting scaled Schoenfeld residuals against time, and test for a zero slope.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 499.8,
+      "end": 531.267,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. A censored subject contributes the survival probability, and a death contributes the density. Kaplan–Meier and Nelson–Aalen count deaths against the risk set. With no ties, the log-rank test is the Cox score test at beta equals zero. And the partial likelihood cancels the baseline hazard, so you estimate the effects without it. The next chapter, on missing data and the E M algorithm, treats censoring as one case of a value you never get to see.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
