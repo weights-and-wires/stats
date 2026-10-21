@@ -1,0 +1,412 @@
+{
+  "slug": "24-resampling-and-rank-methods",
+  "tier": "advanced",
+  "title": "Resampling and rank methods",
+  "version": "a8c20383c560",
+  "base_url": "https://stats-media.ifkash.dev/lectures/24-resampling-and-rank-methods/advanced/a8c20383c560/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1873.633,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Resampling and rank methods",
+      "start": 0.0,
+      "end": 8.3,
+      "slide": "slides/01-title.webp",
+      "notes": "Resampling and rank methods, in practice. What can you still conclude if you refuse to assume a distribution, and how do you do it well?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 8.3,
+      "end": 65.267,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers the permutation test and why its level is exact, the Wilcoxon rank tests, the plug-in bootstrap with its percentile and basic intervals, and the sample maximum, where the bootstrap fails. The postgraduate lecture covers why the bootstrap works, second-order accuracy, randomisation tests as exact conditional tests, the efficiency of rank tests, and kinks and dependence. This lecture covers material from neither of them. It is about doing these things well: running a permutation test on a computer, knowing what a rank test really tests, bootstrapping awkward statistics, the jackknife, and resampling a time series. If the basics are unfamiliar, watch the undergraduate slides on relabelling, ranks, and the plug-in principle first. The next two slides rebuild the minimum you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "shuffle-fresh",
+      "title": "Shuffle the labels",
+      "start": 65.267,
+      "end": 109.1,
+      "slide": "slides/03-shuffle-fresh.webp",
+      "notes": "Start with a fresh example, so the ideas stand on their own. Twelve people each timed an expense claim, six on the old form and six on a revised one. The old form averaged 39.8 minutes and the revised form 30.3, a gap of 9.5. If the form made no difference, each time would have been the same whichever form the person saw. So shuffle the labels: pick any six of the twelve times, call them old, and record the gap. There are 924 ways to choose, and only 28 give a gap as large as 9.5 in either direction. That makes the p-value 28 over 924, which is 0.03.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "resample-fresh",
+      "title": "Resample with replacement",
+      "start": 109.1,
+      "end": 139.4,
+      "slide": "slides/04-resample-fresh.webp",
+      "notes": "The bootstrap needs even less machinery. Nine handling times, in minutes, have a median of 17. A resample draws nine times from those nine values, with replacement, so some values repeat and others go missing. Compute the median of the resample, and then do it again, five thousand times. The medians spread out with a standard deviation of 4.1 minutes. That spread is the bootstrap standard error: the data standing in for the population.",
+      "book_section": "s-the-nonparametric-bootstrap"
+    },
+    {
+      "id": "plan",
+      "title": "Six questions for this lecture",
+      "start": 139.4,
+      "end": 170.967,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the lecture. First, how do you run a permutation test on a computer, and what does it really test? Second, what does a rank test estimate, and how far can you trust it? Third, how do you bootstrap a median, a correlation, a regression, or clustered data? Fourth, what does leaving one observation out tell you? Fifth, what breaks when the data form a time series? Sixth, which tool answers which question? A worked example at the end uses one dataset four ways.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "mc-count",
+      "title": "Too many splits to list: draw some",
+      "start": 170.967,
+      "end": 215.533,
+      "slide": "slides/06-mc-count.webp",
+      "notes": "Real datasets are bigger. Twelve against twelve ticket-resolution times, in hours, can be split in about 2.7 million ways, far too many to list. So draw ten thousand shuffles at random instead. The observed gap between the two group means is 2.2 hours. In 336 of 9999 random shuffles, the gap was at least that large, in either direction. Count the observed split among the shuffles too, and the p-value estimate is 337 over ten thousand, which is 0.034. This is a Monte Carlo estimate of the exact p-value, and the next slide says why the one is added.",
+      "book_section": "s-why-the-permutation-p-value-is-exact-including-the-monte-carlo-version"
+    },
+    {
+      "id": "plus-one",
+      "title": "Count the observed split as a draw",
+      "start": 215.533,
+      "end": 252.133,
+      "slide": "slides/07-plus-one.webp",
+      "notes": "Why add one? Take the raw fraction, k over B. Under the null, the observed split is one more draw from the same shuffles, so k can be any whole number from zero to B with equal chance. The raw fraction is therefore too eager. With a hundred shuffles, it falls at or below 0.05 about 5.9 percent of the time when the null is true. Count the observed split as a draw, and the rate drops to 4.8 percent. It also stops a p-value from ever being zero: the smallest possible is one over B plus one.",
+      "book_section": "s-why-the-permutation-p-value-is-exact-including-the-monte-carlo-version"
+    },
+    {
+      "id": "mc-noise",
+      "title": "Rerun the test and the p-value moves",
+      "start": 252.133,
+      "end": 302.7,
+      "slide": "slides/08-mc-noise.webp",
+      "notes": "The estimate is itself random, so how many shuffles do you need? The undergraduate lecture reran a bootstrap interval this way, and here the same check meets a p-value. Rerun the same test twenty times, with two hundred shuffles each. The p-values wander from 0.015 to 0.060. Some reruns are significant at five percent, and some are not. With ten thousand shuffles, the twenty reruns sit between 0.034 and 0.040. The standard error is the root of p times one minus p, over B, which is 0.013 at two hundred and 0.002 at ten thousand. So report the p-value itself, and use more shuffles when it sits near your cut-off.",
+      "book_section": "s-why-the-permutation-p-value-is-exact-including-the-monte-carlo-version"
+    },
+    {
+      "id": "pick-statistic",
+      "title": "The statistic is yours to choose",
+      "start": 302.7,
+      "end": 351.2,
+      "slide": "slides/09-pick-statistic.webp",
+      "notes": "A permutation test is a recipe, and the statistic is yours to choose. Whichever you pick, the test keeps its five percent level, because the shuffles are exact. What changes is power: the chance of detecting a real difference. Here are three statistics, with fifteen observations per group. With normal data, the difference in means wins, at 0.58 against 0.46 for medians. With heavy tails, the median and the rank sum overtake it, at 0.42 and 0.43 against 0.32. With ten percent contamination, the rank sum reaches 0.58 against 0.42. Choose the statistic before you see the data, to suit the outliers you fear.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "perm-corr",
+      "title": "Shuffle one variable to test a correlation",
+      "start": 351.2,
+      "end": 393.767,
+      "slide": "slides/10-perm-corr.webp",
+      "notes": "The same idea tests a correlation. Thirty pairs of measurements have a correlation of 0.33. To break any link between x and y, shuffle the y values and leave the x values alone. The shuffled cloud has no pattern, and its correlation is one draw from the null distribution. Five thousand shuffles spread with a standard deviation of 0.19, close to one over the root of 29. Only about 7.7 percent of shuffles give a correlation as large as the observed one, in either direction, so the p-value is 0.077. The evidence of association is modest.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "indep-not-zero",
+      "title": "Independence is not correlation zero",
+      "start": 393.767,
+      "end": 472.067,
+      "slide": "slides/11-indep-not-zero.webp",
+      "notes": "Ask of any permutation test: what exactly is the null hypothesis? Shuffling y breaks every link between x and y. So the null this test checks is independence, which is not the same as correlation zero. Let y equal x times independent noise. The correlation is exactly zero, yet the spread of y grows with the size of x, so the two are dependent. The plain permutation test rejects 24 percent of the time at the five percent level. It is not malfunctioning: the variables really are dependent, and it has found that. For independent data it rejects 5.3 percent, as it should. To test correlation zero when dependence is possible, permute a studentised statistic instead. Add up the products of the centred x and y values, and divide by the square root of the sum of the squared products. That is a correlation divided by an estimate of its own standard error. The rate falls to 5.1 percent at thirty pairs. At a hundred pairs it is 4.9 percent. That is close to five percent, but not exact: the test is only asymptotically valid for correlation zero, a result of DiCiccio and Romano from 2017.",
+      "book_section": "s-the-permutation-test-stated-in-general"
+    },
+    {
+      "id": "sign-flip",
+      "title": "Paired data: flip signs instead of shuffling",
+      "start": 472.067,
+      "end": 527.567,
+      "slide": "slides/12-sign-flip.webp",
+      "notes": "Paired data have no groups to shuffle, so flip signs instead. The undergraduate signed-rank slide ranked the differences first, and here they stay as they are. Ten before-and-after differences have a mean of 1.29. Under the null, each difference is as likely to be positive as negative, with the same size. So flip each sign with a fair coin and recompute the mean. There are 2 to the 10, or 1024, ways to do it, and 12 of them give a mean as far from zero as 1.29. The p-value is 12 over 1024, which is 0.012. The paired t test gives 0.007, and the signed-rank test 0.010. The test is exact when the differences are symmetric about zero under the null, and it keeps the original units, which ranks throw away.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "pairs-grid",
+      "title": "A rank-sum test is a grid of small contests",
+      "start": 527.567,
+      "end": 570.867,
+      "slide": "slides/13-pairs-grid.webp",
+      "notes": "The rank-sum test has a plain meaning, and a picture shows it. Take eight throughput readings, in requests per second, from the current server, and eight from an upgraded one. Line them up as a grid, so each cell is a small contest between one upgraded reading and one current reading. Shade the cell when the upgraded reading is larger. 52 of the 64 cells are shaded. That count is the Mann-Whitney statistic, and 52 over 64, or 0.81, estimates the chance that a random upgraded reading beats a random current one. The test asks whether that chance is one half. The exact p-value is 0.038.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "same-mean",
+      "title": "Same mean, different story",
+      "start": 570.867,
+      "end": 616.833,
+      "slide": "slides/14-same-mean.webp",
+      "notes": "Here is what a rank test is not: a test of equal means. Take two populations that share a mean of 1. One is exponential, with a long right tail and most of its values below the mean. The other is a narrow normal curve centred on 1. A random exponential value is larger than a random normal one with probability 0.37, not one half. With forty observations per group, the rank-sum test rejects 53 percent of the time. Welch's test for equal means rejects 7 percent, near its level. Both tests are behaving correctly, and they answer different questions. A significant rank-sum result says one group tends to be larger, not that the means differ.",
+      "book_section": "s-what-a-rank-test-detects-and-where-it-parts-from-the-t-test"
+    },
+    {
+      "id": "auc",
+      "title": "The same number is the area under the ROC curve",
+      "start": 616.833,
+      "end": 656.933,
+      "slide": "slides/15-auc.webp",
+      "notes": "The same number has a second name. A classifier gives each case a score, and the positives tend to score higher than the negatives. Pick one positive and one negative at random. The chance that the positive scores higher is the area under the ROC curve, the AUC. It is the Mann-Whitney count divided by the number of pairs. For normal scores one standard deviation apart, the true area is 0.76. A hundred cases of each kind gave a sample value of 0.79. So an AUC is a rank statistic, and its tests and its standard error come from this chapter.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "hl-shift",
+      "title": "The estimate that goes with the test",
+      "start": 656.933,
+      "end": 699.733,
+      "slide": "slides/16-hl-shift.webp",
+      "notes": "The rank-sum test comes with its own estimate of the shift. Take all 64 differences between an upgraded reading and a current reading. Their median, 25.5 requests per second, is the Hodges-Lehmann estimate. The difference of means is similar here, at 28.4. Suppose a miscounted reading turns 189 into 1890. The difference of means leaps to 241.0, but the Hodges-Lehmann estimate stays at 25.5. Like the rank test it comes from, it barely notices one wild value, which is the undergraduate outlier slide again, applied to an estimate.",
+      "book_section": "s-what-a-rank-test-detects-and-where-it-parts-from-the-t-test"
+    },
+    {
+      "id": "hl-interval",
+      "title": "An interval from the same differences",
+      "start": 699.733,
+      "end": 739.033,
+      "slide": "slides/17-hl-interval.webp",
+      "notes": "The same differences give an interval. Sort the 64 of them. The exact null distribution of the rank-sum count says how many to trim from each end: for eight against eight, it is 13. Drop the 13 smallest and the 13 largest. The interval runs from the 14th smallest, 4.0, to the 14th largest, 55.0. In 20000 simulated experiments with a true shift of 0.7 standard deviations, such an interval covered the truth 95 percent of the time. It needs no normality, and it stays in the original units.",
+      "book_section": "s-what-a-rank-test-detects-and-where-it-parts-from-the-t-test"
+    },
+    {
+      "id": "ties",
+      "title": "Ties share the rank",
+      "start": 739.033,
+      "end": 792.233,
+      "slide": "slides/18-ties.webp",
+      "notes": "Ratings on a one-to-five scale produce many ties. Twenty customers rated each of two designs. Tied values share the average of the ranks they span. The first design's rank sum is 518.5, against an expected 410. The usual variance formula assumes no ties. Ties make the ranks less spread out, so the correct variance is smaller, 1246 instead of 1367. That lifts z from 2.93 to 3.07, and moves the p-value from 0.0033 to 0.0021. A permutation test on the midranks gives 0.0017. Ignoring ties is safe but wastes power, so use a package that applies the correction.",
+      "book_section": "s-the-null-distributions-of-the-rank-statistics-derived"
+    },
+    {
+      "id": "spearman",
+      "title": "Spearman: Pearson's r on the ranks",
+      "start": 792.233,
+      "end": 828.333,
+      "slide": "slides/19-spearman.webp",
+      "notes": "Ranks also give a correlation. Fifteen values of x rise steadily, and y grows roughly exponentially, with noise. Pearson's correlation measures straight-line fit, and reads 0.81. Replace each variable by its ranks, and the cloud straightens. Pearson's correlation of the ranks is Spearman's, and it reads 0.96. It measures how well one variable is a rising function of the other, whatever the curve. Its permutation test is the correlation test from before, applied to ranks, and it is exact for independence.",
+      "book_section": "s-rank-tests"
+    },
+    {
+      "id": "median-lumpy",
+      "title": "A bootstrap median is a comb",
+      "start": 828.333,
+      "end": 873.267,
+      "slide": "slides/20-median-lumpy.webp",
+      "notes": "Next, awkward statistics. Fifteen processing times, in seconds, have a median of 19. Resample them ten thousand times and take the median each time. A sample of odd size has a median that is always one of its own values, so the bootstrap medians take only 12 distinct values, and the histogram is a comb. The standard error from this comb is 4.2 seconds. The smoothed bootstrap adds a little normal noise, with standard deviation 5.9, to each resampled value. The histogram becomes a continuous curve, and the standard error is 4.0. Smoothing repairs the shape of the distribution. Whether it repairs the accuracy is the next question.",
+      "book_section": "s-the-bootstrap-where-you-can-check-it-by-hand"
+    },
+    {
+      "id": "median-noisy",
+      "title": "A bootstrap standard error has its own error",
+      "start": 873.267,
+      "end": 920.267,
+      "slide": "slides/21-median-noisy.webp",
+      "notes": "The bootstrap standard error of a median is itself uncertain. Here are 300 samples of 15 from one skewed population, with the bootstrap standard error of the median computed for each. The true standard error is 5.9. The plain bootstrap values average 6.4, but they range from 2.1 to 17.8. Their standard deviation is 2.5, about 42 percent of the true value. Smoothing changes the picture little: the average is 6.3 and the spread 2.0. With 15 observations, the data cannot pin a median's standard error down. Treat a bootstrap standard error as an estimate with its own error bar, and do not quote a third digit.",
+      "book_section": "s-how-many-resamples"
+    },
+    {
+      "id": "corr-boot",
+      "title": "Bootstrap a correlation by resampling pairs",
+      "start": 920.267,
+      "end": 972.333,
+      "slide": "slides/22-corr-boot.webp",
+      "notes": "A correlation has no simple formula for its standard error, but the bootstrap handles it. Twenty pairs have a correlation of 0.83. Resample whole pairs, keeping each x with its own y, and recompute r ten thousand times. The distribution is lopsided: it piles up against the ceiling of one, with a long tail to the left, and its skewness is minus 0.87. The percentile interval is 0.70 to 0.93, and it respects that shape. For comparison, Fisher's z interval, which assumes a bivariate normal, runs from 0.60 to 0.93. At twenty pairs the bootstrap lower limit is a little optimistic, which is the usual small-sample cost: percentile intervals tend to be too narrow.",
+      "book_section": "s-the-nonparametric-bootstrap"
+    },
+    {
+      "id": "fan-scatter",
+      "title": "Two ways to bootstrap a regression",
+      "start": 972.333,
+      "end": 1007.1,
+      "slide": "slides/23-fan-scatter.webp",
+      "notes": "Regression is the next case. These forty points have a spread that grows with x, like a fan. The fitted slope is 0.39. There are two ways to bootstrap it. The pairs bootstrap resamples whole points, each x with its own y. The residual bootstrap keeps every x where it is, and builds fresh y values from the fitted line plus residuals drawn at random from all forty. The residual method hands every x the same error distribution, which the fan says is wrong. The pairs method makes no such assumption.",
+      "book_section": "s-the-nonparametric-bootstrap"
+    },
+    {
+      "id": "fan-se",
+      "title": "Equal-spread methods understate the slope's error",
+      "start": 1007.1,
+      "end": 1052.333,
+      "slide": "slides/24-fan-se.webp",
+      "notes": "Here are the standard errors of the slope. For this dataset, the classical formula says 0.185, the residual bootstrap 0.177, and the pairs bootstrap 0.239. To see which to believe, repeat the whole experiment on 300 fresh datasets. The true standard error is 0.248. The classical formula averages 0.200, and the residual bootstrap 0.196. Both assume equal spread, so both come out too small. The pairs bootstrap averages 0.236, much closer. If you doubt the equal-spread assumption, resample the points, not the residuals.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "schools",
+      "title": "Resample at the level that was sampled",
+      "start": 1052.333,
+      "end": 1086.3,
+      "slide": "slides/25-schools.webp",
+      "notes": "Resample at the level that was sampled. Ten schools with ten pupils each give 100 scores, with an overall mean of 0.69. Pupils in one school resemble one another, as the orange school means show: they differ more than ten pupils' worth of chance would allow. So the hundred scores are not a hundred independent draws. There are really ten independent units, the schools. Resampling pupils ignores that. The honest resample draws ten schools with replacement, and takes every pupil from each school it picks.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "schools-se",
+      "title": "The wrong unit makes the interval too narrow",
+      "start": 1086.3,
+      "end": 1129.767,
+      "slide": "slides/26-schools-se.webp",
+      "notes": "The numbers show the cost of resampling the wrong unit. For this dataset, resampling pupils gives a standard error of 0.14, and resampling schools gives 0.28. The true value, from 40000 simulated datasets, is 0.33. Averaged over 400 datasets, the pupil bootstrap gives 0.13, less than half the truth, and the school bootstrap gives 0.30. A pupil-level interval would be about 2.4 times too narrow, and would claim precision the data do not have. The school bootstrap is slightly low, because ten schools are few. It points the right way, and it is the one to use.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "jk-recipe",
+      "title": "The jackknife: leave one out, n times",
+      "start": 1129.767,
+      "end": 1175.433,
+      "slide": "slides/27-jk-recipe.webp",
+      "notes": "The jackknife is the bootstrap's older, cheaper cousin. Take eight measurements with a standard deviation of 6.73. Leave one out, recompute the statistic, and put the observation back. Do this for each of the eight. Seven of the leave-one-out values lie between 6.6 and 7.3, but dropping the 30 sends the standard deviation down to 4.02. The jackknife standard error measures how much these eight values vary, scaled by n minus 1 over n. Here it is 2.69, against 1.94 from the bootstrap. With eight points and one dominant value, the two need not agree, and the jackknife leans harder on that one value.",
+      "book_section": "s-the-bootstrap-where-you-can-check-it-by-hand"
+    },
+    {
+      "id": "jk-mean",
+      "title": "Check it on the mean: the textbook formula appears",
+      "start": 1175.433,
+      "end": 1219.367,
+      "slide": "slides/28-jk-mean.webp",
+      "notes": "Check the jackknife on the one statistic where the answer is known: the mean. Leaving one observation out leaves a mean of n times x̄ minus that observation, over n minus 1. The average of these leave-one-out means is x̄ itself. So each one differs from that average by x̄ minus the observation, over n minus 1. Square, add up, and multiply by n minus 1 over n. The factors collapse to S squared over n. For the eight values, that is 2.38, exactly the textbook standard error, with no approximation. The jackknife is built to reproduce the textbook formula for the mean, and to extend it to statistics that have none.",
+      "book_section": "s-the-bootstrap-where-you-can-check-it-by-hand"
+    },
+    {
+      "id": "jk-bias",
+      "title": "The jackknife also removes bias",
+      "start": 1219.367,
+      "end": 1265.567,
+      "slide": "slides/29-jk-bias.webp",
+      "notes": "The jackknife is better known for removing bias. The plug-in variance, which divides by n, is biased low, and for these eight values it is 39.61. The jackknife bias estimate is n minus 1 times the gap between the average leave-one-out value and the estimate. Here that is minus 5.66, and subtracting it gives 45.27. That is exactly S squared, the unbiased variance, at 45.27. The jackknife has rediscovered the n minus 1 divisor without being told. The bootstrap bias estimate is minus 4.89, and it corrects only the leading term, so it reaches 44.50, a little short.",
+      "book_section": "s-the-bootstrap-where-you-can-check-it-by-hand"
+    },
+    {
+      "id": "jk-median-values",
+      "title": "Where the jackknife fails: the median",
+      "start": 1265.567,
+      "end": 1303.833,
+      "slide": "slides/30-jk-median-values.webp",
+      "notes": "Where does the jackknife fail? The median. Take 25 observations from a normal distribution. Leave each out in turn and recompute the median. Remove any value below the median, and the median of the rest is the same number every time. Remove any value above it, and you get a second number. Remove the median itself, and you get a third. So 25 leave-one-out medians take only 3 distinct values. The jackknife is measuring how the median moves when one point leaves, and it moves in lumps. That is a poor guide to how it moves when the whole sample is redrawn.",
+      "book_section": "s-where-the-bootstrap-fails"
+    },
+    {
+      "id": "jk-median-spread",
+      "title": "A jackknife standard error for a median wanders",
+      "start": 1303.833,
+      "end": 1355.167,
+      "slide": "slides/31-jk-median-spread.webp",
+      "notes": "The consequence shows over many samples. The true standard error of the median of 25 normal values is 0.25. Across 500 samples, the jackknife standard error averages 0.24, which looks fine. But it ranges from 0.003 to 0.96, with a standard deviation of 0.15. The bootstrap values average 0.26, with a standard deviation of 0.08, half as much. The jackknife is right only on average. A single jackknife answer for a median can be wildly wrong, and it does not improve as the sample grows. Use it for smooth statistics, such as means, variances, and correlations, and use the bootstrap for medians and other quantiles.",
+      "book_section": "s-where-the-bootstrap-fails"
+    },
+    {
+      "id": "influence",
+      "title": "Leave-one-out finds the points that matter",
+      "start": 1355.167,
+      "end": 1392.7,
+      "slide": "slides/32-influence.webp",
+      "notes": "Leave-one-out is also a diagnostic. Fifteen points show a correlation of 0.70. One of them, at the top right, sits far from the rest. Drop each point in turn and recompute. Fourteen of the fifteen leave-one-out correlations lie between 0.63 and 0.75. Dropping the far point gives 0.50. So that one observation is worth 0.2 of correlation. The jackknife does not tell you to delete it. It tells you where to look, and to report the result both ways if the point is questionable.",
+      "book_section": "s-the-bootstrap-where-you-can-check-it-by-hand"
+    },
+    {
+      "id": "ar-series",
+      "title": "Readings in order lean on their neighbours",
+      "start": 1392.7,
+      "end": 1435.767,
+      "slide": "slides/33-ar-series.webp",
+      "notes": "A different failure comes with data in time. The postgraduate lecture warns about this, and here we measure it. This series has 200 readings, and each is pulled towards the one before it. Neighbouring readings are correlated, at 0.65. The usual standard error, S over root n, treats them as 200 independent draws and gives 0.089. The true standard error of the mean, from 20000 simulated series, is 0.234, about 2.6 times larger. Positive dependence means each later reading carries less fresh information, so the mean wobbles more than independence allows.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "ar-shuffled",
+      "title": "Resampling single points scrambles the order",
+      "start": 1435.767,
+      "end": 1465.733,
+      "slide": "slides/34-ar-shuffled.webp",
+      "notes": "Resampling single points is the plain bootstrap, and it fails here. The top series wanders in long runs. A resample of single points scrambles the order, and the runs vanish. Every resample looks like independent noise. So the bootstrap distribution of the mean has the spread of independent data, 0.089, the same as the textbook formula. It repeats the same mistake, and gives no warning. The fix has to keep neighbours together.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "block-recipe",
+      "title": "Resample blocks, not points",
+      "start": 1465.733,
+      "end": 1492.2,
+      "slide": "slides/35-block-recipe.webp",
+      "notes": "The moving block bootstrap resamples blocks. Consider every window of 20 consecutive readings. Draw windows at random, with replacement, and glue them end to end until you have 200 readings again. Inside a block, neighbours stay together, so the short-range dependence survives. The joins between blocks are the only places where the pattern breaks. Compute the mean of the glued series, and repeat.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "block-length",
+      "title": "Block length is a trade-off",
+      "start": 1492.2,
+      "end": 1534.3,
+      "slide": "slides/36-block-length.webp",
+      "notes": "Block length is a trade-off. With blocks of length one, you get the plain bootstrap, and a standard error of 0.097, far too small. Longer blocks keep more of the dependence, and the estimate climbs: 0.17 at length five, and 0.19 at ten. Beyond about twenty it stops improving, because long blocks leave fewer blocks to choose from, and put more joins in the wrong places. The best average, 0.198, is still a little under the true 0.234. There is theory for choosing the length, and the practical advice is to try several and check that the answer is stable.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "eff-n",
+      "title": "Effective sample size",
+      "start": 1534.3,
+      "end": 1576.267,
+      "slide": "slides/37-eff-n.webp",
+      "notes": "Here is a rule of thumb that explains these numbers. For a first-order autoregression with lag-one correlation rho, n readings carry about n times 1 minus rho, over 1 plus rho, readings' worth of independent information. For rho of 0.7 and 200 readings, that is 35. Use 35 in place of 200, and the standard error becomes 0.213, much closer to the true 0.234 than 0.089 was. This is the effective sample size. Quote it whenever readings arrive in order, because it tells the reader how much data you really have.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "page-question",
+      "title": "One dataset, four answers",
+      "start": 1576.267,
+      "end": 1611.133,
+      "slide": "slides/38-page-question.webp",
+      "notes": "Here is one dataset, treated four ways. A site tested a redesign of a page. Fourteen visitors saw the old design, and sixteen saw the redesign. Load times are in seconds, and they are skewed. One redesign visit took 4.6 seconds. The old design's median is 2.35 and the redesign's is 1.50, a gap of 0.85. The gap in means is smaller, 0.52, because that slow visit pulls the redesign's mean up. Is the redesign faster?",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "page-perm",
+      "title": "First: a permutation test, two statistics",
+      "start": 1611.133,
+      "end": 1652.233,
+      "slide": "slides/39-page-perm.webp",
+      "notes": "First, a permutation test, with 9999 shuffles. Using the difference in means, the p-value is 0.089. Using the difference in medians, it is 0.013. Both tests have the right level. They differ because the slow 4.6-second visit inflates the spread of the mean, so a test built on means has little power here. The median ignores how slow that visit was. Choosing the statistic after seeing which one wins would be cheating, so decide in advance. Here the median is the sensible plan, because load times are skewed and outliers are routine.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "page-rank",
+      "title": "Second: a rank-sum test and its estimate",
+      "start": 1652.233,
+      "end": 1687.4,
+      "slide": "slides/40-page-rank.webp",
+      "notes": "Second, the rank-sum test. Its p-value is 0.017. In 76 percent of the 224 pairs, the old design was slower than the redesign. The Hodges-Lehmann estimate of the typical gap is 0.60 seconds. For comparison, Welch's t test, which works with means, gives 0.089, in line with the mean-based permutation test. Look at the pattern: the tests that use sizes are swayed by the 4.6, and the tests that use order are not.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "page-boot",
+      "title": "Third: a bootstrap interval for the gap",
+      "start": 1687.4,
+      "end": 1734.9,
+      "slide": "slides/41-page-boot.webp",
+      "notes": "Third, the bootstrap, for an interval rather than a p-value. Resample each design's visits separately, recompute the gap in medians, and repeat ten thousand times. The 95 percent percentile interval for the gap in medians runs from 0.10 to 1.15 seconds. The same procedure for the gap in means gives minus 0.07 to 1.07, which includes zero. The bootstrap standard error of the median gap is 0.29, which is wide: with 14 and 16 visits, the data are modest. Remember the earlier slides: this interval is an estimate with its own error, and percentile intervals run a little narrow in small samples.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "page-report",
+      "title": "Four answers, one honest report",
+      "start": 1734.9,
+      "end": 1787.4,
+      "slide": "slides/42-page-report.webp",
+      "notes": "Put the four answers together. The permutation test on medians gives p of 0.013, the rank-sum test 0.017, and the bootstrap interval for the median gap excludes zero. The tests based on means are not significant, and they answer a question dominated by one slow visit. A fair report says what was done, and why. It reads: median load time fell by 0.85 seconds, with a 95 percent bootstrap interval of 0.10 to 1.15, and a permutation p-value of 0.013. It also mentions that the mean-based tests were not significant, and why. Reporting only the statistic that happened to cross 0.05 is the mistake to avoid.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "choose-tool",
+      "title": "Which tool for which question",
+      "start": 1787.4,
+      "end": 1831.0,
+      "slide": "slides/43-choose-tool.webp",
+      "notes": "Last, which tool for which question. To ask whether two groups differ at all, run a permutation test, choose the statistic first, and name the null hypothesis. To ask which group tends to be larger, and by how much, use the rank-sum test with the Hodges-Lehmann estimate, and remember it is about the chance of one group beating the other. To ask how uncertain a statistic is, bootstrap it, resampling the unit that was sampled, and remember that small samples run narrow. To ask how much one observation matters, leave it out, which works for smooth statistics only. And when the data come in time order, resample blocks, and quote the effective sample size.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1831.0,
+      "end": 1873.633,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. A permutation p-value needs the observed split counted among the shuffles, enough shuffles to settle, and a null hypothesis you can name, which for a correlation is independence. A rank test is about the chance that one group beats the other, and the Hodges-Lehmann estimate is its natural partner. When you bootstrap, resample the unit that was sampled, whether that is a row, a school, or a block of time. The jackknife is a cheap leave-one-out check that works for smooth statistics and fails for the median. The next chapter turns the same resampling idea on a different question: how to choose a model without fooling yourself.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
