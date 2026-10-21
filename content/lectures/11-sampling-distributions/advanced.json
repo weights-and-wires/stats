@@ -1,0 +1,403 @@
+{
+  "slug": "11-sampling-distributions",
+  "tier": "advanced",
+  "title": "Sampling distributions",
+  "version": "5a36744f227d",
+  "base_url": "https://stats-media.ifkash.dev/lectures/11-sampling-distributions/advanced/5a36744f227d/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1757.033,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Sampling distributions",
+      "start": 0.0,
+      "end": 9.533,
+      "slide": "slides/01-title.webp",
+      "notes": "Sampling distributions, in use. If a statistic is computed from random data, what is the statistic's own distribution, and what can you do with it?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 9.533,
+      "end": 65.133,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture derives four results for a sample from a normal population: the sample mean by moment generating functions, the chi-square by splitting a sum of squares, then the t and F distributions. It ends by showing the chi-square variance test failing on exponential data. The postgraduate lecture proves the same results through Cochran's theorem, derives the t and F densities, and computes power from noncentral distributions. This lecture is new material. It is about using the results, and knowing when to distrust them. If chi-square, t, or F are unfamiliar, watch three slides of the undergraduate lecture first: Squared normals make a chi-square, Building the t-distribution, and The F-distribution and t squared. The next two slides rebuild the bare minimum.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "statistic-varies",
+      "title": "Every sample gives its own x̄ and s",
+      "start": 65.133,
+      "end": 103.833,
+      "slide": "slides/03-statistic-varies.webp",
+      "notes": "Start with a fresh example. Dissolved oxygen in a lake, measured in milligrams per litre, varies from reading to reading. Suppose the readings are normal, with mean 8 and standard deviation 0.6. Take ten readings and you get one sample, with its own mean and its own standard deviation. Take ten more and both numbers change. And a third time, they change again. The sample mean and the sample standard deviation are random variables. Their distributions across all possible samples are the sampling distributions, and every result in this chapter describes one of them.",
+      "book_section": "s-the-exact-distribution-of-the-sample-mean"
+    },
+    {
+      "id": "four-results",
+      "title": "What the earlier lectures proved",
+      "start": 103.833,
+      "end": 145.967,
+      "slide": "slides/04-four-results.webp",
+      "notes": "Here are the four results the earlier lectures proved. The sample mean is normal, centred on μ, with variance σ² over n. The sum of squared deviations, divided by σ², is chi-square with n minus 1 degrees of freedom, and it is independent of the mean. Replace σ by S in the standardised mean, and you get t with n minus 1 degrees of freedom. And the ratio of two scaled sample variances from independent samples is F. All four are exact, for any sample size, under one assumption: independent observations from a normal population. This lecture puts them to work, and then tests that assumption.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "plan",
+      "title": "Four questions and a worked example",
+      "start": 145.967,
+      "end": 176.1,
+      "slide": "slides/05-plan.webp",
+      "notes": "Four questions organise the rest of the lecture. First, how do you turn a sampling distribution into an interval that is exact? Second, what does it cost you to estimate σ instead of knowing it? Third, which results survive when the population is not normal, and which fail? Fourth, what happens when the observations are correlated, or when two groups have different variances? A worked example at the end compares two production lines, from summary numbers to a report.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "pivot-idea",
+      "title": "A pivot has a distribution free of unknowns",
+      "start": 176.1,
+      "end": 218.833,
+      "slide": "slides/06-pivot-idea.webp",
+      "notes": "The first question is how to use these results. The key is a pivot: a function of the data and the parameter whose distribution involves nothing you do not know. The standardised mean with S in the denominator is one. Its distribution, t with n minus 1 degrees of freedom, is the same whatever μ and σ are. The scaled sample variance is another, with a chi-square distribution free of σ. Because the distribution is known, you can say where the pivot falls 95 percent of the time. For ten observations, t with 9 degrees of freedom lies between minus 2.262 and 2.262 with that probability.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "t-interval",
+      "title": "Solving the pivot for μ gives the t-interval",
+      "start": 218.833,
+      "end": 262.933,
+      "slide": "slides/07-t-interval.webp",
+      "notes": "Write the 95 percent statement for the pivot. The event inside the probability can be rearranged, one inequality at a time, so that μ sits alone in the middle. Nothing about the probability changes, because it is the same event. The ends are x̄ minus and plus the t critical value times S over root n. Here are ten actual readings from the lake. Their mean is 8.02, and their standard deviation is 0.581. The standard error is 0.184, and the critical value for 9 degrees of freedom is 2.262. The interval runs from 7.60 to 8.44 milligrams per litre.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "coverage-sim",
+      "title": "The 95% belongs to the procedure",
+      "start": 262.933,
+      "end": 301.0,
+      "slide": "slides/08-coverage-sim.webp",
+      "notes": "What does 95 percent mean here? Simulate it. Draw forty samples of ten readings from the lake model, where you know μ is 8, and build the t-interval from each. Each interval has its own centre and its own width, because both x̄ and S vary. Two of the forty miss the true value, close to the one in twenty you would expect. The 95 percent is a property of the recipe, over repeated samples. Any one interval, such as 7.60 to 8.44, either contains μ or it does not. The confidence intervals chapter builds this idea in full.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "chi-density",
+      "title": "The chi-square density from one squared normal",
+      "start": 301.0,
+      "end": 343.467,
+      "slide": "slides/09-chi-density.webp",
+      "notes": "The variance pivot needs chi-square probabilities, so here is where its density comes from. Start with one squared standard normal. Z² is at most v exactly when Z lies between minus root v and root v. Differentiate with the chain rule, and you get the density of one squared normal: a Gamma density with shape one half. Moment generating functions then show that a sum of k independent squares is Gamma with shape k over 2. Each square has mean 1 and variance 2, because the fourth moment of a standard normal is 3. So chi-square with k degrees of freedom has mean k and variance 2k, and it is skewed to the right.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "variance-interval",
+      "title": "Solving the chi-square pivot for σ²",
+      "start": 343.467,
+      "end": 390.267,
+      "slide": "slides/10-variance-interval.webp",
+      "notes": "The same recipe works for the variance. Nine times S² over σ² is chi-square with 9 degrees of freedom. Cut 2.5 percent from each tail: the lower cut is 2.70 and the upper cut is 19.02. In this book's notation the subscript names the upper-tail area, so 19.02 is chi-square 9 at 0.025. Solve the two inequalities for σ². Dividing by the pivot flips the order, so the large critical value gives the lower end. For the lake, nine times s² is 3.036. The interval for σ² runs from 0.160 to 1.124.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "lopsided",
+      "title": "The variance interval is lopsided",
+      "start": 390.267,
+      "end": 430.633,
+      "slide": "slides/11-lopsided.webp",
+      "notes": "Look at where the estimate sits. The sample variance is 0.337. The interval reaches about 0.18 below it, and about 0.79 above. That is not an error. The chi-square distribution is skewed to the right, so a sample variance well below the truth is more likely than one far above it, and the interval allows for that. Take square roots of the ends for σ itself: from 0.40 to 1.06, around an estimate of 0.58. A symmetric interval of the form estimate plus or minus a margin would be wrong here.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "spread-needs-data",
+      "title": "A spread needs far more data than a mean",
+      "start": 430.633,
+      "end": 479.5,
+      "slide": "slides/12-spread-needs-data.webp",
+      "notes": "How much data does a spread need? Express the interval for σ as a multiple of the sample value s. With ten observations it runs from about 0.69 to 1.83 times s. With thirty, from 0.80 to 1.34. With a hundred, from 0.88 to 1.16, and even a thousand leaves about 4 percent either side. To pin σ within about ten percent, you need about 240 observations. The reason is that the chi-square with n minus 1 degrees of freedom has a standard deviation of the square root of 2 times n minus 1, so the relative precision of s grows slowly. A sample that pins down a mean well can say much less about a spread.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "t-critical",
+      "title": "Small samples pay in the critical value",
+      "start": 479.5,
+      "end": 514.9,
+      "slide": "slides/13-t-critical.webp",
+      "notes": "The second question is what it costs to estimate σ. The most visible cost is the critical value. Plot the t critical value for a two-sided 95 percent interval against the sample size. With two observations it is 12.71. With three it is 4.30, and with five, 2.78. By ten it is 2.26, and by thirty it is close to the normal value of 1.96. The extra width is the price of not knowing σ, and you pay most of it in very small samples.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "plug-in-z",
+      "title": "Using 1.96 with s undercovers",
+      "start": 514.9,
+      "end": 545.867,
+      "slide": "slides/14-plug-in-z.webp",
+      "notes": "A common shortcut ignores that price: it plugs s into the known-σ interval and keeps 1.96. How often does that interval catch μ? The probability is exact, because the pivot is t. With two observations it catches μ only 70 percent of the time. With five, 88 percent. With ten, 92 percent, and with thirty, 94 percent. So the shortcut is harmless for large samples and badly overconfident for small ones.",
+      "book_section": "s-the-t-distribution"
+    },
+    {
+      "id": "t-variance",
+      "title": "The variance of t is ν/(ν − 2)",
+      "start": 545.867,
+      "end": 590.167,
+      "slide": "slides/15-t-variance.webp",
+      "notes": "The heavier tails can be measured. Write T as Z over the root of V over its degrees of freedom, with Z and V independent. Independence splits the second moment into the mean of Z², which is 1, times the degrees of freedom times the mean of one over V. That last mean is a Gamma integral, and it comes out as one over the degrees of freedom minus 2. So the variance of t is its degrees of freedom divided by that number minus 2. With 5 degrees of freedom it is 1.67, with 10 it is 1.25, and with 30 about 1.07. The tails decay like a power, so only moments below the degrees of freedom exist.",
+      "book_section": "s-moments-of-the-t-distribution-and-why-one-degree-of-freedom-is-cauchy"
+    },
+    {
+      "id": "t-one-cauchy",
+      "title": "With one degree of freedom, t is Cauchy",
+      "start": 590.167,
+      "end": 634.767,
+      "slide": "slides/16-t-one-cauchy.webp",
+      "notes": "At the extreme, with one degree of freedom, V is the square of a second standard normal. So T is Z divided by the absolute value of an independent normal. By symmetry that has the same distribution as a ratio of two independent standard normals, which is the standard Cauchy distribution. It has no mean at all. Watch what that does to an average. The running mean of normal draws settles on zero within a few dozen draws. The running mean of t with one degree of freedom wanders, and late in the run a single huge draw throws it above 4. This is the distribution behind a t-interval from two observations, and why its critical value is 12.7.",
+      "book_section": "s-moments-of-the-t-distribution-and-why-one-degree-of-freedom-is-cauchy"
+    },
+    {
+      "id": "expected-width",
+      "title": "S underestimates σ, and the interval is still wider",
+      "start": 634.767,
+      "end": 680.5,
+      "slide": "slides/17-expected-width.webp",
+      "notes": "There is a second, quieter cost. The sample variance is unbiased for σ², but its square root is not unbiased for σ. The square root is a concave function, so S falls short of σ on average. With two observations the average of S is 0.80 times σ; with ten, 0.97 times. Multiply that by the t critical value, and compare with the known-σ interval. With two observations the t-interval is on average 5.2 times as wide. With five it is a third wider, and with thirty only 3 percent wider. So the short answer to what estimating σ costs is: a lot below ten observations, and little above thirty.",
+      "book_section": "s-moments-of-the-t-distribution-and-why-one-degree-of-freedom-is-cauchy"
+    },
+    {
+      "id": "what-survives",
+      "title": "What needs normality, and what does not",
+      "start": 680.5,
+      "end": 719.4,
+      "slide": "slides/18-what-survives.webp",
+      "notes": "The third question is what happens without a normal population. Sort the results into two groups. Three facts need only independent observations and a finite variance: the mean of x̄ is μ, its variance is σ² over n, and the mean of S² is σ². Everything else on the chapter's list needs normality: the exact normal shape of x̄, its independence from S², the chi-square law and the variance of S², and the exact t and F. The next slides test each item on the right with a skewed population, and measure how far it fails.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "unbiased-any",
+      "title": "E[S²] = σ² for any population",
+      "start": 719.4,
+      "end": 765.433,
+      "slide": "slides/19-unbiased-any.webp",
+      "notes": "Start on the left, with the fact that survives. Add and subtract μ inside each squared deviation, and the sum splits into the squared deviations from μ, minus n times the squared error of the mean. Take expectations. The first piece has mean n σ², and the second has mean σ², because x̄ has variance σ² over n. The difference is n minus 1 times σ², so S² has mean σ². No step used normality. Check it on a skewed population: twenty thousand exponential samples of ten, with variance 1. The histogram of S² is very skewed, but its average is 1.01, within simulation error of 1.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "var-s2",
+      "title": "The spread of S² depends on the tails",
+      "start": 765.433,
+      "end": 808.667,
+      "slide": "slides/20-var-s2.webp",
+      "notes": "The mean of S² survives, but its spread does not. Here are twenty thousand sample variances from a normal population with variance 1. They follow the scaled chi-square curve, as the theory says. Here are the exponential ones, with the same variance. They pile up lower and stretch much further right. The general formula for the variance of S² has a second term, the excess kurtosis divided by n. Kurtosis measures how heavy the tails are, and it is 6 for an exponential. With ten observations the variance of S² is 0.22 for the normal and 0.82 for the exponential, nearly four times as large.",
+      "book_section": "s-the-chi-square-family-from-a-single-squared-normal"
+    },
+    {
+      "id": "mean-var-correlated",
+      "title": "Skewness ties S² to x̄",
+      "start": 808.667,
+      "end": 844.067,
+      "slide": "slides/21-mean-var-correlated.webp",
+      "notes": "Next, independence of x̄ and S². Plot each sample's variance against its mean. For the normal samples the cloud has no tilt, and the correlation is zero. For the exponential samples it tilts up sharply: the correlation is about 0.7. A sample that happens to include a large value gets a large mean and a large spread together. A short calculation gives the covariance as the third central moment divided by n. Any skewed population makes x̄ and S² correlated, and so dependent.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "zero-not-independent",
+      "title": "Zero correlation is not independence",
+      "start": 844.067,
+      "end": 883.067,
+      "slide": "slides/22-zero-not-independent.webp",
+      "notes": "For a symmetric population the covariance is zero. Does that make x̄ and S² independent? No, and two uniform observations show why. Each pair of readings is a point in the unit square. The mean is below a quarter only in the orange corner, which has probability one eighth. The variance is above one eighth when the two readings are more than a half apart: the two teal corners, with probability one quarter. The regions never meet. Independence would need the joint probability to be one thirty-second; it is zero. Only the normal family makes the mean and the variance independent.",
+      "book_section": "s-counterexamples-at-each-condition"
+    },
+    {
+      "id": "t-lopsided",
+      "title": "Why the t-test fails on one side",
+      "start": 883.067,
+      "end": 934.833,
+      "slide": "slides/23-t-lopsided.webp",
+      "notes": "The postgraduate lecture measured how the t-test fails on exponential data. Here is the mechanism, using the correlation you just saw. Each dot is one sample of ten, with its standard deviation across and its error in the mean up. The lines mark where the test rejects: the error is more than the t value times s over root ten. The lines widen with s. Samples with a low mean usually contain no large values, so their s is small, and the lines are narrow there. Many of those dots fall below the lower line. A large positive error needs a large value, which also makes s large, so the upper line is rarely crossed. Over two hundred thousand samples, 9.6 percent fall below and 0.4 percent above, where t promises 2.5 each.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "t-recovers",
+      "title": "The t-test recovers as n grows",
+      "start": 934.833,
+      "end": 981.233,
+      "slide": "slides/24-t-recovers.webp",
+      "notes": "The postgraduate lecture showed this failure at one sample size. Here is what happens as the sample grows. At ten observations the lower tail rejects 9.6 percent of the time and the upper tail 0.4 percent. At thirty, 6.6 and 0.7 percent. At a hundred, 4.5 and 1.3 percent, both moving towards the target of 2.5. The t-test for a mean recovers, slowly for a skewed population, because x̄ becomes nearly normal and S settles near σ. For a symmetric, light-tailed population it is close from the start: uniform samples of ten reject 5.4 percent of the time, evenly split.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "chi-worse",
+      "title": "The variance test gets worse with more data",
+      "start": 981.233,
+      "end": 1021.133,
+      "slide": "slides/25-chi-worse.webp",
+      "notes": "The chi-square test for a variance behaves in the opposite way. The undergraduate lecture showed its upper tail misbehaving at ten observations. Here is the full two-sided test of the true variance, at a nominal 5 percent, for exponential data. At ten observations it rejects 23.7 percent of the time. At thirty, 28.3 percent. At a hundred, 31.2 percent, and at a thousand, 32.4 percent. More data makes it worse, and the size settles near 32.7 percent, not 5. With normal data the same test is on target.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "kurtosis-limit",
+      "title": "The test keeps using the wrong variance",
+      "start": 1021.133,
+      "end": 1071.533,
+      "slide": "slides/26-kurtosis-limit.webp",
+      "notes": "Why does more data not help? The scaled sample variance has a true variance close to n minus 1 times two plus kappa, where kappa is the excess kurtosis. The chi-square test assumes the variance is two times n minus 1, which is right only when kappa is zero. As the sample grows, the statistic becomes nearly normal, but with the wrong spread, and the test never corrects it. The limiting size depends only on kappa. For a normal population it is 5 percent. For the exponential, with kappa equal to 6, it is about 33 percent. For a uniform population, with light tails, it is 0.2 percent: the test almost never rejects, so it has almost no power. The F-test for two variances leans on normality in the same way.",
+      "book_section": "s-what-normality-buys-assumption-by-assumption"
+    },
+    {
+      "id": "batch-effect",
+      "title": "A shared batch effect correlates the sample",
+      "start": 1071.533,
+      "end": 1126.1,
+      "slide": "slides/27-batch-effect.webp",
+      "notes": "The fourth question is about the other assumption, independence. Suppose every observation in a sample shares one random batch effect: the same reagent lot, the same operator, the same day. Then every pair of observations has the same correlation, rho. The covariance matrix has σ² on the diagonal and rho σ² everywhere else. The variance of the mean adds all those terms: n variances, and n times n minus 1 covariances. It comes out as σ² over n, times one plus n minus 1 times rho. Meanwhile the sample variance shrinks: its mean is σ² times one minus rho. With twenty observations and a correlation of 0.1, the mean varies 2.9 times as much as the formula says, as though you had about 7 independent observations.",
+      "book_section": "s-counterexamples-at-each-condition"
+    },
+    {
+      "id": "t-inflated",
+      "title": "Correlation stretches the t statistic",
+      "start": 1126.1,
+      "end": 1162.767,
+      "slide": "slides/28-t-inflated.webp",
+      "notes": "Put the two effects together in the t statistic. The numerator is too variable and the denominator too small. For a normal sample with this correlation, the t statistic is exactly a t variable stretched by a fixed factor. With twenty observations and a correlation of 0.1, the factor is about 1.8. The test still uses the t cut-offs of plus and minus 2.093. The stretched curve puts a quarter of its probability beyond them: the actual size is 25.8 percent, five times the nominal level.",
+      "book_section": "s-counterexamples-at-each-condition"
+    },
+    {
+      "id": "size-vs-rho",
+      "title": "A correlation too small to see",
+      "start": 1162.767,
+      "end": 1205.333,
+      "slide": "slides/29-size-vs-rho.webp",
+      "notes": "Here is the size as a function of the correlation, for twenty observations. At zero correlation it is 5 percent. A correlation of 0.02, invisible in any scatter plot, already raises it to 9.4 percent. At 0.1 it is 25.8 percent, and at 0.2 it is 40 percent. And unlike the skewness problem, this does not improve with more data. The variance factor grows with n, so a larger correlated sample is worse. No check of normality will warn you: the sample can be perfectly normal. What protects you is the design: randomise, and spread observations across batches.",
+      "book_section": "s-counterexamples-at-each-condition"
+    },
+    {
+      "id": "pooled-test",
+      "title": "The pooled two-sample t",
+      "start": 1205.333,
+      "end": 1241.067,
+      "slide": "slides/30-pooled-test.webp",
+      "notes": "Unequal variances are the last failure, and they arise when you compare two groups. The standard tool is the pooled two-sample t. If both groups share one variance, the best estimate of it averages the two sample variances, weighted by their degrees of freedom. Degrees of freedom add across independent samples, so the scaled pooled variance is chi-square with n one plus n two minus 2 degrees of freedom. The difference in means is normal and independent of it, so the statistic is exactly t. Everything rests on that shared variance.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "behrens-fisher",
+      "title": "Unequal variances break the pooled test",
+      "start": 1241.067,
+      "end": 1289.267,
+      "slide": "slides/31-behrens-fisher.webp",
+      "notes": "Break that assumption and see. Take five observations in one group and twenty in the other, both normal, with equal means. Give the small group a standard deviation of 3 and the large group 1. The pooled test rejects 26.8 percent of the time. The pooled variance is dominated by the large, quiet group, so it badly underestimates the noise in the small group's mean. Swap the spreads, and the pooled test rejects only 0.2 percent of the time: it overestimates the noise instead. With equal spreads it is on target. Welch's test, on the right of each pair, stays near 5 percent in all three cases. With unequal variances no exact pivot exists; this is the Behrens-Fisher problem.",
+      "book_section": "s-counterexamples-at-each-condition"
+    },
+    {
+      "id": "welch",
+      "title": "Welch's approximation",
+      "start": 1289.267,
+      "end": 1324.4,
+      "slide": "slides/32-welch.webp",
+      "notes": "Welch's fix has two parts. First, estimate the standard error of the difference from each group's own variance, with no pooling. Then the statistic is no longer exactly t. The Welch-Satterthwaite formula picks the degrees of freedom so that a scaled chi-square has the same mean and variance as the estimated squared standard error. Refer the statistic to t with that many degrees of freedom, usually not a whole number. It is an approximation, but a good one, and when the spreads are equal it loses very little against the pooled test.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-data",
+      "title": "Two production lines",
+      "start": 1324.4,
+      "end": 1359.4,
+      "slide": "slides/33-lines-data.webp",
+      "notes": "Here is the worked example, to tie the pieces together. A factory runs two lines that cut steel rods to a nominal 50 millimetres. From line A an engineer measures 12 rods, with mean 50.8 and standard deviation 1.9. From line B, 10 rods, with mean 49.1 and standard deviation 2.4. Take rod lengths on each line as normal, and the two samples as independent. Three questions: do the lines differ in spread, do they differ in mean length, and how variable is line A?",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-spread",
+      "title": "Step 1: compare the spreads",
+      "start": 1359.4,
+      "end": 1403.9,
+      "slide": "slides/34-lines-spread.webp",
+      "notes": "Step one compares the spreads. If the two lines share a variance, the ratio of sample variances follows F with 11 and 9 degrees of freedom. The observed ratio is 3.61 over 5.76, about 0.627. The central 95 percent of that F distribution runs from 0.279 to 3.912, and 0.627 sits well inside. The two-sided p-value is about 0.46, so the data give no reason to doubt equal spreads. Remember what the variance test showed, though: this F-test leans on normality as heavily as the chi-square test does.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-pooled",
+      "title": "Step 2: pool, then compare the means",
+      "start": 1403.9,
+      "end": 1443.4,
+      "slide": "slides/35-lines-pooled.webp",
+      "notes": "Step two pools the variances, since equal spreads were not rejected. Weight each sample variance by its degrees of freedom, 11 and 9, and divide by 20. The pooled variance is about 4.58, so the pooled standard deviation is about 2.14. The standard error of the difference multiplies that by the root of one twelfth plus one tenth, giving 0.916. The difference in means is 1.7 millimetres, so T is about 1.856, on 20 degrees of freedom. The two-sided p-value is 0.078.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-interval",
+      "title": "Step 3: the interval for the difference",
+      "start": 1443.4,
+      "end": 1479.233,
+      "slide": "slides/36-lines-interval.webp",
+      "notes": "Step three turns the same pivot into an interval. The difference is 1.7, plus or minus 2.086 times 0.916. The 95 percent interval runs from about minus 0.21 to 3.61 millimetres. It contains zero, so at the 5 percent level the lines are not shown to differ. But it barely contains zero, and it also contains differences of more than 3 millimetres. The honest summary is that ten or twelve rods cannot yet separate no difference from a large one.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-welch",
+      "title": "Step 4: check with Welch",
+      "start": 1479.233,
+      "end": 1516.3,
+      "slide": "slides/37-lines-welch.webp",
+      "notes": "Step four is a check. Rerun the comparison with Welch's method, which does not assume equal spreads. The standard error rises slightly, to 0.936, and T falls to 1.815. The Welch degrees of freedom come to about 17. The p-value is 0.087, and the interval runs from minus 0.28 to 3.68. The two analyses agree, which is reassuring: with close sample sizes and similar spreads, pooling hardly matters. When they disagree, trust Welch.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-sigma",
+      "title": "Step 5: how variable is line A?",
+      "start": 1516.3,
+      "end": 1561.067,
+      "slide": "slides/38-lines-sigma.webp",
+      "notes": "Step five asks how variable line A is, with the chi-square pivot on 11 degrees of freedom. Eleven times s² is 39.71. Divide by the two critical values, 21.92 and 3.816. The interval for the variance is 1.81 to 10.41 square millimetres, so σ lies between about 1.35 and 3.23 millimetres. Put it beside the interval for line A's mean, each divided by its estimate. The mean is pinned to within about 2.4 percent. The spread is uncertain by a factor of more than two. Twelve observations pin down a mean far better than a spread.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-report",
+      "title": "What to report",
+      "start": 1561.067,
+      "end": 1596.433,
+      "slide": "slides/39-lines-report.webp",
+      "notes": "Here is what to report. Line A runs 1.7 millimetres longer on average, with a 95 percent interval from minus 0.2 to 3.6. The data show no evidence that the spreads differ. Line A's standard deviation lies between about 1.3 and 3.2 millimetres. Report the interval, not only the p-value: it shows that a difference of 3 millimetres is still plausible. The natural next step is more rods, sampled across shifts and batches, which the next slide explains.",
+      "book_section": "s-an-extended-example-comparing-two-production-lines"
+    },
+    {
+      "id": "lines-caveats",
+      "title": "What the analysis leaned on",
+      "start": 1596.433,
+      "end": 1634.2,
+      "slide": "slides/40-lines-caveats.webp",
+      "notes": "Each step leaned on an assumption, and the lecture has shown how much each one matters. Normality first. The comparison of means tolerates mild skew, but the F-test and the interval for line A's spread depend on the tails being normal, and more rods would not fix that. Independence next. If the twelve rods came from one batch, they share its settings, and even a small correlation would inflate the error rate several times over. That is why the next sample should be spread across shifts and batches. Equal spreads last: pooling was harmless here, because the Welch analysis agreed.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "reappear",
+      "title": "Where these distributions reappear",
+      "start": 1634.2,
+      "end": 1675.767,
+      "slide": "slides/41-reappear.webp",
+      "notes": "These results come back throughout the book. The large-samples chapter explains why the t-test recovers for non-normal data while the variance test does not; the kurtosis factor comes from there. The sufficiency chapter proves the independence of x̄ and S² a second way, with no matrices. The confidence intervals chapter turns the pivot into a general method. In the linear model, fitting p coefficients imposes p constraints, and the residual sum of squares becomes chi-square with n minus p degrees of freedom. And the resampling chapter offers the bootstrap and rank tests for when normality fails in the ways you have seen.",
+      "book_section": "s-where-these-distributions-reappear"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for small-sample inference",
+      "start": 1675.767,
+      "end": 1711.867,
+      "slide": "slides/42-checklist.webp",
+      "notes": "Here is the practice in five lines. Below about thirty observations, pair s with a t critical value, never with 1.96. Build an interval for a variance from the chi-square pivot, and expect it to be lopsided and wide. Trust a t-test for a mean far more than any chi-square or F test of a spread, because only the first recovers without normality. Ask how the data were collected, because a shared batch breaks independence and no check of the numbers will show it. And compare two means with Welch's test unless you have a reason to pool.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1711.867,
+      "end": 1757.033,
+      "slide": "slides/43-where-next.webp",
+      "notes": "Here is what to keep. A pivot turns a sampling distribution into an exact interval, for a mean or for a variance. Estimating σ costs you most when the sample is small, and the t tables put a price on it. The sample variance is unbiased for any population, but its spread, and every chi-square statement about it, depend on the tails being normal. The t-test for a mean recovers as the sample grows; the chi-square test for a variance never does. And correlated observations or unequal variances change the size of a test, with Welch's approximation repairing the second. The next chapter explains why so much survives in large samples, when nothing is normal.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
