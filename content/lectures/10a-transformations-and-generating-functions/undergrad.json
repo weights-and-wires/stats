@@ -1,0 +1,151 @@
+{
+  "slug": "10a-transformations-and-generating-functions",
+  "tier": "undergrad",
+  "title": "Transformations and generating functions",
+  "version": "f5a571fe372f",
+  "base_url": "https://stats-media.ifkash.dev/lectures/10a-transformations-and-generating-functions/undergrad/f5a571fe372f/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 533.267,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Transformations and generating functions",
+      "start": 0.0,
+      "end": 11.867,
+      "slide": "slides/01-title.webp",
+      "notes": "Transformations and generating functions. You know how X and Y are distributed. How is X plus Y, or X over Y, or a random number of copies of X, distributed?"
+    },
+    {
+      "id": "cdf-method",
+      "title": "The cdf method always works",
+      "start": 11.867,
+      "end": 50.0,
+      "slide": "slides/02-cdf-method.webp",
+      "notes": "Write the event that Y is at most y as an event about X, find its probability, and differentiate. Take U uniform on 0 to 1, and Y equal to minus 2 times the log of U. The map is decreasing, so Y is at most y exactly when U is at least e to the minus y over 2. That probability is 1 minus e to the minus y over 2, and the derivative is a half e to the minus y over 2. So Y is exponential with mean 2, which is the same as chi-square with 2 degrees of freedom. A simulation agrees.",
+      "book_section": "s-the-cdf-method-and-the-change-of-variable-formula"
+    },
+    {
+      "id": "change-of-variable",
+      "title": "The change-of-variable formula",
+      "start": 50.0,
+      "end": 80.367,
+      "slide": "slides/03-change-of-variable.webp",
+      "notes": "The same steps for a monotone map give a formula. A small interval of x lands on a small interval of y, and the two carry the same probability. The density changes by the ratio of their lengths, which is the derivative of the inverse. For a decreasing map the derivative is negative, and a second minus sign from the cdf cancels it. A linear map is the common case. It divides the density by the size of a, so a linear function of a normal is normal.",
+      "book_section": "s-the-cdf-method-and-the-change-of-variable-formula"
+    },
+    {
+      "id": "not-one-to-one",
+      "title": "When the map is not one-to-one",
+      "start": 80.367,
+      "end": 118.667,
+      "slide": "slides/04-not-one-to-one.webp",
+      "notes": "When several values of x reach the same y, the probability at y comes from all of them. Split the support into monotone pieces, apply the formula on each, and add. For a standard normal Z, squared, each positive y has two preimages, plus and minus root y. Each contributes the same amount, and the sum is a gamma density with shape a half and rate a half. So Z squared is chi-square with 1 degree of freedom, a fact the families chapter asked you to take on trust. When the support is lopsided, the number of preimages changes with y, so the density has pieces.",
+      "book_section": "s-transformations-that-are-not-one-to-one"
+    },
+    {
+      "id": "auxiliary-variable",
+      "title": "Two variables: add an auxiliary variable",
+      "start": 118.667,
+      "end": 156.1,
+      "slide": "slides/05-auxiliary-variable.webp",
+      "notes": "To find the density of one function of two variables, add a second function. Choose it so the pair is one-to-one. Solve for x and y, and compute the Jacobian. The joint density of the pair is the old one times the absolute Jacobian, on the image of the support. Then integrate the auxiliary variable out. For a ratio, take the auxiliary variable to be Y. The Jacobian is w, and for two independent standard normals the integral evaluates to 1 over pi times 1 plus z squared. That is the standard Cauchy density, which has no mean.",
+      "book_section": "s-two-variables-and-an-auxiliary-variable"
+    },
+    {
+      "id": "beta-from-gammas",
+      "title": "Beta from two gammas",
+      "start": 156.1,
+      "end": 192.0,
+      "slide": "slides/06-beta-from-gammas.webp",
+      "notes": "Here is the recipe at work. Take two independent gammas with the same rate, and let U be the proportion X over X plus Y, with V their total. The inverse is x equals u v and y equals 1 minus u, times v. The Jacobian is v. Substituting, the joint density splits into a beta density in u times a gamma density in v. The support is a rectangle, so the two factors are independent marginals. The proportion is beta, the total is gamma, and the common rate drops out of the proportion entirely.",
+      "book_section": "s-two-variables-and-an-auxiliary-variable"
+    },
+    {
+      "id": "box-muller",
+      "title": "Box–Muller: run the map backwards",
+      "start": 192.0,
+      "end": 225.267,
+      "slide": "slides/07-box-muller.webp",
+      "notes": "The same idea gives a way to simulate normals. Take two independent standard normals and change to S, the sum of their squares, and the angle theta. The Jacobian is a half, and the joint density factors. S is exponential with mean 2, theta is uniform, and they are independent. Run the map backwards. Draw two uniforms. Set S to minus 2 log U one, and theta to 2 pi U two. Then root S cosine theta, and root S sine theta, are two independent standard normals.",
+      "book_section": "s-two-variables-and-an-auxiliary-variable"
+    },
+    {
+      "id": "convolution",
+      "title": "Convolution for sums",
+      "start": 225.267,
+      "end": 259.733,
+      "slide": "slides/08-convolution.webp",
+      "notes": "For a sum, take the auxiliary variable to be X. The Jacobian is 1, and for independent variables the integral is a convolution. In the discrete case it is a sum over k. For two uniforms on 0 to 1, the integrand is 1 on a window that grows and then shrinks. The result is z on the first piece and 2 minus z on the second: a triangle. For two exponentials, the integral is lambda squared times z times e to the minus lambda z, a gamma with shape 2. Convolution always works.",
+      "book_section": "s-convolution-for-sums"
+    },
+    {
+      "id": "pgf",
+      "title": "Probability generating functions",
+      "start": 259.733,
+      "end": 292.1,
+      "slide": "slides/09-pgf.webp",
+      "notes": "For a count taking values 0, 1, 2 and so on, the probability generating function stores the pmf as coefficients. Its first derivative at 1 is the mean, and its second is the mean of X times X minus 1. For independent X and Y, the pgf of the sum is the product of the pgfs. The counting families have short pgfs. A binomial is a sum of n Bernoulli trials because its pgf is the nth power of theirs.",
+      "book_section": "s-probability-generating-functions"
+    },
+    {
+      "id": "random-sums",
+      "title": "Random sums and thinning",
+      "start": 292.1,
+      "end": 334.033,
+      "slide": "slides/10-random-sums.webp",
+      "notes": "Next, take a sum with a random number of terms. Condition on the count. Given n terms, the pgf is the pgf of one term, to the power n. Averaging over n puts the pgf of the terms inside the pgf of the count. The mean is the mean count times the mean term. The variance adds the spread of each term to the spread in how many terms there are. Let the count be Poisson lambda, and each term a Bernoulli trial. The composition is e to the lambda p times s minus 1, so S is Poisson with mean lambda p. That is thinning: keep each arrival with probability p, and the kept arrivals are still Poisson.",
+      "book_section": "s-random-sums"
+    },
+    {
+      "id": "mgf-identifiers",
+      "title": "The mgf as an identifier",
+      "start": 334.033,
+      "end": 371.733,
+      "slide": "slides/11-mgf-identifiers.webp",
+      "notes": "The mgf method has two steps. Multiply the mgfs of the independent terms, then recognise the product as the mgf of a named family. These families are closed under independent sums. The condition matters: the mgf is a product of the right shape only when the rate, or the success probability, is shared. The mgf also handles a change of scale. It shows that 2 lambda times a gamma variable is chi-square with 2 alpha degrees of freedom, which turns a total of exponential waiting times into a pivot for exact intervals.",
+      "book_section": "s-moment-generating-functions-as-identifiers"
+    },
+    {
+      "id": "cauchy-average",
+      "title": "When averaging buys nothing",
+      "start": 371.733,
+      "end": 412.167,
+      "slide": "slides/12-cauchy-average.webp",
+      "notes": "The mgf fails for heavy tails, because the expectation can be infinite for every t other than 0. The characteristic function repairs this. It exists for every distribution, it determines the distribution, and it multiplies over independent sums. The standard Cauchy has characteristic function e to the minus the size of t. The mean of n copies has this function with t over n, raised to the power n. So the average of Cauchy observations is exactly as spread out as one observation. The Cauchy running mean lurches whenever a huge value arrives, while the normal running mean settles at 0.",
+      "book_section": "s-moment-generating-functions-as-identifiers"
+    },
+    {
+      "id": "assumptions",
+      "title": "Assumptions and when they fail",
+      "start": 412.167,
+      "end": 444.0,
+      "slide": "slides/13-assumptions.webp",
+      "notes": "Each tool has a condition. The change of variable formula needs a monotone map with a non-zero derivative. The Jacobian formula holds only on the image of the support, and forgetting to transform the support is the most common error. Convolution and products of transforms need independence. Reproductive families need matching parameters. A random sum needs the count independent of the terms. And the mgf needs to exist in an interval around 0.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "insurer-payout",
+      "title": "A worked example: the insurer's payout",
+      "start": 444.0,
+      "end": 501.333,
+      "slide": "slides/14-insurer-payout.webp",
+      "notes": "An insurer receives a Poisson number of claims a month, with mean 4. Each claim is exponential with mean 2, in thousands of rupees. The random sum formulas give a mean payout of 8. The variance is 4 times 4, plus 4 times 2 squared, which is 32. The standard deviation is about 5.66. It has an atom at 0: a point mass of probability e to the minus 4, about 0.0183, which is a probability and not a density height. Elsewhere it has a density. For the tail, condition on the number of claims. Weighting those tails by the Poisson probabilities gives 0.1156 for the chance of paying out more than 15. A normal approximation gives 0.108, which understates the risk. The payout is skewed to the right, so reserves set from the normal curve are too small.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 501.333,
+      "end": 533.267,
+      "slide": "slides/15-where-next.webp",
+      "notes": "Here is what to keep. The cdf method always works, and the change of variable formula is its shortcut for monotone maps. For two variables, add an auxiliary variable and integrate it out. For sums, convolve, or multiply transforms. For a random sum, put the pgf of the terms inside the pgf of the count. And when the tails are heavy, use the characteristic function. The next chapter turns to samples, where these tools give a statistic its exact distribution.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
