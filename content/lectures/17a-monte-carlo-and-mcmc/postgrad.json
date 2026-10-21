@@ -1,0 +1,142 @@
+{
+  "slug": "17a-monte-carlo-and-mcmc",
+  "tier": "postgrad",
+  "title": "Markov chain Monte Carlo and variational inference",
+  "version": "916caa820e8e",
+  "base_url": "https://stats-media.ifkash.dev/lectures/17a-monte-carlo-and-mcmc/postgrad/916caa820e8e/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 539.467,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Markov chain Monte Carlo and variational inference",
+      "start": 0.0,
+      "end": 11.033,
+      "slide": "slides/01-title.webp",
+      "notes": "Markov chain Monte Carlo and variational inference, as theorems. If the posterior has no formula, how do you compute anything from it, and how do you know the answer is right?"
+    },
+    {
+      "id": "hard-integrals",
+      "title": "Why posterior integrals are hard",
+      "start": 11.033,
+      "end": 44.3,
+      "slide": "slides/02-hard-integrals.webp",
+      "notes": "A posterior expectation is a d-dimensional integral. A product quadrature rule with ten nodes per axis needs ten nodes in one dimension, a hundred in two, and ten to the ten, ten billion evaluations, in ten dimensions. Monte Carlo replaces the grid by n draws from the posterior and averages. Its standard error is the root of the variance over n, and the rate, n to the minus one half, does not depend on d. That is the case for simulation, and it needs draws from the target.",
+      "book_section": "s-why-posterior-integrals-are-hard"
+    },
+    {
+      "id": "importance-sampling",
+      "title": "Importance sampling: draw elsewhere, reweight",
+      "start": 44.3,
+      "end": 77.5,
+      "slide": "slides/03-importance-sampling.webp",
+      "notes": "Draw from a proposal q instead, and reweight. With an unnormalised target gamma, the weight of a draw is gamma over q. The self-normalised estimator is the weighted average of f, divided by the sum of the weights. It is consistent whenever q is positive wherever pi is, and it is biased at order one over n, because it is a ratio. Its accuracy is governed by the second moment of the weights. The effective sample size reports how many independent draws the weighted sample is worth.",
+      "book_section": "s-importance-sampling-and-weight-degeneracy"
+    },
+    {
+      "id": "weight-degeneracy",
+      "title": "The weights collapse as dimension grows",
+      "start": 77.5,
+      "end": 137.567,
+      "slide": "slides/04-weight-degeneracy.webp",
+      "notes": "The weights collapse in high dimension. Take a standard normal target in d dimensions, and a proposal with four times the variance, which covers the target comfortably. In one dimension the second moment of the weight is four over root seven, about 1.51. Coordinates are independent, so in d dimensions it is 1.51 to the d. That is about 62 at d equal to 10. At d equal to 50 it is nearly a billion. Ten thousand draws then have an effective sample size of about 160 at d equal to 10, and essentially one at d equal to 50, where a single weight dominates the sum. The curve stops at one, the smallest value an effective sample size can take. The formula n over the second moment would fall below one there, so read the floor as one draw. And if pi has heavier tails than q, the second moment is infinite, and there is no central limit theorem at all.",
+      "book_section": "s-importance-sampling-and-weight-degeneracy"
+    },
+    {
+      "id": "metropolis-hastings",
+      "title": "Metropolis-Hastings: let each draw depend on the last",
+      "start": 137.567,
+      "end": 162.967,
+      "slide": "slides/05-metropolis-hastings.webp",
+      "notes": "The fix is to let each draw depend on the previous one. From the current state x, propose y from q, and accept it with probability alpha. Otherwise stay at x. Only the ratio of pi at y to pi at x appears, so the unknown normalising constant cancels. Watch the chain. It wanders at first, then its draws build a histogram that settles onto the target.",
+      "book_section": "s-metropolis-hastings-and-detailed-balance"
+    },
+    {
+      "id": "detailed-balance",
+      "title": "Detailed balance gives stationarity, not convergence",
+      "start": 162.967,
+      "end": 213.367,
+      "slide": "slides/06-detailed-balance.webp",
+      "notes": "The kernel satisfies detailed balance. For a move from x to y, the flow of probability, pi of x times q times alpha, equals a minimum of two terms that is symmetric in x and y. So the flow out equals the flow back. Integrating over x gives stationarity. Detailed balance is sufficient for stationarity, but not necessary. And stationarity is not convergence. Tierney's theorem adds two conditions: the chain must be pi-irreducible and aperiodic. Then the distribution of the chain converges to pi in total variation, from almost every starting point, and from every starting point if the chain is Harris recurrent. A random-walk proposal with positive density everywhere supplies both conditions, for any positive target.",
+      "book_section": "s-metropolis-hastings-and-detailed-balance"
+    },
+    {
+      "id": "gibbs",
+      "title": "Gibbs sampling: exact conditionals, correlated draws",
+      "start": 213.367,
+      "end": 245.3,
+      "slide": "slides/07-gibbs.webp",
+      "notes": "Gibbs sampling updates one block at a time from its full conditional. Each update is a Metropolis-Hastings step whose acceptance ratio is exactly one. Its weakness is correlation. For a standard bivariate normal with correlation 0.9, each conditional is a normal that leans on the other coordinate. Watch the path: it crawls along the ridge in small steps. The sequence of x values is an AR one process, with coefficient 0.81.",
+      "book_section": "s-gibbs-sampling"
+    },
+    {
+      "id": "markov-clt",
+      "title": "The Markov chain CLT and effective sample size",
+      "start": 245.3,
+      "end": 297.4,
+      "slide": "slides/08-markov-clt.webp",
+      "notes": "The estimator is the ergodic average. For a Harris recurrent chain, the ergodic theorem says it converges almost surely, if f is integrable. Under the Markov chain central limit theorem, it is asymptotically normal, with variance equal to the variance of f times a bracket. The conditions are geometric ergodicity plus a moment bound, or reversibility and geometric ergodicity with finite variance. The bracket, one plus twice the sum of the autocorrelations, is the integrated autocorrelation time, tau. The effective sample size is n over tau. For the Gibbs x values, an AR one chain with coefficient 0.81, tau is 9.53, so ten thousand Gibbs sweeps are worth about 1,050 independent draws.",
+      "book_section": "s-convergence-ergodic-averages-and-the-markov-chain-clt"
+    },
+    {
+      "id": "rhat",
+      "title": "Burn-in and R hat: do the chains agree?",
+      "start": 297.4,
+      "end": 338.6,
+      "slide": "slides/09-rhat.webp",
+      "notes": "Burn-in discards the early draws, taken while the chain still remembers its start. To check, run several chains from dispersed starting points. R hat compares the mean variance within each chain, W, to the between-chain variance, B. It is close to one when the chains agree. That is necessary evidence, not proof: chains stuck in the same mode agree with each other and still misreport the target. Vehtari and colleagues split each chain in half and rank-normalise the draws, so heavy tails do not distort the variances. They ask for R hat below 1.01, together with an adequate effective sample size.",
+      "book_section": "s-convergence-ergodic-averages-and-the-markov-chain-clt"
+    },
+    {
+      "id": "hmc",
+      "title": "Hamiltonian Monte Carlo uses the gradient",
+      "start": 338.6,
+      "end": 386.2,
+      "slide": "slides/10-hmc.webp",
+      "notes": "Random-walk proposals diffuse. In d dimensions the step size must shrink like d to the minus one half, and the best acceptance rate is 0.234. Both results are asymptotic, for targets that are products of independent coordinates. Hamiltonian Monte Carlo uses the gradient. Add a momentum, define the energy H, and follow Hamilton's equations with the leapfrog integrator. The map is volume-preserving and reversible under a momentum flip, so a Metropolis correction makes the chain exact, and the energy error is small. On such targets the step size can scale as d to the minus one quarter, against one third for Langevin. The No-U-Turn sampler tunes the number of steps automatically.",
+      "book_section": "s-hamiltonian-monte-carlo"
+    },
+    {
+      "id": "elbo",
+      "title": "Variational inference: optimise instead of sample",
+      "start": 386.2,
+      "end": 415.633,
+      "slide": "slides/11-elbo.webp",
+      "notes": "Variational inference picks a tractable family of distributions, and finds the member closest to the posterior in KL divergence. That objective contains the unknown evidence, p of x. But the evidence splits into two parts: the evidence lower bound, and the divergence itself. The log evidence does not depend on q. So maximising the lower bound minimises the divergence, and the unknown constant never appears.",
+      "book_section": "s-variational-inference"
+    },
+    {
+      "id": "cavi-underdispersion",
+      "title": "Mean-field CAVI underdisperses",
+      "start": 415.633,
+      "end": 467.267,
+      "slide": "slides/12-cavi-underdispersion.webp",
+      "notes": "Take a mean-field family, where the factors are independent. Holding the others fixed, each factor is set from an expectation of the log joint, which is a closed-form update in conditionally conjugate models. Coordinate ascent increases the lower bound at every step, and converges to a local optimum. The direction of the KL divergence matters. It punishes q for putting mass where p has little, and ignores mass of p that q misses. For a Gaussian target, the means come out exact. But each factor's variance is one over the diagonal precision, the conditional variance, never larger than the marginal. At correlation 0.9 that is 0.19, against a true variance of one. Mean-field underdisperses, and its credible intervals are too narrow.",
+      "book_section": "s-variational-inference"
+    },
+    {
+      "id": "where-conditions-bite",
+      "title": "Where the conditions bite",
+      "start": 467.267,
+      "end": 510.3,
+      "slide": "slides/13-where-conditions-bite.webp",
+      "notes": "Three cases show where the conditions bite. First, a random-walk sampler on two well-separated modes satisfies detailed balance, yet in any practical run it never crosses the gap. Every chain reports one mode, and R hat notices only if the chains started in different modes. Second, an independence sampler for a target with heavier tails than its proposal stalls in the tails. It is not geometrically ergodic, so the ergodic theorem still holds but the central limit theorem and its error bar can fail. Third, variational posteriors can undercover at every sample size, because the underdispersion does not vanish with more data.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 510.3,
+      "end": 539.467,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. Monte Carlo error falls like one over root n in any dimension, once you can draw from the target. Importance weights collapse as dimension grows, so a chain takes over. Metropolis-Hastings leaves the target stationary by detailed balance, and the chain's error is the variance times the integrated autocorrelation time. Variational inference trades that guarantee for speed, and it underestimates spread.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
