@@ -1,0 +1,430 @@
+{
+  "slug": "23-generalised-linear-models",
+  "tier": "advanced",
+  "title": "Generalised linear models",
+  "version": "36a08a2af8e9",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23-generalised-linear-models/advanced/36a08a2af8e9/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1786.733,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Generalised linear models",
+      "start": 0.0,
+      "end": 6.8,
+      "slide": "slides/01-title.webp",
+      "notes": "Generalised linear models, in practice. What do you do when the response is a count, or a yes or no?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.8,
+      "end": 69.667,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture builds the model from three pieces, derives the logistic and Poisson scores, adds the offset, explains the canonical link, and fits by iteratively reweighted least squares. It ends with deviance, overdispersion, and the way the fit fails under separation. The postgraduate lecture covers the theory: the exponential dispersion family, concavity, Fisher scoring, the three tests, Firth's correction, and quasi-likelihood. This lecture covers what neither of those does. It goes into the practice around those ideas: where the logit link comes from, how to fit any link in code, what case-control data allow, a Poisson analysis from raw data to a corrected test, when the Wald test misleads, and how to check a binary fit. If the basics are unfamiliar, watch the undergraduate slides on the three pieces, the canonical link, and iteratively reweighted least squares first, then come back.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "model-in-three",
+      "title": "A model in three choices",
+      "start": 69.667,
+      "end": 105.0,
+      "slide": "slides/03-model-in-three.webp",
+      "notes": "Here is a fresh example. A gardener tests ten trays of seeds, one at each even temperature from 12 to 30 degrees, and records whether each tray germinated. Six of the ten did. The model has three choices. A Bernoulli distribution for each yes or no, a straight line in temperature for the linear predictor, and the logit link joining them. The fitted slope is 0.43 on the log-odds scale for each degree. So each extra degree multiplies the odds of germination by 1.54.",
+      "book_section": "s-the-three-pieces-of-a-generalised-linear-model"
+    },
+    {
+      "id": "fit-matches-totals",
+      "title": "A fitted model matches the totals",
+      "start": 105.0,
+      "end": 145.467,
+      "slide": "slides/04-fit-matches-totals.webp",
+      "notes": "The score equation says something you can see. The six germinated trays are six whole units. The ten fitted probabilities, stacked together, reach exactly the same height. This is the score, X transpose times y minus p, set to zero. The intercept column gives the first equation: fitted totals equal observed totals. The temperature column gives the second: the fitted sum of temperature times probability is 146, the same as the observed sum. Any logistic fit with an intercept matches the total count of successes. Keep that fact in mind, because it explains two things later.",
+      "book_section": "s-logistic-regression-the-likelihood-and-its-score"
+    },
+    {
+      "id": "plan",
+      "title": "Six questions about a fitted model",
+      "start": 145.467,
+      "end": 169.2,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the rest of the lecture. First, why the logit, and what is the probit? Second, how do you fit any link, in code? Third, what survives when you over-sample the cases? Fourth, how do you analyse counts from raw data to a corrected test? Fifth, when does a Wald test mislead? Sixth, how do you check the fit of a yes-or-no model?",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "hidden-threshold",
+      "title": "The logit as a hidden threshold",
+      "start": 169.2,
+      "end": 208.667,
+      "slide": "slides/06-hidden-threshold.webp",
+      "notes": "Why the logit? There are three routes, and the first is a hidden threshold. Suppose each tray has an unseen germination strength, equal to the linear predictor plus random noise. You see a yes only when that strength crosses zero. The probability of a yes is the chance that the noise exceeds minus eta. If the noise is symmetric, with distribution function F, that chance is F of eta. Take logistic noise and the picture shows it: with eta equal to 1, the shaded area is 0.73. And F of eta is exactly the logistic curve, so the logit link falls out.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "two-noises",
+      "title": "Logistic noise against normal noise",
+      "start": 208.667,
+      "end": 253.067,
+      "slide": "slides/07-two-noises.webp",
+      "notes": "The second route changes the noise. Give the hidden strength standard normal noise instead, and the same argument gives a different link: the probability of a yes is the normal distribution function of eta. That model is called the probit. The logistic curve has a standard deviation of 1.81. The standard normal has a standard deviation of 1. At the centre, the logistic density is 0.25 and the normal density is 0.40. You never see the noise itself, only the sign of the strength, so you could multiply the strength by any positive constant and nothing would change. That is why the scale of the noise has to be fixed by convention.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "curves-agree",
+      "title": "Rescale the probit and the curves agree",
+      "start": 253.067,
+      "end": 294.033,
+      "slide": "slides/08-curves-agree.webp",
+      "notes": "To compare the two models fairly, match them at the centre. The ratio of the two densities at zero is 1.6. So the normal curve, with its argument divided by 1.6, has the same slope as the logistic at the middle. With that rescaling the two curves never differ by more than 0.02. In practice the fitted probabilities from the two models are almost the same. They separate only in the far tails. At eta equal to minus 4, the logistic gives 0.018, while the normal gives 0.0062. The logistic approaches zero and one more slowly.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "fit-both",
+      "title": "Fit both: the coefficients differ by 1.6",
+      "start": 294.033,
+      "end": 340.467,
+      "slide": "slides/09-fit-both.webp",
+      "notes": "Here is the check. Eight points, with x from 1 to 8 and the outcomes shown. Fit the logit and the probit by the same algorithm. The two fitted curves lie almost on top of each other. The logit slope is 0.59, with a standard error of 0.43. The probit slope is 0.37, with a standard error of 0.24. The ratio of the slopes is 1.59, and so is the ratio of the intercepts, as the density ratio predicts. So a logit coefficient is a probit coefficient inflated by about 1.6, and neither is wrong. Choose the logit when you want odds ratios, and the probit when a normal hidden strength is natural.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "two-normals",
+      "title": "Two normal groups give a straight log-odds",
+      "start": 340.467,
+      "end": 379.833,
+      "slide": "slides/10-two-normals.webp",
+      "notes": "The third route turns the problem round. Let x be the random part: group 0 is normal with mean 0, group 1 is normal with mean 2, and both have standard deviation 1. The groups are equally likely. Bayes' rule gives the log posterior odds of group 1 at each x. The squared terms in x cancel, because the two spreads are equal. What is left is exactly linear: a slope equal to the difference in means over the variance, which is 2. The intercept is minus 2. So the logistic model is not an arbitrary choice here. It is what two normal groups with a common spread produce.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "unequal-spread",
+      "title": "Unequal spreads need an x² term",
+      "start": 379.833,
+      "end": 422.033,
+      "slide": "slides/11-unequal-spread.webp",
+      "notes": "The same route tells you when a straight line fails. Keep group 0 as before, but let group 1 have mean 1 and standard deviation 2. The squared terms no longer cancel. The log-odds is a parabola in x. Its leading coefficient is 0.38, so it turns upward on both sides. Far to the left the wide group again becomes the more likely one. A logistic model with only a linear term misses this entirely. On 2000 simulated points, adding the squared term raises the likelihood ratio statistic by 373. So when two groups differ in spread as well as centre, put x squared in the linear predictor.",
+      "book_section": "s-three-routes-to-the-logit"
+    },
+    {
+      "id": "prob-scale",
+      "title": "A constant odds ratio, a changing probability",
+      "start": 422.033,
+      "end": 468.2,
+      "slide": "slides/12-prob-scale.webp",
+      "notes": "Back to the seed trays, to read the fitted model on the probability scale. Take four steps of two degrees each. From 14 to 16 degrees, the probability of germination rises from 0.10 to 0.22. That is a change of 0.11. From 18 to 20, the change is 0.21. From 22 to 24, it is 0.11, and from 26 to 28 it is only 0.03. Yet every row has the same odds ratio, 2.38. So a logistic coefficient fixes the odds ratio everywhere, but the change in probability depends on where you start. It is largest near one half, and small in the tails.",
+      "book_section": "s-logistic-regression-the-likelihood-and-its-score"
+    },
+    {
+      "id": "general-score",
+      "title": "The score for any link",
+      "start": 468.2,
+      "end": 517.9,
+      "slide": "slides/13-general-score.webp",
+      "notes": "Time to fit any link, not only the canonical one. The undergraduate lecture derived the canonical case, so this slide is a short reminder of the general form. For every family in this chapter, the slope of one observation's log-likelihood with respect to its mean is y minus mu, over the variance. Pass that through the link, using the slope d of the inverse link, and the score for the whole sample is the sum shown. Each observation contributes its residual, divided by its variance, times d, times its predictor row. For a canonical link, d equals the variance, so the two cancel and the tidy form returns. For the probit, the density phi and the variance of a Bernoulli do not match. Nothing cancels, and the score keeps its extra factor.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "weights-working",
+      "title": "Weights and a working response",
+      "start": 517.9,
+      "end": 567.267,
+      "slide": "slides/14-weights-working.webp",
+      "notes": "The Fisher scoring step follows from the score, as the undergraduate slide on iteratively reweighted least squares showed. This is a quick reminder, because the code on the next slide needs it. The expected information is X transpose W X, where each weight is d squared over the variance. Multiply the step through by that matrix, and it becomes a weighted least squares problem. The response in that problem is the working response: the current linear predictor, plus the residual divided by d. For the probit, the weight is the squared normal density over the Bernoulli variance. For the identity link and a normal response, d is 1, the weight is constant, and the working response is the data itself. Only the three ingredients change from link to link.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "code",
+      "title": "IRLS for any link, in ten lines",
+      "start": 567.267,
+      "end": 606.167,
+      "slide": "slides/15-code.webp",
+      "notes": "Here is the whole algorithm. Start the coefficients at zero and repeat. Compute the linear predictor, then the mean and its slope from the link. Build the weights and the working response from the formulas on the last slide. Solve the weighted least squares problem in one line, using the matrix A that you also need for the standard errors. Return the coefficients and the square roots of the diagonal of A inverse. To change the model, change only three functions, as the list shows. That covers every generalised linear model in this chapter, except for the offset, which adds a fixed term to the linear predictor.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "linear-check",
+      "title": "Check: for a normal response, one step is enough",
+      "start": 606.167,
+      "end": 641.067,
+      "slide": "slides/16-linear-check.webp",
+      "notes": "A good test of the code is a case where you know the answer. Take 30 points from an ordinary linear model, a normal response with the identity link. Here d is 1 and the variance is constant, so the weights are all equal, and the working response is the data. Start at zero. The first step lands on an intercept of 1.64 and a slope of 0.53. That is the least squares line. The second and third steps change nothing. So least squares is the special case in which the reweighting never has anything to reweight.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "iterates",
+      "title": "Each step climbs the log-likelihood",
+      "start": 641.067,
+      "end": 674.867,
+      "slide": "slides/17-iterates.webp",
+      "notes": "Run the eight-point data through the code for both links. Both start at the flat model with every probability one half, which has a log-likelihood of -5.55. The first step is a big jump. After that the log-likelihood rises at every step, and the gains shrink quickly. The logit settles to four decimals by step 4. The probit takes until step 5. A step that lowers the log-likelihood is the signal that something is wrong, such as a bad starting value or a link that is wrongly coded.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "newton-vs-scoring",
+      "title": "Off the canonical link, Newton is faster",
+      "start": 674.867,
+      "end": 732.367,
+      "slide": "slides/18-newton-vs-scoring.webp",
+      "notes": "The code above is Fisher scoring. The postgraduate lecture explains why it differs from Newton's method off the canonical link; here you see by how much. For a canonical link that equals Newton's method, but for the probit it does not. Fit the probit both ways, and plot the error in the coefficients on a log scale. Fisher scoring gains about one digit of accuracy per step, and is still improving at step 8. Newton's method roughly doubles its correct digits each time, and has reached machine precision by step 5. Newton uses the actual curvature of the sample, while scoring uses its average. That difference also shows in the standard errors. The slope's standard error is 0.255 from the observed information, and 0.244 from the expected. For the logit, the observed and expected matrices are the same, so this choice never arises.",
+      "book_section": "s-newton-s-method-for-any-link-written-out"
+    },
+    {
+      "id": "rare",
+      "title": "A rare outcome hides in a random sample",
+      "start": 732.367,
+      "end": 765.233,
+      "slide": "slides/19-rare.webp",
+      "notes": "The next topic is a sampling design. Imagine a disease that affects 0.37 percent of a population of 400 thousand people. That is 1,478 cases. Follow a random sample of 1000 people to see who falls ill, and the picture is bleak. The sample holds 2 cases. With so few cases, the slope for any exposure has a huge standard error, and may not exist at all. Almost all the cost goes on following people who never get ill.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "sample-on-outcome",
+      "title": "Instead, sample on the outcome",
+      "start": 765.233,
+      "end": 799.467,
+      "slide": "slides/20-sample-on-outcome.webp",
+      "notes": "A case-control study does the opposite. Take every case you can, or a fixed number of them, and match them with a fixed number of controls. Here that means 500 of each. Each case is kept with probability 0.34. Each control is kept with probability about one in 800. Whether a person is kept depends on the outcome, and only on the outcome, never on the exposure x. Bayes' rule then gives the chance of a case among the people you kept. The sampling rates enter as weights on the two terms.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "cc-algebra",
+      "title": "The logit turns sampling into a shift",
+      "start": 799.467,
+      "end": 836.533,
+      "slide": "slides/21-cc-algebra.webp",
+      "notes": "Divide the formula by the matching one for a control, and the denominators cancel. The odds of being a case in your sample equal the odds in the population, times the ratio of the sampling rates. Take logarithms. The log-odds in your sample is the population log-odds plus a constant. For these rates the constant is 5.60. So the sample follows a logistic model with the same slopes and a shifted intercept. Fit the usual logistic regression to the case-control data, treating it as an ordinary sample, and you estimate the right slopes.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "cc-simulation",
+      "title": "The slopes survive; the intercept does not",
+      "start": 836.533,
+      "end": 884.0,
+      "slide": "slides/22-cc-simulation.webp",
+      "notes": "Here is a simulation. The truth is a logistic model with a slope of 0.9 and an intercept of minus 6. Fitted to the whole population of 400 thousand, the slope is 0.91. A random sample of 1000 people, with its 2 cases, gives -0.10, with an interval so wide it is useless. A case-control sample of 500 and 500 gives 0.94, with a standard error of 0.08. The same 1000 people, chosen differently, tell you almost everything about the slope. The intercept from the case-control fit is -0.41, which matches the prediction of minus 6 plus 5.6.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "absolute-risk",
+      "title": "What you cannot get: absolute risk",
+      "start": 884.0,
+      "end": 925.2,
+      "slide": "slides/23-absolute-risk.webp",
+      "notes": "There is a price. The intercept in a case-control fit has absorbed the ratio of the two sampling rates, and you do not know that ratio. So the fit gives you no absolute risk for anyone. It gives odds ratios, and only odds ratios. Is that a loss? For a rare outcome, no: with a baseline risk of 1 percent, an odds ratio of 2 is a risk ratio of 1.98. For a common outcome it is: with a baseline of 30 percent, the same odds ratio is a risk ratio of only 1.54. Case-control studies are used for rare outcomes, which is exactly where the two agree.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "probit-breaks",
+      "title": "A probit does not survive the design",
+      "start": 925.2,
+      "end": 961.967,
+      "slide": "slides/24-probit-breaks.webp",
+      "notes": "This is special to the logit. Repeat the exercise with a probit model, in which the true slope is 0.5. Sample 2000 cases and 2000 controls, and fit the probit. The slope comes out at 0.75, a long way above the truth. The logit survives because it turns a multiplicative sampling ratio into an additive constant. Under a probit or an identity link, the same ratio mixes into the slope itself. That is why epidemiology reports odds ratios, and why the odds ratio is its standard currency.",
+      "book_section": "s-case-control-sampling-leaves-the-slope-alone"
+    },
+    {
+      "id": "junction-data",
+      "title": "Ten junctions, three years",
+      "start": 961.967,
+      "end": 987.833,
+      "slide": "slides/25-junction-data.webp",
+      "notes": "A city records injury accidents over three years at ten junctions. Five have traffic signals and five do not. It also records the traffic volume through each junction, in millions of vehicles. The question is whether signals go with fewer accidents. Notice that the counts mean little alone. A busy junction has more accidents because more vehicles pass through, so the model has to compare rates.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "junction-rates",
+      "title": "Compare rates, not counts",
+      "start": 987.833,
+      "end": 1022.1,
+      "slide": "slides/26-junction-rates.webp",
+      "notes": "Divide each count by its volume, and the picture is clearer. The five unsignalled junctions are the upper row, with rates between 2 and 6 accidents per million vehicles. The five signalled junctions are the lower row, all at or below 3. Pooling each row gives 4.14 accidents per million vehicles without signals, and 1.78 with them. The Poisson model with an offset says the same thing. The log of the expected count is the log of the volume, plus an intercept, plus a signal effect.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "by-hand",
+      "title": "Solve the score by hand",
+      "start": 1022.1,
+      "end": 1062.433,
+      "slide": "slides/27-by-hand.webp",
+      "notes": "With one intercept and one indicator, you can solve the score equation without a computer. The score says the fitted totals equal the observed totals, and with an indicator that holds within each group. The unsignalled junctions have 58 accidents in 14.0 million vehicles, so the rate is 4.14. The signalled ones have 33 accidents in 18.5 million, so the rate is 1.78. The ratio of the two rates is 0.43. That makes the coefficient minus 0.84. Signals go with 57 percent fewer accidents per vehicle.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "wald-rate",
+      "title": "A Wald interval for the rate ratio",
+      "start": 1062.433,
+      "end": 1095.167,
+      "slide": "slides/28-wald-rate.webp",
+      "notes": "The inverse information gives the standard error. For a model with only an indicator, it has a neat form: the square root of one over each group's total count. That is 0.22. The Wald statistic is minus 3.86, strong evidence against no effect. Exponentiating the interval for the coefficient gives 0.28 to 0.66 for the rate ratio. The whole interval sits well below 1, the value that means signals make no difference.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "deviance-test",
+      "title": "The likelihood ratio test",
+      "start": 1095.167,
+      "end": 1133.6,
+      "slide": "slides/29-deviance-test.webp",
+      "notes": "Next comes the likelihood ratio test, which the postgraduate lecture links to the deviance. The model with signals has a deviance of 14.52 on 8 degrees of freedom. The model with only the offset has a deviance of 30.20 on 9. The difference, 15.69, is the likelihood ratio statistic for the signal effect. Compare it with a chi-square on 1 degree of freedom, and it sits far out in the tail. The p-value is less than 1 in 10,000. On this evidence alone, the case against no effect looks overwhelming.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "dispersion",
+      "title": "Check the dispersion before you trust it",
+      "start": 1133.6,
+      "end": 1177.333,
+      "slide": "slides/30-dispersion.webp",
+      "notes": "Before you trust that p-value, check the dispersion. A Poisson model with the right mean predicts a residual deviance near its degrees of freedom. Here the Pearson statistic is 14.5, on 8 degrees of freedom. The ratio, 1.81, estimates the dispersion. It should be close to 1. With only 8 degrees of freedom, a Pearson statistic this large has a p-value of about 0.07, so this is a warning rather than proof. The residuals show why it is not. 8 of the 10 lie beyond 1 in size. A Poisson model expects only about 3. The junctions may differ in ways that volume and signals do not capture.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "quasi",
+      "title": "Quasi-likelihood widens the interval",
+      "start": 1177.333,
+      "end": 1215.533,
+      "slide": "slides/31-quasi.webp",
+      "notes": "As the undergraduate lecture said, quasi-likelihood keeps the coefficient and inflates the standard error by the square root of the dispersion. The standard error goes from 0.22 to 0.29. The Wald statistic drops to minus 2.87. The interval for the rate ratio widens to 0.24 to 0.77. The likelihood ratio test becomes an F test, with the statistic divided by the dispersion. That gives 8.64 on 1 and 8 degrees of freedom. The p-value is 0.019.",
+      "book_section": "s-deviance-overdispersion-and-quasi-likelihood"
+    },
+    {
+      "id": "meaning",
+      "title": "What the corrected analysis says",
+      "start": 1215.533,
+      "end": 1255.033,
+      "slide": "slides/32-meaning.webp",
+      "notes": "So what does the analysis say? Signals still go with fewer accidents per vehicle, and the evidence survives the correction. But the p-value moved from less than 1 in 10,000 to about 0.02. The first number overstated the evidence by a factor of hundreds. Always compare the residual deviance or the Pearson statistic with its degrees of freedom before quoting a Poisson p-value. One more caution. Planners put signals where they expected danger, so this is an association. Whether installing a signal prevents accidents is a question for causal methods.",
+      "book_section": "s-an-extended-example-accidents-at-road-junctions"
+    },
+    {
+      "id": "table-fit",
+      "title": "A two-by-two table is a logistic fit",
+      "start": 1255.033,
+      "end": 1295.767,
+      "slide": "slides/33-table-fit.webp",
+      "notes": "One more tool before the next topic: a two-by-two table is a logistic regression. Here are two groups of 50, with 25 successes in group 0 and 40 in group 1. A logistic model with a group indicator fits these four counts exactly. The coefficient is the log of the cross-product ratio, which is the log of 4, or 1.39. The standard error is the square root of the four reciprocal counts, and equals 0.45. No iteration is needed, because the model has as many parameters as groups. The next slides use this family of tables to push the effect larger and larger.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-setup",
+      "title": "Two groups of 50",
+      "start": 1295.767,
+      "end": 1327.9,
+      "slide": "slides/34-hd-setup.webp",
+      "notes": "The next topic is a failure of the Wald test. Take two groups of 50. Group 0 has 25 successes, and group 1 has k. A logistic model with a group indicator is saturated, so the coefficient is the log odds ratio. Its standard error is the square root of the four reciprocal counts. The Wald statistic is the coefficient over that standard error. Let the evidence grow: push k up from 30 towards 50. You would expect the Wald statistic to grow with it.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-table",
+      "title": "The Wald statistic peaks, then falls",
+      "start": 1327.9,
+      "end": 1373.5,
+      "slide": "slides/35-hd-table.webp",
+      "notes": "Here are the numbers. At k equal to 30, the Wald statistic is 1.00, and the likelihood ratio statistic agrees. At 40, the Wald z is 3.06, and the likelihood ratio is 10.1. The coefficient and the standard error both grow. At 47 successes, z reaches its peak of 4.17. At 49 successes, out of 50, z has dropped to 3.71. The likelihood ratio statistic over the same range climbs to 35.5. So 49 out of 50 looks less significant than 47 out of 50 by the Wald test, and far more significant by the likelihood ratio.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-curves",
+      "title": "Two statistics, one hypothesis",
+      "start": 1373.5,
+      "end": 1402.467,
+      "slide": "slides/36-hd-curves.webp",
+      "notes": "Plot both statistics against k. The likelihood ratio statistic rises all the way, steeply at the end. That is what evidence should do: 49 successes out of 50 is stronger evidence than 47. The Wald statistic squared rises, peaks at k equal to 47, and then falls. A test statistic that falls as the data move further from the null is not measuring evidence. It is measuring something else.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-flat",
+      "title": "The log-likelihood flattens as the effect grows",
+      "start": 1402.467,
+      "end": 1438.567,
+      "slide": "slides/37-hd-flat.webp",
+      "notes": "The log-likelihood shows what happens. At k equal to 49, the coefficient is 3.9. The blue curve is the log-likelihood as the odds ratio changes, and the peak is a long way out, where the curve is flat. The Wald test replaces it with a parabola that has the curvature at the peak. That parabola says the drop from the peak to zero is 6.9. The actual curve drops by 17.7. The curvature at the peak is tiny, so the Wald test thinks the likelihood is much flatter than it is on the side facing zero.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-ratio",
+      "title": "A logarithm against a power",
+      "start": 1438.567,
+      "end": 1479.233,
+      "slide": "slides/38-hd-ratio.webp",
+      "notes": "Here is the reason, as intuition rather than proof. Let f be the number of failures in group 1, and let it shrink towards zero. The coefficient is about the log of 50 over f. It grows like a logarithm, which is slow. The standard error is dominated by one over the square root of f. It grows like a power, which is fast. Their ratio tends to zero. The general result is due to Hauck and Donner in 1977: as the data approach separation and the estimate runs off to infinity, the Wald statistic can shrink towards zero. Treat the slide as a heuristic, not a derivation.",
+      "book_section": "s-the-wald-statistic-can-fall-as-the-effect-grows"
+    },
+    {
+      "id": "hd-advice",
+      "title": "What to report for a large coefficient",
+      "start": 1479.233,
+      "end": 1503.6,
+      "slide": "slides/39-hd-advice.webp",
+      "notes": "So what should you report? For a large coefficient, use the likelihood ratio test instead of Wald. Build intervals from the profile likelihood, which follows the real curve. Treat a Wald p-value on a huge coefficient as a warning, not a result. And remember that the Wald statistic changes when you reparametrise the model, while the likelihood ratio does not.",
+      "book_section": "s-asymptotic-inference-wald-score-and-likelihood-ratio"
+    },
+    {
+      "id": "grouped-fit",
+      "title": "With grouped counts, the deviance checks the fit",
+      "start": 1503.6,
+      "end": 1536.267,
+      "slide": "slides/40-grouped-fit.webp",
+      "notes": "The last topic is checking a fit. Start with the easy case: grouped counts. Six doses of a drug are each tried on 50 subjects, and you record how many respond. Fit a logistic model in dose. The fitted counts follow the observed ones closely. The deviance adds up the gaps, using the binomial form. Here it is 6.1 on 4 degrees of freedom, so the p-value is 0.19. When every group is large, the deviance follows a chi-square, and works as a test of fit.",
+      "book_section": "s-what-the-deviance-can-and-cannot-check"
+    },
+    {
+      "id": "binary-deviance",
+      "title": "With yes-or-no data, the deviance forgets the data",
+      "start": 1536.267,
+      "end": 1578.733,
+      "slide": "slides/41-binary-deviance.webp",
+      "notes": "Take ungrouped yes-or-no data, with one trial for each observation. The saturated model has a log-likelihood of zero, so the deviance is minus two times the fitted log-likelihood. Write the log-likelihood in terms of the linear predictor. Use the fact from the start of the lecture. The score equation says the fitted probabilities reproduce the observed sums, weighted by each predictor. So the term with y can be replaced by the same term with the fitted probability. The deviance then depends on the data only through the fitted probabilities. Two datasets with the same fitted values have the same deviance, however badly the model fits either.",
+      "book_section": "s-what-the-deviance-can-and-cannot-check"
+    },
+    {
+      "id": "two-datasets",
+      "title": "A right model and a wrong model, one deviance",
+      "start": 1578.733,
+      "end": 1629.8,
+      "slide": "slides/42-two-datasets.webp",
+      "notes": "Here is a demonstration. Simulate 600 yes-or-no outcomes from a correct logistic model, and fit it. The deviance is 682. Next, simulate 600 outcomes in which the log-odds has a strong squared term, and fit the same straight-line model, which is wrong. The deviance is 745. Both have 598 degrees of freedom. The correct model's deviance is well above 598, so a value near the degrees of freedom is not the target. The wrong model's is higher, but with yes-or-no data the deviance has no chi-square reference, so neither number tells you which model is wrong. Recomputing the deviance from the fitted probabilities alone gives 682 and 745, the same numbers.",
+      "book_section": "s-what-the-deviance-can-and-cannot-check"
+    },
+    {
+      "id": "calibration",
+      "title": "Check calibration instead",
+      "start": 1629.8,
+      "end": 1665.933,
+      "slide": "slides/43-calibration.webp",
+      "notes": "The standard advice is to group. Sort the points by fitted probability, cut them into ten groups, and compare the observed proportion in each group with the average fitted value. For the correct model, the ten points lie along the diagonal. For the wrong model, they do not. The lowest group has a fitted value of 0.16, but 63 percent of its points are successes. The fourth group has a fitted value of 0.31, and only 5 percent are. The check works because it looks at where the model is wrong, which a single deviance cannot do.",
+      "book_section": "s-what-the-deviance-can-and-cannot-check"
+    },
+    {
+      "id": "nested-works",
+      "title": "Nested comparisons still work",
+      "start": 1665.933,
+      "end": 1703.833,
+      "slide": "slides/44-nested-works.webp",
+      "notes": "The deviance is still useful for a different job, the nested comparison from the postgraduate lecture. Add a squared term to the linear predictor, and compare the two deviances. That difference is a likelihood ratio statistic, and it needs no grouping. For the correct model it is 0.07, with a p-value of 0.79: the extra term earns nothing. For the wrong model it is 216, far beyond any chi-square on one degree of freedom. So use calibration to see that a model is wrong, and nested deviance differences to see how to fix it.",
+      "book_section": "s-what-the-deviance-can-and-cannot-check"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for fitting a GLM",
+      "start": 1703.833,
+      "end": 1738.833,
+      "slide": "slides/45-checklist.webp",
+      "notes": "Here is the practice in seven lines. Choose the link for its meaning: the logit for odds ratios, the log for rates. Check that the fitted totals match the observed totals. Fit by Fisher scoring or Newton, and watch the log-likelihood rise. For case-control data, report odds ratios, not risks. Compare the Pearson statistic with its degrees of freedom before you trust a Poisson p-value. For a large coefficient, use the likelihood ratio and profile intervals. And check binary fits by calibration in groups.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1738.833,
+      "end": 1786.733,
+      "slide": "slides/46-where-next.webp",
+      "notes": "Here is what to keep. The logit link is what you get from a hidden threshold crossed by logistic noise, and the probit is the same idea with normal noise. Iteratively reweighted least squares fits any link, and off the canonical link, Fisher scoring and Newton's method are different algorithms. Case-control data keep the slopes of a logistic model and lose the absolute risk. Before you quote a Poisson p-value, check the dispersion. A Wald statistic can fall as an effect grows, so for a large coefficient prefer the likelihood ratio. And for a yes-or-no model, check the fit by calibration, because the deviance cannot do it. The next chapter asks what happens when observations arrive in groups that share something unmeasured.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
