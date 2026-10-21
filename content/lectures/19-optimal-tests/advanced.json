@@ -1,0 +1,430 @@
+{
+  "slug": "19-optimal-tests",
+  "tier": "advanced",
+  "title": "Optimal tests",
+  "version": "97f4e8693398",
+  "base_url": "https://stats-media.ifkash.dev/lectures/19-optimal-tests/advanced/97f4e8693398/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1913.633,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Optimal tests",
+      "start": 0.0,
+      "end": 11.333,
+      "slide": "slides/01-title.webp",
+      "notes": "Optimal tests, in practice. Among all tests with the same error rate, which one is the most powerful, and how do you use that when you plan, run, and report a real test?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 11.333,
+      "end": 79.033,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture proves the Neyman-Pearson lemma, introduces the generalised likelihood ratio and Wilks' theorem, and shows how a monotone likelihood ratio gives a uniformly most powerful one-sided test. The postgraduate lecture makes the lemma exact for discrete data, proves Karlin-Rubin, repairs the two-sided case, and compares the likelihood ratio, Wald, and score statistics on a binomial. This lecture adds material that neither video covers. It reads the likelihood ratio in two families, derives the t test from it, tests how good the chi-square approximation really is, and then turns to power, sample size, a model where the theory breaks, and the link between tests and intervals. If the basics are unfamiliar, first watch the undergraduate slides called The Neyman-Pearson lemma, The generalised likelihood ratio, and When the exact law runs out: Wilks' theorem, then come back. The next two slides rebuild the minimum you need, with a fresh example.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "size-and-power",
+      "title": "Size and power are two areas",
+      "start": 79.033,
+      "end": 125.0,
+      "slide": "slides/03-size-and-power.webp",
+      "notes": "Start with a fresh example. A streaming service has timed its page loads for years: the mean is 2 seconds, with a standard deviation of 0.6. A candidate release claims to be faster, so you time 25 loads. The standard error is 0.12 seconds. The one-sided test rejects when the average falls below 2 minus 1.645 times 0.12, which is 1.803. Under the old code that happens 5 percent of the time. This red area is the size. If the candidate code really averages 1.7 seconds, the average falls below the cut-off 80 percent of the time. This green area is the power.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "one-number",
+      "title": "One number sets the power",
+      "start": 125.0,
+      "end": 165.533,
+      "slide": "slides/04-one-number.webp",
+      "notes": "Power depends on the effect through one number: the shift, measured in standard errors. Here the shift is 0.3 seconds and the standard error is 0.12, so d is 2.5. Power is the chance that a standard normal exceeds 1.645 minus d, which is minus 0.855. That chance is 0.8. Plot power against d and you get this curve. At d equal to 1, power is 0.26. At 2 it is 0.64. At 3 it is 0.91. Keep d in mind. It returns when we plan a sample size.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 165.533,
+      "end": 202.767,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, what does the lemma really hand you, and what do you have to supply yourself? Second, where does the t test come from when the standard deviation is unknown? Third, how good is the chi-square approximation, and which of the three statistics is safest? Fourth, how many observations do you need, and what goes wrong with too few? Fifth, what happens when the support of the data depends on the parameter? Sixth, how are a test and a confidence interval the same object? A worked page-load study at the end ties them together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "ratio-normal",
+      "title": "The ratio for a normal mean, written out",
+      "start": 202.767,
+      "end": 243.567,
+      "slide": "slides/06-ratio-normal.webp",
+      "notes": "Read the likelihood ratio for the page-load example. The log of the ratio is a sum over the 25 loads of the difference between two squared distances. Expand the squares, and every term in x squared cancels. What is left is linear in x bar: a slope of n times the gap between the means over sigma squared, and a constant. With our numbers, it is minus 20.83 times x bar plus 38.54. The data enter only through the sample mean. And because the candidate mean is smaller than the old, the slope is negative, so a small sample mean is evidence for the candidate code.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "ratio-line",
+      "title": "The ratio is a straight line in x̄, and k never needs computing",
+      "start": 243.567,
+      "end": 281.867,
+      "slide": "slides/07-ratio-line.webp",
+      "notes": "Plot that line. The lemma says to reject when the ratio exceeds some threshold k. Because the line slopes downwards, the ratio exceeds k exactly when x bar falls below some cut-off c. You never choose k directly. You choose c, from the null distribution, so that the false-alarm rate is 5 percent. That gives 1.803, as before. Then k is whatever value makes the two events agree, here e to the 0.99, about 2.68. The lemma tells you the shape of the region. The null distribution tells you where its edge goes.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "recipe",
+      "title": "Shape from the lemma, edge from the null",
+      "start": 281.867,
+      "end": 320.533,
+      "slide": "slides/08-recipe.webp",
+      "notes": "This is a recipe you can reuse. First, write the likelihood ratio, and keep only the part that depends on the data. Second, read its direction. If the ratio increases with the statistic, reject for large values. If it decreases, reject for small values. Third, find the edge, using the distribution of that statistic under the null hypothesis, so that the size is exactly what you chose. Fourth, compute the power from the distribution under the alternative. The lemma guarantees that no other test of that size can beat it. Next, run the recipe on a different family.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "ratio-exp",
+      "title": "Component lifetimes: reject for small sums",
+      "start": 320.533,
+      "end": 353.033,
+      "slide": "slides/09-ratio-exp.webp",
+      "notes": "Take a different family. Twelve components are tested, and their lifetimes are exponential with a failure rate of lambda per month. You test a rate of 1 against a rate of 2. Call the total lifetime S. The ratio of the two likelihoods is 2 to the 12 times e to the minus S. Its log is 8.32 minus S. That decreases as S grows. So the most powerful test rejects for small totals, which makes sense: shorter lifetimes point to a higher failure rate.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "exp-densities",
+      "title": "The null law sets the edge, and the power follows",
+      "start": 353.033,
+      "end": 396.067,
+      "slide": "slides/10-exp-densities.webp",
+      "notes": "Next, find the edge. A sum of 12 exponentials is a gamma variable, and 2 lambda times S is chi-square with 24 degrees of freedom. Under the null rate of 1, twice S is chi-square 24. The lower 5 percent point of that distribution is 13.85, so the cut-off for S is 6.92. That fixes the red area at 0.05. If the true rate is 2, four times S is chi-square 24, and the cut-off for that is 27.7. The chance of landing below it is 0.73. That is the power, and no other test of size 0.05 beats it.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "flip",
+      "title": "Flip the alternative and the region flips",
+      "start": 396.067,
+      "end": 438.2,
+      "slide": "slides/11-flip.webp",
+      "notes": "Change the alternative and the best region changes with it. On the left, the alternative is a faster failure rate of 2. The best test rejects when the total lifetime is small, below 6.92, and has power 0.73. On the right, the alternative is a slower failure rate of 0.5. Here long lifetimes are the evidence, so the best test rejects when S is large, above 18.21. Its power is 0.79. Each is optimal for its own direction. That is the same story as the one-sided and two-sided tests from the undergraduate lecture, seen in a second family.",
+      "book_section": "s-the-lemma-in-three-families-worked-from-the-likelihood"
+    },
+    {
+      "id": "envelope",
+      "title": "The lemma draws an upper boundary for power",
+      "start": 438.2,
+      "end": 485.667,
+      "slide": "slides/12-envelope.webp",
+      "notes": "Here is what optimality looks like. Each curve shows the power of a test against the same alternative, d equal to 2.5, as you allow a larger false-alarm rate alpha. The dashed line is a coin flip: power equal to alpha. The teal curve is the Neyman-Pearson test. The lemma says that no test, of any shape, can lie above it at any alpha. The orange curve is the two-sided test. At 5 percent it has power 0.71, against 0.80. The purple curve uses only the first 12 of the 25 loads and throws away the other 13. At 5 percent its power is 0.53. Every competitor sits below the boundary, and the gap is the price of a worse choice.",
+      "book_section": "s-the-neyman-pearson-lemma"
+    },
+    {
+      "id": "t-intro",
+      "title": "When σ is unknown, it is a nuisance",
+      "start": 485.667,
+      "end": 527.9,
+      "slide": "slides/13-t-intro.webp",
+      "notes": "Change the problem. You time ten loads of the candidate code. The average is 1.80 seconds, and the sample standard deviation is 0.25. You test whether the true mean is still 2.0, but this time you do not know sigma. Here are the ten loads, with the sample mean in teal and the null value in black. The likelihood has two unknowns, the mean and the variance. The null fixes the mean and leaves the variance free, so the null hypothesis is composite, and the lemma does not apply directly. The variance is a nuisance parameter. The generalised likelihood ratio handles it by fitting it twice.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "t-fits",
+      "title": "Fit the variance twice: under the null, and freely",
+      "start": 527.9,
+      "end": 569.767,
+      "slide": "slides/14-t-fits.webp",
+      "notes": "Fit the variance twice. Under the null, the mean is pinned at 2.0, and the best variance is the average squared distance of the loads from 2.0. That is 0.097. In the full model the mean is free too, so it moves to x bar, and the best variance is the average squared distance from x bar, which is 0.057. The picture shows the two fitted normal curves. The free curve is narrower and sits over the data, so it explains the loads better. The ratio of the two fitted variances is 1.70. That ratio is all the generalised likelihood ratio needs.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "t-split",
+      "title": "One identity turns the ratio into t",
+      "start": 569.767,
+      "end": 609.9,
+      "slide": "slides/15-t-split.webp",
+      "notes": "One identity does all the work. The sum of squares about the null value splits into the sum of squares about x bar, plus n times the squared gap between x bar and the null. Divide through by the first piece, which is n minus 1 times the sample variance. The ratio of the two fitted variances becomes 1 plus t squared over n minus 1, where t is the usual t statistic. Raise it to the power n over 2 and invert, and the generalised likelihood ratio is 1 plus t squared over n minus 1, to the power of minus n over 2. The unknown sigma has vanished.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "t-monotone",
+      "title": "The ratio falls as |t| grows, so the test is the t test",
+      "start": 609.9,
+      "end": 651.033,
+      "slide": "slides/16-t-monotone.webp",
+      "notes": "Plot the ratio against t for ten observations. It is highest at t equal to zero, where the data agree perfectly with the null, and it falls steadily as the absolute value of t grows. So rejecting for a small ratio is the same as rejecting for a large absolute t. Under the null, t has an exact t distribution with 9 degrees of freedom, so the cut-off is 2.262. The likelihood ratio test is the two-sided t test, with an exact cut-off and no approximation. Our sample has t equal to minus 2.51, past the cut-off, so the null is rejected.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "t-wilks-exact",
+      "title": "Wilks' theorem gives a smaller p-value than the exact test",
+      "start": 651.033,
+      "end": 693.6,
+      "slide": "slides/17-t-wilks-exact.webp",
+      "notes": "Because the t test is exact here, we can measure how much Wilks' theorem would have misled us. The likelihood ratio statistic for our sample is 5.32. Referred to chi-square with one degree of freedom, that gives a p-value of 0.021. The exact p-value, from the t distribution, is 0.033. Both reject at 5 percent, but Wilks' theorem overstates the evidence. In effect it uses a cut-off of 2.05 for the absolute value of t, where the exact one is 2.26. At ten observations, the t tails are heavier than the normal tails that the approximation assumes.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "t-pcurves",
+      "title": "The gap closes as n grows",
+      "start": 693.6,
+      "end": 731.833,
+      "slide": "slides/18-t-pcurves.webp",
+      "notes": "Here is the p-value from each method as the absolute t grows, for 10 observations on the left and 30 on the right. The orange curve is Wilks, and the teal curve is exact. The dashed line is 0.05, and each dot shows where a curve crosses it. With 10 observations the two cut-offs are 2.05 and 2.26, a clear gap. With 30 observations they are 1.99 and 2.05, nearly the same. Wilks' theorem is a large-sample promise, and the sample size at which it becomes safe depends on the model.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "wilks-expand",
+      "title": "Why Wilks works: expand about the peak",
+      "start": 731.833,
+      "end": 768.167,
+      "slide": "slides/19-wilks-expand.webp",
+      "notes": "Why does the chi-square approximation work at all? For one parameter, the proof is a Taylor expansion. Expand the log-likelihood at the null value about the estimate. The first-order term is zero, because the slope is zero at the peak. What remains is a second-order term, with the curvature evaluated at some point between the estimate and the null. Rearrange. Minus 2 log lambda equals the curvature per observation, times the squared distance from the estimate to the null, scaled by root n. Two pieces, and each has a known limit.",
+      "book_section": "s-wilks-theorem-for-one-parameter-derived"
+    },
+    {
+      "id": "wilks-facts",
+      "title": "Two limits multiply to a chi-square",
+      "start": 768.167,
+      "end": 811.133,
+      "slide": "slides/20-wilks-facts.webp",
+      "notes": "Two limits finish the job. First, the curvature per observation, evaluated anywhere between the estimate and the null, settles down to the Fisher information of one observation. That is the law of large numbers at work. Second, the estimation error, scaled by root n, becomes normal with variance one over the information. That is the asymptotic normality from the likelihood chapter. Multiply the two. The information cancels against the variance, and what is left is a standard normal squared. That is chi-square with one degree of freedom. The limit is a statement about large n, which is why we must ask how large is large enough.",
+      "book_section": "s-wilks-theorem-for-one-parameter-derived"
+    },
+    {
+      "id": "wilks-picture",
+      "title": "Near its peak, the log-likelihood is a parabola",
+      "start": 811.133,
+      "end": 854.6,
+      "slide": "slides/21-wilks-picture.webp",
+      "notes": "Here is the expansion as a picture. A junction recorded 60 incidents in 15 months, and the historical rate is 3 a month. The teal curve is the Poisson log-likelihood, measured as a drop from its peak at 4. The orange curve is the parabola that the Taylor expansion uses. They agree near the top, and they part company further out. At the null value of 3, the true curve has dropped 2.26, and twice that is the likelihood ratio statistic, 4.52. The parabola has dropped 1.88, and twice that is the Wald statistic, 3.75. The further the null from the peak, the more the two statistics can disagree.",
+      "book_section": "s-wilks-theorem-for-one-parameter-derived"
+    },
+    {
+      "id": "poisson-trio",
+      "title": "Same data, four answers at the 5% line",
+      "start": 854.6,
+      "end": 910.167,
+      "slide": "slides/22-poisson-trio.webp",
+      "notes": "Compute all the methods for the incident data. The likelihood ratio statistic is 4.52, with p-value 0.033, so it rejects. The Wald statistic divides by the information at the estimate, 4, rather than at the null, and it comes out at 3.75, with p-value 0.053. It does not reject. The score statistic divides by the information at the null, 3, and gives 5, with p-value 0.025. An exact Poisson calculation, with mean 45 under the null, gives an upper-tail probability of 0.019. Doubling it, by the usual two-sided convention, gives 0.037. Three of the four reject, and the Wald test, the one most often reported by software, is the odd one out.",
+      "book_section": "s-wilks-theorem-for-one-parameter-derived"
+    },
+    {
+      "id": "sim-lr",
+      "title": "The likelihood ratio is close to χ² even at n = 5",
+      "start": 910.167,
+      "end": 946.933,
+      "slide": "slides/23-sim-lr.webp",
+      "notes": "Let us test the approximation by simulation. Draw 100 thousand samples of five exponential observations, with the null hypothesis true, and compute the likelihood ratio statistic each time. The bars are the histogram of those statistics. The black curve is the chi-square density that Wilks' theorem promises. They are close, even at five observations. The fraction beyond 3.84 is 5.3 percent, against the 5 percent we asked for. For the exponential, the likelihood ratio statistic is well behaved.",
+      "book_section": "s-how-good-is-the-chi-square-approximation"
+    },
+    {
+      "id": "sim-wald",
+      "title": "The Wald statistic, same data, misses badly",
+      "start": 946.933,
+      "end": 982.733,
+      "slide": "slides/24-sim-wald.webp",
+      "notes": "Take the same 100 thousand samples and compute the Wald statistic for the mean. The histogram has a much longer right tail. Beyond 3.84 sits 13.3 percent of the mass, so a nominal 5 percent test rejects a true null more than twice as often as promised. The reason is that Wald estimates its variance at the estimate. When the sample mean happens to be small, the variance estimate shrinks with it, and the statistic explodes. The likelihood ratio uses the likelihood itself, and does not make that mistake.",
+      "book_section": "s-how-good-is-the-chi-square-approximation"
+    },
+    {
+      "id": "sim-table",
+      "title": "Which statistic to trust depends on how you write the parameter",
+      "start": 982.733,
+      "end": 1034.633,
+      "slide": "slides/25-sim-table.webp",
+      "notes": "Repeat that simulation for several sample sizes. Each entry is the rejection rate of a nominal 5 percent test when the null is true. The likelihood ratio for the t test starts at 9.8 percent for five observations, and settles towards 5 as n grows. The likelihood ratio for the exponential is close to 5 throughout. Wald in the mean scale is the worst, at 13.3 percent for five observations, and it is still at 6.6 percent at 30. Write the same hypothesis as a failure rate of 1 instead of a mean of 1, and Wald rejects 4.4 percent of the time at five observations. The statistic changed because the ruler changed. The likelihood ratio does not depend on the ruler, which is the practical case for preferring it.",
+      "book_section": "s-how-good-is-the-chi-square-approximation"
+    },
+    {
+      "id": "sim-own",
+      "title": "When in doubt, simulate the null",
+      "start": 1034.633,
+      "end": 1078.067,
+      "slide": "slides/26-sim-own.webp",
+      "notes": "When you are unsure whether the approximation is safe, simulate the null. This is called a parametric bootstrap. First, fit the null model to your data. Second, simulate many data sets from that fitted model. Third, compute your statistic on every one. The histogram shows 20 thousand such statistics for the page-load data, simulated with the variance fitted under the null. The observed statistic of 5.32 is the orange line. The p-value is the share of simulated statistics at least that large, the red bars: 0.032. That agrees with the exact answer of 0.033, and needs no chi-square table at all.",
+      "book_section": "s-how-good-is-the-chi-square-approximation"
+    },
+    {
+      "id": "power-n",
+      "title": "Power is a curve in n",
+      "start": 1078.067,
+      "end": 1113.8,
+      "slide": "slides/27-power-n.webp",
+      "notes": "Turn to planning. Power is not a fixed property of a test. It grows with the sample size. Here is the power of the one-sided test for a 0.3 second improvement, as n increases. With 5 loads, the power is 0.30, so you would miss a real improvement seven times in ten. With 10 loads it is 0.47. With 25 loads it reaches 0.80. Beyond that the curve flattens: each extra load buys less than the one before. The conventional target is 80 percent.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "n-formula",
+      "title": "Solve for n",
+      "start": 1113.8,
+      "end": 1161.333,
+      "slide": "slides/28-n-formula.webp",
+      "notes": "You can solve for n directly. For 80 percent power, the cut-off must sit 1.645 standard errors below the null mean, and 0.842 standard errors below the true mean. Together, the gap between the two means must span 1.645 plus 0.842 standard errors, which is 2.487. Write the standard error as sigma over root n, and solve. n equals 2.487 times 0.6 over 0.3, all squared, which is 24.7. Always round up. With 25 loads the power is 0.804. With 24 it is 0.789, a hair short of the target.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "n-effect",
+      "title": "Halve the effect and you need four times the data",
+      "start": 1161.333,
+      "end": 1196.433,
+      "slide": "slides/29-n-effect.webp",
+      "notes": "The formula has a hard consequence. The required sample size is proportional to one over the effect, squared. To detect an improvement of 0.6 seconds, 7 loads are enough. For 0.3 seconds you need 25. For 0.15 seconds you need 99. For 0.1 seconds, 223. Halve the effect and you need four times the data. So the most important input to a power calculation is not the sample size or the level. It is the smallest effect that would matter.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "n-sided",
+      "title": "A two-sided test costs seven more loads",
+      "start": 1196.433,
+      "end": 1246.033,
+      "slide": "slides/30-n-sided.webp",
+      "notes": "The direction of the test enters the plan too. The teal curve is the one-sided power, and the orange curve is the two-sided power, at the same false-alarm rate. At 25 loads, the one-sided test has power 0.80. The two-sided test has 0.71. To lift the two-sided test to 80 percent, replace 1.645 by 1.96 in the formula. That gives 31.4, so you need 32 loads, with power 0.81. Seven more loads is 28 percent more data. That is the price of leaving the door open in both directions. If science settles the direction before the data arrive, the one-sided test is the cheaper experiment. If it does not, pay the price.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "n-t",
+      "title": "When σ is estimated, add a few more",
+      "start": 1246.033,
+      "end": 1284.7,
+      "slide": "slides/31-n-t.webp",
+      "notes": "The formula assumed that sigma is known. If you will estimate it from the same data, the test statistic is a t, which has heavier tails, and the power is a little lower. The exact power comes from the non-central t distribution. At 25 loads, the t test has power 0.78, against 0.80 for the z test. You need 27 loads for the t test to reach 0.81. A common rule of thumb is to add two or three observations to the z formula's answer. The gap shrinks as n grows, because the t distribution approaches the normal.",
+      "book_section": "s-the-t-test-is-a-likelihood-ratio-test"
+    },
+    {
+      "id": "power-sim",
+      "title": "Check the plan by simulation",
+      "start": 1284.7,
+      "end": 1324.567,
+      "slide": "slides/32-power-sim.webp",
+      "notes": "A power calculation is only as good as its assumptions, so check the arithmetic by simulation. Simulate 100 thousand studies of 25 loads each, first with the old mean of 2.0. The grey histogram shows the sample means. Only 5.0 percent fall below the cut-off of 1.803, as designed. Next, simulate 100 thousand studies with a true mean of 1.7. The teal histogram sits to the left. Of these, 80.3 percent fall below the cut-off. The simulated power matches the formula, 0.804.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "winner",
+      "title": "Underpowered studies exaggerate what they find",
+      "start": 1324.567,
+      "end": 1371.767,
+      "slide": "slides/33-winner.webp",
+      "notes": "Low power does more than miss real effects. It distorts the ones it finds. Suppose the candidate code is faster by only 0.1 seconds, and you still test with 25 loads. The power is 0.21. Simulate 200 thousand such studies. The red bars are the 21 percent that reject. To reject, a study needs a sample mean below 1.803, which means an unusually lucky sample. Among those studies the average estimated improvement is 0.27 seconds, about 2.7 times the truth. The studies that reach significance are a biased sample of all studies. That is one more reason to plan the sample size before you collect the data.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "planning-list",
+      "title": "Inputs to a sample-size calculation",
+      "start": 1371.767,
+      "end": 1408.4,
+      "slide": "slides/34-planning-list.webp",
+      "notes": "Here is the checklist for a sample-size calculation. First, name the smallest effect worth detecting. Not the effect you hope for, but the smallest one that would change a decision. Second, get a spread from a pilot or from history, and test how sensitive the answer is. If sigma is 20 percent larger than you assumed, the sample size rises from 25 to 36. Third, choose the power. Asking for 90 percent instead of 80 raises 25 to 35. Fourth, add a margin for dropouts, and for the t test if sigma is estimated.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "uniform-likelihood",
+      "title": "A likelihood that jumps",
+      "start": 1408.4,
+      "end": 1449.2,
+      "slide": "slides/35-uniform-likelihood.webp",
+      "notes": "Next, a model where the theory breaks. A random number generator claims to be uniform on 0 to theta, and you test whether theta is 10. Here are eight draws, with a maximum of 7.9. The likelihood of theta is theta to the minus 8, as long as theta is at least the sample maximum. For any smaller theta, the data are impossible, so the likelihood is exactly zero. It jumps up at 7.9, then decays. The peak is not smooth. It is a corner at the edge of the allowed region. Divide by the peak height and you get the ratio lambda. At theta 10, it is 0.15.",
+      "book_section": "s-four-counterexamples-to-the-optimality-story"
+    },
+    {
+      "id": "uniform-law",
+      "title": "Here λ is exactly uniform, and −2 log λ is χ² with two degrees of freedom",
+      "start": 1449.2,
+      "end": 1495.333,
+      "slide": "slides/36-uniform-law.webp",
+      "notes": "The exact law is easy to find. The ratio lambda is at most u exactly when the sample maximum is at most theta nought times the n-th root of u. Each of the n observations falls below that point with probability the n-th root of u, so the probability is u itself. That makes lambda uniform on 0 to 1, for every n. Then minus 2 log lambda is exponential with mean 2, which is chi-square with two degrees of freedom. There is one parameter, but the limit has two degrees of freedom. For our sample, the statistic is 3.77. Wilks' theorem would say p equals 0.052. The exact p-value is 0.152, which equals lambda.",
+      "book_section": "s-four-counterexamples-to-the-optimality-story"
+    },
+    {
+      "id": "uniform-sim",
+      "title": "Using the χ² cut-off here is badly wrong",
+      "start": 1495.333,
+      "end": 1533.867,
+      "slide": "slides/37-uniform-sim.webp",
+      "notes": "Check it by simulation. Draw 100 thousand samples of 8 uniform observations, with the null true, and compute minus 2 log lambda for each. The histogram follows the teal chi-square 2 curve, an exponential, and not the grey chi-square 1 curve. If you used the usual cut-off of 3.84, you would reject a true null 14.7 percent of the time, not 5. The right cut-off is 5.99. The lesson is not about the uniform distribution. It is that Wilks' conditions are real: they include a likelihood that is smooth at its peak.",
+      "book_section": "s-four-counterexamples-to-the-optimality-story"
+    },
+    {
+      "id": "sufficiency",
+      "title": "The best test only ever looks at a summary",
+      "start": 1533.867,
+      "end": 1572.133,
+      "slide": "slides/38-sufficiency.webp",
+      "notes": "Look back at the three families. In each, the likelihood ratio depended on the data through one summary only. For the normal mean, it was the sample mean. For the exponential rate, it was the total lifetime. For the uniform, it was the maximum. That is not luck. When the likelihood factors into a part that depends on the parameter through a summary, and a part that does not depend on the parameter at all, the ratio loses the second part. So the best test looks only at the summary, and the rest of the data are noise as far as this question goes. The sufficiency chapter explains why.",
+      "book_section": "s-where-this-sits-in-the-book"
+    },
+    {
+      "id": "dual-normal",
+      "title": "A confidence interval is every null you would not reject",
+      "start": 1572.133,
+      "end": 1620.967,
+      "slide": "slides/39-dual-normal.webp",
+      "notes": "Tests and intervals are two views of one object. Suppose the page-load study gave a sample mean of 1.79 seconds with a standard error of 0.12. Take every possible null value in turn, and run the two-sided test at 5 percent. Null values far from 1.79 are rejected, shown in red. The ones close to it are not rejected, shown in green. The green stretch runs from 1.55 to 2.03. That is exactly the 95 percent confidence interval. Do the same with the one-sided test. It rejects every null value above 1.99, and keeps everything below. That gives a one-sided confidence bound: the mean is at most 1.99.",
+      "book_section": "s-where-this-sits-in-the-book"
+    },
+    {
+      "id": "dual-poisson",
+      "title": "Invert each statistic and you get its own interval",
+      "start": 1620.967,
+      "end": 1662.167,
+      "slide": "slides/40-dual-poisson.webp",
+      "notes": "Return to the incident data, where the three statistics disagreed. Each statistic gives its own confidence interval: collect every null rate that it fails to reject at 5 percent. The likelihood ratio interval runs from 3.07 to 5.10. The Wald interval is symmetric around 4, from 2.99 to 5.01. The score interval runs from 3.11 to 5.15. Look at the null value of 3. It sits slightly inside the Wald interval, and slightly outside the other two. That is the same disagreement as the p-values, seen from the other side.",
+      "book_section": "s-where-this-sits-in-the-book"
+    },
+    {
+      "id": "sits",
+      "title": "Where this connects",
+      "start": 1662.167,
+      "end": 1700.7,
+      "slide": "slides/41-sits.webp",
+      "notes": "Here is where this chapter connects to its neighbours. The sufficiency chapter explains why every best test depended on a summary of the data. The confidence interval chapter builds on the duality you saw. The chapter on counts and categories will show that Pearson's chi-square statistic is the score statistic for the multinomial, and that its likelihood ratio twin is called G squared. And in generalised linear models, comparing nested models is a likelihood ratio test, while the z values printed beside each coefficient are Wald tests, with the ruler problem you met earlier.",
+      "book_section": "s-where-this-sits-in-the-book"
+    },
+    {
+      "id": "worked-plan",
+      "title": "Worked study, step 1: plan before you collect",
+      "start": 1700.7,
+      "end": 1738.6,
+      "slide": "slides/42-worked-plan.webp",
+      "notes": "Let us put the pieces together in one study. The engineers decide that an improvement of 0.3 seconds is the smallest one worth shipping. Past releases give a spread of 0.6 seconds, which they treat as known. They will ship only if the candidate code is faster, so they fix the direction before seeing any data, and use a one-sided test. They want a level of 5 percent and a power of 80 percent. The formula gives 25 loads. And the rejection rule follows from the lemma: reject if the average falls below 1.803 seconds.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-test",
+      "title": "Worked study, step 2: run the test",
+      "start": 1738.6,
+      "end": 1775.133,
+      "slide": "slides/43-worked-test.webp",
+      "notes": "Run the study. The average load time of 25 loads is 1.79 seconds. Under the old code, the sample mean is centred on 2.0 with standard error 0.12, drawn here in grey. The observed mean is the orange line. It sits narrowly beyond the cut-off at 1.803. The z statistic is minus 1.75. The one-sided p-value is the red area, 0.040. So the test rejects at 5 percent. The decision is that the candidate code is faster.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "worked-report",
+      "title": "Worked study, step 3: report more than a verdict",
+      "start": 1775.133,
+      "end": 1828.567,
+      "slide": "slides/44-worked-report.webp",
+      "notes": "Finally, report the result. The estimate is that the candidate code is 0.21 seconds faster. The one-sided test has z equal to minus 1.75 and p equal to 0.040. Inverting that test gives a one-sided bound: the candidate mean is at most 1.99 seconds. A two-sided 95 percent interval runs from 1.55 to 2.03 seconds, and the two-sided p-value is 0.080. Read this honestly. The gain could be as small as 0.01 seconds. The study was powered for 0.3 seconds, and had only 21 percent power for a gain of 0.1. So report the interval, and say that the direction was fixed before the data arrived.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "checklist",
+      "title": "A checklist for choosing and checking a test",
+      "start": 1828.567,
+      "end": 1866.2,
+      "slide": "slides/45-checklist.webp",
+      "notes": "Here is a checklist you can take away. State the hypotheses, and the direction, before you see the data. Build the test from the likelihood ratio, and let the lemma tell you the shape of the region. Know the null distribution of your statistic: is it exact, can you simulate it, or are you leaning on a chi-square with a large sample? Plan the sample size from the smallest effect that matters, and report an interval alongside the p-value. And ask what in your model could break the theory: a boundary, a support that moves with the parameter, or a likelihood ratio that is not monotone.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1866.2,
+      "end": 1913.633,
+      "slide": "slides/46-where-next.webp",
+      "notes": "Here is what to keep. The Neyman-Pearson lemma tells you the shape of the best rejection region, and the null distribution tells you where its edge goes. When a nuisance parameter appears, maximise it out, and the t test falls out of the likelihood ratio. Wilks' theorem is an approximation, so check it by simulation, and when the statistics disagree, trust the likelihood ratio before Wald. Plan the sample size from the smallest effect that matters, because the cost grows with the square of how small that is. Look for the places where a model breaks the theory, as a moving support does. And remember that every test comes with an interval, and every interval with a test. The next chapter turns to data that arrive as counts in categories.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
