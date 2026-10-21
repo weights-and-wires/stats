@@ -1,0 +1,412 @@
+{
+  "slug": "15-sufficiency-and-data-reduction",
+  "tier": "advanced",
+  "title": "Sufficiency and data reduction",
+  "version": "0fdbecf9c163",
+  "base_url": "https://stats-media.ifkash.dev/lectures/15-sufficiency-and-data-reduction/advanced/0fdbecf9c163/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1734.3,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Sufficiency and data reduction",
+      "start": 0.0,
+      "end": 6.333,
+      "slide": "slides/01-title.webp",
+      "notes": "Sufficiency and data reduction, in depth. How much of your data can you throw away and lose nothing?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.333,
+      "end": 69.433,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture defines sufficiency through a conditional distribution, proves the factorisation theorem on four models, shows why the maximum is sufficient for a uniform, and uses a coin to show how Rao-Blackwell improves an estimator. The postgraduate lecture removes the densities, proves factorisation, and adds completeness, Basu's theorem, the Cramér-Rao bound, and the likelihood principle. This lecture covers material that neither of those two does. It shows how to read a sufficient statistic off a density, how to compute one on a stream of data, how Rao-Blackwell works on three more estimators, how to check a model with what the statistic throws away, and where the idea can mislead you. If the basics are unfamiliar, watch the undergraduate slides called Sufficiency, precisely, and The factorisation theorem, and then come back. The next three slides rebuild only what you need, with a fresh example.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "same-total",
+      "title": "Same total, same evidence",
+      "start": 69.433,
+      "end": 103.6,
+      "slide": "slides/03-same-total.webp",
+      "notes": "Two supervisors record calls per hour for five hours. A saw 3, 5, 2, 6, and 4. B saw 0, 9, 1, 6, and 4. Both totals are 20. Plot each log-likelihood for a Poisson rate λ, and you get two curves, one sitting above the other. The gap is 5.53 at every value of λ. So the two curves have the same shape and the same peak, at 4 calls an hour. The order and the split carry only a constant, and a constant never helps you choose between values of λ.",
+      "book_section": "s-sufficiency-precisely"
+    },
+    {
+      "id": "balls-in-boxes",
+      "title": "Rebuild the data from the total",
+      "start": 103.6,
+      "end": 141.733,
+      "slide": "slides/04-balls-in-boxes.webp",
+      "notes": "Next, go the other way. Suppose you keep only the total, 20 calls. You can rebuild a fake five-hour record without knowing λ. Drop 20 balls at random into five boxes, each ball equally likely to land in any box. Here is one rebuilt record. To check the recipe, I simulated real data at rate 3, and again at rate 5, and kept only the records that totalled 20. The first hour's count follows the same Binomial distribution both times, matching the bars. That is sufficiency at work: given the total, the rate has nothing left to say.",
+      "book_section": "s-sufficiency-precisely"
+    },
+    {
+      "id": "sorting",
+      "title": "The cheapest reduction: sort",
+      "start": 141.733,
+      "end": 174.033,
+      "slide": "slides/05-sorting.webp",
+      "notes": "The first reduction needs no model at all. Take any independent sample from one distribution, and sort it. The sorted values are sufficient, because given them, every one of the n factorial orderings is equally likely, whatever the parameter. With four values that is 24 orderings. Watch them shuffle: none is more informative than another. So the order tells you nothing about the parameter. Real reductions go further than sorting, and that is what the rest of this lecture is about.",
+      "book_section": "s-the-conditional-distribution-computed-three-times"
+    },
+    {
+      "id": "plan",
+      "title": "Five themes",
+      "start": 174.033,
+      "end": 206.733,
+      "slide": "slides/06-plan.webp",
+      "notes": "Five themes organise the rest of the lecture. First, how to read the sufficient statistic off a density, and what happens when no short one exists. Second, how to compute it on streams of data, and merge it across machines, without losing accuracy. Third, Rao-Blackwell on three more estimators, with every variance computed. Fourth, how to check a model with the part of the data the statistic throws away. Fifth, where sufficiency pays off later in the book, and the traps and limits to watch for.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "sort-the-terms",
+      "title": "Sort the terms of the log-density",
+      "start": 206.733,
+      "end": 244.867,
+      "slide": "slides/07-sort-the-terms.webp",
+      "notes": "Here is a recipe that finds a sufficient statistic without any cleverness. Take the logarithm of the density, and sort the terms by what they involve. For a normal with both parameters unknown, one group involves only μ and σ. The next is a function of the parameters times x. The last is a function of the parameters times x squared. Add over the sample, and the data enter only through two sums: the sum of the x's, and the sum of the x squared. Those two sums are the sufficient statistic. A term that mixes x and the parameters in any other way breaks the recipe.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "family-table",
+      "title": "The count is the parameters, not the sample",
+      "start": 244.867,
+      "end": 275.067,
+      "slide": "slides/08-family-table.webp",
+      "notes": "The same recipe works for most families you meet. Poisson and exponential data need one number, the total. Gamma, beta, and normal data need two. The count of numbers is the number of parameters, not the sample size. A million gamma readings reduce to two numbers. Look at the gamma row. One of its sums is the sum of the logarithms, which is the geometric mean in disguise. Keep that in mind, because the next slides show why it matters.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "pareto",
+      "title": "The recipe on another family: file sizes",
+      "start": 275.067,
+      "end": 326.667,
+      "slide": "slides/09-pareto.webp",
+      "notes": "Try the recipe on a family that is not in the table. File sizes often follow a Pareto distribution: no file is smaller than a known minimum m, and large files are rare, with a tail controlled by α. Take the logarithm of the density. The only term that multiplies the parameter and involves x is minus α times log x. So the sum of the logarithms is sufficient, and one number is enough. Setting the slope of the log-likelihood to zero gives α hat equal to n over that sum. For six files of 1.4, 2.9, 1.1, 5.6, 1.8, and 1.2 megabytes, with m equal to 1, the sum of the logarithms is 3.99, and α hat is 1.50.",
+      "book_section": "s-the-factorisation-theorem"
+    },
+    {
+      "id": "memory-table",
+      "title": "What you keep, and what you drop",
+      "start": 326.667,
+      "end": 358.467,
+      "slide": "slides/10-memory-table.webp",
+      "notes": "Here is the practical payoff, in one table. For a Poisson model, a million readings reduce to one number. For gamma and normal models, they reduce to two. For a uniform on zero to θ, one number again: the maximum. None of these grows as the data grows. The Cauchy is the exception, and the red row says it: you keep all n readings. So before you design a data pipeline, find out which row your model is in. It decides whether you can throw the raw data away.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "same-mean-sd",
+      "title": "Same mean, same spread, different shape",
+      "start": 358.467,
+      "end": 399.933,
+      "slide": "slides/11-same-mean-sd.webp",
+      "notes": "Here are two sets of six waiting times, in minutes, that we model as gamma. Both add up to 40. Both have a standard deviation of 4.76. A report that gives only the mean and standard deviation cannot tell them apart. The method of moments gives the shape estimate 1.96 for both. But the mean of the logarithms differs: 1.48 for A, and 1.74 for B. Solve the likelihood equation, and the shape estimates are 1.35 and 3.28. Same summary, very different conclusions. The mean and standard deviation threw away what the shape needed.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "moments-vs-mle",
+      "title": "Does the discarded part matter on average?",
+      "start": 399.933,
+      "end": 442.267,
+      "slide": "slides/12-moments-vs-mle.webp",
+      "notes": "Does it matter on average? Draw 5,000 samples of 30 gamma readings, with shape 3. Estimate the shape two ways. The method of moments uses only the mean and standard deviation. The maximum likelihood estimate uses the sufficient pair. Both are centred a little above 3, near 3.3. The spread differs. The moments estimate has a standard deviation of 1.00. The maximum likelihood estimate has 0.92. Using the sufficient statistic is about 8 percent tighter, from exactly the same data. That is a modest gain, bought with nothing more than a better formula.",
+      "book_section": "s-a-simulation-you-can-run"
+    },
+    {
+      "id": "uniform-window",
+      "title": "Two numbers for one parameter",
+      "start": 442.267,
+      "end": 479.7,
+      "slide": "slides/13-uniform-window.webp",
+      "notes": "Not every family compresses to its parameter count. Take data uniform on the interval from θ to θ plus one. Each observation says that θ is below it, and above it minus one. So θ must lie between the largest observation minus one, and the smallest observation. Watch the window shrink as points arrive. Only two numbers matter, the smallest and the largest, and nothing else in the sample moves the window. That is one parameter and two statistics, however large n gets. This is not an exponential family, because the support moves with θ.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "cauchy-dimension",
+      "title": "When nothing compresses: the Cauchy",
+      "start": 479.7,
+      "end": 521.267,
+      "slide": "slides/14-cauchy-dimension.webp",
+      "notes": "At the other extreme sits the Cauchy distribution. The likelihood ratio of two Cauchy samples is constant in θ only when one sample is a rearrangement of the other. So the minimal sufficient statistic is the whole sorted sample. Here is the dimension of the minimal sufficient statistic as the sample grows. A normal stays at two. The shifting uniform stays at two. The Cauchy grows one for one with n. Under regularity conditions, among families whose support is fixed, only the exponential families compress to a fixed number of values. That result has a name, and the research page proves a version of it.",
+      "book_section": "s-exponential-families-reading-the-statistic-off-the-density"
+    },
+    {
+      "id": "running-totals",
+      "title": "Three numbers, however long the stream",
+      "start": 521.267,
+      "end": 561.633,
+      "slide": "slides/15-running-totals.webp",
+      "notes": "Sufficiency is not only theory. It is how you run statistics on data you cannot keep. A sensor sends one reading at a time. You store three numbers: the count, the running total, and the running total of squares. Each reading that arrives updates all three in an instant, and then the reading itself can be forgotten. After 12 readings the box holds 12, 587.8, and 29,620.4. From those you recover the mean, 48.98, and the standard deviation, 8.68. The memory used is the same for 12 readings as for 12 billion.",
+      "book_section": "s-minimal-sufficiency"
+    },
+    {
+      "id": "merge",
+      "title": "Totals from separate machines add up",
+      "start": 561.633,
+      "end": 600.1,
+      "slide": "slides/16-merge.webp",
+      "notes": "Because the statistic is made of sums, partial results combine. Split the 12 readings across three machines, four each. Each machine reports its own count, total, and total of squares. Add the three rows, and you get exactly the numbers from a single pass over all the data: 12, 587.8, and 29,620.4. This is why statistics for exponential families scale to clusters. Workers send three numbers, never the data. Notice what does not combine: the median of three medians is not the median of the whole sample.",
+      "book_section": "s-minimal-sufficiency"
+    },
+    {
+      "id": "cancellation",
+      "title": "When the formula fails on a computer",
+      "start": 600.1,
+      "end": 639.6,
+      "slide": "slides/17-cancellation.webp",
+      "notes": "A warning. The three totals are sufficient in theory, but in floating-point arithmetic the textbook formula for the variance can fail. Take 1,000 readings with a true variance of 1.05, all sitting near a large offset. At an offset of zero, or ten thousand, the formula is fine. At a hundred million it returns minus 2.05, a negative variance. At a billion it returns zero. The squares are so large that the small differences between them are lost in rounding. The information was in the totals, but the arithmetic could not extract it.",
+      "book_section": "s-minimal-sufficiency"
+    },
+    {
+      "id": "centred-sums",
+      "title": "Same information, a safer basis",
+      "start": 639.6,
+      "end": 684.133,
+      "slide": "slides/18-centred-sums.webp",
+      "notes": "The fix is to store a different set of numbers that carries the same information. Keep the count, the running mean, and the running sum of squared deviations from that mean. After each reading, compute its deviation from the old mean. Move the mean by that deviation divided by the count so far. Then add the product of the deviations from the old and the updated mean to the sum of squares. This triple is a one-to-one rewriting of the count, the total, and the total of squares, so it is still sufficient. At every offset it returns 1.05, even at a billion. Any one-to-one function of a sufficient statistic is sufficient, so choose the one your computer handles best.",
+      "book_section": "s-minimal-sufficiency"
+    },
+    {
+      "id": "rb-recipe",
+      "title": "Rao-Blackwell as a three-step recipe",
+      "start": 684.133,
+      "end": 718.667,
+      "slide": "slides/19-rb-recipe.webp",
+      "notes": "The undergraduate lecture proves that conditioning on a sufficient statistic cannot raise a variance. Here is how to use that as a recipe. Step one: write down any unbiased estimator, however silly. Step two: work out the distribution of the whole sample given the sufficient statistic. Step three: average your silly estimator over that distribution. The result is a function of the statistic alone, still unbiased, and never worse. The next slides run the recipe on three more problems, with every variance computed.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "zero-count",
+      "title": "Problem one: the chance of a silent hour",
+      "start": 718.667,
+      "end": 757.3,
+      "slide": "slides/20-zero-count.webp",
+      "notes": "Problem one. Calls arrive as Poisson with rate λ per hour, and you want the chance of an hour with no calls, e to the minus λ. You have 10 hours of data. The crude unbiased estimate looks only at hour one: it is 1 if that hour was silent, and 0 otherwise. Step two comes from the balls in boxes. Given the total T, hour one's count is Binomial, with T trials and probability one tenth. Step three: the chance that it is zero is nine tenths, to the power T. That is the improved estimator, and it uses all 10 hours, through the total.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "zero-count-sim",
+      "title": "Same mean, a twenty-ninth of the variance",
+      "start": 757.3,
+      "end": 797.0,
+      "slide": "slides/21-zero-count-sim.webp",
+      "notes": "Check it by simulation. Draw 20,000 sets of 10 hourly counts, with λ equal to 2. The improved estimates, nine tenths to the power of the total, cluster tightly around the target, 0.135. The crude estimator is either 0 or 1, and its variance is 0.117. The improved estimator has a variance of 0.0041. Both are unbiased, and the improved one is 29 times less variable. To match it by averaging silent-hour indicators, you would need about 29 hours of data instead of 10.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "plug-in",
+      "title": "Against the maximum likelihood plug-in",
+      "start": 797.0,
+      "end": 842.533,
+      "slide": "slides/22-plug-in.webp",
+      "notes": "The usual alternative is the maximum likelihood plug-in: e to the minus x bar. Compare their sampling distributions. The plug-in is shifted to the right. Its average is 0.149, a bias of 0.014 above the target. The improved estimator is centred on 0.135. The mean squared errors are close: 0.0046 for the plug-in, against 0.0041 for the improved estimator. So the improved estimator wins, even though the plug-in is the maximum likelihood estimate. Unbiased estimators have a floor of 0.0037, and this one sits a little above it.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "bern-derive",
+      "title": "Problem two: the variance of one toss",
+      "start": 842.533,
+      "end": 889.967,
+      "slide": "slides/23-bern-derive.webp",
+      "notes": "Problem two. Toss a coin six times and estimate the variance of one toss, p times 1 minus p. The crude estimate is 1 if toss one is heads and toss two is tails. Its average is p times 1 minus p, because the tosses are independent. Given T heads in total, those heads occupy a uniformly random set of T positions. The chance that position one is filled and position two is empty is T over n, times n minus T, over n minus 1. That is the improved estimator. With a little algebra it equals n over n minus 1, times x bar, times 1 minus x bar. It is the sample variance of the zeros and ones, with its n minus 1 divisor.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "bern-numbers",
+      "title": "Nineteen times less variable",
+      "start": 889.967,
+      "end": 925.667,
+      "slide": "slides/24-bern-numbers.webp",
+      "notes": "Put in numbers: n is 6, and p is 0.3. The improved estimator takes seven possible values, from zero up to 0.3, with the weights of a binomial. Its average is 0.21, the target, so it is unbiased. Its variance is 0.0085. The crude estimator has variance 0.1659, which is 19 times larger. Notice what Rao-Blackwell found without being asked: the n minus 1 divisor, from the chapter on what makes an estimator good.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "not-sufficient",
+      "title": "The statistic must be sufficient",
+      "start": 925.667,
+      "end": 958.933,
+      "slide": "slides/25-not-sufficient.webp",
+      "notes": "A warning on the recipe: the statistic must be sufficient. Take two independent normal readings with mean μ and variance 1. Condition the first on the second, which is not sufficient for μ. Because the readings are independent, the answer is μ itself, the horizontal line. That is a perfect estimator of μ, with zero variance, and you cannot compute it, because it contains the unknown. Sufficiency is exactly what guarantees that the conditional average has no unknown left in it.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "exp-stick",
+      "title": "Problem three: break a stick",
+      "start": 958.933,
+      "end": 996.033,
+      "slide": "slides/26-exp-stick.webp",
+      "notes": "Problem three has continuous data. Eight batteries have independent lifetimes, exponential with rate 0.5 per hour. You want the probability that a battery lasts more than 2 hours, e to the minus 1, which is 0.368. Given the total lifetime T, there is a lovely picture. The eight lifetimes are what you get by taking a stick of length T, and cutting it at seven random points. The first battery's share of the stick follows a Beta distribution, with parameters 1 and 7. The rate has disappeared again, which is sufficiency at work.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "exp-formula",
+      "title": "The improved survival estimate",
+      "start": 996.033,
+      "end": 1030.7,
+      "slide": "slides/27-exp-formula.webp",
+      "notes": "The crude estimator is 1 if battery one outlasts 2 hours. Given T, that happens when its share of the stick exceeds 2 over T. The chance is 1 minus 2 over T, to the power 7, when T is above 2, and zero otherwise. That is the improved estimator. Look at its shape. With a total of 4 hours it is 0.008. With a typical total of 16 hours, it is 0.39. With 30 hours it is 0.62, and it climbs towards 1 as the total grows.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "exp-results",
+      "title": "Thirteen times less variable than the crude start",
+      "start": 1030.7,
+      "end": 1091.933,
+      "slide": "slides/28-exp-results.webp",
+      "notes": "Simulate 20,000 sets of eight lifetimes. The crude estimator has variance 0.2325. The improved estimator has variance 0.0179, which is 13 times smaller, with the same mean. The plug-in estimate, e to the minus 2 over x bar, is biased low: it averages 0.348, against 0.368. Its mean squared error, 0.0158, is slightly smaller than the improved estimator's variance. That does not contradict Rao-Blackwell. The theorem promises that the improved estimator beats the crude one it started from, and it does. It does not promise to beat every other estimator, and the plug-in is not unbiased. The plug-in trades a small bias for a smaller spread, and the trade pays off at this sample size. Whether to accept some bias for lower error is a separate decision, and later chapters return to it.",
+      "book_section": "s-rao-blackwell-three-times-with-the-numbers"
+    },
+    {
+      "id": "clinic-counts",
+      "title": "The statistic fits the rate, not the model",
+      "start": 1091.933,
+      "end": 1127.8,
+      "slide": "slides/29-clinic-counts.webp",
+      "notes": "A clinic counts walk-in patients in eight one-hour slots: 0, 7, 1, 9, 2, 0, 8, and 1. A Poisson model uses only the total, 28, which gives λ hat equal to 3.5. Compare the data with what a Poisson at that rate predicts. The bars are the observed shares, and the dots are the Poisson probabilities. The model expects most hours to hold two to five patients. The data have only one slot in that range. The sufficient statistic has told you the rate. It cannot tell you whether the model fits.",
+      "book_section": "s-when-the-model-is-wrong-the-discarded-part-is-the-evidence"
+    },
+    {
+      "id": "dispersion",
+      "title": "A Poisson count has variance equal to its mean",
+      "start": 1127.8,
+      "end": 1165.267,
+      "slide": "slides/30-dispersion.webp",
+      "notes": "A Poisson count has a variance equal to its mean, so measure the ratio. The dispersion statistic is the sum of squared deviations, 102, divided by the mean, 3.5. That is 29.1. If the model were right, this would follow a chi-square distribution on 7 degrees of freedom, whose mean is 7. The curve is here, and 29.1 is far out in its tail. The probability of a value that large is 0.00014. This check used what the total discarded: how the counts are spread across the slots.",
+      "book_section": "s-when-the-model-is-wrong-the-discarded-part-is-the-evidence"
+    },
+    {
+      "id": "exact-conditional",
+      "title": "An exact test, with no unknown rate",
+      "start": 1165.267,
+      "end": 1211.267,
+      "slide": "slides/31-exact-conditional.webp",
+      "notes": "The chi-square answer is approximate. Sufficiency lets you do better. Given the total of 28, the counts are exactly 28 balls dropped into 8 equal boxes, whatever λ is. So simulate that: 400,000 fresh records with the same total, and compute D for each. The histogram is the exact distribution of D under the model, with no unknown left in it. Only 0.023 percent of records give a D as large as 29.1, about 1 in 4,396. That is a p-value of 0.0002, in line with the chi-square answer. Either way, the Poisson model is untenable.",
+      "book_section": "s-when-the-model-is-wrong-the-discarded-part-is-the-evidence"
+    },
+    {
+      "id": "normal-residuals",
+      "title": "For the normal, the residuals are pure noise",
+      "start": 1211.267,
+      "end": 1259.0,
+      "slide": "slides/32-normal-residuals.webp",
+      "notes": "The same idea works for the normal model. Under normality, x bar and S squared together are sufficient. The standardised residuals, each deviation from the mean divided by S, have a distribution that does not depend on μ or σ. To see it, I drew 20,000 samples of 10 from a normal with mean 0 and σ equal to 1, and another 20,000 from mean 50 and σ equal to 7. The histograms of the first residual lie on top of each other. So the residuals carry no information about the parameters. Under the model they are noise of a known shape, and any pattern in them, a curve, a funnel, or one wild value, is evidence against the model.",
+      "book_section": "s-when-the-model-is-wrong-the-discarded-part-is-the-evidence"
+    },
+    {
+      "id": "fisher-rule",
+      "title": "Estimate with T, check with the rest",
+      "start": 1259.0,
+      "end": 1291.5,
+      "slide": "slides/33-fisher-rule.webp",
+      "notes": "Here is the rule Fisher gave. Use the sufficient statistic to estimate the parameter. Use the distribution of the data given that statistic to check the model. The second distribution has no unknown parameter, so the check is exact. You will meet it again in the chapter on counts and categories. In Fisher's exact test for a two-by-two table, the row and column totals play the part of T, and the table is rebuilt at random given those totals, much as we rebuilt the calls with balls.",
+      "book_section": "s-when-the-model-is-wrong-the-discarded-part-is-the-evidence"
+    },
+    {
+      "id": "posterior-only-t",
+      "title": "The posterior sees only the total",
+      "start": 1291.5,
+      "end": 1333.967,
+      "slide": "slides/34-posterior-only-t.webp",
+      "notes": "On to neighbouring chapters. In a Bayesian analysis, the posterior is the prior times the likelihood. If the likelihood depends on the data only through T, so does the posterior. Take a uniform prior for a coin's p. Two experimenters each toss 10 times and see 7 heads, in different orders. Watch each posterior update, toss by toss. The curves wander differently on the way, but they finish in the same place, a Beta distribution with parameters 8 and 4. Its mean is 0.67, and a 95 percent interval runs from 0.39 to 0.89. The order of the tosses never mattered.",
+      "book_section": "s-where-sufficiency-reappears-in-this-book"
+    },
+    {
+      "id": "ci-cost",
+      "title": "One reading alone gives an interval five times longer",
+      "start": 1333.967,
+      "end": 1377.5,
+      "slide": "slides/35-ci-cost.webp",
+      "notes": "In the chapter on confidence intervals, the pivots are built from sufficient statistics. See what you lose otherwise. Take a normal mean with σ equal to 2, and 25 observations. An interval built from the sample mean has length 1.57. An interval built from the first observation alone has length 7.84, five times longer. Here are ten of each. Both cover the true mean about 95 percent of the time: in 10,000 trials, 94.7 and 94.9 percent. Same promise, very different usefulness. Discarding sufficient information costs you width, not validity.",
+      "book_section": "s-where-sufficiency-reappears-in-this-book"
+    },
+    {
+      "id": "glm-margins",
+      "title": "Fitted totals match observed totals",
+      "start": 1377.5,
+      "end": 1423.767,
+      "slide": "slides/36-glm-margins.webp",
+      "notes": "The same idea explains a property of generalised linear models. Here are ten patients, a yes or no outcome, and a binary group x. Fit a logistic regression with an intercept and a slope. The fitted probabilities are 0.25 and 0.83. With the canonical link, the sufficient statistic is a pair: the total of the outcomes, and the total of x times the outcomes. The fitted model matches both. The observed total is 6, and the fitted probabilities add up to 6. The observed total in group one is 5, and the fitted probabilities in group one add up to 5. The likelihood equations are exactly this matching of the sufficient statistics to their fitted values.",
+      "book_section": "s-where-sufficiency-reappears-in-this-book"
+    },
+    {
+      "id": "map-table",
+      "title": "Where sufficiency does the work",
+      "start": 1423.767,
+      "end": 1456.4,
+      "slide": "slides/37-map-table.webp",
+      "notes": "Sufficiency is a quiet organising idea for much of the rest of the book. Confidence intervals use pivots built from sufficient statistics. The posterior depends on the data only through T. The most powerful test depends on the data only through the sufficient statistic. Exact tests for counts condition on the margins. In the linear model, least squares uses nothing beyond two sufficient summaries. And permutation tests condition on the sorted values, which we met at the start of this lecture.",
+      "book_section": "s-where-sufficiency-reappears-in-this-book"
+    },
+    {
+      "id": "function-trap",
+      "title": "A function of T need not be sufficient",
+      "start": 1456.4,
+      "end": 1497.867,
+      "slide": "slides/38-function-trap.webp",
+      "notes": "Here is a trap. Any one-to-one function of a sufficient statistic is sufficient, but a many-to-one function usually is not. Take normal data with σ equal to 1 and four observations. The sample mean is sufficient. Its absolute value is not. Given that the absolute mean equals a, the sign of the mean is still unknown, and the chance that it is positive depends on μ. The curves show it. At μ equal to 0 it is one half. At μ equal to 0.5, with a equal to 0.5, it is 0.88. So throwing away the sign throws away evidence about μ.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "sufficient-for-what",
+      "title": "Sufficient for which parameter?",
+      "start": 1497.867,
+      "end": 1528.767,
+      "slide": "slides/39-sufficient-for-what.webp",
+      "notes": "Sufficiency is always relative to a parameter and a model. If the normal variance is known, the total of the readings is enough for μ. If μ is known and the variance is not, the sum of squared distances from μ is enough for σ squared, and the total tells you nothing extra. If both are unknown, you need both sums. So when someone says a statistic is sufficient, ask: for what, in which model? The same summary can be complete for one question and useless for another.",
+      "book_section": "s-minimal-sufficiency"
+    },
+    {
+      "id": "mistakes",
+      "title": "Three common mistakes",
+      "start": 1528.767,
+      "end": 1565.2,
+      "slide": "slides/40-mistakes.webp",
+      "notes": "Three mistakes are common enough to name. First, sufficient does not mean best. The whole sample is sufficient, and so is a badly biased function of it. Rao-Blackwell improves the estimator you start from, and only when you condition on a sufficient statistic. Second, sufficiency holds inside a model. If the model is wrong, the part the statistic discards is exactly where the evidence of that is. Third, a function of a sufficient statistic is not automatically sufficient. Only a one-to-one function is guaranteed to be, as the absolute mean showed.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "price-of-discarding",
+      "title": "What each summary costs",
+      "start": 1565.2,
+      "end": 1610.1,
+      "slide": "slides/41-price-of-discarding.webp",
+      "notes": "How much does discarding cost? Take 20 normal readings with σ equal to 1 and an unknown mean. Estimate μ from the first reading alone, from the median, or from the mean. I repeated this 20,000 times. The spread of the first reading is 1.00, as you would expect. The median is better: 0.27. The sample mean, which is sufficient, is best of the three: 0.22. The median's variance is 1.5 times the mean's, so with 20 readings it is worth about 14. For normal data, that is the price of a summary that is not sufficient. The median can win in other models, so the lesson belongs to this one.",
+      "book_section": "s-sufficiency-precisely"
+    },
+    {
+      "id": "approx-sufficient",
+      "title": "When nothing compresses exactly, compress approximately",
+      "start": 1610.1,
+      "end": 1659.733,
+      "slide": "slides/42-approx-sufficient.webp",
+      "notes": "When no exact compression exists, you can compress approximately. Take the Cauchy again, which needs the whole sample. Draw 200 readings, and keep only a histogram: 40 bins between minus 20 and 20, plus two catch-all tails, so 42 counts. Then maximise the likelihood of the counts. Over 1,000 trials, the full-data estimate has a standard deviation of 0.102. The histogram estimate has 0.108. The median, a single number, has 0.113. Forty-two numbers recover nearly everything that 200 held. Sketches in large-scale computing rely on this idea: when you cannot keep a sufficient statistic, keep one that is almost sufficient.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "checklist",
+      "title": "Before you compress your data",
+      "start": 1659.733,
+      "end": 1690.633,
+      "slide": "slides/43-checklist.webp",
+      "notes": "Before you compress your data, ask four questions. First, which family are you assuming? Sort its log-density to name the statistic. Second, can the statistic be updated one reading at a time, and merged across machines? Third, is the form you store stable in floating point? Fourth, did you keep something to check the model, or only the estimate? If the answer to the last question is only the estimate, you have trusted the model completely, and the data had no way to disagree.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1690.633,
+      "end": 1734.3,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. To find a sufficient statistic, sort the terms of the log-density; the terms that multiply functions of x name the statistic. In practice, store sums that merge across machines, and keep them in a form that is stable in floating point. To improve a crude unbiased estimator, average it over the distribution of the data given the statistic. Remember that the part of the data the statistic discards is where a wrong model shows itself. And a function of a sufficient statistic is sufficient only when it loses nothing, which means it is one-to-one. The next chapter asks how to say how sure you are, and builds intervals from exactly these summaries.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
