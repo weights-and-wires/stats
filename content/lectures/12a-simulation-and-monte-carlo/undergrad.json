@@ -1,0 +1,142 @@
+{
+  "slug": "12a-simulation-and-monte-carlo",
+  "tier": "undergrad",
+  "title": "Simulation and Monte Carlo",
+  "version": "f103fe8e150a",
+  "base_url": "https://stats-media.ifkash.dev/lectures/12a-simulation-and-monte-carlo/undergrad/f103fe8e150a/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 535.967,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Simulation and Monte Carlo",
+      "start": 0.0,
+      "end": 9.2,
+      "slide": "slides/01-title.webp",
+      "notes": "Simulation and Monte Carlo. When an integral or a probability is too hard to work out, can you roll the dice a million times instead?"
+    },
+    {
+      "id": "pseudo-random",
+      "title": "Random numbers from a fixed rule",
+      "start": 9.2,
+      "end": 52.0,
+      "slide": "slides/02-pseudo-random.webp",
+      "notes": "Every simulation starts from numbers that behave like independent uniforms. A computer makes them by a fixed rule, so they are pseudo-random. The oldest rule is the linear congruential generator. With a equal to 5, c equal to 3, m equal to 16, and seed 7, the stream runs 6, 1, 8, 11, 10, 5. Dividing by 16 gives uniforms 0.375, 0.0625, 0.5, and 0.6875. It visits all 16 values before repeating, so its period is 16. The same seed always gives the same stream, so record it.",
+      "book_section": "s-pseudo-random-numbers-and-seeds"
+    },
+    {
+      "id": "inverse-transform",
+      "title": "Inverse transform: uniforms into draws",
+      "start": 52.0,
+      "end": 92.333,
+      "slide": "slides/03-inverse-transform.webp",
+      "notes": "Turning uniforms into draws from a target F is the next step. Here F is the exponential distribution function, with rate 1. Take a uniform, say 0.62, and read across to the curve. Then read down to the axis: x equals 0.97. For a continuous, strictly increasing F, the value X equals F inverse of U has distribution function F. The exponential has F of x equal to 1 minus e to the minus λ x, so the inverse is minus log of 1 minus U, over λ. Repeat, and the draws crowd near zero, as the exponential should.",
+      "book_section": "s-inverse-transform-sampling"
+    },
+    {
+      "id": "discrete-and-box-muller",
+      "title": "Steps, and a trick for the normal",
+      "start": 92.333,
+      "end": 129.5,
+      "slide": "slides/04-discrete-and-box-muller.webp",
+      "notes": "A discrete F is a step function with no inverse, so you use the generalised inverse. It returns the smallest x whose F is at least u. Take probabilities 0.2, 0.5, and 0.3 on the values 1, 2, and 3. The cumulative values are 0.2, 0.7, and 1. A uniform of 0.62 lands on the second step, so X equals 2. Some inverses have no closed form. For the normal, the Box–Muller transform turns two independent uniforms into two independent standard normals.",
+      "book_section": "s-inverse-transform-sampling"
+    },
+    {
+      "id": "accept-reject",
+      "title": "Acceptance–rejection with an envelope",
+      "start": 129.5,
+      "end": 165.6,
+      "slide": "slides/05-accept-reject.webp",
+      "notes": "Some densities have no usable inverse. Then pick a proposal density g that you can sample from, and a constant c with f at most c times g everywhere. Here f is the beta density 6 x times 1 minus x, g is uniform, and c is the peak of f, 1.5. Draw a point Y from g and an independent uniform U. Plot it at height c g of Y times U, under the envelope. Keep the point if it falls under f, and throw it away if not. The acceptance rate is 1 over c, so two proposals in three are kept.",
+      "book_section": "s-acceptance-rejection"
+    },
+    {
+      "id": "accept-reject-proof",
+      "title": "Why the accepted draws follow f",
+      "start": 165.6,
+      "end": 208.933,
+      "slide": "slides/06-accept-reject-proof.webp",
+      "notes": "Why do the kept draws have density f? Because f is at most c g, the ratio f over c g is a valid probability. The chance of a proposal at most x being accepted is the integral of g times f over c g, and g cancels, leaving F of x over c. Letting x grow gives the acceptance rate, 1 over c. Dividing the two gives the distribution function of the kept draws, which is F. The number of proposals until the first acceptance is geometric with success probability 1 over c, so it has mean c. So you want the smallest valid c, the peak of f over g, because a tight envelope wastes fewer proposals.",
+      "book_section": "s-acceptance-rejection"
+    },
+    {
+      "id": "monte-carlo-error",
+      "title": "Monte Carlo: an average with an error bar",
+      "start": 208.933,
+      "end": 251.2,
+      "slide": "slides/07-monte-carlo-error.webp",
+      "notes": "Write the quantity you want as an expectation, θ equals the expectation of h of X. Average h over n independent draws. Its standard error is σ over root n, where σ² is the variance of h of X. The central limit theorem gives an approximate 95 percent interval: the estimate plus or minus 1.96 s over root n. Watch it for the integral of e to the x on 0 to 1. The running average wanders early, then settles inside a band that narrows like 1 over root n. To pin the answer within ε, you need n at least 1.96 σ over ε, squared.",
+      "book_section": "s-monte-carlo-integration-and-its-error"
+    },
+    {
+      "id": "antithetic",
+      "title": "Antithetic pairs: draw U and 1 − U",
+      "start": 251.2,
+      "end": 290.8,
+      "slide": "slides/08-antithetic.webp",
+      "notes": "Variance reduction lowers σ, so the same n buys a smaller error. The first method pairs each uniform U with 1 minus U, which is also uniform. Average h at both. Because e to the u is increasing, a small U has a large partner, so the errors cancel. Each pair has variance σ² over 2, times 1 plus rho, where rho is the correlation of the two values. Here rho is about minus 0.968, so the pair variance is 0.0039. Two independent draws would have 0.121. It needs a monotone h.",
+      "book_section": "s-variance-reduction"
+    },
+    {
+      "id": "control-variates",
+      "title": "Control variates: borrow a known mean",
+      "start": 290.8,
+      "end": 337.067,
+      "slide": "slides/09-control-variates.webp",
+      "notes": "The second method uses a variable C that moves with h of X and has a mean you know exactly. Here C is the uniform itself, with mean one half. The points show e to the U rising with U. Average Y c, which is h plus b times C minus its known mean. The mean is the same for any b. The variance is smallest at b star, minus the covariance over the variance of C, and it equals σ² times 1 minus rho squared. Here rho is about 0.992, so the variance drops from 0.242 to 0.0039. In practice you estimate b star from the same draws, which adds a small bias that vanishes as n grows.",
+      "book_section": "s-variance-reduction"
+    },
+    {
+      "id": "importance-sampling",
+      "title": "Importance sampling: draw and reweight",
+      "start": 337.067,
+      "end": 386.1,
+      "slide": "slides/10-importance-sampling.webp",
+      "notes": "To estimate an expectation under f, draw from another density g and reweight by f over g. Take θ equal to the probability that a standard normal exceeds 3, which is 0.00135. With 10,000 plain draws only about 13 land past 3, and the standard error is 0.00037, 27 percent of θ. Draw instead from a normal centred at 3. The weight is e to the power of minus 3 x plus 4.5. It needs g positive wherever h times f is not zero, and a finite variance. The standard error falls to 0.000025, a variance about 218 times smaller.",
+      "book_section": "s-variance-reduction"
+    },
+    {
+      "id": "checking-coverage",
+      "title": "Checking an interval by simulation",
+      "start": 386.1,
+      "end": 433.067,
+      "slide": "slides/11-checking-coverage.webp",
+      "notes": "A confidence interval promises 95 percent coverage. Fix a true model, here an exponential with mean 1, and draw samples of size 10. Build the t interval from each one, and count how many cover the truth. The share that covers has standard error the square root of p hat times 1 minus p hat, over R. To pin coverage near 0.95 within 0.005 you need about 7,300 replications. With 200,000, the interval covers only 90 percent of the time, with standard error 0.0007. The matching t test rejects a true null 10 percent of the time, double its nominal 5 percent.",
+      "book_section": "s-checking-a-procedure-by-simulation"
+    },
+    {
+      "id": "when-it-fails",
+      "title": "When the error bar lies",
+      "start": 433.067,
+      "end": 467.767,
+      "slide": "slides/12-when-it-fails.webp",
+      "notes": "The generator must behave like independent uniforms. The variance must be finite. Averaging U to the power minus a half gives infinite variance, so the interval is meaningless. In rejection sampling, f must stay under c g everywhere, or the sampler is silently wrong. In importance sampling, g must be positive wherever h times f is not zero, and a proposal with lighter tails than the target makes the weights unbounded and the variance possibly infinite. And antithetic pairs need a monotone function.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "worked-example",
+      "title": "One integral, three estimators",
+      "start": 467.767,
+      "end": 508.367,
+      "slide": "slides/13-worked-example.webp",
+      "notes": "Take the integral of e to the x from 0 to 1, which is e minus 1, about 1.718, with 10,000 uniforms. Plain Monte Carlo gives 1.713, with standard error 0.0049. Antithetic pairs give 1.718, with standard error 0.00088. The control variate gives 1.718, with standard error 0.00063. That matches about 300,000 and 600,000 plain draws.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 508.367,
+      "end": 535.967,
+      "slide": "slides/14-where-next.webp",
+      "notes": "Here is what to keep. A seeded generator makes uniforms, and inverse transforms or rejection turn them into draws from your target. An average of draws has error σ over root n, so each extra decimal costs 100 times the work. Antithetic pairs, control variates, and importance sampling shrink σ instead. And simulation lets you test whether an interval or a test keeps its promise.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
