@@ -1,0 +1,151 @@
+{
+  "slug": "23c-missing-data-and-em",
+  "tier": "postgrad",
+  "title": "Missing data and the EM algorithm",
+  "version": "ca0b2bf5a794",
+  "base_url": "https://stats-media.ifkash.dev/lectures/23c-missing-data-and-em/postgrad/ca0b2bf5a794/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 575.8,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Missing data and the EM algorithm",
+      "start": 0.0,
+      "end": 9.733,
+      "slide": "slides/01-title.webp",
+      "notes": "Missing data and the EM algorithm, at postgraduate level. What can you still learn from a dataset when some of the values you meant to record never arrived?"
+    },
+    {
+      "id": "mechanisms",
+      "title": "Three ways a value goes missing",
+      "start": 9.733,
+      "end": 34.9,
+      "slide": "slides/02-mechanisms.webp",
+      "notes": "Rubin named three ways a value can go missing. If R does not depend on the data at all, the values are missing completely at random. If R depends only on what you observed, the values are missing at random. If R depends on the missing value itself, the values are missing not at random. Here the large y values vanish, and nothing in the observed data can confirm it.",
+      "book_section": "s-missingness-mechanisms-and-ignorability"
+    },
+    {
+      "id": "ignorability",
+      "title": "When you may ignore the mechanism",
+      "start": 34.9,
+      "end": 71.833,
+      "slide": "slides/03-ignorability.webp",
+      "notes": "The full likelihood of what you saw integrates the model for the data, times the mechanism, over the missing values. Under missing at random, the mechanism depends only on the observed data, so it leaves the integral. The likelihood splits into a mechanism factor and the observed-data likelihood of θ. If θ and psi are also distinct, meaning the pair ranges over a product space, the mechanism factor carries no information about θ. Then the mechanism is ignorable: maximise the observed-data likelihood, and forget why values are missing.",
+      "book_section": "s-missingness-mechanisms-and-ignorability"
+    },
+    {
+      "id": "complete-cases",
+      "title": "Why deleting or filling once misleads",
+      "start": 71.833,
+      "end": 124.133,
+      "slide": "slides/04-complete-cases.webp",
+      "notes": "What goes wrong if you ignore the gaps, or fill them once? Here are 400 invented pairs. Y goes missing more often when X is large, so the grey points never arrived. The mean of the complete cases is 0.655, but the mean of all 400 values is 1.012. Large X units are under-represented, so the complete-case mean can be biased. The regression of Y on X behaves better. Missingness depends on X alone, so conditioning on X removes the selection, and the slope stays close to the full-data value. Filling every gap with the mean leaves that mean where it was and breaks the variance. The red points sit on one line, and the variance drops from 1.02 to 0.59. Intervals from the completed data are too short.",
+      "book_section": "s-why-complete-cases-and-single-imputation-mislead"
+    },
+    {
+      "id": "em-algorithm",
+      "title": "The EM algorithm",
+      "start": 124.133,
+      "end": 156.6,
+      "slide": "slides/05-em-algorithm.webp",
+      "notes": "Maximising the observed-data likelihood needs an integral over the missing values. Dempster, Laird, and Rubin noticed that the complete-data likelihood is usually easy, and alternated two steps. The E step averages the complete-data log-likelihood over the missing values, using the current guess θ t. The M step maximises that average over θ, and the maximiser becomes the next guess. For an exponential family, the E step computes expected sufficient statistics.",
+      "book_section": "s-the-em-algorithm"
+    },
+    {
+      "id": "ascent",
+      "title": "Every step climbs",
+      "start": 156.6,
+      "end": 191.133,
+      "slide": "slides/06-ascent.webp",
+      "notes": "No iteration lowers the observed-data log-likelihood. Split it as Q minus H, where H is the expected log of the conditional density of the missing data. The M step raises Q. Jensen's inequality says H can only fall: its change is minus a Kullback–Leibler divergence, which is at most zero. So minus H cannot fall, and neither can the log-likelihood. From the first guess, the bound touches the curve, and its top lies above the guess. Rebuild the bound there, and climb again.",
+      "book_section": "s-the-em-algorithm"
+    },
+    {
+      "id": "linkage",
+      "title": "Example one: genetic linkage",
+      "start": 191.133,
+      "end": 230.233,
+      "slide": "slides/07-linkage.webp",
+      "notes": "Take the genetic linkage example. Counts 125, 18, 20, and 34 fall in four cells, with probabilities that depend on one parameter, θ. Split the first cell into two unseen parts, x 1 and x 2, with probabilities one half and θ over 4. The E step shares out the 125 in proportion, and the M step is a binomial proportion. Start from θ equal to 0.5. After four steps the iterate agrees with the maximum likelihood estimate, 0.6268, to four decimal places.",
+      "book_section": "s-three-examples"
+    },
+    {
+      "id": "mixture",
+      "title": "Example two: a Gaussian mixture",
+      "start": 230.233,
+      "end": 269.867,
+      "slide": "slides/08-mixture.webp",
+      "notes": "For a Gaussian mixture, the component label is the missing datum. The E step computes responsibilities: the probability, under the current parameters, that each point belongs to each component. The M step sets each weight to the average responsibility, and each mean and variance to its responsibility-weighted version. Here are 120 simulated points, started from a poor guess. The colours shift as the curve finds both groups. The log-likelihood rises from minus 261.7 to minus 238.5 over 100 steps, and never falls on the way.",
+      "book_section": "s-three-examples"
+    },
+    {
+      "id": "censored",
+      "title": "Example three: a censored normal",
+      "start": 269.867,
+      "end": 309.667,
+      "slide": "slides/09-censored.webp",
+      "notes": "For a censored normal, values above c are recorded only as exceeding c. Here 22 of 100 simulated values are censored at c equal to 1. The E step replaces each censored value by the mean of a normal beyond c: μ plus φ of c minus μ, over 1 minus Φ of c minus μ. The M step averages. Starting from μ equal to 0, the E step puts every censored value at 1.53. The average moves μ to 0.292, then 0.306, and the iterates settle at 0.307.",
+      "book_section": "s-three-examples"
+    },
+    {
+      "id": "missing-information",
+      "title": "How fast, and how sure",
+      "start": 309.667,
+      "end": 357.0,
+      "slide": "slides/10-missing-information.webp",
+      "notes": "Differentiating the split of the log-likelihood twice gives the missing information principle: observed information equals complete-data information minus missing information. Near the maximum, the error shrinks by the matrix I com inverse times I mis, so EM converges linearly, at the largest fraction of missing information. In the linkage example, I com is 435.3 and I mis is 57.8, a rate of 0.133. The plot confirms it, one more digit per step. Louis' formula computes I mis as a conditional variance, so I obs is 377.5, and the standard error is 0.0515.",
+      "book_section": "s-rate-of-convergence-and-missing-information"
+    },
+    {
+      "id": "multiple-imputation",
+      "title": "Multiple imputation and Rubin's rules",
+      "start": 357.0,
+      "end": 414.2,
+      "slide": "slides/11-multiple-imputation.webp",
+      "notes": "Multiple imputation separates filling from analysing. Draw the parameters from their posterior, then draw the missing values given those parameters, and repeat 5 times, here on a simulated example. Each gives an estimate and an interval, the five bars. Rubin's rules average the estimates, giving 0.980. They add the within-imputation variance W, the average of the five variances, to the between-imputation variance B, inflated by one plus one over m. The total T is 0.00345, against 0.00289 for W alone, so the standard error grows from 0.054 to 0.059. The rules need a proper imputation model: one that draws the parameters rather than fixing them, and agrees with the analysis model.",
+      "book_section": "s-multiple-imputation-and-rubin-s-rules"
+    },
+    {
+      "id": "weighting",
+      "title": "Inverse probability weighting",
+      "start": 414.2,
+      "end": 459.8,
+      "slide": "slides/12-weighting.webp",
+      "notes": "Let π of x be the probability that a unit responds, given X equals x. If data are missing at random given X, and π is positive, then R times Y over π has expectation equal to the mean of Y. In practice you estimate π, here by logistic regression, and weight each responder by one over its fitted propensity. That is consistent only if the response model is right. Over 2000 simulated samples, invented for illustration, the complete-case mean averages 0.697, while the weighted means average 0.998, against a truth of 1. This is Horvitz-Thompson weighting, with response in place of selection.",
+      "book_section": "s-inverse-probability-weighting"
+    },
+    {
+      "id": "sensitivity",
+      "title": "When data are missing not at random",
+      "start": 459.8,
+      "end": 505.1,
+      "slide": "slides/13-sensitivity.webp",
+      "notes": "Under missing not at random, the observed data cannot identify θ without untestable assumptions. A pattern-mixture model makes the assumption explicit: the nonrespondents at each x have a mean that differs from the respondents' by a shift δ. Missing at random is δ equal to zero. The line is the estimate, and the band its 95 percent interval. Suppose, for illustration, the claim is that the mean exceeds 0.5. The lower limit reaches 0.5 at the tipping point, δ of about minus 0.86. A domain expert then judges whether nonrespondents averaging that much below respondents, at the same x, is plausible.",
+      "book_section": "s-sensitivity-analysis-when-data-are-missing-not-at-random"
+    },
+    {
+      "id": "where-the-conditions-bite",
+      "title": "Where the conditions bite",
+      "start": 505.1,
+      "end": 542.733,
+      "slide": "slides/14-where-the-conditions-bite.webp",
+      "notes": "First, missing at random cannot be tested. Every not-at-random model has a random one that fits the observed data equally well. Second, ascent is not convergence to the maximum. EM can stop at a saddle point or a local maximum, so start from several places. A mixture with unequal variances even has an unbounded likelihood. Third, a rate near one is a warning, because EM crawls. Fourth, weights explode. Where positivity fails, the mean is unidentified, not merely noisy. A wrong response model biases the estimate.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 542.733,
+      "end": 575.8,
+      "slide": "slides/15-where-next.webp",
+      "notes": "When values are missing at random and the parameters are distinct, you can ignore the mechanism and maximise the observed-data likelihood. EM never lowers that likelihood, and converges at the fraction of missing information. Multiple imputation adds the between-imputation variance, and inverse probability weighting divides by the propensity. When values are missing not at random, state a shift and find where your conclusion tips. The next chapter asks what you can still conclude without naming a model.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
