@@ -1,0 +1,412 @@
+{
+  "slug": "25-model-selection-and-regularisation",
+  "tier": "advanced",
+  "title": "Model selection and regularisation",
+  "version": "506e833ccda2",
+  "base_url": "https://stats-media.ifkash.dev/lectures/25-model-selection-and-regularisation/advanced/506e833ccda2/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1797.733,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Model selection and regularisation",
+      "start": 0.0,
+      "end": 6.933,
+      "slide": "slides/01-title.webp",
+      "notes": "Model selection and regularisation, the long version. How do you choose among models without fooling yourself?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.933,
+      "end": 71.6,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture splits prediction error into noise, bias, and variance, estimates test error by cross-validation, compares models with AIC and BIC, and explains ridge and the lasso. The postgraduate lecture asks what each of those recipes is estimating: a predictive risk for AIC, a marginal likelihood for BIC, a Bayes estimate for ridge, and an oracle bound for the lasso. This lecture covers fresh ground. It goes into the machinery underneath: why optimism is a covariance, how every criterion hides a significance test, what ridge and the lasso do to each coefficient, how to choose the penalty, where validation leaks, and what happens with more parameters than data. If the basics are unfamiliar, first watch the undergraduate slides on why training error is optimistic, on leave-one-out from a single fit, on AIC and BIC, and on ridge and the lasso. Then come back.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "fit-and-fresh",
+      "title": "A fit is judged on fresh data",
+      "start": 71.6,
+      "end": 118.533,
+      "slide": "slides/03-fit-and-fresh.webp",
+      "notes": "Start from scratch, with a fresh example. Twenty readings of a smooth, wavy signal, each with noise of 0.3. Fit a polynomial of degree 3, or of degree 9. Every fit is scored twice: on the data it saw, and on fresh readings taken at the same twenty points. Averaged over 20,000 samples, a straight line scores 0.31 on its own data and 0.33 on fresh data. Degree 3 scores 0.08 and 0.11. Degree 9 has the best training score, 0.04, and a fresh score of 0.13, worse than degree 3. The training score keeps improving. The fresh score does not.",
+      "book_section": "s-why-training-error-is-optimistic"
+    },
+    {
+      "id": "smoother-matrix",
+      "title": "A fit is a matrix acting on y",
+      "start": 118.533,
+      "end": 167.133,
+      "slide": "slides/04-smoother-matrix.webp",
+      "notes": "Every fit in this lecture has one more feature in common. Its fitted values are a fixed matrix times the responses: y hat equals S times y. Row i of S says how much each observation contributes to the fit at point i. Here is that row for the cubic, at observation 10, near the middle of the range. The weights spread across the whole range, positive near the point and slightly negative at the far ends. The entry on the diagonal, 0.11, says how strongly the fitted value follows its own observation. For least squares, S is the hat matrix, whose diagonal you met as leverage in the undergraduate lecture. Ridge has a different S. Keep that diagonal in mind, because the next section turns it into a price.",
+      "book_section": "s-the-leave-one-out-shortcut-proved"
+    },
+    {
+      "id": "plan",
+      "title": "Six questions",
+      "start": 167.133,
+      "end": 196.033,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six questions organise the rest of the lecture. First, why does training error flatter a fit by exactly the amount it does? Second, which hidden significance test does each selection criterion run? Third, what do ridge and the lasso do to each coefficient, one at a time? Fourth, how do you choose the penalty in practice? Fifth, where does validation leak? Sixth, what changes when a model has more parameters than observations?",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "optimism-covariance",
+      "title": "Optimism is a covariance",
+      "start": 196.033,
+      "end": 239.433,
+      "slide": "slides/06-optimism-covariance.webp",
+      "notes": "Here is the exact size of the optimism, with no approximation. Take one observation. Its expected training error is the noise, plus the squared distance of the fit from the truth, minus twice the covariance between the observation and its own fitted value. A fresh response at the same point has no such covariance, so its error is the first two terms only. Subtract, and average over the points. The optimism is two over n times the sum of those covariances. It needs only independent errors with a common variance. So optimism measures one thing: how closely each fitted value follows the observation it is trying to predict.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "follows-response",
+      "title": "How closely the fit follows its own response",
+      "start": 239.433,
+      "end": 278.667,
+      "slide": "slides/07-follows-response.webp",
+      "notes": "To see that covariance, fix one point and draw 150 fresh samples. Each dot has the response at that point on the horizontal axis, and the fitted value there on the vertical axis. The dashed line is a memoriser, whose fit equals the response. For a straight line the cloud is almost flat, with slope 0.05: the fit hardly listens to a single reading. For degree 9 the cloud tilts, with slope 0.32: the fit follows the observation much more closely. That slope is the diagonal entry of S, and the covariance is σ² times it.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "trace-rule",
+      "title": "For a linear fit, optimism is 2σ² tr(S) / n",
+      "start": 278.667,
+      "end": 327.833,
+      "slide": "slides/08-trace-rule.webp",
+      "notes": "For a linear fit the covariances are σ² times the diagonal of S, so the optimism is two σ² over n times the trace of S. The trace is the effective number of parameters. For least squares with p columns, it equals p exactly. Check by simulation, with σ equal to 0.3 and 20 points. A straight line has trace 2, and predicted optimism 0.018. The simulated gap is 0.018. Degree 3 predicts 0.036 and measures 0.036. Degree 9 predicts 0.090 and measures 0.090. The formula is not a rule of thumb. It is exact on average.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "cp-curve",
+      "title": "Training error plus optimism",
+      "start": 327.833,
+      "end": 359.267,
+      "slide": "slides/09-cp-curve.webp",
+      "notes": "Add the optimism back to the training error and you have Mallows' C p. Here are three curves for degrees 1 to 9. Training error only falls. The fresh error falls to a minimum at degree 3, 0.11, and then rises. The corrected training error sits almost exactly on top of it, and it is smallest at degree 3 too. You cannot see the fresh curve in practice. You can see the corrected one, provided you know the noise variance or can estimate it from a large model.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "ridge-df",
+      "title": "Ridge has fractional degrees of freedom",
+      "start": 359.267,
+      "end": 404.567,
+      "slide": "slides/10-ridge-df.webp",
+      "notes": "Ridge is also a linear smoother, so the same accounting applies. Write d j for the singular values of the standardised design. The trace of S is one for the intercept, plus the sum of d j squared over d j squared plus λ. Each direction contributes a number between 0 and 1: near 1 when the data pin it down, near 0 when the penalty overwhelms it. On the degree 9 basis, the effective number of parameters is 10 at λ equal to zero, 5.0 at λ equal to 1, and 2.0 at λ equal to 100. Turning λ up slides you smoothly along the complexity axis, which least squares can only move in whole steps.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "ridge-optimism",
+      "title": "The accounting survives the penalty",
+      "start": 404.567,
+      "end": 450.333,
+      "slide": "slides/11-ridge-optimism.webp",
+      "notes": "Check it with the penalty switched on. Simulate 20,000 samples and fit ridge at five values of λ. At λ equal to 0.1, the trace is 6.38, the predicted optimism is 0.057, and the simulated gap is 0.057. At λ equal to 1, they are 0.045 and 0.045. At λ equal to 100, they are 0.018 and 0.018. So Mallows' C p, and AIC, work for ridge, provided you count effective degrees of freedom. Counting all 10 coefficients would overcharge every ridge fit.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "lasso-df",
+      "title": "The lasso pays for its nonzero coefficients",
+      "start": 450.333,
+      "end": 506.767,
+      "slide": "slides/12-lasso-df.webp",
+      "notes": "The lasso is not linear in y, so there is no matrix S. The covariance can still be measured. Take an orthonormal design with 40 observations and 10 predictors, three of them real. The lasso shrinks each least-squares coefficient towards zero and cuts the small ones to zero. Measure the covariance between the fit and the data over 20,000 samples, divided by σ², and compare it with the average number of nonzero coefficients. At a threshold of 1, those are 4.72 and 4.75. At a threshold of 2, they are 1.96 and 1.97. The count of nonzero coefficients is an unbiased estimate of the lasso's degrees of freedom. That is why a penalty of 2 per selected variable works for it. The count includes the false positives the lasso lets in.",
+      "book_section": "s-the-optimism-of-training-error-derived-exactly"
+    },
+    {
+      "id": "one-more-predictor",
+      "title": "One more predictor, one F statistic",
+      "start": 506.767,
+      "end": 552.767,
+      "slide": "slides/13-one-more-predictor.webp",
+      "notes": "Compare two nested models: the smaller has p predictors, and the larger adds one. Let m be n minus p minus 2. The usual F statistic for the extra predictor satisfies RSS zero over RSS one equals 1 plus F over m. Under normal errors, AIC keeps the extra predictor when n times the log of that ratio exceeds 2. Rearranged, that is F greater than m times e to the power 2 over n, minus 1. Adjusted R squared keeps the predictor when F exceeds 1. BIC swaps the 2 for the log of n. So every criterion has the same form: keep the predictor when F passes a threshold. Only the threshold differs.",
+      "book_section": "s-what-each-criterion-charges-for-one-more-predictor"
+    },
+    {
+      "id": "thresholds",
+      "title": "Each criterion is a test at some level",
+      "start": 552.767,
+      "end": 595.467,
+      "slide": "slides/14-thresholds.webp",
+      "notes": "Take 50 observations and 3 predictors, so m is 45. Here is the F distribution when the extra predictor is useless. Adjusted R squared keeps a predictor when F exceeds 1. That happens about one time in three: a level of 0.32. AIC's threshold is 1.84, a level of 0.18. BIC's is 3.66, a level of 0.062. The textbook F test at 5 percent uses 4.06. So AIC and adjusted R squared are not wrong. They are lenient tests, and at this sample size BIC is close to the conventional one.",
+      "book_section": "s-what-each-criterion-charges-for-one-more-predictor"
+    },
+    {
+      "id": "level-by-n",
+      "title": "Only BIC's level shrinks as n grows",
+      "start": 595.467,
+      "end": 643.733,
+      "slide": "slides/15-level-by-n.webp",
+      "notes": "Watch what happens as the sample grows. Adjusted R squared stays near 0.32. AIC settles at 0.157, the chance that a chi-square variable with one degree of freedom exceeds 2. BIC's threshold is about the log of n, which grows without bound, so its level falls. It is 0.037 at n equal to 100, and 0.0088 at n equal to 1000. This is the whole story of consistency in one picture. The postgraduate lecture draws the same contrast with chi-square levels, which are a little smaller at small n. A fixed threshold lets a useless predictor in for ever. A growing threshold eventually stops it.",
+      "book_section": "s-what-each-criterion-charges-for-one-more-predictor"
+    },
+    {
+      "id": "degree-data",
+      "title": "A cubic truth and a noisy sample",
+      "start": 643.733,
+      "end": 676.033,
+      "slide": "slides/16-degree-data.webp",
+      "notes": "Here is a model choice with a known answer. The truth is a cubic, and you see 40 points with noise of 0.6. The candidates are polynomials of degree 1 to 6. A straight line misses the bend. Degree 3 follows the truth. Degree 6 adds three useless terms, and bends a little near the ends. Because the true curve is known, there is a referee: the error on fresh responses at the same 40 points, which we can compute exactly. Which degree would each criterion choose?",
+      "book_section": "s-a-worked-example-choosing-a-polynomial-degree"
+    },
+    {
+      "id": "criteria-table",
+      "title": "Every criterion on the same six fits",
+      "start": 676.033,
+      "end": 717.9,
+      "slide": "slides/17-criteria-table.webp",
+      "notes": "Here are all the criteria on the same six fits. The residual sum of squares falls as the degree rises, from 19.2 to 12.1, as it must. AIC, BIC, and leave-one-out all choose degree 3. So does the fresh error, 0.38. Adjusted R squared chooses degree 4, because its threshold of 1 lets a small gain through. Look at the step from degree 3 to 4: AIC rises by only 0.1, a near tie, while BIC rises by 1.8. On another sample, AIC could easily have picked degree 4. One sample is one sample, so the next slide repeats the experiment.",
+      "book_section": "s-a-worked-example-choosing-a-polynomial-degree"
+    },
+    {
+      "id": "who-picks",
+      "title": "Who picks what over 3000 samples",
+      "start": 717.9,
+      "end": 753.833,
+      "slide": "slides/18-who-picks.webp",
+      "notes": "One sample can mislead, so repeat the experiment 3000 times with fresh noise. Adjusted R squared picks the right degree 46 percent of the time, and an overfit degree almost every other time. AIC picks degree 3 in 69 percent of samples, leave-one-out in 72, and BIC in 90. Almost every mistake is on the generous side, because the cubic term is strong enough to be found. BIC has the highest threshold and is right most often. Adjusted R squared has the lowest and is right least often.",
+      "book_section": "s-a-worked-example-choosing-a-polynomial-degree"
+    },
+    {
+      "id": "pick-vs-predict",
+      "title": "Finding the truth is not the same as predicting well",
+      "start": 753.833,
+      "end": 798.533,
+      "slide": "slides/19-pick-vs-predict.webp",
+      "notes": "Finding the true degree and predicting well are different goals. For each rule, average the fresh error of the model it chose, over the same 3000 samples. An oracle that always used degree 3 would average 0.396. BIC averages 0.401, leave-one-out 0.407, AIC 0.409, and adjusted R squared 0.416. The gaps are small, because each useless term costs only about σ² over n, here 0.009. Choosing too big is a cheap mistake. Choosing too small, which almost never happened here, would have been expensive.",
+      "book_section": "s-a-worked-example-choosing-a-polynomial-degree"
+    },
+    {
+      "id": "orthonormal",
+      "title": "Orthonormal columns split the problem",
+      "start": 798.533,
+      "end": 835.9,
+      "slide": "slides/20-orthonormal.webp",
+      "notes": "Penalised regression is hard to see when the predictors tangle together. Make them orthonormal, so that X transpose X is the identity. Then least squares is X transpose y. Because the residual is orthogonal to every column, the squared error splits in two: a term that does not involve β at all, plus the squared distance between β hat and β. Every penalised problem therefore falls apart into one small problem per coordinate. Pick b to minimise b hat minus b, squared, plus a penalty on b. The three rules differ only in the penalty.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "ridge-rule",
+      "title": "Ridge divides by 1 + λ",
+      "start": 835.9,
+      "end": 860.733,
+      "slide": "slides/21-ridge-rule.webp",
+      "notes": "Start with the squared penalty. Set the derivative to zero: minus 2 times b hat minus b, plus 2 λ b. The solution is b hat divided by 1 plus λ. Every coefficient is shrunk by the same factor, and none reaches zero. Plot the fitted coefficient against the least-squares value, and you get a straight line through the origin, flatter than the diagonal.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "lasso-rule",
+      "title": "The lasso subtracts, then clips at zero",
+      "start": 860.733,
+      "end": 906.333,
+      "slide": "slides/22-lasso-rule.webp",
+      "notes": "The absolute value has a corner at zero, so treat the two sides separately. For b above zero, the derivative vanishes at b hat minus λ over 2, but that is a valid answer only if b hat exceeds λ over 2. For b below zero, it vanishes at b hat plus λ over 2, valid only if b hat is below minus λ over 2. Otherwise neither side has a stationary point, and the minimum sits at the corner, at exactly zero. Together this is called soft thresholding. Move every coefficient towards zero by λ over 2, and set it to zero if it would cross. A whole interval of least-squares values maps to zero: this is the algebra behind the diamond.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "subset-rule",
+      "title": "Best subset keeps or drops",
+      "start": 906.333,
+      "end": 933.633,
+      "slide": "slides/23-subset-rule.webp",
+      "notes": "Best subset charges a fixed price λ for every coefficient that is not zero. Keeping b at its least-squares value costs λ. Dropping it to zero costs b hat squared, the fit you lose. So the coefficient survives, untouched, when b hat squared exceeds λ. That is hard thresholding at root λ. Large coefficients are kept exactly, with no shrinkage at all, and small ones are removed.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "three-rules",
+      "title": "Three rules, one picture",
+      "start": 933.633,
+      "end": 986.0,
+      "slide": "slides/24-three-rules.webp",
+      "notes": "Put the three maps on one axis, with λ equal to 2. Ridge is a gentle line. The lasso is the diagonal, pulled in by 1, with a flat stretch in the middle. Best subset follows the diagonal exactly, outside a flat stretch of half-width root 2. Apply them to four least-squares coefficients: 3.0, minus 1.2, 0.4, and 0.9. Ridge gives 1.00, minus 0.40, 0.13, and 0.30. It shrinks everyone and selects no one. The lasso gives 2.0, minus 0.2, and two zeros. Best subset gives 3.0 and three zeros: it selects without shrinking. The lasso does some of each, which is why it is the popular compromise.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "ridge-directions",
+      "title": "Ridge shrinks the weak directions hardest",
+      "start": 986.0,
+      "end": 1028.733,
+      "slide": "slides/25-ridge-directions.webp",
+      "notes": "Without orthonormal columns, ridge still acts one direction at a time, along the singular vectors of the design. In each direction, the fraction of the coefficient that is kept is d squared over d squared plus λ. Take two standardised predictors with correlation 0.95, and 20 observations. Along the sum of the predictors, d squared is 39. Along their difference, d squared is 1. Raise λ from zero to 1. Ridge keeps 0.975 of the first direction, and only half of the second. That is exactly where least squares is least sure, because the data barely tell the two predictors apart.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "ridge-mse",
+      "title": "Shrinkage pays only if β points the right way",
+      "start": 1028.733,
+      "end": 1082.4,
+      "slide": "slides/26-ridge-mse.webp",
+      "notes": "Total mean squared error has an exact form. In each direction it is λ squared times the squared signal, plus σ² times d squared, all over d squared plus λ, squared. With σ² equal to 1, least squares has total error 1.026, almost all of it from the weak direction. Suppose β is (1, 1). The signal then lies along the strong direction. Ridge with λ equal to 1 cuts the error to 0.28. Suppose instead that β is (1, minus 1). The signal lies along the weak direction. The same λ gives 0.77, still better than least squares. Raise λ to 5 and it is 1.44, worse than doing nothing. The best λ depends on where β points, which you do not know. So you must choose λ from the data.",
+      "book_section": "s-ridge-lasso-and-best-subset-in-closed-form"
+    },
+    {
+      "id": "units",
+      "title": "Units decide who gets shrunk",
+      "start": 1082.4,
+      "end": 1128.933,
+      "slide": "slides/27-units.webp",
+      "notes": "Ridge and the lasso penalise coefficients in whatever units the predictors arrive in. Take a predictor that is a distance, with 100 observations. Measured in kilometres, with a spread of 1, its direction has d squared equal to 100, and ridge at λ equal to 50 keeps 0.67 of its coefficient. Measure the same distance in metres, with a spread of 1000, and d squared is 100 million. Ridge keeps essentially all of it. Same data, same λ, and the penalty has vanished. Which predictors get shrunk would depend on your choice of units. The undergraduate slide on assumptions tells you to standardise. This is the reason. Units should not decide that.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "standardise",
+      "title": "Standardise, then fit",
+      "start": 1128.933,
+      "end": 1164.333,
+      "slide": "slides/28-standardise.webp",
+      "notes": "The fix is to standardise every predictor first. Subtract its mean, and divide by its standard deviation. Every column then has the same sum of squares, so one λ treats all predictors alike, and the kilometre and the metre version of a distance get the same shrinkage. Centre the response too, and leave the intercept out of the penalty, because the average level of y is not something to shrink. When you cross-validate, compute the means and spreads inside each training fold. A mean computed from all the rows has already seen the held-out ones.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "loo-curve",
+      "title": "Choosing λ from a curve",
+      "start": 1164.333,
+      "end": 1203.467,
+      "slide": "slides/29-loo-curve.webp",
+      "notes": "Fit ridge over a grid of λ, from 0.1 to 1000. Score each fit by leave-one-out, using the single-fit shortcut, which ridge shares. Then plot the score against the log of λ. The curve is a valley. At the left, the fit is nearly least squares, and with 30 predictors and 50 observations it scores 11.0. At the right, everything is shrunk to the mean, and it scores 11.3. The minimum is at λ equal to 12.6, with a score of 7.3. There the fit has about 21 effective parameters, counting the intercept, out of 31.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "gcv",
+      "title": "GCV needs only the trace",
+      "start": 1203.467,
+      "end": 1228.6,
+      "slide": "slides/30-gcv.webp",
+      "notes": "Leave-one-out needs every leverage. Generalised cross-validation replaces each leverage by their average, the trace of S over n. For ridge that means one trace for each λ. On this data the two curves lie almost on top of each other. Both choose λ equal to 12.6. When the leverages are similar, GCV is the cheaper way to the same answer.",
+      "book_section": "s-the-leave-one-out-shortcut-proved"
+    },
+    {
+      "id": "one-se",
+      "title": "Ten folds, and a rule for ties",
+      "start": 1228.6,
+      "end": 1271.533,
+      "slide": "slides/31-one-se.webp",
+      "notes": "A cross-validation score is an average over folds, so it has a standard error. Here are ten-fold scores on the same data, with a bar of one standard error at each λ. The minimum is 7.9 at λ equal to 20, with a standard error of 1.1. Look to the right: λ equal to 79 scores 8.9, still within one standard error of the best. The one standard error rule picks the most heavily penalised model whose score is within that band. It is a convention from the cross-validation literature, not a theorem, and this chapter does not derive it. It chooses the simpler fit when the data cannot tell the difference.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "fresh-check",
+      "title": "Checking the choices on fresh data",
+      "start": 1271.533,
+      "end": 1323.8,
+      "slide": "slides/32-fresh-check.webp",
+      "notes": "Check the choices on 200,000 fresh rows. With almost no penalty, the fit scores 11.5: with 30 predictors and 50 observations, least squares overfits badly. Shrinking everything to the mean scores 9.2. The minimising λ scores 6.0. The one standard error choice scores 6.2, a little worse here, in exchange for a simpler fit that depends less on which folds you drew. The folds reported 7.9 for the minimum, against 6.0 on fresh rows. Part of the gap is noise, since the standard error was 1.1. Part is that each fold trains on 45 rows, not 50, and so fits a little worse. A cross-validation score is an estimate with its own error, so trust its shape more than its level.",
+      "book_section": "s-ridge-regression"
+    },
+    {
+      "id": "time-leak",
+      "title": "Random folds see the future",
+      "start": 1323.8,
+      "end": 1365.167,
+      "slide": "slides/33-time-leak.webp",
+      "notes": "Take a smooth, drifting series: each value is 95 percent of the last, plus noise. The predictor is the average of the three nearest training times. Hold out one random fifth of the points, the orange ones. Every held-out point has training points on both sides, so the predictor only has to interpolate. Random five-fold cross-validation scores 0.81. But a forecast has to extrapolate. Train on 120 points and predict the next 20, and the real error is 8.2, ten times larger. Forward chaining, which always tests on the block after its training data, estimates 8.1.",
+      "book_section": "s-three-ways-a-validation-leaks"
+    },
+    {
+      "id": "forward-chaining",
+      "title": "Forward chaining respects time",
+      "start": 1365.167,
+      "end": 1394.667,
+      "slide": "slides/34-forward-chaining.webp",
+      "notes": "Forward chaining trains on the past and tests on the block that follows. Train on the first 20 points, test on the next 20. Then train on the first 40, test on the next block, and move the cut forward each time. The training set always ends before the test block begins, so nothing from the future reaches the model. Average the five test errors. The undergraduate slide on assumptions mentions this split. Here you have seen it match the real forecast.",
+      "book_section": "s-three-ways-a-validation-leaks"
+    },
+    {
+      "id": "patient-leak",
+      "title": "Five scans of the same patient",
+      "start": 1394.667,
+      "end": 1438.833,
+      "slide": "slides/35-patient-leak.webp",
+      "notes": "A hundred patients with five scans each make 500 rows, but only 100 independent units. Each scan carries a fingerprint of its patient, and the response is a trait of the patient, unrelated to that fingerprint. The model, nearest neighbour, learns to recognise patients, not to predict anything. Random folds put scans of the same patient on both sides of the split, the orange dots among the teal. Cross-validation scores 1.08. Next, hold out whole patients instead. The score is 2.53, which is the honest figure, because an unseen patient is a stranger to the model. Form the folds from patients, not from rows.",
+      "book_section": "s-three-ways-a-validation-leaks"
+    },
+    {
+      "id": "screening-leak",
+      "title": "Screening before splitting",
+      "start": 1438.833,
+      "end": 1479.967,
+      "slide": "slides/36-screening-leak.webp",
+      "notes": "Here is the leak that catches careful people. Suppose you have 1000 predictors and 50 rows, and the response is pure noise. Keep the 10 predictors most correlated with y, and then run five-fold cross-validation on those 10. The score averages 0.55, over 200 data sets. But the response is noise, so no rule can beat an error of 1. The screening step saw the held-out rows, and picked the predictors that happened to match them. Repeat the screening inside each training fold, and the score is 1.37, which is honest. Any step that looks at the response belongs inside the fold.",
+      "book_section": "s-three-ways-a-validation-leaks"
+    },
+    {
+      "id": "inside-the-fold",
+      "title": "What belongs inside the fold",
+      "start": 1479.967,
+      "end": 1516.867,
+      "slide": "slides/37-inside-the-fold.webp",
+      "notes": "Here is the rule in six lines. Centring and scaling use training-fold means and spreads. Imputing missing values happens inside the fold. So does any screening or selecting of predictors by their link to the response. So does choosing λ, the degree, or any other tuning constant, which is why you need nested cross-validation to report the error of the whole procedure. The postgraduate slide on reusing folds shows that gap. Form the folds from patients, sites, or whatever the repeated unit is. And when the data have an order, respect it.",
+      "book_section": "s-three-ways-a-validation-leaks"
+    },
+    {
+      "id": "risk-below-n",
+      "title": "Useless features cost σ² p / (n − p − 1)",
+      "start": 1516.867,
+      "end": 1559.033,
+      "slide": "slides/38-risk-below-n.webp",
+      "notes": "Change the question. Keep 50 observations, and let the number of features p grow. Only the first feature matters, so β is 1 followed by zeros, with noise σ equal to 1. Every feature is an independent standard normal. Least squares then has an exact risk, the expected squared error of the coefficients: σ² p over n minus p minus 1. At p equal to 25 that is 1.04. At p equal to 40 it is 4.44. Each useless feature adds variance, and the cost accelerates as p approaches n, because the design matrix is close to singular.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "interpolation",
+      "title": "At p = n the fit passes through every point",
+      "start": 1559.033,
+      "end": 1594.967,
+      "slide": "slides/39-interpolation.webp",
+      "notes": "As p climbs towards n, the fit gets steadily more variable. Here are eight points. A straight line passes between them. A polynomial of degree 7 has eight coefficients, so its design matrix is square, and it passes through every point exactly. The training error is zero. Between the points, and near the ends, the curve swings far from anything the data suggest, and that swing is where the peak in the risk comes from. The classical story would stop here, because beyond this there are more parameters than data, and least squares is not even unique.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "min-norm",
+      "title": "Past n, pick the shortest interpolator",
+      "start": 1594.967,
+      "end": 1628.267,
+      "slide": "slides/40-min-norm.webp",
+      "notes": "When p exceeds n, the equations X β equals y have infinitely many solutions. In coefficient space they form a flat set, drawn here as a line. Every point on it fits the data exactly. Choose the one closest to the origin, the shortest. It is the foot of the perpendicular, and it has a formula: X transpose, times X X transpose inverse, times y. When p is below n this same recipe is ordinary least squares, so one formula covers both sides of the threshold.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "exact-risk",
+      "title": "An exact formula for the risk",
+      "start": 1628.267,
+      "end": 1670.767,
+      "slide": "slides/41-exact-risk.webp",
+      "notes": "When the rows of X are independent standard normals, the risk has a closed form on each side of the threshold. Below it, we have seen the formula already. Above it, there is a bias term, the squared length of β times 1 minus n over p, and a variance term, σ² n over p minus n minus 1. Both pieces use one fact: the average of the inverse of a random Wishart matrix. Both blow up as p approaches n. With n equal to 50, the risk is 1.04 at p equal to 25, 4.44 at 40, 1.52 at 100, and 1.09 at 200.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "double-descent",
+      "title": "The risk falls again past the peak",
+      "start": 1670.767,
+      "end": 1699.333,
+      "slide": "slides/42-double-descent.webp",
+      "notes": "Here is the formula, and a simulation with 400 random designs at each p. The risk rises, as classical theory says. It explodes at p equal to n, where the fit barely manages to interpolate. And then it comes back down. The simulation agrees with the formula to within a few per cent away from the peak. This is double descent: a second fall in the risk, in the region where the model has more parameters than data.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "floor",
+      "title": "The second descent has a floor",
+      "start": 1699.333,
+      "end": 1742.1,
+      "slide": "slides/43-floor.webp",
+      "notes": "Zoom in past the peak. The variance term falls, because the shortest interpolator spreads the noise over more directions. The bias term rises, because it captures a shrinking fraction of β. At p equal to 100 the risk is 1.52, and at 200 it is 1.09. But look at the dashed line. Predicting zero for every coefficient has risk 1, and the interpolator stays above it for ever. In this isotropic setting, with every feature equally spread, the second descent helps only compared with the peak. Explicit penalties such as ridge are still the safer tool, and the research tier shows when interpolation is benign.",
+      "book_section": "s-the-exact-risk-of-the-minimum-norm-interpolator"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1742.1,
+      "end": 1797.733,
+      "slide": "slides/44-where-next.webp",
+      "notes": "Here is what to keep. The optimism of a fit is two sigma squared over n times the trace of its smoother matrix, so count effective parameters, not coefficients. Every selection criterion is an F test in disguise, and each one runs at its own level. Ridge shrinks every coefficient, best subset keeps or drops each one, and the lasso does a little of both. Standardise your predictors, then choose the penalty from a cross-validation curve, perhaps with the one standard error rule. Keep time order, repeated units, and every step that looks at the response inside the training fold. And when a model has more parameters than data, the risk peaks at the interpolation threshold and then falls, though in this setting it does not fall below predicting zero. The next chapter asks how far to trust any one prediction, and what happens when you reach in and change something.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
