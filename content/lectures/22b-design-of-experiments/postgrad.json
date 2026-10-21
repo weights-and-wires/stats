@@ -1,0 +1,151 @@
+{
+  "slug": "22b-design-of-experiments",
+  "tier": "postgrad",
+  "title": "Design of experiments",
+  "version": "fd9dd58b0a4b",
+  "base_url": "https://stats-media.ifkash.dev/lectures/22b-design-of-experiments/postgrad/fd9dd58b0a4b/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 577.033,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Design of experiments",
+      "start": 0.0,
+      "end": 8.767,
+      "slide": "slides/01-title.webp",
+      "notes": "Design of experiments, as linear models. If you get to choose which plots, patients, or users receive which treatment, how should you choose?"
+    },
+    {
+      "id": "information-matrix",
+      "title": "The information matrix for treatments",
+      "start": 8.767,
+      "end": 46.733,
+      "slide": "slides/02-information-matrix.webp",
+      "notes": "The undergraduate recipes assume every block holds every treatment. To go beyond them, write the design as a linear model. The response is a mean, plus treatment effects, plus block effects, plus error. Eliminate the blocks by projecting onto the orthogonal complement of their column space. The reduced normal equations are C τ̂ equals Q. Here C is R minus N K inverse N transpose. Q subtracts the same adjustment from the treatment totals. C is the information matrix for treatments. Its rows sum to zero, so its rank is at most v minus 1.",
+      "book_section": "s-designs-as-linear-models"
+    },
+    {
+      "id": "connected",
+      "title": "Which contrasts can you estimate?",
+      "start": 46.733,
+      "end": 92.033,
+      "slide": "slides/03-connected.webp",
+      "notes": "Which treatment contrasts can the design estimate? Every contrast is estimable if and only if the rank of C is v minus 1. That happens exactly when the design is connected. Join two treatments whenever they share a block. Blocks A B, B C, and C D link all four treatments, and the rank is 3. Blocks A B and C D, each used twice, split the treatments into two groups, and the rank is only 2. You cannot compare a treatment in one group with a treatment in the other. When the design is connected, the estimate is the contrast times a generalised inverse of C, times Q, with a variance given by the same inverse, and any generalised inverse gives the same answer.",
+      "book_section": "s-designs-as-linear-models"
+    },
+    {
+      "id": "bibd-structure",
+      "title": "Balanced incomplete blocks",
+      "start": 92.033,
+      "end": 129.2,
+      "slide": "slides/04-bibd-structure.webp",
+      "notes": "Sometimes a block cannot hold every treatment. A balanced incomplete block design puts v treatments in b blocks of size k, smaller than v. Each treatment appears r times, and each pair of treatments shares exactly lambda blocks. Counting plots gives b k equals v r. Counting pairs with a fixed treatment gives lambda times v minus 1 equals r times k minus 1. Fisher's inequality says there are at least as many blocks as treatments. The Fano plane is an example: seven treatments, seven blocks, three in each block, and every pair once.",
+      "book_section": "s-balanced-incomplete-block-designs"
+    },
+    {
+      "id": "bibd-efficiency",
+      "title": "What incomplete blocks cost",
+      "start": 129.2,
+      "end": 185.7,
+      "slide": "slides/05-bibd-efficiency.webp",
+      "notes": "Because every pair of treatments meets equally often, C is completely symmetric. It is lambda v over k times the identity minus a share of the all-ones matrix. Each treatment effect is then k over lambda v times its adjusted total Q. Every pair of effects has the same variance, 2 k σ² over lambda v. A complete block design with r replicates gives 2 σ² over r. The ratio is the efficiency factor, lambda v over r k, which is below 1. For the Fano plane it is 7 over 9, and error has 8 degrees of freedom. That loss is the price of blocks that hold only three treatments. Kiefer proved that, where a balanced design exists, no block design with the same v, b, and k beats it on any criterion that is convex, invariant under permuting treatments, and non-increasing as C grows.",
+      "book_section": "s-balanced-incomplete-block-designs"
+    },
+    {
+      "id": "confounding",
+      "title": "Confounding in blocks",
+      "start": 185.7,
+      "end": 226.967,
+      "slide": "slides/06-confounding.webp",
+      "notes": "A two to the k factorial in two to the p blocks gives up two to the p minus 1 effects. Treat each effect as a linear form modulo 2. The principal block holds the runs where every chosen form is zero, and the other blocks are its cosets. Take a two to the five factorial in four blocks of eight, and confound A B C and C D E. Their product is A B C squared D E, and squared letters drop out. So A B D E is confounded too. Three effects are lost, and every main effect and two-factor interaction stays clear. Partial confounding uses a different effect in each replicate, so you keep some information on all of them.",
+      "book_section": "s-confounding-in-blocks"
+    },
+    {
+      "id": "defining-relation",
+      "title": "A fraction and its defining relation",
+      "start": 226.967,
+      "end": 263.633,
+      "slide": "slides/07-defining-relation.webp",
+      "notes": "A fractional factorial runs only some of the combinations. Write the full design in the basic factors, and set each extra factor by a generator. Here E is A B C, and F is B C D. Each generator gives a word equal to the identity, A B C E and B C D F. Their product is another word, A D E F. The three words form the defining relation. Multiply any effect by every word, and you find its aliases: the fraction estimates only their sum. The design has 16 runs, against 64 for the full factorial.",
+      "book_section": "s-fractional-factorials-and-resolution"
+    },
+    {
+      "id": "resolution",
+      "title": "Resolution says what is aliased",
+      "start": 263.633,
+      "end": 304.5,
+      "slide": "slides/08-resolution.webp",
+      "notes": "The resolution is the length of the shortest word in the defining relation. At resolution 3, main effects are clear of one another, but aliased with two-factor interactions. At resolution 4, main effects are clear of two-factor interactions, which alias with one another. At resolution 5, main effects and two-factor interactions are all clear of each other. The shortest word of our design has four letters, so it has resolution 4. Multiplying A B by A B C E gives C E, so A B is aliased with C E. Among designs of maximal resolution, minimum aberration picks the one with the fewest shortest words.",
+      "book_section": "s-fractional-factorials-and-resolution"
+    },
+    {
+      "id": "split-plot",
+      "title": "Split plots have two error terms",
+      "start": 304.5,
+      "end": 346.433,
+      "slide": "slides/09-split-plot.webp",
+      "notes": "When one factor is hard to change, such as oven temperature, apply it to whole plots. Then randomise an easy factor to the subplots inside each whole plot. The model has a whole-plot error δ as well as the usual error ε. So the data split into two strata, each with its own variance. The whole-plot error has r minus 1 times a minus 1 degrees of freedom. Its expected mean square is σ² plus b σδ², and it tests A. The subplot error has a times r minus 1 times b minus 1 degrees of freedom. Its expectation is σ², and it tests B and the interaction.",
+      "book_section": "s-split-plot-designs"
+    },
+    {
+      "id": "response-surface",
+      "title": "Climbing a response surface",
+      "start": 346.433,
+      "end": 389.433,
+      "slide": "slides/10-response-surface.webp",
+      "notes": "To find the settings that maximise a response, fit a first-order model in coded units. Then move along the path of steepest ascent, in the direction of the fitted slope vector. When the first-order fit shows curvature, fit a second-order model. Its stationary point is minus a half B inverse times b. The eigenvalues of B classify it. If all are negative, the point is a maximum, as in this picture. Mixed signs mean a saddle. The central composite design supplies the data. It has factorial points, 2k axial points, and centre points. Its axial distance is the fourth root of the number of factorial points, which makes it rotatable.",
+      "book_section": "s-response-surfaces"
+    },
+    {
+      "id": "criteria",
+      "title": "What makes a design best",
+      "start": 389.433,
+      "end": 421.467,
+      "slide": "slides/11-criteria.webp",
+      "notes": "An approximate design is a probability measure on the design region. Its information matrix averages f f transpose over that measure, for a model with p parameters. D-optimality maximises the determinant, which shrinks the volume of the confidence ellipsoid. A-optimality minimises the trace of the inverse, the average variance of the estimates. E-optimality maximises the smallest eigenvalue, which bounds the worst variance of any normalised combination.",
+      "book_section": "s-optimal-design"
+    },
+    {
+      "id": "equivalence",
+      "title": "The Kiefer–Wolfowitz check",
+      "start": 421.467,
+      "end": 461.267,
+      "slide": "slides/12-equivalence.webp",
+      "notes": "The Kiefer Wolfowitz theorem lets you check a D-optimal design. Take approximate designs on a compact region, whose information matrix is non-singular. Define d of x as f of x transpose, times the inverse information matrix, times f of x. It is proportional to the variance of the fitted value at x. Three statements are then equivalent. The design is D-optimal. It minimises the largest value of d. And the largest value of d equals p. The proof rests on the log determinant being concave, with slope d of x minus p towards a point mass at x.",
+      "book_section": "s-optimal-design"
+    },
+    {
+      "id": "equivalence-check",
+      "title": "Checking the three-point design",
+      "start": 461.267,
+      "end": 493.233,
+      "slide": "slides/13-equivalence-check.webp",
+      "notes": "Try quadratic regression on minus 1 to 1, with weight one third at minus 1, 0, and 1. The determinant of the information matrix is 4 over 27. Then d of x is a quartic in x. Its largest value is 3, reached at the three support points. That equals p, so the design is D-optimal. Four equally spaced points do worse. Their D-efficiency is the ratio of determinants, to the power one over p, which is 0.905.",
+      "book_section": "s-optimal-design"
+    },
+    {
+      "id": "conditions",
+      "title": "Where the conditions bite",
+      "start": 493.233,
+      "end": 547.733,
+      "slide": "slides/14-conditions.webp",
+      "notes": "First, ignore the strata and analyse a split plot with one pooled error. The F ratio for A is then too large. With 3 blocks, 2 whole-plot levels, 4 subplot levels, and equal variances, a true 5 percent null is rejected about 26 percent of the time in simulation. Second, aliasing is exact. No amount of replication separates A from B C, but a foldover, with every sign reversed, frees main effects. Third, optimality is relative to the model. The three-point design has no degrees of freedom for lack of fit, so it cannot detect a cubic term. Fourth, randomisation and normal theory can disagree. Under the weaker null of zero average effect, with effects that vary across units, Neyman showed that the expectations of the two mean squares need not agree in a Latin square.",
+      "book_section": "s-where-the-conditions-bite"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 547.733,
+      "end": 577.033,
+      "slide": "slides/15-where-next.webp",
+      "notes": "Here is what to keep. Every design is a linear model, and the matrix C carries what it can tell you about treatments. A fraction aliases effects together, and the defining relation says exactly which. A split plot has two strata, so it has two error terms. An optimal design maximises a function of the information matrix, and the Kiefer Wolfowitz theorem lets you check one. The research tier lets the design change while data arrive.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
