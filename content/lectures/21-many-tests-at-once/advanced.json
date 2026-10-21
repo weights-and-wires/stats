@@ -1,0 +1,385 @@
+{
+  "slug": "21-many-tests-at-once",
+  "tier": "advanced",
+  "title": "Many tests at once",
+  "version": "806480a9296f",
+  "base_url": "https://stats-media.ifkash.dev/lectures/21-many-tests-at-once/advanced/806480a9296f/",
+  "video": {
+    "src": "lecture.mp4",
+    "duration": 1854.1,
+    "width": 1920,
+    "height": 1080,
+    "poster": "poster.webp"
+  },
+  "captions": "captions.vtt",
+  "sections": [
+    {
+      "id": "title",
+      "title": "Many tests at once",
+      "start": 0.0,
+      "end": 6.667,
+      "slide": "slides/01-title.webp",
+      "notes": "Many tests at once, in practice. What breaks when you run a thousand tests, and what does it cost to put it right?"
+    },
+    {
+      "id": "recap",
+      "title": "Where this lecture sits",
+      "start": 6.667,
+      "end": 63.867,
+      "slide": "slides/02-recap.webp",
+      "notes": "Here is where this lecture sits. The undergraduate lecture covers the family-wise error rate, the Bonferroni, Šidák, and Holm procedures, the false discovery rate with Benjamini-Hochberg, forking paths, and a worked example with eight features. The postgraduate lecture proves the Benjamini-Hochberg bound, handles dependence, reads the false discovery rate as a posterior probability, and tests hypotheses chosen by the data. This lecture goes further. It asks how to read adjusted p-values, why Holm works, where Bonferroni is exactly tight, where the Benjamini-Hochberg line comes from, what correction costs in power, and how forking paths add up. If the basics are unfamiliar to you, watch the undergraduate slides on Bonferroni, Holm, and Benjamini-Hochberg first, and then come back. The next two slides rebuild what you need.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "batch-of-p-values",
+      "title": "A batch of p-values",
+      "start": 63.867,
+      "end": 102.8,
+      "slide": "slides/03-batch-of-p-values.webp",
+      "notes": "Start with a fresh example. A screen runs a thousand tests, and in 900 of them the null hypothesis is true. Under a true null a p-value is uniform, so those 900 spread evenly, about 45 in each twentieth of the range. The other 100 tests have real effects, and their p-values pile up near zero. The first bin holds 120 p-values, and 78 of them come from real effects. In practice you see only the total, never the colours. Every multiple-testing procedure is a rule for deciding where the real effects end and the noise begins.",
+      "book_section": "s-the-family-wise-error-rate"
+    },
+    {
+      "id": "sorted-lines",
+      "title": "Sort the p-values and compare with a line",
+      "start": 102.8,
+      "end": 141.867,
+      "slide": "slides/04-sorted-lines.webp",
+      "notes": "Here is the picture the rest of the lecture uses. A lab tests twelve compounds for an effect on enzyme activity, at the 5 percent level. Sort the p-values, smallest first, and plot each against its rank. Bonferroni draws one flat line at 0.05 over 12, which is 0.0042, and 3 p-values lie below it. Benjamini-Hochberg draws a rising line, k over 12 times 0.05, and keeps 5. Holm, which you meet properly in a few minutes, keeps 4. The last four p-values are all above 0.2.",
+      "book_section": "s-the-false-discovery-rate-and-benjamini-hochberg"
+    },
+    {
+      "id": "plan",
+      "title": "Six practical questions",
+      "start": 141.867,
+      "end": 175.4,
+      "slide": "slides/05-plan.webp",
+      "notes": "Six practical questions organise the rest of the lecture. First, what does the adjusted p-value in your software output actually mean? Second, why does Holm's step-down rule work? Third, when is Bonferroni exactly tight, and when does it overpay? Fourth, where does the Benjamini-Hochberg line come from? Fifth, what does correction cost, in power and in sample size? Sixth, how much damage do extra looks at the data do, and what repairs it? A worked screen of 200 features at the end ties them together.",
+      "book_section": "s-what-you-already-know"
+    },
+    {
+      "id": "adjusted-flip",
+      "title": "An adjusted p-value is where the decision flips",
+      "start": 175.4,
+      "end": 220.867,
+      "slide": "slides/06-adjusted-flip.webp",
+      "notes": "Statistical software rarely prints thresholds. It prints an adjusted p-value for each hypothesis. The idea is simple: the adjusted p-value is the smallest level at which the procedure would reject that hypothesis. Take compound 2, with a raw p-value of 0.0019. Bonferroni multiplies by the number of tests, 12, which gives 0.0228. Run the procedure at any level above 0.0228, and compound 2 is rejected. Run it at any lower level, and it is kept. So you compare the adjusted value with your level directly, here 0.05, and the thresholds never appear.",
+      "book_section": "s-adjusted-p-values-worked-by-hand"
+    },
+    {
+      "id": "adjusted-running",
+      "title": "Holm takes a running maximum, BH a running minimum",
+      "start": 220.867,
+      "end": 279.733,
+      "slide": "slides/07-adjusted-running.webp",
+      "notes": "Here are five tests, to see how the adjusted values are built. For Holm, multiply the sorted p-values by m minus k plus 1. The second product, 0.048, is smaller than the first, 0.050. But Holm steps down, so test 2 cannot be rejected unless test 1 is. The adjusted value is a running maximum, and test 2 inherits 0.050. For Benjamini-Hochberg, divide m times p by the rank. For BH the first ratio, 0.050, is larger than the second, 0.030. BH steps up, so test 1 is rejected whenever a later test is. The adjusted value is a running minimum from the bottom, and test 1 drops to 0.030. At 0.05, Holm keeps two tests and Benjamini-Hochberg keeps three.",
+      "book_section": "s-adjusted-p-values-worked-by-hand"
+    },
+    {
+      "id": "adjusted-table",
+      "title": "Three adjusted columns, one dataset",
+      "start": 279.733,
+      "end": 325.367,
+      "slide": "slides/08-adjusted-table.webp",
+      "notes": "Back to the twelve compounds. This is what the software hands you. Each row is one compound, and each coloured number is at most 0.05. Compound 4 has a raw p-value of 0.0052. Bonferroni adjusts it to 0.062, which fails. Holm adjusts it to 0.047, which passes. Benjamini-Hochberg adjusts it to 0.016, which passes comfortably. Bonferroni's column is never smaller than the others, because it divides the level by all twelve tests every time. Holm never exceeds it, and Benjamini-Hochberg is the most generous. The counts are 3, 4, and 5.",
+      "book_section": "s-adjusted-p-values-worked-by-hand"
+    },
+    {
+      "id": "adjusted-not-probability",
+      "title": "What an adjusted p-value is not",
+      "start": 325.367,
+      "end": 366.067,
+      "slide": "slides/09-adjusted-not-probability.webp",
+      "notes": "Be careful what you read into an adjusted p-value. It is not the probability that the hypothesis is null. It also depends on the other tests, not only on its own data. Keep compound 2, with its raw value of 0.0019, and watch Bonferroni's adjusted value as the family grows. With 12 tests it is 0.0228. Add 100 tests of pure noise, and the same compound has an adjusted value of 0.2128. Add a thousand, and it is capped at 1. The data for compound 2 never changed. Only the size of the family did.",
+      "book_section": "s-adjusted-p-values-worked-by-hand"
+    },
+    {
+      "id": "holm-m0",
+      "title": "Bonferroni pays for tests it could rule out",
+      "start": 366.067,
+      "end": 404.8,
+      "slide": "slides/10-holm-m0.webp",
+      "notes": "Why does Holm's step-down rule work? Start with what Bonferroni wastes. Twelve compounds, and suppose, secretly, that 4 have real effects and 8 are true nulls. Bonferroni divides the level by 12, giving 0.00417. The union bound only has to cover the true nulls, because only they can be falsely rejected. Cover only the 8, and each test could use 0.00625. The trouble is that you do not know which compounds are real, or even how many. Holm's idea is to learn it from the sorted p-values as it goes.",
+      "book_section": "s-holm-s-guarantee-proved-and-the-principle-behind-it"
+    },
+    {
+      "id": "holm-first-null",
+      "title": "The first true null sets the bar",
+      "start": 404.8,
+      "end": 446.367,
+      "slide": "slides/11-holm-first-null.webp",
+      "notes": "Look at the sorted list, smallest p-value first. Holm walks down it. A false rejection can only happen at a true null, so look at the first true null in the list. Call its position j star. Say it is position 3. Everything before it is a real effect, because it has a smaller p-value and no true null does. That leaves 10 hypotheses from position 3 onward, and that is at least the 8 true nulls. In general there are only 4 real effects to put in front. So even in the worst case, with all four first, position 5 still has 8 hypotheses left. The count of hypotheses left is always at least m naught.",
+      "book_section": "s-holm-s-guarantee-proved-and-the-principle-behind-it"
+    },
+    {
+      "id": "holm-proof",
+      "title": "Holm's guarantee in four lines",
+      "start": 446.367,
+      "end": 489.4,
+      "slide": "slides/12-holm-proof.webp",
+      "notes": "Here is the proof, in four lines. Holm rejects at the first true null only if its p-value clears the bar for that position. That bar is alpha over m minus j star plus 1. The last slide showed that the denominator is at least m naught, so the bar is at most alpha over m naught. So a false rejection forces the smallest p-value among the true nulls to be at most alpha over m naught. Boole's inequality bounds that by the sum over the true nulls, which is m naught terms of alpha over m naught. The total is alpha. Nothing in the argument used independence, so Holm holds under any dependence, and it is never weaker than Bonferroni.",
+      "book_section": "s-holm-s-guarantee-proved-and-the-principle-behind-it"
+    },
+    {
+      "id": "closed-testing",
+      "title": "Closed testing: Holm is one case of a recipe",
+      "start": 489.4,
+      "end": 548.833,
+      "slide": "slides/13-closed-testing.webp",
+      "notes": "Holm is one case of a general recipe, called closed testing. With three hypotheses there are seven combinations, each a hypothesis that every member of the set is true. Test each combination with its own local test. Here the local test is Bonferroni inside the set. All the combinations that contain H1 are rejected, and so are all that contain H2. H3 alone fails, because its p-value is 0.3. The rule: reject an individual hypothesis only when every combination containing it is rejected. That rejects H1 and H2, and keeps H3, the same answer as Holm. The proof is two sentences, because the combination of all the true nulls is true, so it is rejected with probability at most alpha. Closed testing needs seven tests, Holm needs three comparisons, and any local test, such as an F test, gives a valid procedure.",
+      "book_section": "s-holm-s-guarantee-proved-and-the-principle-behind-it"
+    },
+    {
+      "id": "boole-equality",
+      "title": "When the union bound is exact",
+      "start": 548.833,
+      "end": 601.833,
+      "slide": "slides/14-boole-equality.webp",
+      "notes": "Where is Bonferroni exactly tight? Boole's inequality says the chance of a union is at most the sum of the chances. It is an equality when the events cannot happen together. Here is a joint distribution that does that. Draw one uniform number U, and let four p-values be U shifted by a quarter each, wrapping round at 1. Each p-value on its own is uniform, so all four are valid. The reject zone is p at most 0.0125. As U slides, one dot at most is ever in the zone. So the chances add exactly, and the family-wise error rate is 4 times 0.0125, which is 0.05. Bonferroni's bound is attained, so no rule can use a larger per-test level and promise 0.05 under every dependence.",
+      "book_section": "s-an-example-on-which-bonferroni-is-exactly-tight"
+    },
+    {
+      "id": "sidak-fails",
+      "title": "Šidák's level breaks on the same example",
+      "start": 601.833,
+      "end": 656.033,
+      "slide": "slides/15-sidak-fails.webp",
+      "notes": "The same four p-values break Šidák's level. Šidák solves one minus the quantity one minus alpha to the power one over m for the per-test level. For four tests that is 0.01274, a little looser than Bonferroni's 0.0125. Under independence it gives a family-wise error rate of exactly 0.05. On our dependent p-values the events are still disjoint, so the rate is four times the level. Bonferroni gives 0.0500, exactly on target. Šidák gives 0.0510, above the 0.05 it promised. The excess is small, and it is real. Bonferroni pays for safety under every dependence, and Šidák saves a little by assuming something it cannot check.",
+      "book_section": "s-id-k-s-sharper-bound-under-independence"
+    },
+    {
+      "id": "positive-correlation",
+      "title": "Positive correlation makes Bonferroni conservative",
+      "start": 656.033,
+      "end": 697.1,
+      "slide": "slides/16-positive-correlation.webp",
+      "notes": "The other side of dependence is waste. Take 20 one-sided z-tests where every null is true, and give each pair of statistics the same correlation. Run Bonferroni at 5 percent, a hundred thousand times for each correlation. With independent tests the family-wise error rate is 0.048, close to the target. At a correlation of 0.5 it falls to 0.033. At 0.9 it is 0.011. The guarantee still holds. But when the statistics move together, twenty tests behave like far fewer, and Bonferroni charges you for all twenty.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "shared-control",
+      "title": "Several treatments, one control: correlation one half",
+      "start": 697.1,
+      "end": 755.267,
+      "slide": "slides/17-shared-control.webp",
+      "notes": "A common design makes the correlation concrete. Five treatment groups are each compared with one shared control group, all of size n. Every comparison uses the control mean, so the five test statistics share a component. Write the statistic as the treatment mean minus the control mean, over its standard error. The covariance of two such differences is sigma squared over n, which is the variance of the control mean. Each difference has variance two sigma squared over n. So any two statistics have correlation one half. Simulated, five comparisons with every null true give a Bonferroni error rate of 0.042, against 0.049 for independent tests. Bonferroni is valid under any dependence, and it overpays here. Benjamini-Hochberg is valid under this kind of positive dependence, which the postgraduate lecture names and proves.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "reject-below-t",
+      "title": "Reject everything below a threshold t",
+      "start": 755.267,
+      "end": 803.667,
+      "slide": "slides/18-reject-below-t.webp",
+      "notes": "Next, where the Benjamini-Hochberg line comes from. Take the screen of a thousand tests again. Choose a threshold t, and reject every test whose p-value is at most t. Count the rejections, and call the count R of t. Count the true nulls among them, and call that V of t. Start with t equal to 0.005. That gives 51 rejections, and 5 of them are false. Widen the threshold to 0.01, and the count rises to 69, with 12 false. At 0.02 there are 86 rejections and 21 false. A wider threshold finds more real effects, and lets in more false ones. You can see V only because this is a simulation, so the next slide estimates it.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "estimate-fdp",
+      "title": "You cannot see V, but you can bound its average",
+      "start": 803.667,
+      "end": 867.4,
+      "slide": "slides/19-estimate-fdp.webp",
+      "notes": "You cannot see V of t in real data, but you can bound its average. Each true null falls below t with probability at most t. So the average number of false rejections is at most m naught times t, and so at most m times t. Divide that by the count you can see, R of t, and you have an estimate of the false share. The table checks it on this batch, which is an ordinary random draw, not a tidy one. At t equal to 0.005, R is 51, so the estimate is 0.10. The true share is 0.10. At 0.02, the estimate is 0.23 and the true share is 0.24. The false count V is above its average at 4 of the four thresholds, so the true share sometimes lands above the estimate. That is noise, because the estimate is built for the average over many batches. On average it runs a little high, because it uses m instead of m naught, and that is the safe direction.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "slide-the-cutoff",
+      "title": "Slide t until the estimate reaches q",
+      "start": 867.4,
+      "end": 915.033,
+      "slide": "slides/20-slide-the-cutoff.webp",
+      "notes": "Slide the threshold down the sorted list. When t sits at the k-th smallest p-value, exactly k tests are rejected. So the estimated false share there is m times that p-value, over k. Here are those estimates for the twelve compounds. Choose the largest k whose estimate stays at most q, which is 0.05. The fifth estimate is 0.0437, which passes. The sixth is 0.054, which does not. So 5 compounds are rejected. Rearrange the condition, and it says p at rank k is at most k over m times q. That is the Benjamini-Hochberg line. It is the most generous threshold at which the estimated false share stays under q.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "bh-large",
+      "title": "On a thousand tests, the line is a ramp",
+      "start": 915.033,
+      "end": 957.467,
+      "slide": "slides/21-bh-large.webp",
+      "notes": "Back to the screen of a thousand tests. The black curve is the sorted p-values, climbing with rank. The Benjamini-Hochberg line starts at zero and rises by 0.00005 for each rank. The sorted p-values stay below it up to rank 35, and then cross above. So the procedure rejects 35 tests, and 3 of them are false, a share of 0.086. The promise is about the average over many batches, not every batch. Bonferroni's bar is the flat orange line at 0.00005. It lies on the floor of this chart, and rejects only 9.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "step-up-down",
+      "title": "BH steps up, Holm steps down",
+      "start": 957.467,
+      "end": 1014.667,
+      "slide": "slides/22-step-up-down.webp",
+      "notes": "Holm and Benjamini-Hochberg read the same sorted list in opposite directions. Take two tests, with p-values 0.04 and 0.045, at a level of 0.05. For two tests the thresholds, 0.025 and 0.05, are the same for both procedures. Holm walks down from rank 1. The first p-value, 0.04, is above 0.025, so Holm stops and rejects nothing. Benjamini-Hochberg looks for the last rank that is under its line. The second p-value, 0.045, is below 0.05. So it rejects rank 2, and everything ranked before it, including the 0.04. A p-value above its own threshold can still be rejected, if a larger one clears its threshold.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "global-null",
+      "title": "When every null is true, BH is as safe as Bonferroni",
+      "start": 1014.667,
+      "end": 1059.567,
+      "slide": "slides/23-global-null.webp",
+      "notes": "One more check on Benjamini-Hochberg. Suppose every null is true, so there is nothing to find. Then every rejection is a false one, and the false discovery rate is the chance of rejecting anything at all. Fifty independent tests, all null. With no correction at 5 percent, you reject something 0.922 of the time. Bonferroni does so 0.048 of the time. Benjamini-Hochberg does so 0.049 of the time, which is its level. So when there is nothing to find, Benjamini-Hochberg is as careful as Bonferroni at the same level. It relaxes only when small p-values pile up, which is the evidence that something is there.",
+      "book_section": "s-where-the-benjamini-hochberg-line-comes-from"
+    },
+    {
+      "id": "cutoffs-rise",
+      "title": "Every extra test raises the bar",
+      "start": 1059.567,
+      "end": 1098.5,
+      "slide": "slides/24-cutoffs-rise.webp",
+      "notes": "Next, what correction costs. Every correction raises the bar that a single test must clear. For a one-sided z-test with Bonferroni, the cut-off is the normal quantile at one minus alpha over m. With one test, it is 1.64. With ten tests, 2.58. With a hundred, 3.29. With a thousand, 3.89. With ten thousand, 4.42. Multiplying the number of tests by ten adds less than one unit each time, so the bar climbs slowly. But a statistic that far out is rare unless the effect is large.",
+      "book_section": "s-bonferroni-and-why-independence-is-not-required"
+    },
+    {
+      "id": "power-one-test",
+      "title": "A real effect gets harder to catch",
+      "start": 1098.5,
+      "end": 1136.033,
+      "slide": "slides/25-power-one-test.webp",
+      "notes": "Here is the price in power. The grey curve is the test statistic when the null is true. The coloured curve is what you see when a real effect of size 3 is present. With a single test, the cut-off is 1.64, and the test catches the effect 0.91 of the time. Slide the cut-off out to Bonferroni's bar for a thousand tests, 3.89. Only 0.19 of the coloured area is left. The effect did not shrink. The bar moved. A thousand tests mean that about four real effects in five, of this size, go unnoticed.",
+      "book_section": "s-bonferroni-and-why-independence-is-not-required"
+    },
+    {
+      "id": "power-curves",
+      "title": "Power against effect size",
+      "start": 1136.033,
+      "end": 1187.367,
+      "slide": "slides/26-power-curves.webp",
+      "notes": "How much power do the three procedures keep? Take a thousand one-sided tests, with 100 real effects that all have the same size, mu. For each size, run each procedure at 0.05, three hundred times, and average the share of real effects found. Bonferroni, in orange, finds 0.19 of them at mu equal to 3. Holm finds 0.19, so close that the dashed line hides behind the first. With a thousand tests, Holm has little to gain, because most of the hypotheses are nulls anyway. Benjamini-Hochberg finds 0.61. At mu equal to 4 the figures are 0.54 and 0.92. The two rates answer different questions, but the price of the stricter one is large.",
+      "book_section": "s-when-you-want-family-wise-error-and-when-you-want-false-discovery-rate"
+    },
+    {
+      "id": "power-share",
+      "title": "BH gains more when more effects are real",
+      "start": 1187.367,
+      "end": 1229.367,
+      "slide": "slides/27-power-share.webp",
+      "notes": "Benjamini-Hochberg gains more when more of the effects are real. Keep the thousand tests and the effect size of 3, and change how many effects are real. Bonferroni's power does not care. It stays near 0.19 whatever the count, because its bar depends only on the number of tests. Benjamini-Hochberg with 10 real effects finds 0.30. With 100 it finds 0.61. With 300 it finds 0.78. Its line rises as discoveries accumulate, so a field full of real effects helps every one of them. With almost nothing to find, it offers little over Bonferroni.",
+      "book_section": "s-when-you-want-family-wise-error-and-when-you-want-false-discovery-rate"
+    },
+    {
+      "id": "sample-size",
+      "title": "A thousand tests need about 3.6 times the data",
+      "start": 1229.367,
+      "end": 1274.733,
+      "slide": "slides/28-sample-size.webp",
+      "notes": "Power can be bought back with data. For a fixed effect size delta, the sample size needed for a given power is proportional to the square of the cut-off plus a power term. For 80 percent power, that power term is 0.84. With one test, the cut-off plus 0.84 is 2.49. With a thousand tests, it is 4.73. Squaring the ratio gives the multiplier on the sample size. Ten tests need 1.9 times the data. A hundred need 2.8. A thousand need 3.6. So if you plan to correct for a thousand tests, plan the study for it. Otherwise you will have powered it for one test, and you will keep missing real effects.",
+      "book_section": "s-bonferroni-and-why-independence-is-not-required"
+    },
+    {
+      "id": "choose-family",
+      "title": "What counts as the family?",
+      "start": 1274.733,
+      "end": 1322.067,
+      "slide": "slides/29-choose-family.webp",
+      "notes": "How big should the correction be? That depends on what you call the family, which is the set of tests that together support one claim. A single outcome named in advance is a family of one, so test it at 0.05. Four secondary outcomes are one family of four. Holm's first bar is 0.0125. A screen of two thousand genes is a family of two thousand, and a false discovery rate fits it. Its first bar is 0.000025, though Benjamini-Hochberg raises the bar as discoveries accumulate. Fix each family before you see the p-values, and report how many tests it held. A family that you choose after looking is another forking path.",
+      "book_section": "s-when-you-want-family-wise-error-and-when-you-want-false-discovery-rate"
+    },
+    {
+      "id": "extra-look",
+      "title": "One extra look: 5 percent becomes 7.7",
+      "start": 1322.067,
+      "end": 1368.2,
+      "slide": "slides/30-extra-look.webp",
+      "notes": "Next, forking paths in numbers. A researcher collects 20 observations and runs a two-sided test at 5 percent. If it fails, she collects 10 more and tests again, using all 30. Each dot is one experiment in which the null is true. Its first statistic runs across, and its second runs up. The red dots cross 1.96 at one look or the other. The two statistics share their first 20 observations, so they are correlated at 0.82. Because they move together, the damage is smaller than for independent looks, which would give 0.0975. The exact chance of a false positive is 0.077, not 0.05.",
+      "book_section": "s-a-simulation-and-the-arithmetic-of-forking-paths"
+    },
+    {
+      "id": "more-looks",
+      "title": "More looks, more false positives",
+      "start": 1368.2,
+      "end": 1410.533,
+      "slide": "slides/31-more-looks.webp",
+      "notes": "Add more looks, and the error rate keeps climbing. Test after every 10 observations, at the usual 5 percent each time, and stop at the first significant result. One look gives 5.0 percent. Two looks give 8.3 percent. Three looks give 10.7 percent. Ten looks give 19.3 percent. Independent looks would give 14.3 percent at three looks, and 40 percent at ten. The real curve is lower, because each look reuses the data of the one before. It still never stops rising. A study that peeks ten times, and stops at the first significant result, rejects a true null nearly one time in five.",
+      "book_section": "s-a-simulation-and-the-arithmetic-of-forking-paths"
+    },
+    {
+      "id": "hidden-outcomes",
+      "title": "Two outcomes and their average",
+      "start": 1410.533,
+      "end": 1457.5,
+      "slide": "slides/32-hidden-outcomes.webp",
+      "notes": "The same inflation happens with no extra data. Measure two outcomes that are correlated at 0.5, and suppose there is no real effect. Report whichever outcome is significant. The undergraduate lecture simulated four such paths; here the numbers are for two paths and for three. With one outcome the false positive rate is the stated 0.05. With two, it is 0.091. Add the average of the two as a third analysis, and it is 0.097. Each analysis looks reasonable alone. Together they come close to doubling the rate you claim. The number of paths is not the number of tests you reported. It is the number of tests your data could have led you to run.",
+      "book_section": "s-a-simulation-and-the-arithmetic-of-forking-paths"
+    },
+    {
+      "id": "spending",
+      "title": "Plan the looks and spend the 5 percent",
+      "start": 1457.5,
+      "end": 1510.8,
+      "slide": "slides/33-spending.webp",
+      "notes": "Instead of hiding the looks, spend the error budget on them. Plan three looks, at 10, 20, and 30 observations. Using 1.96 at every look gives an overall error of 0.107. Bonferroni gives each look a level of 0.05 over 3, which needs a cut-off of 2.39. The overall error is then 0.038, which wastes some of the budget, because the looks are correlated. Pocock's rule uses one constant cut-off, 2.29, and spends the whole 0.05. The rule of O'Brien and Fleming starts very strict, at 3.47, and finishes near the usual cut-off, at 2.00. Which you choose depends on how early you might want to stop. All of them need the looks planned in advance.",
+      "book_section": "s-a-simulation-and-the-arithmetic-of-forking-paths"
+    },
+    {
+      "id": "p-shapes",
+      "title": "Look at the p-values before you correct them",
+      "start": 1510.8,
+      "end": 1568.1,
+      "slide": "slides/34-p-shapes.webp",
+      "notes": "Before you correct anything, look at the p-values themselves. Every procedure here assumes that a true null gives a p-value that is uniform, or stochastically larger. A histogram shows whether that holds. On the left is a healthy batch: flat to the right, with a spike near zero from real effects. In the middle, every null is true, but the test statistic is wider than the test assumes. The postgraduate lecture calls this an empirical null. Then about 14 percent of the p-values fall below 0.05 instead of 5, with excess at both ends. No correction can repair that, because the individual p-values are wrong. On the right, exact tests on small counts are discrete. The p-values sit on a few lumps, and only about 1 percent fall below 0.05. That is safe but conservative, and you lose power before the correction even starts.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "mistakes",
+      "title": "Five ways a correction goes wrong",
+      "start": 1568.1,
+      "end": 1609.8,
+      "slide": "slides/35-mistakes.webp",
+      "notes": "Five common ways a correction goes wrong. First, counting only the significant tests as the family. The family is every test you ran, including the ones that came out dull. Second, choosing the family after you have seen the p-values, which is a forking path in disguise. Third, screening on the data and then correcting only for the survivors. The survivors were chosen by the same data, so the count of survivors understates the family. Fourth, adjusting for the tests you ran, and not for the analyses you tried. Fifth, reading an adjusted p-value as the probability that the null is true. Each of these changes what the guarantee covers.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "screen-setup",
+      "title": "A screen of 200 features",
+      "start": 1609.8,
+      "end": 1639.533,
+      "slide": "slides/36-screen-setup.webp",
+      "notes": "A last example puts everything together. A screen tests 200 features for a link to an outcome. In this simulation, 15 of them have a real effect, and the rest are true nulls. You would never know that in practice, but a simulation lets us check the answers. The histogram of p-values looks like the healthy one: flat, with a spike near zero. At 0.05, with no correction, 21 features pass. 8 of them are false.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "screen-methods",
+      "title": "Four rules, one screen",
+      "start": 1639.533,
+      "end": 1692.3,
+      "slide": "slides/37-screen-methods.webp",
+      "notes": "Here are four rules applied to that screen. With no correction, 21 features are rejected, and 8 are false. Bonferroni rejects 9, and none of them is false. Holm gives the same 9, because with only 15 real effects it has little to add. Benjamini-Hochberg rejects 12, finds 10 real effects, and lets in 2 false ones. That is a false share of 0.17 in this screen, which is above 0.05. That is not a failure. The guarantee is about the average share over many screens, and this screen is one draw. Repeat the whole screen 20 thousand times, and the average false share is 0.046. That is below 0.05, as promised. The choice between the rules is the choice between zero tolerance and a controlled share.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "screen-boundary",
+      "title": "Where Benjamini-Hochberg stops",
+      "start": 1692.3,
+      "end": 1733.233,
+      "slide": "slides/38-screen-boundary.webp",
+      "notes": "Look at the ranks around the cut. Rank 12 is the last p-value under the line: 0.00167, against 0.00300. Rank 13 has 0.00842, above its line of 0.00325. So the procedure rejects everything up to rank 12. Ranks 11 and 12 are false discoveries. Ranks 13 and 14 are real effects that fall short. Nothing in the p-values separates them. That is the false discovery rate at work: a controlled share of mistakes, in exchange for finding more.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "screen-report",
+      "title": "What to write down",
+      "start": 1733.233,
+      "end": 1765.833,
+      "slide": "slides/39-screen-report.webp",
+      "notes": "What do you write down? State the number of tests, the procedure, the level, and the count of discoveries. Here that is 200 features, Benjamini-Hochberg, a false discovery rate of 5 percent, and 12 significant features. Give the adjusted p-values for every feature, not only the significant ones. Say how the family was chosen, and that it was chosen before the data. And say how many looks and analyses were planned. A reader can then judge the claim without trusting your memory of what you tried.",
+      "book_section": "s-a-worked-example"
+    },
+    {
+      "id": "checklist",
+      "title": "Before you correct anything",
+      "start": 1765.833,
+      "end": 1795.167,
+      "slide": "slides/40-checklist.webp",
+      "notes": "Here is a checklist to keep. Name the family before you see the data. Choose the rate: family-wise if one false claim is costly, false discovery if a controlled share of mistakes is acceptable. Plot the p-values, and check that they are flat away from zero. Plan your looks and outcomes, and spend the error budget on them. Plan the sample size for the correction you will pay. And report the number of tests, the procedure, and the adjusted p-values.",
+      "book_section": "s-assumptions-and-when-they-fail"
+    },
+    {
+      "id": "where-next",
+      "title": "Where next",
+      "start": 1795.167,
+      "end": 1854.1,
+      "slide": "slides/41-where-next.webp",
+      "notes": "Here is what to keep. An adjusted p-value is the level at which a procedure's decision flips. It is not the probability that the null is true, and it depends on every other test in the family. Holm works because the first true null in the sorted list always has at least as many hypotheses left as there are true nulls. Bonferroni is exactly attained by one kind of negative dependence, and wasteful when the tests are positively dependent. The Benjamini-Hochberg line is the largest threshold at which an estimate of the false share stays below q. Correction costs power and sample size, and Benjamini-Hochberg recovers some of it when many effects are real. Extra looks and extra outcomes are hidden tests, so plan them, and spend your error budget on them. The next chapter turns from a fixed batch of tests to tests that keep arriving, and to models that describe relationships all at once.",
+      "book_section": "s-stepping-up"
+    }
+  ]
+}
