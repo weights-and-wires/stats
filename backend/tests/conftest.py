@@ -1,8 +1,8 @@
-"""Shared fixtures: a fresh data directory and dev sign-in for every test.
+"""Shared fixtures: a fresh database and trusted-proxy identities for each test.
 
-Settings are cached with `lru_cache`, the schema is brought up once per path,
-and failed sign-ins are counted in memory, so all three are cleared around
-each test. Otherwise one test's state would leak into the next.
+Settings are cached with `lru_cache`, and the schema is brought up once per path,
+so both are cleared around each test. Otherwise one test's state could leak into
+the next.
 
 Lectures come from `fixtures/lectures/`, not `content/lectures/`, so the tests
 don't depend on which lectures the render pipeline has produced. The fixture
@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import accounts, auth, db, decks, lectures
+from backend.app import db, decks, lectures
 from backend.app.config import get_settings
 from backend.app.main import app
 
@@ -37,21 +37,18 @@ FIXTURE_SLIDES = Path(__file__).parent / "fixtures" / "slides"
 def _reset() -> None:
     get_settings.cache_clear()
     db.reset_ready()
-    auth.reset_provider_cache()
-    accounts.reset_rate_limits()
-
 
 @pytest.fixture(autouse=True)
 def environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     data = tmp_path / "data"
     monkeypatch.setenv("STATS_DATA_DIR", str(data))
-    monkeypatch.setenv("STATS_DEV_LOGIN", "1")
-    for name in ("STATS_OIDC_ISSUER", "STATS_OIDC_CLIENT_SECRET", "STATS_PUBLIC_URL", "STATS_REGISTRATION"):
-        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("STATS_SSO_PROXY_SECRET", "test-proxy-secret")
+    monkeypatch.delenv("STATS_PUBLIC_URL", raising=False)
     monkeypatch.setattr(lectures, "_lectures_dir", lambda: FIXTURE_LECTURES)
     monkeypatch.setattr(decks, "_slides_dir", lambda: FIXTURE_SLIDES)
-    lectures.reload_lectures()
     _reset()
+    lectures.reload_lectures()
+    db.ensure_schema(get_settings())
     yield data
     _reset()
     lectures.reload_lectures()
@@ -62,14 +59,19 @@ def client_for() -> Callable[..., TestClient]:
     """A client per person, since each holds its own session cookie."""
 
     def make(username: str | None = None, role: str = "teacher", is_admin: bool = False) -> TestClient:
-        client = TestClient(app, headers=HEADERS)
+        headers = {**HEADERS}
         if username is not None:
-            response = client.post(
-                "/api/auth/dev-login",
-                json={"username": username, "role": role, "is_admin": is_admin},
-            )
-            assert response.status_code == 200, response.text
-        return client
+            now = "2026-01-05T09:00:00Z"
+            with db.connect(get_settings()) as conn:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO users (sub, username, name, email, role, is_admin, created_at, last_login_at)
+                    VALUES (?, ?, ?, '', ?, ?, ?, ?)
+                    """,
+                    (f"test:{username}", username, username, role, int(is_admin), now, now),
+                )
+            headers.update({"Remote-User": username, "X-SSO-Proxy": "test-proxy-secret"})
+        return TestClient(app, headers=headers)
 
     return make
 

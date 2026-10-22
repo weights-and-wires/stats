@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { roleLabel, safeNext, useAuth } from "../lib/auth";
 
 /**
- * The header's account control: a Sign in link for a signed-out reader, or a
- * menu with the ways to their dashboard, lessons, slides, and account.
- *
- * A server without accounts shows nothing here, so the public reader looks
- * the way it always has.
+ * The header's account control: a central sign-in link for signed-out
+ * readers, or a menu with the ways to their dashboard, lessons, slides, and
+ * account.
  */
 export default function Account() {
   const { user, loading, available, signOut } = useAuth();
@@ -37,7 +35,7 @@ export default function Account() {
   if (loading || (!user && !available)) return null;
 
   if (!user) {
-    const onAuthPage = /^\/(signin|register)(\/|$)/.test(location.pathname);
+    const onAuthPage = /^\/signin(\/|$)/.test(location.pathname);
     const next = safeNext(`${location.pathname}${location.search}`, "/");
     // A sign-in comes back to the same page. On the home page, that's the
     // dashboard, which is what someone signing in there came for.
@@ -128,41 +126,6 @@ function MenuLink({ to, label, onPick }: { to: string; label: string; onPick: ()
   );
 }
 
-/** Short codes the sign-in callback can send back, in words. */
-const SIGNIN_ERRORS: Record<string, string> = {
-  denied: "Sign-in was cancelled, or your account isn't allowed to use this site.",
-  expired: "The sign-in took too long, or was started in another tab. Try again.",
-  invalid_request: "The sign-in link wasn't complete. Try again.",
-  provider: "The sign-in service couldn't be reached. Try again in a moment.",
-  token: "The sign-in service didn't confirm who you are. Try again.",
-  id_token: "The sign-in service didn't confirm who you are. Try again.",
-  userinfo: "The sign-in service didn't send your account details. Try again.",
-  not_configured: "Sign-in through the identity provider isn't set up on this server.",
-};
-
-/** A sign-in error code from the callback, in words. */
-export function signinErrorMessage(code: string): string {
-  return SIGNIN_ERRORS[code] ?? "Try again, and if it keeps happening, tell the site owner.";
-}
-
-/**
- * An older server sends a failed sign-in back as `?signin_error=code` on any
- * page. This moves it to the sign-in page, which says what went wrong and
- * offers to try again, and takes the code out of the address.
- */
-export function SigninNotice() {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const found = params.get("signin_error");
-    if (!found) return;
-    navigate(`/signin?error=${encodeURIComponent(found)}`, { replace: true });
-  }, [location.search, navigate]);
-
-  return null;
-}
 
 function PersonIcon() {
   return (

@@ -303,16 +303,9 @@ export type User = {
   is_admin: boolean;
 };
 
-export type Registration = "open" | "invite" | "off";
 
 export type AuthState = {
   user: User | null;
-  /**
-   * `configured` is the teacher's sign-in through the identity provider,
-   * `dev_login` is the local stand-in, and `registration` says who may
-   * create an account on this site.
-   */
-  auth: { configured: boolean; dev_login: boolean; registration: Registration };
 };
 
 export type LessonStatus = "draft" | "planned" | "taught";
@@ -705,8 +698,6 @@ export type LessonProgressReport = {
 
 export type StudentSummary = StudentRef & {
   email: string;
-  /** Whether the student signed up on this site, so a teacher can reset their password. */
-  local_account: boolean;
   classes: { id: number; name: string }[];
   lessons_assigned: number;
   lessons_completed: number;
@@ -854,9 +845,6 @@ export const api = {
   lecture: (slug: string, tier: Tier) => request<Lecture>(`/api/lectures/${slug}/${tier}`),
 
   me: () => request<AuthState>("/api/auth/me"),
-  logout: () => send<{ logout_url: string | null }>("POST", "/api/auth/logout"),
-  devLogin: (body: { username: string; name?: string; role: Role; is_admin?: boolean }) =>
-    send<unknown>("POST", "/api/auth/dev-login", body),
 
   overview: () => request<Overview>("/api/teach/overview"),
 
@@ -898,11 +886,7 @@ export const api = {
   myLessons: () => request<StudentLesson[]>("/api/me/lessons"),
   markDone: (id: number, done: boolean) => send<StudentLesson>("PUT", `/api/lessons/${id}/progress`, { done }),
 
-  // Accounts on this site.
-  register: (body: { username: string; name: string; password: string; code?: string }) =>
-    send<AuthState & { joined: JoinResult | null }>("POST", "/api/auth/register", body),
-  signInLocal: (body: { username: string; password: string }) => send<AuthState>("POST", "/api/auth/signin", body),
-  changePassword: (body: { current: string; new: string }) => send<void>("POST", "/api/auth/password", body),
+  // Share codes and links.
 
   // Share codes and links.
   joinPreview: (code: string) => request<JoinPreview>(`/api/join/${encodeURIComponent(code)}`),
@@ -918,7 +902,6 @@ export const api = {
   // The teacher's students.
   students: () => request<StudentSummary[]>("/api/students"),
   student: (id: number | string) => request<StudentDetail>(`/api/students/${id}`),
-  resetPassword: (id: number) => send<{ password: string }>("POST", `/api/students/${id}/reset-password`),
 
   // A student's own progress through a lesson.
   openedLesson: (id: number) => send<LessonProgress>("POST", `/api/lessons/${id}/opened`),

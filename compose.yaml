@@ -6,24 +6,19 @@
 #
 #   docker compose up -d --build
 #
-# Every chapter is baked into the image, and a signed-out reader's place in the
-# book lives in their own browser. The one piece of state is ./data, which holds
-# the SQLite database of accounts, sessions, classes, and lesson plans. A deploy
-# is a pull and a rebuild, and ./data survives it. The PDF editions in ./book
-# are built on the deploying machine by scripts/deploy.sh and mounted
-# read-only; without them the site runs as before, with no download button.
+# Every chapter is baked into the image. ./data holds the SQLite database of
+# users, classes, and lesson plans; it survives deploys. The PDF editions in
+# ./book are built by scripts/deploy.sh and mounted read-only.
 #
-# Sign-in settings come from ./.env, which is mode 600 and not in git:
+# ./.env (mode 600) must set:
 #
 #   STATS_PUBLIC_URL=https://stats.dotslasha.me
-#   STATS_OIDC_ISSUER=https://auth.ifkash.dev
-#   STATS_OIDC_CLIENT_ID=stats
-#   STATS_OIDC_CLIENT_SECRET=<the client secret registered with Authelia>
-#   STATS_REGISTRATION=open        # or invite, or off
+#   STATS_SSO_PROXY_SECRET=<random secret shared only with Caddy>
 #
-# Students register accounts on the site itself; the Authelia settings are only
-# for the teacher. STATS_PUBLIC_URL must match the address readers use, or
-# every sign-in and every other write is refused as cross-origin.
+# Configure the stats.dotslasha.me Caddy site to strip browser-supplied
+# Remote-User and X-SSO-Proxy, run Authelia forward_auth, copy Remote-User,
+# then inject X-SSO-Proxy using the same secret. Never expose this service
+# outside the trusted proxy network.
 
 services:
   stats:

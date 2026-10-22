@@ -18,6 +18,7 @@ STAMP = "2026-01-05T09:00:00Z"
 def build_v1(path: Path) -> None:
     """A version 1 database with two teachers' classes, lessons, and student data."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)
     conn = sqlite3.connect(path, isolation_level=None)
     conn.execute("PRAGMA foreign_keys = ON")
     for statement in db.MIGRATIONS[0]:
@@ -69,6 +70,7 @@ def build_v1(path: Path) -> None:
         [(100, 2, STAMP), (102, 3, STAMP)],
     )
     conn.close()
+    db.reset_ready()
 
 
 def dump(conn: sqlite3.Connection, table: str) -> list[tuple]:
@@ -125,8 +127,9 @@ def test_step_two_keeps_tailoring_progress_and_enrollments(environment: Path) ->
 
 def test_migrated_data_reaches_students_and_teachers(environment: Path) -> None:
     build_v1(get_settings().db_path)
-    sam = TestClient(app, headers={"X-Requested-With": "stats"})
-    assert sam.post("/api/auth/dev-login", json={"username": "sam", "role": "student"}).json()["user"]["id"] == 2
+    secret = "test-proxy-secret"
+    sam = TestClient(app, headers={"X-Requested-With": "stats", "Remote-User": "sam", "X-SSO-Proxy": secret})
+    assert sam.get("/api/auth/me").json()["user"]["id"] == 2
     lessons = sam.get("/api/me/lessons").json()
     assert [l["id"] for l in lessons] == [100]
     mine = lessons[0]
@@ -134,12 +137,10 @@ def test_migrated_data_reaches_students_and_teachers(environment: Path) -> None:
     assert mine["problems"][-1] == "undergrad:homework:0"
     assert mine["progress"]["state"] == "completed" and mine["class_name"] == "Stats 101"
 
-    kim = TestClient(app, headers={"X-Requested-With": "stats"})
-    kim.post("/api/auth/dev-login", json={"username": "kim", "role": "student"})
+    kim = TestClient(app, headers={"X-Requested-With": "stats", "Remote-User": "kim", "X-SSO-Proxy": secret})
     assert [l["id"] for l in kim.get("/api/me/lessons").json()] == [102]
 
-    tara = TestClient(app, headers={"X-Requested-With": "stats"})
-    tara.post("/api/auth/dev-login", json={"username": "tara", "role": "teacher"})
+    tara = TestClient(app, headers={"X-Requested-With": "stats", "Remote-User": "tara", "X-SSO-Proxy": secret})
     assert [l["id"] for l in tara.get("/api/lessons").json()] == [101, 100]
     assert tara.get("/api/lessons/102").status_code == 404
     detail = tara.get("/api/classes/10").json()

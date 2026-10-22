@@ -150,7 +150,6 @@ class Scope:
         return {
             **progress.student_ref(student),
             "email": student["email"] or "",
-            "local_account": str(student["sub"]).startswith("local:"),
             "classes": self.classes_of.get(student["id"], []),
             "lessons_assigned": len(seats),
             "lessons_completed": sum(1 for s in seats if s.progress["state"] == "completed"),
