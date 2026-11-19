@@ -1,9 +1,10 @@
 """The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
 Reading is public and every reading route is a read. Teaching adds sign-in,
-accounts, classes, lessons, sharing, progress, and the dashboards, which live
-in their own modules: `auth`, `accounts`, `classes`, `sharing`, `learning`,
-`dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
+accounts, classes, lessons, sharing, progress, the dashboards, and each
+reader's own annotations, which live in their own modules: `auth`,
+`accounts`, `annotations`, `classes`, `sharing`, `learning`, `dashboard`,
+`teaching`, and `lectures`. Every write under `/api` passes the forgery check
 in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
@@ -25,7 +26,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
+from . import accounts, annotations, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -48,6 +49,7 @@ app = FastAPI(
 app.middleware("http")(auth.csrf_middleware)
 app.include_router(auth.router)
 app.include_router(accounts.router)
+app.include_router(annotations.router)
 app.include_router(teaching.router)
 app.include_router(classes.router)
 app.include_router(sharing.router)

@@ -324,6 +324,32 @@ MIGRATIONS: list[list[str] | Step] = [
     # lesson is taught. Null means no due date, which every existing lesson
     # keeps.
     ["ALTER TABLE lessons ADD COLUMN due_on TEXT"],
+    # Step: a reader's own highlights, underlines, and notes. Each is anchored
+    # by the passage's text and the text either side of it, so it survives a
+    # re-render and small edits to the chapter. `pos` is where the passage
+    # started in the tier's text, a hint for when it appears more than once.
+    [
+        """
+        CREATE TABLE annotations (
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            quote TEXT NOT NULL,
+            prefix TEXT NOT NULL DEFAULT '',
+            suffix TEXT NOT NULL DEFAULT '',
+            pos INTEGER NOT NULL DEFAULT 0,
+            color TEXT NOT NULL
+                CHECK (color IN ('yellow', 'green', 'blue', 'pink', 'orange')),
+            style TEXT NOT NULL DEFAULT 'highlight'
+                CHECK (style IN ('highlight', 'underline')),
+            note TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """,
+        "CREATE INDEX annotations_user_chapter ON annotations (user_id, chapter_slug, tier)",
+    ],
 ]
 
 # Paths whose schema this process has already brought up to date.
