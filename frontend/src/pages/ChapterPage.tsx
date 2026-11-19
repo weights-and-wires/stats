@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import CheckYourself from "../components/CheckYourself";
 import LecturePlayer, { minutes } from "../components/LecturePlayer";
@@ -235,6 +235,43 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // The Problems button puts `#problems` in the address, so a link can open
+  // the page there and Back returns to where the reader was in the text.
+  const { hash } = useLocation();
+  const beforeProblems = useRef<number | null>(null);
+  const hasBody = !!body;
+  useEffect(() => {
+    const pane = scroller.current;
+    if (!pane || !hasBody) return;
+    if (hash === "#problems") {
+      // Wait a frame, so a page that has just loaded has laid itself out.
+      const frame = requestAnimationFrame(() =>
+        pane.querySelector<HTMLElement>("#problems")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+    if (beforeProblems.current !== null) {
+      pane.scrollTo({ top: beforeProblems.current, behavior: "smooth" });
+      beforeProblems.current = null;
+    }
+  }, [hash, hasBody]);
+
+  function toProblems() {
+    setMenuOpen(false);
+    if (hash === "#problems") {
+      jump("problems");
+      return;
+    }
+    beforeProblems.current = scroller.current?.scrollTop ?? null;
+    navigate({ search: window.location.search, hash: "problems" });
+  }
+
+  function toTop() {
+    beforeProblems.current = null;
+    scroller.current?.scrollTo({ top: 0, behavior: "smooth" });
+    if (hash === "#problems") navigate({ search: window.location.search, hash: "" }, { replace: true });
+  }
+
   if (error) {
     return (
       <div className="flex flex-1 items-center justify-center p-8 text-center">
@@ -367,6 +404,21 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
               </div>
             )}
           </div>
+
+          {practice.length > 0 && (
+            <a
+              href="#problems"
+              onClick={(event) => {
+                event.preventDefault();
+                toProblems();
+              }}
+              title="Jump to this level's problems"
+              className="btn btn-secondary h-8 min-h-0! shrink-0 px-2.5! text-[13px]!"
+            >
+              <ProblemsIcon />
+              Problems
+            </a>
+          )}
 
           <div className="hidden md:block">
             <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} dedicated={chapter.dedicated} />
@@ -560,7 +612,17 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
               </section>
             )}
 
-            <Problems problems={body.problems} tier={tier} storage={chapter.slug} />
+            {/* The header's Problems button lands here. */}
+            <div id="problems" className="scroll-mt-14">
+              <Problems problems={body.problems} tier={tier} storage={chapter.slug} />
+              {practice.length > 0 && (
+                <p className="mt-8 text-right">
+                  <button type="button" onClick={toTop} className="btn btn-ghost text-[13px]!">
+                    <span aria-hidden>↑</span> Back to the top
+                  </button>
+                </p>
+              )}
+            </div>
 
             <section className="mt-10 overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--accent)_35%,var(--rule))] bg-[color-mix(in_oklab,var(--accent)_7%,var(--raise))] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div>
@@ -976,6 +1038,15 @@ function AdvancedLectureCard({ lecture, watching, onWatch }: { lecture: Lecture;
 }
 
 /** A projector screen, the mark for slides across the site. */
+function ProblemsIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <rect x="2.75" y="1.75" width="10.5" height="12.5" rx="1.6" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function SlidesIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
