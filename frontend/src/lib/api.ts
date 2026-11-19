@@ -808,6 +808,19 @@ export type TeacherDashboard = {
   classes: ClassSummary[];
   /** How much of the book each class covers, then the standalone lessons when there are any. */
   coverage: Coverage[];
+  /** Each student's last seven days, most active first. */
+  week?: StudentWeek[];
+};
+
+/** One student's last seven days. Times are active seconds; `solutions` counts those opened before solving. */
+export type StudentWeek = {
+  student: StudentRef;
+  reading_seconds: number;
+  question_seconds: number;
+  answers: number;
+  solved: number;
+  solutions: number;
+  last_active: string | null;
 };
 
 export type StudentDashboard = {

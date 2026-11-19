@@ -18,6 +18,7 @@ from backend.tests.test_curriculum import DEEP, PRACTICE, install_content
 CHAPTER = "03-correlation"
 BEAT = f"/api/study/{CHAPTER}"
 MCQ = "undergrad:practice:0"
+NAT = "undergrad:practice:1"
 PAPER = "undergrad:classwork:0"
 FIRST = "s-what-you-already-know"
 
@@ -198,6 +199,25 @@ def client_for_stranger(tara: TestClient) -> TestClient:
     response = tom.post("/api/auth/dev-login", json={"username": "tom", "role": "teacher"})
     assert response.status_code == 200
     return tom
+
+
+def test_the_teachers_dashboard_sums_up_each_students_week(school: tuple, clock: Clock) -> None:
+    tara, sam = school
+    beat(sam, reading=20, problems={MCQ: 10})
+    for answer in ("B", "C", "D", "A"):
+        clock.advance(1)
+        sam.post(f"/api/problems/{CHAPTER}/check", json={"ref": NAT if answer == "A" else MCQ, "answer": answer})
+    clock.advance(1)
+    sam.post(f"/api/problems/{CHAPTER}/reveal", json={"ref": MCQ, "part": "solution"})
+    [row] = tara.get("/api/dashboard").json()["week"]
+    assert row["student"]["username"] == "sam"
+    assert {key: row[key] for key in ("reading_seconds", "question_seconds", "answers", "solved", "solutions")} == {
+        "reading_seconds": 20,
+        "question_seconds": 10,
+        "answers": 4,
+        "solved": 0,
+        "solutions": 1,
+    }
 
 
 def test_the_student_dashboard_counts_solutions_viewed(school: tuple, clock: Clock) -> None:

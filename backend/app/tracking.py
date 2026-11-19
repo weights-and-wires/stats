@@ -36,7 +36,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from . import access, classes, curriculum, db, solutions
+from . import access, classes, curriculum, db, progress, solutions
 from .auth import User, require_teacher, require_user
 
 router = APIRouter()
@@ -297,6 +297,72 @@ def student_work(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
         "chapters": rows,
         "timeline": _timeline(work, chapters),
     }
+
+
+WEEK_DAYS = 7
+
+
+def week(conn: sqlite3.Connection, students: list[sqlite3.Row]) -> list[dict[str, Any]]:
+    """Each student's last seven days, for the teacher's dashboard: active time, answers, solves, and solutions opened as help.
+
+    Every student comes back, the quiet ones with zeros, most active first.
+    """
+    if not students:
+        return []
+    now = _clock()
+    since_day = (now.date() - timedelta(days=WEEK_DAYS - 1)).isoformat()
+    since = solutions.stamp(now - timedelta(days=WEEK_DAYS))
+    ids = [student["id"] for student in students]
+    marks = ",".join("?" * len(ids))
+
+    def counts(sql: str, *params: Any) -> dict[int, sqlite3.Row]:
+        return {row["user_id"]: row for row in conn.execute(sql.format(ids=marks), [*ids, *params])}
+
+    time = counts(
+        """
+        SELECT user_id, SUM(CASE WHEN item = '' THEN seconds ELSE 0 END) AS reading,
+               SUM(CASE WHEN item != '' THEN seconds ELSE 0 END) AS problems, MAX(last_at) AS last_at
+        FROM study_time WHERE user_id IN ({ids}) AND day >= ? GROUP BY user_id
+        """,
+        since_day,
+    )
+    answers = counts(
+        "SELECT user_id, COUNT(*) AS n, MAX(created_at) AS last_at FROM problem_answers"
+        " WHERE user_id IN ({ids}) AND created_at >= ? GROUP BY user_id",
+        since,
+    )
+    solved = counts(
+        "SELECT user_id, COUNT(*) AS n FROM problem_attempts WHERE user_id IN ({ids}) AND solved_at >= ? GROUP BY user_id",
+        since,
+    )
+    # A solution opened before its problem was solved, or on one still unsolved.
+    viewed = counts(
+        """
+        SELECT r.user_id, COUNT(*) AS n FROM problem_reveals r
+        LEFT JOIN problem_attempts a USING (user_id, chapter_slug, tier, problem)
+        WHERE r.user_id IN ({ids}) AND r.part = 'solution' AND r.revealed_at >= ?
+              AND (a.solved_at IS NULL OR r.revealed_at <= a.solved_at)
+        GROUP BY r.user_id
+        """,
+        since,
+    )
+    out = []
+    for student in students:
+        sid = student["id"]
+        spent = time.get(sid)
+        out.append(
+            {
+                "student": progress.student_ref(student),
+                "reading_seconds": round(spent["reading"]) if spent else 0,
+                "question_seconds": round(spent["problems"]) if spent else 0,
+                "answers": answers[sid]["n"] if sid in answers else 0,
+                "solved": solved[sid]["n"] if sid in solved else 0,
+                "solutions": viewed[sid]["n"] if sid in viewed else 0,
+                "last_active": _later(spent["last_at"] if spent else None, answers[sid]["last_at"] if sid in answers else None),
+            }
+        )
+    out.sort(key=lambda row: (-(row["reading_seconds"] + row["question_seconds"]), -row["answers"]))
+    return out
 
 
 def _answers(rows: Iterable[sqlite3.Row]) -> list[dict[str, Any]]:

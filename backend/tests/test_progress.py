@@ -242,7 +242,7 @@ def test_teacher_dashboard(client_for: Callable[..., TestClient]) -> None:
 
     board = tara.get("/api/dashboard").json()
     assert board["role"] == "teacher"
-    assert set(board) == {"role", "counts", "needs_attention", "upcoming", "next_lesson", "activity", "classes", "coverage"}
+    assert set(board) == {"role", "counts", "needs_attention", "upcoming", "next_lesson", "activity", "classes", "coverage", "week"}
     assert board["counts"] == {
         "students": 3,
         "classes": 1,

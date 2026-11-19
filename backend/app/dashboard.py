@@ -339,6 +339,7 @@ def teacher_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
         "activity": activity(conn, user),
         "classes": [classes.class_summary(conn, row) for row in owned],
         "coverage": coverage(scope.lessons, owned),
+        "week": tracking.week(conn, scope.students),
     }
 
 

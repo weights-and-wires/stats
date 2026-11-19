@@ -21,7 +21,15 @@ import {
 } from "../../components/teach/kit";
 import { ActivityFeed, SummaryBar } from "../../components/teach/progress";
 import { CopyAction, audienceText, classJoinUrl, copyText } from "../../components/teach/share";
-import type { AttentionItem, ClassSummary, Coverage, Part, TeacherDashboard as TeacherDashboardData } from "../../lib/api";
+import { duration } from "../../components/teach/StudentWork";
+import type {
+  AttentionItem,
+  ClassSummary,
+  Coverage,
+  Part,
+  StudentWeek,
+  TeacherDashboard as TeacherDashboardData,
+} from "../../lib/api";
 import { splitPart } from "../../lib/parts";
 import { useAuth } from "../../lib/auth";
 
@@ -205,6 +213,8 @@ function Body({ data, reload, parts }: { data: TeacherDashboardData; reload: () 
           </div>
 
           <div className="min-w-0 space-y-8">
+            {data.week && data.week.length > 0 && <WeekSection week={data.week} />}
+
             <section aria-labelledby="activity-title">
               <SectionTitle id="activity-title" title="Recent activity" />
               {data.activity.length === 0 ? (
@@ -403,6 +413,30 @@ function CoverageCard({ entry, parts }: { entry: Coverage; parts: Part[] }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Each student's last seven days: active time reading and on problems, solves, and solutions opened as help. */
+function WeekSection({ week }: { week: StudentWeek[] }) {
+  return (
+    <section aria-labelledby="week-title">
+      <SectionTitle id="week-title" title="The last 7 days" />
+      <ul className="border-t border-rule">
+        {week.map((row) => (
+          <li key={row.student.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-rule py-2">
+            <Link to={`/teach/students/${row.student.id}`} className="min-w-0 flex-1 text-[14px] font-medium text-ink hover:text-accent">
+              {row.student.name || row.student.username}
+            </Link>
+            <span className="text-[12px] tabular-nums text-ink-3">
+              {row.reading_seconds + row.question_seconds > 0
+                ? `${duration(row.reading_seconds)} reading · ${duration(row.question_seconds)} on problems · ${row.solved} solved`
+                : "No time in the book"}
+              {row.solutions > 0 && <span className="font-medium text-bad"> · {plural(row.solutions, "solution")} viewed</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
