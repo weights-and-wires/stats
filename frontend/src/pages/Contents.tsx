@@ -15,12 +15,15 @@ export default function Contents({
   onTier,
   tierInfo,
   read,
+  loaded = true,
 }: {
   parts: Part[];
   tier: Tier;
   onTier: (tier: Tier) => void;
   tierInfo: TierInfo[];
   read: ReadMap;
+  /** The contents have come back from the server, so an empty list means nothing is open. */
+  loaded?: boolean;
 }) {
   // The contents list the chapters at the reader's level. `?levels=all` lists
   // every chapter, with the topics written for other levels marked.
@@ -88,6 +91,15 @@ export default function Contents({
               </span>
             </span>
           </Link>
+        )}
+
+        {user?.role === "student" && loaded && every.length === 0 && (
+          <div role="status" className="mb-8 rounded-lg bg-chrome px-4 py-3 shadow-[inset_0_0_0_1px_var(--rule)]">
+            <p className="text-[14px] font-semibold text-ink">No chapters yet</p>
+            <p className="mt-0.5 text-[13px] leading-snug text-ink-3">
+              Your teacher hasn't opened any chapters for you. They appear here as soon as they do.
+            </p>
+          </div>
         )}
 
         <header>

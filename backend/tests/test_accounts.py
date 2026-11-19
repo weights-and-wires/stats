@@ -246,8 +246,6 @@ def test_reset_password_for_a_lesson_member(teacher: TestClient) -> None:
     lesson = teacher.post("/api/lessons", json={"chapter_slug": "03-correlation"}).json()
     rosa = register(anonymous(), "Rosa")
     rosa.post("/api/join", json={"code": lesson["share_code"]})
-    assert teacher.post(f"/api/students/{user_id(rosa)}/reset-password").status_code == 404
-    teacher.put(f"/api/approvals/{user_id(rosa)}", json={"status": "approved"})
     assert teacher.post(f"/api/students/{user_id(rosa)}/reset-password").status_code == 200
 
 

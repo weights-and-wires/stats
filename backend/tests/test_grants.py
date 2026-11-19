@@ -65,9 +65,14 @@ def test_approval_then_grants_open_chapters(teacher: TestClient, client_for: Cal
     assert [(r["id"], r["status"], r["local_account"]) for r in requests] == [(rosa_id, "pending", True)]
     assert rosa.get("/api/approvals").status_code == 403
     assert client_for("sam", "student").get("/api/approvals").status_code == 403
-    # A pending student is nobody's yet.
+    # A pending student isn't on the roster, but an admin, the owner, can
+    # open their page and choose their chapters before approving them. A
+    # teacher they have nothing to do with can't.
     assert rosa_id not in {s["id"] for s in ada.get("/api/students").json()}
-    assert ada.get(f"/api/students/{rosa_id}/grants").status_code == 404
+    assert ada.get(f"/api/students/{rosa_id}").status_code == 200
+    assert ada.get(f"/api/students/{rosa_id}/grants").json() == {"granted": [], "from_lessons": []}
+    assert teacher.get(f"/api/students/{rosa_id}/grants").status_code == 404
+    assert rosa.get(f"/api/students/{rosa_id}").status_code == 403
 
     assert teacher.put(f"/api/approvals/{rosa_id}", json={"status": "approved"}).json()["status"] == "approved"
     assert teacher.get("/api/approvals").json() == []

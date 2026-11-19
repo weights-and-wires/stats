@@ -12,7 +12,7 @@ import Contents from "./pages/Contents";
 import CourseSidebar from "./pages/course/CourseSidebar";
 import { useCourse } from "./pages/course/useCourse";
 import { api, type Part, type Tier, type TierInfo } from "./lib/api";
-import { useAuth } from "./lib/auth";
+import { isApproved, signInPath, useAuth } from "./lib/auth";
 import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/progress";
 import { useTheme, type ThemeMode } from "./lib/theme";
 
@@ -33,6 +33,8 @@ const CourseHome = lazy(() => import("./pages/course/CourseHome"));
 const CourseChapter = lazy(() => import("./pages/course/CourseChapter"));
 // The teacher's book view. Its pages live in pages/teach/book/.
 const TeachBook = lazy(() => import("./pages/teach/book/TeachBook"));
+const Landing = lazy(() => import("./pages/home/Landing"));
+const Waiting = lazy(() => import("./pages/home/Waiting"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const Join = lazy(() => import("./pages/auth/Join"));
@@ -49,6 +51,7 @@ function rememberedCollapse(): boolean {
 
 export default function App() {
   const [parts, setParts] = useState<Part[]>([]);
+  const [partsLoaded, setPartsLoaded] = useState(false);
   const [tierInfo, setTierInfo] = useState<TierInfo[]>([]);
   const [tier, setTier] = useState<Tier>(loadTier);
   const [read, setRead] = useState<ReadMap>(loadRead);
@@ -59,19 +62,31 @@ export default function App() {
   // chapter.
   const [collapsed, setCollapsed] = useState(rememberedCollapse);
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  // The book is private: only an approved account gets any of it, and a
+  // student gets only the chapters their teacher opened for them.
+  const approved = isApproved(user);
   const { course } = useCourse();
   const shared = useMemo(() => new Set((course?.chapters ?? []).map((chapter) => chapter.slug)), [course]);
 
   useEffect(() => {
+    setParts([]);
+    setPartsLoaded(false);
+    if (!approved) return;
+    let live = true;
     api
       .chapters()
       .then((body) => {
+        if (!live) return;
         setParts(body.parts);
         setTierInfo(body.tiers);
+        setPartsLoaded(true);
       })
       .catch(() => undefined);
-  }, []);
+    return () => {
+      live = false;
+    };
+  }, [approved, user?.id]);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
@@ -133,6 +148,15 @@ export default function App() {
   }, []);
 
   const isRead = useCallback((slug: string) => read[slug], [read]);
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center bg-canvas text-[13px] text-ink-4" aria-busy="true">
+        Loading…
+      </div>
+    );
+  }
+  if (!approved) return <Gate />;
 
   const path = location.pathname;
   // The book and a student's course are the two places with a contents
@@ -215,7 +239,7 @@ export default function App() {
           <span className="kbd hidden lg:inline-flex">⌘K</span>
         </button>
 
-        <DownloadBook tier={tier} />
+        {user?.role === "teacher" && <DownloadBook tier={tier} />}
         <AppearanceMenu />
         <Account />
       </header>
@@ -257,7 +281,9 @@ export default function App() {
               />
               <Route
                 path="/book"
-                element={<Contents parts={parts} tier={tier} onTier={setTier} tierInfo={tierInfo} read={read} />}
+                element={
+                  <Contents parts={parts} tier={tier} onTier={setTier} tierInfo={tierInfo} read={read} loaded={partsLoaded} />
+                }
               />
               <Route
                 path="/book/:slug"
@@ -307,6 +333,61 @@ export default function App() {
         }}
       />
 
+      <SigninNotice />
+    </div>
+  );
+}
+
+/**
+ * Everything someone without an approved account can reach. Signed out, that
+ * is the landing page and the pages for signing in, registering, and joining
+ * with a code; any other address asks them to sign in and comes back after.
+ * Signed in but waiting, it is the waiting page, their account, and joining.
+ */
+function Gate() {
+  const { user } = useAuth();
+  const location = useLocation();
+  const next = `${location.pathname}${location.search}${location.hash}`;
+  return (
+    <div className="flex h-full flex-col bg-canvas">
+      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
+        <Link
+          to="/"
+          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 lg:min-h-8"
+          aria-label="Statistics, home"
+        >
+          <Mark size={20} />
+          <span className="font-serif text-[15.5px] font-semibold tracking-tight text-ink">Statistics</span>
+        </Link>
+        <div className="flex-1" />
+        <AppearanceMenu />
+        <Account />
+      </header>
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <Suspense
+          fallback={
+            <div className="flex flex-1 items-center justify-center text-[13px] text-ink-4" aria-busy="true">
+              Loading…
+            </div>
+          }
+        >
+          {user ? (
+            <Routes>
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/join/:code" element={<Join />} />
+              <Route path="*" element={<Waiting />} />
+            </Routes>
+          ) : (
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/signin" element={<SignIn />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/join/:code" element={<Join />} />
+              <Route path="*" element={<Navigate to={signInPath(next)} replace />} />
+            </Routes>
+          )}
+        </Suspense>
+      </main>
       <SigninNotice />
     </div>
   );
