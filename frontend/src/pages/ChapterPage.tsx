@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
+import Annotator from "../components/Annotator";
 import CheckYourself from "../components/CheckYourself";
 import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
@@ -489,6 +490,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
           <Thread direction="back" text={chapter.builds_on} to={chapter.prev} />
         )}
 
+        {/* The reader's own highlights and notes, on the opening, the level's text, Going deeper, and the problems. */}
+        <Annotator slug={chapter.slug} tier={tier}>
         {chapter.opening && (
           <div className="mt-8">
             <Markdown variant="opening">{chapter.opening}</Markdown>
@@ -601,6 +604,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
             </section>
           </>
         )}
+        </Annotator>
 
         {chapter.leads_to && (
           <Thread direction="forward" text={chapter.leads_to} to={chapter.next} />
