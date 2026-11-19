@@ -15,13 +15,13 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: useblacksmith/checkout@v1
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Setup Blacksmith Builder
+        uses: useblacksmith/setup-docker-builder@v1
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -31,20 +31,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push the image
-        uses: docker/build-push-action@v6
+        uses: useblacksmith/build-push-action@v2
         with:
           context: .
           push: true
           provenance: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
           tags: |
             ghcr.io/weights-and-wires/stats:latest
             ghcr.io/weights-and-wires/stats:${{ github.sha }}
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     concurrency:
       group: deploy-stats
       cancel-in-progress: false
