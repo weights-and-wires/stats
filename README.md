@@ -112,8 +112,10 @@ You need Python 3.12 or later and Node 20 or later.
    ```
 
 Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
-backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs no sign-in: the book is public, and a reader's tier and
-place in the book live in their own browser's local storage.
+backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs an approved account: the book is private, and a student
+reads only the chapters the teacher opens for them (see `docs/TEACHING.md`).
+A reader's tier and place in the book live in their own browser's local
+storage.
 
 To try the teacher and student views without an identity provider, start the
 backend with dev login on:
@@ -140,7 +142,8 @@ To run the backend's tests, run the following commands:
 The backend caches the chapters and the lecture manifests after the first
 read, so restart it when you add one.
 
-The lectures have the following read-only routes:
+The lectures have the following read-only routes. Like the chapters, they
+need an approved account and cover only the chapters the reader may read:
 
 - `GET /api/lectures`: every lecture, in book order, with its poster and
   length, and every chapter and tier that has student slides, with the slide
