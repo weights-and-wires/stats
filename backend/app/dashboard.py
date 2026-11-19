@@ -27,7 +27,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from . import access, classes, curriculum, db, lectures, progress, sharing
+from . import access, classes, curriculum, db, lectures, progress, sharing, solutions
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -478,7 +478,7 @@ def students(
 def student(
     user_id: int, user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> dict[str, Any]:
-    """One student: each of the teacher's lessons they see, with progress, and their activity."""
+    """One student: each of the teacher's lessons they see, with progress, their activity, and what they've revealed."""
     row = access.linked_student(conn, user, user_id)
     if row is None:
         raise HTTPException(status_code=404, detail="No such student")
@@ -508,4 +508,9 @@ def student(
                 "items": progress.item_titles(chapter, seat.tier, seat.sections, seat.problems),
             }
         )
-    return {**scope.summary(row), "lessons": lessons, "activity": activity(conn, user, user_id)}
+    return {
+        **scope.summary(row),
+        "lessons": lessons,
+        "activity": activity(conn, user, user_id),
+        "solutions": solutions.student_report(conn, user_id),
+    }

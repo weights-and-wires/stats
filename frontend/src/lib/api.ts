@@ -86,17 +86,26 @@ export type Difficulty = 1 | 2 | 3;
 /**
  * One classwork, homework, or practice problem. `hint` is homework and
  * practice only. The fields from `type` on came with problems v2, so an
- * older problem has them null or empty. The chapter API sends `answer`,
- * `solution`, `correct`, and `numeric` to every reader, and the page reveals
- * them only when asked.
+ * older problem has them null or empty.
+ *
+ * Only a teacher gets `hint`, `answer`, `solution`, `correct`, and `numeric`
+ * with the chapter. Anyone else gets them null or empty, and asks
+ * `solutionsApi` for each part; `has_hint`, `checkable`, and `tolerance` say
+ * what there is to ask for.
  */
 export type Problem = {
   title: string;
   problem: string;
   choices: string[];
   hint: string | null;
-  answer: string;
-  solution: string;
+  answer: string | null;
+  solution: string | null;
+  /** Whether the problem has a hint, whether or not it came with the chapter. */
+  has_hint: boolean;
+  /** Whether an answer is checked on the page: a choice problem with its letters, or a number. */
+  checkable: boolean;
+  /** How far a numerical answer may be from the value and still count. */
+  tolerance: number | null;
   type: ProblemType | null;
   difficulty: Difficulty | null;
   /** The exam or book the problem is modelled on, such as `jam` or `cbse`. */
@@ -732,6 +741,8 @@ export type StudentDetail = StudentSummary & {
     items: { sections: { id: string; title: string }[]; problems: { ref: ProblemRef; title: string }[] };
   }[];
   activity: ActivityItem[];
+  /** What the student opened, and what their problems earned. */
+  solutions: SolutionReport;
 };
 
 export type ActivityKind = "joined" | "opened" | "section" | "solved" | "attempted" | "stuck" | "completed";
@@ -1034,4 +1045,95 @@ export const teachApi = {
   update: (id: number, body: LessonFields) => send<TeachLesson>("PATCH", `/api/lessons/${id}`, body),
   duplicate: (id: number, classId?: number | null) =>
     send<TeachLesson>("POST", `/api/lessons/${id}/duplicate`, classId == null ? {} : { class_id: classId }),
+};
+
+/* ------------------------------------------------------------------------
+   Solutions as a last resort: each part of a problem served on request, and
+   the student's record of what they opened and solved. The backend's
+   `solutions` module has the rules.
+   ------------------------------------------------------------------------ */
+
+export type ProblemPart = "hint" | "answer" | "solution";
+
+/**
+ * How a problem ended for a student. `own` is solved with nothing open, `hint`
+ * solved after the hint, `viewed` the solution (or, for a checked problem,
+ * the answer) open before solving, and `tried` not solved yet.
+ */
+export type ProblemOutcome = "own" | "hint" | "viewed" | "tried";
+
+/** What one student has done with one problem. Times are UTC with milliseconds. */
+export type ProblemRecord = {
+  ref: ProblemRef;
+  /** Worked on paper: no answer is checked on the page. */
+  paper: boolean;
+  /** When each part was first opened. */
+  revealed: Partial<Record<ProblemPart, string>>;
+  /** How many answers were checked. */
+  tries: number;
+  tried_at: string | null;
+  solved_at: string | null;
+  last_answer: string | string[] | null;
+  last_correct: boolean | null;
+  outcome: ProblemOutcome | null;
+  /** 1 on your own, 0.5 with the hint, 0 otherwise. */
+  credit: number;
+  /** When the answer and the solution open, possibly already past, or null until the student has a go. */
+  unlocks_at: string | null;
+  unlocked: boolean;
+};
+
+export type ProblemTally = Record<ProblemOutcome, number> & { touched: number; credit: number };
+
+/** A student's record of a chapter's problems. `recorded` is false for a teacher, whose reveals aren't kept. */
+export type ChapterRecord = {
+  recorded: boolean;
+  problems: Record<ProblemRef, ProblemRecord>;
+  tally: ProblemTally;
+};
+
+export type RevealResult = {
+  ref: ProblemRef;
+  part: ProblemPart;
+  text: string;
+  /** For the answer: the correct letters and the checked value. */
+  correct?: string[];
+  numeric?: { value: number; tolerance: number } | null;
+  /** The student's record after the reveal, or null when nothing is recorded. */
+  record: ProblemRecord | null;
+};
+
+/** A teacher's view of what one student opened. */
+export type SolutionReport = {
+  chapters: ({ slug: string; title: string } & ProblemTally)[];
+  /** Every problem whose answer or solution the student opened, newest first. */
+  opened: {
+    chapter_slug: string;
+    chapter_title: string;
+    ref: ProblemRef;
+    title: string;
+    paper: boolean;
+    outcome: ProblemOutcome | null;
+    parts: ("answer" | "solution")[];
+    revealed: Partial<Record<ProblemPart, string>>;
+    tried_at: string | null;
+    solved_at: string | null;
+    at: string;
+  }[];
+};
+
+export const solutionsApi = {
+  /** The signed-in reader's record of a chapter's problems. */
+  record: (slug: string) => request<ChapterRecord>(`/api/problems/${slug}`),
+  /** One part of a problem. A part the ladder hasn't reached yet fails with 409. */
+  reveal: (slug: string, ref: ProblemRef, part: ProblemPart) =>
+    send<RevealResult>("POST", `/api/problems/${slug}/reveal`, { ref, part }),
+  check: (slug: string, ref: ProblemRef, answer: string | string[]) =>
+    send<{ ref: ProblemRef; correct: boolean; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/check`, {
+      ref,
+      answer,
+    }),
+  /** A paper problem: the student has had a go, or with `solved`, solved it. */
+  attempt: (slug: string, ref: ProblemRef, solved = false) =>
+    send<{ ref: ProblemRef; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/attempt`, { ref, solved }),
 };

@@ -417,7 +417,8 @@ Some fields depend on the type:
 
 A `short` or `proof` problem carries none of `choices`, `correct`, or
 `numeric`. The site checks an `mcq`, `msq`, or `nat` answer on the page, and
-shows the hint, the answer, and the solution each on request.
+shows the hint, the answer, and the solution each on request, the answer and
+the solution only once the reader has had a go.
 
 ### What a practice pool covers
 

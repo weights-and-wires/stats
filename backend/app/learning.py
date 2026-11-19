@@ -6,7 +6,9 @@ far through the slides they got. Each write answers with the lesson's
 `LessonProgress`, so the page shows the new percent without another request.
 
 A student can only mark what they see. A lesson they can't see answers 404,
-and an item outside their tier and the teacher's selection answers 422.
+and an item outside their tier and the teacher's selection answers 422. A
+problem marked solved after its solution was seen is kept as attempted, as
+`solutions` explains.
 
 A student's course, at `GET /api/me/course`, is every lesson they see, grouped
 by class in each class's teaching order, and the chapters those lessons
@@ -21,7 +23,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from . import classes, curriculum, db, progress
+from . import classes, curriculum, db, progress, solutions
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -88,7 +90,10 @@ def mark_item(
     allowed = progress.SECTION_STATUSES if body.kind == "section" else progress.PROBLEM_STATUSES
     if body.status is not None and body.status not in allowed:
         raise HTTPException(status_code=422, detail=f"A {body.kind} can be marked {' or '.join(allowed)}")
-    if body.status is None:
+    status = body.status
+    if body.kind == "problem" and status is not None:
+        status = solutions.lesson_mark(conn, user, lesson["chapter_slug"], body.item, status)
+    if status is None:
         conn.execute(
             "DELETE FROM item_progress WHERE lesson_id = ? AND user_id = ? AND kind = ? AND item = ?",
             (lesson_id, user.id, body.kind, body.item),
@@ -101,7 +106,7 @@ def mark_item(
             ON CONFLICT (lesson_id, user_id, kind, item) DO UPDATE SET
                 status = excluded.status, updated_at = excluded.updated_at
             """,
-            (lesson_id, user.id, body.kind, body.item, body.status, db.now()),
+            (lesson_id, user.id, body.kind, body.item, status, db.now()),
         )
     return classes.student_lesson(conn, user, lesson_id)["progress"]
 

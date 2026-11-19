@@ -324,7 +324,7 @@ MIGRATIONS: list[list[str] | Step] = [
     # lesson is taught. Null means no due date, which every existing lesson
     # keeps.
     ["ALTER TABLE lessons ADD COLUMN due_on TEXT"],
-    # A password for any account, provider accounts included, and a teacher
+    # Step 5: a password for any account, provider accounts included, and a teacher
     # viewing the site as a student. Every account that can sign in with a
     # password does so with its username, so those usernames are unique
     # whatever the case. `acting_as` is the student a teacher's session is
@@ -334,6 +334,41 @@ MIGRATIONS: list[list[str] | Step] = [
         """
         CREATE UNIQUE INDEX users_password_username ON users (lower(username))
         WHERE password_hash IS NOT NULL OR sub LIKE 'local:%'
+        """,
+    ],
+    # Step 6: each student's own record of each problem, for `solutions`:
+    # when they first had a go, how many answers they checked, when they
+    # solved it, and when they first opened its hint, answer, and solution.
+    # Rows are keyed by chapter and ref rather than by lesson, because one
+    # problem can sit in several lessons and in the open book, and a solution
+    # seen in one of them is seen in all. The times carry milliseconds, so a
+    # reveal and a check in the same second still come in order.
+    [
+        """
+        CREATE TABLE problem_attempts (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            problem TEXT NOT NULL,
+            tries INTEGER NOT NULL DEFAULT 0,
+            tried_at TEXT,
+            solved_at TEXT,
+            last_answer TEXT,
+            last_correct INTEGER,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, chapter_slug, tier, problem)
+        )
+        """,
+        """
+        CREATE TABLE problem_reveals (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            problem TEXT NOT NULL,
+            part TEXT NOT NULL CHECK (part IN ('hint', 'answer', 'solution')),
+            revealed_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, chapter_slug, tier, problem, part)
+        )
         """,
     ],
 ]

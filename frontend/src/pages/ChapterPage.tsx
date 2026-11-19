@@ -614,7 +614,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
 
             {/* The header's Problems button lands here. */}
             <div id="problems" className="scroll-mt-14">
-              <Problems problems={body.problems} tier={tier} storage={chapter.slug} />
+              <Problems problems={body.problems} slug={chapter.slug} tier={tier} storage={chapter.slug} />
               {practice.length > 0 && (
                 <p className="mt-8 text-right">
                   <button type="button" onClick={toTop} className="btn btn-ghost text-[13px]!">

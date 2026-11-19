@@ -31,10 +31,12 @@ papers.
 
 The school, undergraduate, and postgraduate tiers also end with problems,
 modelled on the exams and textbooks of each level and written fresh for this
-site. Classwork is solved in full. Homework keeps its hint, its answer, and
-its working hidden until you ask for each one. The practice pool holds about
-twenty more per tier, shown five at a time, with choice and numerical answers
-checked on the page.
+site. Every problem keeps its hint, its answer, and its working hidden until
+you ask for each one, and the answer and the working are a last resort: they
+open only once you've had a go, and ask "are you sure?" first. A signed-in
+student's reveals are recorded, cost credit, and show to their teacher. The
+practice pool holds about twenty more per tier, shown five at a time, with
+choice and numerical answers checked on the page.
 
 Each tier can also have a **Going deeper** part after the core text: fuller
 derivations, more worked examples, counterexamples, and further reading. It

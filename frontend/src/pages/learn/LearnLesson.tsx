@@ -41,7 +41,8 @@ import { allRefs, pickSections, readLine, readingLabel, resolveRef, sectionCount
  * "Mark as read" box, and each problem has a status, including "I need help",
  * which flags it for the teacher. Checking a choice or numerical answer marks
  * the problem too: solved when it's right, attempted when it isn't or when
- * the answer was shown before the check. A bar
+ * the answer or the solution was open before the check. The server keeps a
+ * "solved" mark on a problem whose solution was seen first as attempted. A bar
  * pinned to the top shows how far through they are.
  *
  * The lesson's lecture plays only the sections the teacher kept, and the
@@ -510,7 +511,9 @@ function Body({
 
         <Problems
           problems={problems}
+          slug={lesson.chapter_slug}
           refs={refs}
+          reloadOn={progress}
           practiceVisible={lesson.practice_visible}
           practiceMore={lesson.practice_more}
           onCheck={progress ? onCheck : undefined}
