@@ -301,6 +301,10 @@ export type User = {
   email: string;
   role: Role;
   is_admin: boolean;
+  /** Whether the account can sign in here with its username and a password. */
+  has_password?: boolean;
+  /** The teacher viewing the site as this student, when that's what's happening. */
+  impersonator?: { id: number; username: string; name: string } | null;
 };
 
 export type Registration = "open" | "invite" | "off";
@@ -707,6 +711,8 @@ export type StudentSummary = StudentRef & {
   email: string;
   /** Whether the student signed up on this site, so a teacher can reset their password. */
   local_account: boolean;
+  /** Whether the student can sign in here with their username and a password. */
+  has_password?: boolean;
   classes: { id: number; name: string }[];
   lessons_assigned: number;
   lessons_completed: number;
@@ -902,7 +908,9 @@ export const api = {
   register: (body: { username: string; name: string; password: string; code?: string }) =>
     send<AuthState & { joined: JoinResult | null }>("POST", "/api/auth/register", body),
   signInLocal: (body: { username: string; password: string }) => send<AuthState>("POST", "/api/auth/signin", body),
-  changePassword: (body: { current: string; new: string }) => send<void>("POST", "/api/auth/password", body),
+  /** `current` is left out when setting a first password. */
+  changePassword: (body: { current?: string; new: string }) => send<void>("POST", "/api/auth/password", body),
+  stopImpersonating: () => send<AuthState>("POST", "/api/auth/impersonate/stop"),
 
   // Share codes and links.
   joinPreview: (code: string) => request<JoinPreview>(`/api/join/${encodeURIComponent(code)}`),
@@ -918,7 +926,14 @@ export const api = {
   // The teacher's students.
   students: () => request<StudentSummary[]>("/api/students"),
   student: (id: number | string) => request<StudentDetail>(`/api/students/${id}`),
-  resetPassword: (id: number) => send<{ password: string }>("POST", `/api/students/${id}/reset-password`),
+  /** Sets a student's password to `password`, or to a random one when it's left out. */
+  resetPassword: (id: number, password?: string) =>
+    send<{ password: string; username: string }>(
+      "POST",
+      `/api/students/${id}/reset-password`,
+      password ? { password } : undefined,
+    ),
+  impersonate: (id: number) => send<AuthState>("POST", `/api/students/${id}/impersonate`),
 
   // A student's own progress through a lesson.
   openedLesson: (id: number) => send<LessonProgress>("POST", `/api/lessons/${id}/opened`),

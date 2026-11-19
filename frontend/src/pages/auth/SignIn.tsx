@@ -9,7 +9,8 @@ import { AuthCard, AuthPage } from "./parts";
 
 /**
  * The one place to sign in. Students use a username and password on this
- * site; the teacher uses the identity provider, a secondary button here. A
+ * site; the teacher uses the identity provider, a secondary button here, or
+ * a username and password too once they have set one, for when it's down. A
  * failed provider sign-in comes back as `?error=code`, which this explains
  * with a way to try again.
  */
@@ -139,6 +140,9 @@ export default function SignIn() {
               <button type="button" className="btn btn-secondary mt-2 w-full" onClick={() => signInWithProvider(next)}>
                 Sign in with auth.ifkash.dev
               </button>
+              <p className="mt-2 text-center text-[12.5px] leading-snug text-ink-4">
+                If it's down, use the form above with your username and the password you set on your Account page.
+              </p>
             </div>
           )}
 

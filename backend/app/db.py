@@ -324,6 +324,18 @@ MIGRATIONS: list[list[str] | Step] = [
     # lesson is taught. Null means no due date, which every existing lesson
     # keeps.
     ["ALTER TABLE lessons ADD COLUMN due_on TEXT"],
+    # A password for any account, provider accounts included, and a teacher
+    # viewing the site as a student. Every account that can sign in with a
+    # password does so with its username, so those usernames are unique
+    # whatever the case. `acting_as` is the student a teacher's session is
+    # viewing as; it clears itself if that student's account goes.
+    [
+        "ALTER TABLE sessions ADD COLUMN acting_as INTEGER REFERENCES users (id) ON DELETE SET NULL",
+        """
+        CREATE UNIQUE INDEX users_password_username ON users (lower(username))
+        WHERE password_hash IS NOT NULL OR sub LIKE 'local:%'
+        """,
+    ],
 ]
 
 # Paths whose schema this process has already brought up to date.

@@ -198,8 +198,6 @@ def test_change_password(client_for: Callable[..., TestClient]) -> None:
     assert anonymous().post("/api/auth/signin", json={"username": "rosa", "password": PASSWORD}).status_code == 401
     assert anonymous().post("/api/auth/signin", json={"username": "rosa", "password": "brand new pass"}).status_code == 200
 
-    dev = client_for("sam", "student")
-    assert dev.post("/api/auth/password", json={"current": "x", "new": "brand new pass"}).status_code == 400
     assert anonymous().post("/api/auth/password", json={"current": "x", "new": "brand new pass"}).status_code == 401
 
 
@@ -223,7 +221,6 @@ def test_reset_password_permissions(client_for: Callable[..., TestClient]) -> No
 
     assert sam.post(f"/api/students/{rosa_id}/reset-password").status_code == 403
     assert tom.post(f"/api/students/{rosa_id}/reset-password").status_code == 404
-    assert tara.post(f"/api/students/{user_id(sam)}/reset-password").status_code == 400
     assert tara.post(f"/api/students/{user_id(tara)}/reset-password").status_code == 404
 
     reset = tara.post(f"/api/students/{rosa_id}/reset-password")

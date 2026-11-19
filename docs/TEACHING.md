@@ -102,8 +102,10 @@ and progress. You can search it and filter it by status, class, and student.
 **Students**, at `/teach/students`, lists every student in your classes and
 lessons with their overall progress, lessons done, requests for help, and
 last activity. A student's page shows each of their lessons in detail and a
-timeline of what they did. For a student who registered on this site,
-**Reset password** sets a random password and shows it to you once.
+timeline of what they did. **Set a password** or **Reset password** gives the
+student a password you type, or a random one, and shows it to you once with
+the username they sign in with. **Open as this student** shows you the site
+exactly as the student sees it, read-only; the banner at the top leads back.
 
 A class's page, `/teach/classes/ID`, holds its lessons in teaching order, its
 roster, and its invite link. To reorder the lessons, drag a lesson by its
@@ -652,10 +654,39 @@ attempts until the oldest failure is fifteen minutes old. A wrong username
 and a wrong password get the same answer and take the same time.
 
 A student changes their password at `/account`, which signs them out on every
-other device. A teacher can reset the password of a student who has an
-account on this site and is in one of the teacher's classes or lessons. The
-site shows the new password to the teacher once, and signs the student out
-everywhere.
+other device. A teacher can set or reset the password of any student in one
+of the teacher's classes or lessons. The site shows the new password to the
+teacher once. Replacing a password signs the student out everywhere; a
+first password signs nobody out.
+
+### A password for provider accounts
+
+Anyone who signs in through Authelia, the teacher included, can also set a
+password at `/account`. They can then sign in at `/signin` with their
+username and that password, which keeps them in when Authelia is down. A
+first password needs a session started in the last fifteen minutes, so sign
+out and in again if the site asks.
+
+Every account with a password signs in with its username, so those usernames
+are unique whatever the letter case. Registering a username that any account
+already holds, an Authelia one included, is refused, so no one can claim the
+teacher's username first. If a student registered a username before an
+Authelia account with the same one first signed in, the Authelia account
+can't set a password until one of them is renamed. If Authelia later renames
+an account to a username another account with a password holds, the account
+keeps its old username.
+
+### Viewing as a student
+
+**Open as this student**, on a student's page, switches the teacher's own
+session to show the site as that student: their dashboard, lessons,
+progress, notes, and highlights. A banner across the top says whose view it
+is and leads back to the teacher. While viewing, the session is read-only:
+every request that changes something, a password included, is refused, so
+nothing the teacher does lands in the student's record. Only a teacher can
+view as someone, only as a student linked to them, and going back always
+returns to the teacher whose session it is. The student's own sessions are
+untouched.
 
 ## Data
 
@@ -663,7 +694,8 @@ Everything the teaching views store lives in one SQLite file,
 `data/stats.db`, set by `STATS_DATA_DIR`. It holds the following tables:
 
 - `users`, `sessions`, and `auth_requests`: accounts, sessions, and sign-ins
-  in progress. An account on this site also has a password hash.
+  in progress. An account with a password also has its hash. A teacher's
+  session viewing as a student names the student in `acting_as`.
 - `classes` and `enrollments`: classes, their join codes, and who is in each.
 - `lessons`, `lesson_members`, and `tailoring`: lessons with their teacher,
   class, share code, audience, dates, sections, problems, practice pool, and
