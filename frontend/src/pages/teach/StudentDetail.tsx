@@ -13,7 +13,9 @@ import Markdown from "../../components/Markdown";
 import TeachNav from "../../components/teach/TeachNav";
 import {
   Chevron,
+  ConfirmButton,
   Empty,
+  ErrorLine,
   Failure,
   Loading,
   Page,
@@ -28,6 +30,7 @@ import {
   useLoad,
 } from "../../components/teach/kit";
 import { ActivityFeed, ProblemMark, lessonsDone, problemLabel } from "../../components/teach/progress";
+import { CopyAction } from "../../components/teach/share";
 import { api, type StudentDetail as Detail } from "../../lib/api";
 
 export default function StudentDetail() {
@@ -78,6 +81,7 @@ function Body() {
           <Link to={`/teach/lessons/new?student=${data.id}`} className="btn btn-primary">
             Create lesson for {data.name ? data.name.split(" ")[0] : "this student"}
           </Link>
+          {data.local_account && <ResetPassword id={data.id} name={name} />}
         </div>
       </header>
 
@@ -264,3 +268,58 @@ function LessonCard({ entry }: { entry: Detail["lessons"][number] }) {
   );
 }
 
+/**
+ * Makes a new password for a student who signed up on this site, such as one
+ * who forgot theirs. The password shows once, because the server keeps only
+ * its hash.
+ */
+function ResetPassword({ id, name }: { id: number; name: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [password, setPassword] = useState<string | null>(null);
+
+  async function reset() {
+    setBusy(true);
+    setError(null);
+    try {
+      setPassword((await api.resetPassword(id)).password);
+    } catch (caught) {
+      setError(caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (password) {
+    return (
+      <div role="status" className="w-full rounded-xl border border-rule-strong bg-raise p-4 sm:w-auto sm:max-w-md">
+        <p className="text-[13px] font-medium text-ink">New password for {name}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <code className="rounded-md bg-sunk px-2.5 py-1.5 font-mono text-[16px] font-semibold tracking-[0.06em] text-ink">
+            {password}
+          </code>
+          <CopyAction value={password} label="Copy" />
+        </div>
+        <p className="mt-2 text-[12.5px] leading-snug text-warn">
+          Copy it now: you can't see it again. {name} is signed out everywhere and signs in with this password.
+        </p>
+        <button type="button" className="btn btn-ghost mt-2 -ml-2" onClick={() => setPassword(null)}>
+          Done
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <ConfirmButton
+        label="Reset password"
+        confirm="Reset? Their old password stops working."
+        onConfirm={reset}
+        busy={busy}
+        className="btn btn-secondary"
+      />
+      <ErrorLine error={error} />
+    </div>
+  );
+}

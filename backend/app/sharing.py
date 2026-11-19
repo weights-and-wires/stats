@@ -19,11 +19,9 @@ from a class's planner starts as a draft, as it always has.
 from __future__ import annotations
 
 import sqlite3
-import threading
-import time
-from collections import deque
-
 from dataclasses import dataclass
+from typing import Any, Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
@@ -38,42 +36,16 @@ router = APIRouter(prefix="/api")
 UNKNOWN_CODE_LIMIT = 30
 
 
-_guess_failures: dict[str, deque[float]] = {}
-_guess_failures_lock = threading.Lock()
-
-
-def _client_key(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
-
-
-def _recent_guesses(host: str, cutoff: float) -> deque[float]:
-    attempts = _guess_failures.get(host)
-    if attempts is None:
-        return deque()
-    while attempts and attempts[0] <= cutoff:
-        attempts.popleft()
-    if not attempts:
-        _guess_failures.pop(host, None)
-    return attempts
-
-
 def _check_guessing(request: Request) -> None:
-    cutoff = time.monotonic() - 15 * 60
-    with _guess_failures_lock:
-        if len(_recent_guesses(_client_key(request), cutoff)) >= UNKNOWN_CODE_LIMIT:
-            raise HTTPException(status_code=429, detail="Too many attempts. Wait a few minutes and try again.")
+    from .accounts import check_rate
+
+    check_rate(request, None, scope="join", limit=UNKNOWN_CODE_LIMIT)
 
 
 def _unknown_code(request: Request) -> HTTPException:
-    now = time.monotonic()
-    host = _client_key(request)
-    with _guess_failures_lock:
-        # Keep memory bounded when many addresses make isolated guesses.
-        if len(_guess_failures) > 10_000:
-            cutoff = now - 15 * 60
-            for key in list(_guess_failures):
-                _recent_guesses(key, cutoff)
-        _guess_failures.setdefault(host, deque(maxlen=UNKNOWN_CODE_LIMIT)).append(now)
+    from .accounts import record_failure
+
+    record_failure(request, None, scope="join")
     return HTTPException(status_code=404, detail="No class or lesson has that code")
 
 LIST_FIELDS = (

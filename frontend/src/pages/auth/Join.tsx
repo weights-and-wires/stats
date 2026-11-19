@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { TIER_LABEL } from "../../components/TierSwitch";
 import { ErrorLine, Loading, errorMessage, useLoad } from "../../components/teach/kit";
 import { ApiError, api, type JoinPreview } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { AuthCard, AuthPage, afterJoin, cleanCode } from "./parts";
+import { AuthCard, AuthPage, RegisterForm, afterJoin, cleanCode } from "./parts";
 
 /**
  * The page behind a link a teacher shares, `/join/CODE`. It says who invited
@@ -56,11 +56,12 @@ export default function Join() {
 }
 
 function Invitation({ preview, code }: { preview: JoinPreview; code: string }) {
-  const { user, loading } = useAuth();
+  const { user, loading, registration } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
+  const finishing = useRef(false);
 
   async function join() {
     setBusy(true);
@@ -108,7 +109,7 @@ function Invitation({ preview, code }: { preview: JoinPreview; code: string }) {
             Go to your dashboard
           </Link>
         </AuthCard>
-      ) : user ? (
+      ) : user && !finishing.current ? (
         <AuthCard className="mt-6">
           {pending ? (
             <>
@@ -134,13 +135,36 @@ function Invitation({ preview, code }: { preview: JoinPreview; code: string }) {
             </>
           )}
         </AuthCard>
-      ) : (
+      ) : registration === "off" ? (
         <AuthCard className="mt-6">
-          <p className="text-[14px] leading-snug text-ink-2">Sign in with your course account to join.</p>
+          <p className="text-[14px] leading-snug text-ink-2">Sign in to join. This site isn't taking new accounts.</p>
           <Link to={signinLink} className="btn btn-primary mt-4 w-full">
             Sign in
           </Link>
         </AuthCard>
+      ) : (
+        <>
+          <AuthCard className="mt-6">
+            <p className="mb-4 text-[14px] font-semibold text-ink">Create an account to join</p>
+            <RegisterForm
+              initialCode={code}
+              fixedCode
+              submitLabel="Create account and join"
+              onStart={() => {
+                finishing.current = true;
+              }}
+              onDone={({ joined }) => {
+                const { to, notice } = afterJoin(joined);
+                navigate(to, { replace: true, state: notice ? { notice } : undefined });
+              }}
+            />
+          </AuthCard>
+          <p className="mt-5 text-center text-[14px] text-ink-3">
+            <Link to={signinLink} className="font-medium text-accent underline decoration-1 underline-offset-[3px]">
+              I already have an account
+            </Link>
+          </p>
+        </>
       )}
     </AuthPage>
   );

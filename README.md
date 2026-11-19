@@ -115,40 +115,20 @@ Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
 backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs no sign-in: the book is public, and a reader's tier and
 place in the book live in their own browser's local storage.
 
-Sign-in uses the deployed OAuth2-proxy bridge at
-`https://auth.dotslasha.me/oauth2/start`. It delegates authentication to the
-central Authelia service at `https://auth.ifkash.dev`, then returns the browser
-to the exact validated current stats URL. Caddy's existing `(sso)` import
-authenticates requests through that bridge and supplies `X-Auth-Request-User`.
-The app accepts identity only from Caddy's trusted `Remote-User` header
-together with a private `X-SSO-Proxy` secret. Caddy removes all three
-identity/proxy headers supplied by browsers before importing `(sso)`, then
-maps the trusted `X-Auth-Request-User` to `Remote-User` and injects the proxy
-secret before forwarding to `stats:8000`.
+To try the teacher and student views without an identity provider, start the
+backend with dev login on:
 
-For local development, public reading still works without an identity
-provider. To exercise protected teaching APIs, run behind the authenticated
-reverse-proxy path; there is no local password or development login.
+```bash
+STATS_DEV_LOGIN=1 .venv/bin/uvicorn backend.app.main:app --reload --port 8000
+```
 
-The SSO bridge supplies a username, not the course application's role claims.
-Protected accounts must therefore already exist in the course database, and
-their stored role and user ID remain authoritative. The app does not create a
-user or infer a role from the header. Provision each bridge identity with a
-unique username matching the existing course account. A new identity without
-a unique matching account remains unauthorized until it is safely provisioned.
-
-The tracked [`Caddyfile.snippet`](Caddyfile.snippet) protects private API and
-course routes with the deployed Caddy `(sso)` import; public reading routes
-stay public. Append it to the deployed Caddyfile. The stats app's `.env`
-sets `STATS_SSO_PROXY_SECRET` to the same value Caddy already uses for
-`SSO_PROXY_SECRET`. The app and Caddy must share this unpredictable secret.
-Keep the stats container reachable only through the trusted proxy network.
-
-Sign-out clears the OAuth2-proxy session through its `/oauth2/sign_out`
-endpoint. The available deployment details do not establish a supported
-central Authelia logout endpoint or a safe chained return URL, so this does
-not end the central Authelia session; the bridge may authenticate the user
-again without prompting. Central-session sign-out is therefore not claimed.
+**Sign in** then asks for any username and a role. Dev login stays off when
+`STATS_PUBLIC_URL` is HTTPS, so it can't be left on in production. Students
+can also register an account on this site at `/register`, with or without dev
+login. `STATS_REGISTRATION` controls who can register: `open` (the default) lets
+anyone, `invite` needs a class or lesson code, and `off` lets no one. For more
+information about roles, accounts, sharing, progress, and slides, see
+[docs/TEACHING.md](docs/TEACHING.md).
 
 To run the backend's tests, run the following commands:
 
@@ -317,15 +297,14 @@ fast-forward pull there, and a rebuild. The script waits until `/api/health`
 reports the commit it pushed.
 
 The one piece of state is `~/docs/deployments/stats/data` on the VM: the
-SQLite database of users, classes, lessons, and progress. Git ignores it, so
-a deploy leaves it alone, and the deploy script hands it to the container's
-user, uid 10001. The schema migrates itself when the container starts, so copy
-`data` before deploying a release that changes it. Set `STATS_SSO_PROXY_SECRET`
-to the same value in stats' mode-600 `.env` and Caddy's deployment environment
-before enabling the `(sso)` route in `Caddyfile.snippet`. Identities supplied
-by the SSO bridge must match a pre-provisioned stats username; the existing
-stats role and user ID remain authoritative. There is no local registration or
-development login.
+SQLite database of accounts, sessions, classes, lessons, and progress. Git
+ignores it, so a deploy leaves it alone, and the deploy script hands it to the
+container's user, uid 10001. The schema migrates itself when the container
+starts, so copy `data` before you deploy a release that changes it. Sign-in
+settings live in `.env` beside `compose.yaml`, mode 600. Without that file,
+teachers can't sign in, and students can still register unless
+`STATS_REGISTRATION` is `off`. For the variables and the identity provider's
+side, see [Sign-in](docs/TEACHING.md#sign-in).
 
 The PDF editions are built on the deploying machine, because printing them
 needs Chrome and the VM doesn't have the disk or memory to spare. The deploy

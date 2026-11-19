@@ -2,9 +2,9 @@
 
 A student is linked to a teacher when they're enrolled in one of that
 teacher's classes or are a member of one of that teacher's lessons. Only a
-linked student shows up on the teacher's pages, and a teacher can manage
-their enrollment and lesson tailoring. An admin is linked to every student
-who is linked to anyone.
+linked student shows up on the teacher's pages, and a teacher can add, tailor,
+or reset the password of a linked student alone. An admin is linked to every
+student who is linked to anyone.
 
 A student sees a lesson when it isn't a draft, the teacher hasn't tailored it
 away from them, and either they're a member or they're enrolled in its class

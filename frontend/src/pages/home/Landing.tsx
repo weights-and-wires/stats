@@ -270,6 +270,9 @@ export default function Landing({
             <Link to="/signin?next=%2F" className="btn btn-primary">
               Sign in
             </Link>
+            <Link to="/register" className="btn btn-secondary">
+              Create a student account
+            </Link>
           </div>
         </section>
 

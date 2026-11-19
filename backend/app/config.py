@@ -1,19 +1,24 @@
 """Application settings, read from the environment or a `.env` file.
 
-Reading the book needs no state on the server: a reader's tier and place in the
-book live in their own browser. Teaching data lives in SQLite. Caddy provides
-Authelia-authenticated identity through a shared proxy secret.
+Reading the book needs no state on the server: a reader's tier and their place
+in the book live in their own browser. Teaching does need state, because a
+class, its lessons, and who has finished what belong to more than one person.
+That state lives in one SQLite file under `data_dir`, and signing in goes
+through an OpenID Connect provider, so settings also hold where the provider
+is and how this site introduces itself to it.
 
 Every variable is prefixed `STATS_`, except `GIT_SHA`, which the deploy
-script and image already set under that name.
+script and the image already set under that name. The fields that existed
+before the prefix still read their old unprefixed names too.
 """
 
 from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -50,12 +55,43 @@ class Settings(BaseSettings):
 
     # The SQLite database lives at `data_dir / "stats.db"`.
     data_dir: Path = REPO_ROOT / "data"
-    # The public URL used to validate same-origin writes.
+
+    # The address readers type, with no trailing slash. The OIDC redirect URI
+    # is built from it, a write's `Origin` header must match it, and the
+    # session cookie is marked `Secure` when it is HTTPS.
     public_url: str = "http://localhost:5173"
 
-    # Shared only with Caddy. Caddy must overwrite any client-supplied value.
-    sso_proxy_secret: str = ""
+    # Sign-in is configured only when both the issuer and the secret are set.
+    oidc_issuer: str = ""
+    oidc_client_id: str = "stats"
+    oidc_client_secret: str = ""
 
+    # Comma-separated group names from the provider's `groups` claim.
+    teacher_groups: str = "teachers,admins"
+    admin_groups: str = "admins"
+
+    # A sign-in form that trusts whatever name and role it is given. Only for
+    # a laptop: anyone who can reach a server with this on can become admin,
+    # so it stays off whenever the site is served over HTTPS.
+    dev_login: bool = False
+
+    session_days: int = 14
+
+    # Who may create an account on this site: anyone (`open`), only someone
+    # with a class or lesson code (`invite`), or no one (`off`). Teachers sign
+    # in through the provider whatever this says.
+    registration: Literal["open", "invite", "off"] = "open"
+
+    @field_validator("registration", mode="before")
+    @classmethod
+    def _registration_case(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def _no_dev_login_in_production(self) -> Settings:
+        if self.dev_login and self.base_url.startswith("https://"):
+            self.dev_login = False
+        return self
 
     @property
     def db_path(self) -> Path:
@@ -64,6 +100,10 @@ class Settings(BaseSettings):
     @property
     def base_url(self) -> str:
         return self.public_url.rstrip("/")
+
+    @property
+    def oidc_configured(self) -> bool:
+        return bool(self.oidc_issuer.strip() and self.oidc_client_secret)
 
 
 @lru_cache

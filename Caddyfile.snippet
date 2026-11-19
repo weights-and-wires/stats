@@ -12,37 +12,6 @@
 
 stats.dotslasha.me {
 	encode zstd gzip
-	@private path /api/auth/me /api/dashboard /api/teach /api/teach/* /api/classes /api/classes/* /api/lessons /api/lessons/* /api/students /api/students/* /api/me /api/me/* /api/join /account /account/* /dashboard /dashboard/* /teach /teach/* /learn /learn/* /course /course/*
-	@teacher_slides {
-		path_regexp teacherSlides ^/api/chapters/[^/]+/slides$
-		query set=teacher
-	}
-	handle @teacher_slides {
-		route {
-			# Clear client-supplied identity before the trusted auth import.
-			request_header -Remote-User
-			request_header -X-SSO-Proxy
-			request_header -X-Auth-Request-User
-			import sso
-			request_header Remote-User {http.request.header.X-Auth-Request-User}
-			request_header X-SSO-Proxy {$SSO_PROXY_SECRET}
-			reverse_proxy stats:8000
-		}
-	}
-	handle @private {
-		route {
-			# Clear client-supplied identity before the trusted auth import.
-			request_header -Remote-User
-			request_header -X-SSO-Proxy
-			request_header -X-Auth-Request-User
-			import sso
-			request_header Remote-User {http.request.header.X-Auth-Request-User}
-			request_header X-SSO-Proxy {$SSO_PROXY_SECRET}
-			reverse_proxy stats:8000
-		}
-	}
-	handle {
-		reverse_proxy stats:8000
-	}
+	reverse_proxy stats:8000
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 }

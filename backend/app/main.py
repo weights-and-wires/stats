@@ -1,9 +1,10 @@
-"""The HTTP surface: public reading, teaching, and Authelia-backed identity.
+"""The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
-Reading is public. Teaching adds authenticated classes, lessons, sharing,
-progress, and dashboards, which live in `auth`, `classes`, `sharing`,
-`learning`, `dashboard`, `teaching`, and `lectures`. Every API write passes
-the forgery check in `auth.csrf_middleware`.
+Reading is public and every reading route is a read. Teaching adds sign-in,
+accounts, classes, lessons, sharing, progress, and the dashboards, which live
+in their own modules: `auth`, `accounts`, `classes`, `sharing`, `learning`,
+`dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
+in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
 client-side route survives a reload. The catch-all never answers under
@@ -24,7 +25,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
+from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -36,6 +37,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Create the schema now, so a bad data directory fails the start rather
     # than the first sign-in.
     db.ensure_schema(settings)
+    if settings.dev_login:
+        log.warning("STATS_DEV_LOGIN is on: anyone who can reach this server can sign in as anyone")
     yield
 
 
@@ -44,6 +47,7 @@ app = FastAPI(
 )
 app.middleware("http")(auth.csrf_middleware)
 app.include_router(auth.router)
+app.include_router(accounts.router)
 app.include_router(teaching.router)
 app.include_router(classes.router)
 app.include_router(sharing.router)
@@ -52,8 +56,10 @@ app.include_router(dashboard.router)
 app.include_router(lectures.router)
 
 
-def _auth_mode(_: Settings) -> str:
-    return "authelia-forward-auth"
+def _auth_mode(settings: Settings) -> str:
+    if settings.oidc_configured:
+        return "oidc"
+    return "dev" if settings.dev_login else "off"
 
 
 def _db_ok(settings: Settings) -> bool:

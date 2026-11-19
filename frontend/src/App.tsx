@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 
-import Account from "./components/Account";
+import Account, { SigninNotice } from "./components/Account";
 import DownloadBook from "./components/DownloadBook";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
@@ -34,6 +34,7 @@ const CourseChapter = lazy(() => import("./pages/course/CourseChapter"));
 // The teacher's book view. Its pages live in pages/teach/book/.
 const TeachBook = lazy(() => import("./pages/teach/book/TeachBook"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
+const Register = lazy(() => import("./pages/auth/Register"));
 const Join = lazy(() => import("./pages/auth/Join"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const SlidesIndex = lazy(() => import("./pages/SlidesIndex"));
@@ -279,6 +280,7 @@ export default function App() {
               <Route path="/teach/book" element={<TeachBook />} />
               <Route path="/teach/book/:slug" element={<TeachBook />} />
               <Route path="/signin" element={<SignIn />} />
+              <Route path="/register" element={<Register />} />
               <Route path="/join/:code" element={<Join />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/lectures" element={<SlidesIndex parts={parts} />} />
@@ -305,6 +307,7 @@ export default function App() {
         }}
       />
 
+      <SigninNotice />
     </div>
   );
 }

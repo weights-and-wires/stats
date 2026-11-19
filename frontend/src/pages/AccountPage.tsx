@@ -1,18 +1,28 @@
+import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 
-import { Loading, Page } from "../components/teach/kit";
+import { ErrorLine, Field, Loading, Page } from "../components/teach/kit";
+import { ApiError, api } from "../lib/api";
 import { roleLabel, signInPath, useAuth } from "../lib/auth";
+import { PASSWORD_RULE } from "./auth/parts";
 
 /**
- * The signed-in user's course identity and the central account controls.
- * Password management belongs to Authelia; this site has no local password.
+ * Who you're signed in as, and a way to change your password.
+ *
+ * Only an account made on this site has a password here. The teacher signs in
+ * through the identity provider, which is where their password lives, so
+ * they get a note instead of the form. Local accounts can never be teachers,
+ * so the role tells them apart; a 400 from the server covers anyone else,
+ * such as a student added to the identity provider.
  */
 export default function AccountPage() {
   const { user, loading, signOut } = useAuth();
+  const [external, setExternal] = useState(false);
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to={signInPath("/account")} replace />;
 
+  const local = user.role === "student" && !external;
 
   return (
     <Page>
@@ -49,16 +59,13 @@ export default function AccountPage() {
         <h2 id="account-password" className="text-[14px] font-semibold text-ink">
           Password
         </h2>
-        <p className="mt-2 text-[14px] leading-snug text-ink-3">
-          Your password is managed by Authelia.{" "}
-          <a
-            href="https://auth.ifkash.dev/password/"
-            className="font-medium text-accent underline decoration-1 underline-offset-[3px]"
-          >
-            Change your password
-          </a>
-          .
-        </p>
+        {local ? (
+          <PasswordForm onExternal={() => setExternal(true)} />
+        ) : (
+          <p className="mt-2 text-[14px] leading-snug text-ink-3">
+            You sign in through auth.ifkash.dev, so you change your password there, not on this site.
+          </p>
+        )}
       </section>
 
       <div className="mt-8 flex flex-wrap gap-2">
@@ -73,3 +80,87 @@ export default function AccountPage() {
   );
 }
 
+function PasswordForm({ onExternal }: { onExternal: () => void }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [saved, setSaved] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setSaved(false);
+    if (!current) return setError(new Error("Enter your current password."));
+    if (next.length < 8) return setError(new Error("Your new password must be at least 8 characters."));
+    if (next.length > 128) return setError(new Error("Your new password can be at most 128 characters."));
+    if (next !== confirm) return setError(new Error("The new passwords don't match."));
+    setBusy(true);
+    setError(null);
+    try {
+      await api.changePassword({ current, new: next });
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setSaved(true);
+    } catch (caught) {
+      // A 400 means the account has no password here, unless the server says
+      // it was the current password that was wrong.
+      if (caught instanceof ApiError && caught.status === 400 && !/current|wrong|incorrect/i.test(caught.message)) {
+        onExternal();
+        return;
+      }
+      setError(
+        caught instanceof ApiError && [400, 401, 403].includes(caught.status)
+          ? new Error(caught.message || "Your current password isn't right.")
+          : caught,
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-3 max-w-sm space-y-4">
+      <Field label="Current password" htmlFor="pw-current">
+        <input
+          id="pw-current"
+          type="password"
+          value={current}
+          onChange={(event) => setCurrent(event.target.value)}
+          autoComplete="current-password"
+          className="field"
+        />
+      </Field>
+      <Field label="New password" htmlFor="pw-new" hint={PASSWORD_RULE}>
+        <input
+          id="pw-new"
+          type="password"
+          value={next}
+          onChange={(event) => setNext(event.target.value)}
+          autoComplete="new-password"
+          maxLength={128}
+          className="field"
+        />
+      </Field>
+      <Field label="Confirm new password" htmlFor="pw-confirm">
+        <input
+          id="pw-confirm"
+          type="password"
+          value={confirm}
+          onChange={(event) => setConfirm(event.target.value)}
+          autoComplete="new-password"
+          maxLength={128}
+          className="field"
+        />
+      </Field>
+      <div aria-live="polite">
+        {saved && <p className="text-[13px] text-good">Your password is changed.</p>}
+        <ErrorLine error={error} />
+      </div>
+      <button type="submit" className="btn btn-primary" disabled={busy}>
+        {busy ? "Saving…" : "Change password"}
+      </button>
+    </form>
+  );
+}

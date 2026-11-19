@@ -35,9 +35,11 @@ def test_reading_stays_public() -> None:
     assert client.get(f"/api/chapters/{CHAPTER}").status_code == 200
     assert client.get("/api/search", params={"q": "correlation"}).json()["hits"]
     assert client.get("/api/book").status_code == 200
-    assert client.get("/api/auth/me").json()["user"] is None
+    me = client.get("/api/auth/me").json()
+    assert me == {"user": None, "auth": {"configured": False, "dev_login": True, "registration": "open"}}
     health = client.get("/api/health").json()
-    assert health["auth"] == "authelia-forward-auth" and health["db"] is True
+    assert health["auth"] == "dev" and health["db"] is True
+
 
 def test_unknown_api_paths_are_json_404s(teacher: TestClient) -> None:
     for method in ("GET", "POST", "DELETE"):
@@ -48,10 +50,8 @@ def test_unknown_api_paths_are_json_404s(teacher: TestClient) -> None:
 
 def test_writes_need_the_csrf_header(client_for: Callable[..., TestClient]) -> None:
     teacher = client_for("tara")
-    authenticated_without_csrf = TestClient(
-        app, headers={"Remote-User": "tara", "X-SSO-Proxy": "test-proxy-secret"}
-    )
-    response = authenticated_without_csrf.post("/api/classes", json={"name": "No header"})
+    bare = TestClient(app, cookies=teacher.cookies)
+    response = bare.post("/api/classes", json={"name": "No header"})
     assert response.status_code == 403
     response = teacher.post("/api/classes", json={"name": "Wrong origin"}, headers={"Origin": "https://evil.example"})
     assert response.status_code == 403
@@ -60,16 +60,21 @@ def test_writes_need_the_csrf_header(client_for: Callable[..., TestClient]) -> N
     )
     assert response.status_code == 201
     # A read needs no header.
-    assert authenticated_without_csrf.get("/api/classes").status_code == 200
+    assert bare.get("/api/classes").status_code == 200
     # Nor does the header help an unsigned request.
     assert TestClient(app, headers={"X-Requested-With": "stats"}).post(
         "/api/classes", json={"name": "Anonymous"}
     ).status_code == 401
 
 
-def test_unverified_identity_cannot_access_teacher_routes() -> None:
-    client = TestClient(app, headers={"Remote-User": "tara", "X-SSO-Proxy": "wrong"})
-    assert client.get("/api/teach/overview").status_code == 401
+def test_dev_login_is_off_by_default(monkeypatch, client_for: Callable[..., TestClient]) -> None:
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("STATS_DEV_LOGIN", "0")
+    get_settings.cache_clear()
+    response = client_for().post("/api/auth/dev-login", json={"username": "x", "role": "teacher"})
+    assert response.status_code == 404
+
 
 def test_role_gating(client_for: Callable[..., TestClient]) -> None:
     tara = client_for("tara")
@@ -266,20 +271,28 @@ def test_effective_tier_falls_back_when_the_chapter_lacks_it() -> None:
     assert classes.effective_tier(chapter, "undergrad", "research", None) == "undergrad"
 
 
-def test_auth_identity_is_request_scoped(teacher: TestClient) -> None:
+def test_logout_ends_the_session(teacher: TestClient) -> None:
     assert teacher.get("/api/auth/me").json()["user"]["role"] == "teacher"
-    anonymous = TestClient(app)
-    assert anonymous.get("/api/auth/me").json()["user"] is None
+    response = teacher.post("/api/auth/logout")
+    assert response.json() == {"logout_url": None}
+    assert teacher.get("/api/auth/me").json()["user"] is None
 
-def test_proxy_auth_rejects_invalid_secret(monkeypatch, client_for: Callable[..., TestClient]) -> None:
-    """A secure deployment still requires the configured proxy credential."""
+
+def test_dev_login_stays_off_over_https(monkeypatch, client_for: Callable[..., TestClient]) -> None:
+    """A stray STATS_DEV_LOGIN on the real site must not open a back door."""
     from backend.app.config import get_settings
 
     monkeypatch.setenv("STATS_PUBLIC_URL", "https://stats.example.com")
     get_settings.cache_clear()
-    client = TestClient(app, headers={"Remote-User": "tara", "X-SSO-Proxy": "wrong"})
-    assert client.get("/api/auth/me").json()["user"] is None
-    assert client.get("/api/teach/overview").status_code == 401
+    client = client_for()
+    assert client.get("/api/auth/me").json()["auth"]["dev_login"] is False
+    response = client.post(
+        "/api/auth/dev-login",
+        json={"username": "eve", "role": "teacher", "is_admin": True},
+        headers={"X-Requested-With": "stats", "Origin": "https://stats.example.com"},
+    )
+    assert response.status_code == 404
+
 
 def test_due_date_cannot_come_before_the_scheduled_date(teacher: TestClient) -> None:
     cls = new_class(teacher)
