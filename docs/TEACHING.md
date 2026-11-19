@@ -548,7 +548,9 @@ The teacher's dashboard at `/` lists the students who need attention:
   seven days, or has done nothing at all two days after joining.
 - **Not started**: a lesson's date has passed, and a student hasn't opened it.
 
-The dashboard also shows coming lessons, recent activity, and each class.
+The dashboard also shows coming lessons, each student's last seven days (time
+reading and on problems, problems solved, and solutions viewed), recent
+activity, and each class.
 The **Students** page lists every student in the teacher's classes and
 lessons, and each student's page shows their progress through every lesson
 and what they did most recently.
