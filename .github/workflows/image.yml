@@ -41,3 +41,25 @@ jobs:
           tags: |
             ghcr.io/weights-and-wires/stats:latest
             ghcr.io/weights-and-wires/stats:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-stats
+      cancel-in-progress: false
+    steps:
+      - name: Pull and restart on the VM
+        env:
+          VM_DEPLOY_KEY: ${{ secrets.VM_DEPLOY_KEY }}
+        run: |
+          if [ -z "$VM_DEPLOY_KEY" ]; then
+            echo "::error::VM_DEPLOY_KEY is not set. Add the deploy key as a repository secret."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo 'vm.dotslasha.me ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIA1MonolzkdlgoiSVK5I5qpUKKc7Eat7t84RBkSXeIv' > ~/.ssh/known_hosts
+          # The VM's authorized_keys pins this key to `deploy stats`.
+          ssh -i ~/.ssh/deploy_key anany@vm.dotslasha.me
