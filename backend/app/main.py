@@ -4,10 +4,11 @@ The book is private. Every route that serves any of it needs an approved
 account, and shows a student only the chapters `grants.may_read` allows them;
 the PDF editions hold the whole book, so only a teacher gets them. Only
 `/api/health`, sign-in, and the app's shell are public. Teaching adds
-accounts, classes, lessons, sharing, progress, and the dashboards, which live
-in their own modules: `auth`, `accounts`, `grants`, `classes`, `sharing`,
-`learning`, `solutions`, `dashboard`, `teaching`, and `lectures`. Every write
-under `/api` passes the forgery check in `auth.csrf_middleware` first.
+accounts, classes, lessons, sharing, progress, the dashboards, and each
+reader's own annotations, which live in their own modules: `auth`,
+`accounts`, `grants`, `annotations`, `classes`, `sharing`, `learning`,
+`solutions`, `dashboard`, `teaching`, and `lectures`. Every write under
+`/api` passes the forgery check in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
 client-side route survives a reload. The catch-all never answers under
@@ -28,7 +29,21 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, auth, classes, curriculum, dashboard, db, grants, learning, lectures, sharing, solutions, teaching
+from . import (
+    accounts,
+    annotations,
+    auth,
+    classes,
+    curriculum,
+    dashboard,
+    db,
+    grants,
+    learning,
+    lectures,
+    sharing,
+    solutions,
+    teaching,
+)
 from .auth import User, require_teacher
 from .config import Settings, get_settings
 
@@ -53,6 +68,7 @@ app.middleware("http")(auth.csrf_middleware)
 app.include_router(auth.router)
 app.include_router(accounts.router)
 app.include_router(grants.router)
+app.include_router(annotations.router)
 app.include_router(teaching.router)
 app.include_router(classes.router)
 app.include_router(sharing.router)
