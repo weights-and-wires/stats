@@ -7,9 +7,9 @@ import type { LectureSummary } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 
 /**
- * The only page a visitor who isn't signed in sees. The book is private: a
- * student reads what their teacher opens for them, so this page shows none
- * of it, no contents and no lectures, only the two ways in.
+ * The only page a visitor who isn't signed in sees. The book is private: only
+ * someone signed in reads it, so this page shows none of it, no contents and
+ * no lectures, only the two ways in.
  */
 export default function Landing() {
   const { registration, available } = useAuth();
@@ -27,12 +27,11 @@ export default function Landing() {
             Statistics, four times over
           </h1>
           <p className="mt-5 font-serif text-[1.1rem] leading-relaxed text-ink-2">
-            This book is open to the students of one teacher. Sign in to read the chapters your teacher has opened for
-            you.
+            This book is open to the students of one teacher. Sign in to read it.
           </p>
           {canRegister && (
             <p className="mt-3 text-[14.5px] leading-relaxed text-ink-3">
-              New here? Create an account, and your teacher approves it before you can start reading.
+              New here? Create an account and start reading straight away.
             </p>
           )}
           <div className="mt-7 flex flex-wrap gap-2.5">

@@ -139,7 +139,7 @@ export function RegisterForm({
           className="field"
         />
       </Field>
-      <Field label="Password" htmlFor="reg-password" hint={PASSWORD_RULE}>
+      <Field label="Password" htmlFor="reg-password" hint={`${PASSWORD_RULE} Your teacher can see it, so don't reuse one from elsewhere.`}>
         <input
           id="reg-password"
           type="password"

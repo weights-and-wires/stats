@@ -8,7 +8,7 @@ import Landing from "./Landing";
 /**
  * The home page at `/`. A visitor who isn't signed in gets the landing page,
  * a student gets their dashboard, and so does a teacher. The book itself
- * lives at `/book`. `App` shows a pending account the waiting page instead.
+ * lives at `/book`.
  */
 export default function Home(props: {
   parts: Part[];

@@ -3,18 +3,17 @@
  * lesson, with how far each has got. The list sorts by who needs help first,
  * because that's the student a teacher opens this page to find.
  *
- * Above it are the accounts waiting for approval. A new account sees nothing
- * until the teacher approves it here, and then only the chapters the teacher
- * opens for it on its own page.
+ * An admin, which the owner is, sees every student, and can create a new
+ * student's account here, with the username and password they'll sign in with.
  */
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import { CreateStudent } from "../../components/teach/StudentAccess";
 import TeachNav from "../../components/teach/TeachNav";
 import {
   Empty,
-  ErrorLine,
   Failure,
   Loading,
   Page,
@@ -25,7 +24,8 @@ import {
   useLoad,
 } from "../../components/teach/kit";
 import { lessonsDone } from "../../components/teach/progress";
-import { api, type AccountRequest, type AccountStatus, type StudentSummary } from "../../lib/api";
+import { api, type StudentSummary } from "../../lib/api";
+import { useAuth } from "../../lib/auth";
 
 type Sort = "attention" | "name" | "progress" | "active";
 
@@ -56,8 +56,9 @@ export default function Students() {
 }
 
 function List() {
+  const { user } = useAuth();
   const students = useLoad(() => api.students(), []);
-  const requests = useLoad(() => api.approvals(), []);
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("attention");
 
@@ -78,21 +79,18 @@ function List() {
         <div className="min-w-0 flex-[1_1_16rem]">
           <h1 className="font-serif text-[1.9rem] font-semibold leading-tight tracking-[-0.015em] text-ink">Students</h1>
           <p className="mt-1 max-w-[40rem] text-[14px] leading-snug text-ink-3">
-            Everyone who joined one of your classes or lessons, or whom you approved. Open a student to see each
-            section and problem, and to choose the chapters they can read.
+            {user?.is_admin ? "Everyone with an account here." : "Everyone who joined one of your classes or lessons."}{" "}
+            Open a student to see each section and problem, and the username and password they sign in with.
           </p>
         </div>
+        {user?.is_admin && !creating && (
+          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+            New student
+          </button>
+        )}
       </header>
 
-      {requests.data && requests.data.length > 0 && (
-        <Requests
-          requests={requests.data}
-          onChange={() => {
-            requests.reload();
-            students.reload();
-          }}
-        />
-      )}
+      {creating && <CreateStudent onCancel={() => setCreating(false)} />}
 
       {students.error && !students.data ? (
         <Failure error={students.error} onRetry={students.reload} />
@@ -150,90 +148,6 @@ function List() {
         </>
       )}
     </Page>
-  );
-}
-
-/**
- * The accounts waiting for approval, and those turned away, which stay listed
- * so a mistake can be undone. Approving one adds them to the students below.
- */
-function Requests({ requests, onChange }: { requests: AccountRequest[]; onChange: () => void }) {
-  const pending = requests.filter((entry) => entry.status === "pending");
-  const rejected = requests.filter((entry) => entry.status === "rejected");
-  return (
-    <section aria-labelledby="requests-title" className="mt-6 rounded-xl border border-rule-strong bg-raise p-4 sm:p-5">
-      <h2 id="requests-title" className="text-[15px] font-semibold text-ink">
-        {pending.length > 0 ? `Waiting for approval (${pending.length})` : "Waiting for approval"}
-      </h2>
-      <p className="mt-0.5 text-[13px] leading-snug text-ink-3">
-        They can sign in but see nothing until you approve them. Open one to choose their chapters, before or after approving.
-      </p>
-      {pending.length === 0 ? (
-        <p className="mt-3 text-[13px] text-ink-4">Nobody is waiting.</p>
-      ) : (
-        <ul className="mt-3 border-t border-rule">
-          {pending.map((entry) => (
-            <RequestRow key={entry.id} entry={entry} onChange={onChange} />
-          ))}
-        </ul>
-      )}
-      {rejected.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-[13px] text-ink-3">Turned away ({rejected.length})</summary>
-          <ul className="mt-2 border-t border-rule">
-            {rejected.map((entry) => (
-              <RequestRow key={entry.id} entry={entry} onChange={onChange} />
-            ))}
-          </ul>
-        </details>
-      )}
-    </section>
-  );
-}
-
-function RequestRow({ entry, onChange }: { entry: AccountRequest; onChange: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const name = entry.name || entry.username;
-
-  async function review(status: AccountStatus) {
-    setBusy(true);
-    setError(null);
-    try {
-      await api.review(entry.id, status);
-      onChange();
-    } catch (caught) {
-      setError(caught);
-      setBusy(false);
-    }
-  }
-
-  return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-3 last:border-b-0">
-      <div className="min-w-0 flex-[1_1_14rem]">
-        <Link to={`/teach/students/${entry.id}`} className="text-[14.5px] font-medium text-ink hover:text-accent">
-          {name}
-        </Link>
-        <p className="mt-0.5 truncate text-[12.5px] text-ink-3">
-          {[entry.username, entry.email, entry.local_account ? "account on this site" : "signs in with the provider"]
-            .filter(Boolean)
-            .join(" · ")}
-          {" · "}
-          {entry.status === "rejected" ? `turned away ${relativeTime(entry.reviewed_at)}` : `asked ${relativeTime(entry.created_at)}`}
-        </p>
-        <ErrorLine error={error} />
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void review("approved")}>
-          Approve
-        </button>
-        {entry.status !== "rejected" && (
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void review("rejected")}>
-            Reject
-          </button>
-        )}
-      </div>
-    </li>
   );
 }
 

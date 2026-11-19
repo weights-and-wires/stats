@@ -9,12 +9,14 @@ import { PASSWORD_RULE } from "./auth/parts";
 /**
  * Who you're signed in as, and your password.
  *
- * Every account can have a password here. One that signs in through the
- * identity provider starts without one and can set one, so that its username
- * and that password still let it in while the provider is down. Setting a
- * first password needs a recent sign-in, and the server says so when the
- * session is too old. A teacher viewing the site as a student sees the
- * student's details and no form: nothing can be changed while viewing.
+ * A student's password is their teacher's to set, so a student sees only
+ * who to ask. A teacher changes their own here, and a teacher who signs in
+ * through the identity provider starts without one and can set one, so that
+ * their username and that password still let them in while the provider is
+ * down. Setting a first password needs a recent sign-in, and the server says
+ * so when the session is too old. A teacher viewing the site as a student
+ * sees the student's details and no form: nothing can be changed while
+ * viewing.
  */
 export default function AccountPage() {
   const { user, loading, signOut } = useAuth();
@@ -65,6 +67,12 @@ export default function AccountPage() {
           <p className="mt-2 text-[14px] leading-snug text-ink-3">
             You're viewing as {user.name || user.username}, so their password can't be changed here. Set it from their
             page on your Students list.
+          </p>
+        ) : user.role === "student" ? (
+          <p className="mt-2 max-w-prose text-[14px] leading-snug text-ink-3">
+            {user.has_password
+              ? "Your teacher sets your password and can tell you it if you forget. Ask them if you want a new one."
+              : "You don't have a password on this site. Ask your teacher if you'd like one."}
           </p>
         ) : local ? (
           <PasswordForm first={false} onSaved={() => setHasPassword(true)} />

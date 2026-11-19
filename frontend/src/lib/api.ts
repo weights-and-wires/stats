@@ -303,9 +303,6 @@ export async function send<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path:
 
 export type Role = "teacher" | "student";
 
-/** A new account is `pending` until the teacher approves it. A teacher is always `approved`. */
-export type AccountStatus = "pending" | "approved" | "rejected";
-
 export type User = {
   id: number;
   username: string;
@@ -317,25 +314,18 @@ export type User = {
   has_password?: boolean;
   /** The teacher viewing the site as this student, when that's what's happening. */
   impersonator?: { id: number; username: string; name: string } | null;
-  status: AccountStatus;
 };
 
-/** A student waiting for the teacher's approval, or one the teacher turned away. */
-export type AccountRequest = {
-  id: number;
-  username: string;
-  name: string;
-  email: string;
-  status: AccountStatus;
-  /** Signs in with a password on this site, not through the identity provider. */
-  local_account: boolean;
-  created_at: string;
-  last_login_at: string;
-  reviewed_at: string | null;
-};
+/**
+ * Why a teacher can or can't see a student's password: `kept` when it's here,
+ * `none` when the student has no password, `unkept` when it was set before
+ * the site kept passwords, `no_key` when the server has no key to keep them
+ * with, and `unreadable` when it was kept under a key that has since changed.
+ */
+export type PasswordState = "kept" | "none" | "unkept" | "no_key" | "unreadable";
 
-/** The chapters a student may read: granted one by one, and opened by their lessons. */
-export type StudentGrants = { granted: string[]; from_lessons: string[] };
+/** A student's username and, for their teacher, their password. Never in a list. */
+export type StudentPassword = { username: string; password: string | null; state: PasswordState };
 
 export type Registration = "open" | "invite" | "off";
 
@@ -743,8 +733,6 @@ export type StudentSummary = StudentRef & {
   local_account: boolean;
   /** Whether the student can sign in here with their username and a password. */
   has_password?: boolean;
-  /** Pending or rejected only on a student's own page; the students list holds approved students. */
-  status: AccountStatus;
   classes: { id: number; name: string }[];
   lessons_assigned: number;
   lessons_completed: number;
@@ -942,7 +930,7 @@ export const api = {
   register: (body: { username: string; name: string; password: string; code?: string }) =>
     send<AuthState & { joined: JoinResult | null }>("POST", "/api/auth/register", body),
   signInLocal: (body: { username: string; password: string }) => send<AuthState>("POST", "/api/auth/signin", body),
-  /** `current` is left out when setting a first password. */
+  /** A teacher's own password. `current` is left out when setting a first one. Students get 403. */
   changePassword: (body: { current?: string; new: string }) => send<void>("POST", "/api/auth/password", body),
   stopImpersonating: () => send<AuthState>("POST", "/api/auth/impersonate/stop"),
 
@@ -962,18 +950,13 @@ export const api = {
   student: (id: number | string) => request<StudentDetail>(`/api/students/${id}`),
   /** Sets a student's password to `password`, or to a random one when it's left out. */
   resetPassword: (id: number, password?: string) =>
-    send<{ password: string; username: string }>(
-      "POST",
-      `/api/students/${id}/reset-password`,
-      password ? { password } : undefined,
-    ),
+    send<StudentPassword>("POST", `/api/students/${id}/reset-password`, password ? { password } : undefined),
+  /** A student's password, for their teacher. The server never lets it be cached. */
+  studentPassword: (id: number) => request<StudentPassword>(`/api/students/${id}/password`),
+  /** A new student account, with a random password when `password` is left out. Admins only. */
+  createStudent: (body: { name: string; username: string; password?: string }) =>
+    send<StudentPassword & { id: number }>("POST", "/api/students", body),
   impersonate: (id: number) => send<AuthState>("POST", `/api/students/${id}/impersonate`),
-  // Approving accounts, and granting chapters.
-  approvals: () => request<AccountRequest[]>("/api/approvals"),
-  review: (id: number, status: AccountStatus) => send<AccountRequest>("PUT", `/api/approvals/${id}`, { status }),
-  grants: (id: number | string) => request<StudentGrants>(`/api/students/${id}/grants`),
-  setGrants: (id: number | string, chapters: string[]) =>
-    send<StudentGrants>("PUT", `/api/students/${id}/grants`, { chapters }),
 
   // A student's own progress through a lesson.
   openedLesson: (id: number) => send<LessonProgress>("POST", `/api/lessons/${id}/opened`),

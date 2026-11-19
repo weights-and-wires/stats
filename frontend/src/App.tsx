@@ -13,7 +13,7 @@ import Contents from "./pages/Contents";
 import CourseSidebar from "./pages/course/CourseSidebar";
 import { useCourse } from "./pages/course/useCourse";
 import { api, type Part, type Tier, type TierInfo } from "./lib/api";
-import { isApproved, signInPath, useAuth } from "./lib/auth";
+import { signInPath, useAuth } from "./lib/auth";
 import { loadRead, loadTier, saveRead, saveTier, type ReadMap } from "./lib/progress";
 import { useTheme, type ThemeMode } from "./lib/theme";
 
@@ -35,7 +35,6 @@ const CourseChapter = lazy(() => import("./pages/course/CourseChapter"));
 // The teacher's book view. Its pages live in pages/teach/book/.
 const TeachBook = lazy(() => import("./pages/teach/book/TeachBook"));
 const Landing = lazy(() => import("./pages/home/Landing"));
-const Waiting = lazy(() => import("./pages/home/Waiting"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const Join = lazy(() => import("./pages/auth/Join"));
@@ -64,16 +63,16 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(rememberedCollapse);
   const location = useLocation();
   const { user, loading } = useAuth();
-  // The book is private: only an approved account gets any of it, and a
-  // student gets only the chapters their teacher opened for them.
-  const approved = isApproved(user);
+  // The book is private: anyone signed in gets all of it, and nobody else
+  // gets any.
+  const signedIn = !!user;
   const { course } = useCourse();
   const shared = useMemo(() => new Set((course?.chapters ?? []).map((chapter) => chapter.slug)), [course]);
 
   useEffect(() => {
     setParts([]);
     setPartsLoaded(false);
-    if (!approved) return;
+    if (!signedIn) return;
     let live = true;
     api
       .chapters()
@@ -87,7 +86,7 @@ export default function App() {
     return () => {
       live = false;
     };
-  }, [approved, user?.id]);
+  }, [signedIn, user?.id]);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
@@ -157,7 +156,7 @@ export default function App() {
       </div>
     );
   }
-  if (!approved) return <Gate />;
+  if (!signedIn) return <Gate />;
 
   const path = location.pathname;
   // The book and a student's course are the two places with a contents
@@ -341,13 +340,11 @@ export default function App() {
 }
 
 /**
- * Everything someone without an approved account can reach. Signed out, that
- * is the landing page and the pages for signing in, registering, and joining
- * with a code; any other address asks them to sign in and comes back after.
- * Signed in but waiting, it is the waiting page, their account, and joining.
+ * Everything someone signed out can reach: the landing page and the pages for
+ * signing in, registering, and joining with a code. Any other address asks
+ * them to sign in and comes back after.
  */
 function Gate() {
-  const { user } = useAuth();
   const location = useLocation();
   const next = `${location.pathname}${location.search}${location.hash}`;
   return (
@@ -373,21 +370,13 @@ function Gate() {
             </div>
           }
         >
-          {user ? (
-            <Routes>
-              <Route path="/account" element={<AccountPage />} />
-              <Route path="/join/:code" element={<Join />} />
-              <Route path="*" element={<Waiting />} />
-            </Routes>
-          ) : (
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/signin" element={<SignIn />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/join/:code" element={<Join />} />
-              <Route path="*" element={<Navigate to={signInPath(next)} replace />} />
-            </Routes>
-          )}
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/join/:code" element={<Join />} />
+            <Route path="*" element={<Navigate to={signInPath(next)} replace />} />
+          </Routes>
         </Suspense>
       </main>
       <SigninNotice />
