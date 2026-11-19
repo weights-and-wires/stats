@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import lectures
 from backend.app.main import app
+from backend.tests.conftest import grant
 
 CHAPTER = "03-correlation"
 BASE = "https://stats-media.ifkash.dev/lectures/03-correlation/undergrad/fixture0001/"
@@ -57,8 +58,10 @@ def test_parse_manifest_is_defensive() -> None:
     assert parsed["sections"][1]["book_section"] == "s-x"
 
 
-def test_list_and_get_routes() -> None:
-    client = TestClient(app)
+def test_list_and_get_routes(teacher: TestClient) -> None:
+    assert TestClient(app).get("/api/lectures").status_code == 401
+    assert TestClient(app).get(f"/api/lectures/{CHAPTER}/undergrad").status_code == 401
+    client = teacher
     body = client.get("/api/lectures").json()
     assert body["tiers"] == ["school", "undergrad", "postgrad"]
     assert [(e["slug"], e["tier"]) for e in body["lectures"]] == [(CHAPTER, "school"), (CHAPTER, "undergrad")]
@@ -92,8 +95,12 @@ UNDERGRAD_DECK = [
 UNDERGRAD_LECTURE = ["lecture:title", "lecture:covariance", "lecture:bounds", "lecture:summary"]
 
 
-def test_anonymous_and_students_get_the_student_slides(student: TestClient) -> None:
-    for client in (TestClient(app), student):
+def test_readers_of_the_chapter_get_the_student_slides(teacher: TestClient, student: TestClient) -> None:
+    url = f"/api/chapters/{CHAPTER}/slides"
+    assert TestClient(app).get(url, params={"tier": "undergrad"}).status_code == 401
+    assert student.get(url, params={"tier": "undergrad"}).status_code == 404
+    grant(student, CHAPTER)
+    for client in (teacher, student):
         deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad"}).json()
         assert deck["set"] == "student"
         assert [s["id"] for s in deck["slides"]] == UNDERGRAD_LECTURE
@@ -189,8 +196,8 @@ def test_a_deck_without_a_lecture_has_no_student_slides(teacher: TestClient) -> 
     chapter = teacher.get(f"/api/chapters/{CHAPTER}").json()
     assert deck["slides"][0]["body"] == chapter["question"]
     assert all(s["start"] is None for s in deck["slides"])
-    # A student sees the honest empty state.
-    assert TestClient(app).get(url, params={"tier": "postgrad"}).json()["slides"] == []
+    # The student set is the honest empty state.
+    assert teacher.get(url, params={"tier": "postgrad"}).json()["slides"] == []
 
 
 def test_a_lecture_without_a_deck_has_no_teacher_slides(teacher: TestClient) -> None:
@@ -201,10 +208,10 @@ def test_a_lecture_without_a_deck_has_no_teacher_slides(teacher: TestClient) -> 
     ]
 
     # Research never has slides.
-    empty = TestClient(app).get(url, params={"tier": "research"}).json()
+    empty = teacher.get(url, params={"tier": "research"}).json()
     assert empty["lecture"] is None and empty["slides"] == []
-    assert TestClient(app).get(url, params={"tier": "nope"}).status_code == 404
-    assert TestClient(app).get("/api/chapters/nope/slides").status_code == 404
+    assert teacher.get(url, params={"tier": "nope"}).status_code == 404
+    assert teacher.get("/api/chapters/nope/slides").status_code == 404
 
 
 def test_a_deck_that_does_not_parse_is_skipped(teacher: TestClient) -> None:
@@ -214,12 +221,12 @@ def test_a_deck_that_does_not_parse_is_skipped(teacher: TestClient) -> None:
 
 
 def test_chapter_payload_never_carries_teacher_slides(client_for: Callable[..., TestClient]) -> None:
-    payloads = [
-        client.get(f"/api/chapters/{CHAPTER}").json()
-        for client in (TestClient(app), client_for("sam", "student"), client_for("tara"))
-    ]
-    # Everyone gets the same payload, so no cache can mix one up for another.
-    assert payloads[0] == payloads[1] == payloads[2]
+    tara = client_for("tara")
+    sam = client_for("sam", "student")
+    grant(sam, *[c["slug"] for p in tara.get("/api/chapters").json()["parts"] for c in p["chapters"]])
+    payloads = [client.get(f"/api/chapters/{CHAPTER}").json() for client in (sam, tara)]
+    # A student who may read the whole book gets what a teacher gets.
+    assert payloads[0] == payloads[1]
     chapter = payloads[0]
     assert set(chapter["slides"]) == {"school", "undergrad"}
     assert [s["id"] for s in chapter["slides"]["undergrad"]] == UNDERGRAD_LECTURE
@@ -408,7 +415,7 @@ def test_an_extra_lecture_rides_beside_the_tier_lectures(client_for: Callable[..
     # It isn't a tier lecture, so it has no slides and stays out of the tier lists.
     assert lectures.get_lecture(CHAPTER, "advanced") is None
     assert "advanced" not in lectures.chapter_slides(CHAPTER)
-    client = client_for()
+    client = client_for("tara")
     listing = client.get("/api/lectures").json()
     assert "advanced" not in {entry["tier"] for entry in listing["lectures"]}
     assert [(entry["slug"], entry["tier"], entry["duration"]) for entry in listing["extras"]] == [

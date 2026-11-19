@@ -210,9 +210,9 @@ def test_search_finds_deep_and_practice_text(own_content: Path) -> None:
     assert [h["slug"] for h in curriculum.search("Pick the bound")] == ["03-correlation"]
 
 
-def test_chapter_route_carries_deep_and_lectures(own_content: Path) -> None:
+def test_chapter_route_carries_deep_and_lectures(own_content: Path, teacher: TestClient) -> None:
     del own_content
-    body = TestClient(app).get("/api/chapters/03-correlation").json()
+    body = teacher.get("/api/chapters/03-correlation").json()
     assert body["tiers"]["undergrad"]["deep"]["body"].startswith("## A zyzzyva argument")
     # The fixture lectures: school and undergraduate, and no postgraduate one.
     assert sorted(body["lectures"]) == ["school", "undergrad"]

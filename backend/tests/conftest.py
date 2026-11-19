@@ -74,6 +74,24 @@ def client_for() -> Callable[..., TestClient]:
     return make
 
 
+def user_id(client: TestClient) -> int:
+    return client.get("/api/auth/me").json()["user"]["id"]
+
+
+def admin() -> TestClient:
+    """An admin, who is linked to every approved student."""
+    client = TestClient(app, headers=HEADERS)
+    response = client.post("/api/auth/dev-login", json={"username": "ada", "role": "teacher", "is_admin": True})
+    assert response.status_code == 200, response.text
+    return client
+
+
+def grant(student: TestClient, *slugs: str) -> None:
+    """Grant `slugs` to the student signed in on `student`, replacing what they had."""
+    response = admin().put(f"/api/students/{user_id(student)}/grants", json={"chapters": list(slugs)})
+    assert response.status_code == 200, response.text
+
+
 @pytest.fixture
 def teacher(client_for: Callable[..., TestClient]) -> TestClient:
     return client_for("tara", "teacher")

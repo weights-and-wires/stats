@@ -90,8 +90,11 @@ def test_step_two_keeps_tailoring_progress_and_enrollments(environment: Path) ->
         assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
         for table in ("classes", "enrollments", "tailoring", "progress"):
             assert dump(conn, table) == kept[table], table
-        # Users gain a column, and nothing else changes.
-        assert [row[:-1] for row in dump(conn, "users")] == kept["users"]
+        # Users gain columns, and nothing else changes. Every user already
+        # there is approved, so nobody in use is locked out.
+        users = dump(conn, "users")
+        assert [row[:10] for row in users] == kept["users"]
+        assert {row[11] for row in users} == {"approved"}
 
         lessons = conn.execute("SELECT * FROM lessons ORDER BY id").fetchall()
         assert [(l["id"], l["class_id"], l["teacher_id"], l["audience"]) for l in lessons] == [

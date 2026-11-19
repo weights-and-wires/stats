@@ -66,8 +66,10 @@ class Settings(BaseSettings):
     oidc_client_id: str = "stats"
     oidc_client_secret: str = ""
 
-    # Comma-separated group names from the provider's `groups` claim.
-    teacher_groups: str = "teachers,admins"
+    # Comma-separated group names from the provider's `groups` claim. Only
+    # the owner is a teacher, so only `admins` makes one by default; anyone
+    # else who signs in through the provider is a student waiting for approval.
+    teacher_groups: str = "admins"
     admin_groups: str = "admins"
 
     # A sign-in form that trusts whatever name and role it is given. Only for
