@@ -22,6 +22,7 @@ import {
 import { useAuth } from "../lib/auth";
 import { KIND_LABEL, sections as readSections } from "../lib/outline";
 import { splitPart } from "../lib/parts";
+import { useStudyTracker } from "../lib/study";
 import { chapterLessons, useCourse } from "./course/useCourse";
 
 type Props = {
@@ -126,6 +127,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
   }, [fallback, tier, preferred]);
 
   const body = chapter?.tiers[tier];
+  // A student's active time and the parts they see, for their teacher.
+  useStudyTracker(chapter && body ? chapter.slug : null, body ? tier : null);
   // The core sections, then the deep ones, in the order they appear on the page.
   const core = useMemo(() => (body ? readSections(body.body) : []), [body]);
   const outline = useMemo(
@@ -545,7 +548,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
         {/* The reader's own highlights and notes, on the opening, the level's text, Going deeper, and the problems. */}
         <Annotator slug={chapter.slug} tier={tier}>
         {chapter.opening && (
-          <div className="mt-8">
+          <div className="mt-8" data-track="opening">
             <Markdown variant="opening">{chapter.opening}</Markdown>
           </div>
         )}
@@ -617,7 +620,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
 
             {/* The header's Problems button lands here. */}
             <div id="problems" className="scroll-mt-14">
-              <Problems problems={body.problems} slug={chapter.slug} tier={tier} storage={chapter.slug} />
+              <Problems problems={body.problems} slug={chapter.slug} tier={tier} />
               {practice.length > 0 && (
                 <p className="mt-8 text-right">
                   <button type="button" onClick={toTop} className="btn btn-ghost text-[13px]!">
