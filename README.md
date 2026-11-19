@@ -114,8 +114,8 @@ You need Python 3.12 or later and Node 20 or later.
    ```
 
 Open `http://localhost:5173`. The Vite dev server proxies `/api` to the
-backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs an approved account: the book is private, and a student
-reads only the chapters the teacher opens for them (see `docs/TEACHING.md`).
+backend, and the PDF editions come through it too, at `/api/book/FILE`. Reading needs an account: the book is private, and
+anyone signed in reads all of it (see `docs/TEACHING.md`).
 A reader's tier and place in the book live in their own browser's local
 storage.
 
@@ -130,7 +130,11 @@ STATS_DEV_LOGIN=1 .venv/bin/uvicorn backend.app.main:app --reload --port 8000
 `STATS_PUBLIC_URL` is HTTPS, so it can't be left on in production. Students
 can also register an account on this site at `/register`, with or without dev
 login. `STATS_REGISTRATION` controls who can register: `open` (the default) lets
-anyone, `invite` needs a class or lesson code, and `off` lets no one. For more
+anyone, `invite` needs a class or lesson code, and `off` lets no one.
+`STATS_PASSWORD_KEY` lets the teacher read students' passwords back; without
+it passwords still work, but the teacher can't see them. Generate one with
+`python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"`.
+For more
 information about roles, accounts, sharing, progress, and slides, see
 [docs/TEACHING.md](docs/TEACHING.md).
 
@@ -145,7 +149,7 @@ The backend caches the chapters and the lecture manifests after the first
 read, so restart it when you add one.
 
 The lectures have the following read-only routes. Like the chapters, they
-need an approved account and cover only the chapters the reader may read:
+need someone signed in, and cover the whole book:
 
 - `GET /api/lectures`: every lecture, in book order, with its poster and
   length, and every chapter and tier that has student slides, with the slide
@@ -308,7 +312,8 @@ container's user, uid 10001. The schema migrates itself when the container
 starts, so copy `data` before you deploy a release that changes it. Sign-in
 settings live in `.env` beside `compose.yaml`, mode 600. Without that file,
 teachers can't sign in, and students can still register unless
-`STATS_REGISTRATION` is `off`. For the variables and the identity provider's
+`STATS_REGISTRATION` is `off`, and no password is kept readable for the
+teacher until `STATS_PASSWORD_KEY` is set there. For the variables and the identity provider's
 side, see [Sign-in](docs/TEACHING.md#sign-in).
 
 The PDF editions are built on the deploying machine, because printing them

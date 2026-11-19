@@ -1,9 +1,7 @@
 # Teaching
 
-The book is private. Only the teacher reads all of it. A student reads only
-the chapters the teacher opens for them, once the teacher has approved their
-account, and someone signed out sees only a page that asks them to sign in.
-A teacher who signs in gets a view for planning lessons from the book and
+The book is private. Anyone signed in reads all of it, and someone signed
+out sees only a page that asks them to sign in. A teacher who signs in gets a view for planning lessons from the book and
 following each student's progress. A student who signs in gets the lessons their teacher
 shared with them, at the level their teacher chose, and marks their own
 progress through each one. This document describes the roles, what each view
@@ -25,27 +23,18 @@ sign-in:
 takes a comma-separated list. A group in `STATS_TEACHER_GROUPS` alone makes a
 teacher who sees and edits only their own classes, lessons, and students.
 
-## Approval and what a student may read
+## What a student may read
 
-Every new account, registered on this site or signed in through the provider
-for the first time, is a student whose account is **pending**. A pending
-account can sign in, but sees only a page saying it's waiting for the
-teacher, and gets nothing of the book from any route. A teacher's account is
-always approved. Accounts that existed before approval was added are
-approved.
+Every account reads the whole book as soon as it exists: every chapter at
+every level, its lectures, and its student slides. Nobody approves a new
+account, whether it was registered on this site, created by the teacher, or
+signed in through the provider for the first time. Someone signed out gets
+nothing of the book from any route, only a `401`. The PDF editions are the
+one exception: only a teacher can download them.
 
-The teacher sees the accounts waiting at the top of **Students**, and
-approves or rejects each one. A rejected account sees that it wasn't
-approved, and the teacher can still approve it later. On a student's own
-page, the teacher can take access away again, and ticks the chapters the
-student may read, grouped by part.
-
-An approved student reads a chapter when the teacher ticked it for them, or
-when it's the chapter of a lesson they can see. Reading a chapter means every
-level of it, its lectures, and its student slides. Everything else is hidden:
-the contents, the sidebar, search, and the lectures list show only those
-chapters, and any other chapter is a `404`. The PDF editions hold the whole
-book, so only a teacher can download them.
+Approval and per-student chapter grants used to exist. Their columns and the
+`chapter_grants` table are still in the database, unused, and every account
+is marked approved, so an older build still runs on the same file.
 
 A person who registers an account on this site is always a **student**, and
 no request can make such an account a teacher. For more information, see
@@ -59,8 +48,7 @@ and each chapter at `/book/SLUG`. An old link to `/chapters/SLUG` goes to
 
 A visitor who isn't signed in sees a landing page with **Sign in** and
 **Create an account**, and nothing of the book. Any other address sends them
-to sign in and back. An account waiting for approval sees the waiting page
-wherever it goes.
+to sign in and back.
 
 The header's sections depend on the role, as follows:
 
@@ -125,11 +113,16 @@ and progress. You can search it and filter it by status, class, and student.
 
 **Students**, at `/teach/students`, lists every student in your classes and
 lessons with their overall progress, lessons done, requests for help, and
-last activity. A student's page shows each of their lessons in detail and a
-timeline of what they did. **Set a password** or **Reset password** gives the
-student a password you type, or a random one, and shows it to you once with
-the username they sign in with. **Open as this student** shows you the site
-exactly as the student sees it, read-only; the banner at the top leads back.
+last activity. An admin sees every student, and **New student** creates an
+account with a name, a username, and a password you type or leave empty to
+generate. A student's page shows each of their lessons in detail and a
+timeline of what they did. **Signing in** shows the username and password the
+student signs in with: the password is hidden until you press **Show**, and
+**Copy** copies either. **Set a new password** sets one you type, or
+**Generate one** makes a random one. For a password the site can't show, the
+page says why; for more information, see [Passwords the teacher knows](#passwords-the-teacher-knows).
+**Open as this student** shows you the site exactly as the student sees it,
+read-only; the banner at the top leads back.
 
 A class's page, `/teach/classes/ID`, holds its lessons in teaching order, its
 roster, and its invite link. To reorder the lessons, drag a lesson by its
@@ -668,6 +661,7 @@ the VM:
 | `STATS_OIDC_CLIENT_ID` | `stats` |
 | `STATS_OIDC_CLIENT_SECRET` | The client secret registered with Authelia |
 | `STATS_REGISTRATION` | `open`, `invite`, or `off`. The default is `open`. |
+| `STATS_PASSWORD_KEY` | The key that keeps passwords readable for the teacher. See [Passwords the teacher knows](#passwords-the-teacher-knows). |
 
 Teacher sign-in is on only when the issuer and the secret are both set.
 Accounts on this site work either way, as `STATS_REGISTRATION` allows.
@@ -688,8 +682,10 @@ change, the person's new role takes effect the next time they sign in.
 
 ## Accounts
 
-A student creates an account at `/register` with a username, a display name,
-and a password, and signs in to it at `/signin`. The rules are as follows:
+A student's account has a username, a display name, and a password. The
+teacher creates it from **Students**, or the student creates it at
+`/register`, and either way the student signs in to it at `/signin`. The
+rules are as follows:
 
 - A username is 3 to 32 characters: letters, digits, periods, underscores,
   and hyphens. Letter case doesn't matter, so `Rosa` and `rosa` are the same
@@ -704,22 +700,57 @@ and a password, and signs in to it at `/signin`. The rules are as follows:
 - `invite`: only someone with a valid class or lesson code.
 - `off`: no one. Existing accounts still sign in.
 
-The site stores each password as a scrypt hash with its own salt, never the
-password itself. After ten failed sign-ins or registrations in fifteen
-minutes, from one address or for one username, the site refuses further
-attempts until the oldest failure is fifteen minutes old. A wrong username
-and a wrong password get the same answer and take the same time.
+Sign-in checks each password against a scrypt hash with its own salt. After
+ten failed sign-ins or registrations in fifteen minutes, from one address or
+for one username, the site refuses further attempts until the oldest failure
+is fifteen minutes old. A wrong username and a wrong password get the same
+answer and take the same time.
 
-A student changes their password at `/account`, which signs them out on every
-other device. A teacher can set or reset the password of any student in one
-of the teacher's classes or lessons. The site shows the new password to the
-teacher once. Replacing a password signs the student out everywhere; a
-first password signs nobody out.
+A student can't change their own password: `/account` tells them to ask
+their teacher, and `POST /api/auth/password` answers a student with `403`.
+A teacher can set the password of any student in one of the teacher's
+classes or lessons, and an admin of any student. Replacing a password signs
+the student out everywhere; a first password signs nobody out. A teacher
+changes their own password at `/account`.
+
+### Passwords the teacher knows
+
+The teacher can always see a student's password, so they can sign in as the
+student or remind them of it. Every time a password is set, by registering,
+by the teacher, or by a teacher setting their own, the site stores it twice:
+as the scrypt hash that sign-in checks, and encrypted with Fernet under
+`STATS_PASSWORD_KEY`. It never stores the password in plain text and never
+logs one. `GET /api/students/ID/password` decrypts it for a teacher linked to
+the student, with `Cache-Control: no-store`; no list or other payload carries
+it, and a student, someone signed out, or a teacher viewing as a student gets
+nothing. The registration form tells students their teacher can see their
+password.
+
+`STATS_PASSWORD_KEY` is 32 random bytes in URL-safe base64. Generate one with
+the following command, and put it in `.env` on the VM:
+
+```bash
+python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+```
+
+Keep it as safe as the database: anyone with both can read every password.
+The student's page says why it can't show a password:
+
+- **No password set**: the student signs in only through Authelia.
+- **Set before passwords were kept**: the password was set before this
+  feature, or while no key was configured, so only its hash exists. Set a
+  new one.
+- **The site has no key**: `STATS_PASSWORD_KEY` is unset or isn't a valid
+  key. Passwords still work for signing in, and a password you set is shown
+  once, but none is kept.
+- **Kept under a key that has since changed**: the key was replaced. Set a
+  new password.
 
 ### A password for provider accounts
 
-Anyone who signs in through Authelia, the teacher included, can also set a
-password at `/account`. They can then sign in at `/signin` with their
+A teacher who signs in through Authelia can also set a password at
+`/account`, and the teacher can give a student who signs in through Authelia
+a password from the student's page. They can then sign in at `/signin` with their
 username and that password, which keeps them in when Authelia is down. A
 first password needs a session started in the last fifteen minutes, so sign
 out and in again if the site asks.
@@ -751,7 +782,8 @@ Everything the teaching views store lives in one SQLite file,
 `data/stats.db`, set by `STATS_DATA_DIR`. It holds the following tables:
 
 - `users`, `sessions`, and `auth_requests`: accounts, sessions, and sign-ins
-  in progress. An account with a password also has its hash. A teacher's
+  in progress. An account with a password also has its hash and, when a key
+  is configured, the password encrypted in `password_sealed`. A teacher's
   session viewing as a student names the student in `acting_as`.
 - `classes` and `enrollments`: classes, their join codes, and who is in each.
 - `lessons`, `lesson_members`, and `tailoring`: lessons with their teacher,
