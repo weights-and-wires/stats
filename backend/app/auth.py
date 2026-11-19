@@ -22,6 +22,16 @@ error. Signing out ends this site's session only: the provider's own sign-out
 page can't send the browser back here, and it would sign the person out of
 every other site that uses the provider.
 
+A teacher can view the site as one of their students. The teacher's own
+session then carries the student's id in `acting_as`, and `current_user`
+answers with the student, so every page and every query sees exactly what
+the student sees. The session still belongs to the teacher: the student's own
+sessions are untouched, and stopping clears `acting_as`, which can only ever
+lead back to the teacher whose session it is. Viewing as a student is
+read-only: a request that writes and asks who is signed in is refused, so the
+teacher can't answer a problem, mark progress, or change a password on the
+student's behalf by mistake.
+
 Every write under `/api` must carry `X-Requested-With: stats`. A form on
 another site cannot set that header, and a script on another site cannot set
 it without a CORS preflight this app never grants. Together with a
@@ -38,7 +48,7 @@ import logging
 import secrets
 import sqlite3
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 from urllib.parse import quote_plus, urlencode, urlsplit
 
@@ -74,6 +84,9 @@ class User:
     email: str
     role: str
     is_admin: bool
+    has_password: bool = False
+    # The teacher viewing the site as this student, if that is what's happening.
+    impersonator: User | None = None
 
     @property
     def is_teacher(self) -> bool:
@@ -91,6 +104,16 @@ class User:
             "email": self.email,
             "role": self.role,
             "is_admin": self.is_admin,
+            "has_password": self.has_password,
+            "impersonator": (
+                {
+                    "id": self.impersonator.id,
+                    "username": self.impersonator.username,
+                    "name": self.impersonator.display_name,
+                }
+                if self.impersonator
+                else None
+            ),
         }
 
     @classmethod
@@ -103,6 +126,7 @@ class User:
             email=row["email"] or "",
             role=row["role"],
             is_admin=bool(row["is_admin"]),
+            has_password="password_hash" in row.keys() and bool(row["password_hash"]),
         )
 
 
@@ -129,13 +153,18 @@ def upsert_user(
     is_admin: bool,
     groups: list[str],
 ) -> int:
+    """Create or update the account for `sub`, returning its id.
+
+    An account with a password signs in with its username, which must stay
+    unique among such accounts. If the provider renames someone to a username
+    another account with a password already holds, they keep their old one.
+    """
     stamp = db.now()
-    row = conn.execute(
-        """
+    sql = """
         INSERT INTO users (sub, username, name, email, role, is_admin, groups, created_at, last_login_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (sub) DO UPDATE SET
-            username = excluded.username,
+            username = {username},
             name = excluded.name,
             email = excluded.email,
             role = excluded.role,
@@ -143,9 +172,13 @@ def upsert_user(
             groups = excluded.groups,
             last_login_at = excluded.last_login_at
         RETURNING id
-        """,
-        (sub, username, name, email, role, int(is_admin), db.dumps(groups), stamp, stamp),
-    ).fetchone()
+        """
+    values = (sub, username, name, email, role, int(is_admin), db.dumps(groups), stamp, stamp)
+    try:
+        row = conn.execute(sql.format(username="excluded.username"), values).fetchone()
+    except sqlite3.IntegrityError:
+        log.warning("Kept the old username of %s: the new one belongs to another account", _printable(sub))
+        row = conn.execute(sql.format(username="users.username"), values).fetchone()
     return int(row["id"])
 
 
@@ -191,19 +224,58 @@ def _clear_cookie(response: Response, settings: Settings) -> None:
     )
 
 
-def current_user(request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> User | None:
-    """The signed-in user, or None. Reading the book never needs one."""
+READ_ONLY = "You're viewing the site as {name}, which is read-only. Go back to your own account to make changes."
+
+
+def session_row(request: Request, conn: sqlite3.Connection) -> sqlite3.Row | None:
+    """This browser's live session, joined to the user whose session it is.
+
+    The session's own columns come back as `session_*`, so they don't clash
+    with the user's.
+    """
     token = request.cookies.get(COOKIE)
     if not token or len(token) > 256:
         return None
-    row = conn.execute(
+    return conn.execute(
         """
-        SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id
+        SELECT users.*, sessions.token_hash AS session_token_hash,
+               sessions.created_at AS session_created_at, sessions.acting_as AS session_acting_as
+        FROM sessions JOIN users ON users.id = sessions.user_id
         WHERE sessions.token_hash = ? AND sessions.expires_at > ?
         """,
         (_hash(token), db.now()),
     ).fetchone()
-    return User.from_row(row) if row else None
+
+
+def viewable_student(conn: sqlite3.Connection, teacher: User, student_id: int) -> sqlite3.Row | None:
+    """The student `teacher` may view the site as, or None: only a teacher, only a linked student."""
+    from .access import linked_student  # access imports this module
+
+    return linked_student(conn, teacher, student_id) if teacher.is_teacher else None
+
+
+def current_user(request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> User | None:
+    """The signed-in user, or None. Reading the book never needs one.
+
+    A teacher viewing the site as a student gets the student, with themselves
+    as its `impersonator`, and any write is refused.
+    """
+    row = session_row(request, conn)
+    if row is None:
+        return None
+    user = User.from_row(row)
+    if row["session_acting_as"] is None:
+        return user
+    student = viewable_student(conn, user, row["session_acting_as"])
+    if student is None:
+        # The teacher can no longer view as this student, say because the
+        # student left their class. Drop back to the teacher.
+        conn.execute("UPDATE sessions SET acting_as = NULL WHERE token_hash = ?", (row["session_token_hash"],))
+        return user
+    viewed = replace(User.from_row(student), impersonator=user)
+    if request.method not in ("GET", "HEAD"):
+        raise HTTPException(status_code=403, detail=READ_ONLY.format(name=viewed.display_name))
+    return viewed
 
 
 def require_user(user: User | None = Depends(current_user)) -> User:

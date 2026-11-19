@@ -10,6 +10,10 @@
  * site with a username and password. The teacher signs in through the
  * identity provider, which leaves the page and comes back through
  * `/api/auth/callback`.
+ *
+ * A teacher can also view the site as one of their students. The server then
+ * answers `/api/auth/me` with the student, naming the teacher as its
+ * `impersonator`, and refuses every write until the teacher goes back.
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -42,6 +46,10 @@ type Auth = {
   signOut: () => Promise<void>;
   signInAsDev: (body: { username: string; role: Role; name?: string; is_admin?: boolean }) => Promise<User | null>;
   refresh: () => Promise<User | null>;
+  /** Views the site as one of the teacher's students, read-only, from their home page. */
+  impersonate: (studentId: number) => Promise<void>;
+  /** Goes back to the teacher's own account, on the page of the student they were viewing as. */
+  stopImpersonating: () => Promise<void>;
 };
 
 const SIGNED_OUT: AuthState = { user: null, auth: { configured: false, dev_login: false, registration: "off" } };
@@ -143,6 +151,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const impersonate = useCallback(
+    async (studentId: number) => {
+      accept(await api.impersonate(studentId));
+      navigate("/");
+    },
+    [accept, navigate],
+  );
+
+  const viewedId = state.user?.impersonator ? state.user.id : null;
+  const stopImpersonating = useCallback(async () => {
+    accept(await api.stopImpersonating());
+    navigate(viewedId ? `/teach/students/${viewedId}` : "/teach/students");
+  }, [accept, navigate, viewedId]);
+
   const value = useMemo<Auth>(
     () => ({
       user: state.user,
@@ -158,8 +180,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       signInAsDev,
       refresh,
+      impersonate,
+      stopImpersonating,
     }),
-    [state, loading, available, signIn, signInWithProvider, signInLocal, register, signOut, signInAsDev, refresh],
+    [
+      state,
+      loading,
+      available,
+      signIn,
+      signInWithProvider,
+      signInLocal,
+      register,
+      signOut,
+      signInAsDev,
+      refresh,
+      impersonate,
+      stopImpersonating,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

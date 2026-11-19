@@ -7,22 +7,24 @@ import { roleLabel, signInPath, useAuth } from "../lib/auth";
 import { PASSWORD_RULE } from "./auth/parts";
 
 /**
- * Who you're signed in as, and a way to change your password.
+ * Who you're signed in as, and your password.
  *
- * Only an account made on this site has a password here. The teacher signs in
- * through the identity provider, which is where their password lives, so
- * they get a note instead of the form. Local accounts can never be teachers,
- * so the role tells them apart; a 400 from the server covers anyone else,
- * such as a student added to the identity provider.
+ * Every account can have a password here. One that signs in through the
+ * identity provider starts without one and can set one, so that its username
+ * and that password still let it in while the provider is down. Setting a
+ * first password needs a recent sign-in, and the server says so when the
+ * session is too old. A teacher viewing the site as a student sees the
+ * student's details and no form: nothing can be changed while viewing.
  */
 export default function AccountPage() {
   const { user, loading, signOut } = useAuth();
-  const [external, setExternal] = useState(false);
+  const [hasPassword, setHasPassword] = useState<boolean | null>(null);
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to={signInPath("/account")} replace />;
 
-  const local = user.role === "student" && !external;
+  // A server from before passwords for everyone sends no `has_password`; there only students have one.
+  const local = hasPassword ?? user.has_password ?? user.role === "student";
 
   return (
     <Page>
@@ -59,12 +61,23 @@ export default function AccountPage() {
         <h2 id="account-password" className="text-[14px] font-semibold text-ink">
           Password
         </h2>
-        {local ? (
-          <PasswordForm onExternal={() => setExternal(true)} />
-        ) : (
+        {user.impersonator ? (
           <p className="mt-2 text-[14px] leading-snug text-ink-3">
-            You sign in through auth.ifkash.dev, so you change your password there, not on this site.
+            You're viewing as {user.name || user.username}, so their password can't be changed here. Set it from their
+            page on your Students list.
           </p>
+        ) : local ? (
+          <PasswordForm first={false} onSaved={() => setHasPassword(true)} />
+        ) : (
+          <>
+            <p className="mt-2 max-w-prose text-[14px] leading-snug text-ink-3">
+              You sign in through auth.ifkash.dev. Set a password here as well, and if that sign-in is ever down you can
+              still sign in with your username,{" "}
+              <span className="font-mono text-[13.5px] text-ink">{user.username || "which you don't have yet"}</span>, and
+              this password.
+            </p>
+            <PasswordForm first onSaved={() => setHasPassword(true)} />
+          </>
         )}
       </section>
 
@@ -80,36 +93,37 @@ export default function AccountPage() {
   );
 }
 
-function PasswordForm({ onExternal }: { onExternal: () => void }) {
+/** Change a password, or with `first`, set one for an account that has none. */
+function PasswordForm({ first, onSaved }: { first: boolean; onSaved: () => void }) {
+  const { configured, signInWithProvider } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
+  const [stale, setStale] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSaved(false);
-    if (!current) return setError(new Error("Enter your current password."));
+    setStale(false);
+    if (!first && !current) return setError(new Error("Enter your current password."));
     if (next.length < 8) return setError(new Error("Your new password must be at least 8 characters."));
     if (next.length > 128) return setError(new Error("Your new password can be at most 128 characters."));
     if (next !== confirm) return setError(new Error("The new passwords don't match."));
     setBusy(true);
     setError(null);
     try {
-      await api.changePassword({ current, new: next });
+      await api.changePassword(first ? { new: next } : { current, new: next });
       setCurrent("");
       setNext("");
       setConfirm("");
       setSaved(true);
+      onSaved();
     } catch (caught) {
-      // A 400 means the account has no password here, unless the server says
-      // it was the current password that was wrong.
-      if (caught instanceof ApiError && caught.status === 400 && !/current|wrong|incorrect/i.test(caught.message)) {
-        onExternal();
-        return;
-      }
+      // A first password needs a recent sign-in.
+      if (first && caught instanceof ApiError && caught.status === 403) setStale(true);
       setError(
         caught instanceof ApiError && [400, 401, 403].includes(caught.status)
           ? new Error(caught.message || "Your current password isn't right.")
@@ -122,17 +136,19 @@ function PasswordForm({ onExternal }: { onExternal: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="mt-3 max-w-sm space-y-4">
-      <Field label="Current password" htmlFor="pw-current">
-        <input
-          id="pw-current"
-          type="password"
-          value={current}
-          onChange={(event) => setCurrent(event.target.value)}
-          autoComplete="current-password"
-          className="field"
-        />
-      </Field>
-      <Field label="New password" htmlFor="pw-new" hint={PASSWORD_RULE}>
+      {!first && (
+        <Field label="Current password" htmlFor="pw-current">
+          <input
+            id="pw-current"
+            type="password"
+            value={current}
+            onChange={(event) => setCurrent(event.target.value)}
+            autoComplete="current-password"
+            className="field"
+          />
+        </Field>
+      )}
+      <Field label={first ? "Password" : "New password"} htmlFor="pw-new" hint={PASSWORD_RULE}>
         <input
           id="pw-new"
           type="password"
@@ -143,7 +159,7 @@ function PasswordForm({ onExternal }: { onExternal: () => void }) {
           className="field"
         />
       </Field>
-      <Field label="Confirm new password" htmlFor="pw-confirm">
+      <Field label={first ? "Confirm password" : "Confirm new password"} htmlFor="pw-confirm">
         <input
           id="pw-confirm"
           type="password"
@@ -157,9 +173,14 @@ function PasswordForm({ onExternal }: { onExternal: () => void }) {
       <div aria-live="polite">
         {saved && <p className="text-[13px] text-good">Your password is changed.</p>}
         <ErrorLine error={error} />
+        {stale && configured && (
+          <button type="button" className="btn btn-secondary mt-2" onClick={() => signInWithProvider("/account")}>
+            Sign in again with auth.ifkash.dev
+          </button>
+        )}
       </div>
       <button type="submit" className="btn btn-primary" disabled={busy}>
-        {busy ? "Saving…" : "Change password"}
+        {busy ? "Saving…" : first ? "Set password" : "Change password"}
       </button>
     </form>
   );

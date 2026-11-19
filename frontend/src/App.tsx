@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-rou
 
 import Account, { SigninNotice } from "./components/Account";
 import DownloadBook from "./components/DownloadBook";
+import ImpersonationBanner from "./components/ImpersonationBanner";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
 import Sidebar from "./components/Sidebar";
@@ -143,6 +144,7 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col bg-canvas">
+      <ImpersonationBanner />
       <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
         {withContents && (
           <>

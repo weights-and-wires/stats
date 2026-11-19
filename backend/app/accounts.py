@@ -1,10 +1,23 @@
-"""Accounts on this site: a username and a password, for students.
+"""Accounts on this site: a username and a password, for everyone.
 
 The teacher signs in through the identity provider, which has no self-service
 sign-up. A student instead creates an account here, with a username, a
 display name, and a password. Such an account's subject is `local:` followed
 by the username in lowercase, and its role is always student, so no request
 can make a teacher.
+
+An account that signs in through the provider can set a password here too,
+and then sign in with its username and that password when the provider is
+down. The teacher can set or reset any of their students' passwords. Every
+account with a password signs in with its username, so those usernames are
+unique whatever the case, and registering a username any account already
+holds is refused, so nobody can claim a provider account's name before it
+sets a password. A provider account whose username a student here registered
+first can't set a password until one of them is renamed. Setting a first
+password needs a session started in the last fifteen minutes, so a session
+cookie left on a shared computer can't be turned into a lasting password.
+
+A teacher can also view the site as one of their students: see `auth`.
 
 Passwords are hashed with scrypt from the standard library and stored as
 `scrypt$n$r$p$salt$hash`, with the salt and hash in base64, so the cost can
@@ -32,6 +45,7 @@ import sqlite3
 import threading
 import time
 from collections import deque
+from dataclasses import replace
 from functools import lru_cache
 from typing import Any
 
@@ -39,7 +53,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import access, db, sharing
-from .auth import COOKIE, User, auth_state, require_teacher, require_user, start_session
+from .auth import (
+    COOKIE,
+    User,
+    auth_state,
+    require_teacher,
+    require_user,
+    session_row,
+    start_session,
+    viewable_student,
+)
 from .auth import _hash as token_hash
 from .config import Settings, get_settings
 
@@ -52,6 +75,7 @@ SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 1
 SALT_BYTES = 16
 HASH_BYTES = 32
 RESET_LENGTH = 12
+FRESH_MINUTES = 15
 
 RATE_LIMIT = 10
 RATE_WINDOW_SECONDS = 15 * 60
@@ -221,8 +245,14 @@ class SignIn(_Body):
 
 
 class PasswordChange(_Body):
-    current: str = Field(max_length=1024)
+    # Empty when the account has no password yet.
+    current: str = Field(default="", max_length=1024)
     new: str = Field(min_length=8, max_length=128)
+
+
+class PasswordReset(_Body):
+    # None makes a random one.
+    password: str | None = Field(default=None, min_length=8, max_length=128)
 
 
 # Routes --------------------------------------------------------------------
@@ -230,6 +260,38 @@ class PasswordChange(_Body):
 
 def _user(conn: sqlite3.Connection, user_id: int) -> User:
     return User.from_row(conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone())
+
+
+def _signin_name_problem(conn: sqlite3.Connection, user_id: int, username: str, whose: str) -> str | None:
+    """Why the account can't sign in with `username` and a password, or None."""
+    if not username.strip():
+        return f"{whose} account has no username, so it can't sign in with a password."
+    taken = conn.execute(
+        """
+        SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?
+        AND (password_hash IS NOT NULL OR sub LIKE 'local:%')
+        """,
+        (username, user_id),
+    ).fetchone()
+    if taken is not None:
+        return f"Another account on this site signs in as {username!r}, so {whose.lower()} account can't use a password."
+    return None
+
+
+def _set_password(
+    conn: sqlite3.Connection, user_id: int, password: str, *, end_sessions: bool, keep: str | None = None
+) -> None:
+    """Store a new password and, if asked, end every session of the account but `keep`.
+
+    The unique index on usernames is the last word if two requests race.
+    """
+    try:
+        with db.transaction(conn):
+            conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(password), user_id))
+            if end_sessions:
+                conn.execute("DELETE FROM sessions WHERE user_id = ? AND token_hash IS NOT ?", (user_id, keep))
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Another account on this site signs in with that username.") from None
 
 
 @router.post("/auth/register")
@@ -255,7 +317,9 @@ def register(
         raise HTTPException(status_code=404, detail="No class or lesson has that code.")
 
     sub = local_sub(body.username)
-    if conn.execute("SELECT 1 FROM users WHERE sub = ?", (sub,)).fetchone() is not None:
+    # Any account's username is taken, provider ones included, so a student
+    # can't claim the name a provider account would sign in with.
+    if conn.execute("SELECT 1 FROM users WHERE lower(username) = lower(?)", (body.username,)).fetchone() is not None:
         record_failure(request, None)
         raise HTTPException(status_code=409, detail="That username is taken. Try another.")
     password_hash = hash_password(body.password)
@@ -286,10 +350,12 @@ def sign_in(
     settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    """Sign in to an account on this site."""
+    """Sign in with a username and password, to any account that has one."""
     username = body.username.strip()
     stamp = claim_attempt(request, username)
-    row = conn.execute("SELECT * FROM users WHERE sub = ?", (local_sub(username),)).fetchone()
+    row = conn.execute(
+        "SELECT * FROM users WHERE lower(username) = lower(?) AND password_hash IS NOT NULL", (username,)
+    ).fetchone() if username else None
     stored = row["password_hash"] if row is not None else None
     # An unknown user still costs one scrypt, so timing can't tell the two apart.
     matched = verify_password(body.password, stored or _decoy_hash()) and stored is not None
@@ -308,35 +374,101 @@ def change_password(
     user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
-    """Change your own password. Every other session of yours ends."""
+    """Change your own password, or set a first one. Every other session of yours ends.
+
+    A first password, for an account that signs in through the provider,
+    needs no current one, but does need a session started in the last
+    fifteen minutes. Other sessions stay then, since nothing they knew changed.
+    """
     row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user.id,)).fetchone()
-    if not user.sub.startswith(LOCAL_PREFIX) or not row["password_hash"]:
-        raise HTTPException(status_code=400, detail="Your account signs in elsewhere, so it has no password here.")
+    token = token_hash(request.cookies.get(COOKIE, ""))
+    if not row["password_hash"]:
+        session = session_row(request, conn)
+        if session is None or session["session_created_at"] < db.later(minutes=-FRESH_MINUTES):
+            raise HTTPException(
+                status_code=403,
+                detail="To set a password, sign out, sign in again, and set it within fifteen minutes.",
+            )
+        problem = _signin_name_problem(conn, user.id, user.username, "Your")
+        if problem:
+            raise HTTPException(status_code=409, detail=problem)
+        _set_password(conn, user.id, body.new, end_sessions=False)
+        log.info("User %s set a first password", user.id)
+        return Response(status_code=204)
     stamp = claim_attempt(request, user.username)
     if not verify_password(body.current, row["password_hash"]):
         # 403, not 401: the session is fine, only the password is wrong.
         raise HTTPException(status_code=403, detail="Your current password is wrong.")
     forgive(request, user.username, stamp)
-    token = request.cookies.get(COOKIE, "")
-    with db.transaction(conn):
-        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(body.new), user.id))
-        conn.execute("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?", (user.id, token_hash(token)))
+    _set_password(conn, user.id, body.new, end_sessions=True, keep=token)
     return Response(status_code=204)
 
 
 @router.post("/students/{user_id}/reset-password")
 def reset_password(
-    user_id: int, user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
+    user_id: int,
+    body: PasswordReset | None = None,
+    user: User = Depends(require_teacher),
+    conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, str]:
-    """Give a student a new random password, shown this once, and end their sessions."""
+    """Set a student's password, to one the teacher chose or a random one shown this once.
+
+    Replacing a password ends every session the student has. Giving a first
+    password to a student who signs in through the provider leaves their
+    sessions alone.
+    """
     student = access.linked_student(conn, user, user_id)
     if student is None:
         raise HTTPException(status_code=404, detail="No such student")
-    if not str(student["sub"]).startswith(LOCAL_PREFIX):
-        raise HTTPException(status_code=400, detail="This student signs in elsewhere, so they have no password here.")
-    password = new_password()
-    with db.transaction(conn):
-        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(password), user_id))
-        conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
-    log.info("Teacher %s reset the password of user %s", user.id, user_id)
-    return {"password": password}
+    problem = _signin_name_problem(conn, user_id, student["username"] or "", "This student's")
+    if problem:
+        raise HTTPException(status_code=409, detail=problem)
+    password = body.password if body and body.password else new_password()
+    # A first password for a provider account changes nothing a session knew.
+    _set_password(conn, user_id, password, end_sessions=bool(student["password_hash"]))
+    log.info("Teacher %s set the password of user %s", user.id, user_id)
+    return {"password": password, "username": student["username"]}
+
+
+# Viewing as a student ------------------------------------------------------
+
+
+@router.post("/students/{user_id}/impersonate")
+def impersonate(
+    user_id: int,
+    request: Request,
+    user: User = Depends(require_teacher),
+    settings: Settings = Depends(get_settings),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Switch the teacher's session to view the site as one of their students.
+
+    `require_teacher` already refuses a teacher who is viewing as someone,
+    since that session is a student's and read-only: they stop first.
+    """
+    student = viewable_student(conn, user, user_id)
+    if student is None:
+        raise HTTPException(status_code=404, detail="No such student")
+    session = session_row(request, conn)
+    assert session is not None  # require_teacher found it
+    conn.execute(
+        "UPDATE sessions SET acting_as = ? WHERE token_hash = ?", (user_id, session["session_token_hash"])
+    )
+    log.info("Teacher %s is viewing as user %s", user.id, user_id)
+    return auth_state(replace(User.from_row(student), impersonator=user), settings)
+
+
+@router.post("/auth/impersonate/stop")
+def stop_impersonating(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Go back to the teacher whose session this is. Harmless when not viewing as anyone."""
+    session = session_row(request, conn)
+    if session is None:
+        raise HTTPException(status_code=401, detail="Sign in first")
+    if session["session_acting_as"] is not None:
+        conn.execute("UPDATE sessions SET acting_as = NULL WHERE token_hash = ?", (session["session_token_hash"],))
+        log.info("User %s stopped viewing as user %s", session["id"], session["session_acting_as"])
+    return auth_state(User.from_row(session), settings)
