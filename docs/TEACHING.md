@@ -335,10 +335,43 @@ student can do the following:
 - Mark each section as read.
 - Check a choice or numerical answer on the page. A right answer marks the
   problem solved, and a wrong one marks it attempted.
+- Open a problem's hint, and once they've had a go, its answer and its
+  solution. See [Solutions as a last resort](#solutions-as-a-last-resort).
 - Mark each problem as attempted, solved, or one they need help with.
 - Mark the whole lesson as done.
 
 For more information, see [Progress](#progress).
+
+### Solutions as a last resort
+
+A student never gets a problem's hint, answer, or solution with the chapter.
+Each opens on request, from the server, which records the first time the
+student opened it. A teacher gets every part with the chapter, and nothing a
+teacher opens is recorded.
+
+- **The hint** opens at any time.
+- **The answer and the solution** stay shut until the student has had a go:
+  checked at least one answer, for a choice or numerical problem, or pressed
+  **I've had a go**, for a problem worked on paper. A minute after opening the
+  hint also opens them. The card says why they're shut, and counts down the
+  minute.
+- Opening either asks "Are you sure you want to look at the solution? It will
+  be marked on this problem and your teacher will see it." **Keep trying** has
+  the focus.
+
+Each problem a student touches is scored by what was open before they solved
+it: on their own earns full credit, with the hint half, and none once the
+solution was open first. For a choice or numerical problem the answer gives
+the result away, so it counts as the solution. A paper problem's answer is how
+the student checks their own working, so it costs nothing; they then press
+**I got it right**. A right answer after the solution earns nothing, and a
+lesson's **Solved** mark on such a problem is kept as attempted.
+
+The card shows the student its mark, such as **Solution viewed**, and the
+problems show a tally for the chapter: solved on your own, with the hint,
+solution viewed, and the credit. A student's page under **Students** shows the
+teacher the same tally per chapter, and every problem whose answer or
+solution the student opened, with when, and whether they had tried first.
 
 ## Sharing
 

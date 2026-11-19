@@ -3,7 +3,7 @@
 Reading is public and every reading route is a read. Teaching adds sign-in,
 accounts, classes, lessons, sharing, progress, and the dashboards, which live
 in their own modules: `auth`, `accounts`, `classes`, `sharing`, `learning`,
-`dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
+`solutions`, `dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
 in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
@@ -25,7 +25,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, teaching
+from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, solutions, teaching
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -54,6 +54,7 @@ app.include_router(sharing.router)
 app.include_router(learning.router)
 app.include_router(dashboard.router)
 app.include_router(lectures.router)
+app.include_router(solutions.router)
 
 
 def _auth_mode(settings: Settings) -> str:
@@ -103,7 +104,7 @@ def chapters() -> dict[str, Any]:
 
 
 @app.get("/api/chapters/{slug}")
-def chapter(slug: str) -> dict[str, Any]:
+def chapter(slug: str, user: auth.User | None = Depends(auth.current_user)) -> dict[str, Any]:
     """One chapter with all four tiers, their deep sections, lectures, and slides.
 
     `slides` maps each tier that has student slides to its `Slide`s: the
@@ -115,15 +116,15 @@ def chapter(slug: str) -> dict[str, Any]:
     switching tiers instant, which matters because switching tiers is the
     thing this site is for.
 
-    Problems ship with their answers, solutions, correct letters, and checked
-    values, as the chapter always has: the book is public, and the reader
-    reveals each part only when asked.
+    Only a teacher gets each problem's hint, answer, solution, correct
+    letters, and checked value. Anyone else gets the problems without them,
+    and `solutions` serves each part on request and records it.
     """
     found = curriculum.get_chapter(slug)
     if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
     return {
-        **found,
+        **solutions.reader_chapter(found, user),
         "lectures": lectures.chapter_lectures(found["slug"]),
         "extra_lectures": lectures.chapter_extras(found["slug"]),
         "slides": lectures.chapter_slides(found["slug"], lectures.STUDENT),

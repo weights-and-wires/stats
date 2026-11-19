@@ -560,7 +560,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
               </section>
             )}
 
-            <Problems problems={body.problems} tier={tier} storage={chapter.slug} />
+            <Problems problems={body.problems} slug={chapter.slug} tier={tier} storage={chapter.slug} />
 
             <section className="mt-10 overflow-hidden rounded-xl border border-[color-mix(in_oklab,var(--accent)_35%,var(--rule))] bg-[color-mix(in_oklab,var(--accent)_7%,var(--raise))] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div>

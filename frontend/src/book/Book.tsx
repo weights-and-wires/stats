@@ -721,9 +721,9 @@ function Working({ problem }: { problem: Problem }) {
   return (
     <div className="problem-working">
       <p className="problem-label">Answer</p>
-      <Markdown variant="plain">{problem.answer}</Markdown>
+      <Markdown variant="plain">{problem.answer ?? ""}</Markdown>
       <p className="problem-label">Solution</p>
-      <Markdown variant="plain">{problem.solution}</Markdown>
+      <Markdown variant="plain">{problem.solution ?? ""}</Markdown>
     </div>
   );
 }

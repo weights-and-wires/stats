@@ -1,7 +1,8 @@
 /**
  * One student, as their teacher sees them: how far they've got overall, each
  * lesson they have, and inside each lesson every section they read and every
- * problem they marked, with the ones they're stuck on picked out. The page
+ * problem they marked, with the ones they're stuck on picked out, and which
+ * answers and solutions they opened, chapter by chapter. The page
  * opens the lessons with a problem marked stuck, since that's usually why the
  * teacher came.
  */
@@ -31,6 +32,7 @@ import {
 } from "../../components/teach/kit";
 import { ActivityFeed, ProblemMark, lessonsDone, problemLabel } from "../../components/teach/progress";
 import { CopyAction } from "../../components/teach/share";
+import SolutionsReport from "../../components/teach/SolutionsReport";
 import { api, type StudentDetail as Detail } from "../../lib/api";
 
 export default function StudentDetail() {
@@ -119,6 +121,13 @@ function Body() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="solutions-title" className="mt-10">
+        <h2 id="solutions-title" className="mb-3 font-serif text-[1.25rem] font-semibold text-ink">
+          Problems and solutions
+        </h2>
+        {data.solutions && <SolutionsReport report={data.solutions} name={name} />}
       </section>
 
       <section aria-labelledby="activity-title" className="mt-10">

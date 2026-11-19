@@ -218,8 +218,10 @@ def test_chapter_payload_never_carries_teacher_slides(client_for: Callable[..., 
         client.get(f"/api/chapters/{CHAPTER}").json()
         for client in (TestClient(app), client_for("sam", "student"), client_for("tara"))
     ]
-    # Everyone gets the same payload, so no cache can mix one up for another.
-    assert payloads[0] == payloads[1] == payloads[2]
+    # Everyone gets the same slides. Only the problems differ, since a teacher
+    # gets their answers with the chapter.
+    assert payloads[0] == payloads[1]
+    assert {**payloads[0], "tiers": None} == {**payloads[2], "tiers": None}
     chapter = payloads[0]
     assert set(chapter["slides"]) == {"school", "undergrad"}
     assert [s["id"] for s in chapter["slides"]["undergrad"]] == UNDERGRAD_LECTURE
