@@ -1,45 +1,44 @@
-"""Solutions as a last resort: each problem's hint, answer, and working, served one at a time and recorded.
+"""The answer ladder: each problem's hint, answer, and working, served one at a time as the student earns them.
 
 A student's chapter comes without any problem's hint, answer, solution,
-correct letters, or checked value. Each part comes from
-`POST /api/problems/{slug}/reveal`, which records the first time the student
-opened it, and an answer is checked by `POST /api/problems/{slug}/check`
-rather than on the page. A reader who isn't signed in gets the same stripped
-chapter and the same two routes, with nothing recorded. A teacher gets every
-part inline, as before, and nothing a teacher opens is recorded.
+correct letters, or checked value. Every problem has an answer box. An
+auto-checked problem, a choice problem with its letters or a numerical one
+with its value, is answered with `POST /api/problems/{slug}/check`; a written
+one, any other, with `POST /api/problems/{slug}/attempt`, which keeps the text.
+Each part comes from `POST /api/problems/{slug}/reveal` once the ladder has
+reached it, and is recorded the first time the student opens it. Every answer
+is kept, in order, with when it came and whether it was right. A teacher gets
+every part inline, and nothing a teacher does is recorded.
 
-The ladder. The hint is always there. The answer and the solution open only
-after the student has had a go:
+The ladder, while the problem is unsolved:
 
-- An auto-checked problem, a choice problem with its letters or a numerical
-  one with its value, needs one answer checked.
-- A paper problem, any other, needs the student to say they've had a go, here
-  or by marking it in a lesson.
-- Either kind opens `WAIT_SECONDS` after its hint was opened.
+- An auto-checked problem: one wrong answer opens the hint, two open the
+  answer, and three open the solution, as does one more wrong answer after
+  the answer was shown. A problem without a hint opens nothing on the first.
+- A written problem: one answer submitted opens the hint and two open the
+  answer, to compare with. The student then marks themselves with
+  `POST /api/problems/{slug}/mark`, right or wrong, once. Only "wrong" opens
+  the solution.
 
-Once the answer or the solution is open, the other is too. The page asks
-"are you sure?" before either, and the routes refuse a part the ladder hasn't
-reached yet with 409.
+A part already opened stays open. A right answer, or "I got it right", solves
+the problem, and from then on every part is open and costs nothing. A route
+asked for a part the ladder hasn't reached answers 409, with what opens it.
 
-Scoring. Each problem a student has touched has one outcome, from what they
-opened before they solved it:
+Scoring. Each problem a student has touched has one outcome, from what was
+open before it was solved:
 
 - `own`: solved with nothing open. Full credit.
-- `hint`: solved after opening the hint and nothing more. Half credit.
-- `viewed`: the solution was open first, or, for an auto-checked problem,
-  the answer, which gives the result away. No credit, and a right answer
-  after that earns none.
-- `tried`: had a go, or opened something, and not solved yet. No credit.
-
-A paper problem can't be checked on the page, so its answer is how the
-student checks their own working: opening it after having a go costs
-nothing, and the student then says whether they got it. Solved means the
-first right answer checked here for an auto-checked problem, and the
-student's own word for a paper one, given here or in a lesson.
+- `hint`: solved with the hint open. Three quarters.
+- `answer`: an auto-checked problem solved after its answer was shown. A
+  quarter. A written problem's answer is how the student checks their work,
+  so it never counts against them.
+- `solution`: the solution was open before the problem was solved. Nothing,
+  solved or not.
+- `tried`: answered, or a part opened, and not solved yet. Nothing yet.
 
 Rows are per chapter and ref, not per lesson, so a solution seen in the open
 book counts in every lesson that sets the problem. A lesson's "solved" mark
-on a problem whose outcome is `viewed` is kept as "attempted".
+on a problem whose outcome is `solution` is kept as "attempted".
 """
 
 from __future__ import annotations
@@ -49,26 +48,31 @@ import math
 import re
 import sqlite3
 from collections.abc import Iterable, Mapping
-from datetime import datetime, timedelta, timezone
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from . import classes, curriculum, db, progress
+from . import classes, curriculum, db
 from .auth import User, require_user
 
 router = APIRouter(prefix="/api/problems")
 
 PARTS = ("hint", "answer", "solution")
-# How long the hint has to be open before it unlocks the answer and the solution.
-WAIT_SECONDS = 60
-CREDIT = {"own": 1.0, "hint": 0.5}
-OUTCOMES = ("own", "hint", "viewed", "tried")
+# How many answers an unsolved problem needs before each part opens.
+HINT_AFTER = 1
+ANSWER_AFTER = 2
+SOLUTION_AFTER = 3
+CREDIT = {"own": 1.0, "hint": 0.75, "answer": 0.25}
+OUTCOMES = ("own", "hint", "answer", "solution", "tried")
+# The longest written answer kept, in characters.
+WRITTEN_MAX = 20_000
 
 
 def clock() -> datetime:
-    """The current time. Tests replace it to skip the wait."""
+    """The current time. Tests replace it to put answers, reveals, and heartbeats in order."""
     return datetime.now(timezone.utc)
 
 
@@ -78,7 +82,10 @@ def stamp(moment: datetime | None = None) -> str:
     return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
 
 
-def _parse(value: str) -> datetime:
+def parse_stamp(value: str) -> datetime:
+    """A time from `stamp`, or from `db.now`, which has no milliseconds."""
+    if "." not in value:
+        value = value.replace("Z", ".000Z")
     return datetime.strptime(value.replace("Z", "+0000"), "%Y-%m-%dT%H:%M:%S.%f%z")
 
 
@@ -176,160 +183,228 @@ def is_correct(problem: Mapping[str, Any], answer: str | list[str]) -> bool:
 # Records -------------------------------------------------------------------
 
 
-def outcome(paper: bool, attempt: Mapping[str, Any] | None, reveals: Mapping[str, str]) -> str | None:
+@dataclass
+class Touched:
+    """What one student has done with one problem: its attempt row, when each part opened, and every answer."""
+
+    attempt: sqlite3.Row | None = None
+    reveals: dict[str, str] = field(default_factory=dict)
+    answers: list[sqlite3.Row] = field(default_factory=list)
+
+
+def outcome(paper: bool, touched: Touched) -> str | None:
     """A problem's outcome, one of `OUTCOMES`, or None when it is untouched."""
+    attempt, reveals = touched.attempt, touched.reveals
     solved = attempt["solved_at"] if attempt else None
 
-    def first(part: str) -> bool:
+    def before(part: str) -> bool:
         at = reveals.get(part)
         # A reveal in the same millisecond as the solve counts as before it.
         return at is not None and (solved is None or at <= solved)
 
-    if first("solution") or (not paper and first("answer")):
-        return "viewed"
+    if before("solution"):
+        return "solution"
     if solved:
-        return "hint" if first("hint") else "own"
+        if not paper and before("answer"):
+            return "answer"
+        return "hint" if before("hint") else "own"
     if attempt or reveals:
         return "tried"
     return None
 
 
-def unlocks_at(paper: bool, attempt: Mapping[str, Any] | None, reveals: Mapping[str, str]) -> str | None:
-    """When the answer and the solution open: a time, possibly past, or None until the student has a go."""
-    shown = [reveals[part] for part in ("answer", "solution") if part in reveals]
-    if shown:
-        return min(shown)
-    if attempt and attempt["tried_at"] and (attempt["tries"] or paper):
-        return attempt["tried_at"]
-    if "hint" in reveals:
-        return stamp(_parse(reveals["hint"]) + timedelta(seconds=WAIT_SECONDS))
-    return None
-
-
-def record(ref: str, problem: Mapping[str, Any], attempt: Mapping[str, Any] | None, reveals: Mapping[str, str]) -> dict[str, Any]:
-    """A `ProblemRecord`: what one student has done with one problem, and what it earned."""
+def locked(problem: Mapping[str, Any], touched: Touched) -> dict[str, str]:
+    """The parts the ladder hasn't reached yet, each with what opens it. Empty once solved."""
+    attempt, reveals = touched.attempt, touched.reveals
+    if attempt and attempt["solved_at"]:
+        return {}
     paper = not checkable(problem)
-    result = outcome(paper, attempt, reveals)
-    opens = unlocks_at(paper, attempt, reveals)
+    tries = attempt["tries"] if attempt else 0
+    out: dict[str, str] = {}
+    if problem.get("hint") and "hint" not in reveals and tries < HINT_AFTER:
+        out["hint"] = f"{'Submit' if paper else 'Check'} an answer first to unlock the hint."
+    if "answer" not in reveals and tries < ANSWER_AFTER:
+        out["answer"] = f"{'Submit' if paper else 'Answer'} {'twice' if tries == 0 else 'once more'} to unlock the answer."
+    if "solution" in reveals:
+        return out
+    if paper:
+        if not attempt or attempt["self_mark"] != "wrong":
+            out["solution"] = (
+                "Mark yourself against the answer first. The solution unlocks if you got it wrong."
+                if "answer" in reveals
+                else "Compare with the answer first. The solution unlocks if you got it wrong."
+            )
+    else:
+        # Answers before the migration have one row each at most, so a wrong
+        # answer since the answer opened also counts, not only the third.
+        shown = reveals.get("answer")
+        wrong_since = shown is not None and any(row["correct"] == 0 and row["created_at"] > shown for row in touched.answers)
+        if tries < SOLUTION_AFTER and not wrong_since:
+            out["solution"] = (
+                "Answer once more to unlock the solution."
+                if tries >= ANSWER_AFTER or shown
+                else "The solution unlocks after the answer."
+            )
+    return out
+
+
+def record(ref: str, problem: Mapping[str, Any], touched: Touched) -> dict[str, Any]:
+    """A `ProblemRecord`: what one student has done with one problem, what it earned, and what is still shut."""
+    paper = not checkable(problem)
+    attempt = touched.attempt
+    result = outcome(paper, touched)
     return {
         "ref": ref,
         "paper": paper,
-        "revealed": dict(reveals),
+        "revealed": dict(touched.reveals),
         "tries": attempt["tries"] if attempt else 0,
         "tried_at": attempt["tried_at"] if attempt else None,
         "solved_at": attempt["solved_at"] if attempt else None,
+        "solved_try": attempt["solved_try"] if attempt else None,
+        "self_mark": attempt["self_mark"] if attempt else None,
         "last_answer": db.loads(attempt["last_answer"]) if attempt else None,
         "last_correct": None if not attempt or attempt["last_correct"] is None else bool(attempt["last_correct"]),
         "outcome": result,
         "credit": CREDIT.get(result or "", 0.0),
-        "unlocks_at": opens,
-        "unlocked": opens is not None and opens <= stamp(),
+        "locked": locked(problem, touched),
     }
 
 
-def _rows(conn: sqlite3.Connection, user_id: int, slug: str | None = None) -> dict[tuple[str, str], tuple[sqlite3.Row | None, dict[str, str]]]:
-    """Each touched problem's attempt row and reveal times, by (slug, ref)."""
+def touched_problems(conn: sqlite3.Connection, user_id: int, slug: str | None = None) -> dict[tuple[str, str], Touched]:
+    """Each touched problem's rows, by (slug, ref), with its answers in order."""
     where, params = ("user_id = ?", [user_id]) if slug is None else ("user_id = ? AND chapter_slug = ?", [user_id, slug])
-    out: dict[tuple[str, str], tuple[sqlite3.Row | None, dict[str, str]]] = {}
+    out: dict[tuple[str, str], Touched] = {}
+
+    def key(row: sqlite3.Row) -> tuple[str, str]:
+        return (row["chapter_slug"], f"{row['tier']}:{row['problem']}")
+
     for row in conn.execute(f"SELECT * FROM problem_attempts WHERE {where}", params):
-        out[(row["chapter_slug"], f"{row['tier']}:{row['problem']}")] = (row, {})
+        out.setdefault(key(row), Touched()).attempt = row
     for row in conn.execute(f"SELECT * FROM problem_reveals WHERE {where}", params):
-        key = (row["chapter_slug"], f"{row['tier']}:{row['problem']}")
-        out.setdefault(key, (None, {}))[1][row["part"]] = row["revealed_at"]
+        out.setdefault(key(row), Touched()).reveals[row["part"]] = row["revealed_at"]
+    for row in conn.execute(f"SELECT * FROM problem_answers WHERE {where} ORDER BY n, id", params):
+        out.setdefault(key(row), Touched()).answers.append(row)
     return out
 
 
 def _records(conn: sqlite3.Connection, user_id: int, slug: str) -> dict[str, dict[str, Any]]:
     out = {}
-    for (_, ref), (attempt, reveals) in _rows(conn, user_id, slug).items():
+    for (_, ref), touched in touched_problems(conn, user_id, slug).items():
         found = locate(slug, ref)
         if found is not None:
-            out[ref] = record(ref, found[3], attempt, reveals)
+            out[ref] = record(ref, found[3], touched)
     return out
+
+
+_WHERE = "user_id = ? AND chapter_slug = ? AND tier = ? AND problem = ?"
 
 
 def _one(conn: sqlite3.Connection, user_id: int, slug: str, ref: str) -> dict[str, Any]:
     _, tier, problem_id, problem = _found(slug, ref)
-    attempt = conn.execute(
-        "SELECT * FROM problem_attempts WHERE user_id = ? AND chapter_slug = ? AND tier = ? AND problem = ?",
-        (user_id, slug, tier, problem_id),
-    ).fetchone()
-    reveals = {
-        row["part"]: row["revealed_at"]
-        for row in conn.execute(
-            "SELECT part, revealed_at FROM problem_reveals WHERE user_id = ? AND chapter_slug = ? AND tier = ? AND problem = ?",
-            (user_id, slug, tier, problem_id),
-        )
-    }
-    return record(ref, problem, attempt, reveals)
+    key = (user_id, slug, tier, problem_id)
+    touched = Touched(
+        attempt=conn.execute(f"SELECT * FROM problem_attempts WHERE {_WHERE}", key).fetchone(),
+        reveals={
+            row["part"]: row["revealed_at"]
+            for row in conn.execute(f"SELECT part, revealed_at FROM problem_reveals WHERE {_WHERE}", key)
+        },
+        answers=conn.execute(f"SELECT * FROM problem_answers WHERE {_WHERE} ORDER BY n, id", key).fetchall(),
+    )
+    return record(ref, problem, touched)
 
 
 def tally(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """A `ProblemTally`: how many problems ended each way, and the credit they earned."""
-    found = [r["outcome"] for r in records if r["outcome"]]
-    counts = {name: found.count(name) for name in OUTCOMES}
-    return {**counts, "touched": len(found), "credit": sum(CREDIT.get(name, 0.0) for name in found)}
+    """A `ProblemTally`: how many problems ended each way, what was opened as help, and the credit earned.
+
+    `hints`, `answers`, and `solutions` count the problems whose part was open
+    before they were solved, or that aren't solved yet; a part read after
+    solving isn't help. `solutions` is the same count as the `solution`
+    outcome.
+    """
+    found = [r for r in records if r["outcome"]]
+    counts = {name: sum(1 for r in found if r["outcome"] == name) for name in OUTCOMES}
+
+    def helped(part: str) -> int:
+        return sum(
+            1 for r in found if part in r["revealed"] and (not r["solved_at"] or r["revealed"][part] <= r["solved_at"])
+        )
+
+    return {
+        **counts,
+        "touched": len(found),
+        "solved": sum(1 for r in found if r["solved_at"]),
+        "first_try": sum(1 for r in found if r["solved_try"] == 1),
+        "hints": helped("hint"),
+        "answers": helped("answer"),
+        "solutions": counts["solution"],
+        "credit": sum(r["credit"] for r in found),
+    }
+
+
+def overall(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
+    """A student's tally across the whole book."""
+    out = []
+    for (slug, ref), touched in touched_problems(conn, user_id).items():
+        found = locate(slug, ref)
+        if found is not None:
+            out.append(record(ref, found[3], touched))
+    return tally(out)
 
 
 def _student(user: User | None) -> bool:
     return user is not None and not user.is_teacher
 
 
-def _attempt(
-    conn: sqlite3.Connection,
-    user_id: int,
-    slug: str,
-    tier: str,
-    problem_id: str,
-    *,
-    checked: tuple[Any, bool] | None = None,
-    solved: bool = False,
+def _answer(
+    conn: sqlite3.Connection, user_id: int, slug: str, tier: str, problem_id: str, answer: Any, correct: bool | None
 ) -> None:
-    """Record a go at a problem: an answer checked, or the student's word that they tried or solved it."""
+    """Record one answer: checked, with whether it was right, or written, with `correct` None."""
     at = stamp()
-    answer, correct = checked if checked else (None, None)
-    conn.execute(
-        """
-        INSERT INTO problem_attempts (user_id, chapter_slug, tier, problem, tries, tried_at, solved_at,
-                                      last_answer, last_correct, updated_at)
-        VALUES (:user, :slug, :tier, :problem, :tries, :at, :solved, :answer, :correct, :at)
-        ON CONFLICT (user_id, chapter_slug, tier, problem) DO UPDATE SET
-            tries = tries + excluded.tries,
-            tried_at = COALESCE(tried_at, excluded.tried_at),
-            solved_at = COALESCE(solved_at, excluded.solved_at),
-            last_answer = COALESCE(excluded.last_answer, last_answer),
-            last_correct = COALESCE(excluded.last_correct, last_correct),
-            updated_at = excluded.updated_at
-        """,
-        {
-            "user": user_id,
-            "slug": slug,
-            "tier": tier,
-            "problem": problem_id,
-            "tries": 1 if checked else 0,
-            "at": at,
-            "solved": at if (correct or solved) else None,
-            "answer": db.dumps(answer) if checked else None,
-            "correct": None if correct is None else int(correct),
-        },
-    )
+    key = (user_id, slug, tier, problem_id)
+    right = None if correct is None else int(correct)
+    with db.transaction(conn):
+        row = conn.execute(f"SELECT tries, solved_at FROM problem_attempts WHERE {_WHERE}", key).fetchone()
+        tries = (row["tries"] if row else 0) + 1
+        solving = correct is True and not (row and row["solved_at"])
+        solved_at, solved_try = (at, tries) if solving else (None, None)
+        if row is None:
+            conn.execute(
+                """
+                INSERT INTO problem_attempts (user_id, chapter_slug, tier, problem, tries, tried_at, solved_at,
+                                              solved_try, last_answer, last_correct, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (*key, tries, at, solved_at, solved_try, db.dumps(answer), right, at),
+            )
+        else:
+            conn.execute(
+                f"""
+                UPDATE problem_attempts SET tries = ?, tried_at = COALESCE(tried_at, ?),
+                    solved_at = COALESCE(solved_at, ?), solved_try = COALESCE(solved_try, ?),
+                    last_answer = ?, last_correct = ?, updated_at = ?
+                WHERE {_WHERE}
+                """,
+                (tries, at, solved_at, solved_try, db.dumps(answer), right, at, *key),
+            )
+        conn.execute(
+            """
+            INSERT INTO problem_answers (user_id, chapter_slug, tier, problem, n, answer, correct, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (*key, tries, db.dumps(answer), right, at),
+        )
 
 
 def lesson_mark(conn: sqlite3.Connection, user: User, slug: str, ref: str, status: str) -> str:
-    """Record a lesson's mark on a problem, and return the mark as the record lets it stand.
+    """A lesson's mark on a problem as the record lets it stand.
 
-    Any mark on a paper problem says the student had a go, and "solved" is
-    their word that they solved it. An auto-checked problem is solved only by
-    a checked answer, so its marks record nothing. Either way, "solved" on a
-    problem whose solution was seen first stays "attempted".
+    The answer box keeps the record, so a lesson's mark changes nothing in it.
+    "Solved" on a problem whose solution was open first stays "attempted".
     """
     found = locate(slug, ref)
     if found is None or not _student(user):
         return status
-    _, tier, problem_id, problem = found
-    if not checkable(problem):
-        _attempt(conn, user.id, slug, tier, problem_id, solved=status == "solved")
-    if status == "solved" and _one(conn, user.id, slug, ref)["outcome"] == "viewed":
+    if status == "solved" and _one(conn, user.id, slug, ref)["outcome"] == "solution":
         return "attempted"
     return status
 
@@ -351,7 +426,12 @@ class CheckIn(RefIn):
 
 
 class AttemptIn(RefIn):
-    solved: bool = False
+    # A written answer, as typed.
+    answer: str = Field(max_length=WRITTEN_MAX)
+
+
+class MarkIn(RefIn):
+    right: bool
 
 
 @router.get("/{slug}")
@@ -380,7 +460,8 @@ def reveal(
 
     The answer comes with the correct letters and the checked value, so the
     page can mark the right choices. A part the ladder hasn't reached answers
-    409, and a problem without a hint answers 404 for its hint.
+    409 with what opens it, and a problem without a hint answers 404 for its
+    hint.
     """
     _, tier, problem_id, problem = _found(slug, body.ref)
     if body.part == "hint" and not problem.get("hint"):
@@ -388,15 +469,8 @@ def reveal(
     rec = None
     if _student(user):
         rec = _one(conn, user.id, slug, body.ref)
-        if body.part != "hint" and not rec["unlocked"]:
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "Have a go first: check an answer, or open the hint and give it a minute."
-                    if not rec["paper"]
-                    else "Have a go first: say you've tried it, or open the hint and give it a minute."
-                ),
-            )
+        if body.part in rec["locked"]:
+            raise HTTPException(status_code=409, detail=rec["locked"][body.part])
         conn.execute(
             """
             INSERT OR IGNORE INTO problem_reveals (user_id, chapter_slug, tier, problem, part, revealed_at)
@@ -426,14 +500,14 @@ def check(
     """
     _, tier, problem_id, problem = _found(slug, body.ref)
     if not checkable(problem):
-        raise HTTPException(status_code=422, detail="This problem is worked on paper, not checked here")
+        raise HTTPException(status_code=422, detail="This problem takes a written answer, not a checked one")
     letters = body.answer if isinstance(body.answer, list) else []
     if len(body.answer) > 100 or any(len(letter) > 1 for letter in letters):
         raise HTTPException(status_code=422, detail="That isn't an answer this problem takes")
     correct = is_correct(problem, body.answer)
     rec = None
     if _student(user):
-        _attempt(conn, user.id, slug, tier, problem_id, checked=(body.answer, correct))
+        _answer(conn, user.id, slug, tier, problem_id, body.answer, correct)
         rec = _one(conn, user.id, slug, body.ref)
     return {"ref": body.ref, "correct": correct, "record": rec}
 
@@ -445,62 +519,64 @@ def attempt(
     user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    """A student's word on a paper problem: that they've had a go, or with `solved`, that they solved it.
+    """A written answer to a problem that isn't checked here, kept as typed.
 
     An auto-checked problem answers 422: its answer is checked instead.
     """
     _, tier, problem_id, problem = _found(slug, body.ref)
     if checkable(problem):
         raise HTTPException(status_code=422, detail="Check an answer to this problem instead")
+    text = body.answer.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Write an answer first")
     if not _student(user):
         return {"ref": body.ref, "record": None}
-    _attempt(conn, user.id, slug, tier, problem_id, solved=body.solved)
+    _answer(conn, user.id, slug, tier, problem_id, text, None)
     return {"ref": body.ref, "record": _one(conn, user.id, slug, body.ref)}
 
 
-# The teacher's view --------------------------------------------------------
+@router.post("/{slug}/mark")
+def mark(
+    slug: str,
+    body: MarkIn,
+    user: User = Depends(require_user),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """A student's own word on a written problem, once they've compared their answer with the answer.
 
-
-def student_report(conn: sqlite3.Connection, user_id: int) -> dict[str, Any]:
-    """A `SolutionReport` on one student: a tally per chapter, and every problem whose answer or solution they opened.
-
-    Chapters come in book order. The opened problems come newest first, each
-    with when the student first had a go and solved it, so a teacher can tell
-    a student checking their working from one who went straight to it.
+    "Right" solves the problem and "wrong" opens the solution. The word is
+    given once, and goes on their latest answer as well.
     """
-    order = {chapter["slug"]: i for i, chapter in enumerate(curriculum.load_chapters())}
-    by_chapter: dict[str, list[dict[str, Any]]] = {}
-    opened: list[dict[str, Any]] = []
-    for (slug, ref), (attempt, reveals) in _rows(conn, user_id).items():
-        found = locate(slug, ref)
-        if found is None:
-            continue
-        chapter, _, _, problem = found
-        rec = record(ref, problem, attempt, reveals)
-        by_chapter.setdefault(slug, []).append(rec)
-        shown = [part for part in ("answer", "solution") if part in reveals]
-        if shown:
-            opened.append(
-                {
-                    "chapter_slug": slug,
-                    "chapter_title": chapter["title"],
-                    "ref": ref,
-                    "title": progress.problem_title(chapter, ref),
-                    "paper": rec["paper"],
-                    "outcome": rec["outcome"],
-                    "parts": shown,
-                    "revealed": rec["revealed"],
-                    "tried_at": rec["tried_at"],
-                    "solved_at": rec["solved_at"],
-                    "at": min(reveals[part] for part in shown),
-                }
-            )
-    chapters = curriculum.load_chapters()
-    titles = {chapter["slug"]: chapter["title"] for chapter in chapters}
-    return {
-        "chapters": [
-            {"slug": slug, "title": titles.get(slug, slug), **tally(records)}
-            for slug, records in sorted(by_chapter.items(), key=lambda item: order.get(item[0], len(order)))
-        ],
-        "opened": sorted(opened, key=lambda entry: entry["at"], reverse=True),
-    }
+    _, tier, problem_id, problem = _found(slug, body.ref)
+    if checkable(problem):
+        raise HTTPException(status_code=422, detail="This problem's answer is checked, not marked")
+    if not _student(user):
+        return {"ref": body.ref, "record": None}
+    rec = _one(conn, user.id, slug, body.ref)
+    if rec["tries"] == 0:
+        raise HTTPException(status_code=409, detail="Submit an answer first")
+    if "answer" not in rec["revealed"]:
+        raise HTTPException(status_code=409, detail="Open the answer and compare it with yours first")
+    if rec["self_mark"] or rec["solved_at"]:
+        raise HTTPException(status_code=409, detail="You've already marked this one")
+    at = stamp()
+    word = "right" if body.right else "wrong"
+    key = (user.id, slug, tier, problem_id)
+    with db.transaction(conn):
+        conn.execute(
+            f"""
+            UPDATE problem_attempts SET self_mark = ?, marked_at = ?, updated_at = ?,
+                solved_at = CASE WHEN ? THEN ? ELSE solved_at END,
+                solved_try = CASE WHEN ? THEN tries ELSE solved_try END
+            WHERE {_WHERE}
+            """,
+            (word, at, at, int(body.right), at, int(body.right), *key),
+        )
+        conn.execute(
+            f"""
+            UPDATE problem_answers SET self_mark = ?
+            WHERE id = (SELECT id FROM problem_answers WHERE {_WHERE} ORDER BY n DESC, id DESC LIMIT 1)
+            """,
+            (word, *key),
+        )
+    return {"ref": body.ref, "record": _one(conn, user.id, slug, body.ref)}

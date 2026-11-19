@@ -431,6 +431,74 @@ MIGRATIONS: list[list[str] | Step] = [
         "UPDATE users SET status = 'approved'",
         "ALTER TABLE users ADD COLUMN password_sealed TEXT",
     ],
+    # Step 10: the answer ladder, and time spent reading and solving.
+    # `problem_answers` keeps every answer a student checks or submits, in
+    # order: `n` counts from 1, `correct` is null for a written answer, and
+    # `self_mark` is the student's own word on a written one once they've
+    # compared it with the answer. Only the last answer of each problem was
+    # kept before, so each attempt row gives one answer, numbered with its
+    # tries. `solved_try` is the answer that solved the problem.
+    #
+    # `study_time` is active time, summed per day: `item` is '' for reading
+    # the chapter at a tier, or a problem's `kind:index` for time on it.
+    # `sections_seen` is the first time each part of a tier was on screen
+    # long enough to count, and `study_beats` the last time a student's time
+    # was counted, which caps what the next count can add.
+    [
+        "ALTER TABLE problem_attempts ADD COLUMN self_mark TEXT CHECK (self_mark IN ('right', 'wrong'))",
+        "ALTER TABLE problem_attempts ADD COLUMN marked_at TEXT",
+        "ALTER TABLE problem_attempts ADD COLUMN solved_try INTEGER",
+        "UPDATE problem_attempts SET solved_try = tries WHERE solved_at IS NOT NULL AND tries > 0",
+        """
+        CREATE TABLE problem_answers (
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            problem TEXT NOT NULL,
+            n INTEGER NOT NULL,
+            answer TEXT NOT NULL,
+            correct INTEGER,
+            self_mark TEXT CHECK (self_mark IN ('right', 'wrong')),
+            created_at TEXT NOT NULL
+        )
+        """,
+        "CREATE INDEX problem_answers_problem ON problem_answers (user_id, chapter_slug, tier, problem, n)",
+        """
+        INSERT INTO problem_answers (user_id, chapter_slug, tier, problem, n, answer, correct, created_at)
+        SELECT user_id, chapter_slug, tier, problem, MAX(tries, 1), last_answer, last_correct, updated_at
+        FROM problem_attempts WHERE last_answer IS NOT NULL
+        """,
+        """
+        CREATE TABLE study_time (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            item TEXT NOT NULL DEFAULT '',
+            day TEXT NOT NULL,
+            seconds REAL NOT NULL DEFAULT 0,
+            first_at TEXT NOT NULL,
+            last_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, chapter_slug, tier, item, day)
+        )
+        """,
+        """
+        CREATE TABLE sections_seen (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            tier TEXT NOT NULL,
+            section TEXT NOT NULL,
+            seen_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, chapter_slug, tier, section)
+        )
+        """,
+        """
+        CREATE TABLE study_beats (
+            user_id INTEGER PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+            beat_at TEXT NOT NULL
+        )
+        """,
+    ],
 ]
 
 # Paths whose schema this process has already brought up to date.

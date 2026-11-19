@@ -6,7 +6,7 @@ exception, and only a teacher gets them. Only `/api/health`, sign-in, and the
 app's shell are public. Teaching adds accounts, classes, lessons, sharing,
 progress, the dashboards, and each reader's own annotations, which live in
 their own modules: `auth`, `accounts`, `annotations`, `classes`, `sharing`, `learning`,
-`solutions`, `dashboard`, `teaching`, and `lectures`. Every write under
+`solutions`, `tracking`, `dashboard`, `teaching`, and `lectures`. Every write under
 `/api` passes the forgery check in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
@@ -41,6 +41,7 @@ from . import (
     sharing,
     solutions,
     teaching,
+    tracking,
 )
 from .auth import User, require_teacher, require_user
 from .config import Settings, get_settings
@@ -73,6 +74,7 @@ app.include_router(learning.router)
 app.include_router(dashboard.router)
 app.include_router(lectures.router)
 app.include_router(solutions.router)
+app.include_router(tracking.router)
 
 
 def _auth_mode(settings: Settings) -> str:

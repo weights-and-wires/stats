@@ -752,8 +752,8 @@ export type StudentDetail = StudentSummary & {
     items: { sections: { id: string; title: string }[]; problems: { ref: ProblemRef; title: string }[] };
   }[];
   activity: ActivityItem[];
-  /** What the student opened, and what their problems earned. */
-  solutions: SolutionReport;
+  /** Time spent, sections seen, and problems, across the book. */
+  work: StudentWork;
 };
 
 export type ActivityKind = "joined" | "opened" | "section" | "solved" | "attempted" | "stuck" | "completed";
@@ -796,6 +796,19 @@ export type TeacherDashboard = {
   classes: ClassSummary[];
   /** How much of the book each class covers, then the standalone lessons when there are any. */
   coverage: Coverage[];
+  /** Each student's last seven days, most active first. */
+  week?: StudentWeek[];
+};
+
+/** One student's last seven days. Times are active seconds; `solutions` counts those opened before solving. */
+export type StudentWeek = {
+  student: StudentRef;
+  reading_seconds: number;
+  question_seconds: number;
+  answers: number;
+  solved: number;
+  solutions: number;
+  last_active: string | null;
 };
 
 export type StudentDashboard = {
@@ -813,6 +826,8 @@ export type StudentDashboard = {
   /** What "My course" holds. */
   course: { lessons: number; chapters: number };
   stats: { assigned: number; completed: number; in_progress: number; average_percent: number };
+  /** Every problem the student has touched in the book, and what they opened. */
+  problems?: ProblemTally;
 };
 
 export type Dashboard = TeacherDashboard | StudentDashboard;
@@ -1060,44 +1075,60 @@ export const teachApi = {
 };
 
 /* ------------------------------------------------------------------------
-   Solutions as a last resort: each part of a problem served on request, and
-   the student's record of what they opened and solved. The backend's
-   `solutions` module has the rules.
+   The answer ladder: each part of a problem served once the student has
+   earned it, and the student's record of what they answered, opened, and
+   solved. The backend's `solutions` module has the rules.
    ------------------------------------------------------------------------ */
 
 export type ProblemPart = "hint" | "answer" | "solution";
 
 /**
- * How a problem ended for a student. `own` is solved with nothing open, `hint`
- * solved after the hint, `viewed` the solution (or, for a checked problem,
- * the answer) open before solving, and `tried` not solved yet.
+ * How a problem ended for a student. `own` is solved with nothing open,
+ * `hint` solved after the hint, `answer` a checked problem solved after its
+ * answer was shown, `solution` the solution open before solving, and `tried`
+ * not solved yet.
  */
-export type ProblemOutcome = "own" | "hint" | "viewed" | "tried";
+export type ProblemOutcome = "own" | "hint" | "answer" | "solution" | "tried";
 
 /** What one student has done with one problem. Times are UTC with milliseconds. */
 export type ProblemRecord = {
   ref: ProblemRef;
-  /** Worked on paper: no answer is checked on the page. */
+  /** A written answer, compared with the answer rather than checked. */
   paper: boolean;
   /** When each part was first opened. */
   revealed: Partial<Record<ProblemPart, string>>;
-  /** How many answers were checked. */
+  /** How many answers were checked or submitted. */
   tries: number;
   tried_at: string | null;
   solved_at: string | null;
+  /** Which answer solved it, counting from 1. */
+  solved_try: number | null;
+  /** A written problem: how the student marked themselves against the answer. */
+  self_mark: "right" | "wrong" | null;
   last_answer: string | string[] | null;
   last_correct: boolean | null;
   outcome: ProblemOutcome | null;
-  /** 1 on your own, 0.5 with the hint, 0 otherwise. */
+  /** 1 on your own, 0.75 with the hint, 0.25 after the answer, 0 after the solution. */
   credit: number;
-  /** When the answer and the solution open, possibly already past, or null until the student has a go. */
-  unlocks_at: string | null;
-  unlocked: boolean;
+  /** The parts still shut, each with what opens it. */
+  locked: Partial<Record<ProblemPart, string>>;
 };
 
-export type ProblemTally = Record<ProblemOutcome, number> & { touched: number; credit: number };
+/**
+ * A count of problems. `hints`, `answers`, and `solutions` count problems
+ * whose part was open before they were solved, or that aren't solved yet.
+ */
+export type ProblemTally = Record<ProblemOutcome, number> & {
+  touched: number;
+  solved: number;
+  first_try: number;
+  hints: number;
+  answers: number;
+  solutions: number;
+  credit: number;
+};
 
-/** A student's record of a chapter's problems. `recorded` is false for a teacher, whose reveals aren't kept. */
+/** A student's record of a chapter's problems. `recorded` is false for a teacher, whose work isn't kept. */
 export type ChapterRecord = {
   recorded: boolean;
   problems: Record<ProblemRef, ProblemRecord>;
@@ -1115,37 +1146,137 @@ export type RevealResult = {
   record: ProblemRecord | null;
 };
 
-/** A teacher's view of what one student opened. */
-export type SolutionReport = {
-  chapters: ({ slug: string; title: string } & ProblemTally)[];
-  /** Every problem whose answer or solution the student opened, newest first. */
-  opened: {
-    chapter_slug: string;
-    chapter_title: string;
-    ref: ProblemRef;
-    title: string;
-    paper: boolean;
-    outcome: ProblemOutcome | null;
-    parts: ("answer" | "solution")[];
-    revealed: Partial<Record<ProblemPart, string>>;
-    tried_at: string | null;
-    solved_at: string | null;
-    at: string;
-  }[];
-};
-
 export const solutionsApi = {
   /** The signed-in reader's record of a chapter's problems. */
   record: (slug: string) => request<ChapterRecord>(`/api/problems/${slug}`),
   /** One part of a problem. A part the ladder hasn't reached yet fails with 409. */
   reveal: (slug: string, ref: ProblemRef, part: ProblemPart) =>
     send<RevealResult>("POST", `/api/problems/${slug}/reveal`, { ref, part }),
+  /** An answer to a checked problem: the letters picked, or a number as typed. */
   check: (slug: string, ref: ProblemRef, answer: string | string[]) =>
     send<{ ref: ProblemRef; correct: boolean; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/check`, {
       ref,
       answer,
     }),
-  /** A paper problem: the student has had a go, or with `solved`, solved it. */
-  attempt: (slug: string, ref: ProblemRef, solved = false) =>
-    send<{ ref: ProblemRef; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/attempt`, { ref, solved }),
+  /** A written answer, kept as typed. */
+  attempt: (slug: string, ref: ProblemRef, answer: string) =>
+    send<{ ref: ProblemRef; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/attempt`, { ref, answer }),
+  /** A written problem: the student's own word, once they've seen the answer. */
+  mark: (slug: string, ref: ProblemRef, right: boolean) =>
+    send<{ ref: ProblemRef; record: ProblemRecord | null }>("POST", `/api/problems/${slug}/mark`, { ref, right }),
+};
+
+/* ------------------------------------------------------------------------
+   Time spent and sections seen, and the teacher's view of a student's work.
+   The backend's `tracking` module has the rules.
+   ------------------------------------------------------------------------ */
+
+/** What the page counted since its last beat. */
+export type StudyBeat = {
+  tier: Tier;
+  /** The reader's own date, YYYY-MM-DD. */
+  day: string;
+  /** Active seconds reading. */
+  reading: number;
+  /** Active seconds on each problem. */
+  problems: Record<ProblemRef, number>;
+  /** Ids newly seen: `opening`, or a section's id. */
+  seen: string[];
+};
+
+/** Counts shared by a chapter's row and a student's totals. Times are seconds. */
+type WorkCounts = {
+  reading_seconds: number;
+  question_seconds: number;
+  /** Problems with at least one answer. */
+  attempted: number;
+  touched: number;
+  solved: number;
+  first_try: number;
+  hints: number;
+  answers: number;
+  solutions: number;
+  credit: number;
+  last_active: string | null;
+};
+
+export type ChapterWorkRow = WorkCounts & {
+  slug: string;
+  title: string;
+  tiers: Tier[];
+  /** The opening and core sections seen, of those at the tiers the student opened. */
+  sections_seen: number;
+  sections_total: number;
+  deep_seen: number;
+  deep_total: number;
+  percent: number;
+};
+
+type ProblemEvent = {
+  ref: ProblemRef;
+  tier: Tier;
+  label: string;
+  title: string;
+};
+
+/** One thing the student did, for the timeline. */
+export type WorkEvent = { at: string; chapter_slug: string; chapter_title: string } & (
+  | { kind: "read" | "worked"; day: string; seconds: number; problems: number }
+  | (ProblemEvent & { kind: "started" | "marked_wrong" })
+  | (ProblemEvent & { kind: "solved"; try: number | null; outcome: ProblemOutcome | null })
+  | (ProblemEvent & { kind: "revealed"; part: ProblemPart; after_solving: boolean })
+);
+
+export type StudentWork = {
+  totals: WorkCounts & { active_days: number };
+  chapters: ChapterWorkRow[];
+  /** Newest first. */
+  timeline: WorkEvent[];
+};
+
+export type WorkAnswer = {
+  n: number;
+  answer: string | string[];
+  correct: boolean | null;
+  self_mark: "right" | "wrong" | null;
+  at: string;
+};
+
+export type ChapterWork = ChapterWorkRow & {
+  levels: {
+    tier: Tier;
+    reading_seconds: number;
+    sections: { id: string; title: string; deep: boolean; seen_at: string | null }[];
+  }[];
+  days: { day: string; reading_seconds: number; question_seconds: number }[];
+  problems: {
+    ref: ProblemRef;
+    tier: Tier;
+    label: string;
+    title: string;
+    type: ProblemType | null;
+    paper: boolean;
+    seconds: number;
+    opened_at: string | null;
+    last_at: string | null;
+    record: ProblemRecord | null;
+    answers: WorkAnswer[];
+  }[];
+};
+
+export const studyApi = {
+  /**
+   * Sends a beat with `keepalive`, so it still goes while the page closes.
+   * `sendBeacon` can't carry the forgery header every write needs.
+   */
+  beat: (slug: string, beat: StudyBeat) =>
+    fetch(`/api/study/${slug}`, {
+      method: "POST",
+      credentials: "same-origin",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", "X-Requested-With": "stats" },
+      body: JSON.stringify(beat),
+    }),
+  chapterWork: (studentId: number | string, slug: string) =>
+    request<ChapterWork>(`/api/students/${studentId}/work/${slug}`),
 };

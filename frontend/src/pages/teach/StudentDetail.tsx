@@ -33,7 +33,7 @@ import {
 } from "../../components/teach/kit";
 import { ActivityFeed, ProblemMark, lessonsDone, problemLabel } from "../../components/teach/progress";
 import { OpenAsStudent, SignInDetails } from "../../components/teach/StudentAccess";
-import SolutionsReport from "../../components/teach/SolutionsReport";
+import StudentWork from "../../components/teach/StudentWork";
 import { api, type StudentDetail as Detail } from "../../lib/api";
 
 export default function StudentDetail() {
@@ -126,11 +126,11 @@ function Body() {
         )}
       </section>
 
-      <section aria-labelledby="solutions-title" className="mt-10">
-        <h2 id="solutions-title" className="mb-3 font-serif text-[1.25rem] font-semibold text-ink">
-          Problems and solutions
+      <section aria-labelledby="work-title" className="mt-10">
+        <h2 id="work-title" className="mb-3 font-serif text-[1.25rem] font-semibold text-ink">
+          Reading and problems
         </h2>
-        {data.solutions && <SolutionsReport report={data.solutions} name={name} />}
+        {data.work && <StudentWork studentId={data.id} work={data.work} name={name} />}
       </section>
 
       <section aria-labelledby="activity-title" className="mt-10">

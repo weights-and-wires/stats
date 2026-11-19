@@ -82,3 +82,7 @@ def teacher(client_for: Callable[..., TestClient]) -> TestClient:
 @pytest.fixture
 def student(client_for: Callable[..., TestClient]) -> TestClient:
     return client_for("sam", "student")
+
+
+def user_id(client: TestClient) -> int:
+    return client.get("/api/auth/me").json()["user"]["id"]

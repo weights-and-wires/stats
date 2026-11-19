@@ -123,6 +123,7 @@ export default function StudentDashboard({
           <aside className="min-w-0 space-y-4">
             {has && <CourseCard data={data} />}
             {data.practice.required > 0 && <PracticeCard practice={data.practice} />}
+            {data.problems && data.problems.touched > 0 && <ProblemsCard tally={data.problems} />}
             <BookCard parts={parts} read={read} tier={studentTier(data, tier)} />
             {has && <JoinBox onJoined={reload} />}
             {data.classes.length > 0 && (
@@ -372,6 +373,33 @@ function PracticeCard({ practice }: { practice: Data["practice"] }) {
           And {plural(practice.beyond, "more")} beyond that, with Solve more.
         </p>
       )}
+    </section>
+  );
+}
+
+/** Every problem the student has touched in the book: how many they solved, and how many solutions they looked at. */
+function ProblemsCard({ tally }: { tally: NonNullable<Data["problems"]> }) {
+  return (
+    <section aria-labelledby="problems-title" className="rounded-xl border border-rule bg-raise p-4 sm:p-5">
+      <h2 id="problems-title" className="text-[14px] font-semibold text-ink">
+        Problems
+      </h2>
+      <dl className="mt-2 grid grid-cols-3 gap-2">
+        {[
+          { label: "Solved", value: tally.solved, tone: "text-ink" },
+          { label: "First try", value: tally.first_try, tone: "text-good" },
+          { label: "Solutions viewed", value: tally.solutions, tone: tally.solutions > 0 ? "text-bad" : "text-ink" },
+        ].map((tile) => (
+          <div key={tile.label}>
+            <dt className="text-[12px] text-ink-3">{tile.label}</dt>
+            <dd className={`font-serif text-[1.4rem] font-semibold tabular-nums leading-tight ${tile.tone}`}>{tile.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-[12.5px] leading-snug text-ink-3">
+        Try each problem yourself first: the hint opens after one wrong answer, the answer after two, and the solution
+        last.
+      </p>
     </section>
   );
 }

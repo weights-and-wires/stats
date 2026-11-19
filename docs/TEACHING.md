@@ -352,45 +352,97 @@ teacher allows it. A bar that stays in view shows the lesson's progress. The
 student can do the following:
 
 - Mark each section as read.
-- Check a choice or numerical answer on the page. A right answer marks the
-  problem solved, and a wrong one marks it attempted.
-- Open a problem's hint, and once they've had a go, its answer and its
-  solution. See [Solutions as a last resort](#solutions-as-a-last-resort).
+- Answer each problem in its answer box: a choice or numerical answer is
+  checked on the page, and a written one is kept for the teacher. A right
+  answer marks the problem solved, and a wrong one marks it attempted.
+- Open a problem's hint, answer, and solution, one at a time as they keep
+  answering. See [The answer ladder](#the-answer-ladder).
 - Mark each problem as attempted, solved, or one they need help with.
 - Mark the whole lesson as done.
 
 For more information, see [Progress](#progress).
 
-### Solutions as a last resort
+### The answer ladder
 
-A student never gets a problem's hint, answer, or solution with the chapter.
-Each opens on request, from the server, which records the first time the
-student opened it. A teacher gets every part with the chapter, and nothing a
-teacher opens is recorded.
+Every problem, classwork, homework, or practice, has an answer box: choices
+for an `mcq` or `msq` problem, a number for a `nat` one, and a text box for a
+`short` or `proof` one. A student never gets a problem's hint, answer, or
+solution with the chapter. Each comes from the server once the student has
+earned it, and the server records the first time they open it and every
+answer they give, with when and whether it was right. A teacher gets every
+part with the chapter, opens any of them at once, and nothing a teacher does
+is recorded.
 
-- **The hint** opens at any time.
-- **The answer and the solution** stay shut until the student has had a go:
-  checked at least one answer, for a choice or numerical problem, or pressed
-  **I've had a go**, for a problem worked on paper. A minute after opening the
-  hint also opens them. The card says why they're shut, and counts down the
-  minute.
-- Opening either asks "Are you sure you want to look at the solution? It will
-  be marked on this problem and your teacher will see it." **Keep trying** has
-  the focus.
+For a choice or numerical problem, which is checked on the page:
+
+1. The first wrong answer opens **Show hint**. A problem without a hint opens
+   nothing yet.
+2. The second wrong answer opens **Show answer**.
+3. The third wrong answer opens **Show solution**, as does one more wrong
+   answer after the answer was shown.
+
+For a written problem:
+
+1. The first answer submitted opens **Show hint**.
+2. The second opens **Show answer**, to compare with their own.
+3. The student then marks themselves **I got it right** or **I got it
+   wrong**, once. Only **I got it wrong** opens **Show solution**.
+
+A shut button shows a lock and says what opens it, such as "Answer once more
+to unlock the answer." The server refuses a shut part with the same words, so
+the page can't skip a step. Opening the answer or the solution asks "Are you
+sure?" first, and **Keep trying** has the focus. A right answer, or **I got
+it right**, solves the problem; after that every part opens freely and costs
+nothing.
 
 Each problem a student touches is scored by what was open before they solved
-it: on their own earns full credit, with the hint half, and none once the
-solution was open first. For a choice or numerical problem the answer gives
-the result away, so it counts as the solution. A paper problem's answer is how
-the student checks their own working, so it costs nothing; they then press
-**I got it right**. A right answer after the solution earns nothing, and a
-lesson's **Solved** mark on such a problem is kept as attempted.
+it: on their own earns full credit, with the hint three quarters, after the
+answer a quarter, and none once the solution was open first, solved or not.
+A written problem's answer is how the student checks their work, so it never
+counts against them. A lesson's **Solved** mark on a problem whose solution
+was open first is kept as attempted.
 
-The card shows the student its mark, such as **Solution viewed**, and the
-problems show a tally for the chapter: solved on your own, with the hint,
-solution viewed, and the credit. A student's page under **Students** shows the
-teacher the same tally per chapter, and every problem whose answer or
-solution the student opened, with when, and whether they had tried first.
+The card shows the student its mark, such as **Solved first try** or
+**Solution viewed**, and the problems show a tally for the chapter: solved,
+first try, with the hint, after the answer, **Solutions viewed**, and the
+credit. The student's home page counts the problems solved and the solutions
+viewed across the whole book.
+
+### Time and what was seen
+
+While a student has a chapter or a lesson open, the page counts their active
+time: the tab is visible, and they scrolled, typed, pointed, or touched in the
+last minute. Each second goes to the problem they're working on, the card
+whose answer box has the focus or else the card across the middle of the
+screen, or otherwise to reading the chapter at that level. A part of the page
+counts as seen once it has been on screen for five active seconds: the
+opening, each section of the level, and each section of Going deeper.
+
+The page sends what it counted every 15 seconds, and when the tab hides or
+closes. The server adds no more than the time since the student's last count,
+and never more than 30 seconds at once, so a second tab or a doctored page
+can't add time that didn't pass. Time is kept per day, with when the student
+started and stopped. Nothing is counted for a teacher, or while a teacher
+views the site as a student.
+
+A student's page under **Students** shows the teacher:
+
+- **Totals**: time reading, time on problems, problems solved of those tried,
+  solved on the first try, solutions viewed, and days active.
+- **A row per chapter**: the sections seen, as a percent of the opening and
+  the core sections at the levels they read, and Going deeper apart; reading
+  time; problems tried, solved, and solved first try; hints, answers, and
+  solutions opened as help; time on problems; and when they were last
+  active.
+- **A chapter opened up**: each problem with its time, when they opened it,
+  first answered, and solved, on which try, each part they opened and whether
+  after solving, the credit, and every answer they gave with its time and
+  right or wrong, or how they marked themselves. Then each section, seen or
+  not, with when, and their time day by day.
+- **Recent activity**: such as "Read for 12 min · 5 Probability", "Solved
+  Practice 3 on the 2nd try", and "Viewed the solution of Homework 2".
+
+Times show in your own time zone. Durations count active time only.
 
 ## Sharing
 
@@ -489,7 +541,9 @@ The teacher's dashboard at `/` lists the students who need attention:
   seven days, or has done nothing at all two days after joining.
 - **Not started**: a lesson's date has passed, and a student hasn't opened it.
 
-The dashboard also shows coming lessons, recent activity, and each class.
+The dashboard also shows coming lessons, each student's last seven days (time
+reading and on problems, problems solved, and solutions viewed), recent
+activity, and each class.
 The **Students** page lists every student in the teacher's classes and
 lessons, and each student's page shows their progress through every lesson
 and what they did most recently.
@@ -794,6 +848,13 @@ Everything the teaching views store lives in one SQLite file,
 - `progress`, `item_progress`, and `lesson_activity`: lessons marked done,
   sections and problems marked, and when each lesson was opened and how far
   through its slides each student got.
+- `problem_attempts`, `problem_answers`, and `problem_reveals`: each
+  student's record of each problem, per chapter and ref: how many answers,
+  when they first answered and solved it, on which try, and how they marked
+  themselves; every answer in order; and when they first opened each part.
+- `study_time`, `sections_seen`, and `study_beats`: active seconds per
+  chapter, level, and day, for reading and for each problem; when each
+  section was first seen; and when each student's time was last counted.
 
 The schema is versioned with `PRAGMA user_version` and migrates itself at
 startup, one step at a time. A step that rebuilds a table runs with foreign

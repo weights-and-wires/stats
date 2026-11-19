@@ -31,6 +31,7 @@ import {
   type StudentLesson,
 } from "../../lib/api";
 import { allRefs, pickSections, readLine, readingLabel, resolveRef, sectionCounts, shownLectureSections } from "../../lib/lessons";
+import { useStudyTracker } from "../../lib/study";
 
 /**
  * One lesson as a student reads it: what it is for, the chapter at the level
@@ -176,6 +177,8 @@ function Body({
   const [error, setError] = useState<unknown>(null);
   const [itemError, setItemError] = useState<unknown>(null);
   const body = chapter.tiers[lesson.tier];
+  // A student's active time and the parts they see, for their teacher.
+  useStudyTracker(chapter.slug, body ? lesson.tier : null);
   const whole = lesson.sections === null;
   const text = useMemo(() => (body ? pickSections(body.body, lesson.sections) : ""), [body, lesson.sections]);
   const deepText = useMemo(
@@ -473,7 +476,7 @@ function Body({
             </div>
 
             {whole && chapter.opening && (
-              <div className="mt-8">
+              <div className="mt-8" data-track="opening">
                 <Markdown variant="opening">{chapter.opening}</Markdown>
               </div>
             )}
@@ -517,7 +520,6 @@ function Body({
           practiceVisible={lesson.practice_visible}
           practiceMore={lesson.practice_more}
           onCheck={progress ? onCheck : undefined}
-          storage={`lesson-${lesson.id}`}
           homeworkNote={
             lesson.due_on ? (
               <span className={overdue ? "font-medium text-warn" : "font-medium text-ink-2"}>{homeworkDue(lesson, done)}</span>

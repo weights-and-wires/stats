@@ -27,7 +27,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from . import access, classes, curriculum, db, lectures, progress, sharing, solutions
+from . import access, classes, curriculum, db, lectures, progress, sharing, solutions, tracking
 from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
@@ -338,6 +338,7 @@ def teacher_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
         "activity": activity(conn, user),
         "classes": [classes.class_summary(conn, row) for row in owned],
         "coverage": coverage(scope.lessons, owned),
+        "week": tracking.week(conn, scope.students),
     }
 
 
@@ -443,6 +444,8 @@ def student_dashboard(conn: sqlite3.Connection, user: User) -> dict[str, Any]:
         "due": _due(lessons),
         "practice": _practice(lessons),
         "lectures": _lesson_lectures(lessons),
+        # Every problem the student has touched in the book, and what they opened.
+        "problems": solutions.overall(conn, user.id),
         "course": {
             "lessons": len(lessons),
             "chapters": len({lesson["chapter_slug"] for lesson in lessons}),
@@ -478,7 +481,7 @@ def students(
 def student(
     user_id: int, user: User = Depends(require_teacher), conn: sqlite3.Connection = Depends(db.get_db)
 ) -> dict[str, Any]:
-    """One student: each of the teacher's lessons they see, with progress, their activity, and what they've revealed."""
+    """One student: each of the teacher's lessons they see, with progress, their activity, and their work in the book."""
     row = access.linked_student(conn, user, user_id)
     if row is None:
         raise HTTPException(status_code=404, detail="No such student")
@@ -512,5 +515,5 @@ def student(
         **scope.summary(row),
         "lessons": lessons,
         "activity": activity(conn, user, user_id),
-        "solutions": solutions.student_report(conn, user_id),
+        "work": tracking.student_work(conn, user_id),
     }

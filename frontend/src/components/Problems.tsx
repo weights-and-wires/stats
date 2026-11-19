@@ -30,9 +30,6 @@ const PARTS: Part[] = ["hint", "answer", "solution"];
 /** Extra controls for one problem's card, such as a student's own status for it. */
 export type ProblemFooter = (kind: ProblemKind, index: number) => ReactNode;
 
-/** What a reader answered and whether it was right, as kept between visits. */
-export type Attempt = { answer: string | string[]; correct: boolean };
-
 export const TYPE_LABEL: Record<ProblemType, string> = {
   mcq: "Single choice",
   msq: "Multiple select",
@@ -55,123 +52,6 @@ export const STYLE_LABEL: Record<string, string> = {
   textbook: "Textbook",
   applied: "Applied",
 };
-
-/* ------------------------------------------------------------------------
-   Attempts in local storage.
-   ------------------------------------------------------------------------ */
-
-/*
- * Each reader's attempts, and the problems whose answer or working they
- * opened, live under their own storage key: `u{id}` for a signed-in reader
- * and `anon` for a reader who isn't signed in, so a second account on the
- * same browser never sees the first one's answers. A problem's storage key
- * is `{bucket}/{scope}|{ref}`, such as `u7/lesson-1|school:homework:0`.
- *
- * A signed-in student's record lives on the server instead, and the server
- * decides what counts. For a reader who isn't signed in, a checked answer or
- * an opened answer or working is what opens the rest of the problem on a
- * later visit.
- */
-const ATTEMPTS_PREFIX = "stats.attempts.v2.";
-const REVEALED_PREFIX = "stats.revealed.v2.";
-const LEGACY_ATTEMPTS = "stats.attempts.v1";
-const LEGACY_REVEALED = "stats.revealed.v1";
-
-/** The storage bucket for a reader: their user id, or `anon` when signed out. */
-export function storageBucket(userId: number | null | undefined): string {
-  return userId ? `u${userId}` : "anon";
-}
-
-function splitKey(key: string): { bucket: string; item: string } {
-  const at = key.indexOf("/");
-  return at < 0 ? { bucket: "anon", item: key } : { bucket: key.slice(0, at), item: key.slice(at + 1) };
-}
-
-function readJson(name: string): unknown {
-  try {
-    const raw = window.localStorage.getItem(name);
-    return raw ? (JSON.parse(raw) as unknown) : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The old attempts weren't kept per reader. Those from the open book move to
- * the signed-out bucket, once. Those from a lesson belonged to whoever was
- * signed in at the time, so they're dropped rather than shown to anyone.
- */
-function migrateLegacy() {
-  try {
-    const attempts = readJson(LEGACY_ATTEMPTS);
-    const revealed = readJson(LEGACY_REVEALED);
-    if (attempts === null && revealed === null) return;
-    const book = (key: string) => !key.startsWith("lesson-");
-    if (attempts && typeof attempts === "object" && !window.localStorage.getItem(`${ATTEMPTS_PREFIX}anon`)) {
-      const kept = Object.fromEntries(Object.entries(attempts as Record<string, Attempt>).filter(([key]) => book(key)));
-      window.localStorage.setItem(`${ATTEMPTS_PREFIX}anon`, JSON.stringify(kept));
-    }
-    if (Array.isArray(revealed) && !window.localStorage.getItem(`${REVEALED_PREFIX}anon`)) {
-      const kept = revealed.filter((key): key is string => typeof key === "string" && book(key));
-      window.localStorage.setItem(`${REVEALED_PREFIX}anon`, JSON.stringify(kept));
-    }
-    window.localStorage.removeItem(LEGACY_ATTEMPTS);
-    window.localStorage.removeItem(LEGACY_REVEALED);
-  } catch {
-    // Without storage there's nothing to move.
-  }
-}
-
-let migrated = false;
-
-function bucketAttempts(bucket: string): Record<string, Attempt> {
-  if (!migrated) {
-    migrated = true;
-    migrateLegacy();
-  }
-  const parsed = readJson(`${ATTEMPTS_PREFIX}${bucket}`);
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, Attempt>) : {};
-}
-
-function bucketRevealed(bucket: string): string[] {
-  if (!migrated) {
-    migrated = true;
-    migrateLegacy();
-  }
-  const parsed = readJson(`${REVEALED_PREFIX}${bucket}`);
-  return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === "string") : [];
-}
-
-function readAttempt(key: string): Attempt | undefined {
-  const { bucket, item } = splitKey(key);
-  return bucketAttempts(bucket)[item];
-}
-
-function saveAttempt(key: string, attempt: Attempt) {
-  const { bucket, item } = splitKey(key);
-  try {
-    const all = bucketAttempts(bucket);
-    all[item] = attempt;
-    window.localStorage.setItem(`${ATTEMPTS_PREFIX}${bucket}`, JSON.stringify(all));
-  } catch {
-    // Without storage, an attempt lasts as long as the page.
-  }
-}
-
-function wasRevealed(key: string): boolean {
-  const { bucket, item } = splitKey(key);
-  return bucketRevealed(bucket).includes(item);
-}
-
-function saveRevealed(key: string) {
-  const { bucket, item } = splitKey(key);
-  try {
-    const all = bucketRevealed(bucket);
-    if (!all.includes(item)) window.localStorage.setItem(`${REVEALED_PREFIX}${bucket}`, JSON.stringify([...all, item]));
-  } catch {
-    // Without storage, the mark lasts as long as the page.
-  }
-}
 
 /* ------------------------------------------------------------------------
    Checking an answer.
@@ -216,19 +96,16 @@ export function isCorrect(problem: Problem, answer: string | string[]): boolean 
 }
 
 /* ------------------------------------------------------------------------
-   The record: what a signed-in student has opened and solved.
+   The record: what a signed-in student has answered, opened, and solved.
    ------------------------------------------------------------------------ */
 
-/** How long the hint has to be open before the answer and the solution open. The server's `WAIT_SECONDS`. */
-const WAIT_MS = 60_000;
-
-const CREDIT: Record<ProblemOutcome, number> = { own: 1, hint: 0.5, viewed: 0, tried: 0 };
+const CREDIT: Record<ProblemOutcome, number> = { own: 1, hint: 0.75, answer: 0.25, solution: 0, tried: 0 };
 
 /**
  * What every card needs to know about the reader. `served` means the parts
  * come from the server one at a time rather than with the chapter, which is
  * everyone but a teacher. `recorded` means the server keeps a record, which
- * is a signed-in student.
+ * is a signed-in student with a chapter to record it under.
  */
 type Ledger = {
   slug?: string;
@@ -240,34 +117,49 @@ type Ledger = {
 
 const LedgerContext = createContext<Ledger>({ served: false, recorded: false, records: {}, save: () => undefined });
 
+/** The server's `tally`, worked out again from the records the page holds. */
 export function tallyOf(records: Iterable<ProblemRecord>): ProblemTally {
-  const tally: ProblemTally = { own: 0, hint: 0, viewed: 0, tried: 0, touched: 0, credit: 0 };
+  const tally: ProblemTally = {
+    own: 0,
+    hint: 0,
+    answer: 0,
+    solution: 0,
+    tried: 0,
+    touched: 0,
+    solved: 0,
+    first_try: 0,
+    hints: 0,
+    answers: 0,
+    solutions: 0,
+    credit: 0,
+  };
+  const helped = (record: ProblemRecord, part: Part) => {
+    const at = record.revealed[part];
+    return !!at && (!record.solved_at || at <= record.solved_at);
+  };
   for (const record of records) {
     if (!record.outcome) continue;
     tally[record.outcome] += 1;
     tally.touched += 1;
     tally.credit += CREDIT[record.outcome];
+    if (record.solved_at) tally.solved += 1;
+    if (record.solved_try === 1) tally.first_try += 1;
+    if (helped(record, "hint")) tally.hints += 1;
+    if (helped(record, "answer")) tally.answers += 1;
   }
+  tally.solutions = tally.solution;
   return tally;
 }
 
-/** The time, ticking once a second until `until` has passed. */
-function useNow(until: number | null): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (until === null) return;
-    if (until <= Date.now()) {
-      setNow(Date.now());
-      return;
-    }
-    const timer = window.setInterval(() => {
-      const at = Date.now();
-      setNow(at);
-      if (at >= until) window.clearInterval(timer);
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [until]);
-  return now;
+/** What a problem nobody has touched keeps shut. The server's `locked` says the same. */
+function freshLocks(paper: boolean, hasHint: boolean): Partial<Record<Part, string>> {
+  return {
+    ...(hasHint ? { hint: `${paper ? "Submit" : "Check"} an answer first to unlock the hint.` } : {}),
+    answer: `${paper ? "Submit" : "Answer"} twice to unlock the answer.`,
+    solution: paper
+      ? "Compare with the answer first. The solution unlocks if you got it wrong."
+      : "The solution unlocks after the answer.",
+  };
 }
 
 /* ------------------------------------------------------------------------
@@ -288,13 +180,12 @@ type Props = {
   /** Whether "Solve more" can show the rest of the pool. */
   practiceMore?: boolean;
   /**
-   * Called each time a reader checks an answer. `revealed` says whether the
-   * answer or the solution was open before the problem was solved, so a right
-   * answer earns nothing.
+   * Called each time a student answers: `correct` is a checked answer's
+   * verdict, or a written answer's own mark, and false for a written answer
+   * not yet marked. `revealed` says the solution was open before it was
+   * solved, so a right answer earns nothing.
    */
   onCheck?: (ref: ProblemRef, correct: boolean, revealed: boolean) => void;
-  /** Keeps checked answers in local storage under this scope, such as the chapter's slug. */
-  storage?: string;
   /** A line at the top of the homework, such as when it's due. */
   homeworkNote?: ReactNode;
   /** Fetches the student's record again whenever this changes, such as after a lesson mark. */
@@ -305,14 +196,19 @@ type Props = {
  * The problems at the end of a tier: classwork, homework, then the practice
  * pool.
  *
- * Every problem is the reader's to attempt first. The hint opens on request.
- * The answer and the solution are a last resort: they stay shut until the
- * reader has had a go, by checking an answer or saying they've worked it on
- * paper, or until the hint has been open a minute, and then each asks "are
- * you sure?" before it opens. For a signed-in student the server serves each
- * part, records it, and scores the problem by what was open before it was
- * solved; the backend's `solutions` module has the rules. A teacher gets every
- * part with the chapter and opens them freely.
+ * Every problem has an answer box, and its hint, answer, and solution open
+ * one at a time as the student keeps answering: the first wrong answer opens
+ * the hint, the second the answer, and the third the solution. A written
+ * problem opens the answer on the second submit, the student marks
+ * themselves against it, and only "I got it wrong" opens the solution. The
+ * answer and the solution each ask "are you sure?" first. The server serves
+ * each part, records every answer, and scores the problem by what was open
+ * before it was solved; the backend's `solutions` module has the rules. A
+ * teacher gets every part with the chapter, opens them freely, and nothing
+ * they do is kept.
+ *
+ * Each card carries `data-problem` with its ref, so the study tracker can
+ * tell which problem is being worked on.
  *
  * The pool shows `practiceVisible` problems at first, five unless a lesson
  * says otherwise, and "Solve more" adds five at a time. The reader can
@@ -327,16 +223,13 @@ export default function Problems({
   practiceVisible = PRACTICE_STEP,
   practiceMore = true,
   onCheck,
-  storage,
   homeworkNote,
   reloadOn,
 }: Props) {
   const refOf = (kind: ProblemKind, index: number): ProblemRef | null =>
     refs?.[kind]?.[index] ?? (tier ? `${tier}:${kind}:${index}` : null);
 
-  // Saved answers belong to the reader, so a change of reader reloads them.
   const { user } = useAuth();
-  const bucket = storageBucket(user?.id);
   const served = user?.role !== "teacher";
   const recorded = !!user && served && !!slug;
 
@@ -356,21 +249,21 @@ export default function Problems({
     return () => {
       live = false;
     };
-  }, [recorded, slug, bucket, reloadOn]);
+  }, [recorded, slug, user?.id, reloadOn]);
   const save = useCallback((record: ProblemRecord) => setRecords((current) => ({ ...current, [record.ref]: record })), []);
   const ledger = useMemo<Ledger>(() => ({ slug, served, recorded, records, save }), [slug, served, recorded, records, save]);
 
-  const common = { refOf, onCheck, storage: storage ? `${bucket}/${storage}` : undefined };
+  const common = { refOf, onCheck };
   return (
     <LedgerContext.Provider value={ledger}>
-      <Fragment key={bucket}>
+      <Fragment key={user?.id ?? "anon"}>
         {recorded && problems.classwork.length + problems.homework.length + (problems.practice?.length ?? 0) > 0 && (
           <Tally tally={tallyOf(Object.values(records))} />
         )}
         <ProblemSet
           kind="classwork"
           title="Classwork"
-          lead="Work each one on paper first. When you've had a go, the answer and the worked solution open."
+          lead="Work each one on paper, then put your answer in the box. The hint, the answer, and the worked solution open one at a time as you keep trying."
           problems={problems.classwork}
           footer={footer}
           {...common}
@@ -378,7 +271,7 @@ export default function Problems({
         <ProblemSet
           kind="homework"
           title="Homework"
-          lead="Attempt each one on paper first and check your answer. The hint is there when you're stuck; the answer and the working open once you've had a go."
+          lead="Answer each one in the box. A wrong answer opens the hint, a second the answer, and a third the worked solution."
           problems={problems.homework}
           footer={footer}
           note={homeworkNote}
@@ -398,44 +291,49 @@ export default function Problems({
   );
 }
 
+function credit(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0$/, "");
+}
+
 /** The student's own count for the chapter, and what each way of solving earns. */
 function Tally({ tally }: { tally: ProblemTally }) {
-  const credit = Number.isInteger(tally.credit) ? String(tally.credit) : tally.credit.toFixed(1);
+  const items: [string, number, string][] = [
+    ["Solved", tally.solved, "text-good"],
+    ["first try", tally.first_try, "text-good"],
+    ["with the hint", tally.hint, "text-warn"],
+    ["after the answer", tally.answer, "text-warn"],
+    ["Solutions viewed", tally.solutions, tally.solutions > 0 ? "text-bad" : ""],
+  ];
   return (
     <section aria-label="Your problems in this chapter" className="mt-14 rounded-lg bg-chrome px-4 py-3 text-[13.5px] shadow-[inset_0_0_0_1px_var(--rule)]">
       {tally.touched > 0 ? (
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink-2">
           <span className="font-medium text-ink">In this chapter:</span>
-          <span>
-            Solved on your own <span className="font-semibold tabular-nums text-good">{tally.own}</span>
-          </span>
-          <span className="text-ink-4" aria-hidden>·</span>
-          <span>
-            with the hint <span className="font-semibold tabular-nums text-warn">{tally.hint}</span>
-          </span>
-          <span className="text-ink-4" aria-hidden>·</span>
-          <span>
-            solution viewed <span className="font-semibold tabular-nums text-bad">{tally.viewed}</span>
-          </span>
-          {tally.tried > 0 && (
-            <>
-              <span className="text-ink-4" aria-hidden>·</span>
+          {items.map(([label, value, tone], i) => (
+            <Fragment key={label}>
+              {i > 0 && (
+                <span className="text-ink-4" aria-hidden>
+                  ·
+                </span>
+              )}
               <span>
-                still open <span className="font-semibold tabular-nums">{tally.tried}</span>
+                {label}: <span className={`font-semibold tabular-nums ${tone}`}>{value}</span>
               </span>
-            </>
-          )}
-          <span className="text-ink-4" aria-hidden>·</span>
+            </Fragment>
+          ))}
+          <span className="text-ink-4" aria-hidden>
+            ·
+          </span>
           <span>
-            credit <span className="font-semibold tabular-nums">{credit}</span> of {tally.touched}
+            credit <span className="font-semibold tabular-nums">{credit(tally.credit)}</span> of {tally.touched}
           </span>
         </p>
       ) : (
         <p className="text-ink-2">Your record of these problems starts with your first answer.</p>
       )}
       <p className="mt-1 text-[12.5px] text-ink-3">
-        A problem solved on your own earns full credit, with the hint half, and none once you've seen its answer or
-        solution before solving it. Your teacher sees which ones you opened.
+        A problem solved on your own earns full credit, with the hint three quarters, after the answer a quarter, and
+        none once you've opened its solution. Your teacher sees every answer you give and what you opened.
       </p>
     </section>
   );
@@ -444,7 +342,6 @@ function Tally({ tally }: { tally: ProblemTally }) {
 type Common = {
   refOf: (kind: ProblemKind, index: number) => ProblemRef | null;
   onCheck?: (ref: ProblemRef, correct: boolean, revealed: boolean) => void;
-  storage?: string;
   footer?: ProblemFooter;
 };
 
@@ -470,7 +367,6 @@ function ProblemSet({
   problems,
   refOf,
   onCheck,
-  storage,
   footer,
   note,
 }: Common & { kind: ProblemKind; title: string; lead: string; problems: Problem[]; note?: ReactNode }) {
@@ -490,7 +386,6 @@ function ProblemSet({
               problem={problem}
               problemRef={ref}
               footer={footer?.(kind, index)}
-              storageKey={storage && ref ? `${storage}|${ref}` : undefined}
               onCheck={ref && onCheck ? (correct, revealed) => onCheck(ref, correct, revealed) : undefined}
             />
           );
@@ -506,7 +401,6 @@ function Practice({
   more,
   refOf,
   onCheck,
-  storage,
   footer,
 }: Common & { problems: Problem[]; visible: number; more: boolean }) {
   const [type, setType] = useState<ProblemType | "all">("all");
@@ -531,10 +425,8 @@ function Practice({
     <section id="practice" className="mt-14 scroll-mt-16 border-t border-rule pt-8" aria-labelledby="practice-title">
       <SetHeading id="practice" title="Practice" count={plural(pool.length, "problem")} />
       <p className="mb-4 text-[14px] text-ink-3">
-        {more
-          ? `Start with ${Math.min(visible, pool.length)}. When you want more, choose Solve more.`
-          : "Work each one on paper, then check your answer."}{" "}
-        Choice and numerical problems check your answer here.
+        {more ? `Start with ${Math.min(visible, pool.length)}. When you want more, choose Solve more.` : "Work each one on paper first."}{" "}
+        Choice and numerical answers are checked here; for the others, write your answer and compare it with ours.
       </p>
 
       {(types.length > 1 || levels.length > 1) && (
@@ -577,7 +469,6 @@ function Practice({
                 problemRef={ref}
                 tags
                 footer={footer?.("practice", index)}
-                storageKey={storage && ref ? `${storage}|${ref}` : undefined}
                 onCheck={ref && onCheck ? (correct, revealed) => onCheck(ref, correct, revealed) : undefined}
               />
             );
@@ -643,17 +534,18 @@ function ChipRow({
 const PART_LABEL: Record<Part, string> = { hint: "hint", answer: "answer", solution: "solution" };
 
 function failureText(caught: unknown): string {
-  return caught instanceof ApiError ? caught.message : "That didn't open. Check your connection and try again.";
+  return caught instanceof ApiError ? caught.message : "That didn't go through. Check your connection and try again.";
 }
 
 /**
- * One problem, with its hint, answer, and solution behind buttons.
+ * One problem: its answer box, then its hint, answer, and solution behind
+ * buttons that open in turn.
  *
- * A teacher's card has every part already and opens each one at once. Anyone
- * else's card fetches each part when it first opens. The answer and the
- * solution wait for the ladder, and the first time each opens, a dialog asks
- * the reader to keep trying instead. A reader who isn't signed in has no
- * record on the server, so for them the ladder runs on what this browser saw.
+ * A teacher's card has every part already and opens each one at once. A
+ * student's card fetches each part when it first opens, once the server's
+ * record says the ladder has reached it; a shut part's button says what
+ * opens it. Before the answer or the solution first opens, a dialog asks the
+ * student to keep trying instead, unless the problem is already solved.
  */
 function ProblemCard({
   n,
@@ -661,7 +553,6 @@ function ProblemCard({
   problemRef,
   tags = false,
   footer,
-  storageKey,
   onCheck,
 }: {
   n: number;
@@ -669,7 +560,6 @@ function ProblemCard({
   problemRef: ProblemRef | null;
   tags?: boolean;
   footer?: ReactNode;
-  storageKey?: string;
   onCheck?: (correct: boolean, revealed: boolean) => void;
 }) {
   const ledger = useContext(LedgerContext);
@@ -690,28 +580,11 @@ function ProblemCard({
   const correctLetters = inline ? problem.correct : fetchedLetters;
   const [open, setOpen] = useState<Set<Part>>(new Set());
   const [asking, setAsking] = useState<Part | null>(null);
-  const [busy, setBusy] = useState<Part | "attempt" | null>(null);
+  const [busy, setBusy] = useState<Part | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [local, setLocal] = useState(() => ({
-    tried: storageKey ? readAttempt(storageKey) !== undefined : false,
-    peeked: storageKey ? wasRevealed(storageKey) : false,
-    hintAt: null as number | null,
-  }));
 
-  // When the answer and the solution open, in milliseconds, or null until the reader has a go.
-  let opensAt: number | null;
-  if (inline) opensAt = 0;
-  else if (ledger.recorded) opensAt = record?.unlocks_at ? Date.parse(record.unlocks_at) : null;
-  else opensAt = local.tried || local.peeked ? 0 : local.hintAt !== null ? local.hintAt + WAIT_MS : null;
-  const now = useNow(opensAt);
-  const unlocked = inline || !!record?.unlocked || (opensAt !== null && now >= opensAt);
-  const tried = ledger.recorded ? !!record?.tried_at : local.tried;
-
-  function seen(part: Part): boolean {
-    if (texts[part] !== undefined) return true;
-    if (part === "hint") return false;
-    return ledger.recorded ? !!record?.revealed[part] : local.peeked;
-  }
+  const locks: Partial<Record<Part, string>> = inline || !ledger.recorded ? {} : (record?.locked ?? freshLocks(paper, hasHint));
+  const solved = !!record?.solved_at;
 
   function close(part: Part) {
     setOpen((current) => {
@@ -725,7 +598,7 @@ function ProblemCard({
     setError(null);
     if (open.has(part)) close(part);
     else if (texts[part] !== undefined) setOpen((current) => new Set(current).add(part));
-    else if (part !== "hint" && !seen(part)) setAsking(part);
+    else if (part !== "hint" && !solved && !record?.revealed[part]) setAsking(part);
     else void fetchPart(part);
   }
 
@@ -741,13 +614,6 @@ function ProblemCard({
       setTexts((current) => ({ ...current, [part]: result.text }));
       if (result.correct) setCorrectLetters(result.correct);
       if (result.record) ledger.save(result.record);
-      if (!ledger.recorded) {
-        if (part === "hint") setLocal((current) => ({ ...current, hintAt: current.hintAt ?? Date.now() }));
-        else {
-          setLocal((current) => ({ ...current, peeked: true }));
-          if (storageKey) saveRevealed(storageKey);
-        }
-      }
       setOpen((current) => new Set(current).add(part));
     } catch (caught) {
       setError(failureText(caught));
@@ -757,32 +623,17 @@ function ProblemCard({
     }
   }
 
-  /** A paper problem: the reader says they've had a go, or with `solved`, that they solved it. */
-  async function attempt(solved: boolean) {
-    setError(null);
-    if (!ledger.recorded) {
-      setLocal((current) => ({ ...current, tried: true }));
-      if (storageKey) saveAttempt(storageKey, { answer: "", correct: false });
-      return;
-    }
-    if (!ledger.slug || !problemRef) return;
-    setBusy("attempt");
-    try {
-      const result = await solutionsApi.attempt(ledger.slug, problemRef, solved);
-      if (result.record) ledger.save(result.record);
-    } catch (caught) {
-      setError(failureText(caught));
-    } finally {
-      setBusy(null);
-    }
+  /** Keeps the record the server sent back, and tells the lesson. */
+  function answered(next: ProblemRecord | null, correct: boolean) {
+    if (next) ledger.save(next);
+    onCheck?.(correct, next?.outcome === "solution");
   }
 
   const offered = PARTS.filter((part) => part !== "hint" || hasHint);
-  const locked = (part: Part) => part !== "hint" && !unlocked && !seen(part);
-  const waiting = !unlocked && opensAt !== null ? Math.max(1, Math.ceil((opensAt - now) / 1000)) : null;
+  const firstLocked = offered.find((part) => locks[part]);
 
   return (
-    <li className={`card px-4 py-4 sm:px-5 ${open.size > 0 ? "is-open" : ""}`}>
+    <li data-problem={problemRef ?? undefined} className={`card px-4 py-4 sm:px-5 ${open.size > 0 ? "is-open" : ""}`}>
       <div className="flex items-baseline gap-3">
         <span className="w-5 shrink-0 text-[12.5px] tabular-nums text-ink-4">{n}</span>
         <h3 className="min-w-0 flex-1 font-serif text-[1.08rem] font-semibold leading-snug text-ink">
@@ -801,70 +652,56 @@ function ProblemCard({
             served={!inline}
             correctLetters={open.has("answer") ? correctLetters : []}
             record={record}
-            storageKey={storageKey}
-            onChecked={() => {
-              if (!ledger.recorded) setLocal((current) => ({ ...current, tried: true }));
-            }}
-            onCheck={onCheck}
+            onAnswered={answered}
           />
         ) : (
-          problem.choices.length > 0 && (
-            <ol className="mt-3 space-y-1.5">
-              {problem.choices.map((choice, index) => (
-                <li key={index} className="flex gap-2.5">
-                  <span className="w-4 shrink-0 font-sans text-[12.5px] font-semibold text-ink-3">{LETTERS[index]}.</span>
-                  <span className="min-w-0 flex-1">
-                    <Markdown variant="inline">{choice}</Markdown>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )
+          <>
+            {problem.choices.length > 0 && (
+              <ol className="mt-3 space-y-1.5">
+                {problem.choices.map((choice, index) => (
+                  <li key={index} className="flex gap-2.5">
+                    <span className="w-4 shrink-0 font-sans text-[12.5px] font-semibold text-ink-3">{LETTERS[index]}.</span>
+                    <span className="min-w-0 flex-1">
+                      <Markdown variant="inline">{choice}</Markdown>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <Written
+              problemRef={problemRef}
+              served={!inline}
+              record={record}
+              answerSeen={!!record?.revealed.answer || open.has("answer")}
+              onAnswered={answered}
+            />
+          </>
         )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 pl-8">
-        {!inline && paper && !tried && (
-          <button
-            type="button"
-            onClick={() => void attempt(false)}
-            disabled={busy !== null}
-            className="btn btn-secondary min-h-8! px-2.5!"
-          >
-            I've had a go
-          </button>
-        )}
-        {offered.map((part) => (
-          <button
-            key={part}
-            type="button"
-            onClick={() => toggle(part)}
-            disabled={locked(part) || busy !== null}
-            aria-expanded={open.has(part)}
-            aria-describedby={locked(part) ? reasonId : undefined}
-            className="btn btn-ghost min-h-8! px-2.5! shadow-[inset_0_0_0_1px_var(--rule-strong)] disabled:opacity-55"
-          >
-            {busy === part ? "Opening…" : `${open.has(part) ? "Hide" : "Show"} ${PART_LABEL[part]}`}
-          </button>
-        ))}
-        {ledger.recorded && paper && tried && !record?.solved_at && (
-          <button
-            type="button"
-            onClick={() => void attempt(true)}
-            disabled={busy !== null}
-            className="btn btn-ghost min-h-8! px-2.5! text-good! shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--good)_45%,transparent)]"
-          >
-            I got it right
-          </button>
-        )}
+        {offered.map((part) => {
+          const shut = !!locks[part];
+          return (
+            <button
+              key={part}
+              type="button"
+              onClick={() => toggle(part)}
+              disabled={shut || busy !== null}
+              aria-expanded={open.has(part)}
+              aria-describedby={shut ? reasonId : undefined}
+              title={locks[part]}
+              className="btn btn-ghost min-h-8! px-2.5! shadow-[inset_0_0_0_1px_var(--rule-strong)] disabled:opacity-55"
+            >
+              {shut && <LockIcon />}
+              {busy === part ? "Opening…" : `${open.has(part) ? "Hide" : "Show"} ${PART_LABEL[part]}`}
+            </button>
+          );
+        })}
       </div>
-      {!inline && !unlocked && offered.some(locked) && (
+      {firstLocked && (
         <p id={reasonId} className="mt-2 pl-8 text-[12.5px] text-ink-3" aria-live="polite">
-          {waiting !== null
-            ? `The answer and the solution open in ${waiting} s.`
-            : `The answer and the solution open once you've ${paper ? "had a go" : "checked an answer"}${
-                hasHint ? ", or a minute after you open the hint" : ""
-              }.`}
+          {locks[firstLocked]}
         </p>
       )}
       {error && (
@@ -882,6 +719,9 @@ function ProblemCard({
         <Reveal label="Answer">
           <Markdown variant="plain">{texts.answer}</Markdown>
         </Reveal>
+      )}
+      {paper && ledger.recorded && open.has("answer") && record && !record.self_mark && !solved && (
+        <SelfMark problemRef={problemRef} onAnswered={answered} />
       )}
       {open.has("solution") && texts.solution && (
         <Reveal label="Solution">
@@ -902,43 +742,52 @@ function ProblemCard({
             Are you sure you want to look at the {PART_LABEL[asking]}?
             {ledger.recorded ? " It will be marked on this problem and your teacher will see it." : ""}
           </p>
-          {paper && asking === "answer" ? (
-            <p className="text-ink-3">Compare it with your own working, then say whether you got it right.</p>
-          ) : (
-            !record?.solved_at && (
-              <p className="text-ink-3">
-                {ledger.recorded
-                  ? "Once you've seen it, solving this problem earns no credit."
-                  : "Working it out yourself is what makes it stick."}
-              </p>
-            )
-          )}
+          <p className="text-ink-3">
+            {paper && asking === "answer"
+              ? "Compare it with your own answer, then say whether you got it right."
+              : asking === "answer"
+                ? "Solving it after seeing the answer earns a quarter of the credit."
+                : "Once you've seen the solution, this problem earns no credit."}
+          </p>
         </RevealDialog>
       )}
     </li>
   );
 }
 
+function LockIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 opacity-70" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1.2" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </svg>
+  );
+}
+
 /** How the problem counts for the student, from the server's record. */
 function OutcomeMark({ record }: { record: ProblemRecord }) {
-  const opened = record.revealed.solution ? "Solution viewed" : record.revealed.answer ? "Answer viewed" : null;
+  const good = "text-good shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--good)_45%,transparent)]";
+  const warn = "text-warn shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--warn)_45%,transparent)]";
+  const bad = "text-bad shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--bad)_45%,transparent)]";
+  const plain = "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)]";
   const [label, tone] =
-    record.outcome === "viewed"
-      ? [opened ?? "Solution viewed", "text-bad shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--bad)_45%,transparent)]"]
+    record.outcome === "solution"
+      ? ["Solution viewed", bad]
       : record.outcome === "own"
-        ? ["Solved on your own", "text-good shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--good)_45%,transparent)]"]
+        ? [record.solved_try === 1 ? "Solved first try" : "Solved on your own", good]
         : record.outcome === "hint"
-          ? ["Solved with the hint", "text-warn shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--warn)_45%,transparent)]"]
-          : opened
-            ? [opened, "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)]"]
-            : [null, ""];
+          ? ["Solved with the hint", warn]
+          : record.outcome === "answer"
+            ? ["Solved after the answer", warn]
+            : record.self_mark === "wrong"
+              ? ["Marked wrong", plain]
+              : record.tries > 0
+                ? [`${record.tries} ${record.tries === 1 ? "try" : "tries"}`, plain]
+                : [null, ""];
   if (!label) return null;
   return (
     <span className={`shrink-0 self-start rounded-full px-2 py-0.5 font-sans text-[11.5px] font-medium ${tone}`}>
       {label}
-      {record.outcome !== "viewed" && record.solved_at && record.revealed.solution && (
-        <span className="font-normal text-ink-4"> · solution read after</span>
-      )}
     </span>
   );
 }
@@ -967,6 +816,15 @@ function Tags({ problem }: { problem: Problem }) {
   );
 }
 
+/** What a right answer earned, in a few words, from the record after it. */
+function earned(record?: ProblemRecord): string | null {
+  if (!record) return null;
+  if (record.outcome === "solution") return " The solution was open first, so this earns no credit.";
+  if (record.outcome === "answer") return " After the answer, so a quarter of the credit.";
+  if (record.outcome === "hint") return " With the hint, so three quarters of the credit.";
+  return null;
+}
+
 /**
  * Choices to pick from, or a box for a number, and a Check button. The
  * verdict stays until the reader changes their answer. Once the answer is
@@ -982,30 +840,34 @@ function Checker({
   served,
   correctLetters,
   record,
-  storageKey,
-  onChecked,
-  onCheck,
+  onAnswered,
 }: {
   problem: Problem;
   problemRef: ProblemRef | null;
   served: boolean;
   correctLetters: string[];
   record?: ProblemRecord;
-  storageKey?: string;
-  onChecked: () => void;
-  onCheck?: (correct: boolean, revealed: boolean) => void;
+  onAnswered: (record: ProblemRecord | null, correct: boolean) => void;
 }) {
   const ledger = useContext(LedgerContext);
   const name = useId();
-  const [saved] = useState<Attempt | undefined>(() => (storageKey ? readAttempt(storageKey) : undefined));
   const multi = problem.type === "msq";
-  const [picked, setPicked] = useState<string[]>(() =>
-    saved && Array.isArray(saved.answer) ? saved.answer : saved && problem.type !== "nat" && saved.answer ? [String(saved.answer)] : [],
-  );
-  const [typed, setTyped] = useState<string>(() => (saved && typeof saved.answer === "string" && problem.type === "nat" ? saved.answer : ""));
-  const [verdict, setVerdict] = useState<boolean | null>(saved ? saved.correct : null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [typed, setTyped] = useState("");
+  const [verdict, setVerdict] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+
+  // The last answer the student checked comes back with their record.
+  const last = record?.last_answer ?? null;
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (restored || last === null) return;
+    setRestored(true);
+    if (problem.type === "nat") setTyped(typeof last === "string" ? last : "");
+    else setPicked(Array.isArray(last) ? last : last ? [last] : []);
+    setVerdict(record?.last_correct ?? null);
+  }, [last, problem.type, record?.last_correct, restored]);
 
   const answer: string | string[] = problem.type === "nat" ? typed : multi ? picked : (picked[0] ?? "");
   const empty = problem.type === "nat" ? !typed.trim() : picked.length === 0;
@@ -1014,31 +876,22 @@ function Checker({
   async function check() {
     if (empty || unreadable || busy) return;
     setFailure(null);
-    let correct: boolean;
-    let gaveAway = false;
-    if (served) {
-      if (!ledger.slug || !problemRef) return;
-      setBusy(true);
-      try {
-        const result = await solutionsApi.check(ledger.slug, problemRef, answer);
-        correct = result.correct;
-        if (result.record) {
-          ledger.save(result.record);
-          gaveAway = result.record.outcome === "viewed";
-        }
-      } catch (caught) {
-        setFailure(failureText(caught));
-        return;
-      } finally {
-        setBusy(false);
-      }
-    } else {
-      correct = isCorrect(problem, answer);
+    if (!served) {
+      setVerdict(isCorrect(problem, answer));
+      return;
     }
-    setVerdict(correct);
-    if (storageKey) saveAttempt(storageKey, { answer, correct });
-    onChecked();
-    onCheck?.(correct, gaveAway);
+    if (!ledger.slug || !problemRef) return;
+    setBusy(true);
+    try {
+      const result = await solutionsApi.check(ledger.slug, problemRef, answer);
+      setRestored(true);
+      setVerdict(result.correct);
+      onAnswered(result.record, result.correct);
+    } catch (caught) {
+      setFailure(failureText(caught));
+    } finally {
+      setBusy(false);
+    }
   }
 
   function pick(letter: string) {
@@ -1049,7 +902,6 @@ function Checker({
   }
 
   const tolerance = problem.tolerance ?? problem.numeric?.tolerance ?? 0;
-  const opened = record?.revealed.solution ? "solution" : "answer";
 
   return (
     <div className="mt-3 font-sans">
@@ -1126,18 +978,157 @@ function Checker({
           ) : verdict === true ? (
             <span className="text-good">
               ✓ Right.
-              {record?.outcome === "viewed" && (
-                <span className="font-normal text-ink-3"> The {opened} was open first, so this earns no credit.</span>
-              )}
-              {record?.outcome === "hint" && <span className="font-normal text-ink-3"> With the hint, so half credit.</span>}
+              {served && earned(record) && <span className="font-normal text-ink-3">{earned(record)}</span>}
             </span>
           ) : verdict === false ? (
-            <span className="text-bad">✗ Not quite. Try again{problem.has_hint ?? problem.hint ? ", or open the hint" : ""}.</span>
+            <span className="text-bad">✗ Not quite. Try again.</span>
           ) : null}
         </p>
       </div>
       {problem.type === "nat" && tolerance > 0 && (
         <p className="mt-1 text-[12px] text-ink-4">An answer within {tolerance} of the value counts as right.</p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A box for a written answer, and a Submit button. Every answer submitted
+ * is kept for the teacher. A teacher's card keeps nothing.
+ */
+function Written({
+  problemRef,
+  served,
+  record,
+  answerSeen,
+  onAnswered,
+}: {
+  problemRef: ProblemRef | null;
+  served: boolean;
+  record?: ProblemRecord;
+  answerSeen: boolean;
+  onAnswered: (record: ProblemRecord | null, correct: boolean) => void;
+}) {
+  const ledger = useContext(LedgerContext);
+  const id = useId();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  const last = typeof record?.last_answer === "string" ? record.last_answer : null;
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    if (restored || last === null) return;
+    setRestored(true);
+    setText(last);
+  }, [last, restored]);
+
+  async function submit() {
+    if (!text.trim() || busy) return;
+    setFailure(null);
+    if (!served || !ledger.recorded) {
+      setNote("Your answer isn't kept here.");
+      return;
+    }
+    if (!ledger.slug || !problemRef) return;
+    setBusy(true);
+    try {
+      const result = await solutionsApi.attempt(ledger.slug, problemRef, text);
+      setRestored(true);
+      onAnswered(result.record, false);
+      setNote(null);
+    } catch (caught) {
+      setFailure(failureText(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const tries = record?.tries ?? 0;
+  let status: string | null = note;
+  if (!status && record) {
+    if (record.self_mark === "right") status = "You marked this right.";
+    else if (record.self_mark === "wrong") status = "You marked this wrong. The solution is open to you.";
+    else if (answerSeen) status = "Compare your answer with the answer, then mark yourself.";
+    else if (tries > 0) status = `Submitted ${tries === 1 ? "once" : `${tries} times`}.`;
+  }
+
+  return (
+    <div className="mt-3 font-sans">
+      <label htmlFor={id} className="mb-1 block text-[13.5px] font-medium text-ink-2">
+        Your answer
+      </label>
+      <textarea
+        id={id}
+        value={text}
+        rows={3}
+        maxLength={20_000}
+        onChange={(event) => setText(event.target.value)}
+        placeholder="Your working, or just the result"
+        className="field min-h-20 w-full resize-y py-1.5! text-[14px] leading-snug"
+      />
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => void submit()} disabled={!text.trim() || busy} className="btn btn-secondary min-h-8!">
+          {busy ? "Submitting…" : "Submit"}
+        </button>
+        <p aria-live="polite" className="text-[13px] text-ink-3">
+          {failure ? <span className="text-bad">{failure}</span> : status}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** "I got it right" or "I got it wrong", once the student has the answer beside their own. */
+function SelfMark({
+  problemRef,
+  onAnswered,
+}: {
+  problemRef: ProblemRef | null;
+  onAnswered: (record: ProblemRecord | null, correct: boolean) => void;
+}) {
+  const ledger = useContext(LedgerContext);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  async function mark(right: boolean) {
+    if (!ledger.slug || !problemRef) return;
+    setBusy(true);
+    setFailure(null);
+    try {
+      const result = await solutionsApi.mark(ledger.slug, problemRef, right);
+      onAnswered(result.record, right);
+    } catch (caught) {
+      setFailure(failureText(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 ml-8 flex flex-wrap items-center gap-2 font-sans">
+      <span className="text-[13px] text-ink-2">Did you get it right?</span>
+      <button
+        type="button"
+        onClick={() => void mark(true)}
+        disabled={busy}
+        className="btn btn-ghost min-h-8! px-2.5! text-good! shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--good)_45%,transparent)]"
+      >
+        I got it right
+      </button>
+      <button
+        type="button"
+        onClick={() => void mark(false)}
+        disabled={busy}
+        className="btn btn-ghost min-h-8! px-2.5! text-bad! shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--bad)_45%,transparent)]"
+      >
+        I got it wrong
+      </button>
+      {failure && (
+        <span role="alert" className="text-[12.5px] text-bad">
+          {failure}
+        </span>
       )}
     </div>
   );
