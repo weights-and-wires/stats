@@ -142,6 +142,15 @@ export default function Annotator({ slug, tier, children }: { slug: string; tier
   const place = useCallback(() => {
     const node = root.current;
     if (!node) return;
+    // Nothing to find: skip indexing the chapter, and the render.
+    if (items.length === 0) {
+      index.current = null;
+      if (placedRef.current.length > 0) {
+        placedRef.current = [];
+        setPlaced([]);
+      }
+      return;
+    }
     const built = buildIndex(node);
     index.current = built;
     const next: Placed[] = items.map((annotation) => {
@@ -177,7 +186,7 @@ export default function Annotator({ slug, tier, children }: { slug: string; tier
   // don't move any text, so they don't count.
   useEffect(() => {
     const node = root.current;
-    if (!node || userId === null) return;
+    if (!node || userId === null || items.length === 0) return;
     let timer = 0;
     const observer = new MutationObserver((records) => {
       if (records.every((record) => skipped(record.target))) return;
@@ -189,7 +198,7 @@ export default function Annotator({ slug, tier, children }: { slug: string; tier
       observer.disconnect();
       window.clearTimeout(timer);
     };
-  }, [place, userId]);
+  }, [place, userId, items.length]);
 
   // Paint the highlights.
   useEffect(() => {
@@ -218,7 +227,10 @@ export default function Annotator({ slug, tier, children }: { slug: string; tier
   const layout = useCallback(() => {
     const node = root.current;
     const built = index.current;
-    if (!node || !built) return;
+    if (!node || !built) {
+      setBoxes((current) => (current.size === 0 ? current : new Map()));
+      return;
+    }
     const origin = node.getBoundingClientRect();
     const next = new Map<number, Box[]>();
     for (const { annotation, range } of placedRef.current) {
@@ -233,7 +245,7 @@ export default function Annotator({ slug, tier, children }: { slug: string; tier
         })),
       );
     }
-    setBoxes(next);
+    setBoxes((current) => (current.size === 0 && next.size === 0 ? current : next));
   }, []);
 
   useLayoutEffect(() => {
