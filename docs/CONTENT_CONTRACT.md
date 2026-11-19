@@ -417,8 +417,10 @@ Some fields depend on the type:
 
 A `short` or `proof` problem carries none of `choices`, `correct`, or
 `numeric`. The site checks an `mcq`, `msq`, or `nat` answer on the page, and
-shows the hint, the answer, and the solution each on request, the answer and
-the solution only once the reader has had a go.
+takes a `short` or `proof` answer as text for the reader to compare with the
+answer. The hint, the answer, and the solution open one at a time as the
+reader keeps answering (see `docs/TEACHING.md`, "The answer ladder"), so a
+hint should help without giving the answer away.
 
 ### What a practice pool covers
 
