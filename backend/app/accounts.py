@@ -4,7 +4,8 @@ The teacher signs in through the identity provider, which has no self-service
 sign-up. A student instead creates an account here, with a username, a
 display name, and a password. Such an account's subject is `local:` followed
 by the username in lowercase, and its role is always student, so no request
-can make a teacher.
+can make a teacher. A new account is pending until a teacher approves it
+(see grants.py). It can sign in meanwhile, but sees only that it is waiting.
 
 An account that signs in through the provider can set a password here too,
 and then sign in with its username and that password when the provider is
@@ -57,6 +58,7 @@ from .auth import (
     COOKIE,
     User,
     auth_state,
+    require_signed_in,
     require_teacher,
     require_user,
     session_row,
@@ -302,7 +304,12 @@ def register(
     settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    """Create a student account, sign it in, and join the code it came with."""
+    """Create a pending student account, sign it in, and join the code it came with.
+
+    The join is kept, so the class or lesson is there once a teacher approves
+    the account, but the answer describes it no further than `sharing.redact`
+    lets a pending account see.
+    """
     if settings.registration == "off":
         raise HTTPException(status_code=403, detail="Registration is closed. Ask your teacher for an account.")
     # Failures here count against the address only. Counting them against the
@@ -328,8 +335,8 @@ def register(
         user_id = conn.execute(
             """
             INSERT INTO users (sub, username, name, email, role, is_admin, groups,
-                               created_at, last_login_at, password_hash)
-            VALUES (?, ?, ?, '', 'student', 0, '[]', ?, ?, ?)
+                               created_at, last_login_at, password_hash, status)
+            VALUES (?, ?, ?, '', 'student', 0, '[]', ?, ?, ?, 'pending')
             """,
             (sub, body.username, body.name, stamp, stamp, password_hash),
         ).lastrowid
@@ -337,7 +344,7 @@ def register(
         raise HTTPException(status_code=409, detail="That username is taken. Try another.") from None
     start_session(conn, response, int(user_id), settings, request)
     user = _user(conn, int(user_id))
-    joined = sharing.join_target(conn, user, target) if target is not None else None
+    joined = sharing.redact(user, sharing.join_target(conn, user, target)) if target is not None else None
     log.info("Registered user %s", user_id)
     return {**auth_state(user, settings), "joined": joined}
 
@@ -371,10 +378,10 @@ def sign_in(
 def change_password(
     body: PasswordChange,
     request: Request,
-    user: User = Depends(require_user),
+    user: User = Depends(require_signed_in),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
-    """Change your own password, or set a first one. Every other session of yours ends.
+    """Change your own password, or set a first one, approved or not. Every other session of yours ends.
 
     A first password, for an account that signs in through the provider,
     needs no current one, but does need a session started in the last

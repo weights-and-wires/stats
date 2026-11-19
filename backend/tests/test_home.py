@@ -147,7 +147,11 @@ def pdfs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_pdf_editions_live_under_api(pdfs: Path, client_for: Callable[..., TestClient]) -> None:
-    client = client_for()
+    # The PDFs hold the whole book, so only a teacher gets them.
+    for other in (client_for(), client_for("sam", "student")):
+        assert other.get("/api/book").status_code in (401, 403)
+        assert other.get("/api/book/stats.pdf").status_code in (401, 403)
+    client = client_for("tara")
     editions = client.get("/api/book").json()["editions"]
     assert [edition["url"] for edition in editions] == ["/api/book/stats.pdf"]
     response = client.get("/api/book/stats.pdf")

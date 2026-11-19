@@ -208,6 +208,14 @@ export function useAuth(): Auth {
   return value;
 }
 
+/**
+ * Whether a teacher has approved this account, so it may see the book. A
+ * server from before approval sends no status, and everyone was approved then.
+ */
+export function isApproved(user: User | null): boolean {
+  return !!user && (user.role === "teacher" || (user.status ?? "approved") === "approved");
+}
+
 /** How a role reads in the account menu. */
 export function roleLabel(user: User): string {
   if (user.role === "teacher") return user.is_admin ? "Teacher, admin" : "Teacher";

@@ -127,7 +127,7 @@ def sign_in(provider: Provider, next_path: str = "/teach") -> tuple[TestClient, 
 
 @pytest.mark.parametrize(
     ("groups", "role", "is_admin"),
-    [(["teachers"], "teacher", False), (["admins"], "teacher", True), (["students"], "student", False)],
+    [(["teachers"], "student", False), (["admins"], "teacher", True), (["students"], "student", False)],
 )
 def test_callback_maps_groups_to_roles(provider: Provider, groups: list[str], role: str, is_admin: bool) -> None:
     provider.groups = groups
@@ -151,6 +151,29 @@ def test_role_is_recomputed_on_every_sign_in(provider: Provider) -> None:
     provider.groups = ["students"]
     client, _ = sign_in(provider)
     assert client.get("/api/auth/me").json()["user"]["role"] == "student"
+
+
+def set_status(user_id: int, status: str) -> None:
+    with db.connect(get_settings()) as conn:
+        conn.execute("UPDATE users SET status = ? WHERE id = ?", (status, user_id))
+
+
+def test_a_provider_student_waits_for_approval(provider: Provider) -> None:
+    provider.groups = ["students"]
+    client, _ = sign_in(provider)
+    me = client.get("/api/auth/me").json()["user"]
+    assert me["status"] == "pending"
+    assert client.get("/api/chapters").status_code == 403
+    set_status(me["id"], "approved")
+    # Signing in again keeps the approval.
+    client, _ = sign_in(provider)
+    assert client.get("/api/auth/me").json()["user"]["status"] == "approved"
+    assert client.get("/api/chapters").status_code == 200
+    # And signing in as a teacher approves whatever the status was.
+    set_status(me["id"], "rejected")
+    provider.groups = ["admins"]
+    client, _ = sign_in(provider)
+    assert client.get("/api/auth/me").json()["user"]["status"] == "approved"
 
 
 def test_callback_rejects_a_wrong_nonce(provider: Provider) -> None:

@@ -303,6 +303,9 @@ export async function send<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path:
 
 export type Role = "teacher" | "student";
 
+/** A new account is `pending` until the teacher approves it. A teacher is always `approved`. */
+export type AccountStatus = "pending" | "approved" | "rejected";
+
 export type User = {
   id: number;
   username: string;
@@ -314,7 +317,25 @@ export type User = {
   has_password?: boolean;
   /** The teacher viewing the site as this student, when that's what's happening. */
   impersonator?: { id: number; username: string; name: string } | null;
+  status: AccountStatus;
 };
+
+/** A student waiting for the teacher's approval, or one the teacher turned away. */
+export type AccountRequest = {
+  id: number;
+  username: string;
+  name: string;
+  email: string;
+  status: AccountStatus;
+  /** Signs in with a password on this site, not through the identity provider. */
+  local_account: boolean;
+  created_at: string;
+  last_login_at: string;
+  reviewed_at: string | null;
+};
+
+/** The chapters a student may read: granted one by one, and opened by their lessons. */
+export type StudentGrants = { granted: string[]; from_lessons: string[] };
 
 export type Registration = "open" | "invite" | "off";
 
@@ -722,6 +743,8 @@ export type StudentSummary = StudentRef & {
   local_account: boolean;
   /** Whether the student can sign in here with their username and a password. */
   has_password?: boolean;
+  /** Pending or rejected only on a student's own page; the students list holds approved students. */
+  status: AccountStatus;
   classes: { id: number; name: string }[];
   lessons_assigned: number;
   lessons_completed: number;
@@ -945,6 +968,12 @@ export const api = {
       password ? { password } : undefined,
     ),
   impersonate: (id: number) => send<AuthState>("POST", `/api/students/${id}/impersonate`),
+  // Approving accounts, and granting chapters.
+  approvals: () => request<AccountRequest[]>("/api/approvals"),
+  review: (id: number, status: AccountStatus) => send<AccountRequest>("PUT", `/api/approvals/${id}`, { status }),
+  grants: (id: number | string) => request<StudentGrants>(`/api/students/${id}/grants`),
+  setGrants: (id: number | string, chapters: string[]) =>
+    send<StudentGrants>("PUT", `/api/students/${id}/grants`, { chapters }),
 
   // A student's own progress through a lesson.
   openedLesson: (id: number) => send<LessonProgress>("POST", `/api/lessons/${id}/opened`),

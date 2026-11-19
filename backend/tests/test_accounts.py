@@ -52,6 +52,7 @@ def test_register_signs_in_as_a_student() -> None:
     assert body["joined"] is None
     assert body["auth"]["registration"] == "open"
     assert body["user"]["role"] == "student" and body["user"]["is_admin"] is False
+    assert body["user"]["status"] == "pending"
     assert body["user"]["name"] == "Rosa Díaz" and body["user"]["username"] == "Rosa"
     assert client.get("/api/auth/me").json()["user"]["username"] == "Rosa"
     with db.connect(get_settings()) as conn:
@@ -172,9 +173,9 @@ def test_registration_by_invite(monkeypatch: pytest.MonkeyPatch, teacher: TestCl
     assert client.post("/api/auth/register", json={**body, "code": "ZZZZZZ"}).status_code == 403
     joined = client.post("/api/auth/register", json={**body, "code": cls["join_code"].lower()})
     assert joined.status_code == 200
-    result = joined.json()["joined"]
-    assert result["kind"] == "class" and result["pending"] is False
-    assert result["class"]["id"] == cls["id"] and "join_code" not in result["class"]
+    # The new account waits for approval, so the answer says no more than
+    # that it joined a class, though the enrollment is kept.
+    assert joined.json()["joined"] == {"kind": "class", "pending": True, "class": None, "lesson": None}
     assert [s["username"] for s in teacher.get(f"/api/classes/{cls['id']}").json()["students"]] == ["rosa"]
 
 
@@ -214,7 +215,9 @@ def test_reset_password_permissions(client_for: Callable[..., TestClient]) -> No
     rosa = register(anonymous(), "Rosa")
     rosa_id = user_id(rosa)
 
-    # Not linked to anyone yet.
+    # Pending, so linked to nobody, and then approved by someone else.
+    assert tara.post(f"/api/students/{rosa_id}/reset-password").status_code == 404
+    assert ada.put(f"/api/approvals/{rosa_id}", json={"status": "approved"}).status_code == 200
     assert tara.post(f"/api/students/{rosa_id}/reset-password").status_code == 404
     rosa.post("/api/join", json={"code": cls["join_code"]})
     sam.post("/api/join", json={"code": cls["join_code"]})

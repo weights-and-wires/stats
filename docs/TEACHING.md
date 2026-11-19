@@ -1,8 +1,10 @@
 # Teaching
 
-The book is public, and anyone can read it without an account. A teacher who
-signs in gets a view for planning lessons from the book and following each
-student's progress. A student who signs in gets the lessons their teacher
+The book is private. Only the teacher reads all of it. A student reads only
+the chapters the teacher opens for them, once the teacher has approved their
+account, and someone signed out sees only a page that asks them to sign in.
+A teacher who signs in gets a view for planning lessons from the book and
+following each student's progress. A student who signs in gets the lessons their teacher
 shared with them, at the level their teacher chose, and marks their own
 progress through each one. This document describes the roles, what each view
 does, how sharing and progress work, how lectures and slides work, and how
@@ -14,14 +16,36 @@ A person who signs in through the identity provider gets a role from the
 groups the provider puts them in, and the site works it out again at every
 sign-in:
 
-- `teachers` or `admins`: **teacher**. A teacher sees and edits their own
-  classes, lessons, and students.
-- `admins`: also an **admin**, who sees and edits every class, lesson, and
-  student.
+- `admins`: **teacher** and **admin**, who sees and edits every class,
+  lesson, and student. By default this is the only group that makes a
+  teacher, so the owner is the only one.
 - Anyone else who signs in: **student**.
 
 `STATS_TEACHER_GROUPS` and `STATS_ADMIN_GROUPS` change the group names. Each
-takes a comma-separated list.
+takes a comma-separated list. A group in `STATS_TEACHER_GROUPS` alone makes a
+teacher who sees and edits only their own classes, lessons, and students.
+
+## Approval and what a student may read
+
+Every new account, registered on this site or signed in through the provider
+for the first time, is a student whose account is **pending**. A pending
+account can sign in, but sees only a page saying it's waiting for the
+teacher, and gets nothing of the book from any route. A teacher's account is
+always approved. Accounts that existed before approval was added are
+approved.
+
+The teacher sees the accounts waiting at the top of **Students**, and
+approves or rejects each one. A rejected account sees that it wasn't
+approved, and the teacher can still approve it later. On a student's own
+page, the teacher can take access away again, and ticks the chapters the
+student may read, grouped by part.
+
+An approved student reads a chapter when the teacher ticked it for them, or
+when it's the chapter of a lesson they can see. Reading a chapter means every
+level of it, its lectures, and its student slides. Everything else is hidden:
+the contents, the sidebar, search, and the lectures list show only those
+chapters, and any other chapter is a `404`. The PDF editions hold the whole
+book, so only a teacher can download them.
 
 A person who registers an account on this site is always a **student**, and
 no request can make such an account a teacher. For more information, see
@@ -33,13 +57,13 @@ The home page, `/`, depends on who's looking. The book itself is at `/book`,
 and each chapter at `/book/SLUG`. An old link to `/chapters/SLUG` goes to
 `/book/SLUG`, and `/dashboard` goes to `/`.
 
-A visitor who isn't signed in sees a landing page: what the book is, its four
-levels and seven parts, a few of its lectures, **Start reading**, and
-**Sign in**.
+A visitor who isn't signed in sees a landing page with **Sign in** and
+**Create an account**, and nothing of the book. Any other address sends them
+to sign in and back. An account waiting for approval sees the waiting page
+wherever it goes.
 
 The header's sections depend on the role, as follows:
 
-- Anyone: **Home**, **Book**, and **Lectures**.
 - A student: **Home**, **Book**, **My course**, and **Lectures**.
 - A teacher: **Home**, **Book**, **Teach**, and **Lectures**.
 

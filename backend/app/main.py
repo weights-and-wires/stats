@@ -1,10 +1,13 @@
 """The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
-Reading is public and every reading route is a read. Teaching adds sign-in,
+The book is private. Every route that serves any of it needs an approved
+account, and shows a student only the chapters `grants.may_read` allows them;
+the PDF editions hold the whole book, so only a teacher gets them. Only
+`/api/health`, sign-in, and the app's shell are public. Teaching adds
 accounts, classes, lessons, sharing, progress, and the dashboards, which live
-in their own modules: `auth`, `accounts`, `classes`, `sharing`, `learning`,
-`solutions`, `dashboard`, `teaching`, and `lectures`. Every write under `/api` passes the forgery check
-in `auth.csrf_middleware` first.
+in their own modules: `auth`, `accounts`, `grants`, `classes`, `sharing`,
+`learning`, `solutions`, `dashboard`, `teaching`, and `lectures`. Every write
+under `/api` passes the forgery check in `auth.csrf_middleware` first.
 
 The single-page app is served from `frontend/dist` with a catch-all, so a
 client-side route survives a reload. The catch-all never answers under
@@ -25,7 +28,8 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, auth, classes, curriculum, dashboard, db, learning, lectures, sharing, solutions, teaching
+from . import accounts, auth, classes, curriculum, dashboard, db, grants, learning, lectures, sharing, solutions, teaching
+from .auth import User, require_teacher
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -48,6 +52,7 @@ app = FastAPI(
 app.middleware("http")(auth.csrf_middleware)
 app.include_router(auth.router)
 app.include_router(accounts.router)
+app.include_router(grants.router)
 app.include_router(teaching.router)
 app.include_router(classes.router)
 app.include_router(sharing.router)
@@ -88,10 +93,12 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
 
 
 @app.get("/api/chapters")
-def chapters() -> dict[str, Any]:
-    """The contents: every chapter's metadata, grouped into parts."""
+def chapters(
+    user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
+) -> dict[str, Any]:
+    """The contents: the metadata of every chapter the user may read, grouped into parts."""
     return {
-        "parts": curriculum.parts(),
+        "parts": grants.visible_parts(grants.readable(conn, user)),
         "tiers": [
             {
                 "tier": tier,
@@ -104,12 +111,14 @@ def chapters() -> dict[str, Any]:
 
 
 @app.get("/api/chapters/{slug}")
-def chapter(slug: str, user: auth.User | None = Depends(auth.current_user)) -> dict[str, Any]:
+def chapter(
+    slug: str, user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
+) -> dict[str, Any]:
     """One chapter with all four tiers, their deep sections, lectures, and slides.
 
     `slides` maps each tier that has student slides to its `Slide`s: the
-    lecture's frames. The payload is the same for everyone, signed in or
-    not, so it never holds the teacher slides. A teacher's views fetch those
+    lecture's frames. The payload is the same for every reader, so it never
+    holds the teacher slides. A teacher's views fetch those
     from `/api/teach/chapters/{slug}/slides`.
 
     Every tier ships in one response. That costs one request and makes
@@ -118,11 +127,15 @@ def chapter(slug: str, user: auth.User | None = Depends(auth.current_user)) -> d
 
     Only a teacher gets each problem's hint, answer, solution, correct
     letters, and checked value. Anyone else gets the problems without them,
-    and `solutions` serves each part on request and records it.
+    and `solutions` serves each part on request and records it. A chapter the
+    user may not read is a 404, like one that doesn't exist, and a student's
+    `prev` and `next` skip what they may not read.
     """
+    allowed = grants.readable(conn, user)
     found = curriculum.get_chapter(slug)
-    if found is None:
+    if found is None or (allowed is not None and found["slug"] not in allowed):
         raise HTTPException(status_code=404, detail="No such chapter")
+    found = grants.scoped_chapter(found, allowed)
     return {
         **solutions.reader_chapter(found, user),
         "lectures": lectures.chapter_lectures(found["slug"]),
@@ -166,22 +179,31 @@ def book_editions(settings: Settings) -> list[dict[str, Any]]:
 
 
 @app.get("/api/book")
-def book(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
-    """The book as PDFs: the complete edition and one edition per tier."""
+def book(_: User = Depends(require_teacher), settings: Settings = Depends(get_settings)) -> dict[str, Any]:
+    """The book as PDFs: the complete edition and one edition per tier. Teachers only."""
     return {"editions": book_editions(settings)}
 
 
 @app.get("/api/book/{name}")
-def book_file(name: str, settings: Settings = Depends(get_settings)) -> FileResponse:
-    """One edition, sent as a download. Only a file the manifest names is served."""
+def book_file(
+    name: str, _: User = Depends(require_teacher), settings: Settings = Depends(get_settings)
+) -> FileResponse:
+    """One edition, sent as a download, to a teacher. Only a file the manifest names is served."""
     if not any(edition["url"] == f"{BOOK_FILES}/{name}" for edition in book_editions(settings)):
         raise HTTPException(status_code=404, detail="No such edition")
-    return FileResponse(settings.book_dir / name, media_type="application/pdf", filename=name)
+    response = FileResponse(settings.book_dir / name, media_type="application/pdf", filename=name)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get("/api/search")
-def search(q: str = Query(default="", max_length=200)) -> dict[str, Any]:
-    return {"query": q, "hits": curriculum.search(q)}
+def search(
+    q: str = Query(default="", max_length=200),
+    user: User = Depends(grants.require_approved),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Chapters matching `q`, among those the user may read."""
+    return {"query": q, "hits": curriculum.search(q, allowed=grants.readable(conn, user))}
 
 
 # Registered after every API route, so it only catches what none of them do.

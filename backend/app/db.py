@@ -371,6 +371,29 @@ MIGRATIONS: list[list[str] | Step] = [
         )
         """,
     ],
+    # Step 7: approval, and chapters granted to one student. A new account is
+    # pending until a teacher approves it, so the column defaults to pending,
+    # and every account that already exists is approved, so nobody in use is
+    # locked out. `reviewed_by` is the teacher who last approved or rejected
+    # the account. A grant names a chapter by slug, so it outlives a reorder.
+    [
+        """
+        ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'
+            CHECK (status IN ('pending', 'approved', 'rejected'))
+        """,
+        "ALTER TABLE users ADD COLUMN reviewed_by INTEGER REFERENCES users (id) ON DELETE SET NULL",
+        "ALTER TABLE users ADD COLUMN reviewed_at TEXT",
+        "UPDATE users SET status = 'approved'",
+        """
+        CREATE TABLE chapter_grants (
+            user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+            chapter_slug TEXT NOT NULL,
+            granted_by INTEGER REFERENCES users (id) ON DELETE SET NULL,
+            granted_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, chapter_slug)
+        )
+        """,
+    ],
 ]
 
 # Paths whose schema this process has already brought up to date.

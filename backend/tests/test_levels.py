@@ -126,8 +126,8 @@ def test_nearest_tier_prefers_the_level_above(book: None) -> None:
 # The API -----------------------------------------------------------------------
 
 
-def test_contents_and_chapter_routes(book: None) -> None:
-    client = TestClient(app)
+def test_contents_and_chapter_routes(book: None, teacher: TestClient) -> None:
+    client = teacher
     parts = client.get("/api/chapters").json()["parts"]
     listed = {c["slug"]: c for part in parts for c in part["chapters"]}
     assert list(listed) == ORDER

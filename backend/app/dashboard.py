@@ -152,6 +152,7 @@ class Scope:
             "email": student["email"] or "",
             "local_account": str(student["sub"]).startswith("local:"),
             "has_password": bool(student["password_hash"]),
+            "status": student["status"],
             "classes": self.classes_of.get(student["id"], []),
             "lessons_assigned": len(seats),
             "lessons_completed": sum(1 for s in seats if s.progress["state"] == "completed"),

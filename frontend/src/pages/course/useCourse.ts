@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { courseApi, type Course, type StudentLesson } from "../../lib/api";
-import { useAuth } from "../../lib/auth";
+import { isApproved, useAuth } from "../../lib/auth";
 
 type State = { userId: number | null; course: Course | null; error: unknown; loading: boolean };
 
@@ -57,7 +57,7 @@ export function patchLesson(lesson: StudentLesson) {
 export function useCourse() {
   const { user, loading: authLoading } = useAuth();
   const snapshot = useSyncExternalStore(subscribe, () => state);
-  const studentId = user?.role === "student" ? user.id : null;
+  const studentId = user?.role === "student" && isApproved(user) ? user.id : null;
 
   useEffect(() => {
     if (studentId === null) {

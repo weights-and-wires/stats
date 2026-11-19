@@ -1,10 +1,18 @@
 """Who belongs to whom: a teacher's students and a lesson's members.
 
 A student is linked to a teacher when they're enrolled in one of that
-teacher's classes or are a member of one of that teacher's lessons. Only a
+teacher's classes, are a member of one of that teacher's lessons, were
+approved by that teacher, or hold a chapter that teacher granted. Only a
 linked student shows up on the teacher's pages, and a teacher can add, tailor,
-or reset the password of a linked student alone. An admin is linked to every
-student who is linked to anyone.
+grant chapters to, or reset the password of a linked student alone. An admin
+is linked to every student, so the owner, who is the admin, reaches a new
+student who is in no class yet.
+
+The students list holds approved students only: one waiting for approval, or
+turned away, is listed among the requests instead (see `grants`). Their own
+page still opens, so a teacher can look at them, reset their password, and
+choose their chapters before approving them. No one can be added to a lesson
+until they're approved.
 
 A student sees a lesson when it isn't a draft, the teacher hasn't tailored it
 away from them, and either they're a member or they're enrolled in its class
@@ -32,14 +40,18 @@ _LINKED = """
     UNION
     SELECT m.user_id FROM lesson_members m JOIN lessons l ON l.id = m.lesson_id
     WHERE :admin OR l.teacher_id = :teacher
+    UNION
+    SELECT g.user_id FROM chapter_grants g WHERE g.granted_by = :teacher
+    UNION
+    SELECT u.id FROM users u WHERE :admin OR u.reviewed_by = :teacher
 """
 
 
 def linked_students(conn: sqlite3.Connection, teacher: User) -> list[sqlite3.Row]:
-    """Every student linked to `teacher`, by name."""
+    """Every approved student linked to `teacher`, by name."""
     return conn.execute(
         f"""
-        SELECT * FROM users WHERE role = 'student' AND id IN ({_LINKED})
+        SELECT * FROM users WHERE role = 'student' AND status = 'approved' AND id IN ({_LINKED})
         ORDER BY COALESCE(NULLIF(name, ''), username) COLLATE NOCASE, id
         """,
         {"admin": int(teacher.is_admin), "teacher": teacher.id},
@@ -47,8 +59,11 @@ def linked_students(conn: sqlite3.Connection, teacher: User) -> list[sqlite3.Row
 
 
 def linked_student(conn: sqlite3.Connection, teacher: User, user_id: int) -> sqlite3.Row | None:
+    """One student linked to `teacher`, whatever their approval, or None."""
     return conn.execute(
-        f"SELECT * FROM users WHERE id = :user AND role = 'student' AND id IN ({_LINKED})",
+        f"""
+        SELECT * FROM users WHERE id = :user AND role = 'student' AND id IN ({_LINKED})
+        """,
         {"admin": int(teacher.is_admin), "teacher": teacher.id, "user": user_id},
     ).fetchone()
 

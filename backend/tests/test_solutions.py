@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import curriculum, solutions
 from backend.app.main import app
-from backend.tests.conftest import HEADERS
+from backend.tests.conftest import HEADERS, grant
 from backend.tests.test_curriculum import DEEP, PRACTICE, install_content
 
 CHAPTER = "03-correlation"
@@ -72,10 +72,16 @@ def problems(body: dict, kind: str = "practice") -> list[dict]:
     return body["tiers"]["undergrad"]["problems"][kind]
 
 
-def test_only_a_teacher_gets_the_parts_with_the_chapter(
-    client_for: Callable[..., TestClient], teacher: TestClient
-) -> None:
-    for client in (TestClient(app), client_for("sam", "student")):
+@pytest.fixture
+def student(client_for: Callable[..., TestClient]) -> TestClient:
+    """A student who may read the chapter the problems are in."""
+    client = client_for("sam", "student")
+    grant(client, CHAPTER)
+    return client
+
+
+def test_only_a_teacher_gets_the_parts_with_the_chapter(student: TestClient, teacher: TestClient) -> None:
+    for client in (student,):
         mcq, nat = problems(client.get(f"/api/chapters/{CHAPTER}").json())
         for problem in (mcq, nat):
             assert (problem["hint"], problem["answer"], problem["solution"]) == (None, None, None)
@@ -160,13 +166,12 @@ def test_a_paper_problem_opens_once_the_student_has_had_a_go(student: TestClient
     assert tried(student, PAPER_HINT, solved=True)["record"]["outcome"] == "viewed"
 
 
-def test_teachers_and_anonymous_readers_are_not_recorded(
+def test_teachers_are_not_recorded(
     teacher: TestClient, client_for: Callable[..., TestClient], clock: Clock
 ) -> None:
     del clock
-    for client in (teacher, TestClient(app, headers=HEADERS)):
-        assert reveal(client, PAPER, "solution")["record"] is None
-        assert check(client, MCQ, "A") == {"ref": MCQ, "correct": True, "record": None}
+    assert reveal(teacher, PAPER, "solution")["record"] is None
+    assert check(teacher, MCQ, "A") == {"ref": MCQ, "correct": True, "record": None}
     assert teacher.get(URL).json() == {
         "recorded": False,
         "problems": {},
@@ -256,3 +261,12 @@ def test_the_teacher_sees_what_a_student_opened(client_for: Callable[..., TestCl
     assert opened["tried_at"] == "2026-11-19T09:00:00.000Z" and opened["at"] == "2026-11-19T09:00:30.000Z"
     # Another student's record is not theirs to see.
     assert client_for("tom").get(f"/api/students/{sam_id}").status_code == 404
+
+
+def test_no_part_for_someone_who_may_not_read_the_chapter(client_for: Callable[..., TestClient]) -> None:
+    anonymous = TestClient(app, headers=HEADERS)
+    assert anonymous.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 401
+    assert anonymous.post(f"{URL}/check", json={"ref": MCQ, "answer": ["A"]}).status_code == 401
+    ungranted = client_for("una", "student")
+    assert ungranted.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 404
+    assert ungranted.get(URL).status_code == 404

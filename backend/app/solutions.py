@@ -55,8 +55,8 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
 
-from . import classes, curriculum, db, progress
-from .auth import User, current_user, require_user
+from . import classes, curriculum, db, grants, progress
+from .auth import User, require_user
 
 router = APIRouter(prefix="/api/problems")
 
@@ -365,6 +365,7 @@ def chapter_record(
     """
     if curriculum.get_chapter(slug) is None:
         raise HTTPException(status_code=404, detail="No such chapter")
+    grants.require_chapter(conn, user, slug)
     records = _records(conn, user.id, slug) if _student(user) else {}
     return {"recorded": _student(user), "problems": records, "tally": tally(records.values())}
 
@@ -373,7 +374,7 @@ def chapter_record(
 def reveal(
     slug: str,
     body: RevealIn,
-    user: User | None = Depends(current_user),
+    user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """One part of a problem, recorded the first time a student opens it.
@@ -382,12 +383,12 @@ def reveal(
     page can mark the right choices. A part the ladder hasn't reached answers
     409, and a problem without a hint answers 404 for its hint.
     """
+    grants.require_chapter(conn, user, slug)
     _, tier, problem_id, problem = _found(slug, body.ref)
     if body.part == "hint" and not problem.get("hint"):
         raise HTTPException(status_code=404, detail="This problem has no hint")
     rec = None
     if _student(user):
-        assert user is not None
         rec = _one(conn, user.id, slug, body.ref)
         if body.part != "hint" and not rec["unlocked"]:
             raise HTTPException(
@@ -417,7 +418,7 @@ def reveal(
 def check(
     slug: str,
     body: CheckIn,
-    user: User | None = Depends(current_user),
+    user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """Whether an answer to an auto-checked problem is right, recorded for a student.
@@ -425,6 +426,7 @@ def check(
     The first right answer solves the problem, and what it earns depends on
     what the student opened before it.
     """
+    grants.require_chapter(conn, user, slug)
     _, tier, problem_id, problem = _found(slug, body.ref)
     if not checkable(problem):
         raise HTTPException(status_code=422, detail="This problem is worked on paper, not checked here")
@@ -434,7 +436,6 @@ def check(
     correct = is_correct(problem, body.answer)
     rec = None
     if _student(user):
-        assert user is not None
         _attempt(conn, user.id, slug, tier, problem_id, checked=(body.answer, correct))
         rec = _one(conn, user.id, slug, body.ref)
     return {"ref": body.ref, "correct": correct, "record": rec}
@@ -451,6 +452,7 @@ def attempt(
 
     An auto-checked problem answers 422: its answer is checked instead.
     """
+    grants.require_chapter(conn, user, slug)
     _, tier, problem_id, problem = _found(slug, body.ref)
     if checkable(problem):
         raise HTTPException(status_code=422, detail="Check an answer to this problem instead")
