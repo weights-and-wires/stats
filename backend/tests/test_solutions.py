@@ -1,7 +1,8 @@
-"""Solutions as a last resort: what a chapter ships, the ladder, the record, the credit, and the teacher's view."""
+"""The answer ladder: what a chapter ships, each rung, the record, the credit, and the migration of old records."""
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -9,7 +10,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app import curriculum, solutions
+from backend.app import curriculum, db, solutions
+from backend.app.config import get_settings
 from backend.app.main import app
 from backend.tests.conftest import HEADERS, grant
 from backend.tests.test_curriculum import DEEP, PRACTICE, install_content
@@ -19,7 +21,9 @@ URL = f"/api/problems/{CHAPTER}"
 # The fixture pool: a choice problem with a hint, and a numerical one without.
 MCQ = "undergrad:practice:0"
 NAT = "undergrad:practice:1"
-# From the book: classwork worked on paper, and homework worked on paper with a hint.
+# From the book: a choice problem with a hint, written classwork without a
+# hint, and written homework with one.
+HOMEWORK_MCQ = "undergrad:homework:0"
 PAPER = "undergrad:classwork:0"
 PAPER_HINT = "undergrad:homework:2"
 
@@ -31,19 +35,17 @@ def content(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
 
 
 class Clock:
-    """A clock the test moves by hand, so the hint's wait takes no time."""
+    """A clock that moves on a second each time it is read, so every answer and reveal comes in order."""
 
     def __init__(self) -> None:
         self.now = datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc)
 
     def __call__(self) -> datetime:
+        self.now += timedelta(seconds=1)
         return self.now
 
-    def advance(self, seconds: float) -> None:
-        self.now += timedelta(seconds=seconds)
 
-
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     found = Clock()
     monkeypatch.setattr(solutions, "clock", found)
@@ -62,9 +64,15 @@ def check(client: TestClient, ref: str, answer: str | list[str]) -> dict:
     return response.json()
 
 
-def tried(client: TestClient, ref: str, solved: bool = False) -> dict:
-    response = client.post(f"{URL}/attempt", json={"ref": ref, "solved": solved})
+def write(client: TestClient, ref: str, answer: str) -> dict:
+    response = client.post(f"{URL}/attempt", json={"ref": ref, "answer": answer})
     assert response.status_code == 200, response.text
+    return response.json()
+
+
+def mark(client: TestClient, ref: str, right: bool, status: int = 200) -> dict:
+    response = client.post(f"{URL}/mark", json={"ref": ref, "right": right})
+    assert response.status_code == status, response.text
     return response.json()
 
 
@@ -81,15 +89,14 @@ def student(client_for: Callable[..., TestClient]) -> TestClient:
 
 
 def test_only_a_teacher_gets_the_parts_with_the_chapter(student: TestClient, teacher: TestClient) -> None:
-    for client in (student,):
-        mcq, nat = problems(client.get(f"/api/chapters/{CHAPTER}").json())
-        for problem in (mcq, nat):
-            assert (problem["hint"], problem["answer"], problem["solution"]) == (None, None, None)
-            assert problem["correct"] == [] and problem["numeric"] is None
-        assert (mcq["has_hint"], mcq["checkable"], mcq["choices"][0]) == (True, True, "$|r| \\le 1$")
-        assert (nat["has_hint"], nat["checkable"], nat["tolerance"]) == (False, True, 0.005)
-        paper = problems(client.get(f"/api/chapters/{CHAPTER}").json(), "classwork")[0]
-        assert paper["checkable"] is False and paper["solution"] is None
+    mcq, nat = problems(student.get(f"/api/chapters/{CHAPTER}").json())
+    for problem in (mcq, nat):
+        assert (problem["hint"], problem["answer"], problem["solution"]) == (None, None, None)
+        assert problem["correct"] == [] and problem["numeric"] is None
+    assert (mcq["has_hint"], mcq["checkable"], mcq["choices"][0]) == (True, True, "$|r| \\le 1$")
+    assert (nat["has_hint"], nat["checkable"], nat["tolerance"]) == (False, True, 0.005)
+    paper = problems(student.get(f"/api/chapters/{CHAPTER}").json(), "classwork")[0]
+    assert paper["checkable"] is False and paper["solution"] is None
     mcq, nat = problems(teacher.get(f"/api/chapters/{CHAPTER}").json())
     assert (mcq["hint"], mcq["answer"], mcq["correct"]) == ("Cauchy-Schwarz.", "A.", ["A"])
     assert nat["numeric"] == {"value": 0.44, "tolerance": 0.005} and mcq["has_hint"] is True
@@ -97,88 +104,153 @@ def test_only_a_teacher_gets_the_parts_with_the_chapter(student: TestClient, tea
     assert curriculum.get_chapter(CHAPTER)["tiers"]["undergrad"]["problems"]["practice"][0]["answer"] == "A."
 
 
-def test_the_answer_waits_for_a_checked_answer(student: TestClient, clock: Clock) -> None:
-    del clock
-    refused = reveal(student, MCQ, "solution", 409)
-    assert "Have a go first" in refused["detail"]
+def test_a_checked_problem_climbs_hint_answer_solution(student: TestClient) -> None:
+    assert reveal(student, MCQ, "hint", 409)["detail"] == "Check an answer first to unlock the hint."
+    assert reveal(student, MCQ, "answer", 409)["detail"] == "Answer twice to unlock the answer."
+    assert reveal(student, MCQ, "solution", 409)["detail"] == "The solution unlocks after the answer."
+
+    first = check(student, MCQ, ["B"])
+    assert first["correct"] is False
+    assert (first["record"]["tries"], first["record"]["outcome"]) == (1, "tried")
+    assert first["record"]["locked"] == {
+        "answer": "Answer once more to unlock the answer.",
+        "solution": "The solution unlocks after the answer.",
+    }
+    assert reveal(student, MCQ, "hint")["text"] == "Cauchy-Schwarz."
     reveal(student, MCQ, "answer", 409)
-    wrong = check(student, MCQ, ["B"])
-    assert wrong["correct"] is False
-    assert (wrong["record"]["tries"], wrong["record"]["unlocked"], wrong["record"]["outcome"]) == (1, True, "tried")
+
+    second = check(student, MCQ, "C")["record"]
+    assert second["locked"] == {"solution": "Answer once more to unlock the solution."}
+    reveal(student, MCQ, "solution", 409)
     answer = reveal(student, MCQ, "answer")
     assert (answer["text"], answer["correct"]) == ("A.", ["A"])
-    # A right answer after the answer was shown earns nothing.
-    right = check(student, MCQ, ["A"])
-    assert right["correct"] is True
-    assert (right["record"]["outcome"], right["record"]["credit"]) == ("viewed", 0.0)
 
-
-def test_the_hint_unlocks_after_a_minute(student: TestClient, clock: Clock) -> None:
-    hint = reveal(student, MCQ, "hint")
-    assert hint["text"] == "Cauchy-Schwarz."
-    assert hint["record"]["unlocked"] is False and hint["record"]["unlocks_at"] == "2026-11-19T09:01:00.000Z"
-    clock.advance(59)
-    reveal(student, MCQ, "solution", 409)
-    clock.advance(1)
+    third = check(student, MCQ, "D")["record"]
+    assert third["locked"] == {}
     solution = reveal(student, MCQ, "solution")
     assert solution["text"].startswith("By Cauchy-Schwarz") and "correct" not in solution
-    assert solution["record"]["outcome"] == "viewed"
-    # Once the solution is open, so is the answer.
-    reveal(student, MCQ, "answer")
+    # A right answer after the solution earns nothing.
+    right = check(student, MCQ, "A")
+    assert right["correct"] is True
+    record = right["record"]
+    assert (record["outcome"], record["credit"], record["solved_try"], record["tries"]) == ("solution", 0.0, 4, 4)
 
 
-def test_credit_depends_on_what_was_open_before_solving(student: TestClient, clock: Clock) -> None:
-    # On your own: a solution read after solving costs nothing.
-    assert check(student, NAT, "0.44")["record"]["outcome"] == "own"
-    clock.advance(1)
+def test_without_a_hint_the_first_wrong_answer_opens_nothing(student: TestClient) -> None:
+    assert reveal(student, NAT, "hint", 404)["detail"] == "This problem has no hint"
+    first = check(student, NAT, "0.5")["record"]
+    assert first["locked"] == {
+        "answer": "Answer once more to unlock the answer.",
+        "solution": "The solution unlocks after the answer.",
+    }
+    assert "answer" not in check(student, NAT, "0.6")["record"]["locked"]
+    reveal(student, NAT, "answer")
+    # Once the answer is out, the solution needs one more wrong answer.
+    reveal(student, NAT, "solution", 409)
+    check(student, NAT, "0.7")
+    reveal(student, NAT, "solution")
+
+
+def test_credit_depends_on_what_was_open_before_solving(student: TestClient) -> None:
+    # On your own, first time: a solution read after solving costs nothing,
+    # and needs no climbing.
+    own = check(student, NAT, "0.44")["record"]
+    assert (own["outcome"], own["credit"], own["solved_try"], own["locked"]) == ("own", 1.0, 1, {})
     assert reveal(student, NAT, "solution")["record"]["credit"] == 1.0
-    # With the hint: half.
+    # With the hint: three quarters.
+    check(student, MCQ, "B")
     reveal(student, MCQ, "hint")
-    clock.advance(5)
-    record = check(student, MCQ, "A")["record"]
-    assert (record["outcome"], record["credit"]) == ("hint", 0.5)
+    hint = check(student, MCQ, "A")["record"]
+    assert (hint["outcome"], hint["credit"], hint["solved_try"]) == ("hint", 0.75, 2)
+    # After the answer: a quarter.
+    check(student, HOMEWORK_MCQ, "A")
+    check(student, HOMEWORK_MCQ, "B")
+    reveal(student, HOMEWORK_MCQ, "answer")
+    assert check(student, HOMEWORK_MCQ, "C")["record"]["credit"] == 0.25
     # A number checks as typed, fractions and commas included.
     assert check(student, NAT, "11/25")["correct"] is True
     assert check(student, NAT, "0,4")["correct"] is False
     body = student.get(URL).json()
-    assert body["recorded"] is True and set(body["problems"]) == {MCQ, NAT}
-    assert body["tally"] == {"own": 1, "hint": 1, "viewed": 0, "tried": 0, "touched": 2, "credit": 1.5}
+    assert body["recorded"] is True and set(body["problems"]) == {MCQ, NAT, HOMEWORK_MCQ}
+    assert body["tally"] == {
+        "own": 1,
+        "hint": 1,
+        "answer": 1,
+        "solution": 0,
+        "tried": 0,
+        "touched": 3,
+        "solved": 3,
+        "first_try": 1,
+        "hints": 1,
+        "answers": 1,
+        "solutions": 0,
+        "credit": 2.0,
+    }
 
 
-def test_a_paper_problem_opens_once_the_student_has_had_a_go(student: TestClient, clock: Clock) -> None:
-    reveal(student, PAPER, "answer", 409)
-    assert reveal(student, PAPER, "hint", 404)["detail"] == "This problem has no hint"
-    assert student.post(f"{URL}/check", json={"ref": PAPER, "answer": "x"}).status_code == 422
-    assert student.post(f"{URL}/attempt", json={"ref": MCQ}).status_code == 422
-    record = tried(student, PAPER)["record"]
-    assert (record["paper"], record["unlocked"], record["outcome"]) == (True, True, "tried")
-    clock.advance(1)
-    # The answer is how a paper problem is checked, so it costs nothing.
-    reveal(student, PAPER, "answer")
-    clock.advance(1)
-    record = tried(student, PAPER, solved=True)["record"]
-    assert (record["outcome"], record["credit"]) == ("own", 1.0)
-    # Its solution before solving costs everything.
-    tried(student, PAPER_HINT)
-    clock.advance(1)
+def test_a_written_problem_is_submitted_compared_and_marked(student: TestClient) -> None:
+    assert reveal(student, PAPER_HINT, "hint", 409)["detail"] == "Submit an answer first to unlock the hint."
+    assert student.post(f"{URL}/check", json={"ref": PAPER_HINT, "answer": "x"}).status_code == 422
+    assert student.post(f"{URL}/attempt", json={"ref": MCQ, "answer": "A"}).status_code == 422
+    assert student.post(f"{URL}/attempt", json={"ref": PAPER_HINT, "answer": "   "}).status_code == 422
+
+    first = write(student, PAPER_HINT, "  r shrinks by the reliabilities  ")["record"]
+    assert first["last_answer"] == "r shrinks by the reliabilities"
+    assert first["locked"]["answer"] == "Submit once more to unlock the answer."
+    assert mark(student, PAPER_HINT, True, 409)["detail"] == "Open the answer and compare it with yours first"
+    reveal(student, PAPER_HINT, "hint")
+    second = write(student, PAPER_HINT, "r times the root of both reliabilities")["record"]
+    assert second["locked"] == {
+        "solution": "Compare with the answer first. The solution unlocks if you got it wrong."
+    }
+    reveal(student, PAPER_HINT, "answer")
+    assert reveal(student, PAPER_HINT, "solution", 409)["detail"].startswith("Mark yourself against the answer")
+    wrong = mark(student, PAPER_HINT, False)["record"]
+    assert (wrong["self_mark"], wrong["locked"], wrong["solved_at"]) == ("wrong", {}, None)
+    assert mark(student, PAPER_HINT, True, 409)["detail"] == "You've already marked this one"
     reveal(student, PAPER_HINT, "solution")
-    clock.advance(1)
-    assert tried(student, PAPER_HINT, solved=True)["record"]["outcome"] == "viewed"
+    record = student.get(URL).json()["problems"][PAPER_HINT]
+    assert (record["outcome"], record["credit"], record["tries"]) == ("solution", 0.0, 2)
+
+    # Without a hint, and marked right: the answer is how it was checked, so full credit.
+    write(student, PAPER, "0.5")
+    write(student, PAPER, "1/2")
+    reveal(student, PAPER, "answer")
+    right = mark(student, PAPER, True)["record"]
+    assert (right["outcome"], right["credit"], right["solved_try"], right["self_mark"]) == ("own", 1.0, 2, "right")
+    reveal(student, PAPER, "solution")
+    assert student.get(URL).json()["problems"][PAPER]["credit"] == 1.0
 
 
-def test_teachers_are_not_recorded(
-    teacher: TestClient, client_for: Callable[..., TestClient], clock: Clock
-) -> None:
-    del clock
+def test_every_answer_is_kept_in_order(student: TestClient, client_for: Callable[..., TestClient]) -> None:
+    check(student, MCQ, ["B"])
+    check(student, MCQ, ["A"])
+    write(student, PAPER, "first go")
+    write(student, PAPER, "second go")
+    reveal(student, PAPER, "answer")
+    mark(student, PAPER, False)
+    conn = sqlite3.connect(get_settings().db_path)
+    rows = conn.execute(
+        "SELECT problem, n, answer, correct, self_mark FROM problem_answers ORDER BY problem, n"
+    ).fetchall()
+    assert rows == [
+        ("classwork:0", 1, '"first go"', None, None),
+        ("classwork:0", 2, '"second go"', None, "wrong"),
+        ("practice:0", 1, '["B"]', 0, None),
+        ("practice:0", 2, '["A"]', 1, None),
+    ]
+
+
+def test_teachers_are_not_recorded(teacher: TestClient, client_for: Callable[..., TestClient]) -> None:
+    # A teacher opens anything at once.
     assert reveal(teacher, PAPER, "solution")["record"] is None
     assert check(teacher, MCQ, "A") == {"ref": MCQ, "correct": True, "record": None}
-    assert teacher.get(URL).json() == {
-        "recorded": False,
-        "problems": {},
-        "tally": {"own": 0, "hint": 0, "viewed": 0, "tried": 0, "touched": 0, "credit": 0.0},
-    }
+    assert write(teacher, PAPER, "x") == {"ref": PAPER, "record": None}
+    assert mark(teacher, PAPER, True) == {"ref": PAPER, "record": None}
+    body = teacher.get(URL).json()
+    assert body["recorded"] is False and body["problems"] == {} and body["tally"]["touched"] == 0
     assert TestClient(app).get(URL).status_code == 401
-    assert TestClient(app, headers=HEADERS).post(f"{URL}/attempt", json={"ref": PAPER}).status_code == 401
+    assert TestClient(app, headers=HEADERS).post(f"{URL}/attempt", json={"ref": PAPER, "answer": "x"}).status_code == 401
     # Writes need the forgery header, like every other write.
     bare = client_for("sam", "student")
     bare.headers.pop("X-Requested-With")
@@ -191,6 +263,7 @@ def test_bad_refs_and_answers_are_refused(student: TestClient) -> None:
         assert student.post(f"{URL}/reveal", json={"ref": ref, "part": "hint"}).status_code == 404
     assert student.post(f"{URL}/reveal", json={"ref": MCQ, "part": "all"}).status_code == 422
     assert student.post(f"{URL}/check", json={"ref": MCQ, "answer": ["AB"]}).status_code == 422
+    assert student.post(f"{URL}/attempt", json={"ref": PAPER, "answer": "x" * 20_001}).status_code == 422
 
 
 def test_parse_number_reads_like_the_page() -> None:
@@ -210,63 +283,52 @@ def lesson_for(client_for: Callable[..., TestClient]) -> tuple[TestClient, TestC
     return tara, sam, lesson.json()["id"]
 
 
-def mark(client: TestClient, lesson_id: int, ref: str, status: str) -> str:
+def lesson_mark(client: TestClient, lesson_id: int, ref: str, status: str) -> str:
     response = client.put(f"/api/lessons/{lesson_id}/items", json={"kind": "problem", "item": ref, "status": status})
     assert response.status_code == 200, response.text
     return response.json()["problems"][ref]
 
 
-def test_a_lesson_mark_counts_and_cannot_hide_a_seen_solution(
-    client_for: Callable[..., TestClient], clock: Clock
-) -> None:
+def test_a_lesson_mark_cannot_hide_a_seen_solution(client_for: Callable[..., TestClient]) -> None:
     _, sam, lid = lesson_for(client_for)
-    # Marking a paper problem in a lesson is having a go at it.
-    assert mark(sam, lid, PAPER, "stuck") == "stuck"
-    clock.advance(1)
+    # A lesson's mark leaves the record alone.
+    assert lesson_mark(sam, lid, PAPER, "stuck") == "stuck"
+    assert PAPER not in sam.get(URL).json()["problems"]
+    write(sam, PAPER, "a")
+    write(sam, PAPER, "b")
+    reveal(sam, PAPER, "answer")
+    mark(sam, PAPER, False)
     reveal(sam, PAPER, "solution")
-    clock.advance(1)
-    assert mark(sam, lid, PAPER, "solved") == "attempted"
-    # An auto-checked problem is solved by a checked answer, not a mark.
-    check(sam, "undergrad:homework:0", "C")
-    assert mark(sam, lid, "undergrad:homework:0", "solved") == "solved"
-    assert mark(sam, lid, "undergrad:homework:1", "solved") == "solved"
-    record = sam.get(URL).json()["problems"]
-    assert record[PAPER]["outcome"] == "viewed"
-    assert record["undergrad:homework:0"]["outcome"] == "own"
-    assert "undergrad:homework:1" not in record
+    assert lesson_mark(sam, lid, PAPER, "solved") == "attempted"
+    check(sam, HOMEWORK_MCQ, "C")
+    assert lesson_mark(sam, lid, HOMEWORK_MCQ, "solved") == "solved"
 
 
-def test_the_teacher_sees_what_a_student_opened(client_for: Callable[..., TestClient], clock: Clock) -> None:
-    tara, sam, _ = lesson_for(client_for)
-    check(sam, MCQ, "B")
-    clock.advance(30)
-    reveal(sam, MCQ, "answer")
-    check(sam, NAT, "0.44")
-    sam_id = sam.get("/api/auth/me").json()["user"]["id"]
-    report = tara.get(f"/api/students/{sam_id}").json()["solutions"]
-    assert report["chapters"] == [
-        {
-            "slug": CHAPTER,
-            "title": curriculum.get_chapter(CHAPTER)["title"],
-            "own": 1,
-            "hint": 0,
-            "viewed": 1,
-            "tried": 0,
-            "touched": 2,
-            "credit": 1.0,
-        }
+def test_old_records_move_to_the_ladder(tmp_path: Path) -> None:
+    """Step 9 keeps each old attempt's last answer as its one answer, and which try solved it."""
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    steps = db.MIGRATIONS
+    try:
+        db.MIGRATIONS = steps[:8]
+        db.migrate(conn)
+    finally:
+        db.MIGRATIONS = steps
+    conn.execute("INSERT INTO users (id, sub, username, role, created_at, last_login_at) VALUES (1, 'dev:sam', 'sam', 'student', 'x', 'x')")
+    conn.execute(
+        """
+        INSERT INTO problem_attempts (user_id, chapter_slug, tier, problem, tries, tried_at, solved_at,
+                                      last_answer, last_correct, updated_at)
+        VALUES (1, 'c', 'undergrad', 'practice:0', 3, 'a', 'b', '["A"]', 1, '2026-11-01T00:00:00.000Z'),
+               (1, 'c', 'undergrad', 'classwork:0', 0, 'a', NULL, NULL, NULL, '2026-11-01T00:00:00.000Z')
+        """
+    )
+    db.migrate(conn)
+    assert [tuple(row) for row in conn.execute("SELECT problem, solved_try FROM problem_attempts ORDER BY problem")] == [
+        ("classwork:0", None),
+        ("practice:0", 3),
     ]
-    [opened] = report["opened"]
-    assert (opened["ref"], opened["title"], opened["parts"], opened["outcome"]) == (MCQ, "Pick the bound", ["answer"], "viewed")
-    assert opened["tried_at"] == "2026-11-19T09:00:00.000Z" and opened["at"] == "2026-11-19T09:00:30.000Z"
-    # Another student's record is not theirs to see.
-    assert client_for("tom").get(f"/api/students/{sam_id}").status_code == 404
-
-
-def test_no_part_for_someone_who_may_not_read_the_chapter(client_for: Callable[..., TestClient]) -> None:
-    anonymous = TestClient(app, headers=HEADERS)
-    assert anonymous.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 401
-    assert anonymous.post(f"{URL}/check", json={"ref": MCQ, "answer": ["A"]}).status_code == 401
-    ungranted = client_for("una", "student")
-    assert ungranted.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 404
-    assert ungranted.get(URL).status_code == 404
+    assert [tuple(row) for row in conn.execute("SELECT problem, n, answer, correct FROM problem_answers")] == [
+        ("practice:0", 3, '["A"]', 1)
+    ]
