@@ -68,7 +68,7 @@ class Settings(BaseSettings):
 
     # Comma-separated group names from the provider's `groups` claim. Only
     # the owner is a teacher, so only `admins` makes one by default; anyone
-    # else who signs in through the provider is a student waiting for approval.
+    # else who signs in through the provider is a student.
     teacher_groups: str = "admins"
     admin_groups: str = "admins"
 
@@ -78,6 +78,17 @@ class Settings(BaseSettings):
     dev_login: bool = False
 
     session_days: int = 14
+
+    # The key that encrypts each password a second time, beside its hash, so
+    # the teacher can read a student's password back. It is a Fernet key: 32
+    # random bytes in URL-safe base64. Make one with
+    #
+    #     python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+    #
+    # and keep it out of the repository. Without it passwords still work for
+    # signing in, but none is kept readable, so the teacher can't see any.
+    # Changing it makes every kept password unreadable until it is set again.
+    password_key: str = ""
 
     # Who may create an account on this site: anyone (`open`), only someone
     # with a class or lesson code (`invite`), or no one (`off`). Teachers sign

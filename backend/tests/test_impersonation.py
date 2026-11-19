@@ -45,8 +45,8 @@ def age_sessions(minutes: int) -> None:
 
 
 def test_a_provider_account_sets_a_password_and_signs_in_with_it(client_for: Callable[..., TestClient]) -> None:
-    sam = client_for("sam", "student")
-    other_device = client_for("sam", "student")
+    sam = client_for("sam", "teacher")
+    other_device = client_for("sam", "teacher")
     assert me(sam)["has_password"] is False
     assert sign_in("sam")[0] == 401
 
@@ -72,7 +72,7 @@ def test_the_teacher_can_sign_in_with_a_password_when_the_provider_is_down(teach
 
 
 def test_a_first_password_needs_a_fresh_session(client_for: Callable[..., TestClient]) -> None:
-    sam = client_for("sam", "student")
+    sam = client_for("sam", "teacher")
     age_sessions(accounts.FRESH_MINUTES + 1)
     response = sam.post("/api/auth/password", json={"new": PASSWORD})
     assert response.status_code == 403 and "sign in again" in response.json()["detail"]
@@ -80,7 +80,7 @@ def test_a_first_password_needs_a_fresh_session(client_for: Callable[..., TestCl
 
 
 def test_a_wrong_password_for_a_provider_account_reads_like_any_other(client_for: Callable[..., TestClient]) -> None:
-    client_for("sam", "student").post("/api/auth/password", json={"new": PASSWORD})
+    client_for("sam", "teacher").post("/api/auth/password", json={"new": PASSWORD})
     wrong = anonymous().post("/api/auth/signin", json={"username": "sam", "password": "not it at all"})
     unknown = anonymous().post("/api/auth/signin", json={"username": "nobody", "password": "not it at all"})
     assert wrong.status_code == unknown.status_code == 401
@@ -97,7 +97,7 @@ def test_a_provider_account_whose_name_a_local_account_holds_cannot_set_a_passwo
     client_for: Callable[..., TestClient],
 ) -> None:
     register("rosa")
-    impostor = client_for("Rosa", "student")
+    impostor = client_for("Rosa", "teacher")
     response = impostor.post("/api/auth/password", json={"new": PASSWORD})
     assert response.status_code == 409 and "Another account" in response.json()["detail"]
     # The local account still signs in, and is the only one that does.
@@ -106,17 +106,17 @@ def test_a_provider_account_whose_name_a_local_account_holds_cannot_set_a_passwo
 
 
 def test_a_provider_rename_onto_a_taken_name_keeps_the_old_one(client_for: Callable[..., TestClient]) -> None:
-    sam = client_for("sam", "student")
+    sam = client_for("sam", "teacher")
     sam.post("/api/auth/password", json={"new": PASSWORD})
     register("kim")
     with db.connect(get_settings()) as conn:
         user_id = auth.upsert_user(
-            conn, sub="dev:sam", username="KIM", name="Sam", email="", role="student", is_admin=False, groups=[]
+            conn, sub="dev:sam", username="KIM", name="Sam", email="", role="teacher", is_admin=False, groups=[]
         )
         assert conn.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()[0] == "sam"
         # A rename onto a free name goes through.
         auth.upsert_user(
-            conn, sub="dev:sam", username="samuel", name="Sam", email="", role="student", is_admin=False, groups=[]
+            conn, sub="dev:sam", username="samuel", name="Sam", email="", role="teacher", is_admin=False, groups=[]
         )
         assert conn.execute("SELECT username FROM users WHERE id = ?", (user_id,)).fetchone()[0] == "samuel"
 
@@ -131,7 +131,8 @@ def test_the_teacher_sets_a_provider_students_password(client_for: Callable[...,
 
     chosen = tara.post(f"/api/students/{sam_id}/reset-password", json={"password": "chosen by tara"})
     assert chosen.status_code == 200
-    assert chosen.json() == {"password": "chosen by tara", "username": "sam"}
+    # No key is configured here, so the password comes back now and never again.
+    assert chosen.json() == {"password": "chosen by tara", "username": "sam", "state": "no_key"}
     # A first password leaves the student signed in.
     assert me(sam)["username"] == "sam"
     assert sign_in("sam", "chosen by tara")[0] == 200

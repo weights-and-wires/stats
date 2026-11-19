@@ -26,7 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
 from . import access, classes, curriculum, db
-from .auth import User, require_signed_in, require_teacher
+from .auth import User, require_teacher, require_user
 
 router = APIRouter(prefix="/api")
 
@@ -113,13 +113,6 @@ def join_target(conn: sqlite3.Connection, user: User, target: Target) -> dict[st
     }
 
 
-def redact(user: User, joined: dict[str, Any]) -> dict[str, Any]:
-    """A `JoinResult` as `user` may see it: whole once approved, only its kind before."""
-    if user.is_approved:
-        return joined
-    return {"kind": joined["kind"], "pending": True, "class": None, "lesson": None}
-
-
 @router.get("/join/{code}")
 def join_preview(code: str, request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> dict[str, Any]:
     """What a code leads to, for anyone, signed in or not."""
@@ -160,17 +153,17 @@ def join_preview(code: str, request: Request, conn: sqlite3.Connection = Depends
 def join(
     body: classes.JoinIn,
     request: Request,
-    user: User = Depends(require_signed_in),
+    user: User = Depends(require_user),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    """Join a class or a lesson by its code, even before a teacher approves the account."""
+    """Join a class or a lesson by its code."""
     if user.is_teacher:
         raise HTTPException(status_code=403, detail="Teachers can't join a class or lesson")
     _check_guessing(request)
     target = find_code(conn, db.normalize_code(body.code))
     if target is None:
         raise _unknown_code(request)
-    return redact(user, join_target(conn, user, target))
+    return join_target(conn, user, target)
 
 
 # The teacher's lessons -----------------------------------------------------

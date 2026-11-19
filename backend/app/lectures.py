@@ -14,7 +14,7 @@ player.
 Each tier has two sets of slides:
 
 - The student slides are the lecture's sections, one frame each. They go
-  with the chapter: anyone who may read it (see grants.py) gets them.
+  with the chapter: anyone signed in gets them.
 - The teacher slides are the tier's authored deck in `content/slides/` (see
   decks.py), with speaker notes. Only a teacher gets them.
 
@@ -22,8 +22,8 @@ A tier without a lecture has no student slides, and a tier without a valid
 deck has no teacher slides. A lesson's deck in either set holds the teacher's
 custom slides as well.
 
-The lecture routes, like the chapters, need an approved account, and a
-student gets the lectures of the chapters they may read.
+The lecture routes, like the chapters, need someone signed in, and give
+them every lecture.
 
 Everything is read once and cached, like the chapters. `reload_lectures`
 clears the lecture cache and the deck cache.
@@ -33,15 +33,14 @@ from __future__ import annotations
 
 import json
 import logging
-import sqlite3
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from . import curriculum, db, decks, grants
-from .auth import User
+from . import curriculum, decks
+from .auth import User, require_user
 from .config import get_settings
 
 log = logging.getLogger("stats")
@@ -455,10 +454,8 @@ def lesson_deck(
 
 
 @router.get("/lectures")
-def list_lectures(
-    user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
-) -> dict[str, Any]:
-    """Every lecture of a chapter the user may read, in book order, as `LectureSummary`s with their chapter.
+def list_lectures(user: User = Depends(require_user)) -> dict[str, Any]:
+    """Every lecture, in book order, as `LectureSummary`s with their chapter.
 
     `slides` lists every chapter and tier that has student slides, in book
     order, with how many. It says nothing of the teacher slides, which the
@@ -468,12 +465,7 @@ def list_lectures(
     with their kind in `tier`. They stay out of `lectures`, which holds only the
     tier lectures.
     """
-    allowed = grants.readable(conn, user)
-    order = {
-        chapter["slug"]: (i, chapter)
-        for i, chapter in enumerate(curriculum.load_chapters())
-        if allowed is None or chapter["slug"] in allowed
-    }
+    order = {chapter["slug"]: (i, chapter) for i, chapter in enumerate(curriculum.load_chapters())}
     out: list[dict[str, Any]] = []
     for (slug, tier), lecture in load_lectures().items():
         if slug not in order:
@@ -515,9 +507,9 @@ def list_lectures(
 
 @router.get("/lectures/{slug}/{tier}")
 def one_lecture(
-    slug: str, tier: str, user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
+    slug: str, tier: str, user: User = Depends(require_user)
 ) -> dict[str, Any]:
     lecture = get_lecture(slug, tier) or load_extras().get((slug, tier))
-    if lecture is None or curriculum.get_chapter(slug) is None or not grants.may_read(conn, user, slug):
+    if lecture is None or curriculum.get_chapter(slug) is None:
         raise HTTPException(status_code=404, detail="No such lecture")
     return lecture

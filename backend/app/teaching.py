@@ -7,7 +7,7 @@ where this teacher has already planned the chapter, so a gap or a repeat
 shows at a glance.
 
 Each tier has two sets of slides (see lectures.py). The student slides, the
-lecture's frames, go to whoever may read the chapter, like the lecture. The teacher slides, the
+lecture's frames, go to anyone signed in, like the lecture. The teacher slides, the
 authored deck with its speaker notes, go only to a teacher, and their
 responses are marked `Cache-Control: private, no-store` so no cache hands
 one to anybody else. A lesson's deck, with the teacher's hidden and custom
@@ -28,8 +28,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from . import classes, curriculum, db, grants, lectures
-from .auth import PENDING, User, current_user, require_teacher
+from . import classes, curriculum, db, lectures
+from .auth import User, current_user, require_teacher
 
 router = APIRouter(prefix="/api")
 
@@ -56,12 +56,11 @@ def chapter_slides(
     tier: str = Query(default="undergrad", max_length=20),
     which: str = Query(default=lectures.STUDENT, alias="set", pattern="^(student|teacher)$"),
     user: User | None = Depends(current_user),
-    conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
     """A `Deck` of one set of a tier's slides.
 
-    `set=student`, the default, gives the lecture's frames, to anyone who
-    may read the chapter. `set=teacher` gives the authored deck, and only to
+    `set=student`, the default, gives the lecture's frames, to anyone
+    signed in. `set=teacher` gives the authored deck, and only to
     a teacher. A tier has
     no student slides without a lecture and no teacher slides without a
     deck. `lecture` is the tier's lecture, or null, because a slide of either
@@ -70,10 +69,8 @@ def chapter_slides(
     require_slide_set(which, user)
     if user is None:
         raise HTTPException(status_code=401, detail="Sign in first")
-    if not user.is_approved:
-        raise HTTPException(status_code=403, detail=PENDING)
     chapter = curriculum.get_chapter(slug)
-    if chapter is None or not grants.may_read(conn, user, chapter["slug"]):
+    if chapter is None:
         raise HTTPException(status_code=404, detail="No such chapter")
     if tier not in chapter["tiers"]:
         raise HTTPException(status_code=404, detail="No such tier")

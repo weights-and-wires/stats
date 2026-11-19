@@ -1,12 +1,11 @@
 """The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
-The book is private. Every route that serves any of it needs an approved
-account, and shows a student only the chapters `grants.may_read` allows them;
-the PDF editions hold the whole book, so only a teacher gets them. Only
-`/api/health`, sign-in, and the app's shell are public. Teaching adds
-accounts, classes, lessons, sharing, progress, the dashboards, and each
-reader's own annotations, which live in their own modules: `auth`,
-`accounts`, `grants`, `annotations`, `classes`, `sharing`, `learning`,
+The book is private. Every route that serves any of it needs someone signed
+in, and anyone signed in reads all of it; the PDF editions are the one
+exception, and only a teacher gets them. Only `/api/health`, sign-in, and the
+app's shell are public. Teaching adds accounts, classes, lessons, sharing,
+progress, the dashboards, and each reader's own annotations, which live in
+their own modules: `auth`, `accounts`, `annotations`, `classes`, `sharing`, `learning`,
 `solutions`, `dashboard`, `teaching`, and `lectures`. Every write under
 `/api` passes the forgery check in `auth.csrf_middleware` first.
 
@@ -37,14 +36,13 @@ from . import (
     curriculum,
     dashboard,
     db,
-    grants,
     learning,
     lectures,
     sharing,
     solutions,
     teaching,
 )
-from .auth import User, require_teacher
+from .auth import User, require_teacher, require_user
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -67,7 +65,6 @@ app = FastAPI(
 app.middleware("http")(auth.csrf_middleware)
 app.include_router(auth.router)
 app.include_router(accounts.router)
-app.include_router(grants.router)
 app.include_router(annotations.router)
 app.include_router(teaching.router)
 app.include_router(classes.router)
@@ -109,12 +106,10 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
 
 
 @app.get("/api/chapters")
-def chapters(
-    user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
-) -> dict[str, Any]:
-    """The contents: the metadata of every chapter the user may read, grouped into parts."""
+def chapters(user: User = Depends(require_user)) -> dict[str, Any]:
+    """The contents: the metadata of every chapter, grouped into parts."""
     return {
-        "parts": grants.visible_parts(grants.readable(conn, user)),
+        "parts": curriculum.parts(),
         "tiers": [
             {
                 "tier": tier,
@@ -127,9 +122,7 @@ def chapters(
 
 
 @app.get("/api/chapters/{slug}")
-def chapter(
-    slug: str, user: User = Depends(grants.require_approved), conn: sqlite3.Connection = Depends(db.get_db)
-) -> dict[str, Any]:
+def chapter(slug: str, user: User = Depends(require_user)) -> dict[str, Any]:
     """One chapter with all four tiers, their deep sections, lectures, and slides.
 
     `slides` maps each tier that has student slides to its `Slide`s: the
@@ -143,15 +136,11 @@ def chapter(
 
     Only a teacher gets each problem's hint, answer, solution, correct
     letters, and checked value. Anyone else gets the problems without them,
-    and `solutions` serves each part on request and records it. A chapter the
-    user may not read is a 404, like one that doesn't exist, and a student's
-    `prev` and `next` skip what they may not read.
+    and `solutions` serves each part on request and records it.
     """
-    allowed = grants.readable(conn, user)
     found = curriculum.get_chapter(slug)
-    if found is None or (allowed is not None and found["slug"] not in allowed):
+    if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
-    found = grants.scoped_chapter(found, allowed)
     return {
         **solutions.reader_chapter(found, user),
         "lectures": lectures.chapter_lectures(found["slug"]),
@@ -214,12 +203,10 @@ def book_file(
 
 @app.get("/api/search")
 def search(
-    q: str = Query(default="", max_length=200),
-    user: User = Depends(grants.require_approved),
-    conn: sqlite3.Connection = Depends(db.get_db),
+    q: str = Query(default="", max_length=200), user: User = Depends(require_user)
 ) -> dict[str, Any]:
-    """Chapters matching `q`, among those the user may read."""
-    return {"query": q, "hits": curriculum.search(q, allowed=grants.readable(conn, user))}
+    """Chapters matching `q`."""
+    return {"query": q, "hits": curriculum.search(q)}
 
 
 # Registered after every API route, so it only catches what none of them do.

@@ -420,6 +420,17 @@ MIGRATIONS: list[list[str] | Step] = [
         """,
         "CREATE INDEX annotations_user_chapter ON annotations (user_id, chapter_slug, tier)",
     ],
+    # Step 9: no more approval, and passwords the teacher can read back. Every
+    # signed-in account reads the whole book, so every account is approved,
+    # and the approval columns and `chapter_grants` stay only so an older
+    # build still runs on this file; nothing reads them now. `password_sealed`
+    # is the password encrypted with `STATS_PASSWORD_KEY` (see accounts.py),
+    # beside the hash that signing in checks. It is NULL for a password set
+    # before this step or while no key was configured.
+    [
+        "UPDATE users SET status = 'approved'",
+        "ALTER TABLE users ADD COLUMN password_sealed TEXT",
+    ],
 ]
 
 # Paths whose schema this process has already brought up to date.

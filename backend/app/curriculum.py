@@ -560,8 +560,8 @@ def get_chapter(slug: str) -> dict[str, Any] | None:
 _WORD = re.compile(r"[a-z0-9]+")
 
 
-def search(query: str, limit: int = 20, allowed: set[str] | None = None) -> list[dict[str, Any]]:
-    """Chapters whose text holds every word of the query, among `allowed` when it is given.
+def search(query: str, limit: int = 20) -> list[dict[str, Any]]:
+    """Chapters whose text holds every word of the query.
 
     The corpus is under a megabyte, so a scan beats an index. Each hit reports
     the tiers the words were found on, which is what tells a reader whether the
@@ -573,8 +573,6 @@ def search(query: str, limit: int = 20, allowed: set[str] | None = None) -> list
 
     hits: list[dict[str, Any]] = []
     for chapter in load_chapters():
-        if allowed is not None and chapter["slug"] not in allowed:
-            continue
         shared = " ".join(
             [chapter["title"], chapter["question"], chapter["summary"], chapter["opening"]]
         ).lower()

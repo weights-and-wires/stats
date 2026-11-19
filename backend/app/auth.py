@@ -13,11 +13,9 @@ worked out again on every sign-in, so a change of group takes effect the next
 time someone signs in. Students can instead have an account on this site,
 with a password. `accounts` has those, and they start the same kind of session.
 
-Every account other than a teacher's starts `pending`. A pending or rejected
-user can sign in, but `require_user` refuses them, so they reach nothing but
-`/api/auth/me` and the few routes that take `require_signed_in`. A teacher
-approves them from the students page (see `grants`). A teacher's account is
-always approved, and a sign-in that makes someone a teacher approves them.
+Anyone signed in reads the whole book, so a new account needs nobody's
+approval. `require_user` is what a route serving book content depends on:
+signed out is a 401, and that is the only thing it refuses.
 
 Sign-in has to survive a browser that does something unexpected. A pending
 sign-in lasts 30 minutes, so a slow provider page doesn't expire it. A
@@ -93,15 +91,10 @@ class User:
     has_password: bool = False
     # The teacher viewing the site as this student, if that is what's happening.
     impersonator: User | None = None
-    status: str = "approved"
 
     @property
     def is_teacher(self) -> bool:
         return self.role == "teacher"
-
-    @property
-    def is_approved(self) -> bool:
-        return self.is_teacher or self.status == "approved"
 
     @property
     def display_name(self) -> str:
@@ -125,7 +118,6 @@ class User:
                 if self.impersonator
                 else None
             ),
-            "status": "approved" if self.is_approved else self.status,
         }
 
     @classmethod
@@ -139,7 +131,6 @@ class User:
             role=row["role"],
             is_admin=bool(row["is_admin"]),
             has_password="password_hash" in row.keys() and bool(row["password_hash"]),
-            status=row["status"],
         )
 
 
@@ -165,23 +156,20 @@ def upsert_user(
     role: str,
     is_admin: bool,
     groups: list[str],
-    status: str | None = None,
 ) -> int:
     """Create or update a provider account, returning its id.
 
-    A new account is approved when it is a teacher's and pending otherwise. On
-    a later sign-in a teacher is approved again and anyone else keeps the
-    status the teacher gave them. `status`, when given, overrides both.
+    A new account is written as approved, the only status left, so a build
+    from before approval went away still lets it in.
 
     An account with a password signs in with its username, which must stay
     unique among such accounts. If the provider renames someone to a username
     another account with a password already holds, they keep their old one.
     """
     stamp = db.now()
-    first = status or ("approved" if role == "teacher" else "pending")
     sql = """
         INSERT INTO users (sub, username, name, email, role, is_admin, groups, created_at, last_login_at, status)
-        VALUES (:sub, :username, :name, :email, :role, :admin, :groups, :stamp, :stamp, :first)
+        VALUES (:sub, :username, :name, :email, :role, :admin, :groups, :stamp, :stamp, 'approved')
         ON CONFLICT (sub) DO UPDATE SET
             username = {username},
             name = excluded.name,
@@ -189,13 +177,12 @@ def upsert_user(
             role = excluded.role,
             is_admin = excluded.is_admin,
             groups = excluded.groups,
-            last_login_at = excluded.last_login_at,
-            status = COALESCE(:status, CASE WHEN excluded.role = 'teacher' THEN 'approved' ELSE users.status END)
+            last_login_at = excluded.last_login_at
         RETURNING id
         """
     values = {
         "sub": sub, "username": username, "name": name, "email": email, "role": role,
-        "admin": int(is_admin), "groups": db.dumps(groups), "stamp": stamp, "first": first, "status": status,
+        "admin": int(is_admin), "groups": db.dumps(groups), "stamp": stamp,
     }
     try:
         row = conn.execute(sql.format(username="excluded.username"), values).fetchone()
@@ -278,7 +265,7 @@ def viewable_student(conn: sqlite3.Connection, teacher: User, student_id: int) -
 
 
 def current_user(request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> User | None:
-    """The signed-in user, approved or not, or None.
+    """The signed-in user, or None.
 
     A teacher viewing the site as a student gets the student, with themselves
     as its `impersonator`, and any write is refused.
@@ -301,20 +288,10 @@ def current_user(request: Request, conn: sqlite3.Connection = Depends(db.get_db)
     return viewed
 
 
-PENDING = "Your teacher hasn't approved your account yet"
-
-
-def require_signed_in(user: User | None = Depends(current_user)) -> User:
-    """Anyone signed in, approved or not. Only for routes that show no book content."""
+def require_user(user: User | None = Depends(current_user)) -> User:
+    """Anyone signed in: 401 signed out."""
     if user is None:
         raise HTTPException(status_code=401, detail="Sign in first")
-    return user
-
-
-def require_user(user: User = Depends(require_signed_in)) -> User:
-    """A signed-in user whom a teacher has approved: 401 signed out, 403 pending or rejected."""
-    if not user.is_approved:
-        raise HTTPException(status_code=403, detail=PENDING)
     return user
 
 
@@ -488,8 +465,6 @@ class DevLogin(BaseModel):
     name: str | None = Field(default=None, max_length=120)
     role: Literal["teacher", "student"]
     is_admin: bool = False
-    # Approved unless asked otherwise, so a laptop needs no approval step.
-    status: Literal["pending", "approved", "rejected"] = "approved"
 
 
 def auth_state(user: User | None, settings: Settings) -> dict[str, Any]:
@@ -714,7 +689,6 @@ def dev_login(
         role=body.role,
         is_admin=is_admin,
         groups=(["admins"] if is_admin else []) + ([f"{body.role}s"]),
-        status="approved" if body.role == "teacher" else body.status,
     )
     start_session(conn, response, user_id, settings, request)
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()

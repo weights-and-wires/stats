@@ -7,7 +7,6 @@ from collections.abc import Callable
 from fastapi.testclient import TestClient
 
 from backend.app import annotations, curriculum
-from backend.tests.conftest import grant
 
 CHAPTER = "03-correlation"
 
@@ -37,7 +36,6 @@ def listing(client: TestClient, tier: str = "undergrad", chapter: str = CHAPTER)
 
 def test_create_list_edit_and_delete(client_for: Callable[..., TestClient]) -> None:
     sam = client_for("sam", "student")
-    grant(sam, CHAPTER)
     later = make(sam, pos=900, quote="a later passage", color="green", style="underline")
     first = make(sam, pos=10, quote="an early passage", note="Check this against chapter 2")
     assert first["note"] == "Check this against chapter 2"
@@ -63,9 +61,7 @@ def test_create_list_edit_and_delete(client_for: Callable[..., TestClient]) -> N
 
 def test_nobody_reads_or_changes_another_readers_annotations(client_for: Callable[..., TestClient]) -> None:
     alice = client_for("alice", "student")
-    grant(alice, CHAPTER)
     bob = client_for("bob", "student")
-    grant(bob, CHAPTER)
     tara = client_for("tara", "teacher")
     mine = make(alice, note="private thought")
 
@@ -102,7 +98,6 @@ def test_signed_out_readers_cannot_annotate(client_for: Callable[..., TestClient
 
 def test_writes_need_the_forgery_header(client_for: Callable[..., TestClient]) -> None:
     sam = client_for("sam", "student")
-    grant(sam, CHAPTER)
     mine = make(sam)
     bare = {"X-Requested-With": ""}
     body = {"chapter_slug": CHAPTER, "tier": "undergrad", "quote": "x", "color": "yellow"}
@@ -114,7 +109,6 @@ def test_writes_need_the_forgery_header(client_for: Callable[..., TestClient]) -
 
 def test_values_and_lengths_are_checked(client_for: Callable[..., TestClient]) -> None:
     sam = client_for("sam", "student")
-    grant(sam, CHAPTER)
     base = {"chapter_slug": CHAPTER, "tier": "undergrad", "quote": "x", "color": "yellow"}
     bad = [
         {"color": "purple"},
@@ -150,11 +144,5 @@ def test_only_at_a_level_the_chapter_is_written_at(client_for: Callable[..., Tes
     assert dedicated is not None
     missing = next(tier for tier in curriculum.TIERS if tier not in dedicated["levels"])
     client = client_for("sam", "student")
-    grant(client, dedicated["slug"])
     body = {"chapter_slug": dedicated["slug"], "tier": missing, "quote": "x", "color": "yellow"}
     assert client.post("/api/annotations", json=body).status_code == 422
-
-
-def test_no_annotations_on_a_chapter_the_reader_may_not_read(client_for: Callable[..., TestClient]) -> None:
-    una = client_for("una", "student")
-    assert una.get("/api/annotations", params={"chapter": CHAPTER, "tier": "school"}).status_code == 404

@@ -291,7 +291,7 @@ def test_students_list_and_detail(client_for: Callable[..., TestClient]) -> None
     assert [s["username"] for s in listed] == ["kim", "sam"]
     sam_row = listed[1]
     assert set(sam_row) == {
-        "id", "name", "username", "email", "local_account", "has_password", "status", "classes", "lessons_assigned", "lessons_completed",
+        "id", "name", "username", "email", "local_account", "has_password", "classes", "lessons_assigned", "lessons_completed",
         "lessons_in_progress", "average_percent", "needs_help", "last_activity_at", "joined_at",
     }
     assert sam_row["local_account"] is False

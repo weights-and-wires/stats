@@ -22,7 +22,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import Field
 
-from . import classes, curriculum, db, grants
+from . import classes, curriculum, db
 from .auth import User, require_user
 
 router = APIRouter(prefix="/api/annotations")
@@ -87,7 +87,6 @@ def _chapter(conn: sqlite3.Connection, user: User, slug: str, tier: str) -> None
     found = next((chapter for chapter in curriculum.load_chapters() if chapter["slug"] == slug), None)
     if found is None:
         raise HTTPException(status_code=404, detail="No such chapter")
-    grants.require_chapter(conn, user, slug)
     if tier not in found["levels"]:
         raise HTTPException(status_code=422, detail="This chapter isn't written at that level")
 

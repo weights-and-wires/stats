@@ -52,7 +52,6 @@ def test_register_signs_in_as_a_student() -> None:
     assert body["joined"] is None
     assert body["auth"]["registration"] == "open"
     assert body["user"]["role"] == "student" and body["user"]["is_admin"] is False
-    assert body["user"]["status"] == "pending"
     assert body["user"]["name"] == "Rosa Díaz" and body["user"]["username"] == "Rosa"
     assert client.get("/api/auth/me").json()["user"]["username"] == "Rosa"
     with db.connect(get_settings()) as conn:
@@ -173,9 +172,8 @@ def test_registration_by_invite(monkeypatch: pytest.MonkeyPatch, teacher: TestCl
     assert client.post("/api/auth/register", json={**body, "code": "ZZZZZZ"}).status_code == 403
     joined = client.post("/api/auth/register", json={**body, "code": cls["join_code"].lower()})
     assert joined.status_code == 200
-    # The new account waits for approval, so the answer says no more than
-    # that it joined a class, though the enrollment is kept.
-    assert joined.json()["joined"] == {"kind": "class", "pending": True, "class": None, "lesson": None}
+    result = joined.json()["joined"]
+    assert result["kind"] == "class" and result["pending"] is False and result["class"]["name"] == "Stats 101"
     assert [s["username"] for s in teacher.get(f"/api/classes/{cls['id']}").json()["students"]] == ["rosa"]
 
 
@@ -184,20 +182,28 @@ def test_open_registration_with_a_bad_code_is_404() -> None:
     assert anonymous().post("/api/auth/register", json=body).status_code == 404
 
 
-def test_change_password(client_for: Callable[..., TestClient]) -> None:
+def test_a_student_cannot_change_their_own_password() -> None:
     client = register(anonymous(), "Rosa")
+    response = client.post("/api/auth/password", json={"current": PASSWORD, "new": "brand new pass"})
+    assert response.status_code == 403 and "Ask your teacher" in response.json()["detail"]
+    assert anonymous().post("/api/auth/signin", json={"username": "rosa", "password": PASSWORD}).status_code == 200
+
+
+def test_change_password(client_for: Callable[..., TestClient]) -> None:
+    client = client_for("tara")
+    assert client.post("/api/auth/password", json={"new": PASSWORD}).status_code == 204
     other_device = anonymous()
-    other_device.post("/api/auth/signin", json={"username": "rosa", "password": PASSWORD})
+    other_device.post("/api/auth/signin", json={"username": "tara", "password": PASSWORD})
     wrong = client.post("/api/auth/password", json={"current": "not it", "new": "brand new pass"})
     assert wrong.status_code == 403
     assert client.post("/api/auth/password", json={"current": PASSWORD, "new": "short"}).status_code == 422
     changed = client.post("/api/auth/password", json={"current": PASSWORD, "new": "brand new pass"})
     assert changed.status_code == 204
     # This session stays, and the other one ends.
-    assert client.get("/api/auth/me").json()["user"]["username"] == "Rosa"
+    assert client.get("/api/auth/me").json()["user"]["username"] == "tara"
     assert other_device.get("/api/auth/me").json()["user"] is None
-    assert anonymous().post("/api/auth/signin", json={"username": "rosa", "password": PASSWORD}).status_code == 401
-    assert anonymous().post("/api/auth/signin", json={"username": "rosa", "password": "brand new pass"}).status_code == 200
+    assert anonymous().post("/api/auth/signin", json={"username": "tara", "password": PASSWORD}).status_code == 401
+    assert anonymous().post("/api/auth/signin", json={"username": "tara", "password": "brand new pass"}).status_code == 200
 
     assert anonymous().post("/api/auth/password", json={"current": "x", "new": "brand new pass"}).status_code == 401
 
@@ -215,9 +221,7 @@ def test_reset_password_permissions(client_for: Callable[..., TestClient]) -> No
     rosa = register(anonymous(), "Rosa")
     rosa_id = user_id(rosa)
 
-    # Pending, so linked to nobody, and then approved by someone else.
-    assert tara.post(f"/api/students/{rosa_id}/reset-password").status_code == 404
-    assert ada.put(f"/api/approvals/{rosa_id}", json={"status": "approved"}).status_code == 200
+    # In none of Tara's classes yet, so not hers.
     assert tara.post(f"/api/students/{rosa_id}/reset-password").status_code == 404
     rosa.post("/api/join", json={"code": cls["join_code"]})
     sam.post("/api/join", json={"code": cls["join_code"]})

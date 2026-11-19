@@ -8,7 +8,6 @@ from fastapi.testclient import TestClient
 
 from backend.app import lectures
 from backend.app.main import app
-from backend.tests.conftest import grant
 
 CHAPTER = "03-correlation"
 BASE = "https://stats-media.ifkash.dev/lectures/03-correlation/undergrad/fixture0001/"
@@ -98,8 +97,6 @@ UNDERGRAD_LECTURE = ["lecture:title", "lecture:covariance", "lecture:bounds", "l
 def test_readers_of_the_chapter_get_the_student_slides(teacher: TestClient, student: TestClient) -> None:
     url = f"/api/chapters/{CHAPTER}/slides"
     assert TestClient(app).get(url, params={"tier": "undergrad"}).status_code == 401
-    assert student.get(url, params={"tier": "undergrad"}).status_code == 404
-    grant(student, CHAPTER)
     for client in (teacher, student):
         deck = client.get(f"/api/chapters/{CHAPTER}/slides", params={"tier": "undergrad"}).json()
         assert deck["set"] == "student"
@@ -223,9 +220,8 @@ def test_a_deck_that_does_not_parse_is_skipped(teacher: TestClient) -> None:
 def test_chapter_payload_never_carries_teacher_slides(client_for: Callable[..., TestClient]) -> None:
     tara = client_for("tara")
     sam = client_for("sam", "student")
-    grant(sam, *[c["slug"] for p in tara.get("/api/chapters").json()["parts"] for c in p["chapters"]])
     payloads = [client.get(f"/api/chapters/{CHAPTER}").json() for client in (sam, tara)]
-    # A student who may read the whole book gets what a teacher gets, except
+    # A student gets what a teacher gets, except
     # the problems, since a teacher gets their answers with the chapter.
     assert {**payloads[0], "tiers": None} == {**payloads[1], "tiers": None}
     chapter = payloads[0]

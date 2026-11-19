@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import curriculum, solutions
 from backend.app.main import app
-from backend.tests.conftest import HEADERS, grant
+from backend.tests.conftest import HEADERS
 from backend.tests.test_curriculum import DEEP, PRACTICE, install_content
 
 CHAPTER = "03-correlation"
@@ -74,9 +74,8 @@ def problems(body: dict, kind: str = "practice") -> list[dict]:
 
 @pytest.fixture
 def student(client_for: Callable[..., TestClient]) -> TestClient:
-    """A student who may read the chapter the problems are in."""
+    """A student, who reads every chapter."""
     client = client_for("sam", "student")
-    grant(client, CHAPTER)
     return client
 
 
@@ -267,6 +266,3 @@ def test_no_part_for_someone_who_may_not_read_the_chapter(client_for: Callable[.
     anonymous = TestClient(app, headers=HEADERS)
     assert anonymous.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 401
     assert anonymous.post(f"{URL}/check", json={"ref": MCQ, "answer": ["A"]}).status_code == 401
-    ungranted = client_for("una", "student")
-    assert ungranted.post(f"{URL}/reveal", json={"ref": MCQ, "part": "hint"}).status_code == 404
-    assert ungranted.get(URL).status_code == 404

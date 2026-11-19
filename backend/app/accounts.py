@@ -1,22 +1,32 @@
 """Accounts on this site: a username and a password, for everyone.
 
 The teacher signs in through the identity provider, which has no self-service
-sign-up. A student instead creates an account here, with a username, a
-display name, and a password. Such an account's subject is `local:` followed
-by the username in lowercase, and its role is always student, so no request
-can make a teacher. A new account is pending until a teacher approves it
-(see grants.py). It can sign in meanwhile, but sees only that it is waiting.
+sign-up. A student instead has an account here, with a username, a display
+name, and a password: the teacher creates it for them, or they register it
+themselves. Such an account's subject is `local:` followed by the username in
+lowercase, and its role is always student, so no request can make a teacher.
+A new account reads the whole book at once; nobody approves it.
 
-An account that signs in through the provider can set a password here too,
-and then sign in with its username and that password when the provider is
-down. The teacher can set or reset any of their students' passwords. Every
-account with a password signs in with its username, so those usernames are
-unique whatever the case, and registering a username any account already
-holds is refused, so nobody can claim a provider account's name before it
-sets a password. A provider account whose username a student here registered
-first can't set a password until one of them is renamed. Setting a first
-password needs a session started in the last fifteen minutes, so a session
-cookie left on a shared computer can't be turned into a lasting password.
+The teacher knows every student's password. Each time a password is set, by
+registering, by the teacher, or by a teacher setting their own, it is stored
+twice: as a hash, which signing in checks, and sealed with Fernet under
+`STATS_PASSWORD_KEY`, which only a teacher's request for that student's
+password opens (see `seal`). So the teacher can sign in as a student, or tell
+a student who forgot it. A password set before passwords were sealed, or
+while no key was configured, has only its hash, and the teacher's page asks
+for a new one. Plaintext is never stored, and a password is never logged.
+
+Students can't change their own password: that is the teacher's, from the
+student's page. A teacher can change their own, and one who signs in through
+the provider can set a first one here, to sign in with their username when
+the provider is down. Every account with a password signs in with its
+username, so those usernames are unique whatever the case, and taking a
+username any account already holds is refused, so nobody can claim a
+provider account's name before it sets a password. A provider account whose
+username a student here registered first can't set a password until one of
+them is renamed. Setting a first password needs a session started in the
+last fifteen minutes, so a session cookie left on a shared computer can't be
+turned into a lasting password.
 
 A teacher can also view the site as one of their students: see `auth`.
 
@@ -50,6 +60,7 @@ from dataclasses import replace
 from functools import lru_cache
 from typing import Any
 
+from cryptography.fernet import Fernet, InvalidToken
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -58,7 +69,6 @@ from .auth import (
     COOKIE,
     User,
     auth_state,
-    require_signed_in,
     require_teacher,
     require_user,
     session_row,
@@ -78,6 +88,8 @@ SALT_BYTES = 16
 HASH_BYTES = 32
 RESET_LENGTH = 12
 FRESH_MINUTES = 15
+# Marks a response that holds a password, so no cache keeps it.
+NO_STORE = "no-store"
 
 RATE_LIMIT = 10
 RATE_WINDOW_SECONDS = 15 * 60
@@ -133,6 +145,37 @@ def new_password() -> str:
 
 def local_sub(username: str) -> str:
     return LOCAL_PREFIX + username.lower()
+
+
+# Sealing -------------------------------------------------------------------
+
+
+@lru_cache
+def _fernet(key: str) -> Fernet | None:
+    if not key:
+        return None
+    try:
+        return Fernet(key)
+    except ValueError:
+        log.error("STATS_PASSWORD_KEY is not a Fernet key, so no password is kept readable")
+        return None
+
+
+def seal(password: str, settings: Settings) -> str | None:
+    """`password` encrypted under the configured key, or None when there's no key."""
+    fernet = _fernet(settings.password_key.strip())
+    return fernet.encrypt(password.encode("utf-8")).decode("ascii") if fernet else None
+
+
+def unseal(sealed: str, settings: Settings) -> str | None:
+    """A sealed password in the clear, or None when there's no key or it was sealed under another."""
+    fernet = _fernet(settings.password_key.strip())
+    if fernet is None:
+        return None
+    try:
+        return fernet.decrypt(sealed.encode("ascii")).decode("utf-8")
+    except (InvalidToken, ValueError):
+        return None
 
 
 # Rate limiting -------------------------------------------------------------
@@ -225,19 +268,27 @@ class _Body(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
-class Register(_Body):
+class _NewAccount(_Body):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9._-]+$")
     name: str = Field(min_length=1, max_length=120)
-    password: str = Field(min_length=8, max_length=128)
-    code: str | None = Field(default=None, max_length=32)
 
     @field_validator("name")
     @classmethod
     def _name(cls, value: str) -> str:
         value = value.strip()
         if not value:
-            raise ValueError("Enter your name")
+            raise ValueError("Enter a name")
         return value
+
+
+class Register(_NewAccount):
+    password: str = Field(min_length=8, max_length=128)
+    code: str | None = Field(default=None, max_length=32)
+
+
+class NewStudent(_NewAccount):
+    # None makes a random one.
+    password: str | None = Field(default=None, min_length=8, max_length=128)
 
 
 class SignIn(_Body):
@@ -281,19 +332,61 @@ def _signin_name_problem(conn: sqlite3.Connection, user_id: int, username: str, 
 
 
 def _set_password(
-    conn: sqlite3.Connection, user_id: int, password: str, *, end_sessions: bool, keep: str | None = None
+    conn: sqlite3.Connection,
+    user_id: int,
+    password: str,
+    settings: Settings,
+    *,
+    end_sessions: bool,
+    keep: str | None = None,
 ) -> None:
-    """Store a new password and, if asked, end every session of the account but `keep`.
+    """Store a new password, hashed and sealed, and if asked end every session of the account but `keep`.
 
     The unique index on usernames is the last word if two requests race.
     """
     try:
         with db.transaction(conn):
-            conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(password), user_id))
+            conn.execute(
+                "UPDATE users SET password_hash = ?, password_sealed = ? WHERE id = ?",
+                (hash_password(password), seal(password, settings), user_id),
+            )
             if end_sessions:
                 conn.execute("DELETE FROM sessions WHERE user_id = ? AND token_hash IS NOT ?", (user_id, keep))
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail="Another account on this site signs in with that username.") from None
+
+
+TAKEN = "That username is taken. Try another."
+
+
+def _username_taken(conn: sqlite3.Connection, username: str) -> bool:
+    # Any account's username is taken, provider ones included, so a student
+    # can't claim the name a provider account would sign in with.
+    return conn.execute("SELECT 1 FROM users WHERE lower(username) = lower(?)", (username,)).fetchone() is not None
+
+
+def _create_student(conn: sqlite3.Connection, body: _NewAccount, password: str, settings: Settings) -> int:
+    """Insert a student account with a password, returning its id. 409 when the username is taken.
+
+    `status` is written as approved only so a build from before approval went
+    away still lets the account in.
+    """
+    stamp = db.now()
+    try:
+        user_id = conn.execute(
+            """
+            INSERT INTO users (sub, username, name, email, role, is_admin, groups,
+                               created_at, last_login_at, password_hash, password_sealed, status)
+            VALUES (?, ?, ?, '', 'student', 0, '[]', ?, ?, ?, ?, 'approved')
+            """,
+            (
+                local_sub(body.username), body.username, body.name, stamp, stamp,
+                hash_password(password), seal(password, settings),
+            ),
+        ).lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail=TAKEN) from None
+    return int(user_id)
 
 
 @router.post("/auth/register")
@@ -304,12 +397,7 @@ def register(
     settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> dict[str, Any]:
-    """Create a pending student account, sign it in, and join the code it came with.
-
-    The join is kept, so the class or lesson is there once a teacher approves
-    the account, but the answer describes it no further than `sharing.redact`
-    lets a pending account see.
-    """
+    """Create a student account, sign it in, and join the code it came with."""
     if settings.registration == "off":
         raise HTTPException(status_code=403, detail="Registration is closed. Ask your teacher for an account.")
     # Failures here count against the address only. Counting them against the
@@ -323,28 +411,13 @@ def register(
             raise HTTPException(status_code=403, detail="You need a valid class or lesson code to register.")
         raise HTTPException(status_code=404, detail="No class or lesson has that code.")
 
-    sub = local_sub(body.username)
-    # Any account's username is taken, provider ones included, so a student
-    # can't claim the name a provider account would sign in with.
-    if conn.execute("SELECT 1 FROM users WHERE lower(username) = lower(?)", (body.username,)).fetchone() is not None:
+    if _username_taken(conn, body.username):
         record_failure(request, None)
-        raise HTTPException(status_code=409, detail="That username is taken. Try another.")
-    password_hash = hash_password(body.password)
-    stamp = db.now()
-    try:
-        user_id = conn.execute(
-            """
-            INSERT INTO users (sub, username, name, email, role, is_admin, groups,
-                               created_at, last_login_at, password_hash, status)
-            VALUES (?, ?, ?, '', 'student', 0, '[]', ?, ?, ?, 'pending')
-            """,
-            (sub, body.username, body.name, stamp, stamp, password_hash),
-        ).lastrowid
-    except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="That username is taken. Try another.") from None
-    start_session(conn, response, int(user_id), settings, request)
-    user = _user(conn, int(user_id))
-    joined = sharing.redact(user, sharing.join_target(conn, user, target)) if target is not None else None
+        raise HTTPException(status_code=409, detail=TAKEN)
+    user_id = _create_student(conn, body, body.password, settings)
+    start_session(conn, response, user_id, settings, request)
+    user = _user(conn, user_id)
+    joined = sharing.join_target(conn, user, target) if target is not None else None
     log.info("Registered user %s", user_id)
     return {**auth_state(user, settings), "joined": joined}
 
@@ -378,15 +451,19 @@ def sign_in(
 def change_password(
     body: PasswordChange,
     request: Request,
-    user: User = Depends(require_signed_in),
+    user: User = Depends(require_user),
+    settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
 ) -> Response:
-    """Change your own password, or set a first one, approved or not. Every other session of yours ends.
+    """A teacher changes their own password, or sets a first one. Every other session of theirs ends.
 
-    A first password, for an account that signs in through the provider,
-    needs no current one, but does need a session started in the last
-    fifteen minutes. Other sessions stay then, since nothing they knew changed.
+    A student's password is their teacher's to set, so a student gets 403. A
+    first password, for an account that signs in through the provider, needs
+    no current one, but does need a session started in the last fifteen
+    minutes. Other sessions stay then, since nothing they knew changed.
     """
+    if not user.is_teacher:
+        raise HTTPException(status_code=403, detail="Ask your teacher to change your password.")
     row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user.id,)).fetchone()
     token = token_hash(request.cookies.get(COOKIE, ""))
     if not row["password_hash"]:
@@ -399,7 +476,7 @@ def change_password(
         problem = _signin_name_problem(conn, user.id, user.username, "Your")
         if problem:
             raise HTTPException(status_code=409, detail=problem)
-        _set_password(conn, user.id, body.new, end_sessions=False)
+        _set_password(conn, user.id, body.new, settings, end_sessions=False)
         log.info("User %s set a first password", user.id)
         return Response(status_code=204)
     stamp = claim_attempt(request, user.username)
@@ -407,23 +484,94 @@ def change_password(
         # 403, not 401: the session is fine, only the password is wrong.
         raise HTTPException(status_code=403, detail="Your current password is wrong.")
     forgive(request, user.username, stamp)
-    _set_password(conn, user.id, body.new, end_sessions=True, keep=token)
+    _set_password(conn, user.id, body.new, settings, end_sessions=True, keep=token)
     return Response(status_code=204)
+
+
+# The teacher and their students' passwords ---------------------------------
+
+
+def _password_out(student: sqlite3.Row, settings: Settings, password: str | None = None) -> dict[str, Any]:
+    """A `StudentPassword`: the username, and the password when the teacher can read it.
+
+    `password` is the one just set, when there is one, so the answer can
+    carry it even with no key. `state` says why there is none otherwise:
+    `none` when the student has no password, `unkept` when it was set before
+    passwords were sealed or while no key was configured, `no_key` when no
+    key is configured now, and `unreadable` when it was sealed under a key
+    that has since changed.
+    """
+    out: dict[str, Any] = {"username": student["username"] or "", "password": password}
+    if not student["password_hash"]:
+        return {**out, "state": "none"}
+    sealed = student["password_sealed"]
+    if password is None and sealed:
+        out["password"] = unseal(sealed, settings)
+    if out["password"] is not None and sealed:
+        return {**out, "state": "kept"}
+    if _fernet(settings.password_key.strip()) is None:
+        return {**out, "state": "no_key"}
+    return {**out, "state": "unreadable" if sealed else "unkept"}
+
+
+@router.get("/students/{user_id}/password")
+def student_password(
+    user_id: int,
+    response: Response,
+    user: User = Depends(require_teacher),
+    settings: Settings = Depends(get_settings),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """A student's username and password, as a `StudentPassword`, for their teacher. Never cached."""
+    response.headers["Cache-Control"] = NO_STORE
+    student = access.linked_student(conn, user, user_id)
+    if student is None:
+        raise HTTPException(status_code=404, detail="No such student")
+    return _password_out(student, settings)
+
+
+@router.post("/students", status_code=201)
+def create_student(
+    body: NewStudent,
+    response: Response,
+    user: User = Depends(require_teacher),
+    settings: Settings = Depends(get_settings),
+    conn: sqlite3.Connection = Depends(db.get_db),
+) -> dict[str, Any]:
+    """Create a student account with the password the teacher chose, or a random one.
+
+    Only an admin may: a student in no class or lesson yet is linked to the
+    admins alone, so nobody else would find the account afterwards. The
+    answer is a `StudentPassword` with the new account's `id`.
+    """
+    response.headers["Cache-Control"] = NO_STORE
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Only an admin can create student accounts.")
+    if _username_taken(conn, body.username):
+        raise HTTPException(status_code=409, detail=TAKEN)
+    password = body.password or new_password()
+    user_id = _create_student(conn, body, password, settings)
+    log.info("Teacher %s created user %s", user.id, user_id)
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return {"id": user_id, **_password_out(row, settings, password)}
 
 
 @router.post("/students/{user_id}/reset-password")
 def reset_password(
     user_id: int,
+    response: Response,
     body: PasswordReset | None = None,
     user: User = Depends(require_teacher),
+    settings: Settings = Depends(get_settings),
     conn: sqlite3.Connection = Depends(db.get_db),
-) -> dict[str, str]:
-    """Set a student's password, to one the teacher chose or a random one shown this once.
+) -> dict[str, Any]:
+    """Set a student's password, to one the teacher chose or a random one, answering a `StudentPassword`.
 
     Replacing a password ends every session the student has. Giving a first
     password to a student who signs in through the provider leaves their
     sessions alone.
     """
+    response.headers["Cache-Control"] = NO_STORE
     student = access.linked_student(conn, user, user_id)
     if student is None:
         raise HTTPException(status_code=404, detail="No such student")
@@ -432,9 +580,10 @@ def reset_password(
         raise HTTPException(status_code=409, detail=problem)
     password = body.password if body and body.password else new_password()
     # A first password for a provider account changes nothing a session knew.
-    _set_password(conn, user_id, password, end_sessions=bool(student["password_hash"]))
+    _set_password(conn, user_id, password, settings, end_sessions=bool(student["password_hash"]))
     log.info("Teacher %s set the password of user %s", user.id, user_id)
-    return {"password": password, "username": student["username"]}
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    return _password_out(row, settings, password)
 
 
 # Viewing as a student ------------------------------------------------------
