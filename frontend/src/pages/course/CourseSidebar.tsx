@@ -44,14 +44,14 @@ export default function CourseSidebar({
       onClose={onClose}
       onCollapse={onCollapse}
       top={
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-lg bg-sunk p-1 text-[12.5px] font-medium" role="group" aria-label="Which book">
-          <span className="rounded-md bg-raise px-2 py-1.5 text-center text-ink shadow-[inset_0_0_0_1px_var(--rule)]" aria-current="page">
+        <div className="mt-3 grid grid-cols-2 gap-1 tier-switch !grid text-[12.5px] font-medium" role="group" aria-label="Which book">
+          <span className="bg-ink px-2 py-1 text-center font-mono text-[12px] text-canvas" aria-current="page">
             My course
           </span>
           <Link
             to={fullBook}
             onClick={onClose}
-            className="rounded-md px-2 py-1.5 text-center text-ink-3 transition-colors hover:text-ink"
+            className="border-l border-rule-strong px-2 py-1 text-center font-mono text-[12px] text-ink-3 transition-colors hover:text-ink"
           >
             Full book
           </Link>
@@ -63,14 +63,14 @@ export default function CourseSidebar({
           to="/course"
           onClick={onClose}
           aria-current={location.pathname === "/course" ? "page" : undefined}
-          className="mt-1 flex items-center gap-2 rounded-md px-2 py-2 text-[13px] text-ink-2 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] aria-[current=page]:bg-raise aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_0_0_1px_var(--rule)] lg:py-[5px]"
+          className="mt-1 flex items-center gap-2 rounded-md px-2 py-2 text-[13px] text-ink-2 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] aria-[current=page]:font-semibold aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_2px_0_0_var(--forest)] lg:py-[5px]"
         >
           Overview
         </Link>
         {course?.groups.map((group) => (
           <section key={group.class?.id ?? "shared"} className="mt-3">
             <p className="flex items-baseline gap-2 px-2 py-1">
-              <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-2">
+              <span className="min-w-0 flex-1 truncate font-label text-[14px] font-semibold tracking-[0.08em] text-ink-2 [font-variant:all-small-caps]">
                 {group.class?.name ?? "Shared with you"}
               </span>
               <span className="shrink-0 text-[11.5px] tabular-nums text-ink-4">
@@ -107,7 +107,7 @@ function Entry({ lesson, current, onPick }: { lesson: StudentLesson; current: bo
       title={`${TIER_LABEL[lesson.tier]} level · ${percent}% done`}
       className={`flex items-start gap-2 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors lg:py-[5px] ${
         current
-          ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule)]"
+          ? "font-semibold text-ink shadow-[inset_2px_0_0_var(--forest)]"
           : "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
       }`}
     >

@@ -346,7 +346,8 @@ function Body({
         </div>
       </div>
 
-      <div className="mx-auto max-w-[44rem] px-5 pb-16 pt-7 sm:px-8 lg:pt-10">
+      <div className="reader-grid reader-grid-bare px-5 pb-16 pt-7 sm:px-8 lg:pt-10">
+        <div className="reader-main">
         <Flash />
         <nav aria-label="Breadcrumb" className="text-[13px] text-ink-3">
           <Link to="/" className="hover:text-ink">
@@ -364,7 +365,7 @@ function Body({
           )}
         </nav>
 
-        <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
+        <p className="kicker mt-5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <TierTag tier={lesson.tier} />
           {lesson.scheduled_on && (
             <>
@@ -397,13 +398,13 @@ function Body({
             </>
           )}
         </p>
-        <h1 className="mt-2 font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink text-balance sm:text-[2.45rem]">
+        <h1 className="mt-2 font-serif text-[2.4rem] font-medium leading-[1.08] text-ink text-balance sm:text-[3rem]">
           {lesson.title}
         </h1>
         {lesson.title !== lesson.chapter_title && (
           <p className="mt-1.5 text-[14px] text-ink-3">From the chapter {lesson.chapter_title}</p>
         )}
-        {chapter.question && <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>}
+        {chapter.question && <p className="mt-3 font-serif text-[1.3rem] italic leading-snug text-ink-3">{chapter.question}</p>}
 
         {progress && progress.slides_total > 0 && (
           <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
@@ -562,6 +563,8 @@ function Body({
             </Link>
           </div>
         </section>
+        </div>
+        <div className="reader-margin-spacer" aria-hidden />
       </div>
     </article>
   );
@@ -607,7 +610,9 @@ function SectionsWithMarks({
 
   return (
     <div ref={box} className="mt-8">
-      <Markdown variant={deep ? "deep" : "chapter"}>{text}</Markdown>
+      <Markdown variant={deep ? "deep" : "chapter"} margin>
+        {text}
+      </Markdown>
       {hosts.map(({ id, host }) =>
         createPortal(
           <ReadBox checked={done.includes(id)} disabled={!enabled} onChange={(value) => onMark(id, value)} />,

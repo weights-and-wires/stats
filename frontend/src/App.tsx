@@ -7,7 +7,6 @@ import ImpersonationBanner from "./components/ImpersonationBanner";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
 import Sidebar from "./components/Sidebar";
-import TierSwitch from "./components/TierSwitch";
 import ChapterPage from "./pages/ChapterPage";
 import Contents from "./pages/Contents";
 import CourseSidebar from "./pages/course/CourseSidebar";
@@ -43,9 +42,11 @@ const SlidesIndex = lazy(() => import("./pages/SlidesIndex"));
 
 function rememberedCollapse(): boolean {
   try {
-    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+    // The reader's rail and margin are the page; the chapter list stays shut
+    // until someone opens it.
+    return window.localStorage.getItem(COLLAPSED_KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -201,7 +202,7 @@ export default function App() {
         >
           <Mark size={20} />
           {/* A phone needs the room for the section menu. */}
-          <span className="hidden font-serif text-[15.5px] font-semibold tracking-tight text-ink min-[400px]:inline">
+          <span className="hidden font-serif text-[17px] font-medium text-ink min-[400px]:inline">
             Statistics
           </span>
         </Link>
@@ -209,12 +210,6 @@ export default function App() {
         <PrimaryNav pathname={path} search={location.search} role={user?.role ?? null} />
 
         <div className="flex-1" />
-
-        {path === "/book" && (
-          <div className="mr-1.5 hidden xl:block">
-            <TierSwitch tier={tier} onChange={setTier} info={tierInfo} />
-          </div>
-        )}
 
         <a
           href="https://stat-grind.vercel.app/problems"
@@ -356,7 +351,7 @@ function Gate() {
           aria-label="Statistics, home"
         >
           <Mark size={20} />
-          <span className="font-serif text-[15.5px] font-semibold tracking-tight text-ink">Statistics</span>
+          <span className="font-serif text-[17px] font-medium text-ink">Statistics</span>
         </Link>
         <div className="flex-1" />
         <AppearanceMenu />

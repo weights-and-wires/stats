@@ -171,7 +171,7 @@ export default function Sidebar({
                 <span className="w-5 shrink-0 text-[11.5px] tabular-nums text-ink-4">
                   {number ? `${number}.` : ""}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-2">
+                <span className="min-w-0 flex-1 truncate font-label text-[14px] font-semibold tracking-[0.08em] text-ink-2 [font-variant:all-small-caps]">
                   {name}
                 </span>
                 <span className={`text-[11.5px] tabular-nums ${complete ? "text-good" : "text-ink-4"}`}>
@@ -209,7 +209,7 @@ export default function Sidebar({
                           }
                           className={`flex items-start gap-2 rounded-md px-2 py-2 text-[13px] leading-snug transition-colors lg:py-[5px] ${
                             current
-                              ? "bg-raise font-medium text-ink shadow-[inset_0_0_0_1px_var(--rule)]"
+                              ? "font-semibold text-ink shadow-[inset_2px_0_0_var(--forest)]"
                               : "text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] hover:text-ink"
                           }`}
                         >

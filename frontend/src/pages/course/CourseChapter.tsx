@@ -56,7 +56,7 @@ export default function CourseChapter() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="shrink-0 border-b border-rule bg-chrome">
-        <div className="mx-auto flex max-w-[44rem] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-5">
+        <div className="reader-bar mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-5">
           <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-3">
             <span className="font-medium text-ink-2">{lesson.class_name ?? "Shared with you"}</span>
             {lesson.teacher_name && <span> · {lesson.teacher_name}</span>}
@@ -74,8 +74,8 @@ export default function CourseChapter() {
           <BookSwitch slug={slug} tier={lesson.tier} />
         </div>
         {here.length > 1 && (
-          <div className="mx-auto max-w-[44rem] px-3 pb-2 sm:px-5">
-            <div role="tablist" aria-label="Lessons from this chapter" className="flex gap-1.5 overflow-x-auto">
+          <div className="reader-bar mx-auto px-3 pb-2 sm:px-5">
+            <div role="tablist" aria-label="Lessons from this chapter" className="tier-switch flex-nowrap overflow-x-auto">
               {here.map((entry) => {
                 const current = entry.id === lesson.id;
                 return (
@@ -85,15 +85,10 @@ export default function CourseChapter() {
                     role="tab"
                     aria-selected={current}
                     onClick={() => setParams({ lesson: String(entry.id) })}
-                    className={`flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors ${
-                      current
-                        ? "bg-raise text-ink shadow-[inset_0_0_0_1px_var(--ink-4)]"
-                        : "text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:text-ink"
-                    }`}
-                  >
+                    className="shrink-0">
                     <TierDot tier={entry.tier} />
                     <span className="max-w-56 truncate">{entry.title}</span>
-                    <span className="font-normal text-ink-4">
+                    <span className="font-normal opacity-70">
                       {entry.class_name ?? TIER_LABEL[entry.tier]}
                       {isDone(entry) ? " · done" : ""}
                     </span>
