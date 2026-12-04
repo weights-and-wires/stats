@@ -27,66 +27,65 @@ export default function CourseHome() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto max-w-3xl px-4 pb-16 pt-7 sm:px-8 lg:pt-10">
-        <header className="flex flex-wrap items-end gap-x-6 gap-y-4">
-          <div className="min-w-0 flex-[1_1_18rem]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">Shared by your teachers</p>
-            <h1 className="mt-1 font-serif text-[2.1rem] font-semibold leading-tight tracking-[-0.015em] text-ink">My course</h1>
-            <p className="mt-1.5 max-w-xl text-[14.5px] leading-snug text-ink-3">
+      <div className="px-4 pb-16 pt-7 sm:px-8 lg:pt-12">
+        <div className="contents-page mx-auto">
+          <header className="contents-head">
+            <span className="kicker">Shared by your teachers</span>
+            <h1 className="mt-2 font-serif text-[2.4rem] font-medium leading-[1.08] text-ink sm:text-[3rem]">My course</h1>
+            <p className="mt-4 max-w-xl text-[1.1rem] leading-relaxed text-ink-3">
               The chapters your teachers set, in the order they teach them, with only the sections, lecture parts, and
               problems they chose for you.
             </p>
-          </div>
-          <BookSwitch />
-        </header>
-
-        {lessons.length === 0 ? (
-          <div className="mt-8 space-y-4">
-            <div className="rounded-xl bg-chrome px-5 py-6 shadow-[inset_0_0_0_1px_var(--rule)]">
-              <p className="text-[15px] font-semibold text-ink">Nothing is shared with you yet</p>
-              <p className="mt-1 text-[14px] leading-snug text-ink-3">
-                When a teacher shares a lesson with you or your class, it appears here as a chapter of your course. The
-                whole book is open to you in the meantime.
-              </p>
-              <Link to="/book" className="btn btn-secondary mt-4">
-                Read the full book
-              </Link>
+            <div className="mt-5">
+              <BookSwitch />
             </div>
-            <JoinBox onJoined={reload} />
-          </div>
-        ) : (
-          <>
-            <section aria-label="Your progress" className="mt-7 rounded-xl border border-rule bg-raise p-4 sm:p-5">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <p className="text-[14px] font-semibold text-ink">
-                  {done} of {plural(lessons.length, "lesson")} done
+          </header>
+
+          {lessons.length === 0 ? (
+            <div className="contents-body space-y-4">
+              <div className="border border-rule-strong px-5 py-6">
+                <p className="text-[16px] font-semibold text-ink">Nothing is shared with you yet</p>
+                <p className="mt-1 text-[15px] leading-snug text-ink-3">
+                  When a teacher shares a lesson with you or your class, it appears here as a chapter of your course.
+                  The whole book is open to you in the meantime.
                 </p>
-                <p className="text-[13px] text-ink-3">
-                  {plural(course.chapters.length, "chapter")} from {plural(course.groups.length, "class", "classes")}
-                </p>
-                <span className="flex-1" />
-                {next && (
-                  <Link to={`/course/${next.chapter_slug}?lesson=${next.id}`} className="btn btn-primary">
-                    {next.progress?.state === "in_progress" ? "Continue" : "Start"}: {next.chapter_title}
-                  </Link>
-                )}
+                <Link to="/book" className="btn btn-secondary mt-4">
+                  Read the full book
+                </Link>
               </div>
-              <ProgressBar
-                percent={averagePercent(lessons)}
-                state={done === lessons.length ? "completed" : averagePercent(lessons) > 0 ? "in_progress" : "not_started"}
-                className="mt-3"
-              />
-            </section>
-
-            <div className="mt-10 space-y-11">
-              {course.groups.map((group) => (
-                <Group key={group.class?.id ?? "shared"} group={group} />
-              ))}
+              <JoinBox onJoined={reload} />
             </div>
+          ) : (
+            <>
+              <aside className="contents-notes" aria-label="Your progress">
+                <p>
+                  <strong>
+                    {done} of {plural(lessons.length, "lesson")} done.
+                  </strong>{" "}
+                  {plural(course.chapters.length, "chapter")} from {plural(course.groups.length, "class", "classes")}.
+                </p>
+                <ProgressBar
+                  percent={averagePercent(lessons)}
+                  state={done === lessons.length ? "completed" : averagePercent(lessons) > 0 ? "in_progress" : "not_started"}
+                />
+                {next && (
+                  <p>
+                    <Link to={`/course/${next.chapter_slug}?lesson=${next.id}`} className="btn btn-primary">
+                      {next.progress?.state === "in_progress" ? "Continue" : "Start"}: {next.chapter_title}
+                    </Link>
+                  </p>
+                )}
+              </aside>
 
-            <JoinBox className="mt-12" onJoined={reload} />
-          </>
-        )}
+              <div className="contents-body">
+                {course.groups.map((group) => (
+                  <Group key={group.class?.id ?? "shared"} group={group} />
+                ))}
+                <JoinBox className="mt-12" onJoined={reload} />
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -96,11 +95,11 @@ export default function CourseHome() {
 export function BookSwitch({ slug, tier }: { slug?: string; tier?: string }) {
   const full = slug ? `/book/${slug}${tier ? `?tier=${tier}` : ""}` : "/book";
   return (
-    <div role="group" aria-label="Which book" className="inline-flex shrink-0 rounded-lg bg-sunk p-1 text-[13px] font-medium">
-      <span aria-current="page" className="rounded-md bg-raise px-3 py-1.5 text-ink shadow-[inset_0_0_0_1px_var(--rule)]">
+    <div role="group" aria-label="Which book" className="tier-switch shrink-0">
+      <span aria-current="page" className="bg-ink px-3 py-0.5 font-mono text-[12px] font-semibold text-canvas">
         My course
       </span>
-      <Link to={full} className="rounded-md px-3 py-1.5 text-ink-3 transition-colors hover:text-ink">
+      <Link to={full} className="border-l border-rule-strong px-3 py-0.5 font-mono text-[12px] text-ink-3 transition-colors hover:text-ink">
         Full book
       </Link>
     </div>
@@ -110,20 +109,16 @@ export function BookSwitch({ slug, tier }: { slug?: string; tier?: string }) {
 function Group({ group }: { group: CourseGroup }) {
   const done = group.lessons.filter(isDone).length;
   return (
-    <section aria-labelledby={`group-${group.class?.id ?? "shared"}`}>
-      <div className="flex items-baseline gap-3 border-b border-rule-strong pb-2">
-        <h2 id={`group-${group.class?.id ?? "shared"}`} className="min-w-0 flex-1 font-serif text-[1.3rem] font-semibold text-ink">
-          {group.class?.name ?? "Shared with you"}
-        </h2>
-        <span className="shrink-0 text-[12.5px] text-ink-3">
-          {group.class ? `${group.class.teacher_name} · ` : ""}
-          <span className="tabular-nums">
-            {done} of {group.lessons.length}
-          </span>
+    <section className="contents-part" aria-labelledby={`group-${group.class?.id ?? "shared"}`}>
+      <h2 id={`group-${group.class?.id ?? "shared"}`} className="contents-part-title">
+        <span>{group.class?.name ?? "Shared with you"}</span>
+        <span className="contents-part-count">
+          {group.class ? `${group.class.teacher_name} \u00b7 ` : ""}
+          {done} of {group.lessons.length}
         </span>
-      </div>
+      </h2>
       {!group.class && (
-        <p className="mt-2 text-[13px] text-ink-3">Lessons a teacher shared with you by link or code, outside a class.</p>
+        <p className="mt-2 text-[14px] text-ink-3">Lessons a teacher shared with you by link or code, outside a class.</p>
       )}
       <ol>
         {group.lessons.map((lesson, index) => (
@@ -153,21 +148,19 @@ function Row({ lesson, number }: { lesson: StudentLesson; number: number }) {
   const progress = lesson.progress;
   return (
     <li className="border-b border-rule">
-      <Link
-        to={`/course/${lesson.chapter_slug}?lesson=${lesson.id}`}
-        className="group -mx-3 flex items-start gap-3 rounded-md px-3 py-4 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_4%,transparent)]"
-        data-tier={lesson.tier}
-      >
-        <span className="w-6 shrink-0 pt-0.5 text-[13px] tabular-nums text-ink-4">{number}</span>
-        <span className="min-w-0 flex-1">
-          <span className={`block text-[15.5px] font-medium leading-snug group-hover:text-accent ${done ? "text-ink-2" : "text-ink"}`}>
-            {lesson.chapter_title}
-          </span>
-          {lesson.title !== lesson.chapter_title && (
-            <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-3">{lesson.title}</span>
-          )}
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
-            <TierTag tier={lesson.tier} />
+      <Link to={`/course/${lesson.chapter_slug}?lesson=${lesson.id}`} className="contents-row" data-tier={lesson.tier}>
+        <span className="contents-num">{number}</span>
+        <span className="contents-title">
+          <span className={`contents-name ${done ? "text-ink-3" : ""}`}>{lesson.chapter_title}</span>
+          <span className="contents-dots" aria-hidden />
+        </span>
+        <span className="contents-meta">
+          <TierTag tier={lesson.tier} />
+          <span className="contents-min">{done ? "done" : (progress?.percent ?? 0) > 0 ? `${progress?.percent}%` : "open"}</span>
+        </span>
+        <span className="contents-summary">
+          {lesson.title !== lesson.chapter_title && <span className="block">{lesson.title}</span>}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{contentsLine(lesson)}</span>
             <LessonDates lesson={lesson} done={done} />
             {progress?.needs_help && <span className="font-medium text-bad">Help asked</span>}
@@ -175,11 +168,8 @@ function Row({ lesson, number }: { lesson: StudentLesson; number: number }) {
           <ProgressBar
             percent={done ? 100 : (progress?.percent ?? 0)}
             state={done ? "completed" : progress?.state}
-            className="mt-2.5 max-w-sm"
+            className="mt-2 max-w-sm"
           />
-        </span>
-        <span className="btn btn-secondary mt-0.5 hidden shrink-0 sm:inline-flex">
-          {done ? "Review" : progress?.state === "in_progress" ? "Continue" : "Open"}
         </span>
       </Link>
     </li>

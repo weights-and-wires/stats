@@ -48,7 +48,7 @@ export function LevelTag({ levels, className = "" }: { levels: readonly Tier[]; 
   return (
     <span
       title={writtenFor(levels)}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-[5px] px-1.5 py-px text-[10.5px] font-medium leading-[1.45] whitespace-nowrap text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-[2px] px-1.5 py-px text-[10.5px] font-medium leading-[1.45] whitespace-nowrap text-ink-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] ${className}`}
     >
       <span className="flex items-center gap-0.5" aria-hidden>
         {levels.map((tier) => (
@@ -102,11 +102,7 @@ export default function TierSwitch({
   const large = size === "large";
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="Reading level"
-      className="inline-flex max-w-full gap-0.5 rounded-lg bg-chrome p-[3px] shadow-[inset_0_0_0_1px_var(--rule)]"
-    >
+    <div role="radiogroup" aria-label="Reading level" className={`tier-switch ${large ? "text-[13.5px]" : ""}`}>
       {TIERS.map((value) => {
         const active = value === tier;
         const missing = available ? !available.includes(value) : false;
@@ -126,17 +122,8 @@ export default function TierSwitch({
             }
             aria-label={missing && dedicated ? `${TIER_LABEL[value]}, not at this level` : undefined}
             onClick={() => onChange(value)}
-            className={`flex items-center gap-1.5 rounded-md font-medium transition-colors ${
-              large ? "min-h-9 px-3.5 text-[13.5px]" : "min-h-8 px-2.5 text-[12.5px] lg:min-h-7"
-            } ${
-              missing
-                ? "text-ink-4 opacity-50"
-                : active
-                  ? "bg-raise text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)]"
-                  : "text-ink-3 hover:text-ink"
-            }`}
           >
-            <TierDot tier={value} dim={!active} />
+            <TierDot tier={value} dim={!active && false} />
             {TIER_LABEL[value]}
           </button>
         );

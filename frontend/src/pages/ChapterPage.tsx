@@ -330,8 +330,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
       data-focus={focus ? "" : undefined}
     >
       <div className="sticky top-0 z-20 border-b border-rule bg-[color-mix(in_oklab,var(--canvas)_88%,transparent)] backdrop-blur-md">
-        <div className="mx-auto flex h-11 max-w-[44rem] items-center gap-1.5 px-3 sm:px-5">
-          <div className="relative min-w-0 flex-1">
+        <div className="reader-bar mx-auto flex h-11 items-center gap-1.5 px-3 sm:px-5">
+          <div className="relative min-w-0 flex-1 xl:pointer-events-none xl:invisible">
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -424,11 +424,6 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
             </a>
           )}
 
-          <div className="hidden md:block">
-            <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} dedicated={chapter.dedicated} />
-          </div>
-          <TierMenu tier={tier} onChange={onTier} available={chapter.available} dedicated={chapter.dedicated} />
-
           {body && (slideCount > 0 || teacherCount > 0) && (
             <Link
               to={slideCount > 0 ? `/slides/${chapter.slug}/${tier}` : presentTeacher}
@@ -460,27 +455,83 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
         </div>
       </div>
 
-      <div className="mx-auto max-w-[44rem] px-5 pb-16 pt-9 sm:px-8 lg:pt-12">
-        <p className="flex flex-wrap items-center gap-y-1 text-[13px] text-ink-3">
-          Chapter {nav.index} of {nav.count}
-          <span className="mx-1.5 text-ink-4">·</span>
-          {part.number ? `Part ${part.number}, ${part.name}` : part.name}
-          {body?.minutes ? (
-            <>
-              <span className="mx-1.5 text-ink-4">·</span>
-              {body.minutes} min
-            </>
-          ) : null}
-          {chapter.dedicated && <LevelTag levels={levels} className="ml-2" />}
+      <div className="reader-grid px-5 pb-16 pt-9 sm:px-8 lg:pt-12">
+        <nav className="lesson-rail" aria-label="Sections in this chapter">
+          <ul>
+            <li>
+              <button
+                type="button"
+                onClick={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}
+                aria-current={current === -1 ? "true" : undefined}
+              >
+                Introduction
+              </button>
+            </li>
+            {outline.map((section, index) => (
+              <li key={section.id}>
+                <button type="button" onClick={() => jump(section.id)} aria-current={index === current ? "true" : undefined}>
+                  {section.title}
+                </button>
+              </li>
+            ))}
+            {practice.map((entry) => (
+              <li key={entry.id}>
+                <button type="button" onClick={() => jump(entry.id)}>
+                  {entry.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="reader-main">
+        <p className="kicker">
+          {part.number ? `Part ${part.number} \u00b7 ${part.name}` : part.name}
         </p>
 
-        <h1 className="mt-2 font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.015em] text-ink text-balance sm:text-[2.45rem]">
+        <h1 className="mt-3 font-serif text-[2.4rem] font-medium leading-[1.08] text-ink text-balance sm:text-[3rem]">
           {chapter.title}
         </h1>
 
         {chapter.question && (
-          <p className="mt-3 font-serif text-[1.16rem] italic leading-snug text-ink-3">{chapter.question}</p>
+          <p className="mt-3 font-serif text-[1.3rem] italic leading-snug text-ink-3">{chapter.question}</p>
         )}
+
+        <dl className="lesson-meta">
+          <div>
+            <dt>level</dt>
+            <dd className="hidden md:block">
+              <TierSwitch tier={tier} onChange={onTier} info={tierInfo} available={chapter.available} dedicated={chapter.dedicated} />
+            </dd>
+            <dd className="md:hidden">
+              <TierMenu tier={tier} onChange={onTier} available={chapter.available} dedicated={chapter.dedicated} />
+            </dd>
+          </div>
+          <div>
+            <dt>chapter</dt>
+            <dd>
+              {nav.index} of {nav.count}
+            </dd>
+          </div>
+          {body?.minutes ? (
+            <div>
+              <dt>time</dt>
+              <dd>{body.minutes} min</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>status</dt>
+            <dd>{readAt ? `read (${TIER_LABEL[readAt].toLowerCase()})` : "unread"}</dd>
+          </div>
+          {chapter.dedicated && (
+            <div>
+              <dt>written for</dt>
+              <dd>
+                <LevelTag levels={levels} />
+              </dd>
+            </div>
+          )}
+        </dl>
 
         {fallback && (
           <p
@@ -580,7 +631,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
         {body && (
           <>
             <div className="mt-8">
-              <Markdown>{body.body}</Markdown>
+              <Markdown margin>{body.body}</Markdown>
             </div>
 
             <CheckYourself questions={body.questions} />
@@ -596,7 +647,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
                   {body.deep.minutes ? ` About ${body.deep.minutes} min.` : ""} The printed book leaves this part out.
                 </p>
                 <div className="mt-6">
-                  <Markdown variant="deep">{body.deep.body}</Markdown>
+                  <Markdown variant="deep" margin>{body.deep.body}</Markdown>
                 </div>
                 {body.deep.sources.length > 0 && (
                   <p className="mt-6 text-[12.5px] leading-relaxed text-ink-4">
@@ -703,6 +754,8 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
             <span />
           )}
         </nav>
+        </div>
+        <div className="reader-margin-spacer" aria-hidden />
       </div>
     </article>
   );
