@@ -1,6 +1,6 @@
 /**
  * The switch between the two sites served from this domain: the statistics
- * book here at `/`, and the M.Stat entrance prep app at `/mstat/`. They are
+ * book here at `/`, and the Practice app at `/practice/`. They are
  * separate apps, so the other one is a plain link that loads a new page.
  */
 export default function AppSwitch() {
@@ -13,8 +13,8 @@ export default function AppSwitch() {
       <span aria-current="page" className={`${item} bg-raise text-ink shadow-[0_0_0_1px_var(--rule-strong)]`}>
         Statistics
       </span>
-      <a href="/mstat/" className={`${item} text-ink-3 hover:text-ink`}>
-        M.Stat
+      <a href="/practice/" className={`${item} text-ink-3 hover:text-ink`}>
+        Practice
       </a>
     </nav>
   );
