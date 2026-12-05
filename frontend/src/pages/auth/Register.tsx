@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { GoTo, goTo } from "../../lib/otherApp";
 
 import { Loading } from "../../components/teach/kit";
 import { safeNext, useAuth } from "../../lib/auth";
@@ -27,7 +28,7 @@ export default function Register() {
   const signinLink = `/signin${signinQuery ? `?${signinQuery}` : ""}`;
 
   if (loading) return <Loading />;
-  if (user && !finishing.current) return <Navigate to={next} replace />;
+  if (user && !finishing.current) return <GoTo to={next} />;
 
   if (!available || registration === "off") {
     return (
@@ -71,7 +72,7 @@ export default function Register() {
           }}
           onDone={({ joined }) => {
             const { to, notice } = afterJoin(joined, next);
-            navigate(to, { replace: true, state: notice ? { notice } : undefined });
+            goTo(navigate, to, { replace: true, state: notice ? { notice } : undefined });
           }}
         />
       </AuthCard>

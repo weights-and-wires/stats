@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { signinErrorMessage } from "../../components/Account";
 import { ErrorLine, Field, Loading } from "../../components/teach/kit";
 import { ApiError, type Role } from "../../lib/api";
 import { safeNext, useAuth } from "../../lib/auth";
+import { GoTo, goTo, isOtherApp } from "../../lib/otherApp";
 import { AuthCard, AuthPage } from "./parts";
 
 /**
@@ -28,7 +29,7 @@ export default function SignIn() {
   const [error, setError] = useState<unknown>(null);
 
   if (loading) return <Loading />;
-  if (user && !errorCode) return <Navigate to={next} replace />;
+  if (user && !errorCode) return <GoTo to={next} />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -40,7 +41,7 @@ export default function SignIn() {
     setError(null);
     try {
       await signInLocal({ username: username.trim(), password });
-      navigate(next, { replace: true });
+      goTo(navigate, next, { replace: true });
     } catch (caught) {
       setError(
         caught instanceof ApiError && caught.status === 401
@@ -81,7 +82,7 @@ export default function SignIn() {
           <p className="text-[14px] text-ink-2">
             You're signed in as <span className="font-semibold text-ink">{user.name || user.username}</span>.
           </p>
-          <Link to={next} className="btn btn-primary mt-3 w-full">
+          <Link to={next} reloadDocument={isOtherApp(next)} className="btn btn-primary mt-3 w-full">
             Continue
           </Link>
         </AuthCard>
@@ -174,7 +175,7 @@ function DevLoginForm({ next }: { next: string }) {
     setError(null);
     try {
       const user = await signInAsDev({ username: name, role });
-      if (user) navigate(next, { replace: true });
+      if (user) goTo(navigate, next, { replace: true });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Sign-in failed.");
       setBusy(false);

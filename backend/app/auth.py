@@ -49,6 +49,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import re
 import secrets
 import sqlite3
 import time
@@ -693,3 +694,25 @@ def dev_login(
     start_session(conn, response, user_id, settings, request)
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     return auth_state(User.from_row(row), settings)
+
+
+@router.get("/forward", response_model=None)
+def forward(
+    request: Request, user: User | None = Depends(current_user)
+) -> Response:
+    """Caddy's forward_auth check for the M.Stat app served under /mstat/.
+
+    Signed in, it answers 204 with `Remote-User`, which Caddy copies onto the
+    request it passes to M.Stat, so both apps share this site's sign-in.
+    Signed out, an API call gets 401 and a page gets sent to the sign-in page,
+    which comes back to the page afterwards. A teacher viewing the site as a
+    student is still themselves in M.Stat.
+    """
+    if user is None:
+        uri = safe_next(request.headers.get("x-forwarded-uri"))
+        if uri.startswith("/mstat/api/") or request.headers.get("x-forwarded-method", "GET") != "GET":
+            return JSONResponse({"detail": "Sign in first"}, status_code=401)
+        return RedirectResponse(f"/signin?{urlencode({'next': uri})}", status_code=302)
+    real = user.impersonator or user
+    name = real.username if re.fullmatch(r"[A-Za-z0-9._@+-]{1,120}", real.username or "") else f"user-{real.id}"
+    return Response(status_code=204, headers={"Remote-User": name})

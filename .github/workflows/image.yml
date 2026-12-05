@@ -58,6 +58,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VM_DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          echo 'vm.dotslasha.me ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIA1MonolzkdlgoiSVK5I5qpUKKc7Eat7t84RBkSXeIv' > ~/.ssh/known_hosts
-          # The VM's authorized_keys pins this key to `deploy stats`.
-          ssh -i ~/.ssh/deploy_key anany@vm.dotslasha.me
+          echo 'vm.ifkash.dev ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDOLRx5CzaOgMkcL5a26pT3t6RA95WMT5lglB5f0Z1I' > ~/.ssh/known_hosts
+          # The VM's authorized_keys pins this key to ~/bin/deploy-hook, which
+          # pulls and restarts ~/docs/apps/stats (services.conf: "stats").
+          ssh -i ~/.ssh/deploy_key ifkash@vm.ifkash.dev "deploy stats"

@@ -7,6 +7,7 @@ import ImpersonationBanner from "./components/ImpersonationBanner";
 import Mark from "./components/Mark";
 import Search from "./components/Search";
 import Sidebar from "./components/Sidebar";
+import AppSwitch from "./components/AppSwitch";
 import ChapterPage from "./pages/ChapterPage";
 import Contents from "./pages/Contents";
 import CourseSidebar from "./pages/course/CourseSidebar";
@@ -207,6 +208,8 @@ export default function App() {
           </span>
         </Link>
 
+        <AppSwitch />
+
         <PrimaryNav pathname={path} search={location.search} role={user?.role ?? null} />
 
         <div className="flex-1" />
@@ -351,8 +354,9 @@ function Gate() {
           aria-label="Statistics, home"
         >
           <Mark size={20} />
-          <span className="font-serif text-[17px] font-medium text-ink">Statistics</span>
+          <span className="hidden font-serif text-[17px] font-medium text-ink min-[400px]:inline">Statistics</span>
         </Link>
+        <AppSwitch />
         <div className="flex-1" />
         <AppearanceMenu />
         <Account />
