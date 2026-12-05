@@ -133,7 +133,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     try {
-      await api.logout();
+      const { logout_url } = await api.logout();
+      // Behind a sign-in proxy (Authelia), signing out means leaving its session too.
+      if (logout_url) {
+        window.location.assign(logout_url);
+        return;
+      }
     } catch {
       // The session may already have gone. Either way the user is signed out here.
     }

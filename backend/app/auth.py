@@ -265,13 +265,79 @@ def viewable_student(conn: sqlite3.Connection, teacher: User, student_id: int) -
     return linked_student(conn, teacher, student_id) if teacher.is_teacher else None
 
 
+def _remote_session(request: Request, conn: sqlite3.Connection, row: sqlite3.Row | None) -> sqlite3.Row | None:
+    """With `trust_remote_user`, the session for the proxy's Remote-User.
+
+    A browser whose session belongs to someone else, or that has none, gets a
+    new one for the proxy's user; the middleware below sets its cookie.
+    """
+    settings = get_settings()
+    if not settings.trust_remote_user:
+        return row
+    username = (request.headers.get("remote-user") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._@+-]{1,120}", username):
+        return row
+    sub = f"remote:{username}"
+    if row is not None and row["sub"] == sub:
+        return row
+    groups = [g.strip() for g in (request.headers.get("remote-groups") or "").split(",") if g.strip()]
+    role, is_admin = role_for(groups, settings)
+    with db.transaction(conn):
+        user_id = upsert_user(
+            conn,
+            sub=sub,
+            username=username,
+            name=(request.headers.get("remote-name") or "")[:120],
+            email=(request.headers.get("remote-email") or "")[:200],
+            role=role,
+            is_admin=is_admin,
+            groups=groups,
+        )
+        token = secrets.token_urlsafe(32)
+        old = request.cookies.get(COOKIE)
+        if old:
+            conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(old),))
+        conn.execute(
+            "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+            (_hash(token), user_id, db.now(), db.later(days=settings.session_days)),
+        )
+    request.state.remote_session_token = token
+    return conn.execute(
+        """
+        SELECT users.*, sessions.token_hash AS session_token_hash,
+               sessions.created_at AS session_created_at, sessions.acting_as AS session_acting_as
+        FROM sessions JOIN users ON users.id = sessions.user_id
+        WHERE sessions.token_hash = ?
+        """,
+        (_hash(token),),
+    ).fetchone()
+
+
+async def remote_session_middleware(request: Request, call_next: Any) -> Response:
+    """Set the cookie for a session `_remote_session` started during the request."""
+    response = await call_next(request)
+    token = getattr(request.state, "remote_session_token", None)
+    if token:
+        settings = get_settings()
+        response.set_cookie(
+            COOKIE,
+            token,
+            max_age=settings.session_days * 86400,
+            path="/",
+            secure=settings.base_url.startswith("https://"),
+            httponly=True,
+            samesite="lax",
+        )
+    return response
+
+
 def current_user(request: Request, conn: sqlite3.Connection = Depends(db.get_db)) -> User | None:
     """The signed-in user, or None.
 
     A teacher viewing the site as a student gets the student, with themselves
     as its `impersonator`, and any write is refused.
     """
-    row = session_row(request, conn)
+    row = _remote_session(request, conn, session_row(request, conn))
     if row is None:
         return None
     user = User.from_row(row)
@@ -666,7 +732,7 @@ def logout(
     if token:
         conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_hash(token),))
     _clear_cookie(response, settings)
-    return {"logout_url": None}
+    return {"logout_url": settings.remote_logout_url or None}
 
 
 @router.post("/dev-login")
@@ -694,25 +760,3 @@ def dev_login(
     start_session(conn, response, user_id, settings, request)
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     return auth_state(User.from_row(row), settings)
-
-
-@router.get("/forward", response_model=None)
-def forward(
-    request: Request, user: User | None = Depends(current_user)
-) -> Response:
-    """Caddy's forward_auth check for the M.Stat app served under /mstat/.
-
-    Signed in, it answers 204 with `Remote-User`, which Caddy copies onto the
-    request it passes to M.Stat, so both apps share this site's sign-in.
-    Signed out, an API call gets 401 and a page gets sent to the sign-in page,
-    which comes back to the page afterwards. A teacher viewing the site as a
-    student is still themselves in M.Stat.
-    """
-    if user is None:
-        uri = safe_next(request.headers.get("x-forwarded-uri"))
-        if uri.startswith("/mstat/api/") or request.headers.get("x-forwarded-method", "GET") != "GET":
-            return JSONResponse({"detail": "Sign in first"}, status_code=401)
-        return RedirectResponse(f"/signin?{urlencode({'next': uri})}", status_code=302)
-    real = user.impersonator or user
-    name = real.username if re.fullmatch(r"[A-Za-z0-9._@+-]{1,120}", real.username or "") else f"user-{real.id}"
-    return Response(status_code=204, headers={"Remote-User": name})

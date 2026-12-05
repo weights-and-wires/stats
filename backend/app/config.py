@@ -79,6 +79,14 @@ class Settings(BaseSettings):
 
     session_days: int = 14
 
+    # Trust the Remote-User, Remote-Groups, Remote-Name and Remote-Email
+    # headers that a forward-auth proxy (Authelia behind Caddy) sets, and sign
+    # the reader in as that user. Only for a site where the proxy gates every
+    # request and drops those headers when a client sends them.
+    trust_remote_user: bool = False
+    # Where "Sign out" sends the browser when signing in is the proxy's job.
+    remote_logout_url: str = ""
+
     # The key that encrypts each password a second time, beside its hash, so
     # the teacher can read a student's password back. It is a Fernet key: 32
     # random bytes in URL-safe base64. Make one with

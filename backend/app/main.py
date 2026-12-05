@@ -64,6 +64,7 @@ app = FastAPI(
     title="Chance and evidence — statistics", docs_url=None, redoc_url=None, lifespan=lifespan
 )
 app.middleware("http")(auth.csrf_middleware)
+app.middleware("http")(auth.remote_session_middleware)
 app.include_router(auth.router)
 app.include_router(accounts.router)
 app.include_router(annotations.router)
