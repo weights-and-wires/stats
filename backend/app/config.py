@@ -87,6 +87,12 @@ class Settings(BaseSettings):
     # Where "Sign out" sends the browser when signing in is the proxy's job.
     remote_logout_url: str = ""
 
+    # Where the browser fetches the lecture media from. The manifests point at
+    # the bucket's public host (MEDIA_PUBLIC_BASE), whose CORS rule lists only
+    # some origins. Set this to a same-origin path, such as `/media/`, that the
+    # proxy forwards to the bucket, and the site needs no CORS rule at all.
+    media_url: str = ""
+
     # The key that encrypts each password a second time, beside its hash, so
     # the teacher can read a student's password back. It is a Fernet key: 32
     # random bytes in URL-safe base64. Make one with

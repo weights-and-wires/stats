@@ -421,3 +421,20 @@ def test_an_extra_lecture_rides_beside_the_tier_lectures(client_for: Callable[..
     chapter = client.get(f"/api/chapters/{CHAPTER}").json()
     assert chapter["extra_lectures"]["advanced"]["sections"][1]["id"] == "recap"
     assert client.get(f"/api/lectures/{CHAPTER}/advanced").json()["tier"] == "advanced"
+
+
+def test_media_url_moves_the_media_onto_the_site(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from backend.app.config import get_settings
+
+    monkeypatch.setenv("STATS_MEDIA_URL", "/media/")
+    get_settings.cache_clear()
+    lectures.reload_lectures()
+    lecture = lectures.parse_manifest(
+        {"base_url": BASE, "video": {"src": "lecture.mp4", "poster": "https://elsewhere.test/p.webp"}, "captions": "c.vtt"},
+        "03-correlation",
+        "undergrad",
+    )
+    assert lecture is not None
+    assert lecture["video"]["src"] == "/media/lectures/03-correlation/undergrad/fixture0001/lecture.mp4"
+    assert lecture["captions"] == "/media/lectures/03-correlation/undergrad/fixture0001/c.vtt"
+    assert lecture["video"]["poster"] == "https://elsewhere.test/p.webp"

@@ -70,6 +70,18 @@ def _number(value: Any) -> float | None:
     return None
 
 
+# The bucket's public host, which every manifest's `base_url` starts with.
+MEDIA_PUBLIC_BASE = "https://stats-media.ifkash.dev/"
+
+
+def _media_base(base: str) -> str:
+    """`base` moved onto the `media_url` setting, when one is set."""
+    media = get_settings().media_url.strip()
+    if media and base.startswith(MEDIA_PUBLIC_BASE):
+        return media.rstrip("/") + "/" + base[len(MEDIA_PUBLIC_BASE):]
+    return base
+
+
 def _url(base: str, path: Any) -> str | None:
     """A manifest path resolved against the lecture's `base_url`."""
     if not isinstance(path, str) or not path.strip():
@@ -97,6 +109,7 @@ def parse_manifest(data: Any, slug: str, tier: str) -> dict[str, Any] | None:
     base = base.strip()
     if not base.endswith("/"):
         base += "/"
+    base = _media_base(base)
     src = _url(base, video.get("src"))
     if src is None:
         return None

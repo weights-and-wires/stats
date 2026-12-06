@@ -177,7 +177,7 @@ bucket whose CORS rule allows only `http://localhost:5173`,
 `http://127.0.0.1:5173`, `http://localhost:8000`, and
 `https://stats.dotslasha.me`. On any other origin, such as a dev server on
 another port, the lectures don't load and the page reports that the video
-didn't load.
+didn't load. stats.ifkash.dev doesn't rely on that rule: it sets `STATS_MEDIA_URL=/media/`, the backend rewrites each manifest's `https://stats-media.ifkash.dev/` to `/media/`, and Caddy proxies `/media/*` to the bucket behind the same sign-in.
 
 ## Write a chapter
 
