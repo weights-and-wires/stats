@@ -62,3 +62,28 @@ jobs:
           # The VM's authorized_keys pins this key to ~/bin/deploy-hook, which
           # pulls and restarts ~/docs/apps/stats (services.conf: "stats").
           ssh -i ~/.ssh/deploy_key ifkash@vm.ifkash.dev "deploy stats"
+
+  # stats.dotslasha.in runs the same image with its own accounts and data
+  # (~/docs/deployments/stats on vm.dotslasha.in), so it follows main too.
+  deploy-dotslasha:
+    needs: build
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    concurrency:
+      group: deploy-stats-dotslasha
+      cancel-in-progress: false
+    steps:
+      - name: Pull and restart on vm.dotslasha.in
+        env:
+          DEPLOY_KEY: ${{ secrets.DOTSLASHA_DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::DOTSLASHA_DEPLOY_KEY is not set. Add the deploy key as a repository secret."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo 'vm.dotslasha.in ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIA1MonolzkdlgoiSVK5I5qpUKKc7Eat7t84RBkSXeIv' > ~/.ssh/known_hosts
+          # authorized_keys pins this key to `deploy stats`, which pulls and
+          # restarts the compose project.
+          ssh -i ~/.ssh/deploy_key anany@vm.dotslasha.in
