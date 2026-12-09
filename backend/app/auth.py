@@ -552,6 +552,21 @@ def me(
     return auth_state(user, settings)
 
 
+@router.get("/assistant", status_code=204)
+def assistant_identity(user: User | None = Depends(current_user)) -> Response:
+    """Who the voice tutor's proxy should treat the caller as.
+
+    Meant for a reverse proxy's forward_auth: 204 with the account's username
+    in `X-Assistant-User` when someone is signed in, 401 without it otherwise.
+    It reads the session and changes nothing.
+    """
+    headers = {"Cache-Control": "no-store"}
+    if user is None:
+        return Response(status_code=401, headers=headers)
+    headers["X-Assistant-User"] = user.username or user.sub
+    return Response(status_code=204, headers=headers)
+
+
 @router.get("/login")
 def login(
     next: str = Query(default="/dashboard", max_length=512),
