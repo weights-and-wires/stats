@@ -485,7 +485,7 @@ function PrimaryNav({ pathname, search, role }: { pathname: string; search: stri
           </svg>
         </button>
         {open && (
-          <div role="menu" className="menu fade-in absolute left-0 top-[calc(100%+6px)] z-50 w-48">
+          <div role="menu" className="menu fade-in absolute right-0 top-[calc(100%+6px)] z-50 w-48 max-w-[calc(100vw-1rem)]">
             {sections.map((section) => (
               <Link
                 key={section.to}
