@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 
 import Account, { SigninNotice } from "./components/Account";
+import AskButton from "./components/AskButton";
 import DownloadBook from "./components/DownloadBook";
 import ImpersonationBanner from "./components/ImpersonationBanner";
 import Mark from "./components/Mark";
@@ -238,6 +239,7 @@ export default function App() {
           <span className="kbd hidden lg:inline-flex">⌘K</span>
         </button>
 
+        <AskButton />
         {user?.role === "teacher" && <DownloadBook tier={tier} />}
         <AppearanceMenu />
         <Account />
