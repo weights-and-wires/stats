@@ -241,7 +241,10 @@ export default function App() {
 
         <AskButton />
         {user?.role === "teacher" && <DownloadBook tier={tier} />}
-        <AppearanceMenu />
+        {/* A phone has no room for the theme menu with the Ask button; the page follows the system theme there. */}
+        <div className="max-[479px]:hidden">
+          <AppearanceMenu />
+        </div>
         <Account />
       </header>
 
