@@ -40,13 +40,13 @@ export default function AskButton() {
       aria-pressed={state.open}
       aria-label={state.live ? "Voice tutor: call in progress" : "Ask the voice tutor about this page"}
       title="Ask the tutor (Alt+Shift+A)"
-      className="flex min-h-10 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink aria-pressed:text-accent lg:min-h-8 lg:px-2.5 lg:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+      className="relative flex min-h-10 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-ink-3 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink aria-pressed:text-accent lg:min-h-8 lg:px-2.5 lg:shadow-[inset_0_0_0_1px_var(--rule-strong)]"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 9a7 7 0 0 0 14 0m-7 7v2" />
       </svg>
       <span className="hidden lg:inline">Ask</span>
-      {state.live && <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-accent motion-reduce:animate-none" aria-hidden />}
+      {state.live && <span className="absolute right-1 top-1 h-[7px] w-[7px] animate-pulse rounded-full bg-accent motion-reduce:animate-none lg:static" aria-hidden />}
     </button>
   );
 }
