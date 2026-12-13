@@ -171,7 +171,7 @@ export default function App() {
   return (
     <div className="flex h-full flex-col bg-canvas">
       <ImpersonationBanner />
-      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
+      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 max-[479px]:gap-0.5 max-[479px]:px-1 lg:h-11">
         {withContents && (
           <>
             <button
@@ -199,7 +199,7 @@ export default function App() {
 
         <Link
           to="/"
-          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 lg:min-h-8"
+          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 max-[479px]:hidden lg:min-h-8"
           aria-label="Statistics, home"
         >
           <Mark size={20} />
@@ -349,10 +349,10 @@ function Gate() {
   const next = `${location.pathname}${location.search}${location.hash}`;
   return (
     <div className="flex h-full flex-col bg-canvas">
-      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 lg:h-11">
+      <header className="z-40 flex h-12 shrink-0 items-center gap-1 border-b border-rule bg-chrome px-2 max-[479px]:gap-0.5 max-[479px]:px-1 lg:h-11">
         <Link
           to="/"
-          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 lg:min-h-8"
+          className="ml-1 flex min-h-10 items-center gap-2 rounded-md px-1.5 transition-opacity hover:opacity-80 max-[479px]:hidden lg:min-h-8"
           aria-label="Statistics, home"
         >
           <Mark size={20} />
