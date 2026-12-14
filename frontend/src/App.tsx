@@ -66,16 +66,18 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(rememberedCollapse);
   const location = useLocation();
   const { user, loading } = useAuth();
-  // The book is private: anyone signed in gets all of it, and nobody else
-  // gets any.
+  // The book (/book and its chapters) is public. Everything else needs
+  // someone signed in.
   const signedIn = !!user;
+  const path = location.pathname;
+  const inBook = path === "/book" || path.startsWith("/book/");
   const { course } = useCourse();
   const shared = useMemo(() => new Set((course?.chapters ?? []).map((chapter) => chapter.slug)), [course]);
 
   useEffect(() => {
     setParts([]);
     setPartsLoaded(false);
-    if (!signedIn) return;
+    if (loading) return;
     let live = true;
     api
       .chapters()
@@ -89,7 +91,7 @@ export default function App() {
     return () => {
       live = false;
     };
-  }, [signedIn, user?.id]);
+  }, [loading, user?.id]);
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
@@ -159,12 +161,10 @@ export default function App() {
       </div>
     );
   }
-  if (!signedIn) return <Gate />;
+  if (!signedIn && !inBook) return <Gate />;
 
-  const path = location.pathname;
   // The book and a student's course are the two places with a contents
   // sidebar. Every other page, the home page included, goes without it.
-  const inBook = path === "/book" || path.startsWith("/book/");
   const inCourse = path === "/course" || path.startsWith("/course/");
   const withContents = inBook || inCourse;
 

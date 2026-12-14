@@ -1,4 +1,4 @@
-"""Who reads what: anyone signed in reads the whole book, and nobody else reads any of it."""
+"""Who reads what: anyone reads the book's text, and only someone signed in gets the rest."""
 
 from __future__ import annotations
 
@@ -23,12 +23,19 @@ def every_slug() -> list[str]:
     return [chapter["slug"] for chapter in curriculum.load_chapters()]
 
 
-def test_nobody_signed_out_reads_anything() -> None:
+def test_anyone_signed_out_reads_the_book() -> None:
     client = anonymous()
+    assert client.get("/api/chapters").json()["parts"]
+    chapter = client.get(f"/api/chapters/{LAST}").json()
+    problems = [p for body in chapter["tiers"].values() for kind in body["problems"].values() for p in kind]
+    assert problems and all(p["solution"] is None and p["answer"] is None for p in problems)
+    assert client.get("/api/search?q=correlation").json()["hits"]
+
+
+def test_nobody_signed_out_reads_the_rest() -> None:
+    client = anonymous()
+    assert client.post(f"/api/problems/{LAST}/reveal", json={"ref": "undergrad:practice:0", "part": "solution"}).status_code == 401
     for path in (
-        "/api/chapters",
-        f"/api/chapters/{LAST}",
-        "/api/search?q=correlation",
         "/api/lectures",
         f"/api/lectures/{LAST}/undergrad",
         f"/api/chapters/{LAST}/slides",

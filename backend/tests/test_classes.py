@@ -29,9 +29,11 @@ def positions(client: TestClient, class_id: int) -> list[tuple[int, int]]:
     return [(lesson["id"], lesson["position"]) for lesson in lessons]
 
 
-def test_reading_is_private() -> None:
+def test_only_the_book_is_public() -> None:
     client = TestClient(app)
-    for path in ("/api/chapters", f"/api/chapters/{CHAPTER}", "/api/search?q=correlation", "/api/book", "/api/lectures"):
+    for path in ("/api/chapters", f"/api/chapters/{CHAPTER}", "/api/search?q=correlation"):
+        assert client.get(path).status_code == 200, path
+    for path in ("/api/book", "/api/lectures"):
         assert client.get(path).status_code == 401, path
     me = client.get("/api/auth/me").json()
     assert me == {"user": None, "auth": {"configured": False, "dev_login": True, "registration": "open"}}

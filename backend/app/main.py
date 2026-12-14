@@ -1,9 +1,9 @@
 """The HTTP surface: the contents, one chapter, search, lectures, and teaching.
 
-The book is private. Every route that serves any of it needs someone signed
-in, and anyone signed in reads all of it; the PDF editions are the one
-exception, and only a teacher gets them. Only `/api/health`, sign-in, and the
-app's shell are public. Teaching adds accounts, classes, lessons, sharing,
+The book's text is public: the contents, each chapter, and search answer
+anyone, signed in or not. A problem's hint, answer, and solution, the
+lectures index, the slides, and the teaching pages still need someone signed
+in, and the PDF editions only a teacher gets. Teaching adds accounts, classes, lessons, sharing,
 progress, the dashboards, and each reader's own annotations, which live in
 their own modules: `auth`, `accounts`, `annotations`, `classes`, `sharing`, `learning`,
 `solutions`, `tracking`, `dashboard`, `teaching`, and `lectures`. Every write under
@@ -43,7 +43,7 @@ from . import (
     teaching,
     tracking,
 )
-from .auth import User, require_teacher, require_user
+from .auth import User, current_user, require_teacher
 from .config import Settings, get_settings
 
 log = logging.getLogger("stats")
@@ -109,7 +109,7 @@ def health(settings: Settings = Depends(get_settings)) -> dict[str, Any]:
 
 
 @app.get("/api/chapters")
-def chapters(user: User = Depends(require_user)) -> dict[str, Any]:
+def chapters() -> dict[str, Any]:
     """The contents: the metadata of every chapter, grouped into parts."""
     return {
         "parts": curriculum.parts(),
@@ -125,7 +125,7 @@ def chapters(user: User = Depends(require_user)) -> dict[str, Any]:
 
 
 @app.get("/api/chapters/{slug}")
-def chapter(slug: str, user: User = Depends(require_user)) -> dict[str, Any]:
+def chapter(slug: str, user: User | None = Depends(current_user)) -> dict[str, Any]:
     """One chapter with all four tiers, their deep sections, lectures, and slides.
 
     `slides` maps each tier that has student slides to its `Slide`s: the
@@ -206,7 +206,7 @@ def book_file(
 
 @app.get("/api/search")
 def search(
-    q: str = Query(default="", max_length=200), user: User = Depends(require_user)
+    q: str = Query(default="", max_length=200)
 ) -> dict[str, Any]:
     """Chapters matching `q`."""
     return {"query": q, "hits": curriculum.search(q)}
