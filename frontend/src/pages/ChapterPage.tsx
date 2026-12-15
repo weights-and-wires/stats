@@ -6,6 +6,7 @@ import CheckYourself from "../components/CheckYourself";
 import LecturePlayer, { minutes } from "../components/LecturePlayer";
 import Markdown from "../components/Markdown";
 import Problems from "../components/Problems";
+import SlateButton from "../components/SlateButton";
 import { useTeacherSlideCounts } from "../components/SlideSetSwitch";
 import TierSwitch, { LEVEL_NAME, LevelTag, TIER_LABEL, TierDot, writtenFor } from "../components/TierSwitch";
 import {
@@ -492,6 +493,7 @@ export default function ChapterPage({ tier: preferred, onTier, tierInfo, isRead,
         <h1 className="mt-3 font-serif text-[2.4rem] font-medium leading-[1.08] text-ink text-balance sm:text-[3rem]">
           {chapter.title}
         </h1>
+        <SlateButton slug={chapter.slug} title={chapter.title} />
 
         {chapter.question && (
           <p className="mt-3 font-serif text-[1.3rem] italic leading-snug text-ink-3">{chapter.question}</p>

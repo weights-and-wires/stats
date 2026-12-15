@@ -6,6 +6,7 @@ import CheckYourself from "../../components/CheckYourself";
 import LecturePlayer from "../../components/LecturePlayer";
 import Markdown from "../../components/Markdown";
 import Problems from "../../components/Problems";
+import SlateButton from "../../components/SlateButton";
 import { TIER_LABEL } from "../../components/TierSwitch";
 import { Flash, SlidesIcon, homeworkDue, homeworkOverdue, lessonDay, slidesUrl } from "../../components/learn/kit";
 import {
@@ -401,6 +402,7 @@ function Body({
         <h1 className="mt-2 font-serif text-[2.4rem] font-medium leading-[1.08] text-ink text-balance sm:text-[3rem]">
           {lesson.title}
         </h1>
+        <SlateButton slug={lesson.chapter_slug} title={lesson.title} />
         {lesson.title !== lesson.chapter_title && (
           <p className="mt-1.5 text-[14px] text-ink-3">From the chapter {lesson.chapter_title}</p>
         )}

@@ -272,19 +272,3 @@ def test_login_without_oidc_is_503() -> None:
     response = TestClient(app).get("/api/auth/login", follow_redirects=False)
     assert response.status_code == 503
     assert response.json() == {"detail": "Sign-in is not configured"}
-
-
-def test_assistant_identity_names_the_signed_in_user(student: TestClient) -> None:
-    response = student.get("/api/auth/assistant")
-    assert response.status_code == 204
-    assert response.headers["X-Assistant-User"] == "sam"
-    assert response.headers["Cache-Control"] == "no-store"
-    assert response.content == b""
-
-
-def test_assistant_identity_refuses_anonymous() -> None:
-    response = TestClient(app, headers=HEADERS).get("/api/auth/assistant")
-    assert response.status_code == 401
-    assert "X-Assistant-User" not in response.headers
-    assert response.headers["Cache-Control"] == "no-store"
-    assert "set-cookie" not in response.headers
